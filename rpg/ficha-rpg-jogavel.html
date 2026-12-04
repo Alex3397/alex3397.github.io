@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Ficha de Personagem Jogável | RPG</title>
   <link rel="stylesheet" href="../styles.css?v=17">
-  <link rel="stylesheet" href="ficha-rpg.css?v=3-mobile-3">
+  <link rel="stylesheet" href="ficha-rpg.css?v=3-tablet-1">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&display=swap" rel="stylesheet">
@@ -15,6 +15,7 @@
   <main class="moldura ficha-moldura">
     <div class="cv ficha-cv">
       <p class="status-personagem-jogavel" role="status" aria-live="polite" hidden></p>
+      <button class="botao-ficha botao-tentar-personagem" type="button" hidden>Tentar carregar novamente</button>
       <form class="cartao-ficha" autocomplete="off">
         <section class="area-retrato" aria-label="Espaço para foto do personagem">
           <label class="moldura-retrato">
@@ -266,7 +267,7 @@
 
     const nomePersonagem = document.querySelector(".nome-personagem");
     const medidorTexto = document.createElement("canvas").getContext("2d");
-    const layoutCelular = window.matchMedia("(max-width: 860px), (orientation: landscape) and (max-width: 1100px) and (max-height: 600px)");
+    const layoutCelular = window.matchMedia("(max-width: 860px), (orientation: landscape) and (max-width: 1100px) and (max-height: 600px), (any-pointer: coarse) and (orientation: landscape) and (max-width: 1280px)");
 
     function ajustarAlturasHabilidades() {
       listaHabilidades.querySelectorAll(".nome-habilidade textarea, .descricao-poder textarea").forEach((campo) => {
@@ -373,6 +374,7 @@
     const molduraRetrato = document.querySelector(".moldura-retrato");
     const statusFicha = document.querySelector(".status-ficha");
     const statusJogavel = document.querySelector(".status-personagem-jogavel");
+    const botaoTentarPersonagem = document.querySelector(".botao-tentar-personagem");
     const nivelPersonagem = document.querySelector(".metadado-nivel input");
     const arquivoPersonagem = new URLSearchParams(window.location.search).get("personagem");
     const chaveFicha = `ficha-rpg-jogavel-v1:${arquivoPersonagem || "local"}`;
@@ -687,6 +689,7 @@
     document.addEventListener("DOMContentLoaded", carregarFichaSalva);
 
     async function carregarPersonagemSelecionado() {
+      botaoTentarPersonagem.hidden = true;
       if (!arquivoPersonagem) {
         window.location.replace("menu-ficha.html");
         return;
@@ -699,7 +702,21 @@
       mostrarStatusFicha("Carregando personagem...");
       try {
         const url = `https://raw.githubusercontent.com/Alex3397/LancerLore/main/Personagens/${encodeURIComponent(arquivoPersonagem)}`;
-        const resposta = await fetch(url);
+        let resposta;
+        try {
+          resposta = await fetch(url);
+        } catch (erro) {
+          if (!(erro instanceof TypeError)) throw erro;
+          console.warn("Não foi possível acessar a ficha diretamente; tentando a API do GitHub.", erro);
+          mostrarStatusFicha("Conexão direta indisponível; tentando pela API do GitHub.");
+          const urlApi = `https://api.github.com/repos/Alex3397/LancerLore/contents/Personagens/${encodeURIComponent(arquivoPersonagem)}?ref=main`;
+          try {
+            resposta = await fetch(urlApi, { headers: { Accept: "application/vnd.github.raw+json" } });
+          } catch (erroApi) {
+            if (!(erroApi instanceof TypeError)) throw erroApi;
+            throw new Error(`Não foi possível conectar ao GitHub. Verifique a internet, a data e hora do aparelho e a segurança da conexão. (${erroApi.message})`);
+          }
+        }
         if (!resposta.ok) {
           throw new Error(`O GitHub respondeu com HTTP ${resposta.status}.`);
         }
@@ -727,9 +744,11 @@
         mostrarStatusFicha(`Ficha de ${nomePersonagem || "personagem"} carregada.`, "sucesso");
       } catch (erro) {
         mostrarStatusFicha(`Não foi possível carregar o personagem: ${erro.message}`, "erro");
+        botaoTentarPersonagem.hidden = false;
       }
     }
 
+    botaoTentarPersonagem.addEventListener("click", carregarPersonagemSelecionado);
     document.addEventListener("DOMContentLoaded", carregarPersonagemSelecionado);
   </script>
   <script src="dado-3d.js?v=5"></script>
