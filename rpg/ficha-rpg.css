@@ -94,6 +94,8 @@
 .area-retrato {
   grid-column: 1 / -1;
   grid-row: 1;
+  display: grid;
+  grid-template-columns: subgrid;
   min-width: 0;
   z-index: 0;
 }
@@ -115,6 +117,7 @@
 }
 
 .moldura-retrato {
+  grid-column: 1 / -1;
   position: relative;
   display: flex;
   min-height: 100%;
@@ -128,6 +131,31 @@
     repeating-linear-gradient(135deg, #252c30 0, #252c30 10px, #202629 10px, #202629 20px);
   cursor: pointer;
   text-align: center;
+}
+
+.moldura-retrato:not(.com-retrato) {
+  grid-column: 1;
+  box-sizing: border-box;
+  width: 300px;
+  max-width: 100%;
+}
+
+@media (min-width: 1101px) {
+  .cartao-ficha:has(.moldura-retrato:not(.com-retrato)) {
+    grid-template-columns: minmax(300px, 0.72fr) minmax(370px, 1.1fr) minmax(390px, 1.28fr);
+  }
+}
+
+@media (min-width: 861px) and (max-width: 1100px) {
+  .cartao-ficha:has(.moldura-retrato:not(.com-retrato)) {
+    grid-template-columns: 300px minmax(0, 1.2fr) minmax(0, 1.1fr);
+  }
+}
+
+@media (orientation: landscape) and (min-width: 701px) and (max-width: 1100px) and (max-height: 600px), (any-pointer: coarse) and (orientation: landscape) and (min-width: 701px) and (max-width: 1280px) {
+  .ficha-jogavel .cartao-ficha:has(.moldura-retrato:not(.com-retrato)) {
+    grid-template-columns: 300px minmax(0, 1.3fr) minmax(0, 1.2fr);
+  }
 }
 
 .moldura-retrato:hover,
@@ -1621,10 +1649,17 @@
 
 .ficha-jogavel .nome-personagem {
   -webkit-touch-callout: none;
+  user-select: none;
+  flex-shrink: 0;
+  overflow: visible;
   width: 100%;
-  margin-bottom: 22px;
+  margin: 0 0 22px;
   transform: scaleY(1.25);
   transform-origin: left top;
+}
+
+.ficha-jogavel .nome-personagem:empty::before {
+  content: "Nome";
 }
 
 .ficha-jogavel .metadado-classe input,

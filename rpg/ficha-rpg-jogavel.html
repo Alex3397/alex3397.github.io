@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Ficha de Personagem Jogável | RPG</title>
   <link rel="stylesheet" href="../styles.css?v=17">
-  <link rel="stylesheet" href="ficha-rpg.css?v=3-acoes-2">
+  <link rel="stylesheet" href="ficha-rpg.css?v=3-retrato-2">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&display=swap" rel="stylesheet">
@@ -34,7 +34,7 @@
         </section>
 
         <div class="coluna-dados">
-          <textarea class="nome-personagem" name="nome" rows="1" wrap="soft" spellcheck="false" placeholder="Nome" aria-label="Nome do personagem" aria-controls="acoes-ficha" aria-describedby="instrucoes-acoes-ficha"></textarea>
+          <h1 class="nome-personagem" aria-controls="acoes-ficha" aria-describedby="instrucoes-acoes-ficha"></h1>
           <span id="instrucoes-acoes-ficha" class="texto-acessivel">Mantenha o nome pressionado por um segundo ou use Ctrl + Shift + F para mostrar ou esconder as ações da ficha.</span>
 
           <div class="metadados-personagem">
@@ -330,7 +330,7 @@
       const estilo = getComputedStyle(nomePersonagem);
       const tamanhoBase = parseFloat(estilo.fontSize);
       if (!layoutCelular.matches) {
-        const texto = (nomePersonagem.value || nomePersonagem.placeholder).toLocaleUpperCase("pt-BR");
+        const texto = (nomePersonagem.textContent || "Nome").toLocaleUpperCase("pt-BR");
         const espacamento = parseFloat(estilo.letterSpacing) || 0;
         const espacoInterno = parseFloat(estilo.paddingLeft) + parseFloat(estilo.paddingRight);
         const larguraDisponivel = Math.max(1, nomePersonagem.clientWidth - espacoInterno - 8);
@@ -343,8 +343,6 @@
         const escala = Math.min(1, larguraDisponivel / Math.max(1, larguraTexto));
         nomePersonagem.style.fontSize = `${Math.max(Math.min(36, tamanhoBase), tamanhoBase * escala)}px`;
       }
-      nomePersonagem.style.height = "auto";
-      nomePersonagem.style.height = `${nomePersonagem.scrollHeight}px`;
     }
 
     const classePersonagem = document.querySelector(".metadado-classe input");
@@ -354,7 +352,6 @@
       ajustarMetadadosFicha(classePersonagem, subclassePersonagem, medidorTexto);
     }
 
-    nomePersonagem.addEventListener("input", ajustarNomePersonagem);
     classePersonagem.addEventListener("input", ajustarLargurasMetadados);
     subclassePersonagem.addEventListener("input", ajustarLargurasMetadados);
     window.addEventListener("resize", () => {
@@ -394,7 +391,6 @@
       inicioPressaoNome = { id: evento.pointerId, x: evento.clientX, y: evento.clientY };
       temporizadorNome = setTimeout(() => {
         cancelarPressaoNome();
-        if (document.activeElement === nomePersonagem) nomePersonagem.blur();
         alternarBarraAcoes();
       }, 1000);
     });
@@ -473,7 +469,7 @@
       return {
         schemaVersion: 1,
         identificacao: {
-          nome: nomePersonagem.value,
+          nome: nomePersonagem.textContent,
           nivel: nivelPersonagem.value,
           classe: classePersonagem.value,
           subclasse: subclassePersonagem.value
@@ -565,7 +561,7 @@
     }
 
     function preencherDadosFicha(dados) {
-      nomePersonagem.value = dados.identificacao.nome;
+      nomePersonagem.textContent = dados.identificacao.nome;
       nivelPersonagem.value = dados.identificacao.nivel;
       classePersonagem.value = dados.identificacao.classe;
       subclassePersonagem.value = dados.identificacao.subclasse;
@@ -644,6 +640,7 @@
 
     function reiniciarFicha() {
       formFicha.reset();
+      nomePersonagem.textContent = "";
       formFicha.querySelectorAll(".grade-atributos .dado-valor, .grade-pericias .dado-valor").forEach((botao) => {
         botao.value = "2";
         atualizarValorDado(botao);
