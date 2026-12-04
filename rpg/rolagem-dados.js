@@ -6,10 +6,42 @@
   const acoesSelecao = document.querySelector(".acoes-selecao-dados");
   const contagemSelecao = document.querySelector(".contagem-selecao-dados");
   const botaoJogar = document.querySelector(".jogar-selecionados");
+  const botaoAnimacao = document.querySelector(".alternar-animacao-dados");
+  const statusAnimacao = document.querySelector(".status-animacao-dados");
+  const chaveAnimacao = "ficha-rpg-animacao-dados";
   const selecionados = new Set();
+  const movimentoReduzido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let animacaoAtivada = !movimentoReduzido;
+  let erroPreferencia = "";
+  let cenasAtuais = [];
   let modoToque = false;
   let toque = null;
   let cliqueSuprimido = null;
+  let cancelarAnimacao = null;
+
+  try {
+    const preferencia = localStorage.getItem(chaveAnimacao);
+    if (preferencia === "ativada" || preferencia === "desativada") {
+      animacaoAtivada = preferencia === "ativada";
+    } else if (preferencia !== null) {
+      erroPreferencia = "A preferência de animação salva é inválida. Escolha novamente.";
+    }
+  } catch (erro) {
+    erroPreferencia = `Não foi possível carregar a preferência de animação: ${erro.message}`;
+  }
+
+  function atualizarControleAnimacao() {
+    botaoAnimacao.textContent = animacaoAtivada ? "Desativar animação" : "Ativar animação";
+    botaoAnimacao.setAttribute("aria-pressed", String(animacaoAtivada));
+    statusAnimacao.textContent = erroPreferencia || (animacaoAtivada
+      ? ""
+      : movimentoReduzido
+        ? "A animação está desativada. Seu navegador prefere movimento reduzido."
+        : "A animação está desativada.");
+    statusAnimacao.hidden = !statusAnimacao.textContent;
+  }
+
+  atualizarControleAnimacao();
 
   ficha.querySelectorAll(".dado-valor").forEach((botao) => {
     botao.setAttribute("aria-describedby", "instrucoes-rolagem");
@@ -26,9 +58,17 @@
     acoesSelecao.hidden = true;
   }
 
+  function pararAnimacao() {
+    if (cancelarAnimacao) cancelarAnimacao();
+    cancelarAnimacao = null;
+  }
+
   function mostrarResultado(conteudo) {
+    pararAnimacao();
+    cenasAtuais = [];
     painel.hidden = false;
     resultado.replaceChildren(conteudo);
+    painel.scrollTop = 0;
   }
 
   function jogar(botoes) {
@@ -51,14 +91,22 @@
 
     const conteudo = document.createDocumentFragment();
     const lista = document.createElement("ul");
+    const cenas = [];
     let total = 0;
 
     dados.forEach((dado) => {
       const valor = Math.floor(Math.random() * dado.lados) + 1;
       total += valor;
       const item = document.createElement("li");
-      item.textContent = `${dado.nome} (${dado.lados === 2 ? "moeda" : `d${dado.lados}`}): ${valor}`;
+      const canvas = document.createElement("canvas");
+      canvas.width = 120;
+      canvas.height = 120;
+      canvas.setAttribute("aria-hidden", "true");
+      const texto = document.createElement("span");
+      texto.textContent = `${dado.nome} (${dado.lados === 2 ? "moeda" : `d${dado.lados}`}): ${valor}`;
+      item.append(canvas, texto);
       lista.append(item);
+      cenas.push({ canvas, lados: dado.lados, valor });
     });
 
     conteudo.append(lista);
@@ -68,8 +116,25 @@
       conteudo.append(soma);
     }
     mostrarResultado(conteudo);
+    cenasAtuais = cenas;
+    cancelarAnimacao = window.animarDados3D(cenasAtuais, animacaoAtivada);
     return true;
   }
+
+  botaoAnimacao.addEventListener("click", () => {
+    animacaoAtivada = !animacaoAtivada;
+    erroPreferencia = "";
+    try {
+      localStorage.setItem(chaveAnimacao, animacaoAtivada ? "ativada" : "desativada");
+    } catch (erro) {
+      erroPreferencia = `Não foi possível salvar a preferência de animação: ${erro.message}`;
+    }
+    atualizarControleAnimacao();
+    if (cenasAtuais.length) {
+      pararAnimacao();
+      cancelarAnimacao = window.animarDados3D(cenasAtuais, animacaoAtivada);
+    }
+  });
 
   function selecionar(botao) {
     const dado = botao.closest(".dado-pericia");
@@ -118,6 +183,7 @@
       if (toque !== inicio) return;
       limparSelecao();
       modoToque = true;
+      pararAnimacao();
       painel.hidden = true;
       acoesSelecao.hidden = false;
       selecionar(botao);
@@ -185,6 +251,7 @@
     statusSelecao.textContent = "Seleção de dados cancelada.";
   });
   document.querySelector(".fechar-rolagem").addEventListener("click", () => {
+    pararAnimacao();
     painel.hidden = true;
   });
 })();

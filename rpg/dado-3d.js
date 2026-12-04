@@ -1,0 +1,202 @@
+(() => {
+  const cache = new Map();
+  const subtrair = (a, b) => a.map((valor, indice) => valor - b[indice]);
+  const produtoEscalar = (a, b) => a.reduce((soma, valor, indice) => soma + valor * b[indice], 0);
+  const produtoVetorial = (a, b) => [
+    a[1] * b[2] - a[2] * b[1],
+    a[2] * b[0] - a[0] * b[2],
+    a[0] * b[1] - a[1] * b[0]
+  ];
+  const normalizar = (vetor) => {
+    const tamanho = Math.hypot(...vetor);
+    return vetor.map((valor) => valor / tamanho);
+  };
+
+  function criarFaces(vertices) {
+    const faces = new Map();
+    const tolerancia = 0.00001;
+    for (let a = 0; a < vertices.length - 2; a += 1) {
+      for (let b = a + 1; b < vertices.length - 1; b += 1) {
+        for (let c = b + 1; c < vertices.length; c += 1) {
+          let normal = produtoVetorial(subtrair(vertices[b], vertices[a]), subtrair(vertices[c], vertices[a]));
+          if (Math.hypot(...normal) < tolerancia) continue;
+          normal = normalizar(normal);
+          const distancias = vertices.map((vertice) => produtoEscalar(subtrair(vertice, vertices[a]), normal));
+          if (distancias.some((distancia) => distancia > tolerancia)
+            && distancias.some((distancia) => distancia < -tolerancia)) continue;
+          if (produtoEscalar(normal, vertices[a]) < 0) normal = normal.map((valor) => -valor);
+          const indices = distancias.reduce((lista, distancia, indice) => {
+            if (Math.abs(distancia) < tolerancia) lista.push(indice);
+            return lista;
+          }, []);
+          const chave = indices.join(",");
+          if (faces.has(chave)) continue;
+          const centro = [0, 1, 2].map((eixo) => indices.reduce((soma, indice) => soma + vertices[indice][eixo], 0) / indices.length);
+          const eixoX = normalizar(subtrair(vertices[indices[0]], centro));
+          const eixoY = produtoVetorial(normal, eixoX);
+          indices.sort((primeiro, segundo) => {
+            const angulo = (indice) => {
+              const deslocamento = subtrair(vertices[indice], centro);
+              return Math.atan2(produtoEscalar(deslocamento, eixoY), produtoEscalar(deslocamento, eixoX));
+            };
+            return angulo(primeiro) - angulo(segundo);
+          });
+          faces.set(chave, { indices, normal, centro });
+        }
+      }
+    }
+    return [...faces.values()];
+  }
+
+  function criarModelo(lados) {
+    if (cache.has(lados)) return cache.get(lados);
+    const phi = (1 + Math.sqrt(5)) / 2;
+    const vertices = [];
+    if (lados === 4) {
+      vertices.push([1, 1, 1], [1, -1, -1], [-1, 1, -1], [-1, -1, 1]);
+    } else if (lados === 6 || lados === 12) {
+      for (const x of [-1, 1]) for (const y of [-1, 1]) for (const z of [-1, 1]) vertices.push([x, y, z]);
+      if (lados === 12) {
+        for (const a of [-1, 1]) for (const b of [-1, 1]) {
+          vertices.push([0, a / phi, b * phi], [a / phi, b * phi, 0], [b * phi, 0, a / phi]);
+        }
+      }
+    } else if (lados === 8) {
+      vertices.push([1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]);
+    } else if (lados === 20) {
+      for (const a of [-1, 1]) for (const b of [-1, 1]) {
+        vertices.push([0, a, b * phi], [a, b * phi, 0], [b * phi, 0, a]);
+      }
+    } else if (lados === 2) {
+      for (const z of [-0.12, 0.12]) {
+        for (let indice = 0; indice < 20; indice += 1) {
+          const angulo = indice * Math.PI * 2 / 20;
+          vertices.push([Math.cos(angulo), Math.sin(angulo), z]);
+        }
+      }
+    } else {
+      const verticesEquador = lados / 2;
+      vertices.push([0, 0, 1.15], [0, 0, -1.15]);
+      for (let indice = 0; indice < verticesEquador; indice += 1) {
+        const angulo = indice * Math.PI * 2 / verticesEquador;
+        vertices.push([Math.cos(angulo), Math.sin(angulo), 0]);
+      }
+    }
+
+    const faces = criarFaces(vertices);
+    if (faces.length !== (lados === 2 ? 22 : lados)) {
+      throw new Error(`Não foi possível criar o modelo 3D de ${lados} lados.`);
+    }
+    if (lados === 2) faces.sort((a, b) => b.indices.length - a.indices.length);
+    const faceInicial = faces[0];
+    const eixoX = normalizar(subtrair(vertices[faceInicial.indices[0]], faceInicial.centro));
+    const eixoY = produtoVetorial(faceInicial.normal, eixoX);
+    const orientar = (vetor) => [
+      produtoEscalar(vetor, eixoX),
+      produtoEscalar(vetor, eixoY),
+      produtoEscalar(vetor, faceInicial.normal)
+    ];
+    const raio = Math.max(...vertices.map((vertice) => Math.hypot(...vertice)));
+    const modelo = {
+      vertices: vertices.map((vertice) => orientar(vertice).map((valor) => valor / raio)),
+      faces: faces.map((face, indice) => ({
+        indices: face.indices,
+        normal: orientar(face.normal),
+        numero: lados === 2 && indice > 1 ? null : indice + 1
+      }))
+    };
+    cache.set(lados, modelo);
+    return modelo;
+  }
+
+  function girar([x, y, z], anguloX, anguloY, anguloZ) {
+    const cx = Math.cos(anguloX), sx = Math.sin(anguloX);
+    const cy = Math.cos(anguloY), sy = Math.sin(anguloY);
+    const cz = Math.cos(anguloZ), sz = Math.sin(anguloZ);
+    const y1 = y * cx - z * sx;
+    const z1 = y * sx + z * cx;
+    const x2 = x * cy + z1 * sy;
+    const z2 = -x * sy + z1 * cy;
+    return [x2 * cz - y1 * sz, x2 * sz + y1 * cz, z2];
+  }
+
+  function desenhar(contexto, dado, progresso, fase) {
+    const { modelo, valor, lados } = dado;
+    const restante = (1 - progresso) ** 2;
+    const inclinacao = lados === 16 || lados === 18 ? 0.12 : 0.25;
+    const anguloX = inclinacao + restante * (Math.PI * 5 + fase);
+    const anguloY = -inclinacao + restante * (Math.PI * 6 + fase);
+    const anguloZ = restante * (Math.PI * 3 + fase);
+    const girarPonto = (ponto) => girar(ponto, anguloX, anguloY, anguloZ);
+    const vertices = modelo.vertices.map(girarPonto);
+    const salto = Math.abs(Math.sin(progresso * Math.PI * 3)) * restante * 9;
+    const centroX = 60 + Math.sin(progresso * Math.PI * 3 + fase) * restante * 7;
+    const centroY = 58 - salto;
+    const projetar = ([x, y, z]) => {
+      const perspectiva = 3.8 / (3.8 - z);
+      return [centroX + x * 43 * perspectiva, centroY - y * 43 * perspectiva];
+    };
+
+    contexto.clearRect(0, 0, 120, 120);
+    contexto.fillStyle = `rgba(0, 0, 0, ${0.35 - salto * 0.015})`;
+    contexto.beginPath();
+    contexto.ellipse(60, 106, 34 - salto, 6, 0, 0, Math.PI * 2);
+    contexto.fill();
+
+    const facesVisiveis = modelo.faces.map((face) => ({
+      ...face,
+      normalGirada: girarPonto(face.normal),
+      profundidade: face.indices.reduce((soma, indice) => soma + vertices[indice][2], 0) / face.indices.length
+    })).filter((face) => face.normalGirada[2] > 0.001).sort((a, b) => a.profundidade - b.profundidade);
+
+    facesVisiveis.forEach((face) => {
+      const pontos = face.indices.map((indice) => projetar(vertices[indice]));
+      const luz = Math.max(0, Math.min(1, 0.58 + face.normalGirada[1] * 0.22 + face.normalGirada[0] * 0.12));
+      const cor = Math.round(155 + luz * 85);
+      contexto.beginPath();
+      pontos.forEach(([x, y], indice) => indice ? contexto.lineTo(x, y) : contexto.moveTo(x, y));
+      contexto.closePath();
+      contexto.fillStyle = `rgb(${cor}, ${Math.round(cor * 0.91)}, ${Math.round(cor * 0.72)})`;
+      contexto.fill();
+      contexto.strokeStyle = "#765b2b";
+      contexto.lineWidth = 1.4;
+      contexto.stroke();
+      if (face.numero === null || face.normalGirada[2] < 0.3) return;
+      const numero = face.numero === 1 ? valor : face.numero === valor ? 1 : face.numero;
+      const centro = pontos.reduce((soma, ponto) => [soma[0] + ponto[0] / pontos.length, soma[1] + ponto[1] / pontos.length], [0, 0]);
+      const largura = Math.max(...pontos.map((ponto) => ponto[0])) - Math.min(...pontos.map((ponto) => ponto[0]));
+      const altura = Math.max(...pontos.map((ponto) => ponto[1])) - Math.min(...pontos.map((ponto) => ponto[1]));
+      const tamanhoFonte = Math.min(lados === 2 ? 19 : lados >= 14 ? 12 : 15, altura * 0.65, largura * (numero >= 10 ? 0.7 : 1));
+      if (tamanhoFonte < 7 && face.numero !== 1) return;
+      contexto.fillStyle = "#2b1920";
+      contexto.font = `bold ${Math.max(7, tamanhoFonte)}px Georgia, serif`;
+      contexto.textAlign = "center";
+      contexto.textBaseline = "middle";
+      contexto.fillText(numero, centro[0], centro[1]);
+    });
+  }
+
+  window.animarDados3D = (dados, comAnimacao) => {
+    const cenas = dados.map((dado, indice) => ({
+      ...dado,
+      modelo: criarModelo(dado.lados),
+      contexto: dado.canvas.getContext("2d"),
+      fase: indice * 0.7
+    }));
+    if (cenas.some((cena) => !cena.contexto)) {
+      console.error("Não foi possível iniciar a animação dos dados 3D.");
+      return () => {};
+    }
+    const duracao = comAnimacao ? 1400 : 0;
+    let inicio;
+    let quadro;
+    function animar(instante) {
+      if (inicio === undefined) inicio = instante;
+      const progresso = duracao ? Math.min((instante - inicio) / duracao, 1) : 1;
+      cenas.forEach((cena) => desenhar(cena.contexto, cena, progresso, cena.fase));
+      if (progresso < 1) quadro = requestAnimationFrame(animar);
+    }
+    quadro = requestAnimationFrame(animar);
+    return () => cancelAnimationFrame(quadro);
+  };
+})();

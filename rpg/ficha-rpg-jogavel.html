@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Ficha de Personagem Jogável | RPG</title>
   <link rel="stylesheet" href="../styles.css?v=17">
-  <link rel="stylesheet" href="ficha-rpg.css?v=16">
+  <link rel="stylesheet" href="ficha-rpg.css?v=3-dado3d-2">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&display=swap" rel="stylesheet">
@@ -130,6 +130,8 @@
       <strong>Rolagem de dados</strong>
       <button type="button" class="fechar-rolagem" aria-label="Fechar resultado da rolagem">×</button>
     </div>
+    <button type="button" class="alternar-animacao-dados" aria-pressed="false"></button>
+    <p class="status-animacao-dados" role="status" aria-live="polite" hidden></p>
     <div class="resultado-rolagem" role="status" aria-live="polite"></div>
     <p class="dica-rolagem">Ctrl + clique para selecionar dados; solte Ctrl para jogá-los juntos. No toque, mantenha um dado pressionado para selecionar vários.</p>
   </aside>
@@ -707,6 +709,7 @@
 
     document.addEventListener("DOMContentLoaded", carregarPersonagemSelecionado);
   </script>
-  <script src="rolagem-dados.js?v=3"></script>
+  <script src="dado-3d.js?v=3"></script>
+  <script src="rolagem-dados.js?v=5"></script>
 </body>
 </html>

@@ -1071,8 +1071,47 @@
 }
 
 .resultado-rolagem ul {
+  display: grid;
+  gap: 4px;
   margin: 8px 0;
-  padding-left: 20px;
+  padding: 0;
+  list-style: none;
+}
+
+.resultado-rolagem li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.resultado-rolagem canvas {
+  display: block;
+  width: 82px;
+  height: 82px;
+  flex: 0 0 82px;
+}
+
+.alternar-animacao-dados {
+  margin-top: 6px;
+  padding: 5px 10px;
+  border: 1px solid #dfc06c;
+  border-radius: 4px;
+  color: #f3efe8;
+  background: #281c2e;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.alternar-animacao-dados:focus-visible {
+  outline: 2px solid #f8f6f1;
+  outline-offset: 2px;
+}
+
+.status-animacao-dados {
+  margin: 8px 0 0;
+  color: #d7cba9;
+  font-size: 12px;
 }
 
 .dica-rolagem {
