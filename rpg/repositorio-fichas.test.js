@@ -1,0 +1,57 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const repositorio = require("./repositorio-fichas.js");
+
+test("lista apenas arquivos de fichas do repositório", async (t) => {
+  const fetchOriginal = global.fetch;
+  t.after(() => { global.fetch = fetchOriginal; });
+  global.fetch = async (url) => {
+    assert.match(url, /contents\/Personagens\?ref=main$/);
+    return { ok: true, json: async () => [
+      { type: "file", name: "ficha-heroi.json" },
+      { type: "file", name: "outro.json" },
+      { type: "dir", name: "ficha-pasta.json" }
+    ] };
+  };
+  assert.deepEqual(await repositorio.listar("Personagens"), [{ type: "file", name: "ficha-heroi.json" }]);
+});
+
+test("tenta a API quando o acesso direto à ficha falha", async (t) => {
+  const fetchOriginal = global.fetch;
+  const avisoOriginal = console.warn;
+  t.after(() => { global.fetch = fetchOriginal; console.warn = avisoOriginal; });
+  console.warn = () => {};
+  const requisicoes = [];
+  global.fetch = async (url, opcoes) => {
+    requisicoes.push({ url, opcoes });
+    if (requisicoes.length === 1) throw new TypeError("indisponível");
+    return { ok: true, json: async () => ({ nome: "NPC" }) };
+  };
+  let avisou = false;
+  assert.deepEqual(await repositorio.ler("NPCs", "ficha-npc.json", () => { avisou = true; }), { nome: "NPC" });
+  assert.equal(avisou, true);
+  assert.match(requisicoes[1].url, /contents\/NPCs\/ficha-npc\.json\?ref=main$/);
+  assert.equal(requisicoes[1].opcoes.headers.Accept, "application/vnd.github.raw+json");
+});
+
+test("sinaliza erros HTTP e rejeita identificadores inválidos", async (t) => {
+  const fetchOriginal = global.fetch;
+  t.after(() => { global.fetch = fetchOriginal; });
+  global.fetch = async () => ({ ok: false, status: 503 });
+  await assert.rejects(repositorio.listar("Personagens"), /HTTP 503/);
+  await assert.rejects(repositorio.ler("Personagens", "../ficha.json"), /identificador/i);
+});
+
+test("valida vínculos e busca dados atualizados sem usar o cache do navegador", async (t) => {
+  assert.equal(repositorio.origemValida({ pasta: "Personagens", arquivo: "ficha-heroi.json" }), true);
+  assert.equal(repositorio.origemValida({ pasta: "NPCs", arquivo: "ficha-npc.json" }), true);
+  assert.equal(repositorio.origemValida({ pasta: "Outro", arquivo: "ficha-heroi.json" }), false);
+  assert.equal(repositorio.origemValida({ pasta: "Personagens", arquivo: "../ficha.json" }), false);
+  const fetchOriginal = global.fetch;
+  t.after(() => { global.fetch = fetchOriginal; });
+  global.fetch = async (url, opcoes) => {
+    assert.equal(opcoes.cache, "no-store");
+    return { ok: true, json: async () => ({}) };
+  };
+  await repositorio.ler("Personagens", "ficha-heroi.json");
+});

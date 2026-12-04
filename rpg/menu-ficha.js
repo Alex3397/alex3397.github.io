@@ -15,14 +15,6 @@ let fichasLocais = [];
 let tipoSelecao = "jogador";
 let requisicaoAtual = 0;
 
-function nomeLegivelPersonagem(nomeArquivo) {
-  return nomeArquivo
-    .replace(/^ficha-/i, "")
-    .replace(/\.json$/i, "")
-    .replace(/[-_]+/g, " ")
-    .replace(/\b[a-zà-ÿ]/gi, (letra) => letra.toLocaleUpperCase("pt-BR"));
-}
-
 async function carregarListaPersonagens() {
   const requisicao = ++requisicaoAtual;
   const pasta = pastasFichas[tipoSelecao];
@@ -51,24 +43,9 @@ async function carregarListaPersonagens() {
   }
 
   try {
-    const resposta = await fetch(`https://api.github.com/repos/Alex3397/LancerLore/contents/${pasta}?ref=main`, {
-      headers: { Accept: "application/vnd.github+json" }
-    });
-    if (!resposta.ok) {
-      throw new Error(`O GitHub respondeu com HTTP ${resposta.status}.`);
-    }
-
-    const arquivos = await resposta.json();
+    const arquivos = await repositorioFichas.listar(pasta);
     if (requisicao !== requisicaoAtual) return;
-    if (!Array.isArray(arquivos)) {
-      throw new Error("O repositório retornou uma lista inválida.");
-    }
-
-    arquivosPersonagens = arquivos.filter((arquivo) => {
-      return arquivo.type === "file"
-        && typeof arquivo.name === "string"
-        && /^ficha-[a-z0-9-]+\.json$/i.test(arquivo.name);
-    });
+    arquivosPersonagens = arquivos;
 
     atualizarOpcoes(mestre);
     const mensagem = mestre
@@ -93,7 +70,7 @@ function atualizarOpcoes(mestre) {
     ...arquivosPersonagens
       .filter((arquivo) => !fichasLocais.some((ficha) => ficha.id === `remoto:${mestre ? "npc:" : ""}${arquivo.name}`))
       .sort((a, b) => a.name.localeCompare(b.name, "pt-BR"))
-      .map((arquivo) => new Option(nomeLegivelPersonagem(arquivo.name), arquivo.name))
+      .map((arquivo) => new Option(repositorioFichas.nomeLegivel(arquivo.name), arquivo.name))
   ];
   listaPersonagens.replaceChildren(...opcoes);
   listaPersonagens.value = opcoes.some((opcao) => opcao.value === selecionado) ? selecionado : "";

@@ -7,7 +7,7 @@
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <title>Ficha de Personagem Jogável | RPG</title>
   <link rel="stylesheet" href="../styles.css?v=17">
-  <link rel="stylesheet" href="ficha-rpg.css?v=3-custos-1">
+  <link rel="stylesheet" href="ficha-rpg.css?v=10-totais">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&display=swap" rel="stylesheet">
@@ -22,6 +22,25 @@
     <div class="cv ficha-cv">
       <p class="status-personagem-jogavel" role="status" aria-live="polite" hidden></p>
       <button class="botao-ficha botao-tentar-personagem" type="button" hidden>Tentar carregar novamente</button>
+      <div class="aviso-nivel-repositorio" hidden>
+        <p role="status" aria-live="polite"></p>
+        <button class="botao-ficha verificar-nivel-repositorio" type="button" hidden>Tentar novamente</button>
+      </div>
+      <details class="painel-progressao" aria-label="Progressão do personagem">
+        <summary class="resumo-progressao" aria-live="polite">Carregando progressão...</summary>
+        <div class="conteudo-progressao">
+          <div class="acoes-progressao">
+            <button type="button" class="subir-nivel" disabled>Subir nível</button>
+            <button type="button" class="redistribuir-pontos" aria-pressed="false" disabled>Redistribuir</button>
+            <button type="button" class="importar-repositorio">Importar do repositório</button>
+          </div>
+          <p class="aviso-progressao" aria-live="polite"></p>
+          <div class="grupo-backup-progressao" hidden>
+            <label>Backup original <select class="selecionar-backup" aria-label="Selecionar backup anterior à progressão"></select></label>
+            <button type="button" class="baixar-backup-progressao">Baixar backup</button>
+          </div>
+        </div>
+      </details>
       <form class="cartao-ficha" autocomplete="off">
         <section class="area-retrato" aria-label="Espaço para foto do personagem">
           <label class="moldura-retrato">
@@ -42,7 +61,7 @@
           <div class="metadados-personagem">
             <label class="metadado metadado-nivel">
               <span>Nível</span>
-              <input type="number" name="nivel" min="1" value="1" aria-label="Nível do personagem">
+              <input type="number" name="nivel" min="1" value="1" aria-label="Nível do personagem" readonly>
             </label>
             <label class="metadado metadado-classe">
               <span>Classe</span>
@@ -82,7 +101,7 @@
                 <span class="valores-recurso">
                   <input class="valor-recurso" type="number" name="vida-atual" min="0" aria-label="Vida atual">
                   <span aria-hidden="true">/</span>
-                  <input class="valor-recurso" type="number" name="vida-maxima" min="0" aria-label="Vida máxima">
+                  <input class="valor-recurso" type="number" name="vida-maxima" min="0" aria-label="Vida máxima" readonly>
                 </span>
                 <svg class="icone-recurso" viewBox="0 0 24 24" role="img" aria-label="Vida">
                   <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1 7.8 7.8 7.8-7.8 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/>
@@ -92,7 +111,7 @@
                 <span class="valores-recurso">
                   <input class="valor-recurso" type="number" name="determinacao-atual" min="0" aria-label="Determinação atual">
                   <span aria-hidden="true">/</span>
-                  <input class="valor-recurso" type="number" name="determinacao-maxima" min="0" aria-label="Determinação máxima">
+                  <input class="valor-recurso" type="number" name="determinacao-maxima" min="0" aria-label="Determinação máxima" readonly>
                 </span>
                 <svg class="icone-recurso" viewBox="0 0 24 24" role="img" aria-label="Determinação">
                   <path d="M12 5.5a3.5 3.5 0 0 0-6.8-1.2 3.7 3.7 0 0 0-1.7 6.9A3.5 3.5 0 0 0 5 17.8 3.5 3.5 0 0 0 12 18V5.5Zm0 0a3.5 3.5 0 0 1 6.8-1.2 3.7 3.7 0 0 1 1.7 6.9 3.5 3.5 0 0 1-1.5 6.6A3.5 3.5 0 0 1 12 18V5.5Z"/>
@@ -111,6 +130,15 @@
           <div class="lista-habilidades"></div>
         </section>
       </form>
+      <details class="painel-equipamentos" inert>
+        <summary>Armas, rituais e armaduras</summary>
+        <div class="conteudo-equipamentos">
+          <label class="escolha-armadura">Armadura equipada <select class="armadura-equipada"></select></label>
+          <p>O bônus da armadura equipada substitui a Defesa. Ao removê-la, a Defesa anterior é restaurada.</p>
+          <div class="grupos-equipamentos"></div>
+          <p class="status-equipamentos" role="status" aria-live="polite"></p>
+        </div>
+      </details>
       <p class="dica-toque-dados">Toque em um dado para jogar. Mantenha pressionado para selecionar vários.</p>
       <div id="acoes-ficha" class="barra-acoes-ficha esconder" aria-label="Ações da ficha">
         <div class="grupo-acoes-ficha">
@@ -118,6 +146,7 @@
           <button class="botao-criar-personagem" type="button">Criar personagem</button>
           <button class="botao-ficha" type="button" data-acao="exportar">Exportar Ficha</button>
           <button class="botao-ficha" type="button" data-acao="importar">Importar Ficha</button>
+          <button class="botao-ficha" type="button" data-acao="progressao">Progressão</button>
           <button class="botao-ficha botao-limpar-ficha" type="button" data-acao="limpar">Limpar Ficha</button>
           <button class="botao-ficha editar-ficha" type="button">Editar personagem</button>
           <a class="botao-ficha voltar-menu-jogavel" href="menu-ficha.html">Voltar ao menu</a>
@@ -127,6 +156,21 @@
       </div>
     </div>
   </main>
+
+  <dialog class="menu-ficha-dialog dialogo-importar-repositorio" aria-labelledby="titulo-importar-repositorio">
+    <div class="menu-ficha-dialog-conteudo">
+      <h2 id="titulo-importar-repositorio">Importar do repositório</h2>
+      <p class="menu-ficha-dialog-descricao">A ficha selecionada substituirá a atual. Antes da alteração, uma cópia da ficha atual será guardada neste navegador.</p>
+      <label class="menu-ficha-select-label" for="personagem-repositorio">Personagem</label>
+      <select id="personagem-repositorio" disabled><option value="">Carregando personagens...</option></select>
+      <p class="menu-ficha-dialog-status" role="status" aria-live="polite"></p>
+      <button class="menu-ficha-dialog-retry" type="button" hidden>Tentar novamente</button>
+      <div class="menu-ficha-dialog-acoes">
+        <button class="menu-ficha-dialog-cancelar" type="button">Cancelar</button>
+        <button class="menu-ficha-dialog-confirmar" type="button" disabled>Substituir ficha</button>
+      </div>
+    </div>
+  </dialog>
 
   <p id="instrucoes-rolagem" class="texto-acessivel">Clique ou pressione Enter para jogar. Segure Ctrl e clique ou pressione Enter nos dados para selecioná-los; solte Ctrl para jogá-los juntos. Em telas de toque, mantenha um dado pressionado para selecionar vários e depois toque em Jogar selecionados.</p>
   <p id="status-selecao-dados" class="texto-acessivel" role="status" aria-live="polite"></p>
@@ -150,6 +194,9 @@
   <script src="armazenamento-fichas.js?v=1"></script>
   <script src="metadados-ficha.js?v=1"></script>
   <script src="habilidades-ficha.js?v=1"></script>
+  <script src="equipamentos-ficha.js?v=1"></script>
+  <script src="progressao-ficha.js?v=11"></script>
+  <script src="repositorio-fichas.js?v=2"></script>
   <script>
     const botaoTelaCheia = document.querySelector(".botao-tela-cheia");
     const statusTelaCheia = document.querySelector(".status-tela-cheia");
@@ -193,7 +240,8 @@
       const valor = Math.min(20, Math.max(2, Math.round((valorInformado - 2) / 2) * 2 + 2));
       botao.value = valor;
       botao.textContent = valor;
-      botao.setAttribute("aria-label", `Jogar ${botao.dataset.nome}, ${valor === 2 ? "moeda" : `d${valor}`}`);
+      const descricao = valor === 2 ? "moeda" : `${progressaoFicha.quantidadeDados(valor)}d${valor}`;
+      botao.setAttribute("aria-label", `Jogar ${botao.dataset.nome}, ${descricao}`);
       botao.closest(".dado-pericia").dataset.lados = valor;
     }
 
@@ -435,6 +483,8 @@
     const statusFicha = document.querySelector(".status-ficha");
     const statusJogavel = document.querySelector(".status-personagem-jogavel");
     const botaoTentarPersonagem = document.querySelector(".botao-tentar-personagem");
+    const avisoNivelRepositorio = document.querySelector(".aviso-nivel-repositorio");
+    const tentarNivelRepositorio = document.querySelector(".verificar-nivel-repositorio");
     const nivelPersonagem = document.querySelector(".metadado-nivel input");
     const parametrosFicha = new URLSearchParams(window.location.search);
     const arquivoPersonagem = parametrosFicha.get("personagem");
@@ -444,9 +494,12 @@
     const chaveFicha = `ficha-rpg-jogavel-v1:${fichaNPC ? "npc:" : ""}${arquivoPersonagem || "local"}`;
     const chaveBanco = idLocal || `remoto:${fichaNPC ? "npc:" : ""}${arquivoPersonagem}`;
     let retratoBase64 = null;
+    let origemRepositorio = null;
+    let verificacaoNivel = 0;
     let temporizadorSalvamento;
     let filaSalvamento = Promise.resolve();
     let fichaCarregada = false;
+    formFicha.inert = true;
 
     function ajustarLargurasValoresRecursos() {
       formFicha.querySelectorAll(".valores-recurso .valor-recurso").forEach((input) => {
@@ -495,7 +548,9 @@
           custo: habilidade.querySelector(".custo-habilidade input").value,
           descricao: habilidade.querySelector(".descricao-poder textarea").value
         })),
-        retrato: retratoBase64
+        equipamentos: equipamentos.coletar(),
+        retrato: retratoBase64,
+        origemRepositorio
       };
     }
 
@@ -519,6 +574,8 @@
 
     function validarDadosFicha(dados) {
       if (!ehObjeto(dados) || dados.schemaVersion !== 1 || !ehObjeto(dados.identificacao)) return false;
+      if (!equipamentosFicha.valido(dados.equipamentos)) return false;
+      if (dados.origemRepositorio != null && !repositorioFichas.origemValida(dados.origemRepositorio)) return false;
 
       const identificacaoValida = ["nome", "nivel", "classe", "subclasse"].every((campo) => {
         return typeof dados.identificacao[campo] === "string";
@@ -574,6 +631,9 @@
     }
 
     function preencherDadosFicha(dados) {
+      verificacaoNivel += 1;
+      avisoNivelRepositorio.hidden = true;
+      origemRepositorio = dados.origemRepositorio || null;
       nomePersonagem.textContent = dados.identificacao.nome;
       nivelPersonagem.value = dados.identificacao.nivel;
       classePersonagem.value = dados.identificacao.classe;
@@ -591,6 +651,7 @@
       });
 
       recriarHabilidades(dados.habilidades);
+      equipamentos.carregar(dados.equipamentos);
       atualizarPreviewRetrato(dados.retrato);
       ajustarLargurasValoresRecursos();
       ajustarNomePersonagem();
@@ -612,6 +673,7 @@
         mostrarStatusFicha("Aguarde o carregamento da ficha antes de salvar.", "erro");
         return Promise.resolve(false);
       }
+      if (!progressao.podeSalvar() || !equipamentos.podeSalvar()) return Promise.resolve(false);
       const dados = coletarDadosFicha();
       filaSalvamento = filaSalvamento.then(async () => {
         try {
@@ -652,6 +714,9 @@
     });
 
     function reiniciarFicha() {
+      verificacaoNivel += 1;
+      avisoNivelRepositorio.hidden = true;
+      origemRepositorio = null;
       formFicha.reset();
       nomePersonagem.textContent = "";
       formFicha.querySelectorAll(".grade-atributos .dado-valor, .grade-pericias .dado-valor").forEach((botao) => {
@@ -659,13 +724,17 @@
         atualizarValorDado(botao);
       });
       recriarHabilidades(Array.from({ length: 4 }, () => ({ nome: "", custo: "", descricao: "" })));
+      equipamentos.carregar(undefined);
       atualizarPreviewRetrato(null);
       ajustarLargurasValoresRecursos();
       ajustarNomePersonagem();
       ajustarLargurasMetadados();
+      progressao.inicializarRecursos();
+      progressao.habilitar();
     }
 
     function exportarFicha() {
+      if (!progressao.podeSalvar() || !equipamentos.podeSalvar()) return;
       const dados = coletarDadosFicha();
       const nomeSeguro = (dados.identificacao.nome || "personagem")
         .normalize("NFD")
@@ -692,6 +761,10 @@
         arquivoImportarFicha.value = "";
       });
       leitor.addEventListener("load", async () => {
+        formFicha.inert = true;
+        document.querySelector(".painel-equipamentos").inert = true;
+        document.querySelector(".painel-progressao").inert = true;
+        botoesAcaoFicha.inert = true;
         try {
           const dados = JSON.parse(leitor.result);
           if (!validarDadosFicha(dados)) {
@@ -699,15 +772,48 @@
             return;
           }
 
+          clearTimeout(temporizadorSalvamento);
+          await filaSalvamento;
+          await progressao.preparar(dados, true);
           preencherDadosFicha(dados);
+          progressao.habilitar();
           if (await salvarDadosFicha()) mostrarStatusFicha("Ficha importada e salva neste navegador.", "sucesso");
         } catch (erro) {
-          mostrarStatusFicha(`O arquivo JSON é inválido: ${erro.message}`, "erro");
+          mostrarStatusFicha(`Não foi possível importar a ficha: ${erro.message}`, "erro");
         } finally {
+          formFicha.inert = false;
+          document.querySelector(".painel-equipamentos").inert = !fichaCarregada;
+          document.querySelector(".painel-progressao").inert = false;
+          botoesAcaoFicha.inert = false;
           arquivoImportarFicha.value = "";
         }
       });
       leitor.readAsText(arquivo, "UTF-8");
+    }
+
+    async function importarDoRepositorio(dados, origem) {
+      if (!validarDadosFicha(dados)) throw new Error("A ficha do repositório não corresponde ao formato esperado.");
+      if (!progressao.podeSalvar() || !equipamentos.podeSalvar()) throw new Error("Conclua a edição dos valores antes de importar.");
+      formFicha.inert = true;
+      document.querySelector(".painel-equipamentos").inert = true;
+      document.querySelector(".painel-progressao").inert = true;
+      botoesAcaoFicha.inert = true;
+      try {
+        clearTimeout(temporizadorSalvamento);
+        await filaSalvamento;
+        await progressao.guardarBackup(coletarDadosFicha());
+        dados = { ...dados, origemRepositorio: origem };
+        await progressao.preparar(dados, true);
+        await armazenamentoFichas.salvar(chaveBanco, dados, true);
+        preencherDadosFicha(dados);
+        progressao.habilitar();
+        mostrarStatusFicha("Ficha importada do repositório e salva neste navegador.", "sucesso");
+      } finally {
+        formFicha.inert = !fichaCarregada;
+        document.querySelector(".painel-equipamentos").inert = !fichaCarregada;
+        document.querySelector(".painel-progressao").inert = false;
+        botoesAcaoFicha.inert = false;
+      }
     }
 
     formFicha.addEventListener("input", agendarSalvamentoFicha);
@@ -750,6 +856,7 @@
       }
       if (acao === "exportar") exportarFicha();
       if (acao === "importar") arquivoImportarFicha.click();
+      if (acao === "progressao") progressao.mostrar();
       if (acao === "limpar") {
         if (!confirm("Tem certeza de que deseja limpar a ficha e apagar os dados salvos?")) return;
         try {
@@ -767,8 +874,66 @@
 
     arquivoImportarFicha.addEventListener("change", () => {
       const arquivo = arquivoImportarFicha.files[0];
-      if (arquivo) importarFicha(arquivo);
+      if (arquivo) {
+        verificacaoNivel += 1;
+        importarFicha(arquivo);
+      }
     });
+
+    async function atualizarNivelRepositorio(dados, verificacao) {
+      const nivelRemoto = dados?.identificacao?.nivel;
+      if (!progressaoFicha.nivelValido(nivelRemoto)) {
+        throw new Error("O nível da ficha no repositório é inválido.");
+      }
+      if (Number(nivelRemoto) === Number(nivelPersonagem.value)) {
+        avisoNivelRepositorio.hidden = true;
+        return;
+      }
+      if (!progressao.podeSalvar() || !equipamentos.podeSalvar()) throw new Error("Conclua a edição dos valores antes de atualizar o nível.");
+
+      formFicha.inert = true;
+      document.querySelector(".painel-equipamentos").inert = true;
+      document.querySelector(".painel-progressao").inert = true;
+      botoesAcaoFicha.inert = true;
+      let atualizado = false;
+      try {
+        clearTimeout(temporizadorSalvamento);
+        await filaSalvamento;
+        if (verificacao !== verificacaoNivel) return;
+        const dadosLocais = progressaoFicha.comNivel(coletarDadosFicha(), nivelRemoto);
+        await progressao.preparar(dadosLocais, true);
+        if (verificacao !== verificacaoNivel) return;
+        await armazenamentoFichas.salvar(chaveBanco, dadosLocais, true);
+        nivelPersonagem.value = dadosLocais.identificacao.nivel;
+        progressao.habilitar();
+        ajustarLargurasMetadados();
+        avisoNivelRepositorio.hidden = true;
+        atualizado = true;
+        mostrarStatusFicha("Nível atualizado do repositório.", "sucesso");
+      } finally {
+        formFicha.inert = !fichaCarregada;
+        document.querySelector(".painel-equipamentos").inert = !fichaCarregada;
+        document.querySelector(".painel-progressao").inert = false;
+        botoesAcaoFicha.inert = false;
+        if (!atualizado && verificacao === verificacaoNivel) agendarSalvamentoFicha();
+      }
+    }
+
+    async function verificarNivelRepositorio(dadosRecebidos) {
+      if (!origemRepositorio) return;
+      const origem = origemRepositorio;
+      const atual = ++verificacaoNivel;
+      try {
+        const dados = dadosRecebidos || await repositorioFichas.ler(origem.pasta, origem.arquivo);
+        if (atual !== verificacaoNivel) return;
+        await atualizarNivelRepositorio(dados, atual);
+      } catch (erro) {
+        if (atual !== verificacaoNivel) return;
+        avisoNivelRepositorio.querySelector("p").textContent = `Não foi possível atualizar o nível pelo repositório: ${erro.message}`;
+        tentarNivelRepositorio.hidden = false;
+        avisoNivelRepositorio.hidden = false;
+      }
+    }
 
     async function carregarPersonagemSelecionado() {
       botaoTentarPersonagem.hidden = true;
@@ -787,34 +952,24 @@
         const dadosSalvos = await armazenamentoFichas.ler(chaveBanco);
         if (dadosSalvos) {
           if (!validarDadosFicha(dadosSalvos)) throw new Error("Os dados salvos da ficha são inválidos.");
+          if (dadosSalvos.origemRepositorio === undefined && !idLocal && arquivoPersonagem) {
+            dadosSalvos.origemRepositorio = { pasta: pastaPersonagem, arquivo: arquivoPersonagem };
+          }
+          await progressao.preparar(dadosSalvos);
           preencherDadosFicha(dadosSalvos);
+          progressao.habilitar();
           fichaCarregada = true;
+          formFicha.inert = false;
+          document.querySelector(".painel-equipamentos").inert = false;
           mostrarStatusFicha("Ficha carregada deste navegador.", "sucesso");
+          verificarNivelRepositorio();
           return;
         }
         if (idLocal) throw new Error("Esta ficha não foi encontrada neste navegador.");
 
-        const url = `https://raw.githubusercontent.com/Alex3397/LancerLore/main/${pastaPersonagem}/${encodeURIComponent(arquivoPersonagem)}`;
-        let resposta;
-        try {
-          resposta = await fetch(url);
-        } catch (erro) {
-          if (!(erro instanceof TypeError)) throw erro;
-          console.warn("Não foi possível acessar a ficha diretamente; tentando a API do GitHub.", erro);
+        const dadosRemotos = await repositorioFichas.ler(pastaPersonagem, arquivoPersonagem, () => {
           mostrarStatusFicha("Conexão direta indisponível; tentando pela API do GitHub.");
-          const urlApi = `https://api.github.com/repos/Alex3397/LancerLore/contents/${pastaPersonagem}/${encodeURIComponent(arquivoPersonagem)}?ref=main`;
-          try {
-            resposta = await fetch(urlApi, { headers: { Accept: "application/vnd.github.raw+json" } });
-          } catch (erroApi) {
-            if (!(erroApi instanceof TypeError)) throw erroApi;
-            throw new Error(`Não foi possível conectar ao GitHub. Verifique a internet, a data e hora do aparelho e a segurança da conexão. (${erroApi.message})`);
-          }
-        }
-        if (!resposta.ok) {
-          throw new Error(`O GitHub respondeu com HTTP ${resposta.status}.`);
-        }
-
-        const dadosRemotos = await resposta.json();
+        });
         if (!validarDadosFicha(dadosRemotos)) {
           throw new Error("A ficha do repositório não corresponde ao formato esperado.");
         }
@@ -831,22 +986,57 @@
             retrato: dadosLocais.retrato || dadosRemotos.retrato
           };
         }
+        dadosParaPreencher = {
+          ...dadosParaPreencher,
+          origemRepositorio: { pasta: pastaPersonagem, arquivo: arquivoPersonagem }
+        };
 
+        await progressao.preparar(dadosParaPreencher);
         preencherDadosFicha(dadosParaPreencher);
         await armazenamentoFichas.salvar(chaveBanco, dadosParaPreencher, true);
         fichaCarregada = true;
+        document.querySelector(".painel-equipamentos").inert = false;
+        progressao.habilitar();
+        formFicha.inert = false;
         const nomePersonagem = dadosParaPreencher.identificacao.nome.replace(/\s+/g, " ").trim();
         mostrarStatusFicha(`Ficha de ${nomePersonagem || "personagem"} carregada.`, "sucesso");
+        verificarNivelRepositorio(dadosRemotos);
       } catch (erro) {
         mostrarStatusFicha(`Não foi possível carregar o personagem: ${erro.message}`, "erro");
         botaoTentarPersonagem.hidden = false;
       }
     }
 
+    const equipamentos = criarInterfaceEquipamentos({
+      raiz: document.querySelector(".painel-equipamentos"),
+      defesa: formFicha.querySelector('[name="defesa"]'),
+      aoAlterar: agendarSalvamentoFicha,
+      aoAtualizarDefesa: ajustarLargurasValoresRecursos
+    });
+    const progressao = criarInterfaceProgressao({
+      formulario: formFicha,
+      chave: chaveBanco,
+      atualizarDado: atualizarValorDado,
+      agendarSalvamento: agendarSalvamentoFicha,
+      mostrarStatus: mostrarStatusFicha,
+      atualizarRecursos: ajustarLargurasValoresRecursos
+    });
+    const importadorRepositorio = criarImportadorRepositorio({
+      pasta: () => origemRepositorio?.pasta || pastaPersonagem,
+      importar: importarDoRepositorio
+    });
+    document.querySelector(".importar-repositorio").addEventListener("click", () => {
+      if (fichaCarregada) {
+        verificacaoNivel += 1;
+        importadorRepositorio.abrir();
+      }
+      else mostrarStatusFicha("Aguarde o carregamento da ficha antes de continuar.", "erro");
+    });
+    tentarNivelRepositorio.addEventListener("click", () => verificarNivelRepositorio());
     botaoTentarPersonagem.addEventListener("click", carregarPersonagemSelecionado);
     document.addEventListener("DOMContentLoaded", carregarPersonagemSelecionado);
   </script>
-  <script src="dado-3d.js?v=5"></script>
-  <script src="rolagem-dados.js?v=7"></script>
+  <script src="dado-3d.js?v=6"></script>
+  <script src="rolagem-dados.js?v=12"></script>
 </body>
 </html>

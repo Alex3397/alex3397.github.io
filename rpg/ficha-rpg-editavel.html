@@ -7,7 +7,7 @@
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <title>Ficha de Personagem Editável | RPG</title>
   <link rel="stylesheet" href="../styles.css?v=17">
-  <link rel="stylesheet" href="ficha-rpg.css?v=3-custos-1">
+  <link rel="stylesheet" href="ficha-rpg.css?v=9-equipamentos">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&display=swap" rel="stylesheet">
@@ -16,6 +16,21 @@
 <body class="corpo ficha-pagina">
   <main class="moldura ficha-moldura">
     <div class="cv ficha-cv">
+      <details class="painel-progressao" aria-label="Progressão do personagem">
+        <summary class="resumo-progressao" aria-live="polite">Carregando progressão...</summary>
+        <div class="conteudo-progressao">
+          <div class="acoes-progressao">
+            <button type="button" class="subir-nivel" disabled>Subir nível</button>
+            <button type="button" class="redistribuir-pontos" aria-pressed="false" disabled>Redistribuir</button>
+            <button type="button" class="importar-repositorio">Importar do repositório</button>
+          </div>
+          <p class="aviso-progressao" aria-live="polite"></p>
+          <div class="grupo-backup-progressao" hidden>
+            <label>Backup original <select class="selecionar-backup" aria-label="Selecionar backup anterior à progressão"></select></label>
+            <button type="button" class="baixar-backup-progressao">Baixar backup</button>
+          </div>
+        </div>
+      </details>
       <form class="cartao-ficha" autocomplete="off">
         <section class="area-retrato" aria-label="Espaço para foto do personagem">
           <label class="moldura-retrato">
@@ -56,18 +71,18 @@
         <section class="coluna-poderes">
           <div class="grade-status">
             <div class="grade-atributos">
-              <label class="atributo">
+              <div class="atributo">
                 <span class="dado-pericia" data-lados="2"><input class="valor-atributo dado-valor" type="number" name="fisico" min="2" max="20" step="2" value="2" aria-label="Valor de Físico"></span>
                 <span class="texto-atributo" aria-hidden="true"><span>F</span><span>í</span><span>s</span><span>i</span><span>c</span><span>o</span></span>
-              </label>
-              <label class="atributo">
+              </div>
+              <div class="atributo">
                 <span class="dado-pericia" data-lados="2"><input class="valor-atributo dado-valor" type="number" name="mente" min="2" max="20" step="2" value="2" aria-label="Valor de Mente"></span>
                 <span class="texto-atributo" aria-hidden="true"><span>M</span><span>e</span><span>n</span><span>t</span><span>e</span></span>
-              </label>
-              <label class="atributo">
+              </div>
+              <div class="atributo">
                 <span class="dado-pericia" data-lados="2"><input class="valor-atributo dado-valor" type="number" name="emocao" min="2" max="20" step="2" value="2" aria-label="Valor de Emoção"></span>
                 <span class="texto-atributo" aria-hidden="true"><span>E</span><span>m</span><span>o</span><span>ç</span><span>ã</span><span>o</span></span>
-              </label>
+              </div>
             </div>
 
             <div class="grade-recursos">
@@ -75,7 +90,7 @@
                 <span class="valores-recurso">
                   <input class="valor-recurso" type="number" name="vida-atual" min="0" aria-label="Vida atual">
                   <span aria-hidden="true">/</span>
-                  <input class="valor-recurso" type="number" name="vida-maxima" min="0" aria-label="Vida máxima">
+                  <input class="valor-recurso" type="number" name="vida-maxima" min="0" aria-label="Vida máxima" readonly>
                 </span>
                 <svg class="icone-recurso" viewBox="0 0 24 24" role="img" aria-label="Vida">
                   <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1 7.8 7.8 7.8-7.8 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/>
@@ -85,7 +100,7 @@
                 <span class="valores-recurso">
                   <input class="valor-recurso" type="number" name="determinacao-atual" min="0" aria-label="Determinação atual">
                   <span aria-hidden="true">/</span>
-                  <input class="valor-recurso" type="number" name="determinacao-maxima" min="0" aria-label="Determinação máxima">
+                  <input class="valor-recurso" type="number" name="determinacao-maxima" min="0" aria-label="Determinação máxima" readonly>
                 </span>
                 <svg class="icone-recurso" viewBox="0 0 24 24" role="img" aria-label="Determinação">
                   <path d="M12 5.5a3.5 3.5 0 0 0-6.8-1.2 3.7 3.7 0 0 0-1.7 6.9A3.5 3.5 0 0 0 5 17.8 3.5 3.5 0 0 0 12 18V5.5Zm0 0a3.5 3.5 0 0 1 6.8-1.2 3.7 3.7 0 0 1 1.7 6.9 3.5 3.5 0 0 1-1.5 6.6A3.5 3.5 0 0 1 12 18V5.5Z"/>
@@ -104,12 +119,22 @@
           <div class="lista-habilidades"></div>
         </section>
       </form>
+      <details class="painel-equipamentos" inert>
+        <summary>Armas, rituais e armaduras</summary>
+        <div class="conteudo-equipamentos">
+          <label class="escolha-armadura">Armadura equipada <select class="armadura-equipada"></select></label>
+          <p>O bônus da armadura equipada substitui a Defesa. Ao removê-la, a Defesa anterior é restaurada.</p>
+          <div class="grupos-equipamentos"></div>
+          <p class="status-equipamentos" role="status" aria-live="polite"></p>
+        </div>
+      </details>
       <div class="barra-acoes-ficha" aria-label="Ações da ficha">
         <div class="grupo-acoes-ficha">
           <button class="botao-adicionar-habilidade" type="button">+ Adicionar habilidade</button>
           <button class="botao-criar-personagem" type="button">Criar personagem</button>
           <button class="botao-ficha" type="button" data-acao="exportar">Exportar Ficha</button>
           <button class="botao-ficha" type="button" data-acao="importar">Importar Ficha</button>
+          <button class="botao-ficha" type="button" data-acao="progressao">Progressão</button>
           <button class="botao-ficha botao-limpar-ficha" type="button" data-acao="limpar">Limpar Ficha</button>
           <input class="arquivo-importar-ficha" type="file" accept=".json,application/json" aria-label="Selecionar arquivo JSON da ficha" hidden>
         </div>
@@ -118,9 +143,27 @@
     </div>
   </main>
 
+  <dialog class="menu-ficha-dialog dialogo-importar-repositorio" aria-labelledby="titulo-importar-repositorio">
+    <div class="menu-ficha-dialog-conteudo">
+      <h2 id="titulo-importar-repositorio">Importar do repositório</h2>
+      <p class="menu-ficha-dialog-descricao">A ficha selecionada substituirá a atual. Antes da alteração, uma cópia da ficha atual será guardada neste navegador.</p>
+      <label class="menu-ficha-select-label" for="personagem-repositorio">Personagem</label>
+      <select id="personagem-repositorio" disabled><option value="">Carregando personagens...</option></select>
+      <p class="menu-ficha-dialog-status" role="status" aria-live="polite"></p>
+      <button class="menu-ficha-dialog-retry" type="button" hidden>Tentar novamente</button>
+      <div class="menu-ficha-dialog-acoes">
+        <button class="menu-ficha-dialog-cancelar" type="button">Cancelar</button>
+        <button class="menu-ficha-dialog-confirmar" type="button" disabled>Substituir ficha</button>
+      </div>
+    </div>
+  </dialog>
+
   <script src="armazenamento-fichas.js?v=1"></script>
   <script src="metadados-ficha.js?v=1"></script>
   <script src="habilidades-ficha.js?v=1"></script>
+  <script src="equipamentos-ficha.js?v=1"></script>
+  <script src="progressao-ficha.js?v=11"></script>
+  <script src="repositorio-fichas.js?v=2"></script>
   <script>
     const pericias = {
       esquerdo: ["Acrobacia", "Animais", "Aptidão", "Atletismo", "Bruxaria", "Carisma", "Crime", "Disciplina", "Enganação", "Furtividade"],
@@ -344,6 +387,7 @@
     const chaveEdicao = idLocal || `remoto:${fichaNPC ? "npc:" : ""}${arquivoPersonagem}`;
     let fichaPronta = false;
     let retratoBase64 = null;
+    let origemRepositorio = null;
     let temporizadorSalvamento;
     let filaSalvamento = Promise.resolve();
     botaoCriarPersonagem.disabled = true;
@@ -381,7 +425,9 @@
           custo: habilidade.querySelector(".custo-habilidade input").value,
           descricao: habilidade.querySelector(".descricao-poder textarea").value
         })),
-        retrato: retratoBase64
+        equipamentos: equipamentos.coletar(),
+        retrato: retratoBase64,
+        origemRepositorio
       };
     }
 
@@ -405,6 +451,8 @@
 
     function validarDadosFicha(dados) {
       if (!ehObjeto(dados) || dados.schemaVersion !== 1 || !ehObjeto(dados.identificacao)) return false;
+      if (!equipamentosFicha.valido(dados.equipamentos)) return false;
+      if (dados.origemRepositorio != null && !repositorioFichas.origemValida(dados.origemRepositorio)) return false;
 
       const identificacaoValida = ["nome", "nivel", "classe", "subclasse"].every((campo) => {
         return typeof dados.identificacao[campo] === "string";
@@ -459,6 +507,7 @@
     }
 
     function preencherDadosFicha(dados) {
+      origemRepositorio = dados.origemRepositorio || null;
       nomePersonagem.value = dados.identificacao.nome;
       nivelPersonagem.value = dados.identificacao.nivel;
       classePersonagem.value = dados.identificacao.classe;
@@ -476,6 +525,7 @@
       });
 
       recriarHabilidades(dados.habilidades);
+      equipamentos.carregar(dados.equipamentos);
       atualizarPreviewRetrato(dados.retrato);
       ajustarNomePersonagem();
       ajustarLargurasMetadados();
@@ -487,6 +537,7 @@
     }
 
     function salvarDadosFicha() {
+      if (!fichaPronta || !progressao.podeSalvar() || !equipamentos.podeSalvar()) return Promise.resolve(false);
       const dados = coletarDadosFicha();
       filaSalvamento = filaSalvamento.then(async () => {
         try {
@@ -514,8 +565,13 @@
           }
           const dados = await armazenamentoFichas.ler(chaveEdicao);
           if (!dados) throw new Error("Esta ficha não foi encontrada neste navegador.");
+          if (dados.origemRepositorio === undefined && arquivoPersonagem) {
+            dados.origemRepositorio = { pasta: fichaNPC ? "NPCs" : "Personagens", arquivo: arquivoPersonagem };
+          }
           if (!validarDadosFicha(dados)) throw new Error("Os dados salvos da ficha são inválidos.");
+          await progressao.preparar(dados);
           preencherDadosFicha(dados);
+          progressao.habilitar();
           fichaPronta = true;
           return;
         }
@@ -523,6 +579,9 @@
         const fichaAntiga = dados ? null : localStorage.getItem(chaveFicha);
         if (fichaAntiga) dados = JSON.parse(fichaAntiga);
         if (!dados) {
+          await progressao.preparar(coletarDadosFicha());
+          progressao.inicializarRecursos();
+          progressao.habilitar();
           fichaPronta = true;
           return;
         }
@@ -530,34 +589,41 @@
           mostrarStatusFicha("Os dados salvos da ficha estão inválidos. Importe um backup JSON válido.", "erro");
           return;
         }
+        await progressao.preparar(dados);
         preencherDadosFicha(dados);
         if (fichaAntiga) {
           await armazenamentoFichas.salvar(chaveRascunho, dados);
           localStorage.removeItem(chaveFicha);
         }
+        progressao.habilitar();
         fichaPronta = true;
       } catch (erro) {
         mostrarStatusFicha(`Não foi possível carregar os dados salvos: ${erro.message}`, "erro");
       } finally {
-        if (!modoEdicao) fichaPronta = true;
         formFicha.inert = !fichaPronta;
+        document.querySelector(".painel-equipamentos").inert = !fichaPronta;
         botaoCriarPersonagem.disabled = !fichaPronta;
       }
     }
 
     function reiniciarFicha() {
+      origemRepositorio = null;
       formFicha.reset();
       formFicha.querySelectorAll(".grade-atributos .dado-valor, .grade-pericias .dado-valor").forEach((input) => {
         input.value = "2";
         atualizarValorDado(input);
       });
       recriarHabilidades(Array.from({ length: 4 }, () => ({ nome: "", custo: "", descricao: "" })));
+      equipamentos.carregar(undefined);
       atualizarPreviewRetrato(null);
       ajustarNomePersonagem();
       ajustarLargurasMetadados();
+      progressao.inicializarRecursos();
+      progressao.habilitar();
     }
 
     function exportarFicha() {
+      if (!progressao.podeSalvar() || !equipamentos.podeSalvar()) return;
       const dados = coletarDadosFicha();
       const nomeSeguro = (dados.identificacao.nome || "personagem")
         .normalize("NFD")
@@ -584,6 +650,10 @@
         arquivoImportarFicha.value = "";
       });
       leitor.addEventListener("load", async () => {
+        formFicha.inert = true;
+        document.querySelector(".painel-equipamentos").inert = true;
+        document.querySelector(".painel-progressao").inert = true;
+        botoesAcaoFicha.inert = true;
         try {
           const dados = JSON.parse(leitor.result);
           if (!validarDadosFicha(dados)) {
@@ -591,15 +661,48 @@
             return;
           }
 
+          clearTimeout(temporizadorSalvamento);
+          await filaSalvamento;
+          await progressao.preparar(dados, true);
           preencherDadosFicha(dados);
+          progressao.habilitar();
           if (await salvarDadosFicha()) mostrarStatusFicha("Ficha importada e salva neste navegador.", "sucesso");
         } catch (erro) {
-          mostrarStatusFicha(`O arquivo JSON é inválido: ${erro.message}`, "erro");
+          mostrarStatusFicha(`Não foi possível importar a ficha: ${erro.message}`, "erro");
         } finally {
+          formFicha.inert = !fichaPronta;
+          document.querySelector(".painel-equipamentos").inert = !fichaPronta;
+          document.querySelector(".painel-progressao").inert = false;
+          botoesAcaoFicha.inert = false;
           arquivoImportarFicha.value = "";
         }
       });
       leitor.readAsText(arquivo, "UTF-8");
+    }
+
+    async function importarDoRepositorio(dados, origem) {
+      if (!validarDadosFicha(dados)) throw new Error("A ficha do repositório não corresponde ao formato esperado.");
+      if (!progressao.podeSalvar() || !equipamentos.podeSalvar()) throw new Error("Conclua a edição dos valores antes de importar.");
+      formFicha.inert = true;
+      document.querySelector(".painel-equipamentos").inert = true;
+      document.querySelector(".painel-progressao").inert = true;
+      botoesAcaoFicha.inert = true;
+      try {
+        clearTimeout(temporizadorSalvamento);
+        await filaSalvamento;
+        await progressao.guardarBackup(coletarDadosFicha());
+        dados = { ...dados, origemRepositorio: origem };
+        await progressao.preparar(dados, true);
+        await armazenamentoFichas.salvar(modoEdicao ? chaveEdicao : chaveRascunho, dados, modoEdicao);
+        preencherDadosFicha(dados);
+        progressao.habilitar();
+        mostrarStatusFicha("Ficha importada do repositório e salva neste navegador.", "sucesso");
+      } finally {
+        formFicha.inert = !fichaPronta;
+        document.querySelector(".painel-equipamentos").inert = !fichaPronta;
+        document.querySelector(".painel-progressao").inert = false;
+        botoesAcaoFicha.inert = false;
+      }
     }
 
     formFicha.addEventListener("input", agendarSalvamentoFicha);
@@ -627,6 +730,7 @@
           return;
         }
         const id = armazenamentoFichas.novoId();
+        await progressao.copiarBackups(id);
         await armazenamentoFichas.salvar(id, coletarDadosFicha(), true);
         window.location.href = `ficha-rpg-jogavel.html?local=${encodeURIComponent(id)}`;
       } catch (erro) {
@@ -662,6 +766,7 @@
       }
       if (acao === "exportar") exportarFicha();
       if (acao === "importar") arquivoImportarFicha.click();
+      if (acao === "progressao") progressao.mostrar();
       if (acao === "limpar") {
         if (!confirm("Tem certeza de que deseja limpar a ficha e apagar os dados salvos?")) return;
         try {
@@ -687,6 +792,28 @@
       if (arquivo) importarFicha(arquivo);
     });
 
+    const equipamentos = criarInterfaceEquipamentos({
+      raiz: document.querySelector(".painel-equipamentos"),
+      defesa: formFicha.querySelector('[name="defesa"]'),
+      aoAlterar: agendarSalvamentoFicha,
+      aoAtualizarDefesa: () => {}
+    });
+    const progressao = criarInterfaceProgressao({
+      formulario: formFicha,
+      chave: modoEdicao ? chaveEdicao : chaveRascunho,
+      atualizarDado: atualizarValorDado,
+      agendarSalvamento: agendarSalvamentoFicha,
+      mostrarStatus: mostrarStatusFicha,
+      atualizarRecursos: () => {}
+    });
+    const importadorRepositorio = criarImportadorRepositorio({
+      pasta: () => origemRepositorio?.pasta || (fichaNPC ? "NPCs" : "Personagens"),
+      importar: importarDoRepositorio
+    });
+    document.querySelector(".importar-repositorio").addEventListener("click", () => {
+      if (fichaPronta) importadorRepositorio.abrir();
+      else mostrarStatusFicha("Aguarde o carregamento da ficha antes de continuar.", "erro");
+    });
     document.addEventListener("DOMContentLoaded", carregarFichaSalva);
   </script>
 </body>

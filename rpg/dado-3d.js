@@ -264,6 +264,7 @@
       fase: indice * 0.7
     }));
     cenas.forEach((cena) => {
+      cena.canvasFicha.classList.toggle("dado-critico", Boolean(cena.critico));
       cena.canvasFicha.width = 120;
       cena.canvasFicha.height = 120;
       cena.contextoFicha = cena.canvasFicha.getContext("2d");

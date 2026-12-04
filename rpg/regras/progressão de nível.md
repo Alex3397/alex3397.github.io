@@ -4,18 +4,20 @@
 
 Todos os atributos (**Físico, Mente, Emoção**) e **20 perícias** começam no valor mínimo **2** (1 moeda) e evoluem em passos pares até o máximo **20** (6d20).
 
-| Valor na Ficha | Rolagem | Observação |
-| :--- | :--- | :--- |
-| **2** | **1d2** (Moeda) | Pior valor possível (início padrão) |
-| **4** | **2d4** | Sobe para 2 dados |
-| **6** | **2d6** | Aumenta o teto máximo |
-| **8** | **3d8** | Sobe para 3 dados |
-| **10** | **3d10** | Aumenta o teto máximo |
-| **12** | **4d12** | Sobe para 4 dados |
-| **14** | **4d14** | Aumenta o teto máximo |
-| **16** | **5d16** | Sobe para 5 dados |
-| **18** | **5d18** | Aumenta o teto máximo |
-| **20** | **6d20** | Valor máximo da ficha |
+| Valor na Ficha | Rolagem | Observação | Bonus |
+| :--- | :--- | :--- |  :--- |
+| **2** | **1d2** (Moeda) | Se for 2 o jogador ganha | +0 |
+| **4** | **2d4** | Sobe para 2 dados | +1 |
+| **6** | **2d6** | Aumenta o teto máximo | +2 |
+| **8** | **3d8** | Sobe para 3 dados | +2 |
+| **10** | **3d10** | Aumenta o teto máximo | +3 |
+| **12** | **4d12** | Sobe para 4 dados | +3 |
+| **14** | **4d14** | Aumenta o teto máximo | +4 |
+| **16** | **5d16** | Sobe para 5 dados | +4 |
+| **18** | **5d18** | Aumenta o teto máximo | +5 |
+| **20** | **6d20** | Valor máximo da ficha | +6 |
+
+O bonus só pode ser adicionado uma vez por rolagem, é usado o maior valor dos dados selecionados para calcular o resultado.
 
 ---
 
@@ -57,15 +59,17 @@ $$\text{Sanidade} = (3 \times \text{Mente}) + (3 \times \text{Emoção}) + (2 \t
 * **Exemplo (Mente 12, Emoção 12, Disciplina 8):** $(3 \times 12) + (3 \times 12) + (2 \times 8) = \mathbf{88\text{ SAN}}$
 * **Máximo (tudo em 20):** $(3 \times 20) + (3 \times 20) + (2 \times 20) = \mathbf{160\text{ SAN}}$
 
----
+### Tabela de Multiplicadores por Faixa de Nível
 
-## 4. Trava de Patamar por Nível (Opcional)
+| Faixa de Nível | Bônus ($B$) | Multiplicadores de Saúde (Fís / Vig / Sob) | Multiplicadores de Sanidade (Men / Emo / Dis) | Saúde Máxima (Tudo 20) | Sanidade Máxima (Tudo 20) | Bonus de dano | Soma dos maiores dados | Críticos | 
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Níveis 1 – 9** | +0 | 3x / 2x / 2x | 3x / 3x / 2x | 140 PV | 160 PD | +0 | 2 (Os 2 maiores dados) | 2 resultados iguais |
+| **Níveis 10 – 19** | +1 | 4x / 3x / 3x | 4x / 4x / 3x | 200 PV | 220 PD | +1 | 2 (Os 2 maiores dados) | 2 resultados iguais |
+| **Níveis 20 – 29** | +2 | 5x / 4x / 4x | 5x / 5x / 4x | 260 PV | 280 PD | +2 | 2 (Os 2 maiores dados) | 2 resultados iguais |
+| **Níveis 30 – 39** | +3 | 6x / 5x / 5x | 6x / 6x / 5x | 320 PV | 340 PD | +3 | 3 (Os 3 maiores dados) | 2 resultados iguais |
+| **Níveis 40 – 49** | +4 | 7x / 6x / 6x | 7x / 7x / 6x | 380 PV | 400 PD | +4 | 4 (Os 4 maiores dados) | 2 resultados iguais |
+| **Níveis 50 – 59** | +5 | 8x / 7x / 7x | 8x / 8x / 7x | 440 PV | 460 PD | +5 | 5 (Os 5 maiores dados) | 3 resultados iguais |
 
-Para evitar que jogadores concentrem todos os pontos em uma única perícia logo nos primeiros níveis, utilize os seguintes tetos de dado:
+A partir do nível 60, a soma dos maiores dados permanece limitada a 5.
 
-| Faixa de Nível | Valor Máximo Permitido | Rolagem Máxima |
-| :--- | :---: | :---: |
-| **Níveis 1 a 5** | **8** | 3d8 |
-| **Níveis 6 a 15** | **12** | 4d12 |
-| **Níveis 16 a 30** | **16** | 5d16 |
-| **Níveis 31 a 50+** | **20** | 6d20 |
+Para críticos, considere resultados iguais na margem crítica de dados do mesmo tipo: são necessários 2 resultados nos níveis 1 a 49 e 3 a partir do nível 50. O bônus de dano continua aumentando a cada 10 níveis, inclusive depois do nível 59.
