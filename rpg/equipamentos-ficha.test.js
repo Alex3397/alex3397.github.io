@@ -34,6 +34,15 @@ test("aceita os detalhes comuns e rejeita valores inválidos em qualquer equipam
   }
 });
 
+test("preserva e valida o tipo de efeito de rituais sem invalidar fichas antigas", () => {
+  const dados = equipamentos.vazio();
+  for (const tipoEfeito of [undefined, "dano", "cura"]) {
+    assert.equal(equipamentos.valido({ ...dados, rituais: [{ nome: "Ritual", bonus: "0", tipoEfeito }] }), true);
+  }
+  assert.equal(equipamentos.valido({ ...dados, rituais: [{ nome: "Ritual", bonus: "0", tipoEfeito: "outro" }] }), false);
+  assert.equal(equipamentos.unificarDados({ nome: "Ritual", bonus: "0", tipoEfeito: "cura", dano: "d4" }).tipoEfeito, "cura");
+});
+
 test("combina dados antigos de dano e cura sem alterar o item original", () => {
   const antigo = { nome: "Ritual", bonus: "2", dano: "2d6", cura: "1d8" };
   const unificado = equipamentos.unificarDados(antigo);

@@ -157,11 +157,13 @@
       contexto.beginPath();
       pontos.forEach(([x, y], indice) => indice ? contexto.lineTo(x, y) : contexto.moveTo(x, y));
       contexto.closePath();
-      contexto.fillStyle = dado.dano
+      contexto.fillStyle = dado.cura
+        ? (faceResultado ? "#8befa7" : `rgb(${Math.round(cor * 0.13)}, ${Math.round(cor * 0.65)}, ${Math.round(cor * 0.25)})`)
+        : dado.dano
         ? (faceResultado ? "#ff8585" : `rgb(${Math.round(cor * 0.8)}, ${Math.round(cor * 0.16)}, ${Math.round(cor * 0.2)})`)
         : (faceResultado ? "#ffe5a3" : `rgb(${cor}, ${Math.round(cor * 0.91)}, ${Math.round(cor * 0.72)})`);
       contexto.fill();
-      contexto.strokeStyle = dado.dano ? "#66000d" : (faceResultado ? "#a96a16" : "#765b2b");
+      contexto.strokeStyle = dado.cura ? "#07551a" : dado.dano ? "#66000d" : (faceResultado ? "#a96a16" : "#765b2b");
       contexto.lineWidth = faceResultado ? 2 : 1.4;
       contexto.stroke();
       if (face.numero === null || face.normalGirada[2] < 0.3) return;
@@ -171,7 +173,7 @@
       const altura = Math.max(...pontos.map((ponto) => ponto[1])) - Math.min(...pontos.map((ponto) => ponto[1]));
       const tamanhoFonte = Math.min(faceResultado ? 18 : lados === 2 ? 19 : lados >= 14 ? 12 : 15, altura * 0.65, largura * (numero >= 10 ? 0.7 : 1));
       if (tamanhoFonte < 7 && face.numero !== 1) return;
-      contexto.fillStyle = dado.dano ? "#fff3e8" : (faceResultado ? "#870025" : "#2b1920");
+      contexto.fillStyle = dado.cura || dado.dano ? "#fff3e8" : (faceResultado ? "#870025" : "#2b1920");
       contexto.font = `bold ${Math.max(7, tamanhoFonte)}px Georgia, serif`;
       contexto.textAlign = "center";
       contexto.textBaseline = "middle";
@@ -190,9 +192,9 @@
       contexto.lineTo(41, 99);
       contexto.arcTo(41, 94, 46, 94, 5);
       contexto.closePath();
-      contexto.fillStyle = "#520018";
+      contexto.fillStyle = dado.cura ? "#07551a" : "#520018";
       contexto.fill();
-      contexto.strokeStyle = dado.dano ? "#ff8585" : "#f4d276";
+      contexto.strokeStyle = dado.cura ? "#8befa7" : dado.dano ? "#ff8585" : "#f4d276";
       contexto.lineWidth = 2;
       contexto.stroke();
       contexto.fillStyle = "#fff8df";
@@ -237,7 +239,7 @@
       const origemX = esquerda + (largura - quantidadeNaLinha * tamanho) / 2;
       const x = origemX + (indice % colunas) * tamanho;
       const y = origemY + linha * tamanho;
-      const progressoDado = somenteDano && !cena.dano ? 1 : progresso;
+      const progressoDado = somenteDano && !cena.dano && !cena.cura ? 1 : progresso;
       let deslocamentoY = 0;
       if (progressoDado < 0.6) {
         const etapa = progressoDado / 0.6;
@@ -265,8 +267,9 @@
       fase: indice * 0.7
     }));
     cenas.forEach((cena) => {
-      cena.canvasFicha.classList.toggle("dado-critico", Boolean(cena.critico && !cena.dano));
+      cena.canvasFicha.classList.toggle("dado-critico", Boolean(cena.critico && !cena.dano && !cena.cura));
       cena.canvasFicha.classList.toggle("dado-critico-dano", Boolean(cena.critico && cena.dano));
+      cena.canvasFicha.classList.toggle("dado-critico-cura", Boolean(cena.critico && cena.cura));
       cena.canvasFicha.width = 120;
       cena.canvasFicha.height = 120;
       cena.contextoFicha = cena.canvasFicha.getContext("2d");
@@ -299,7 +302,7 @@
       if (inicio === undefined) inicio = instante;
       progressoAtual = duracao ? Math.min((instante - inicio) / duracao, 1) : 1;
       cenas.forEach((cena) => {
-        const progressoDado = somenteDano && !cena.dano ? 1 : progressoAtual;
+        const progressoDado = somenteDano && !cena.dano && !cena.cura ? 1 : progressoAtual;
         desenhar(cena.contexto, cena, progressoDado, cena.fase);
         desenhar(cena.contextoFicha, cena, progressoDado, cena.fase);
       });

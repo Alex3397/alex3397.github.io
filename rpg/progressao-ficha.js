@@ -1,4 +1,5 @@
 const progressaoFicha = (() => {
+  class ErroRecurso extends Error {}
   function nivelValido(valor) {
     const numero = Number(valor);
     return String(valor).trim() !== "" && Number.isSafeInteger(numero) && numero >= 1;
@@ -138,6 +139,19 @@ const progressaoFicha = (() => {
     return Math.max(0, Math.min(novoMaximo, numeroAtual + novoMaximo - numeroMaximo));
   }
 
+  function aplicarEfeitoRecurso(atual, maximo, quantidade, tipo) {
+    const numeroAtual = Number(atual);
+    const numeroMaximo = Number(maximo);
+    if (atual === "" || maximo === "" || !Number.isFinite(numeroAtual) || !Number.isFinite(numeroMaximo)
+        || numeroAtual < 0 || numeroMaximo < 0 || numeroAtual > numeroMaximo) {
+      throw new ErroRecurso("Os valores atual e máximo do recurso devem ser válidos antes da rolagem.");
+    }
+    if (!Number.isSafeInteger(quantidade) || quantidade < 0 || !["dano", "cura"].includes(tipo)) {
+      throw new ErroRecurso("O efeito recebido é inválido.");
+    }
+    return Math.max(0, Math.min(numeroMaximo, numeroAtual + (tipo === "cura" ? quantidade : -quantidade)));
+  }
+
   function estadoPainel(situacao, anterior, aberto) {
     const pontosAtributos = Math.max(0, situacao.atributos.restantes);
     const pontosPericias = Math.max(0, situacao.pericias.restantes);
@@ -154,7 +168,7 @@ const progressaoFicha = (() => {
     return { aberto, pontosAtributos, pontosPericias, irregular: situacao.irregular, precisaAtencao };
   }
 
-  return { nivelValido, valorValido, quantidadeDados, calcularRolagem, calcularDano, calcularDadosDano, identificarCriticos, comNivel, analisar, calcularRecursos, ajustarAtual, estadoPainel };
+  return { nivelValido, valorValido, quantidadeDados, calcularRolagem, calcularDano, calcularDadosDano, identificarCriticos, comNivel, analisar, calcularRecursos, ajustarAtual, aplicarEfeitoRecurso, ErroRecurso, estadoPainel };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = progressaoFicha;

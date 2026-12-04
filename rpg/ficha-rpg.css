@@ -147,9 +147,25 @@
 }
 
 .menu-ficha-dialog select:focus-visible,
-.menu-ficha-dialog button:focus-visible {
+.menu-ficha-dialog button:focus-visible,
+.menu-ficha-dialog input:focus-visible {
   outline: 2px solid #dfc06c;
   outline-offset: 3px;
+}
+
+.entrada-dado-continuo {
+  width: 100%;
+  min-height: 46px;
+  padding: 8px 12px;
+  border: 1px solid rgba(223, 192, 108, 0.58);
+  border-radius: 2px;
+  color: #f3efe8;
+  background: #20282d;
+  font: inherit;
+}
+
+.dialogo-dano-continuo small {
+  color: #c6c2b9;
 }
 
 .menu-ficha-dialog-status {
@@ -494,7 +510,6 @@
   width: calc(100% - 18px);
   box-sizing: border-box;
   min-height: 1.15em;
-  padding: 24px 32px 8px 20px;
   border: 0;
   outline: 0;
   overflow: hidden;
@@ -1042,6 +1057,7 @@
   color: #80a9e8;
 }
 
+.acionar-dado-continuo,
 .rolar-armadura {
   display: grid;
   place-items: center;
@@ -1052,6 +1068,11 @@
   cursor: pointer;
 }
 
+.acionar-dado-continuo:hover {
+  filter: brightness(1.25);
+}
+
+.acionar-dado-continuo:focus-visible,
 .rolar-armadura:focus-visible {
   outline: 2px solid #dfc06c;
   outline-offset: 3px;
@@ -1140,6 +1161,68 @@
 
 .valor-recurso:focus-visible {
   box-shadow: 0 0 0 2px currentColor;
+}
+
+.ficha-npc-valores-ocultos :is(
+  .grade-atributos .dado-valor,
+  .grade-pericias .dado-valor,
+  .valor-recurso,
+  .metadado-nivel output,
+  .metadado-classe input,
+  .metadado-subclasse input,
+  .nome-habilidade textarea,
+  .custo-habilidade input,
+  .descricao-poder textarea
+):not(.valor-npc-revelado) {
+  --cor-texto-borrao: #f7f5ef;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 0 7px var(--cor-texto-borrao);
+  filter: none;
+  opacity: 1;
+  caret-color: transparent;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.ficha-npc-valores-ocultos :is(
+  .grade-atributos .dado-valor,
+  .grade-pericias .dado-valor,
+  .metadado-classe input,
+  .nome-habilidade textarea,
+  .custo-habilidade input
+):not(.valor-npc-revelado) {
+  --cor-texto-borrao: #17191a;
+}
+
+.ficha-npc-valores-ocultos .recurso-vida .valor-recurso:not(.valor-npc-revelado) {
+  --cor-texto-borrao: #ff6262;
+}
+
+.ficha-npc-valores-ocultos .recurso-determinacao .valor-recurso:not(.valor-npc-revelado) {
+  --cor-texto-borrao: #9ce0ff;
+}
+
+.ficha-npc-valores-ocultos .recurso-defesa .valor-recurso:not(.valor-npc-revelado) {
+  --cor-texto-borrao: #80a9e8;
+}
+
+.ficha-npc-valores-ocultos :is(
+  .nome-habilidade textarea,
+  .custo-habilidade input
+):not(.valor-npc-revelado)::placeholder,
+.ficha-npc-valores-ocultos .metadado input:not(.valor-npc-revelado)::placeholder {
+  color: transparent;
+}
+
+.ficha-npc-valores-ocultos .moldura-retrato {
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
+}
+
+.valor-npc-revelado {
+  filter: none;
 }
 
 .poder {
@@ -1435,6 +1518,26 @@
   cursor: pointer;
 }
 
+.dialogo-dano-continuo .campo-dados-dano {
+  gap: 8px;
+}
+
+.dialogo-dano-continuo .campo-dados-dano > span {
+  color: #dfc06c;
+  font-family: "New Rocker", Georgia, serif;
+  text-transform: uppercase;
+}
+
+.dialogo-dano-continuo .campo-dados-dano button {
+  padding: 6px;
+  border: 1px solid #dfc06c;
+  border-radius: 4px;
+  color: #17191a;
+  background: #f2f0e9;
+  font: inherit;
+  cursor: pointer;
+}
+
 .item-equipamento label.controle-armadura-equipada {
   display: flex;
   align-items: center;
@@ -1473,7 +1576,8 @@
   gap: 2px;
 }
 
-.painel-equipamentos .dado-dano-lados {
+.painel-equipamentos .dado-dano-lados,
+.dialogo-dano-continuo .dado-dano-lados {
   width: 30px;
   height: 30px;
   padding: 0;
@@ -1485,7 +1589,8 @@
   cursor: pointer;
 }
 
-.painel-equipamentos .remover-dado-dano {
+.painel-equipamentos .remover-dado-dano,
+.dialogo-dano-continuo .remover-dado-dano {
   padding: 0 5px;
   font-size: 15px;
 }
@@ -1621,6 +1726,12 @@
   background: #39171e;
 }
 
+.caixa-total.total-cura {
+  border-color: #6bcf82;
+  color: #b6f5c2;
+  background: #15371f;
+}
+
 .rotulo-total,
 .operacao-total,
 .caixa-total strong {
@@ -1703,6 +1814,16 @@
   animation: brilho-critico-dano 0.8s ease-in-out infinite alternate;
 }
 
+.resultado-rolagem .dado-critico-cura canvas,
+.area-animacao-dados canvas.dado-critico-cura {
+  filter: drop-shadow(0 0 7px #39e46b);
+  animation: brilho-critico-cura 0.8s ease-in-out infinite alternate;
+}
+
+@keyframes brilho-critico-cura {
+  to { filter: drop-shadow(0 0 14px #39e46b); }
+}
+
 @keyframes brilho-critico-dano {
   to { filter: drop-shadow(0 0 14px #ff2222); }
 }
@@ -1716,7 +1837,9 @@
   .resultado-rolagem .dado-critico canvas,
   .area-animacao-dados canvas.dado-critico,
   .resultado-rolagem .dado-critico-dano canvas,
-  .area-animacao-dados canvas.dado-critico-dano {
+  .area-animacao-dados canvas.dado-critico-dano,
+  .resultado-rolagem .dado-critico-cura canvas,
+  .area-animacao-dados canvas.dado-critico-cura {
     animation: none;
   }
 }
@@ -2182,7 +2305,7 @@
   flex-shrink: 0;
   overflow: visible;
   width: 100%;
-  margin: 0 0 22px;
+  margin: 0 0 35px;
   transform: scaleY(1.25);
   transform-origin: left top;
 }

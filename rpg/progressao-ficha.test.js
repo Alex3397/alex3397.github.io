@@ -175,6 +175,17 @@ test("preserva dano ao mudar o máximo e inicializa recurso vazio", () => {
   assert.throws(() => progressao.ajustarAtual("-1", "14", 20), /inválido/);
 });
 
+test("aplica dano e cura ao recurso dentro dos limites, rejeitando valores inválidos", () => {
+  assert.equal(progressao.aplicarEfeitoRecurso("7", "10", 4, "dano"), 3);
+  assert.equal(progressao.aplicarEfeitoRecurso("3", "10", 9, "dano"), 0);
+  assert.equal(progressao.aplicarEfeitoRecurso("7", "10", 2, "cura"), 9);
+  assert.equal(progressao.aplicarEfeitoRecurso("7", "10", 5, "cura"), 10);
+  for (const [atual, maximo] of [["", "10"], ["5", ""], ["11", "10"], ["-1", "10"]]) {
+    assert.throws(() => progressao.aplicarEfeitoRecurso(atual, maximo, 1, "dano"), /válidos/);
+  }
+  assert.throws(() => progressao.aplicarEfeitoRecurso("5", "10", 1, "outro"), /inválido/);
+});
+
 test("abre o painel para pontos ou ajustes e fecha ao concluir a distribuição", () => {
   const situacao = (atributos, pericias, irregular = false) => ({
     atributos: { restantes: atributos },

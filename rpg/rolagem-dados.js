@@ -10,6 +10,13 @@
   const botaoAnimacao = document.querySelector(".alternar-animacao-dados");
   const statusAnimacao = document.querySelector(".status-animacao-dados");
   const nivelPersonagem = document.querySelector('.metadado-nivel [name="nivel"]');
+  const dialogoDanoContinuo = document.querySelector(".dialogo-dano-continuo");
+  const formularioDanoContinuo = document.querySelector(".formulario-dano-continuo");
+  const tituloDanoContinuo = document.querySelector("#titulo-dano-continuo");
+  const descricaoDanoContinuo = document.querySelector(".descricao-dano-continuo");
+  const seletorDadosContinuo = document.querySelector(".seletor-dados-continuo");
+  const tipoEfeitoContinuo = document.querySelector("#tipo-efeito-continuo");
+  const statusDanoContinuo = document.querySelector("#status-dano-continuo");
   const chaveAnimacao = "ficha-rpg-animacao-dados";
   const selecionados = new Set();
   const movimentoReduzido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -20,6 +27,11 @@
   let toque = null;
   let cliqueSuprimido = null;
   let cancelarAnimacao = null;
+  let recursoContinuo = "vida";
+  const dadosContinuos = new Map([
+    ["vida", { dano: "", tipoEfeito: "dano" }],
+    ["determinacao", { dano: "", tipoEfeito: "dano" }]
+  ]);
 
   try {
     const preferencia = localStorage.getItem(chaveAnimacao);
@@ -101,7 +113,7 @@
     return { caixa, operacao, valor };
   }
 
-  function criarCenasDano(dados, indicesCriticos, lista) {
+  function criarCenasDano(dados, indicesCriticos, lista, cura = false) {
     return dados.map((dado, indice) => {
       const linha = document.createElement("li");
       const canvas = document.createElement("canvas");
@@ -110,11 +122,11 @@
       canvas.setAttribute("aria-hidden", "true");
       const texto = document.createElement("span");
       const criticoDado = indicesCriticos.has(indice);
-      linha.classList.toggle("dado-critico-dano", criticoDado);
-      texto.textContent = `Dano/cura (d${dado.lados}): ${dado.valor}${criticoDado ? " (crítico)" : ""}`;
+      linha.classList.toggle(cura ? "dado-critico-cura" : "dado-critico-dano", criticoDado);
+      texto.textContent = `${cura ? "Cura" : "Dano"} (d${dado.lados}): ${dado.valor}${criticoDado ? " (crítico)" : ""}`;
       linha.append(canvas, texto);
       lista.append(linha);
-      return { ...dado, canvas, dano: true, critico: criticoDado };
+      return { ...dado, canvas, dano: !cura, cura, critico: criticoDado };
     });
   }
 
@@ -123,6 +135,97 @@
     texto.textContent = mensagem;
     mostrarResultado(texto);
   }
+
+  function valorNpcOculto(elemento) {
+    return document.body.classList.contains("ficha-npc-valores-ocultos")
+      && !elemento.classList.contains("valor-npc-revelado");
+  }
+
+  function abrirDanoContinuo(recurso) {
+    recursoContinuo = recurso;
+    const ehVida = recurso === "vida";
+    tituloDanoContinuo.textContent = ehVida ? "Dano ou cura de vida" : "Dano ou cura de sanidade";
+    descricaoDanoContinuo.textContent = ehVida
+      ? "Selecione os dados do efeito recebido na vida."
+      : "Selecione os dados do efeito recebido na sanidade.";
+    const configuracao = dadosContinuos.get(recurso);
+    tipoEfeitoContinuo.value = configuracao.tipoEfeito;
+    seletorDadosContinuo.replaceChildren(criarCampoDadosDano(configuracao, () => {
+      statusDanoContinuo.textContent = "";
+    }));
+    statusDanoContinuo.textContent = "";
+    dialogoDanoContinuo.showModal();
+    tipoEfeitoContinuo.focus();
+  }
+
+  tipoEfeitoContinuo.addEventListener("change", () => {
+    dadosContinuos.get(recursoContinuo).tipoEfeito = tipoEfeitoContinuo.value;
+    statusDanoContinuo.textContent = "";
+  });
+  document.querySelectorAll(".acionar-dado-continuo").forEach((botao) => {
+    botao.addEventListener("click", (evento) => {
+      evento.preventDefault();
+      abrirDanoContinuo(botao.dataset.recurso);
+    });
+  });
+  document.querySelector(".fechar-dano-continuo").addEventListener("click", () => dialogoDanoContinuo.close());
+  document.querySelector(".cancelar-dano-continuo").addEventListener("click", () => dialogoDanoContinuo.close());
+  dialogoDanoContinuo.addEventListener("click", (evento) => {
+    if (evento.target === dialogoDanoContinuo) dialogoDanoContinuo.close();
+  });
+  formularioDanoContinuo.addEventListener("submit", (evento) => {
+    evento.preventDefault();
+    const expressao = dadosContinuos.get(recursoContinuo).dano;
+    const tipoEfeito = tipoEfeitoContinuo.value;
+    const atual = ficha.querySelector(`[name="${recursoContinuo}-atual"]`);
+    const maximo = ficha.querySelector(`[name="${recursoContinuo}-maxima"]`);
+    if (!progressaoFicha.nivelValido(nivelPersonagem.value)) {
+      statusDanoContinuo.textContent = "O nível deve ser um número inteiro maior ou igual a 1 para jogar os dados.";
+      return;
+    }
+    let rolagem;
+    try {
+      progressaoFicha.aplicarEfeitoRecurso(atual.value, maximo.value, 0, tipoEfeito);
+      rolagem = equipamentosFicha.rolarDano(expressao);
+    } catch (erro) {
+      if (!(erro instanceof equipamentosFicha.ErroDadosDano) && !(erro instanceof progressaoFicha.ErroRecurso)) throw erro;
+      statusDanoContinuo.textContent = erro.message;
+      return;
+    }
+    if (!rolagem.dados.length) {
+      statusDanoContinuo.textContent = "Informe pelo menos um dado para rolar.";
+      return;
+    }
+
+    const ehVida = recursoContinuo === "vida";
+    const cura = tipoEfeito === "cura";
+    const calculo = progressaoFicha.calcularDadosDano(Number(nivelPersonagem.value), rolagem.dados);
+    const valorAnterior = Number(atual.value);
+    atual.value = progressaoFicha.aplicarEfeitoRecurso(atual.value, maximo.value, calculo.total, tipoEfeito);
+    atual.dispatchEvent(new Event("input", { bubbles: true }));
+    const conteudo = document.createDocumentFragment();
+    const totais = document.createElement("div");
+    totais.className = "totais-rolagem";
+    const total = criarTotal(`${cura ? "Cura" : "Dano"} de ${ehVida ? "vida" : "sanidade"}`,
+      cura ? "total-cura" : "total-dano");
+    total.operacao.textContent = calculo.criticos.length
+      ? `${calculo.soma} × 2 =` : rolagem.dados.map((dado) => dado.valor).join(" + ");
+    total.valor.textContent = calculo.total;
+    totais.append(total.caixa);
+    const detalhes = document.createElement("p");
+    const nomeRecurso = ehVida ? "Vida" : "Sanidade";
+    detalhes.textContent = valorNpcOculto(atual)
+      ? `${nomeRecurso} atualizada · ${expressao}`
+      : `${nomeRecurso}: ${valorAnterior} → ${atual.value} · ${expressao}`;
+    const lista = document.createElement("ul");
+    lista.className = "dados-dano-rolados";
+    const cenas = criarCenasDano(rolagem.dados, new Set(calculo.criticos), lista, cura);
+    conteudo.append(totais, detalhes, lista);
+    dialogoDanoContinuo.close();
+    mostrarResultado(conteudo);
+    cenasAtuais = cenas;
+    cancelarAnimacao = window.animarDados3D(cenas, animacaoAtivada, { ficha, painel, area: areaDados });
+  });
 
   function jogarArmadura() {
     const armadura = equipamentos.armaduraEquipada();
@@ -235,6 +338,11 @@
     totais.append(total.caixa);
     const resultadoDano = calculoAtaque ? criarTotal("Dano total", "total-dano") : null;
     if (resultadoDano) totais.append(resultadoDano.caixa);
+    const resultadoCura = calculoAtaque ? criarTotal("Cura do ritual", "total-cura") : null;
+    if (resultadoCura) {
+      resultadoCura.caixa.hidden = true;
+      totais.append(resultadoCura.caixa);
+    }
     conteudo.append(totais);
     const detalhes = document.createElement("p");
     detalhes.textContent = `Maiores dados: ${calculo.indices.map((indice) => cenas[indice].valor).join(" + ")} = ${calculo.soma} · Bônus de passo: +${calculo.bonus}`;
@@ -281,12 +389,15 @@
 
       function atualizarDano(atualizarVisualizacao = true) {
         const item = seletor.value === "" ? null : itens[Number(seletor.value)];
+        const cura = Boolean(item && item.tipo === "Ritual" && item.tipoEfeito === "cura");
+        resultadoCura.caixa.hidden = !cura;
         const bonus = item ? Number(item.bonus) : 0;
         detalhesEquipamento.replaceChildren();
         listaDadosDano.replaceChildren();
         if (item && (item.bonus === "" || !Number.isSafeInteger(bonus) || bonus < 0)) {
           detalhesDano.textContent = "O bônus do equipamento é inválido. Corrija-o no cadastro.";
           resultadoDano.caixa.hidden = true;
+          resultadoCura.caixa.hidden = true;
           if (atualizarVisualizacao) atualizarCenas();
           return;
         }
@@ -301,6 +412,7 @@
               if (!(erro instanceof equipamentosFicha.ErroDadosDano)) throw erro;
               detalhesDano.textContent = `Dados de dano inválidos: ${erro.message} Corrija-os no cadastro e faça uma nova rolagem de ataque.`;
               resultadoDano.caixa.hidden = true;
+              resultadoCura.caixa.hidden = true;
               if (atualizarVisualizacao) atualizarCenas();
               return;
             }
@@ -312,17 +424,21 @@
         const calculoDados = progressaoFicha.calcularDadosDano(nivelRolagem, dadosEquipamento.dados);
         const indicesCriticos = new Set(calculoDados.criticos);
         const valorDados = calculoDados.total;
-        const cenasDano = criarCenasDano(dadosEquipamento.dados, indicesCriticos, listaDadosDano);
+        const cenasDano = criarCenasDano(dadosEquipamento.dados, indicesCriticos, listaDadosDano, cura);
         const parcelas = dano.maiores.map((indices, grupo) =>
           `${dados[grupo].nome}: ${indices.map((indice) => grupos[grupo][indice].valor).join(" + ")}`);
         const parcelaDados = dadosEquipamento.dados.length
-          ? ` · Dados de dano/cura: ${dadosEquipamento.dados.map((dado) => dado.valor).join(" + ")} = ${dadosEquipamento.total}${indicesCriticos.size ? ` × 2 = ${valorDados} (crítico)` : ""}`
+          ? ` · Dados de ${cura ? "cura" : "dano"}: ${dadosEquipamento.dados.map((dado) => dado.valor).join(" + ")} = ${dadosEquipamento.total}${indicesCriticos.size ? ` × 2 = ${valorDados} (crítico)` : ""}`
           : "";
         detalhesDano.textContent = `${parcelas.join(" · ")} · Equipamento: +${bonus}${parcelaDados} · Nível: +${dano.bonusNivel}`;
         const ataqueTexto = dano.criticos.length ? `(${dano.danoBase} × 2)` : String(dano.total);
-        resultadoDano.operacao.textContent = dano.criticos.length || indicesCriticos.size
+        resultadoDano.operacao.textContent = cura
+          ? (dano.criticos.length ? `${dano.danoBase} × 2 =` : "")
+          : dano.criticos.length || indicesCriticos.size
           ? `${ataqueTexto} + ${valorDados} =` : "";
-        resultadoDano.valor.textContent = dano.total + valorDados;
+        resultadoDano.valor.textContent = dano.total + (cura ? 0 : valorDados);
+        resultadoCura.operacao.textContent = cura && indicesCriticos.size ? `${calculoDados.soma} × 2 =` : "";
+        resultadoCura.valor.textContent = cura ? valorDados : "";
         if (item) {
           [["descricao", "Descrição"], ["efeito", "Efeito"], ["dano", "Dano/cura"],
             ["rodadas", "Rodadas"], ["resistencia", "Resistência"]].forEach(([campo, nome]) => {
@@ -403,6 +519,7 @@
     if (!(evento.target instanceof Element)) return;
     const botao = evento.target.closest(".dado-valor");
     if (!botao) return;
+    if (valorNpcOculto(botao)) return;
 
     cancelarToque();
     const inicio = { id: evento.pointerId, x: evento.clientX, y: evento.clientY, botao };
@@ -439,6 +556,7 @@
     if (!(evento.target instanceof Element)) return;
     const botao = evento.target.closest(".dado-valor");
     if (!botao) return;
+    if (valorNpcOculto(botao)) return;
     if (cliqueSuprimido === botao && evento.detail !== 0) {
       cliqueSuprimido = null;
       return;
@@ -457,6 +575,7 @@
     if (!(evento.target instanceof Element)) return;
     const botao = evento.target.closest(".dado-valor");
     if (!botao) return;
+    if (valorNpcOculto(botao)) return;
     evento.preventDefault();
     selecionar(botao);
   });

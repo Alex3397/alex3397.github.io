@@ -14,6 +14,7 @@ const equipamentosFicha = (() => {
       && dados[tipo].every((item) => item && typeof item === "object" && !Array.isArray(item)
         && ["nome", "bonus"].every((nome) => typeof item[nome] === "string")
         && [...nomes.slice(2), "descricao", "cura"].every((nome) => item[nome] === undefined || typeof item[nome] === "string")
+        && (item.tipoEfeito === undefined || ["dano", "cura"].includes(item.tipoEfeito))
         && item.bonus.trim() !== "" && Number.isSafeInteger(Number(item.bonus)) && Number(item.bonus) >= 0))) return false;
     if (typeof dados.defesaSemArmadura !== "string"
       || (dados.defesaSemArmadura !== "" && !Number.isFinite(Number(dados.defesaSemArmadura)))) return false;
@@ -63,39 +64,11 @@ const equipamentosFicha = (() => {
 
 if (typeof module !== "undefined" && module.exports) module.exports = equipamentosFicha;
 
-function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa }) {
-  const nomes = { armas: "Armas", rituais: "Rituais", armaduras: "Armaduras" };
-  const singular = { armas: "Arma", rituais: "Ritual", armaduras: "Armadura" };
-  const rotulos = {
-    nome: "Nome", bonus: "Bônus", efeito: "Efeito no alvo",
-    dano: "Dados de dano ou cura",
-    rodadas: "Duração de rodadas", resistencia: "Condição de resistência"
-  };
-  const listas = {};
-  const status = raiz.querySelector(".status-equipamentos");
-  const seletorArmadura = raiz.querySelector(".armadura-equipada");
-  let dados = equipamentosFicha.vazio();
-
-  function atualizarDefesa() {
-    const equipada = dados.armaduraEquipada !== null;
-    defesa.readOnly = equipada;
-    if (equipada) defesa.value = dados.armaduras[dados.armaduraEquipada].bonus;
-    aoAtualizarDefesa();
-  }
-
-  function atualizarSeletor() {
-    seletorArmadura.replaceChildren(new Option("Nenhuma armadura", ""));
-    dados.armaduras.forEach((item, indice) => {
-      seletorArmadura.add(new Option(item.nome || `Armadura ${indice + 1}`, String(indice)));
-    });
-    seletorArmadura.value = dados.armaduraEquipada === null ? "" : String(dados.armaduraEquipada);
-  }
-
-  function criarCampoDano(item) {
+function criarCampoDadosDano(item, aoAlterar) {
     const campo = document.createElement("div");
     campo.className = "campo-dados-dano";
     const titulo = document.createElement("span");
-    titulo.textContent = rotulos.dano;
+    titulo.textContent = "Dados de dano ou cura";
     campo.append(titulo);
     const conteudo = document.createElement("div");
     campo.append(conteudo);
@@ -175,6 +148,33 @@ function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa
 
     renderizarDados();
     return campo;
+}
+
+function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa }) {
+  const nomes = { armas: "Armas", rituais: "Rituais", armaduras: "Armaduras" };
+  const singular = { armas: "Arma", rituais: "Ritual", armaduras: "Armadura" };
+  const rotulos = {
+    nome: "Nome", bonus: "Bônus", efeito: "Efeito no alvo",
+    rodadas: "Duração de rodadas", resistencia: "Condição de resistência"
+  };
+  const listas = {};
+  const status = raiz.querySelector(".status-equipamentos");
+  const seletorArmadura = raiz.querySelector(".armadura-equipada");
+  let dados = equipamentosFicha.vazio();
+
+  function atualizarDefesa() {
+    const equipada = dados.armaduraEquipada !== null;
+    defesa.readOnly = equipada;
+    if (equipada) defesa.value = dados.armaduras[dados.armaduraEquipada].bonus;
+    aoAtualizarDefesa();
+  }
+
+  function atualizarSeletor() {
+    seletorArmadura.replaceChildren(new Option("Nenhuma armadura", ""));
+    dados.armaduras.forEach((item, indice) => {
+      seletorArmadura.add(new Option(item.nome || `Armadura ${indice + 1}`, String(indice)));
+    });
+    seletorArmadura.value = dados.armaduraEquipada === null ? "" : String(dados.armaduraEquipada);
   }
 
   function criarItem(tipo, item, indice) {
@@ -196,9 +196,25 @@ function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa
       bloco.append(label);
     }
 
+    if (tipo === "rituais") {
+      const label = document.createElement("label");
+      label.textContent = "Tipo de efeito";
+      const seletor = document.createElement("select");
+      seletor.setAttribute("aria-label", `Tipo de efeito do ritual ${indice + 1}`);
+      seletor.add(new Option("Dano", "dano"));
+      seletor.add(new Option("Cura", "cura"));
+      seletor.value = item.tipoEfeito || "dano";
+      seletor.addEventListener("change", () => {
+        item.tipoEfeito = seletor.value;
+        aoAlterar();
+      });
+      label.append(seletor);
+      bloco.append(label);
+    }
+
     equipamentosFicha.campos[tipo].forEach((campo) => {
       if (campo === "dano") {
-        bloco.append(criarCampoDano(item));
+        bloco.append(criarCampoDadosDano(item, aoAlterar));
         return;
       }
       const label = document.createElement("label");

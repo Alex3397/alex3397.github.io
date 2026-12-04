@@ -7,7 +7,7 @@
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <title>Ficha de Personagem Jogável | RPG</title>
   <link rel="stylesheet" href="../styles.css?v=17">
-  <link rel="stylesheet" href="ficha-rpg.css?v=15-nivel">
+  <link rel="stylesheet" href="ficha-rpg.css?v=20-dano">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&display=swap" rel="stylesheet">
@@ -98,27 +98,31 @@
             </div>
 
             <div class="grade-recursos">
-              <label class="recurso recurso-vida">
+              <div class="recurso recurso-vida">
                 <span class="valores-recurso">
                   <input class="valor-recurso" type="number" name="vida-atual" min="0" aria-label="Vida atual">
                   <span aria-hidden="true">/</span>
                   <input class="valor-recurso" type="number" name="vida-maxima" min="0" aria-label="Vida máxima" readonly>
                 </span>
-                <svg class="icone-recurso" viewBox="0 0 24 24" role="img" aria-label="Vida">
-                  <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1 7.8 7.8 7.8-7.8 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/>
-                </svg>
-              </label>
-              <label class="recurso recurso-determinacao">
+                <button class="acionar-dado-continuo" type="button" data-recurso="vida" aria-label="Rolar dano de longo prazo" title="Rolar dano de longo prazo">
+                  <svg class="icone-recurso" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1 7.8 7.8 7.8-7.8 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/>
+                  </svg>
+                </button>
+              </div>
+              <div class="recurso recurso-determinacao">
                 <span class="valores-recurso">
                   <input class="valor-recurso" type="number" name="determinacao-atual" min="0" aria-label="Determinação atual">
                   <span aria-hidden="true">/</span>
                   <input class="valor-recurso" type="number" name="determinacao-maxima" min="0" aria-label="Determinação máxima" readonly>
                 </span>
-                <svg class="icone-recurso" viewBox="0 0 24 24" role="img" aria-label="Determinação">
-                  <path d="M12 5.5a3.5 3.5 0 0 0-6.8-1.2 3.7 3.7 0 0 0-1.7 6.9A3.5 3.5 0 0 0 5 17.8 3.5 3.5 0 0 0 12 18V5.5Zm0 0a3.5 3.5 0 0 1 6.8-1.2 3.7 3.7 0 0 1 1.7 6.9 3.5 3.5 0 0 1-1.5 6.6A3.5 3.5 0 0 1 12 18V5.5Z"/>
-                  <path d="M8.2 8.5c1.2 0 1.8.8 1.8 1.8m-2 3.2c1.2 0 2 .8 2 2m5.8-7c-1.2 0-1.8.8-1.8 1.8m2 3.2c-1.2 0-2 .8-2 2"/>
-                </svg>
-              </label>
+                <button class="acionar-dado-continuo" type="button" data-recurso="determinacao" aria-label="Rolar dano de sanidade" title="Rolar dano de sanidade">
+                  <svg class="icone-recurso" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 5.5a3.5 3.5 0 0 0-6.8-1.2 3.7 3.7 0 0 0-1.7 6.9A3.5 3.5 0 0 0 5 17.8 3.5 3.5 0 0 0 12 18V5.5Zm0 0a3.5 3.5 0 0 1 6.8-1.2 3.7 3.7 0 0 1 1.7 6.9 3.5 3.5 0 0 1-1.5 6.6A3.5 3.5 0 0 1 12 18V5.5Z"/>
+                    <path d="M8.2 8.5c1.2 0 1.8.8 1.8 1.8m-2 3.2c1.2 0 2 .8 2 2m5.8-7c-1.2 0-1.8.8-1.8 1.8m2 3.2c-1.2 0-2 .8-2 2"/>
+                  </svg>
+                </button>
+              </div>
               <div class="recurso recurso-defesa">
                 <input class="valor-recurso" type="number" name="defesa" min="0" aria-label="Defesa">
                 <button class="rolar-armadura" type="button" aria-label="Rolar dados da armadura" title="Rolar dados da armadura">
@@ -175,6 +179,25 @@
     </div>
   </dialog>
 
+  <dialog class="menu-ficha-dialog dialogo-dano-continuo" aria-labelledby="titulo-dano-continuo">
+    <form class="menu-ficha-dialog-conteudo formulario-dano-continuo">
+      <button class="menu-ficha-dialog-fechar fechar-dano-continuo" type="button" aria-label="Fechar rolagem de dano">×</button>
+      <h2 id="titulo-dano-continuo">Dano de longo prazo</h2>
+      <p class="menu-ficha-dialog-descricao descricao-dano-continuo">Informe os dados que serão rolados.</p>
+      <label class="menu-ficha-select-label" for="tipo-efeito-continuo">Efeito recebido</label>
+      <select id="tipo-efeito-continuo">
+        <option value="dano">Dano recebido</option>
+        <option value="cura">Cura recebida</option>
+      </select>
+      <div class="seletor-dados-continuo"></div>
+      <p id="status-dano-continuo" class="menu-ficha-dialog-status" role="status" aria-live="polite"></p>
+      <div class="menu-ficha-dialog-acoes">
+        <button class="menu-ficha-dialog-cancelar cancelar-dano-continuo" type="button">Cancelar</button>
+        <button class="menu-ficha-dialog-confirmar" type="submit">Rolar</button>
+      </div>
+    </form>
+  </dialog>
+
   <p id="instrucoes-rolagem" class="texto-acessivel">Clique ou pressione Enter para jogar. Segure Ctrl e clique ou pressione Enter nos dados para selecioná-los; solte Ctrl para jogá-los juntos. Em telas de toque, mantenha um dado pressionado para selecionar vários e depois toque em Jogar selecionados.</p>
   <p id="status-selecao-dados" class="texto-acessivel" role="status" aria-live="polite"></p>
   <div class="acoes-selecao-dados" aria-label="Seleção de dados" hidden>
@@ -197,8 +220,8 @@
   <script src="armazenamento-fichas.js?v=1"></script>
   <script src="metadados-ficha.js?v=1"></script>
   <script src="habilidades-ficha.js?v=1"></script>
-  <script src="equipamentos-ficha.js?v=6"></script>
-  <script src="progressao-ficha.js?v=12"></script>
+  <script src="equipamentos-ficha.js?v=7"></script>
+  <script src="progressao-ficha.js?v=13"></script>
   <script src="repositorio-fichas.js?v=2"></script>
   <script>
     const botaoTelaCheia = document.querySelector(".botao-tela-cheia");
@@ -548,6 +571,118 @@
     let filaSalvamento = Promise.resolve();
     let fichaCarregada = false;
     formFicha.inert = true;
+
+    if (fichaNPC) {
+      const seletorValoresNpc = [
+        ".grade-atributos .dado-valor",
+        ".grade-pericias .dado-valor",
+        ".valor-recurso",
+        ".metadado-nivel output",
+        ".metadado-classe input",
+        ".metadado-subclasse input",
+        ".nome-habilidade textarea",
+        ".custo-habilidade input",
+        ".descricao-poder textarea"
+      ].join(", ");
+      let pressaoValor;
+      let pressaoRetrato;
+      let cliqueValorSuprimido;
+      let cliqueRetratoSuprimido = false;
+
+      document.body.classList.add("ficha-npc-valores-ocultos");
+      molduraRetrato.title = "Mantenha pressionado por um segundo para revelar ou ocultar todos os valores";
+
+      function cancelarPressaoValor() {
+        if (pressaoValor) clearTimeout(pressaoValor.temporizador);
+        pressaoValor = undefined;
+      }
+
+      function cancelarPressaoRetrato() {
+        if (pressaoRetrato) clearTimeout(pressaoRetrato.temporizador);
+        pressaoRetrato = undefined;
+      }
+
+      formFicha.addEventListener("pointerdown", (evento) => {
+        if (!evento.isPrimary || evento.button !== 0 || !(evento.target instanceof Element)
+            || !document.body.classList.contains("ficha-npc-valores-ocultos")) return;
+        const valor = evento.target.closest(seletorValoresNpc);
+        if (!valor) return;
+        cancelarPressaoValor();
+        cliqueValorSuprimido = undefined;
+        evento.stopPropagation();
+        evento.preventDefault();
+        const inicio = { id: evento.pointerId, x: evento.clientX, y: evento.clientY, valor };
+        inicio.temporizador = setTimeout(() => {
+          if (pressaoValor !== inicio) return;
+          valor.classList.toggle("valor-npc-revelado");
+          cliqueValorSuprimido = valor;
+        }, 1000);
+        pressaoValor = inicio;
+      }, true);
+
+      formFicha.addEventListener("click", (evento) => {
+        if (!cliqueValorSuprimido || !(evento.target instanceof Element)
+            || evento.target.closest(seletorValoresNpc) !== cliqueValorSuprimido) return;
+        evento.preventDefault();
+        evento.stopImmediatePropagation();
+        cliqueValorSuprimido = undefined;
+      }, true);
+
+      molduraRetrato.addEventListener("pointerdown", (evento) => {
+        if (!evento.isPrimary || evento.button !== 0) return;
+        cancelarPressaoRetrato();
+        const inicio = { id: evento.pointerId, x: evento.clientX, y: evento.clientY };
+        inicio.temporizador = setTimeout(() => {
+          if (pressaoRetrato !== inicio) return;
+          const ocultos = document.body.classList.toggle("ficha-npc-valores-ocultos");
+          formFicha.querySelectorAll(".valor-npc-revelado").forEach((valor) => {
+            valor.classList.remove("valor-npc-revelado");
+          });
+          if (ocultos) formFicha.querySelectorAll(seletorValoresNpc).forEach((valor) => valor.blur());
+          cliqueRetratoSuprimido = true;
+        }, 1000);
+        pressaoRetrato = inicio;
+      });
+
+      molduraRetrato.addEventListener("click", (evento) => {
+        if (!cliqueRetratoSuprimido) return;
+        evento.preventDefault();
+        evento.stopPropagation();
+        cliqueRetratoSuprimido = false;
+      }, true);
+
+      window.addEventListener("pointermove", (evento) => {
+        if (pressaoValor && evento.pointerId === pressaoValor.id
+            && Math.hypot(evento.clientX - pressaoValor.x, evento.clientY - pressaoValor.y) > 10) {
+          cancelarPressaoValor();
+        }
+        if (pressaoRetrato && evento.pointerId === pressaoRetrato.id
+            && Math.hypot(evento.clientX - pressaoRetrato.x, evento.clientY - pressaoRetrato.y) > 10) {
+          cancelarPressaoRetrato();
+        }
+      });
+      window.addEventListener("pointerup", () => {
+        cancelarPressaoValor();
+        cancelarPressaoRetrato();
+      });
+      window.addEventListener("pointercancel", () => {
+        cancelarPressaoValor();
+        cancelarPressaoRetrato();
+      });
+      window.addEventListener("blur", () => {
+        cancelarPressaoValor();
+        cancelarPressaoRetrato();
+      });
+      molduraRetrato.addEventListener("contextmenu", (evento) => {
+        if (pressaoRetrato) evento.preventDefault();
+      });
+      formFicha.addEventListener("contextmenu", (evento) => {
+        if (evento.target instanceof Element && document.body.classList.contains("ficha-npc-valores-ocultos")
+            && evento.target.closest(seletorValoresNpc)) {
+          evento.preventDefault();
+        }
+      });
+    }
 
     function ajustarLargurasValoresRecursos() {
       formFicha.querySelectorAll(".valores-recurso .valor-recurso").forEach((input) => {
@@ -1084,7 +1219,7 @@
     botaoTentarPersonagem.addEventListener("click", carregarPersonagemSelecionado);
     document.addEventListener("DOMContentLoaded", carregarPersonagemSelecionado);
   </script>
-  <script src="dado-3d.js?v=9"></script>
-  <script src="rolagem-dados.js?v=17"></script>
+  <script src="dado-3d.js?v=10"></script>
+  <script src="rolagem-dados.js?v=20"></script>
 </body>
 </html>
