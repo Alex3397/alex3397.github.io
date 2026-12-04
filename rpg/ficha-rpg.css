@@ -1716,7 +1716,7 @@
   }
 }
 
-@media (orientation: landscape) and (min-width: 701px) and (max-width: 1100px) and (max-height: 600px) {
+@media (orientation: landscape) and (min-width: 701px) and (max-width: 1100px) and (max-height: 600px), (any-pointer: coarse) and (orientation: landscape) and (min-width: 701px) and (max-width: 1280px) {
   body.ficha-jogavel {
     --tamanho-dado-pericia: 22px;
     --tamanho-dado-atributo: 24px;
@@ -1939,6 +1939,89 @@
     padding: 2px 5px;
     font-size: 11px;
     line-height: 1.1;
+  }
+}
+
+@media (any-pointer: coarse) and (orientation: landscape) and (min-width: 701px) and (max-width: 1280px) and (min-height: 601px) {
+  body.ficha-jogavel {
+    --tamanho-dado-pericia: clamp(24px, 5vh, 34px);
+    --tamanho-dado-atributo: clamp(26px, 5.2vh, 36px);
+  }
+
+  .ficha-jogavel .cartao-ficha {
+    min-height: calc(100vh - 100px);
+  }
+
+  .ficha-jogavel .nome-personagem {
+    font-size: clamp(30px, 5vh, 40px);
+  }
+
+  .ficha-jogavel .metadado input,
+  .ficha-jogavel .metadado-nivel span {
+    font-size: 19px;
+  }
+
+  .ficha-jogavel .grade-pericias,
+  .ficha-jogavel .lista-habilidades {
+    flex: 1;
+  }
+
+  .ficha-jogavel .grade-pericias {
+    align-items: stretch;
+  }
+
+  .ficha-jogavel .lista-pericias {
+    grid-auto-rows: minmax(0, 1fr);
+    align-content: stretch;
+  }
+
+  .ficha-jogavel .pericia {
+    font-size: 15px;
+  }
+
+  .ficha-jogavel .dado-valor {
+    font-size: 17px !important;
+  }
+
+  .ficha-jogavel .atributo {
+    font-size: 20px;
+  }
+
+  .ficha-jogavel .icone-recurso {
+    width: 30px;
+    height: 30px;
+  }
+
+  .ficha-jogavel .valor-recurso,
+  .ficha-jogavel .recurso-defesa > .valor-recurso,
+  .ficha-jogavel .valores-recurso > [aria-hidden="true"] {
+    font-size: 21px;
+  }
+
+  .ficha-jogavel .nome-habilidade textarea {
+    font-size: 18px;
+  }
+
+  .ficha-jogavel .custo-habilidade input {
+    font-size: 16px;
+  }
+
+  .ficha-jogavel .lista-habilidades .descricao-poder textarea {
+    padding: 5px 8px;
+    font-size: 15px;
+    line-height: 1.2;
+  }
+}
+
+@media (any-pointer: coarse) {
+  .ficha-jogavel .titulo-poder,
+  .ficha-jogavel .metadado-classe input {
+    clip-path: none;
+  }
+
+  .ficha-jogavel .dado-pericia[data-lados="18"],
+  .ficha-jogavel .dado-pericia[data-lados="20"] {
+    clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%);
   }
 }
 
