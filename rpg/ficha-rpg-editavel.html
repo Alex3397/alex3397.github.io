@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Ficha de Personagem Editável | RPG</title>
   <link rel="stylesheet" href="../styles.css?v=17">
-  <link rel="stylesheet" href="ficha-rpg.css?v=3-tablet-1">
+  <link rel="stylesheet" href="ficha-rpg.css?v=3-metadados-1">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&display=swap" rel="stylesheet">
@@ -116,6 +116,8 @@
     </div>
   </main>
 
+  <script src="armazenamento-fichas.js?v=1"></script>
+  <script src="metadados-ficha.js?v=1"></script>
   <script>
     const pericias = {
       esquerdo: ["Acrobacia", "Animais", "Aptidão", "Atletismo", "Bruxaria", "Carisma", "Crime", "Disciplina", "Enganação", "Furtividade"],
@@ -293,43 +295,7 @@
     const subclassePersonagem = document.querySelector(".metadado-subclasse input");
 
     function ajustarLargurasMetadados() {
-      const metadados = document.querySelector(".metadados-personagem");
-      const larguraNivel = metadados.querySelector(".metadado-nivel").getBoundingClientRect().width;
-      const gap = parseFloat(getComputedStyle(metadados).gap) || 0;
-      const larguraDisponivel = Math.max(1, metadados.clientWidth - larguraNivel - gap * 2);
-      const campos = [
-        { input: classePersonagem, larguraMinima: 88 },
-        { input: subclassePersonagem, larguraMinima: 100 }
-      ].map(({ input, larguraMinima }) => {
-        input.style.removeProperty("font-size");
-        input.style.removeProperty("width");
-        input.parentElement.style.removeProperty("width");
-
-        const estilo = getComputedStyle(input);
-        const texto = (input.value || input.placeholder).toLocaleUpperCase("pt-BR");
-        medidorTexto.font = `${estilo.fontWeight} ${estilo.fontSize} ${estilo.fontFamily}`;
-        return {
-          input,
-          campo: input.parentElement,
-          tamanhoBase: parseFloat(estilo.fontSize),
-          larguraMinima,
-          larguraTexto: medidorTexto.measureText(texto).width
-        };
-      });
-
-      campos.forEach(({ input, campo, tamanhoBase, larguraMinima, larguraTexto }) => {
-        let escala = 1;
-        let largura = Math.max(larguraMinima, larguraTexto + 24);
-        if (largura > larguraDisponivel) {
-          escala = Math.max(0.65, (larguraDisponivel - 24) / Math.max(1, larguraTexto));
-          largura = Math.min(larguraDisponivel, Math.max(larguraMinima, larguraTexto * escala + 24));
-        }
-        if (escala < 1) {
-          input.style.fontSize = `${tamanhoBase * escala}px`;
-        }
-        campo.style.width = `${largura}px`;
-        input.style.width = `${largura}px`;
-      });
+      ajustarMetadadosFicha(classePersonagem, subclassePersonagem, medidorTexto, 12);
     }
 
     nomePersonagem.addEventListener("input", ajustarNomePersonagem);
@@ -358,8 +324,20 @@
     const statusFicha = document.querySelector(".status-ficha");
     const nivelPersonagem = document.querySelector(".metadado-nivel input");
     const chaveFicha = "ficha-rpg-editavel-v1";
+    const chaveRascunho = "rascunho";
+    const parametrosFicha = new URLSearchParams(window.location.search);
+    const idLocal = parametrosFicha.get("local");
+    const arquivoPersonagem = parametrosFicha.get("personagem");
+    const fichaNPC = parametrosFicha.get("tipo") === "npc";
+    const modoEdicao = parametrosFicha.has("local") || parametrosFicha.has("personagem");
+    const chaveEdicao = idLocal || `remoto:${fichaNPC ? "npc:" : ""}${arquivoPersonagem}`;
+    let fichaPronta = false;
     let retratoBase64 = null;
     let temporizadorSalvamento;
+    let filaSalvamento = Promise.resolve();
+    botaoCriarPersonagem.disabled = true;
+    formFicha.inert = true;
+    if (modoEdicao) botaoCriarPersonagem.textContent = "Voltar à ficha";
 
     function coletarCampos(selector) {
       return [...formFicha.querySelectorAll(`${selector} input`)].reduce((campos, input) => {
@@ -497,13 +475,17 @@
     }
 
     function salvarDadosFicha() {
-      try {
-        localStorage.setItem(chaveFicha, JSON.stringify(coletarDadosFicha()));
-        return true;
-      } catch (erro) {
-        mostrarStatusFicha(`Não foi possível salvar a ficha: ${erro.message}`, "erro");
-        return false;
-      }
+      const dados = coletarDadosFicha();
+      filaSalvamento = filaSalvamento.then(async () => {
+        try {
+          await armazenamentoFichas.salvar(modoEdicao ? chaveEdicao : chaveRascunho, dados, modoEdicao);
+          return true;
+        } catch (erro) {
+          mostrarStatusFicha(`Não foi possível salvar a ficha: ${erro.message}`, "erro");
+          return false;
+        }
+      });
+      return filaSalvamento;
     }
 
     function agendarSalvamentoFicha() {
@@ -511,20 +493,43 @@
       temporizadorSalvamento = setTimeout(() => salvarDadosFicha(), 300);
     }
 
-    function carregarFichaSalva() {
+    async function carregarFichaSalva() {
       try {
-        const fichaSalva = localStorage.getItem(chaveFicha);
-        if (!fichaSalva) return;
-
-        const dados = JSON.parse(fichaSalva);
+        if (modoEdicao) {
+          if ((parametrosFicha.has("local") && (parametrosFicha.has("personagem") || !/^local-[a-f0-9]{32}$/.test(idLocal)))
+              || (!parametrosFicha.has("local") && !/^ficha-[a-z0-9-]+\.json$/i.test(arquivoPersonagem))) {
+            throw new Error("O identificador do personagem é inválido.");
+          }
+          const dados = await armazenamentoFichas.ler(chaveEdicao);
+          if (!dados) throw new Error("Esta ficha não foi encontrada neste navegador.");
+          if (!validarDadosFicha(dados)) throw new Error("Os dados salvos da ficha são inválidos.");
+          preencherDadosFicha(dados);
+          fichaPronta = true;
+          return;
+        }
+        let dados = await armazenamentoFichas.ler(chaveRascunho);
+        const fichaAntiga = dados ? null : localStorage.getItem(chaveFicha);
+        if (fichaAntiga) dados = JSON.parse(fichaAntiga);
+        if (!dados) {
+          fichaPronta = true;
+          return;
+        }
         if (!validarDadosFicha(dados)) {
           mostrarStatusFicha("Os dados salvos da ficha estão inválidos. Importe um backup JSON válido.", "erro");
           return;
         }
-
         preencherDadosFicha(dados);
+        if (fichaAntiga) {
+          await armazenamentoFichas.salvar(chaveRascunho, dados);
+          localStorage.removeItem(chaveFicha);
+        }
+        fichaPronta = true;
       } catch (erro) {
         mostrarStatusFicha(`Não foi possível carregar os dados salvos: ${erro.message}`, "erro");
+      } finally {
+        if (!modoEdicao) fichaPronta = true;
+        formFicha.inert = !fichaPronta;
+        botaoCriarPersonagem.disabled = !fichaPronta;
       }
     }
 
@@ -566,7 +571,7 @@
         mostrarStatusFicha("Não foi possível ler o arquivo selecionado.", "erro");
         arquivoImportarFicha.value = "";
       });
-      leitor.addEventListener("load", () => {
+      leitor.addEventListener("load", async () => {
         try {
           const dados = JSON.parse(leitor.result);
           if (!validarDadosFicha(dados)) {
@@ -575,7 +580,7 @@
           }
 
           preencherDadosFicha(dados);
-          if (salvarDadosFicha()) mostrarStatusFicha("Ficha importada e salva neste navegador.", "sucesso");
+          if (await salvarDadosFicha()) mostrarStatusFicha("Ficha importada e salva neste navegador.", "sucesso");
         } catch (erro) {
           mostrarStatusFicha(`O arquivo JSON é inválido: ${erro.message}`, "erro");
         } finally {
@@ -594,8 +599,29 @@
       }
     });
 
-    botaoCriarPersonagem.addEventListener("click", () => {
-      if (salvarDadosFicha()) mostrarStatusFicha("Personagem criado e ficha salva neste navegador.", "sucesso");
+    botaoCriarPersonagem.addEventListener("click", async () => {
+      botaoCriarPersonagem.disabled = true;
+      clearTimeout(temporizadorSalvamento);
+      try {
+        if (!await salvarDadosFicha()) return;
+        if (modoEdicao) {
+          const parametros = new URLSearchParams();
+          if (idLocal) parametros.set("local", idLocal);
+          else {
+            parametros.set("personagem", arquivoPersonagem);
+            if (fichaNPC) parametros.set("tipo", "npc");
+          }
+          window.location.href = `ficha-rpg-jogavel.html?${parametros}`;
+          return;
+        }
+        const id = armazenamentoFichas.novoId();
+        await armazenamentoFichas.salvar(id, coletarDadosFicha(), true);
+        window.location.href = `ficha-rpg-jogavel.html?local=${encodeURIComponent(id)}`;
+      } catch (erro) {
+        mostrarStatusFicha(`Não foi possível criar o personagem: ${erro.message}`, "erro");
+      } finally {
+        botaoCriarPersonagem.disabled = false;
+      }
     });
 
     arquivoRetrato.addEventListener("change", () => {
@@ -615,14 +641,26 @@
       leitor.readAsDataURL(imagem);
     });
 
-    botoesAcaoFicha.addEventListener("click", (evento) => {
+    botoesAcaoFicha.addEventListener("click", async (evento) => {
       if (!(evento.target instanceof Element)) return;
       const acao = evento.target.closest("button")?.dataset.acao;
+      if (acao && !fichaPronta) {
+        mostrarStatusFicha("Não é possível alterar a ficha antes de carregá-la.", "erro");
+        return;
+      }
       if (acao === "exportar") exportarFicha();
       if (acao === "importar") arquivoImportarFicha.click();
       if (acao === "limpar") {
         if (!confirm("Tem certeza de que deseja limpar a ficha e apagar os dados salvos?")) return;
         try {
+          clearTimeout(temporizadorSalvamento);
+          await filaSalvamento;
+          if (modoEdicao) {
+            reiniciarFicha();
+            if (await salvarDadosFicha()) mostrarStatusFicha("Ficha limpa.", "sucesso");
+            return;
+          }
+          await armazenamentoFichas.remover(chaveRascunho);
           localStorage.removeItem(chaveFicha);
           reiniciarFicha();
           mostrarStatusFicha("Ficha limpa.", "sucesso");

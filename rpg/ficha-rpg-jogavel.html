@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Ficha de Personagem Jogável | RPG</title>
   <link rel="stylesheet" href="../styles.css?v=17">
-  <link rel="stylesheet" href="ficha-rpg.css?v=3-tablet-3">
+  <link rel="stylesheet" href="ficha-rpg.css?v=3-acoes-2">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&display=swap" rel="stylesheet">
@@ -34,7 +34,8 @@
         </section>
 
         <div class="coluna-dados">
-          <textarea class="nome-personagem" name="nome" rows="1" wrap="soft" spellcheck="false" placeholder="Nome" aria-label="Nome do personagem"></textarea>
+          <textarea class="nome-personagem" name="nome" rows="1" wrap="soft" spellcheck="false" placeholder="Nome" aria-label="Nome do personagem" aria-controls="acoes-ficha" aria-describedby="instrucoes-acoes-ficha"></textarea>
+          <span id="instrucoes-acoes-ficha" class="texto-acessivel">Mantenha o nome pressionado por um segundo ou use Ctrl + Shift + F para mostrar ou esconder as ações da ficha.</span>
 
           <div class="metadados-personagem">
             <label class="metadado metadado-nivel">
@@ -109,13 +110,15 @@
         </section>
       </form>
       <p class="dica-toque-dados">Toque em um dado para jogar. Mantenha pressionado para selecionar vários.</p>
-      <div class="barra-acoes-ficha esconder" aria-label="Ações da ficha">
+      <div id="acoes-ficha" class="barra-acoes-ficha esconder" aria-label="Ações da ficha">
         <div class="grupo-acoes-ficha">
           <button class="botao-adicionar-habilidade" type="button">+ Adicionar habilidade</button>
           <button class="botao-criar-personagem" type="button">Criar personagem</button>
           <button class="botao-ficha" type="button" data-acao="exportar">Exportar Ficha</button>
           <button class="botao-ficha" type="button" data-acao="importar">Importar Ficha</button>
           <button class="botao-ficha botao-limpar-ficha" type="button" data-acao="limpar">Limpar Ficha</button>
+          <button class="botao-ficha editar-ficha" type="button">Editar personagem</button>
+          <a class="botao-ficha voltar-menu-jogavel" href="menu-ficha.html">Voltar ao menu</a>
           <input class="arquivo-importar-ficha" type="file" accept=".json,application/json" aria-label="Selecionar arquivo JSON da ficha" hidden>
         </div>
         <p class="status-ficha" role="status" aria-live="polite"></p>
@@ -142,6 +145,8 @@
     <p class="dica-rolagem">Ctrl + clique para selecionar dados; solte Ctrl para jogá-los juntos. No toque, mantenha um dado pressionado para selecionar vários.</p>
   </aside>
 
+  <script src="armazenamento-fichas.js?v=1"></script>
+  <script src="metadados-ficha.js?v=1"></script>
   <script>
     const botaoTelaCheia = document.querySelector(".botao-tela-cheia");
     const statusTelaCheia = document.querySelector(".status-tela-cheia");
@@ -346,42 +351,7 @@
     const subclassePersonagem = document.querySelector(".metadado-subclasse input");
 
     function ajustarLargurasMetadados() {
-      const metadados = document.querySelector(".metadados-personagem");
-      const larguraNivel = metadados.querySelector(".metadado-nivel").getBoundingClientRect().width;
-      const gap = parseFloat(getComputedStyle(metadados).gap) || 0;
-      const larguraDisponivel = Math.max(1, metadados.clientWidth - larguraNivel - gap * 2);
-      const campos = [
-        { input: classePersonagem, larguraMinima: 88 },
-        { input: subclassePersonagem, larguraMinima: 100 }
-      ].map(({ input, larguraMinima }) => {
-        input.style.removeProperty("font-size");
-        input.style.removeProperty("width");
-        input.parentElement.style.removeProperty("width");
-
-        const estilo = getComputedStyle(input);
-        const texto = (input.value || input.placeholder).toLocaleUpperCase("pt-BR");
-        medidorTexto.font = `${estilo.fontWeight} ${estilo.fontSize} ${estilo.fontFamily}`;
-        return {
-          input,
-          campo: input.parentElement,
-          tamanhoBase: parseFloat(estilo.fontSize),
-          larguraMinima,
-          larguraTexto: medidorTexto.measureText(texto).width,
-          paddingHorizontal: parseFloat(estilo.paddingLeft) + parseFloat(estilo.paddingRight)
-        };
-      });
-
-      const largurasNaturais = campos.map(({ larguraMinima, larguraTexto }) => Math.max(larguraMinima, larguraTexto + 24));
-      const escalaLargura = Math.min(1, larguraDisponivel / Math.max(1, largurasNaturais.reduce((total, largura) => total + largura, 0)));
-
-      campos.forEach(({ input, campo, tamanhoBase, larguraTexto, paddingHorizontal }, indice) => {
-        const largura = largurasNaturais[indice] * escalaLargura;
-        const larguraTextoDisponivel = Math.max(1, largura - paddingHorizontal);
-        const escalaFonte = Math.min(1, larguraTextoDisponivel / Math.max(1, larguraTexto));
-        if (escalaFonte < 1) input.style.fontSize = `${tamanhoBase * escalaFonte}px`;
-        campo.style.width = `${largura}px`;
-        input.style.width = `${largura}px`;
-      });
+      ajustarMetadadosFicha(classePersonagem, subclassePersonagem, medidorTexto);
     }
 
     nomePersonagem.addEventListener("input", ajustarNomePersonagem);
@@ -404,6 +374,50 @@
     }
 
     const formFicha = document.querySelector(".cartao-ficha");
+    const barraAcoesFicha = document.querySelector(".barra-acoes-ficha");
+    function alternarBarraAcoes() {
+      const escondida = barraAcoesFicha.classList.toggle("esconder");
+      if (!escondida) barraAcoesFicha.scrollIntoView({ block: "nearest" });
+    }
+
+    let temporizadorNome;
+    let inicioPressaoNome;
+    function cancelarPressaoNome() {
+      clearTimeout(temporizadorNome);
+      temporizadorNome = undefined;
+      inicioPressaoNome = undefined;
+    }
+
+    nomePersonagem.addEventListener("pointerdown", (evento) => {
+      if (!evento.isPrimary || evento.button !== 0) return;
+      cancelarPressaoNome();
+      inicioPressaoNome = { id: evento.pointerId, x: evento.clientX, y: evento.clientY };
+      temporizadorNome = setTimeout(() => {
+        cancelarPressaoNome();
+        if (document.activeElement === nomePersonagem) nomePersonagem.blur();
+        alternarBarraAcoes();
+      }, 1000);
+    });
+    window.addEventListener("pointerdown", (evento) => {
+      if (inicioPressaoNome && evento.pointerId !== inicioPressaoNome.id) cancelarPressaoNome();
+    });
+    window.addEventListener("pointermove", (evento) => {
+      if (inicioPressaoNome && evento.pointerId === inicioPressaoNome.id
+          && Math.hypot(evento.clientX - inicioPressaoNome.x, evento.clientY - inicioPressaoNome.y) > 10) {
+        cancelarPressaoNome();
+      }
+    });
+    window.addEventListener("pointerup", cancelarPressaoNome);
+    window.addEventListener("pointercancel", cancelarPressaoNome);
+    nomePersonagem.addEventListener("contextmenu", (evento) => {
+      if (inicioPressaoNome) evento.preventDefault();
+    });
+    document.addEventListener("keydown", (evento) => {
+      if (evento.ctrlKey && evento.shiftKey && !evento.altKey && !evento.metaKey && evento.key.toLowerCase() === "f" && !evento.repeat) {
+        evento.preventDefault();
+        alternarBarraAcoes();
+      }
+    });
     const botaoCriarPersonagem = document.querySelector(".botao-criar-personagem");
     const botoesAcaoFicha = document.querySelector(".grupo-acoes-ficha");
     const arquivoImportarFicha = document.querySelector(".arquivo-importar-ficha");
@@ -416,12 +430,15 @@
     const nivelPersonagem = document.querySelector(".metadado-nivel input");
     const parametrosFicha = new URLSearchParams(window.location.search);
     const arquivoPersonagem = parametrosFicha.get("personagem");
+    const idLocal = parametrosFicha.get("local");
     const fichaNPC = parametrosFicha.get("tipo") === "npc";
     const pastaPersonagem = fichaNPC ? "NPCs" : "Personagens";
     const chaveFicha = `ficha-rpg-jogavel-v1:${fichaNPC ? "npc:" : ""}${arquivoPersonagem || "local"}`;
-    const limiteRetratoLocalStorage = 1000000;
+    const chaveBanco = idLocal || `remoto:${fichaNPC ? "npc:" : ""}${arquivoPersonagem}`;
     let retratoBase64 = null;
     let temporizadorSalvamento;
+    let filaSalvamento = Promise.resolve();
+    let fichaCarregada = false;
 
     function ajustarLargurasValoresRecursos() {
       formFicha.querySelectorAll(".valores-recurso .valor-recurso").forEach((input) => {
@@ -582,17 +599,21 @@
     }
 
     function salvarDadosFicha() {
-      try {
-        const dados = coletarDadosFicha();
-        if (dados.retrato && dados.retrato.length > limiteRetratoLocalStorage) {
-          dados.retrato = null;
-        }
-        localStorage.setItem(chaveFicha, JSON.stringify(dados));
-        return true;
-      } catch (erro) {
-        mostrarStatusFicha(`Não foi possível salvar a ficha: ${erro.message}`, "erro");
-        return false;
+      if (!fichaCarregada) {
+        mostrarStatusFicha("Aguarde o carregamento da ficha antes de salvar.", "erro");
+        return Promise.resolve(false);
       }
+      const dados = coletarDadosFicha();
+      filaSalvamento = filaSalvamento.then(async () => {
+        try {
+          await armazenamentoFichas.salvar(chaveBanco, dados, true);
+          return true;
+        } catch (erro) {
+          mostrarStatusFicha(`Não foi possível salvar a ficha: ${erro.message}`, "erro");
+          return false;
+        }
+      });
+      return filaSalvamento;
     }
 
     function agendarSalvamentoFicha() {
@@ -600,22 +621,26 @@
       temporizadorSalvamento = setTimeout(() => salvarDadosFicha(), 300);
     }
 
-    function carregarFichaSalva() {
-      try {
-        const fichaSalva = localStorage.getItem(chaveFicha);
-        if (!fichaSalva) return;
+    document.querySelector(".voltar-menu-jogavel").addEventListener("click", async (evento) => {
+      if (!fichaCarregada) return;
+      evento.preventDefault();
+      const destino = evento.currentTarget.href;
+      clearTimeout(temporizadorSalvamento);
+      if (await salvarDadosFicha()) window.location.href = destino;
+    });
 
-        const dados = JSON.parse(fichaSalva);
-        if (!validarDadosFicha(dados)) {
-          mostrarStatusFicha("Os dados salvos da ficha estão inválidos. Importe um backup JSON válido.", "erro");
-          return;
+    document.querySelector(".editar-ficha").addEventListener("click", async () => {
+      clearTimeout(temporizadorSalvamento);
+      if (await salvarDadosFicha()) {
+        const parametros = new URLSearchParams();
+        if (idLocal) parametros.set("local", idLocal);
+        else {
+          parametros.set("personagem", arquivoPersonagem);
+          if (fichaNPC) parametros.set("tipo", "npc");
         }
-
-        preencherDadosFicha(dados);
-      } catch (erro) {
-        mostrarStatusFicha(`Não foi possível carregar os dados salvos: ${erro.message}`, "erro");
+        window.location.href = `ficha-rpg-editavel.html?${parametros}`;
       }
-    }
+    });
 
     function reiniciarFicha() {
       formFicha.reset();
@@ -656,7 +681,7 @@
         mostrarStatusFicha("Não foi possível ler o arquivo selecionado.", "erro");
         arquivoImportarFicha.value = "";
       });
-      leitor.addEventListener("load", () => {
+      leitor.addEventListener("load", async () => {
         try {
           const dados = JSON.parse(leitor.result);
           if (!validarDadosFicha(dados)) {
@@ -665,7 +690,7 @@
           }
 
           preencherDadosFicha(dados);
-          if (salvarDadosFicha()) mostrarStatusFicha("Ficha importada e salva neste navegador.", "sucesso");
+          if (await salvarDadosFicha()) mostrarStatusFicha("Ficha importada e salva neste navegador.", "sucesso");
         } catch (erro) {
           mostrarStatusFicha(`O arquivo JSON é inválido: ${erro.message}`, "erro");
         } finally {
@@ -683,9 +708,10 @@
         agendarSalvamentoFicha();
       }
     });
+    botaoAdicionarHabilidade.addEventListener("click", agendarSalvamentoFicha);
 
-    botaoCriarPersonagem.addEventListener("click", () => {
-      if (salvarDadosFicha()) mostrarStatusFicha("Personagem criado e ficha salva neste navegador.", "sucesso");
+    botaoCriarPersonagem.addEventListener("click", async () => {
+      if (await salvarDadosFicha()) mostrarStatusFicha("Personagem criado e ficha salva neste navegador.", "sucesso");
     });
 
     arquivoRetrato.addEventListener("change", () => {
@@ -705,14 +731,21 @@
       leitor.readAsDataURL(imagem);
     });
 
-    botoesAcaoFicha.addEventListener("click", (evento) => {
+    botoesAcaoFicha.addEventListener("click", async (evento) => {
       if (!(evento.target instanceof Element)) return;
       const acao = evento.target.closest("button")?.dataset.acao;
+      if (acao && !fichaCarregada) {
+        mostrarStatusFicha("Aguarde o carregamento da ficha antes de continuar.", "erro");
+        return;
+      }
       if (acao === "exportar") exportarFicha();
       if (acao === "importar") arquivoImportarFicha.click();
       if (acao === "limpar") {
         if (!confirm("Tem certeza de que deseja limpar a ficha e apagar os dados salvos?")) return;
         try {
+          clearTimeout(temporizadorSalvamento);
+          await filaSalvamento;
+          await armazenamentoFichas.remover(chaveBanco);
           localStorage.removeItem(chaveFicha);
           reiniciarFicha();
           mostrarStatusFicha("Ficha limpa.", "sucesso");
@@ -727,21 +760,30 @@
       if (arquivo) importarFicha(arquivo);
     });
 
-    document.addEventListener("DOMContentLoaded", carregarFichaSalva);
-
     async function carregarPersonagemSelecionado() {
       botaoTentarPersonagem.hidden = true;
-      if (!arquivoPersonagem) {
+      if (!arquivoPersonagem && !idLocal) {
         window.location.replace("menu-ficha.html");
         return;
       }
-      if (!/^ficha-[a-z0-9-]+\.json$/i.test(arquivoPersonagem)) {
+      if ((idLocal && !/^local-[a-f0-9]{32}$/.test(idLocal))
+          || (!idLocal && !/^ficha-[a-z0-9-]+\.json$/i.test(arquivoPersonagem))) {
         mostrarStatusFicha("O identificador do personagem é inválido.", "erro");
         return;
       }
 
       mostrarStatusFicha("Carregando personagem...");
       try {
+        const dadosSalvos = await armazenamentoFichas.ler(chaveBanco);
+        if (dadosSalvos) {
+          if (!validarDadosFicha(dadosSalvos)) throw new Error("Os dados salvos da ficha são inválidos.");
+          preencherDadosFicha(dadosSalvos);
+          fichaCarregada = true;
+          mostrarStatusFicha("Ficha carregada deste navegador.", "sucesso");
+          return;
+        }
+        if (idLocal) throw new Error("Esta ficha não foi encontrada neste navegador.");
+
         const url = `https://raw.githubusercontent.com/Alex3397/LancerLore/main/${pastaPersonagem}/${encodeURIComponent(arquivoPersonagem)}`;
         let resposta;
         try {
@@ -781,6 +823,8 @@
         }
 
         preencherDadosFicha(dadosParaPreencher);
+        await armazenamentoFichas.salvar(chaveBanco, dadosParaPreencher, true);
+        fichaCarregada = true;
         const nomePersonagem = dadosParaPreencher.identificacao.nome.replace(/\s+/g, " ").trim();
         mostrarStatusFicha(`Ficha de ${nomePersonagem || "personagem"} carregada.`, "sucesso");
       } catch (erro) {

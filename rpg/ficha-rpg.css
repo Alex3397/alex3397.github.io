@@ -245,7 +245,7 @@
 
 .metadados-personagem {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
@@ -1044,6 +1044,10 @@
   display: none;
 }
 
+.grupo-acoes-ficha a.botao-ficha {
+  text-decoration: none;
+}
+
 .controle-tela-cheia {
   position: absolute;
   z-index: 3;
@@ -1615,12 +1619,8 @@
   transform-origin: left center;
 }
 
-.ficha-jogavel .metadados-personagem {
-  flex-wrap: nowrap;
-  justify-content: space-between;
-}
-
 .ficha-jogavel .nome-personagem {
+  -webkit-touch-callout: none;
   width: 100%;
   margin-bottom: 22px;
   transform: scaleY(1.25);
