@@ -1,6 +1,7 @@
 (() => {
   const ficha = document.querySelector(".cartao-ficha");
   const painel = document.querySelector(".painel-rolagem");
+  const areaDados = document.querySelector(".area-animacao-dados");
   const resultado = document.querySelector(".resultado-rolagem");
   const statusSelecao = document.querySelector("#status-selecao-dados");
   const acoesSelecao = document.querySelector(".acoes-selecao-dados");
@@ -117,7 +118,7 @@
     }
     mostrarResultado(conteudo);
     cenasAtuais = cenas;
-    cancelarAnimacao = window.animarDados3D(cenasAtuais, animacaoAtivada);
+    cancelarAnimacao = window.animarDados3D(cenasAtuais, animacaoAtivada, { ficha, painel, area: areaDados });
     return true;
   }
 
@@ -132,7 +133,7 @@
     atualizarControleAnimacao();
     if (cenasAtuais.length) {
       pararAnimacao();
-      cancelarAnimacao = window.animarDados3D(cenasAtuais, animacaoAtivada);
+      cancelarAnimacao = window.animarDados3D(cenasAtuais, animacaoAtivada, { ficha, painel, area: areaDados });
     }
   });
 

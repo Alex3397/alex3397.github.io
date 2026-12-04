@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Ficha de Personagem Jogável | RPG</title>
   <link rel="stylesheet" href="../styles.css?v=17">
-  <link rel="stylesheet" href="ficha-rpg.css?v=3-dado3d-2">
+  <link rel="stylesheet" href="ficha-rpg.css?v=3-dado3d-3">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&display=swap" rel="stylesheet">
@@ -125,6 +125,7 @@
     <button type="button" class="jogar-selecionados">Jogar selecionados</button>
     <button type="button" class="cancelar-selecao-dados">Cancelar</button>
   </div>
+  <div class="area-animacao-dados" aria-hidden="true" hidden></div>
   <aside class="painel-rolagem" aria-label="Resultado dos dados" hidden>
     <div class="cabecalho-rolagem">
       <strong>Rolagem de dados</strong>
@@ -709,7 +710,7 @@
 
     document.addEventListener("DOMContentLoaded", carregarPersonagemSelecionado);
   </script>
-  <script src="dado-3d.js?v=3"></script>
-  <script src="rolagem-dados.js?v=5"></script>
+  <script src="dado-3d.js?v=5"></script>
+  <script src="rolagem-dados.js?v=6"></script>
 </body>
 </html>

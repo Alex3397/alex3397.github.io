@@ -153,50 +153,164 @@
       const pontos = face.indices.map((indice) => projetar(vertices[indice]));
       const luz = Math.max(0, Math.min(1, 0.58 + face.normalGirada[1] * 0.22 + face.normalGirada[0] * 0.12));
       const cor = Math.round(155 + luz * 85);
+      const faceResultado = progresso === 1 && face.numero === 1;
       contexto.beginPath();
       pontos.forEach(([x, y], indice) => indice ? contexto.lineTo(x, y) : contexto.moveTo(x, y));
       contexto.closePath();
-      contexto.fillStyle = `rgb(${cor}, ${Math.round(cor * 0.91)}, ${Math.round(cor * 0.72)})`;
+      contexto.fillStyle = faceResultado
+        ? "#ffe5a3"
+        : `rgb(${cor}, ${Math.round(cor * 0.91)}, ${Math.round(cor * 0.72)})`;
       contexto.fill();
-      contexto.strokeStyle = "#765b2b";
-      contexto.lineWidth = 1.4;
+      contexto.strokeStyle = faceResultado ? "#a96a16" : "#765b2b";
+      contexto.lineWidth = faceResultado ? 2 : 1.4;
       contexto.stroke();
       if (face.numero === null || face.normalGirada[2] < 0.3) return;
       const numero = face.numero === 1 ? valor : face.numero === valor ? 1 : face.numero;
       const centro = pontos.reduce((soma, ponto) => [soma[0] + ponto[0] / pontos.length, soma[1] + ponto[1] / pontos.length], [0, 0]);
       const largura = Math.max(...pontos.map((ponto) => ponto[0])) - Math.min(...pontos.map((ponto) => ponto[0]));
       const altura = Math.max(...pontos.map((ponto) => ponto[1])) - Math.min(...pontos.map((ponto) => ponto[1]));
-      const tamanhoFonte = Math.min(lados === 2 ? 19 : lados >= 14 ? 12 : 15, altura * 0.65, largura * (numero >= 10 ? 0.7 : 1));
+      const tamanhoFonte = Math.min(faceResultado ? 18 : lados === 2 ? 19 : lados >= 14 ? 12 : 15, altura * 0.65, largura * (numero >= 10 ? 0.7 : 1));
       if (tamanhoFonte < 7 && face.numero !== 1) return;
-      contexto.fillStyle = "#2b1920";
+      contexto.fillStyle = faceResultado ? "#870025" : "#2b1920";
       contexto.font = `bold ${Math.max(7, tamanhoFonte)}px Georgia, serif`;
       contexto.textAlign = "center";
       contexto.textBaseline = "middle";
       contexto.fillText(numero, centro[0], centro[1]);
     });
+
+    if (progresso === 1) {
+      contexto.beginPath();
+      contexto.moveTo(46, 94);
+      contexto.lineTo(74, 94);
+      contexto.arcTo(79, 94, 79, 99, 5);
+      contexto.lineTo(79, 112);
+      contexto.arcTo(79, 117, 74, 117, 5);
+      contexto.lineTo(46, 117);
+      contexto.arcTo(41, 117, 41, 112, 5);
+      contexto.lineTo(41, 99);
+      contexto.arcTo(41, 94, 46, 94, 5);
+      contexto.closePath();
+      contexto.fillStyle = "#520018";
+      contexto.fill();
+      contexto.strokeStyle = "#f4d276";
+      contexto.lineWidth = 2;
+      contexto.stroke();
+      contexto.fillStyle = "#fff8df";
+      contexto.font = "bold 19px Georgia, serif";
+      contexto.textAlign = "center";
+      contexto.textBaseline = "middle";
+      contexto.fillText(valor, 60, 106);
+    }
   }
 
-  window.animarDados3D = (dados, comAnimacao) => {
+  function posicionarDados(cenas, area, ficha, painel, progresso) {
+    const cartao = ficha.getBoundingClientRect();
+    const esquerda = Math.max(0, cartao.left);
+    const direita = Math.min(window.innerWidth, cartao.right);
+    const topo = Math.max(0, cartao.top);
+    let base = Math.min(window.innerHeight, cartao.bottom);
+    const painelRetangulo = painel.getBoundingClientRect();
+    if (!painel.hidden && painelRetangulo.top - topo >= 120
+      && painelRetangulo.left < direita && painelRetangulo.right > esquerda) {
+      base = Math.min(base, painelRetangulo.top - 8);
+    }
+    const largura = direita - esquerda;
+    const altura = base - topo;
+    area.hidden = largura <= 0 || altura <= 0;
+    if (area.hidden) return;
+
+    let colunas = 1;
+    let tamanho = 0;
+    for (let quantidade = 1; quantidade <= cenas.length; quantidade += 1) {
+      const linhas = Math.ceil(cenas.length / quantidade);
+      const disponivel = Math.min(120, largura / quantidade, altura / linhas);
+      if (disponivel > tamanho) {
+        tamanho = disponivel;
+        colunas = quantidade;
+      }
+    }
+    const linhas = Math.ceil(cenas.length / colunas);
+    const origemY = topo + (altura - linhas * tamanho) / 2;
+    cenas.forEach((cena, indice) => {
+      const linha = Math.floor(indice / colunas);
+      const quantidadeNaLinha = Math.min(colunas, cenas.length - linha * colunas);
+      const origemX = esquerda + (largura - quantidadeNaLinha * tamanho) / 2;
+      const x = origemX + (indice % colunas) * tamanho;
+      const y = origemY + linha * tamanho;
+      let deslocamentoY = 0;
+      if (progresso < 0.6) {
+        const etapa = progresso / 0.6;
+        const alturaInicial = window.innerHeight - y + tamanho;
+        deslocamentoY = alturaInicial + (-tamanho * 0.55 - alturaInicial) * (1 - (1 - etapa) ** 3);
+      } else if (progresso < 0.8) {
+        const etapa = (progresso - 0.6) / 0.2;
+        deslocamentoY = -tamanho * 0.55 * (1 - etapa ** 2);
+      } else if (progresso < 1) {
+        const etapa = (progresso - 0.8) / 0.2;
+        deslocamentoY = -tamanho * 0.18 * Math.sin(etapa * Math.PI) * (1 - etapa);
+      }
+      cena.canvasFicha.style.width = `${tamanho}px`;
+      cena.canvasFicha.style.height = `${tamanho}px`;
+      cena.canvasFicha.style.transform = `translate(${x}px, ${y + deslocamentoY}px)`;
+    });
+  }
+
+  window.animarDados3D = (dados, comAnimacao, { area, ficha, painel }) => {
     const cenas = dados.map((dado, indice) => ({
       ...dado,
       modelo: criarModelo(dado.lados),
       contexto: dado.canvas.getContext("2d"),
+      canvasFicha: document.createElement("canvas"),
       fase: indice * 0.7
     }));
-    if (cenas.some((cena) => !cena.contexto)) {
+    cenas.forEach((cena) => {
+      cena.canvasFicha.width = 120;
+      cena.canvasFicha.height = 120;
+      cena.contextoFicha = cena.canvasFicha.getContext("2d");
+    });
+    if (cenas.some((cena) => !cena.contexto || !cena.contextoFicha)) {
       console.error("Não foi possível iniciar a animação dos dados 3D.");
       return () => {};
     }
-    const duracao = comAnimacao ? 1400 : 0;
+    area.replaceChildren(...cenas.map((cena) => cena.canvasFicha));
+    const duracao = comAnimacao ? 1800 : 0;
     let inicio;
     let quadro;
+    let progressoAtual = duracao ? 0 : 1;
+    const reposicionar = () => posicionarDados(cenas, area, ficha, painel, progressoAtual);
+    const observadorTamanho = new ResizeObserver(reposicionar);
+    observadorTamanho.observe(ficha);
+    observadorTamanho.observe(ficha.parentElement);
+    observadorTamanho.observe(painel);
+    const observadorConteudo = new MutationObserver(reposicionar);
+    observadorConteudo.observe(ficha.parentElement, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["hidden"]
+    });
+    window.addEventListener("resize", reposicionar);
+    window.addEventListener("scroll", reposicionar, true);
+    reposicionar();
     function animar(instante) {
       if (inicio === undefined) inicio = instante;
-      const progresso = duracao ? Math.min((instante - inicio) / duracao, 1) : 1;
-      cenas.forEach((cena) => desenhar(cena.contexto, cena, progresso, cena.fase));
-      if (progresso < 1) quadro = requestAnimationFrame(animar);
+      progressoAtual = duracao ? Math.min((instante - inicio) / duracao, 1) : 1;
+      cenas.forEach((cena) => {
+        desenhar(cena.contexto, cena, progressoAtual, cena.fase);
+        desenhar(cena.contextoFicha, cena, progressoAtual, cena.fase);
+      });
+      reposicionar();
+      if (progressoAtual < 1) quadro = requestAnimationFrame(animar);
     }
     quadro = requestAnimationFrame(animar);
-    return () => cancelAnimationFrame(quadro);
+    return () => {
+      cancelAnimationFrame(quadro);
+      window.removeEventListener("resize", reposicionar);
+      window.removeEventListener("scroll", reposicionar, true);
+      observadorTamanho.disconnect();
+      observadorConteudo.disconnect();
+      area.replaceChildren();
+      area.hidden = true;
+    };
   };
 })();

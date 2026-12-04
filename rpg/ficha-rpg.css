@@ -959,6 +959,22 @@
   white-space: nowrap;
 }
 
+.area-animacao-dados {
+  position: fixed;
+  z-index: 19;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.area-animacao-dados canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.75));
+}
+
 .painel-rolagem {
   position: fixed;
   z-index: 20;
