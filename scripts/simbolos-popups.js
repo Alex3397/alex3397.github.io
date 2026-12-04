@@ -14,7 +14,7 @@ const simbolosPopups = (() => {
       const angulo = 2 * Math.PI * (indice + (camada % 2 ? 0.5 : 0)) / total - Math.PI / 2;
       const x = (50 + raio * Math.cos(angulo)).toFixed(2);
       const y = (50 + raio * Math.sin(angulo)).toFixed(2);
-      imagens.push(`url("rituais/alfabeto/simbolo-${letras[(indice + camada * 3) % letras.length]}.svg")`);
+      imagens.push(`url("../rpg/rituais/alfabeto/simbolo-${letras[(indice + camada * 3) % letras.length]}.svg")`);
       posicoes.push(`${x}% ${y}%`);
       tamanhos.push(`${7 + camada}px ${7 + camada}px`);
     }
@@ -27,7 +27,7 @@ const simbolosPopups = (() => {
       const x = 4 + coluna * 16 + (coluna * 17 + linha * 11) % 9;
       const y = 4 + linha * 17 + (coluna * 7 + linha * 5) % 6;
       const tamanho = 9 + (coluna * 3 + linha) % 6;
-      imagensEspalhadas.push(`url("rituais/alfabeto/simbolo-${letras[(coluna + linha * 5) % letras.length]}.svg")`);
+      imagensEspalhadas.push(`url("../rpg/rituais/alfabeto/simbolo-${letras[(coluna + linha * 5) % letras.length]}.svg")`);
       posicoesEspalhadas.push(`${x}% ${y}%`);
       tamanhosEspalhados.push(`${tamanho}px ${tamanho}px`);
     }
@@ -65,7 +65,7 @@ const simbolosPopups = (() => {
     const cor = sortearIndice(cores.length, anterior?.cor);
     anteriores.set(elemento, { simbolo, cor });
     const numero = String(simbolo + 1).padStart(2, "0");
-    elemento.style.setProperty("--simbolo-popup", `url("rituais/colecao/ritual-${numero}.svg")`);
+    elemento.style.setProperty("--simbolo-popup", `url("../rpg/rituais/colecao/ritual-${numero}.svg")`);
     elemento.style.setProperty("--cor-simbolo-popup", cores[cor]);
   }
 

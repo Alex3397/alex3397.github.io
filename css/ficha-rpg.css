@@ -4,7 +4,7 @@
 
 .ficha-moldura {
   max-width: 1600px;
-  background-image: url("rituais/molduras/moldura.svg");
+  background-image: url("../rpg/rituais/molduras/moldura.svg");
 }
 
 .ficha-pagina {
@@ -34,7 +34,7 @@
     radial-gradient(ellipse at 84% 18%, rgba(43, 111, 210, 0.16), transparent 40%),
     radial-gradient(ellipse at 82% 82%, rgba(113, 174, 56, 0.12), transparent 38%),
     radial-gradient(ellipse at 18% 82%, rgba(141, 48, 191, 0.16), transparent 42%),
-    url("rituais/fundo-rituais.webp"),
+    url("../rpg/rituais/fundo-rituais.webp"),
     linear-gradient(135deg, #07060b, #100a17 52%, #07090d);
   background-position: center;
   background-size: auto, auto, auto, auto, 1500px 1500px, cover;
@@ -72,7 +72,7 @@
     radial-gradient(ellipse at 84% 18%, rgba(43, 111, 210, 0.1), transparent 40%),
     radial-gradient(ellipse at 82% 82%, rgba(113, 174, 56, 0.08), transparent 38%),
     radial-gradient(ellipse at 18% 82%, rgba(141, 48, 191, 0.1), transparent 42%),
-    url("rituais/fundo-rituais.webp");
+    url("../rpg/rituais/fundo-rituais.webp");
   background-position: center;
   background-size: auto, auto, auto, auto, 1500px 1500px;
   background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, repeat;
@@ -97,7 +97,7 @@
   z-index: -1;
   inset: 0;
   content: "";
-  background-image: var(--simbolo-popup, url("rituais/colecao/ritual-01.svg")), var(--imagens-espalhadas-popup, none);
+  background-image: var(--simbolo-popup, url("../rpg/rituais/colecao/ritual-01.svg")), var(--imagens-espalhadas-popup, none);
   background-position: center, var(--posicoes-espalhadas-popup, center);
   background-size: min(100%, 440px) auto, var(--tamanhos-espalhados-popup, auto);
   background-repeat: no-repeat;
@@ -124,12 +124,12 @@
   pointer-events: none;
 }
 
-@supports (mask-image: url("rituais/colecao/ritual-01.svg")) or (-webkit-mask-image: url("rituais/colecao/ritual-01.svg")) {
+@supports (mask-image: url("../rpg/rituais/colecao/ritual-01.svg")) or (-webkit-mask-image: url("../rpg/rituais/colecao/ritual-01.svg")) {
   .menu-ficha-dialog::before,
   .painel-rolagem::before {
     background: var(--cor-simbolo-popup, #dfc06c);
-    -webkit-mask-image: var(--simbolo-popup, url("rituais/colecao/ritual-01.svg")), var(--imagens-espalhadas-popup, none);
-    mask-image: var(--simbolo-popup, url("rituais/colecao/ritual-01.svg")), var(--imagens-espalhadas-popup, none);
+    -webkit-mask-image: var(--simbolo-popup, url("../rpg/rituais/colecao/ritual-01.svg")), var(--imagens-espalhadas-popup, none);
+    mask-image: var(--simbolo-popup, url("../rpg/rituais/colecao/ritual-01.svg")), var(--imagens-espalhadas-popup, none);
     -webkit-mask-position: center, var(--posicoes-espalhadas-popup, center);
     mask-position: center, var(--posicoes-espalhadas-popup, center);
     -webkit-mask-size: min(100%, 440px) auto, var(--tamanhos-espalhados-popup, auto);
@@ -2871,7 +2871,7 @@
   .ficha-jogavel .titulo-poder,
   .ficha-jogavel .metadado-classe input {
     clip-path: none;
-    background: transparent url("rituais/papel-rasgado.svg") center / 100% 100% no-repeat;
+    background: transparent url("../rpg/rituais/papel-rasgado.svg") center / 100% 100% no-repeat;
     box-shadow: none;
   }
 

@@ -7,20 +7,20 @@ test("sorteia símbolo e cor ao abrir sem repetir os anteriores no mesmo popup",
   const propriedades = {};
   const popup = { style: { setProperty: (nome, valor) => { propriedades[nome] = valor; } } };
   simbolos.sortear(popup);
-  assert.equal(propriedades["--simbolo-popup"], 'url("rituais/colecao/ritual-01.svg")');
+  assert.equal(propriedades["--simbolo-popup"], 'url("../rpg/rituais/colecao/ritual-01.svg")');
   assert.equal(propriedades["--cor-simbolo-popup"], "#dfc06c");
   simbolos.sortear(popup);
-  assert.equal(propriedades["--simbolo-popup"], 'url("rituais/colecao/ritual-02.svg")');
+  assert.equal(propriedades["--simbolo-popup"], 'url("../rpg/rituais/colecao/ritual-02.svg")');
   assert.equal(propriedades["--cor-simbolo-popup"], "#c78dff");
   simbolos.sortear(popup);
-  assert.equal(propriedades["--simbolo-popup"], 'url("rituais/colecao/ritual-01.svg")');
+  assert.equal(propriedades["--simbolo-popup"], 'url("../rpg/rituais/colecao/ritual-01.svg")');
 });
 
 test("o sorteio alcança o último símbolo da coleção", (contexto) => {
   contexto.mock.method(Math, "random", () => 0.999999);
   const propriedades = {};
   simbolos.sortear({ style: { setProperty: (nome, valor) => { propriedades[nome] = valor; } } });
-  assert.equal(propriedades["--simbolo-popup"], 'url("rituais/colecao/ritual-33.svg")');
+  assert.equal(propriedades["--simbolo-popup"], 'url("../rpg/rituais/colecao/ritual-33.svg")');
   assert.equal(propriedades["--cor-simbolo-popup"], "#f2a66c");
 });
 
