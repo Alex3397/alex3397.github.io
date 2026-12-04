@@ -7,7 +7,7 @@
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <title>Ficha de Personagem Jogável | RPG</title>
   <link rel="stylesheet" href="../styles.css?v=17">
-  <link rel="stylesheet" href="ficha-rpg.css?v=14-armadura">
+  <link rel="stylesheet" href="ficha-rpg.css?v=15-nivel">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&display=swap" rel="stylesheet">
@@ -59,10 +59,11 @@
           <span id="instrucoes-acoes-ficha" class="texto-acessivel">Mantenha o nome pressionado por um segundo ou use Ctrl + Shift + F para mostrar ou esconder as ações da ficha e os equipamentos.</span>
 
           <div class="metadados-personagem">
-            <label class="metadado metadado-nivel">
-              <span>Nível</span>
-              <input type="number" name="nivel" min="1" value="1" aria-label="Nível do personagem" readonly>
-            </label>
+            <button type="button" class="metadado metadado-nivel" aria-labelledby="rotulo-nivel valor-nivel" aria-describedby="instrucoes-nivel" title="Mantenha pressionado por um segundo para subir de nível">
+              <span id="rotulo-nivel">Nível</span>
+              <output id="valor-nivel" name="nivel" role="presentation">1</output>
+            </button>
+            <span id="instrucoes-nivel" class="texto-acessivel">Mantenha pressionado por um segundo para subir de nível. No teclado, pressione Enter ou Espaço.</span>
             <label class="metadado metadado-classe">
               <span>Classe</span>
               <input type="text" name="classe" placeholder="Classe" aria-label="Classe do personagem">
@@ -489,7 +490,50 @@
     const botaoTentarPersonagem = document.querySelector(".botao-tentar-personagem");
     const avisoNivelRepositorio = document.querySelector(".aviso-nivel-repositorio");
     const tentarNivelRepositorio = document.querySelector(".verificar-nivel-repositorio");
-    const nivelPersonagem = document.querySelector(".metadado-nivel input");
+    const nivelPersonagem = document.querySelector(".metadado-nivel output");
+    const botaoNivel = document.querySelector(".metadado-nivel");
+    let temporizadorNivel;
+    let inicioPressaoNivel;
+
+    function cancelarPressaoNivel() {
+      clearTimeout(temporizadorNivel);
+      temporizadorNivel = undefined;
+      inicioPressaoNivel = undefined;
+    }
+
+    function subirNivelPeloTexto() {
+      if (!formFicha.inert && !document.querySelector(".painel-progressao").inert) {
+        document.querySelector(".subir-nivel").click();
+      }
+    }
+
+    botaoNivel.addEventListener("pointerdown", (evento) => {
+      if (!evento.isPrimary || evento.button !== 0) return;
+      cancelarPressaoNivel();
+      inicioPressaoNivel = { id: evento.pointerId, x: evento.clientX, y: evento.clientY };
+      temporizadorNivel = setTimeout(() => {
+        temporizadorNivel = undefined;
+        subirNivelPeloTexto();
+      }, 1000);
+    });
+    window.addEventListener("pointerdown", (evento) => {
+      if (inicioPressaoNivel && evento.pointerId !== inicioPressaoNivel.id) cancelarPressaoNivel();
+    });
+    window.addEventListener("pointermove", (evento) => {
+      if (inicioPressaoNivel && evento.pointerId === inicioPressaoNivel.id
+          && Math.hypot(evento.clientX - inicioPressaoNivel.x, evento.clientY - inicioPressaoNivel.y) > 10) {
+        cancelarPressaoNivel();
+      }
+    });
+    window.addEventListener("pointerup", cancelarPressaoNivel);
+    window.addEventListener("pointercancel", cancelarPressaoNivel);
+    window.addEventListener("blur", cancelarPressaoNivel);
+    botaoNivel.addEventListener("contextmenu", (evento) => {
+      if (inicioPressaoNivel) evento.preventDefault();
+    });
+    botaoNivel.addEventListener("click", (evento) => {
+      if (evento.detail === 0) subirNivelPeloTexto();
+    });
     const parametrosFicha = new URLSearchParams(window.location.search);
     const arquivoPersonagem = parametrosFicha.get("personagem");
     const idLocal = parametrosFicha.get("local");
@@ -1041,6 +1085,6 @@
     document.addEventListener("DOMContentLoaded", carregarPersonagemSelecionado);
   </script>
   <script src="dado-3d.js?v=9"></script>
-  <script src="rolagem-dados.js?v=16"></script>
+  <script src="rolagem-dados.js?v=17"></script>
 </body>
 </html>

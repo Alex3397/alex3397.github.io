@@ -9,7 +9,7 @@
   const botaoJogar = document.querySelector(".jogar-selecionados");
   const botaoAnimacao = document.querySelector(".alternar-animacao-dados");
   const statusAnimacao = document.querySelector(".status-animacao-dados");
-  const nivelPersonagem = document.querySelector('.metadado-nivel input[name="nivel"]');
+  const nivelPersonagem = document.querySelector('.metadado-nivel [name="nivel"]');
   const chaveAnimacao = "ficha-rpg-animacao-dados";
   const selecionados = new Set();
   const movimentoReduzido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
