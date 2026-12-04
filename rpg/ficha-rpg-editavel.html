@@ -7,7 +7,7 @@
   <link rel="icon" type="image/svg+xml" href="../favicons/rpg/favicon.svg">
   <title>Ficha de Personagem Editável | RPG</title>
   <link rel="stylesheet" href="../css/styles.css?v=18">
-  <link rel="stylesheet" href="../css/ficha-rpg.css?v=34-pastas">
+  <link rel="stylesheet" href="../css/ficha-rpg.css?v=35-popup">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&display=swap" rel="stylesheet">
@@ -158,14 +158,16 @@
     </div>
   </dialog>
 
+  <!-- Dependências compartilhadas devem carregar antes do script da página e manter a mesma ordem na ficha jogável. -->
   <script src="../scripts/armazenamento-fichas.js?v=1"></script>
   <script src="../scripts/metadados-ficha.js?v=1"></script>
-  <script src="../scripts/simbolos-popups.js?v=4"></script>
-  <script src="../scripts/habilidades-ficha.js?v=5"></script>
-  <script src="../scripts/equipamentos-ficha.js?v=8"></script>
+  <script src="../scripts/simbolos-popups.js?v=5"></script>
+  <script src="../scripts/habilidades-ficha.js?v=6"></script>
+  <script src="../scripts/equipamentos-ficha.js?v=9"></script>
   <script src="../scripts/progressao-ficha.js?v=13"></script>
   <script src="../scripts/repositorio-fichas.js?v=3"></script>
   <script>
+    // Os nomes também definem as chaves persistidas; mudanças exigem compatibilidade com fichas antigas e a ficha jogável.
     const pericias = {
       esquerdo: ["Acrobacia", "Animais", "Aptidão", "Atletismo", "Bruxaria", "Carisma", "Crime", "Disciplina", "Enganação", "Furtividade"],
       direito: ["Inspecionar", "Intimidar", "Intuição", "Luta", "Medicina", "Metalurgia", "Percepção", "Pontaria", "Sobrevivência", "Vigor"]
@@ -404,6 +406,7 @@
       }, {});
     }
 
+    // Mantém o mesmo formato da ficha jogável; ao alterar o esquema, atualize coleta, validação e carregamento em ambas.
     function coletarDadosFicha() {
       const dataLados = [...formFicha.querySelectorAll(".grade-atributos .dado-pericia, .grade-pericias .dado-pericia")]
         .reduce((lados, dado) => {
@@ -453,6 +456,7 @@
       });
     }
 
+    // Valida antes de preencher a interface para não aplicar arquivos importados incompletos ou inválidos.
     function validarDadosFicha(dados) {
       if (!ehObjeto(dados) || dados.schemaVersion !== 1 || !ehObjeto(dados.identificacao)) return false;
       if (!equipamentosFicha.valido(dados.equipamentos)) return false;
@@ -546,6 +550,7 @@
     function salvarDadosFicha() {
       if (!fichaPronta || !progressao.podeSalvar() || !equipamentos.podeSalvar() || !interfaceHabilidades.podeSalvar()) return Promise.resolve(false);
       const dados = coletarDadosFicha();
+      // Serializa gravações para impedir que uma versão antiga termine depois da mais recente.
       filaSalvamento = filaSalvamento.then(async () => {
         try {
           await armazenamentoFichas.salvar(modoEdicao ? chaveEdicao : chaveRascunho, dados, modoEdicao);
@@ -583,6 +588,7 @@
           return;
         }
         let dados = await armazenamentoFichas.ler(chaveRascunho);
+        // Migra o rascunho legado somente após gravá-lo no IndexedDB, preservando-o se a gravação falhar.
         const fichaAntiga = dados ? null : localStorage.getItem(chaveFicha);
         if (fichaAntiga) dados = JSON.parse(fichaAntiga);
         if (!dados) {

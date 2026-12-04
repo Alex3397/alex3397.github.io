@@ -1,4 +1,5 @@
 const habilidadesFicha = (() => {
+  // Normaliza acentos e separadores para encontrar fichas antigas pelo nome do arquivo sem exigir grafia idêntica.
   function normalizarNome(nome) {
     return nome.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("pt-BR")
       .replace(/[^a-z0-9]+/g, " ").trim();
@@ -9,7 +10,18 @@ const habilidadesFicha = (() => {
       && normalizarNome(arquivo.name.replace(/\.json$/i, "")) === normalizarNome(nome));
   }
 
-  return { normalizarNome, arquivosPorNome };
+  async function buscarDiretamente(nome, ler) {
+    const palavras = normalizarNome(nome).split(" ").filter(Boolean);
+    if (!palavras.length) return [];
+    const nomes = [...new Set([palavras.join("_"), palavras.join("-")])].map((arquivo) => `${arquivo}.json`);
+    const resultados = await Promise.all(nomes.map(async (arquivo) => {
+      const dados = await ler(arquivo, true);
+      return dados ? { arquivo, dados } : null;
+    }));
+    return resultados.filter(Boolean);
+  }
+
+  return { normalizarNome, arquivosPorNome, buscarDiretamente };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = habilidadesFicha;
@@ -29,6 +41,7 @@ function ajustarLargurasCustos(listaHabilidades, medidorTexto) {
 }
 
 function criarInterfaceHabilidades(lista, jogavel) {
+  // Os detalhes acompanham cada elemento sem impedir sua remoção; o resumo manual continua disponível offline.
   const detalhesPorElemento = new WeakMap();
   const api = "https://api.github.com/repos/Alex3397/LancerLore/contents/Equipamentos/Habilidades?ref=main";
   const base = "https://raw.githubusercontent.com/Alex3397/LancerLore/main/Equipamentos/Habilidades/";
@@ -44,6 +57,7 @@ function criarInterfaceHabilidades(lista, jogavel) {
   dialogo.addEventListener("click", (evento) => {
     if (evento.target === dialogo) dialogo.close();
   });
+  // Uma nova abertura ou o fechamento invalida respostas atrasadas do catálogo.
   let requisicao = 0;
   dialogo.addEventListener("close", () => { requisicao += 1; });
 
@@ -57,14 +71,22 @@ function criarInterfaceHabilidades(lista, jogavel) {
 
   async function listar() {
     const resposta = await fetch(api, { headers: { Accept: "application/vnd.github+json" } });
-    if (!resposta.ok) throw new Error(`O GitHub respondeu com HTTP ${resposta.status}.`);
+    if (!resposta.ok) {
+      const limiteGithub = resposta.status === 403 && resposta.headers?.get("X-RateLimit-Remaining") === "0";
+      const erro = new Error(limiteGithub
+        ? "O limite de consultas da API do GitHub foi atingido. Tente novamente mais tarde."
+        : `O GitHub respondeu com HTTP ${resposta.status}.`);
+      erro.limiteGithub = limiteGithub;
+      throw erro;
+    }
     const arquivos = await resposta.json();
     if (!Array.isArray(arquivos)) throw new Error("O catálogo retornou uma lista inválida.");
     return arquivos.filter((arquivo) => arquivo.type === "file" && /^[a-z0-9_-]+\.json$/i.test(arquivo.name));
   }
 
-  async function ler(nome) {
+  async function ler(nome, aceitarAusente = false) {
     const resposta = await fetch(base + encodeURIComponent(nome), { cache: "no-store" });
+    if (aceitarAusente && resposta.status === 404) return null;
     if (!resposta.ok) throw new Error(`O GitHub respondeu com HTTP ${resposta.status}.`);
     const dados = await resposta.json();
     if (!dados || typeof dados !== "object" || Array.isArray(dados)
@@ -77,6 +99,7 @@ function criarInterfaceHabilidades(lista, jogavel) {
 
   function exibirDetalhes(dados) {
     conteudo.replaceChildren();
+    // Para exibir um novo campo do catálogo, acrescente sua chave e seu rótulo nesta lista.
     const nomes = {
       resumo: "Resumo da ficha", descricao: "Descrição", custo: "Custo", resistencia: "Resistência", isDano: "Causa dano",
       isCura: "Cura", quantidadeDadosDano: "Dados de dano", quantidadeDadosCura: "Dados de cura",
@@ -116,6 +139,7 @@ function criarInterfaceHabilidades(lista, jogavel) {
     dialogo.showModal();
     const atual = ++requisicao;
     const detalhes = detalhesPorElemento.get(elemento);
+    // Só reutiliza detalhes salvos quando ainda pertencem à habilidade atualmente nomeada.
     if (detalhes && habilidadesFicha.normalizarNome(detalhes.nome) === habilidadesFicha.normalizarNome(nome)) {
       exibirDetalhes({ ...detalhes, custo: manual.custo || detalhes.custo, resumo: manual.descricao !== detalhes.descricao ? manual.descricao : "" });
       return;
@@ -123,20 +147,33 @@ function criarInterfaceHabilidades(lista, jogavel) {
     if (!nome) return;
     status.textContent = "Buscando detalhes no repositório...";
     try {
-      const arquivos = await listar();
-      const correspondentes = habilidadesFicha.arquivosPorNome(arquivos, nome);
+      let correspondentes;
+      let buscaDireta = false;
+      try {
+        const arquivos = await listar();
+        correspondentes = habilidadesFicha.arquivosPorNome(arquivos, nome);
+      } catch (erro) {
+        if (!erro.limiteGithub) throw erro;
+        buscaDireta = true;
+        correspondentes = await habilidadesFicha.buscarDiretamente(nome, ler);
+      }
       if (atual !== requisicao) return;
       if (correspondentes.length !== 1) {
         status.textContent = correspondentes.length
           ? "Mais de uma habilidade corresponde ao nome. Escolha a correta ao editar o personagem."
-          : "Nenhuma habilidade correspondente encontrada no catálogo. Exibindo os dados da ficha.";
+          : buscaDireta
+            ? "O limite da API do GitHub foi atingido e a busca direta não encontrou a habilidade. Exibindo os dados da ficha."
+            : "Nenhuma habilidade correspondente encontrada no catálogo. Exibindo os dados da ficha.";
         return;
       }
-      const dados = await ler(correspondentes[0].name);
+      const dados = buscaDireta ? correspondentes[0].dados : await ler(correspondentes[0].name);
       if (atual !== requisicao) return;
       exibirDetalhes({ ...dados, custo: manual.custo || dados.custo, resumo: manual.descricao !== dados.descricao ? manual.descricao : "" });
-      status.textContent = habilidadesFicha.normalizarNome(dados.nome) === habilidadesFicha.normalizarNome(nome)
+      const avisoNome = habilidadesFicha.normalizarNome(dados.nome) === habilidadesFicha.normalizarNome(nome)
         ? "" : `O arquivo correspondente usa o nome "${dados.nome}".`;
+      status.textContent = buscaDireta
+        ? `Limite da API do GitHub atingido; detalhes encontrados por nome de arquivo. Confirme se são da habilidade correta. ${avisoNome}`.trim()
+        : avisoNome;
     } catch (erro) {
       if (atual === requisicao) status.textContent = `Não foi possível carregar os detalhes: ${erro.message}`;
     }

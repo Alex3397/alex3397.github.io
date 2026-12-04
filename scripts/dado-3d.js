@@ -1,4 +1,5 @@
 (() => {
+  // Modelos geométricos são reutilizados entre rolagens; o resultado sorteado é definido fora da animação.
   const cache = new Map();
   const subtrair = (a, b) => a.map((valor, indice) => valor - b[indice]);
   const produtoEscalar = (a, b) => a.reduce((soma, valor, indice) => soma + valor * b[indice], 0);
@@ -13,6 +14,7 @@
   };
 
   function criarFaces(vertices) {
+    // Agrupa vértices coplanares da superfície convexa; a tolerância absorve erros de ponto flutuante.
     const faces = new Map();
     const tolerancia = 0.00001;
     for (let a = 0; a < vertices.length - 2; a += 1) {
@@ -75,6 +77,7 @@
         }
       }
     } else {
+      // Para os demais valores pares, usa uma bipirâmide com uma face por lado.
       const verticesEquador = lados / 2;
       vertices.push([0, 0, 1.15], [0, 0, -1.15]);
       for (let indice = 0; indice < verticesEquador; indice += 1) {
@@ -88,6 +91,7 @@
       throw new Error(`Não foi possível criar o modelo 3D de ${lados} lados.`);
     }
     if (lados === 2) faces.sort((a, b) => b.indices.length - a.indices.length);
+    // Orienta a primeira face para a câmera; na renderização ela recebe o valor efetivamente sorteado.
     const faceInicial = faces[0];
     const eixoX = normalizar(subtrair(vertices[faceInicial.indices[0]], faceInicial.centro));
     const eixoY = produtoVetorial(faceInicial.normal, eixoX);
@@ -206,6 +210,7 @@
   }
 
   function posicionarDados(cenas, area, ficha, painel, progresso, somenteDano) {
+    // Distribui os dados na parte visível da ficha, evitando sobrepor o painel de resultados quando possível.
     const cartao = ficha.getBoundingClientRect();
     const esquerda = Math.max(0, cartao.left);
     const direita = Math.min(window.innerWidth, cartao.right);
@@ -279,6 +284,7 @@
       return () => {};
     }
     area.replaceChildren(...cenas.map((cena) => cena.canvasFicha));
+    // A função de limpeza abaixo desconecta observadores e eventos ao substituir ou fechar a rolagem.
     const duracao = comAnimacao ? 1800 : 0;
     let inicio;
     let quadro;

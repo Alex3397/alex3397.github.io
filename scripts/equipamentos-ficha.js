@@ -4,6 +4,7 @@ const equipamentosFicha = (() => {
   const campos = { armas: camposComuns, rituais: camposComuns, armaduras: camposComuns };
   const diretorios = { armas: "Armas", rituais: "Rituais", armaduras: "Armaduras" };
   const api = "https://api.github.com/repos/Alex3397/LancerLore/contents/Equipamentos";
+  const arquivosBrutos = "https://raw.githubusercontent.com/Alex3397/LancerLore/main/Equipamentos";
   const origensCatalogo = new WeakMap();
 
   function vazio() {
@@ -11,6 +12,7 @@ const equipamentosFicha = (() => {
   }
 
   function novoFormato(tipo, item) {
+    // Distingue itens do catálogo atual dos formatos antigos ainda presentes em fichas salvas.
     return tipo === "armas" ? typeof item.dano === "object" && item.dano !== null
       : tipo === "armaduras" ? item.reducaoDano !== undefined
       : item.isDano !== undefined || item.isCura !== undefined || item.quantidadeDadosDano !== undefined;
@@ -68,6 +70,7 @@ const equipamentosFicha = (() => {
     if (typeof expressao !== "string") throw new ErroDadosDano("Os dados de dano devem ser informados como texto.");
     if (!expressao.trim()) return [];
 
+    // Limita quantidade e lados antes da rolagem para impedir entradas inválidas ou excessivas.
     const partes = expressao.split("+");
     const grupos = partes.map((parte) => {
       const resultado = /^\s*(\d*)d(\d+)\s*$/i.exec(parte);
@@ -108,6 +111,7 @@ const equipamentosFicha = (() => {
   }
 
   function dadosRolagem(item, tipo) {
+    // Converte os formatos atuais e legados para uma única representação de dano, cura e bônus.
     const numero = (valor) => {
       if (valor === undefined || valor === null || valor === "") return 0;
       const n = Number(valor);
@@ -144,13 +148,14 @@ const equipamentosFicha = (() => {
 
   async function carregarCatalogo(tipo, buscar = fetch) {
     if (!diretorios[tipo]) throw new Error("Tipo de catálogo desconhecido.");
-    async function json(url, bruto = false) {
-      const resposta = await buscar(url, { headers: { Accept: bruto ? "application/vnd.github.raw+json" : "application/vnd.github+json" } });
+    async function json(url) {
+      const resposta = await buscar(url, { headers: { Accept: "application/vnd.github+json" } });
       if (!resposta.ok) throw new Error(`GitHub respondeu HTTP ${resposta.status}.`);
       return resposta.json();
     }
     const raiz = await json(api);
     if (!Array.isArray(raiz)) throw new Error("Resposta inválida do catálogo.");
+    // Habilidades com formato compatível também podem ser usadas como ritual; caminhos duplicados são ignorados.
     const pastas = tipo === "rituais" ? ["Rituais", "Habilidades"] : [diretorios[tipo]];
     const caminhos = new Set();
     const itens = [];
@@ -167,7 +172,7 @@ const equipamentosFicha = (() => {
         caminhos.add(caminho);
         let item;
         try {
-          item = await json(`${api}/${pasta}/${encodeURIComponent(arquivo.name)}`, true);
+          item = await json(`${arquivosBrutos}/${pasta}/${encodeURIComponent(arquivo.name)}`);
         } catch (erro) {
           throw new Error(`Erro ao ler ${caminho}: ${erro.message}`);
         }
@@ -190,6 +195,7 @@ const equipamentosFicha = (() => {
 if (typeof module !== "undefined" && module.exports) module.exports = equipamentosFicha;
 
 function criarCampoDadosDano(item, aoAlterar) {
+    // Permite corrigir texto legado inválido em vez de descartá-lo ao abrir o editor visual.
     const campo = document.createElement("div");
     campo.className = "campo-dados-dano";
     const titulo = document.createElement("span");
@@ -287,6 +293,7 @@ function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa
   const seletorArmadura = raiz.querySelector(".armadura-equipada");
   let dados = equipamentosFicha.vazio();
 
+  // Ao acrescentar campos ao formato público, atualize modelo, camposNovos e a validação de equipamentosFicha.
   const modelos = {
     armas: () => ({ nome: "", descricao: "", categoria: "", pericia: "", alcance: "",
       dano: { dados: "", tipo: "", bonus: 0 }, propriedades: [], porcentagemRouboVida: 0, peso: 0, preco: 0 }),

@@ -16,6 +16,7 @@ let tipoSelecao = "jogador";
 let requisicaoAtual = 0;
 
 async function carregarListaPersonagens() {
+  // Identifica a busca atual para que uma resposta atrasada não substitua o conteúdo de outro diálogo.
   const requisicao = ++requisicaoAtual;
   const pasta = pastasFichas[tipoSelecao];
   const mestre = tipoSelecao === "mestre";
@@ -61,6 +62,7 @@ async function carregarListaPersonagens() {
 }
 
 function atualizarOpcoes(mestre) {
+  // Prefere a ficha local quando ela já corresponde a um arquivo remoto, evitando opções duplicadas.
   const selecionado = listaPersonagens.value;
   const opcoes = [
     new Option(mestre ? "Selecione um NPC..." : "Selecione seu personagem...", ""),
@@ -97,6 +99,7 @@ function alternarOpcaoMestre() {
 }
 
 document.addEventListener("keydown", (evento) => {
+  // O modo mestre também pode ser revelado por toque prolongado no título, configurado abaixo.
   if (evento.ctrlKey && evento.shiftKey && !evento.altKey && !evento.metaKey && evento.code === "KeyF" && !evento.repeat) {
     evento.preventDefault();
     alternarOpcaoMestre();

@@ -10,6 +10,8 @@ Crie uma ficha e selecione **Criar personagem** para abri-la em modo jogável. N
 
 Na ficha jogável, clique na habilidade para abrir seus detalhes; para alterá-la, use **Editar personagem**. Na edição, preencha os detalhes manualmente ou escolha uma habilidade do repositório. Os detalhes escolhidos são salvos com a ficha. Habilidades antigas sem detalhes são procuradas pelo nome do arquivo no catálogo; se o nome dentro do arquivo for diferente, os detalhes são exibidos com um aviso. Se a consulta falhar, o resumo local continua disponível.
 
+Se o GitHub limitar as consultas à API, a ficha tenta buscar detalhes diretamente por nomes de arquivo com palavras separadas por `_` ou `-` e pede que você confirme o resultado. Essa busca não substitui uma listagem completa: se não encontrar a habilidade, use os dados locais e tente novamente depois. A seleção de personagens e catálogos ainda depende da API e também pode exigir aguardar a liberação do limite.
+
 Para substituir a ficha atual por uma ficha do repositório LancerLore, abra **Progressão** na barra de ações e selecione **Importar do repositório**, escolha o personagem e confirme. Antes da substituição, uma cópia da ficha atual é guardada neste navegador e pode ser baixada no painel de progressão. A importação precisa de conexão com o repositório.
 
 Ao abrir uma ficha jogável vinculada ao repositório, o nível é atualizado online sem substituir os demais dados locais. A atualização não recalcula Vida ou Determinação. Se a verificação falhar, a ficha local continua disponível e é possível tentar novamente. Fichas criadas localmente passam a ter esse vínculo quando são importadas do repositório; fichas locais sem vínculo não são verificadas.

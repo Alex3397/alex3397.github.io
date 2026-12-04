@@ -8,12 +8,13 @@ test("sorteia símbolo e cor ao abrir sem repetir os anteriores no mesmo popup",
   const popup = { style: { setProperty: (nome, valor) => { propriedades[nome] = valor; } } };
   simbolos.sortear(popup);
   assert.equal(propriedades["--simbolo-popup"], 'url("../rpg/rituais/colecao/ritual-01.svg")');
-  assert.equal(propriedades["--cor-simbolo-popup"], "#dfc06c");
+  assert.equal(propriedades["--matiz-simbolo-popup"], "0deg");
   simbolos.sortear(popup);
   assert.equal(propriedades["--simbolo-popup"], 'url("../rpg/rituais/colecao/ritual-02.svg")');
-  assert.equal(propriedades["--cor-simbolo-popup"], "#c78dff");
+  assert.equal(propriedades["--matiz-simbolo-popup"], "227deg");
   simbolos.sortear(popup);
   assert.equal(propriedades["--simbolo-popup"], 'url("../rpg/rituais/colecao/ritual-01.svg")');
+  assert.equal(propriedades["--matiz-simbolo-popup"], "0deg");
 });
 
 test("o sorteio alcança o último símbolo da coleção", (contexto) => {
@@ -21,7 +22,7 @@ test("o sorteio alcança o último símbolo da coleção", (contexto) => {
   const propriedades = {};
   simbolos.sortear({ style: { setProperty: (nome, valor) => { propriedades[nome] = valor; } } });
   assert.equal(propriedades["--simbolo-popup"], 'url("../rpg/rituais/colecao/ritual-33.svg")');
-  assert.equal(propriedades["--cor-simbolo-popup"], "#f2a66c");
+  assert.equal(propriedades["--matiz-simbolo-popup"], "343deg");
 });
 
 test("distribui mais letras em círculos maiores, com tamanhos crescentes", () => {
@@ -36,6 +37,7 @@ test("distribui mais letras em círculos maiores, com tamanhos crescentes", () =
   let anterior = { quantidade: 0, tamanho: 0 };
   for (let camada = 0; camada < 7; camada += 1) {
     const raio = 22 + camada * 4;
+    // Recupera cada camada pela distância ao centro, tolerando o arredondamento das coordenadas CSS.
     const indices = posicoes.flatMap((posicao, indice) => {
       const [x, y] = posicao.split(" ").map(parseFloat);
       return Math.abs(Math.hypot(x - 50, y - 50) - raio) < 0.02 ? [indice] : [];

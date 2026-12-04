@@ -125,6 +125,7 @@ test("valida formato público mesmo com bônus legado extra", () => {
 });
 
 test("catálogo trata pasta ausente como vazio, carrega JSON e expõe erros", async () => {
+  // A busca injetada simula as etapas da API sem rede e permite verificar erros e cabeçalhos.
   const resposta = (dados, status = 200) => ({ ok: status === 200, status, json: async () => dados });
   assert.deepEqual(await equipamentos.carregarCatalogo("armas", async () => resposta([])), []);
   const requisicoes = [];
@@ -136,7 +137,7 @@ test("catálogo trata pasta ausente como vazio, carrega JSON e expõe erros", as
   };
   assert.deepEqual(await equipamentos.carregarCatalogo("armas", buscar), [{ nome: "Espada", dano: { dados: "1d6", bonus: 0 } }]);
   assert.equal(requisicoes.length, 3);
-  assert.equal(requisicoes[2].opcoes.headers.Accept, "application/vnd.github.raw+json");
+  assert.equal(requisicoes[2].url, "https://raw.githubusercontent.com/Alex3397/LancerLore/main/Equipamentos/Armas/espada.json");
   await assert.rejects(equipamentos.carregarCatalogo("rituais", async () => resposta({}, 403)), /HTTP 403/);
   await assert.rejects(equipamentos.carregarCatalogo("rituais", async () => { throw new Error("rede indisponível"); }), /rede indisponível/);
   let chamadas = 0;

@@ -1,4 +1,5 @@
 const armazenamentoFichas = (() => {
+  // Reutiliza a conexão; alterações no esquema exigem incrementar a versão e migrar os dados em onupgradeneeded.
   let abertura;
 
   function abrir() {
@@ -29,6 +30,7 @@ const armazenamentoFichas = (() => {
   async function executar(lojas, modo, operacao) {
     const banco = await abrir();
     return new Promise((resolve, reject) => {
+      // Aguarda o commit, não apenas o sucesso do pedido: a transação ainda pode falhar.
       const transacao = banco.transaction(lojas, modo);
       const pedido = operacao(transacao);
       transacao.oncomplete = () => resolve(pedido ? pedido.result : undefined);
@@ -45,6 +47,7 @@ const armazenamentoFichas = (() => {
       return executar(["personagens"], "readonly", (tx) => tx.objectStore("personagens").getAll());
     },
     salvar(id, dados, listar = false) {
+      // A ficha e sua entrada no menu são gravadas juntas para evitar uma lista inconsistente.
       return executar(["fichas", "personagens"], "readwrite", (tx) => {
         tx.objectStore("fichas").put(dados, id);
         if (listar) {

@@ -22,6 +22,7 @@ const progressaoFicha = (() => {
       throw new Error("Os resultados dos dados são inválidos.");
     }
 
+    // O bônus é aplicado uma vez pelo maior tipo; índices preservam a ordem original para destacar os resultados.
     const bonusPorPasso = [0, 1, 2, 2, 3, 3, 4, 4, 5, 6];
     const maiorPasso = Math.max(...dados.map((dado) => Number(dado.lados)));
     const bonus = bonusPorPasso[maiorPasso / 2 - 1];
@@ -40,6 +41,7 @@ const progressaoFicha = (() => {
         || !Number.isInteger(valor) || valor < 1 || valor > Number(lados)))) {
       throw new Error("Os grupos de dados são inválidos.");
     }
+    // Críticos exigem resultados iguais do mesmo tipo dentro da margem; nível 50 aumenta a quantidade exigida.
     const quantidadeCritica = Number(nivel) >= 50 ? 3 : 2;
     const porTipoEValor = new Map();
     grupos.forEach((grupo, indiceGrupo) => {
@@ -100,6 +102,7 @@ const progressaoFicha = (() => {
       throw new Error("Atributos e perícias devem ter valores pares entre 2 e 20.");
     }
 
+    // Os pontos partem de valores 2; altere estes limites junto às regras e aos testes de progressão.
     const numeroNivel = Number(nivel);
     const gastos = (grupo) => Object.values(grupo).reduce((total, valor) => total + (Number(valor) - 2) / 2, 0);
     const totalAtributos = Math.min(27, 4 + Math.floor(numeroNivel / 3));
@@ -130,6 +133,7 @@ const progressaoFicha = (() => {
   }
 
   function ajustarAtual(atual, maximoAnterior, novoMaximo) {
+    // Preserva o dano já sofrido ao mudar o máximo e limita o resultado ao intervalo válido.
     if (atual === "") return novoMaximo;
     const numeroAtual = Number(atual);
     if (!Number.isFinite(numeroAtual) || numeroAtual < 0) throw new Error("O recurso atual é inválido.");
@@ -225,6 +229,7 @@ function criarInterfaceProgressao({ formulario, chave, atualizarDado, agendarSal
       throw new Error("Os backups de progressão estão inválidos; a ficha não foi alterada.");
     }
     backups = historico || [];
+    // Uma ficha irregular só pode ser ajustada depois que sua cópia original estiver salva.
     if (situacao.irregular && (importacao || backups.length === 0)) {
       const novoHistorico = [...backups, { data: new Date().toISOString(), ficha: dados }];
       try {
@@ -262,6 +267,7 @@ function criarInterfaceProgressao({ formulario, chave, atualizarDado, agendarSal
   }
 
   function calcularAtualizacoesRecursos(alteracao) {
+    // Calcula ambos os valores antes de atualizar a interface, evitando alterações parciais em caso de erro.
     const { atributos, pericias } = grupos();
     const novos = progressaoFicha.calcularRecursos(nivel.value, atributos, pericias);
     const atualizacoes = [];

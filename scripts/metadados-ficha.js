@@ -1,4 +1,5 @@
 function ajustarMetadadosFicha(classe, subclasse, medidorTexto, fonteMinima = 0) {
+  // Reserva o nível e distribui o espaço restante pela largura real dos textos; as larguras mínimas são editáveis abaixo.
   const metadados = document.querySelector(".metadados-personagem");
   const larguraNivel = metadados.querySelector(".metadado-nivel").getBoundingClientRect().width;
   const gap = parseFloat(getComputedStyle(metadados).gap) || 0;
@@ -24,6 +25,7 @@ function ajustarMetadadosFicha(classe, subclasse, medidorTexto, fonteMinima = 0)
     };
   });
 
+  // Reduz largura e fonte proporcionalmente somente quando os dois campos não cabem.
   const largurasNaturais = campos.map(({ larguraMinima, larguraTexto }) => Math.max(larguraMinima, larguraTexto + 24));
   const escalaLargura = Math.min(1, larguraDisponivel / Math.max(1, largurasNaturais.reduce((total, largura) => total + largura, 0)));
 

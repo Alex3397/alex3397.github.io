@@ -7,6 +7,7 @@
   background-image: url("../rpg/rituais/molduras/moldura.svg");
 }
 
+/* As dimensões acompanham a altura da tela; ajuste estas variáveis para redimensionar a ficha em conjunto. */
 .ficha-pagina {
   --altura-base-ficha: min(100vh, 800px);
   --espaco-vertical-ficha: clamp(12px, calc(var(--altura-base-ficha) * 0.018), 26px);
@@ -91,6 +92,7 @@
   backdrop-filter: blur(12px);
 }
 
+/* Símbolo, cor e posições são fornecidos por simbolos-popups.js; os valores abaixo são alternativas sem sorteio. */
 .menu-ficha-dialog::before,
 .painel-rolagem::before {
   position: absolute;
@@ -124,32 +126,13 @@
   pointer-events: none;
 }
 
-@supports (mask-image: url("../rpg/rituais/colecao/ritual-01.svg")) or (-webkit-mask-image: url("../rpg/rituais/colecao/ritual-01.svg")) {
-  .menu-ficha-dialog::before,
-  .painel-rolagem::before {
-    background: var(--cor-simbolo-popup, #dfc06c);
-    -webkit-mask-image: var(--simbolo-popup, url("../rpg/rituais/colecao/ritual-01.svg")), var(--imagens-espalhadas-popup, none);
-    mask-image: var(--simbolo-popup, url("../rpg/rituais/colecao/ritual-01.svg")), var(--imagens-espalhadas-popup, none);
-    -webkit-mask-position: center, var(--posicoes-espalhadas-popup, center);
-    mask-position: center, var(--posicoes-espalhadas-popup, center);
-    -webkit-mask-size: min(100%, 440px) auto, var(--tamanhos-espalhados-popup, auto);
-    mask-size: min(100%, 440px) auto, var(--tamanhos-espalhados-popup, auto);
-    -webkit-mask-repeat: no-repeat;
-    mask-repeat: no-repeat;
-  }
-
-  .menu-ficha-dialog::after,
-  .painel-rolagem::after {
-    background: var(--cor-simbolo-popup, #dfc06c);
-    -webkit-mask-image: var(--imagens-letras-popup, none);
-    mask-image: var(--imagens-letras-popup, none);
-    -webkit-mask-position: var(--posicoes-letras-popup, center);
-    mask-position: var(--posicoes-letras-popup, center);
-    -webkit-mask-size: var(--tamanhos-letras-popup, auto);
-    mask-size: var(--tamanhos-letras-popup, auto);
-    -webkit-mask-repeat: no-repeat;
-    mask-repeat: no-repeat;
-  }
+/* Colorir as próprias imagens evita uma camada sólida quando o navegador não renderiza muitas máscaras. */
+.menu-ficha-dialog::before,
+.painel-rolagem::before,
+.menu-ficha-dialog::after,
+.painel-rolagem::after {
+  filter: brightness(0) saturate(100%) invert(78%) sepia(25%) saturate(605%)
+    hue-rotate(var(--matiz-simbolo-popup, 0deg)) brightness(96%) contrast(91%);
 }
 
 .menu-ficha-dialog {
@@ -1239,6 +1222,7 @@
   box-shadow: 0 0 0 2px currentColor;
 }
 
+/* O texto fica borrado sem afetar os rótulos e ícones; mantenha os seletores alinhados ao código de revelação. */
 .ficha-npc-valores-ocultos :is(
   .grade-atributos .dado-valor,
   .grade-pericias .dado-valor,
@@ -1540,6 +1524,7 @@
   white-space: nowrap;
 }
 
+/* O canvas não deve interceptar cliques na ficha; o painel de resultados fica acima dele. */
 .area-animacao-dados {
   position: fixed;
   z-index: 19;

@@ -18,6 +18,7 @@ test("encontra habilidades antigas pelo nome sem confundir arquivos diferentes",
 });
 
 test("exibe detalhes quando o nome do JSON difere do arquivo, mas rejeita nomes de arquivo ambíguos", async () => {
+  // DOM e rede mínimos isolam o comportamento do popup sem depender do navegador ou do catálogo remoto.
   class Elemento {
     constructor() {
       this.children = [];
@@ -46,6 +47,8 @@ test("exibe detalhes quando o nome do JSON difere do arquivo, mas rejeita nomes 
     : seletor.startsWith(".custo") ? entradas.custo : entradas.descricao;
   const arquivos = [{ type: "file", name: "circulo_de_raizes.json" }];
   let leituras = 0;
+  let respostaApi = { ok: true, json: async () => arquivos };
+  let nomesEncontrados = ["circulo_de_raizes.json"];
   const contexto = vm.createContext({
     simbolosPopups: { sortear() {} },
     document: {
@@ -53,8 +56,9 @@ test("exibe detalhes quando o nome do JSON difere do arquivo, mas rejeita nomes 
       createElement: (tipo) => tipo === "dialog" ? dialogo : new Elemento()
     },
     fetch: async (url) => {
-      if (url.includes("api.github.com")) return { ok: true, json: async () => arquivos };
+      if (url.includes("api.github.com")) return respostaApi;
       leituras += 1;
+      if (!nomesEncontrados.some((nome) => url.endsWith(`/${nome}`))) return { ok: false, status: 404 };
       return { ok: true, json: async () => ({ nome: "Circuito de Raízes", descricao: "Detalhes", custo: 3, tipoDados: "d8" }) };
     }
   });
@@ -69,4 +73,36 @@ test("exibe detalhes quando o nome do JSON difere do arquivo, mas rejeita nomes 
   await entradas.nome.listeners.click();
   assert.equal(leituras, 1);
   assert.match(status.textContent, /Mais de uma habilidade/);
+
+  respostaApi = { ok: false, status: 403, headers: { get: () => "0" } };
+  await entradas.nome.listeners.click();
+  assert.equal(leituras, 3);
+  assert.ok(conteudo.children.some((linha) => linha.children[0].textContent === "Tipo de dado:" && linha.children[1].textContent === "d8"));
+  assert.match(status.textContent, /Limite da API.*Confirme.*Circuito de Raízes/);
+
+  nomesEncontrados.push("circulo-de-raizes.json");
+  await entradas.nome.listeners.click();
+  assert.match(status.textContent, /Mais de uma habilidade/);
+
+  nomesEncontrados = [];
+  await entradas.nome.listeners.click();
+  assert.match(status.textContent, /limite da API.*não encontrou/i);
+  assert.ok(conteudo.children.some((linha) => linha.children[1].textContent === "Resumo"));
+
+  respostaApi = { ok: false, status: 403, headers: { get: () => "1" } };
+  const antes = leituras;
+  await entradas.nome.listeners.click();
+  assert.equal(leituras, antes);
+  assert.match(status.textContent, /HTTP 403/);
+});
+
+test("busca direta deduplica nomes e expõe falhas em vez de tratar como arquivo ausente", async () => {
+  const chamadas = [];
+  const resultados = await habilidades.buscarDiretamente("Luz", async (nome, aceitarAusente) => {
+    chamadas.push([nome, aceitarAusente]);
+    return { nome: "Luz" };
+  });
+  assert.deepEqual(chamadas, [["luz.json", true]]);
+  assert.equal(resultados.length, 1);
+  await assert.rejects(habilidades.buscarDiretamente("Luz azul", async () => { throw new Error("rede indisponível"); }), /rede indisponível/);
 });

@@ -3,6 +3,7 @@ const assert = require("node:assert/strict");
 const repositorio = require("./repositorio-fichas.js");
 
 test("lista apenas arquivos de fichas do repositório", async (t) => {
+  // Substitui fetch durante o teste e restaura o original para não afetar outros cenários.
   const fetchOriginal = global.fetch;
   t.after(() => { global.fetch = fetchOriginal; });
   global.fetch = async (url) => {

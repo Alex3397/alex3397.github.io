@@ -1,5 +1,6 @@
 const repositorioFichas = (() => {
   const api = "https://api.github.com/repos/Alex3397/LancerLore/contents";
+  // Restringe a origem às pastas e aos nomes de ficha esperados antes de montar URLs remotas.
   const arquivoValido = (nome) => typeof nome === "string" && /^ficha-[a-z0-9-]+\.json$/i.test(nome);
   const origemValida = (origem) => origem !== null && typeof origem === "object"
     && ["Personagens", "NPCs"].includes(origem.pasta) && arquivoValido(origem.arquivo);
@@ -21,6 +22,7 @@ const repositorioFichas = (() => {
     if (!["Personagens", "NPCs"].includes(pasta) || !arquivoValido(nome)) {
       throw new Error("O identificador do personagem é inválido.");
     }
+    // A API é alternativa para falhas de conexão ao conteúdo bruto; respostas HTTP inválidas continuam sendo erros.
     let resposta;
     try {
       resposta = await fetch(`https://raw.githubusercontent.com/Alex3397/LancerLore/main/${pasta}/${encodeURIComponent(nome)}`, { cache: "no-store" });
@@ -61,6 +63,7 @@ function criarImportadorRepositorio({ pasta, importar }) {
   let arquivoSelecionado;
 
   async function carregar() {
+    // Descarta respostas de aberturas anteriores quando o diálogo é fechado ou outra busca começa.
     const atual = ++requisicao;
     arquivos = [];
     seletor.replaceChildren(new Option("Carregando personagens...", ""));

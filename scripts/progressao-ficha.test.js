@@ -31,6 +31,7 @@ test("aplica o bônus de cada passo apenas uma vez", () => {
 
 test("soma a quantidade de maiores dados para cada faixa, inclusive depois do nível 59", () => {
   const dados = [1, 6, 3, 5, 2, 4].map((valor) => ({ lados: 6, valor }));
+  // Testa os dois lados de cada faixa e o limite máximo para detectar mudanças acidentais na regra.
   const casos = [
     [1, 2], [9, 2], [10, 2], [19, 2], [20, 2], [29, 2],
     [30, 3], [39, 3], [40, 4], [49, 4], [50, 5], [59, 5], [60, 5], [100, 5]

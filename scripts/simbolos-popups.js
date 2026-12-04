@@ -1,12 +1,15 @@
 const simbolosPopups = (() => {
+  // O histórico pertence a cada popup sem impedir sua coleta; quantidade deve acompanhar os arquivos ritual-XX.svg.
   const anteriores = new WeakMap();
   const quantidade = 33;
-  const cores = ["#dfc06c", "#c78dff", "#6edaf0", "#f080a8", "#a9df76", "#f2a66c"];
+  // Os ângulos variam a cor do filtro dourado definido em ficha-rpg.css.
+  const matizes = [0, 227, 146, 295, 56, 343];
   const letras = "abcefhilmnorstvx";
   const imagens = [];
   const posicoes = [];
   const tamanhos = [];
 
+  // Cada camada acrescenta letras e aumenta o raio e o tamanho; ajuste os limites para mudar a composição.
   for (let camada = 0; camada < 7; camada += 1) {
     const total = 12 + camada * 2;
     const raio = 22 + camada * 4;
@@ -19,6 +22,7 @@ const simbolosPopups = (() => {
       tamanhos.push(`${7 + camada}px ${7 + camada}px`);
     }
   }
+  // A grade com deslocamentos determinísticos preenche o fundo sem exigir animação contínua.
   const imagensEspalhadas = [];
   const posicoesEspalhadas = [];
   const tamanhosEspalhados = [];
@@ -40,6 +44,7 @@ const simbolosPopups = (() => {
     "--posicoes-espalhadas-popup": posicoesEspalhadas.join(", "),
     "--tamanhos-espalhados-popup": tamanhosEspalhados.join(", ")
   };
+  // Limita os círculos às dimensões do popup; o CSS fornece um tamanho alternativo sem ResizeObserver.
   const observador = typeof ResizeObserver === "undefined" ? null : new ResizeObserver((entradas) => {
     entradas.forEach(({ target, contentRect }) => {
       if (contentRect.width > 0 && contentRect.height > 0) {
@@ -50,6 +55,7 @@ const simbolosPopups = (() => {
   });
 
   function sortearIndice(total, anterior) {
+    // Exclui o índice anterior sem repetir sorteios; total deve ser maior que 1 quando há valor anterior.
     let indice = Math.floor(Math.random() * (anterior === undefined ? total : total - 1));
     if (anterior !== undefined && indice >= anterior) indice += 1;
     return indice;
@@ -62,11 +68,11 @@ const simbolosPopups = (() => {
       if (observador) observador.observe(elemento);
     }
     const simbolo = sortearIndice(quantidade, anterior?.simbolo);
-    const cor = sortearIndice(cores.length, anterior?.cor);
+    const cor = sortearIndice(matizes.length, anterior?.cor);
     anteriores.set(elemento, { simbolo, cor });
     const numero = String(simbolo + 1).padStart(2, "0");
     elemento.style.setProperty("--simbolo-popup", `url("../rpg/rituais/colecao/ritual-${numero}.svg")`);
-    elemento.style.setProperty("--cor-simbolo-popup", cores[cor]);
+    elemento.style.setProperty("--matiz-simbolo-popup", `${matizes[cor]}deg`);
   }
 
   return { sortear };

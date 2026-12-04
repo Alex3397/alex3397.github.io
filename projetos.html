@@ -6,7 +6,7 @@
   <title>Meus Projetos & PDFs</title>
   <link rel="icon" type="image/png" sizes="64x64" href="favicons/site/favicon.png">
   <link rel="icon" type="image/svg+xml" href="favicons/site/favicon.svg">
-  <!-- Vincula o mesmo arquivo de CSS que você já possui -->
+  <!-- Compartilha o estilo com o currículo; altere o CSS específico quando a mudança não se aplicar a ambos. -->
   <link rel="stylesheet" type="text/css" href="css/styles.css?v=18">
 </head>
 <body class="corpo">
@@ -21,7 +21,8 @@
       <!-- Botões de seleção -->
       <main class="secao">
         <ul class="lista-links">
-          <!-- O "javascript:void(0)" impede a página de recarregar, e o "mudarPDF" faz a mágica -->
+          <!-- No desktop, mudarPDF troca a prévia; no celular, o link abre o documento diretamente. -->
+          <!-- Ao adicionar um documento, inclua suas opções desktop e mobile e confirme o caminho do arquivo. -->
           <li><a href="rpg/menu-ficha.html">Ficha de personagem de RPG</a></li>
           <li class="desktop"><a href="javascript:void(0)" onclick="mudarPDF('pdfs/Brasil Ecommerce - Analise de Produtos e Pedidos.pdf')">Brasil Ecommerce - Analise de Produtos e Pedidos</a></li>
           <li class="desktop"><a href="javascript:void(0)" onclick="mudarPDF('pdfs/Open Finance - Analise Financeira.pdf')">Open Finance - Analise Financeira</a></li>

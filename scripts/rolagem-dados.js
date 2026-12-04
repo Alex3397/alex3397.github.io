@@ -19,6 +19,7 @@
   const statusDanoContinuo = document.querySelector("#status-dano-continuo");
   const chaveAnimacao = "ficha-rpg-animacao-dados";
   const selecionados = new Set();
+  // Respeita movimento reduzido por padrão, mas mantém a preferência explícita do usuário quando disponível.
   const movimentoReduzido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   let animacaoAtivada = !movimentoReduzido;
   let erroPreferencia = "";
@@ -143,6 +144,7 @@
   }
 
   function abrirDanoContinuo(recurso) {
+    // Mantém a configuração de dados de vida e sanidade separada durante a sessão.
     recursoContinuo = recurso;
     const ehVida = recurso === "vida";
     tituloDanoContinuo.textContent = ehVida ? "Dano ou cura de vida" : "Dano ou cura de sanidade";
@@ -185,6 +187,7 @@
       statusDanoContinuo.textContent = "O nível deve ser um número inteiro maior ou igual a 1 para jogar os dados.";
       return;
     }
+    // Valida recurso e dados antes de alterar a ficha; a notificação input aciona o salvamento existente.
     let rolagem;
     try {
       progressaoFicha.aplicarEfeitoRecurso(atual.value, maximo.value, 0, tipoEfeito);
@@ -273,6 +276,7 @@
   document.querySelector(".rolar-armadura").addEventListener("click", jogarArmadura);
 
   function jogar(botoes) {
+    // A lógica de regras calcula os resultados; os canvases apenas apresentam os números já sorteados.
     const dados = botoes.map((botao) => {
       const lados = Number(botao.value);
       return {
