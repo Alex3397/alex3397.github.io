@@ -1676,8 +1676,24 @@
 }
 
 @media (orientation: landscape) and (min-width: 701px) and (max-width: 1100px) and (max-height: 600px) {
+  body.ficha-jogavel {
+    --tamanho-dado-pericia: 22px;
+    --tamanho-dado-atributo: 24px;
+    --espaco-linha-ficha: 1px;
+    --espaco-vertical-ficha: 2px;
+    padding: 5px;
+  }
+
+  .ficha-jogavel > .ficha-moldura {
+    padding: 8px;
+  }
+
+  .ficha-jogavel .ficha-cv {
+    padding: 6px;
+  }
+
   .ficha-jogavel .cartao-ficha {
-    grid-template-columns: minmax(0, 0.56fr) minmax(0, 1.08fr) minmax(0, 1.36fr);
+    grid-template-columns: minmax(0, 0.5fr) minmax(0, 1.3fr) minmax(0, 1.2fr);
     grid-template-rows: auto;
     gap: 0;
   }
@@ -1697,29 +1713,191 @@
     object-position: left center;
   }
 
+  .ficha-jogavel .coluna-poderes,
+  .ficha-jogavel .coluna-dados {
+    gap: 2px;
+    padding: 3px;
+  }
+
   .ficha-jogavel .coluna-poderes {
     grid-column: 2;
     grid-row: 1;
-    padding: 8px;
   }
 
   .ficha-jogavel .coluna-dados {
     grid-column: 3;
     grid-row: 1;
-    padding: 8px;
+  }
+
+  .ficha-jogavel .nome-personagem {
+    margin-bottom: 0;
+    padding: 2px 6px;
+    font-size: 24px;
+    line-height: 1;
+    transform: none;
+  }
+
+  .ficha-jogavel .metadados-personagem {
+    gap: 2px;
+  }
+
+  .ficha-jogavel .metadado {
+    line-height: 1;
+  }
+
+  .ficha-jogavel .metadado-nivel {
+    flex-basis: 80px;
+    gap: 2px;
+  }
+
+  .ficha-jogavel .metadado input,
+  .ficha-jogavel .metadado-nivel span {
+    padding: 1px;
+    font-size: 15px;
+    line-height: 1;
+  }
+
+  .ficha-jogavel .metadado-nivel input {
+    width: 23px;
+    flex-basis: 23px;
+  }
+
+  .ficha-jogavel .metadado-classe input,
+  .ficha-jogavel .metadado-subclasse input {
+    min-height: 20px;
+    padding: 1px 2px;
   }
 
   .ficha-jogavel .grade-pericias {
     flex: 0 0 auto;
     align-items: start;
+    column-gap: 5px;
   }
 
   .ficha-jogavel .lista-pericias {
     grid-auto-rows: auto;
+    gap: 1px;
   }
 
   .ficha-jogavel .pericia {
+    grid-template-columns: minmax(0, 1fr) var(--tamanho-dado-pericia);
+    gap: 2px;
+    padding: 0;
+    font-size: 12px;
+    line-height: 1;
+  }
+
+  .ficha-jogavel .dado-pericia {
+    width: var(--tamanho-dado-pericia);
+    height: var(--tamanho-dado-pericia);
+  }
+
+  .ficha-jogavel .dado-valor {
+    font-size: 13px !important;
+  }
+
+  .ficha-jogavel .grade-status {
+    gap: 3px;
+  }
+
+  .ficha-jogavel .grade-atributos {
+    gap: 1px;
+  }
+
+  .ficha-jogavel .atributo {
+    grid-template-columns: var(--tamanho-dado-atributo) max-content;
+    gap: 2px;
     font-size: 14px;
+  }
+
+  .ficha-jogavel .atributo .dado-pericia {
+    width: var(--tamanho-dado-atributo);
+    height: var(--tamanho-dado-atributo);
+  }
+
+  .ficha-jogavel .atributo .dado-valor {
+    font-size: 16px !important;
+  }
+
+  .ficha-jogavel .grade-recursos {
+    gap: 1px;
+  }
+
+  .ficha-jogavel .recurso {
+    gap: 2px;
+    padding: 0;
+  }
+
+  .ficha-jogavel .icone-recurso {
+    width: 22px;
+    height: 22px;
+    transform: none;
+  }
+
+  .ficha-jogavel .valores-recurso,
+  .ficha-jogavel .recurso-defesa .valor-recurso {
+    transform: none;
+  }
+
+  .ficha-jogavel .valor-recurso,
+  .ficha-jogavel .recurso-defesa > .valor-recurso,
+  .ficha-jogavel .valores-recurso > [aria-hidden="true"] {
+    font-size: 16px;
+  }
+
+  .ficha-jogavel .lista-habilidades {
+    gap: 2px;
+    margin-top: clamp(7px, 1.15vw, 13px);
+    padding-bottom: clamp(6px, 1vw, 12px);
+  }
+
+  .ficha-jogavel .lista-habilidades .titulo-poder,
+  .ficha-jogavel .lista-habilidades .descricao-poder textarea {
+    transform: rotate(calc(var(--inclinacao-titulo) * 0.65));
+    transform-origin: left center;
+  }
+
+  .ficha-jogavel .poder {
+    gap: 1px;
+  }
+
+  .ficha-jogavel .poder:nth-child(4n + 5) {
+    margin-top: clamp(16px, 3vw, 32px);
+  }
+
+  .ficha-jogavel .titulo-poder {
+    grid-template-columns: minmax(0, 1fr) minmax(40px, 52px);
+    min-height: 18px;
+    gap: 2px;
+    padding: 0 6px;
+  }
+
+  .ficha-jogavel .nome-habilidade,
+  .ficha-jogavel .custo-habilidade {
+    line-height: 1;
+  }
+
+  .ficha-jogavel .nome-habilidade textarea {
+    padding: 1px 0;
+    font-size: 12px;
+    line-height: 1.05;
+  }
+
+  .ficha-jogavel .custo-habilidade input {
+    padding: 1px 0;
+    font-size: 11px;
+    line-height: 1;
+  }
+
+  .ficha-jogavel .descricao-poder {
+    display: flex;
+  }
+
+  .ficha-jogavel .lista-habilidades .descricao-poder textarea {
+    min-height: 0;
+    padding: 2px 5px;
+    font-size: 11px;
+    line-height: 1.1;
   }
 }
 
