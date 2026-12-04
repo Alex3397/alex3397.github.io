@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Ficha de Personagem Jogável | RPG</title>
   <link rel="stylesheet" href="../styles.css?v=17">
-  <link rel="stylesheet" href="ficha-rpg.css?v=2">
+  <link rel="stylesheet" href="ficha-rpg.css?v=16">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&display=swap" rel="stylesheet">
@@ -55,18 +55,18 @@
         <section class="coluna-poderes">
           <div class="grade-status">
             <div class="grade-atributos">
-              <label class="atributo">
-                <span class="dado-pericia" data-lados="2"><input class="valor-atributo dado-valor" type="number" name="fisico" min="2" max="20" step="2" value="2" aria-label="Valor de Físico"></span>
+              <div class="atributo">
+                <span class="dado-pericia" data-lados="2"><button class="valor-atributo dado-valor" type="button" name="fisico" value="2" data-nome="Físico" aria-label="Jogar Físico, moeda">2</button></span>
                 <span class="texto-atributo" aria-hidden="true"><span>F</span><span>í</span><span>s</span><span>i</span><span>c</span><span>o</span></span>
-              </label>
-              <label class="atributo">
-                <span class="dado-pericia" data-lados="2"><input class="valor-atributo dado-valor" type="number" name="mente" min="2" max="20" step="2" value="2" aria-label="Valor de Mente"></span>
+              </div>
+              <div class="atributo">
+                <span class="dado-pericia" data-lados="2"><button class="valor-atributo dado-valor" type="button" name="mente" value="2" data-nome="Mente" aria-label="Jogar Mente, moeda">2</button></span>
                 <span class="texto-atributo" aria-hidden="true"><span>M</span><span>e</span><span>n</span><span>t</span><span>e</span></span>
-              </label>
-              <label class="atributo">
-                <span class="dado-pericia" data-lados="2"><input class="valor-atributo dado-valor" type="number" name="emocao" min="2" max="20" step="2" value="2" aria-label="Valor de Emoção"></span>
+              </div>
+              <div class="atributo">
+                <span class="dado-pericia" data-lados="2"><button class="valor-atributo dado-valor" type="button" name="emocao" value="2" data-nome="Emoção" aria-label="Jogar Emoção, moeda">2</button></span>
                 <span class="texto-atributo" aria-hidden="true"><span>E</span><span>m</span><span>o</span><span>ç</span><span>ã</span><span>o</span></span>
-              </label>
+              </div>
             </div>
 
             <div class="grade-recursos">
@@ -103,6 +103,7 @@
           <div class="lista-habilidades"></div>
         </section>
       </form>
+      <p class="dica-toque-dados">Toque em um dado para jogar. Mantenha pressionado para selecionar vários.</p>
       <div class="barra-acoes-ficha esconder" aria-label="Ações da ficha">
         <div class="grupo-acoes-ficha">
           <button class="botao-adicionar-habilidade" type="button">+ Adicionar habilidade</button>
@@ -117,34 +118,35 @@
     </div>
   </main>
 
+  <p id="instrucoes-rolagem" class="texto-acessivel">Clique ou pressione Enter para jogar. Segure Ctrl e clique ou pressione Enter nos dados para selecioná-los; solte Ctrl para jogá-los juntos. Em telas de toque, mantenha um dado pressionado para selecionar vários e depois toque em Jogar selecionados.</p>
+  <p id="status-selecao-dados" class="texto-acessivel" role="status" aria-live="polite"></p>
+  <div class="acoes-selecao-dados" aria-label="Seleção de dados" hidden>
+    <span class="contagem-selecao-dados"></span>
+    <button type="button" class="jogar-selecionados">Jogar selecionados</button>
+    <button type="button" class="cancelar-selecao-dados">Cancelar</button>
+  </div>
+  <aside class="painel-rolagem" aria-label="Resultado dos dados" hidden>
+    <div class="cabecalho-rolagem">
+      <strong>Rolagem de dados</strong>
+      <button type="button" class="fechar-rolagem" aria-label="Fechar resultado da rolagem">×</button>
+    </div>
+    <div class="resultado-rolagem" role="status" aria-live="polite"></div>
+    <p class="dica-rolagem">Ctrl + clique para selecionar dados; solte Ctrl para jogá-los juntos. No toque, mantenha um dado pressionado para selecionar vários.</p>
+  </aside>
+
   <script>
     const pericias = {
       esquerdo: ["Acrobacia", "Animais", "Aptidão", "Atletismo", "Bruxaria", "Carisma", "Crime", "Disciplina", "Enganação", "Furtividade"],
       direito: ["Inspecionar", "Intimidar", "Intuição", "Luta", "Medicina", "Metalurgia", "Percepção", "Pontaria", "Sobrevivência", "Vigor"]
     };
 
-    function atualizarValorDado(input) {
-      const valorInformado = Number(input.value) || 2;
+    function atualizarValorDado(botao) {
+      const valorInformado = Number(botao.value) || 2;
       const valor = Math.min(20, Math.max(2, Math.round((valorInformado - 2) / 2) * 2 + 2));
-      input.value = valor;
-      input.closest(".dado-pericia").dataset.lados = valor;
-    }
-
-    function habilitarScrollDado(input) {
-      input.closest(".dado-pericia").addEventListener("wheel", (event) => {
-        if (event.deltaY === 0) return;
-
-        atualizarValorDado(input);
-        const valorAtual = Number(input.value);
-        const incremento = event.deltaY < 0 ? 2 : -2;
-        const novoValor = Math.min(20, Math.max(2, valorAtual + incremento));
-        if (novoValor === valorAtual) return;
-
-        event.preventDefault();
-        input.value = novoValor;
-        input.dispatchEvent(new Event("input", { bubbles: true }));
-        input.dispatchEvent(new Event("change", { bubbles: true }));
-      }, { passive: false });
+      botao.value = valor;
+      botao.textContent = valor;
+      botao.setAttribute("aria-label", `Jogar ${botao.dataset.nome}, ${valor === 2 ? "moeda" : `d${valor}`}`);
+      botao.closest(".dado-pericia").dataset.lados = valor;
     }
 
     function criarPericia(nome) {
@@ -160,19 +162,14 @@
       dado.className = "dado-pericia";
       dado.dataset.lados = "2";
 
-      const input = document.createElement("input");
-      input.className = "valor-pericia dado-valor";
-      input.type = "number";
-      input.name = chave;
-      input.min = "2";
-      input.max = "20";
-      input.step = "2";
-      input.value = "2";
-      input.setAttribute("aria-label", `Valor de ${nome}`);
-      dado.append(input);
-
-      input.addEventListener("change", () => atualizarValorDado(input));
-      habilitarScrollDado(input);
+      const botao = document.createElement("button");
+      botao.className = "valor-pericia dado-valor";
+      botao.type = "button";
+      botao.name = chave;
+      botao.value = "2";
+      botao.dataset.nome = nome;
+      dado.append(botao);
+      atualizarValorDado(botao);
 
       linha.append(rotulo, dado);
       return linha;
@@ -261,11 +258,6 @@
     for (let indice = 0; indice < 4; indice += 1) {
       listaHabilidades.append(criarHabilidade());
     }
-
-    document.querySelectorAll(".valor-atributo").forEach((input) => {
-      input.addEventListener("change", () => atualizarValorDado(input));
-      habilitarScrollDado(input);
-    });
 
     const nomePersonagem = document.querySelector(".nome-personagem");
     const medidorTexto = document.createElement("canvas").getContext("2d");
@@ -381,8 +373,8 @@
     }
 
     function coletarCampos(selector) {
-      return [...formFicha.querySelectorAll(`${selector} input`)].reduce((campos, input) => {
-        campos[input.name] = input.value;
+      return [...formFicha.querySelectorAll(`${selector} input, ${selector} .dado-valor`)].reduce((campos, campo) => {
+        campos[campo.name] = campo.value;
         return campos;
       }, {});
     }
@@ -390,7 +382,7 @@
     function coletarDadosFicha() {
       const dataLados = [...formFicha.querySelectorAll(".grade-atributos .dado-pericia, .grade-pericias .dado-pericia")]
         .reduce((lados, dado) => {
-          lados[dado.querySelector("input").name] = Number(dado.dataset.lados);
+          lados[dado.querySelector(".dado-valor").name] = Number(dado.dataset.lados);
           return lados;
         }, {});
 
@@ -421,15 +413,15 @@
 
     function validarGrupoCampos(valores, selector) {
       if (!ehObjeto(valores)) return false;
-      const inputs = [...formFicha.querySelectorAll(`${selector} input`)];
-      if (Object.keys(valores).length !== inputs.length) return false;
+      const campos = [...formFicha.querySelectorAll(`${selector} input, ${selector} .dado-valor`)];
+      if (Object.keys(valores).length !== campos.length) return false;
 
-      return inputs.every((input) => {
-        const valor = valores[input.name];
+      return campos.every((campo) => {
+        const valor = valores[campo.name];
         if (typeof valor !== "string") return false;
         if (valor === "") return true;
         const numero = Number(valor);
-        return input.type !== "number" || Number.isFinite(numero);
+        return (campo.type !== "number" && !campo.classList.contains("dado-valor")) || Number.isFinite(numero);
       });
     }
 
@@ -444,10 +436,10 @@
       if (!validarGrupoCampos(dados.pericias, ".grade-pericias")) return false;
       if (!validarGrupoCampos(dados.recursos, ".grade-recursos")) return false;
 
-      const dadosDosDados = [...formFicha.querySelectorAll(".grade-atributos .dado-pericia input, .grade-pericias .dado-pericia input")];
+      const dadosDosDados = [...formFicha.querySelectorAll(".grade-atributos .dado-valor, .grade-pericias .dado-valor")];
       const valoresLadosPermitidos = [2, 4, 6, 8, 10, 12, 14, 16, 18, 20];
       if (!ehObjeto(dados.dataLados) || Object.keys(dados.dataLados).length !== dadosDosDados.length) return false;
-      if (!dadosDosDados.every((input) => valoresLadosPermitidos.includes(dados.dataLados[input.name]))) return false;
+      if (!dadosDosDados.every((botao) => valoresLadosPermitidos.includes(dados.dataLados[botao.name]))) return false;
 
       if (!Array.isArray(dados.habilidades) || dados.habilidades.length === 0) return false;
       if (!dados.habilidades.every((habilidade) => {
@@ -498,9 +490,9 @@
         [".grade-pericias", dados.pericias, true],
         [".grade-recursos", dados.recursos, false]
       ].forEach(([seletor, valores, atualizarDado]) => {
-        formFicha.querySelectorAll(`${seletor} input`).forEach((input) => {
-          input.value = valores[input.name];
-          if (atualizarDado) atualizarValorDado(input);
+        formFicha.querySelectorAll(`${seletor} input, ${seletor} .dado-valor`).forEach((campo) => {
+          campo.value = valores[campo.name];
+          if (atualizarDado) atualizarValorDado(campo);
         });
       });
 
@@ -559,9 +551,9 @@
 
     function reiniciarFicha() {
       formFicha.reset();
-      formFicha.querySelectorAll(".grade-atributos .dado-valor, .grade-pericias .dado-valor").forEach((input) => {
-        input.value = "2";
-        atualizarValorDado(input);
+      formFicha.querySelectorAll(".grade-atributos .dado-valor, .grade-pericias .dado-valor").forEach((botao) => {
+        botao.value = "2";
+        atualizarValorDado(botao);
       });
       recriarHabilidades(Array.from({ length: 4 }, () => ({ nome: "", custo: "", descricao: "" })));
       atualizarPreviewRetrato(null);
@@ -715,5 +707,6 @@
 
     document.addEventListener("DOMContentLoaded", carregarPersonagemSelecionado);
   </script>
+  <script src="rolagem-dados.js?v=3"></script>
 </body>
 </html>
