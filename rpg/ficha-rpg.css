@@ -874,7 +874,7 @@
 
 .titulo-poder {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(76px, 88px);
+  grid-template-columns: minmax(0, 1fr) fit-content(45%);
   min-height: 42px;
   align-items: center;
   gap: 6px;
@@ -929,6 +929,8 @@
 }
 
 .custo-habilidade input {
+  width: 5ch;
+  max-width: 100%;
   font-size: calc(20px * var(--escala-habilidade, 1));
   line-height: 1.2;
   text-align: center;
@@ -1947,7 +1949,6 @@
   }
 
   .ficha-jogavel .titulo-poder {
-    grid-template-columns: minmax(0, 1fr) minmax(40px, 52px);
     min-height: 18px;
     gap: 2px;
     padding: 0 6px;

@@ -7,7 +7,7 @@
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <title>Ficha de Personagem Editável | RPG</title>
   <link rel="stylesheet" href="../styles.css?v=17">
-  <link rel="stylesheet" href="ficha-rpg.css?v=3-dados-1">
+  <link rel="stylesheet" href="ficha-rpg.css?v=3-custos-1">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&display=swap" rel="stylesheet">
@@ -120,6 +120,7 @@
 
   <script src="armazenamento-fichas.js?v=1"></script>
   <script src="metadados-ficha.js?v=1"></script>
+  <script src="habilidades-ficha.js?v=1"></script>
   <script>
     const pericias = {
       esquerdo: ["Acrobacia", "Animais", "Aptidão", "Atletismo", "Bruxaria", "Carisma", "Crime", "Disciplina", "Enganação", "Furtividade"],
@@ -248,6 +249,7 @@
         if (listaHabilidades.children.length <= 1) return;
         habilidade.remove();
         atualizarEscalaHabilidades();
+        ajustarLargurasCustos(listaHabilidades, medidorTexto);
       });
 
       acoes.append(botaoRemover);
@@ -259,6 +261,7 @@
     botaoAdicionarHabilidade.addEventListener("click", () => {
       listaHabilidades.append(criarHabilidade());
       atualizarEscalaHabilidades();
+      ajustarLargurasCustos(listaHabilidades, medidorTexto);
     });
 
     for (let indice = 0; indice < 4; indice += 1) {
@@ -272,6 +275,9 @@
 
     const nomePersonagem = document.querySelector(".nome-personagem");
     const medidorTexto = document.createElement("canvas").getContext("2d");
+    listaHabilidades.addEventListener("input", (evento) => {
+      if (evento.target.matches(".custo-habilidade input")) ajustarLargurasCustos(listaHabilidades, medidorTexto);
+    });
 
     function ajustarNomePersonagem() {
       nomePersonagem.style.removeProperty("font-size");
@@ -306,13 +312,16 @@
     window.addEventListener("resize", () => {
       ajustarNomePersonagem();
       ajustarLargurasMetadados();
+      ajustarLargurasCustos(listaHabilidades, medidorTexto);
     });
     ajustarNomePersonagem();
     ajustarLargurasMetadados();
+    ajustarLargurasCustos(listaHabilidades, medidorTexto);
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(() => {
         ajustarNomePersonagem();
         ajustarLargurasMetadados();
+        ajustarLargurasCustos(listaHabilidades, medidorTexto);
       });
     }
 
@@ -446,6 +455,7 @@
         listaHabilidades.append(habilidade);
       });
       atualizarEscalaHabilidades();
+      ajustarLargurasCustos(listaHabilidades, medidorTexto);
     }
 
     function preencherDadosFicha(dados) {

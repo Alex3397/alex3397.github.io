@@ -7,7 +7,7 @@
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <title>Ficha de Personagem Jogável | RPG</title>
   <link rel="stylesheet" href="../styles.css?v=17">
-  <link rel="stylesheet" href="ficha-rpg.css?v=3-dados-1">
+  <link rel="stylesheet" href="ficha-rpg.css?v=3-custos-1">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&display=swap" rel="stylesheet">
@@ -149,6 +149,7 @@
 
   <script src="armazenamento-fichas.js?v=1"></script>
   <script src="metadados-ficha.js?v=1"></script>
+  <script src="habilidades-ficha.js?v=1"></script>
   <script>
     const botaoTelaCheia = document.querySelector(".botao-tela-cheia");
     const statusTelaCheia = document.querySelector(".status-tela-cheia");
@@ -289,6 +290,7 @@
         if (listaHabilidades.children.length <= 1) return;
         habilidade.remove();
         atualizarEscalaHabilidades();
+        ajustarLargurasCustos(listaHabilidades, medidorTexto);
         ajustarAlturasHabilidades();
       });
 
@@ -301,6 +303,7 @@
     botaoAdicionarHabilidade.addEventListener("click", () => {
       listaHabilidades.append(criarHabilidade());
       atualizarEscalaHabilidades();
+      ajustarLargurasCustos(listaHabilidades, medidorTexto);
       ajustarAlturasHabilidades();
     });
 
@@ -322,6 +325,10 @@
     }
 
     listaHabilidades.addEventListener("input", (evento) => {
+      if (evento.target.matches(".custo-habilidade input")) {
+        ajustarLargurasCustos(listaHabilidades, medidorTexto);
+        ajustarAlturasHabilidades();
+      }
       if (evento.target.matches(".nome-habilidade textarea, .descricao-poder textarea")) {
         ajustarAlturasHabilidades();
       }
@@ -359,15 +366,18 @@
     window.addEventListener("resize", () => {
       ajustarNomePersonagem();
       ajustarLargurasMetadados();
+      ajustarLargurasCustos(listaHabilidades, medidorTexto);
       ajustarAlturasHabilidades();
     });
     ajustarNomePersonagem();
     ajustarLargurasMetadados();
+    ajustarLargurasCustos(listaHabilidades, medidorTexto);
     ajustarAlturasHabilidades();
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(() => {
         ajustarNomePersonagem();
         ajustarLargurasMetadados();
+        ajustarLargurasCustos(listaHabilidades, medidorTexto);
         ajustarAlturasHabilidades();
       });
     }
@@ -559,6 +569,7 @@
         listaHabilidades.append(habilidade);
       });
       atualizarEscalaHabilidades();
+      ajustarLargurasCustos(listaHabilidades, medidorTexto);
       ajustarAlturasHabilidades();
     }
 
