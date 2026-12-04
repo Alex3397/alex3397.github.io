@@ -2061,8 +2061,8 @@
     box-shadow: none;
   }
 
-  .ficha-jogavel .dado-pericia[data-lados="18"],
-  .ficha-jogavel .dado-pericia[data-lados="20"] {
+  .ficha-pagina .dado-pericia[data-lados="18"],
+  .ficha-pagina .dado-pericia[data-lados="20"] {
     clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%);
   }
 }
