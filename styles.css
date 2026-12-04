@@ -63,7 +63,7 @@ body {
   opacity: 1;
 
   box-shadow:
-    /* Camada Interna */
+    /* Camada Externa */
     0 0 2.5px 2.5px #ecc94b,
     0 0 6px 6px #ecc94b;
 

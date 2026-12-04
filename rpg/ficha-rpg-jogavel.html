@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ficha de Personagem Jogável | RPG</title>
+  <link rel="stylesheet" href="../styles.css?v=17">
+  <link rel="stylesheet" href="ficha-rpg.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=New+Rocker&display=swap" rel="stylesheet">
+</head>
+<body class="corpo ficha-pagina ficha-jogavel">
+  <main class="moldura ficha-moldura">
+    <div class="cv ficha-cv">
+      <p class="status-personagem-jogavel" role="status" aria-live="polite" hidden></p>
+      <form class="cartao-ficha" autocomplete="off">
+        <section class="area-retrato" aria-label="Espaço para foto do personagem">
+          <label class="moldura-retrato">
+            <input class="arquivo-retrato" type="file" name="retrato" accept="image/*" aria-label="Adicionar foto do personagem">
+            <span class="retrato-vazio">
+              <span class="icone-adicionar" aria-hidden="true">+</span>
+              <strong>Espaço para retrato</strong>
+              <small>Clique para adicionar uma imagem</small>
+            </span>
+            <img class="preview-retrato" alt="Prévia do retrato selecionado" hidden>
+          </label>
+        </section>
+
+        <div class="coluna-dados">
+          <textarea class="nome-personagem" name="nome" rows="1" wrap="soft" spellcheck="false" placeholder="Nome" aria-label="Nome do personagem"></textarea>
+
+          <div class="metadados-personagem">
+            <label class="metadado metadado-nivel">
+              <span>Nível</span>
+              <input type="number" name="nivel" min="1" value="1" aria-label="Nível do personagem">
+            </label>
+            <label class="metadado metadado-classe">
+              <span>Classe</span>
+              <input type="text" name="classe" placeholder="Classe" aria-label="Classe do personagem">
+            </label>
+            <label class="metadado metadado-subclasse">
+              <span>Subclasse</span>
+              <input type="text" name="subclasse" placeholder="Subclasse" aria-label="Subclasse do personagem">
+            </label>
+          </div>
+
+          <div class="grade-pericias">
+            <div class="lista-pericias" data-lado="esquerdo"></div>
+            <div class="lista-pericias" data-lado="direito"></div>
+          </div>
+        </div>
+
+        <section class="coluna-poderes">
+          <div class="grade-status">
+            <div class="grade-atributos">
+              <label class="atributo">
+                <span class="dado-pericia" data-lados="2"><input class="valor-atributo dado-valor" type="number" name="fisico" min="2" max="20" step="2" value="2" aria-label="Valor de Físico"></span>
+                <span class="texto-atributo" aria-hidden="true"><span>F</span><span>í</span><span>s</span><span>i</span><span>c</span><span>o</span></span>
+              </label>
+              <label class="atributo">
+                <span class="dado-pericia" data-lados="2"><input class="valor-atributo dado-valor" type="number" name="mente" min="2" max="20" step="2" value="2" aria-label="Valor de Mente"></span>
+                <span class="texto-atributo" aria-hidden="true"><span>M</span><span>e</span><span>n</span><span>t</span><span>e</span></span>
+              </label>
+              <label class="atributo">
+                <span class="dado-pericia" data-lados="2"><input class="valor-atributo dado-valor" type="number" name="emocao" min="2" max="20" step="2" value="2" aria-label="Valor de Emoção"></span>
+                <span class="texto-atributo" aria-hidden="true"><span>E</span><span>m</span><span>o</span><span>ç</span><span>ã</span><span>o</span></span>
+              </label>
+            </div>
+
+            <div class="grade-recursos">
+              <label class="recurso recurso-vida">
+                <span class="valores-recurso">
+                  <input class="valor-recurso" type="number" name="vida-atual" min="0" aria-label="Vida atual">
+                  <span aria-hidden="true">/</span>
+                  <input class="valor-recurso" type="number" name="vida-maxima" min="0" aria-label="Vida máxima">
+                </span>
+                <svg class="icone-recurso" viewBox="0 0 24 24" role="img" aria-label="Vida">
+                  <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1 7.8 7.8 7.8-7.8 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/>
+                </svg>
+              </label>
+              <label class="recurso recurso-determinacao">
+                <span class="valores-recurso">
+                  <input class="valor-recurso" type="number" name="determinacao-atual" min="0" aria-label="Determinação atual">
+                  <span aria-hidden="true">/</span>
+                  <input class="valor-recurso" type="number" name="determinacao-maxima" min="0" aria-label="Determinação máxima">
+                </span>
+                <svg class="icone-recurso" viewBox="0 0 24 24" role="img" aria-label="Determinação">
+                  <path d="M12 5.5a3.5 3.5 0 0 0-6.8-1.2 3.7 3.7 0 0 0-1.7 6.9A3.5 3.5 0 0 0 5 17.8 3.5 3.5 0 0 0 12 18V5.5Zm0 0a3.5 3.5 0 0 1 6.8-1.2 3.7 3.7 0 0 1 1.7 6.9 3.5 3.5 0 0 1-1.5 6.6A3.5 3.5 0 0 1 12 18V5.5Z"/>
+                  <path d="M8.2 8.5c1.2 0 1.8.8 1.8 1.8m-2 3.2c1.2 0 2 .8 2 2m5.8-7c-1.2 0-1.8.8-1.8 1.8m2 3.2c-1.2 0-2 .8-2 2"/>
+                </svg>
+              </label>
+              <label class="recurso recurso-defesa">
+                <input class="valor-recurso" type="number" name="defesa" min="0" aria-label="Defesa">
+                <svg class="icone-recurso" viewBox="0 0 24 24" role="img" aria-label="Defesa">
+                  <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/>
+                  <path d="m9 12 2 2 4-4"/>
+                </svg>
+              </label>
+            </div>
+          </div>
+          <div class="lista-habilidades"></div>
+        </section>
+      </form>
+      <div class="barra-acoes-ficha esconder" aria-label="Ações da ficha">
+        <div class="grupo-acoes-ficha">
+          <button class="botao-adicionar-habilidade" type="button">+ Adicionar habilidade</button>
+          <button class="botao-criar-personagem" type="button">Criar personagem</button>
+          <button class="botao-ficha" type="button" data-acao="exportar">Exportar Ficha</button>
+          <button class="botao-ficha" type="button" data-acao="importar">Importar Ficha</button>
+          <button class="botao-ficha botao-limpar-ficha" type="button" data-acao="limpar">Limpar Ficha</button>
+          <input class="arquivo-importar-ficha" type="file" accept=".json,application/json" aria-label="Selecionar arquivo JSON da ficha" hidden>
+        </div>
+        <p class="status-ficha" role="status" aria-live="polite"></p>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const pericias = {
+      esquerdo: ["Acrobacia", "Animais", "Aptidão", "Atletismo", "Bruxaria", "Carisma", "Crime", "Disciplina", "Enganação", "Furtividade"],
+      direito: ["Inspecionar", "Intimidar", "Intuição", "Luta", "Medicina", "Metalurgia", "Percepção", "Pontaria", "Sobrevivência", "Vigor"]
+    };
+
+    function atualizarValorDado(input) {
+      const valorInformado = Number(input.value) || 2;
+      const valor = Math.min(20, Math.max(2, Math.round((valorInformado - 2) / 2) * 2 + 2));
+      input.value = valor;
+      input.closest(".dado-pericia").dataset.lados = valor;
+    }
+
+    function habilitarScrollDado(input) {
+      input.closest(".dado-pericia").addEventListener("wheel", (event) => {
+        if (event.deltaY === 0) return;
+
+        atualizarValorDado(input);
+        const valorAtual = Number(input.value);
+        const incremento = event.deltaY < 0 ? 2 : -2;
+        const novoValor = Math.min(20, Math.max(2, valorAtual + incremento));
+        if (novoValor === valorAtual) return;
+
+        event.preventDefault();
+        input.value = novoValor;
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        input.dispatchEvent(new Event("change", { bubbles: true }));
+      }, { passive: false });
+    }
+
+    function criarPericia(nome) {
+      const chave = nome.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+      const linha = document.createElement("div");
+      linha.className = "pericia";
+
+      const rotulo = document.createElement("span");
+      rotulo.className = "nome-pericia";
+      rotulo.textContent = nome;
+
+      const dado = document.createElement("span");
+      dado.className = "dado-pericia";
+      dado.dataset.lados = "2";
+
+      const input = document.createElement("input");
+      input.className = "valor-pericia dado-valor";
+      input.type = "number";
+      input.name = chave;
+      input.min = "2";
+      input.max = "20";
+      input.step = "2";
+      input.value = "2";
+      input.setAttribute("aria-label", `Valor de ${nome}`);
+      dado.append(input);
+
+      input.addEventListener("change", () => atualizarValorDado(input));
+      habilitarScrollDado(input);
+
+      linha.append(rotulo, dado);
+      return linha;
+    }
+
+    Object.entries(pericias).forEach(([lado, nomes]) => {
+      const lista = document.querySelector(`[data-lado="${lado}"]`);
+      nomes.forEach((nome) => lista.append(criarPericia(nome)));
+    });
+
+    const listaHabilidades = document.querySelector(".lista-habilidades");
+    const botaoAdicionarHabilidade = document.querySelector(".botao-adicionar-habilidade");
+    let proximoIdHabilidade = 0;
+
+    function criarCampoHabilidade(classe, rotulo, nome, placeholder, tipo) {
+      const campo = document.createElement("label");
+      campo.className = classe;
+
+      const textoAcessivel = document.createElement("span");
+      textoAcessivel.className = "texto-acessivel";
+      textoAcessivel.textContent = rotulo;
+
+      const entrada = document.createElement(tipo);
+      entrada.name = nome;
+      entrada.placeholder = placeholder;
+      if (tipo === "textarea") {
+        entrada.rows = 2;
+      } else {
+        entrada.type = "text";
+      }
+
+      campo.append(textoAcessivel, entrada);
+      return campo;
+    }
+
+    function atualizarEscalaHabilidades() {
+      const quantidade = listaHabilidades.children.length;
+      const escala = Math.max(0.55, 1 - Math.max(0, quantidade - 4) * 0.04);
+      listaHabilidades.style.setProperty("--escala-habilidade", escala.toFixed(2));
+    }
+
+    function criarHabilidade() {
+      const numero = ++proximoIdHabilidade;
+      const habilidade = document.createElement("div");
+      habilidade.className = "poder";
+
+      const titulo = document.createElement("div");
+      titulo.className = "titulo-poder";
+      titulo.append(
+        criarCampoHabilidade("nome-habilidade", `Nome da habilidade ${numero}`, `habilidade-${numero}`, "Habilidade", "input"),
+        criarCampoHabilidade("custo-habilidade", `Custo da habilidade ${numero}`, `custo-habilidade-${numero}`, "Custo", "input")
+      );
+
+      const descricao = criarCampoHabilidade(
+        "descricao-poder",
+        `Descrição da habilidade ${numero}`,
+        `descricao-habilidade-${numero}`,
+        "Descrição da habilidade...",
+        "textarea"
+      );
+      const acoes = document.createElement("div");
+      acoes.className = "acoes-habilidade";
+
+      const botaoRemover = document.createElement("button");
+      botaoRemover.className = "botao-remover-habilidade esconder";
+      botaoRemover.type = "button";
+      botaoRemover.textContent = "Remover";
+      botaoRemover.setAttribute("aria-label", `Remover habilidade ${numero}`);
+      botaoRemover.addEventListener("click", () => {
+        if (listaHabilidades.children.length <= 1) return;
+        habilidade.remove();
+        atualizarEscalaHabilidades();
+      });
+
+      acoes.append(botaoRemover);
+      habilidade.append(titulo, descricao, acoes);
+      atualizarEscalaHabilidades();
+      return habilidade;
+    }
+
+    botaoAdicionarHabilidade.addEventListener("click", () => {
+      listaHabilidades.append(criarHabilidade());
+      atualizarEscalaHabilidades();
+    });
+
+    for (let indice = 0; indice < 4; indice += 1) {
+      listaHabilidades.append(criarHabilidade());
+    }
+
+    document.querySelectorAll(".valor-atributo").forEach((input) => {
+      input.addEventListener("change", () => atualizarValorDado(input));
+      habilitarScrollDado(input);
+    });
+
+    const nomePersonagem = document.querySelector(".nome-personagem");
+    const medidorTexto = document.createElement("canvas").getContext("2d");
+
+    function ajustarNomePersonagem() {
+      nomePersonagem.style.removeProperty("font-size");
+      const estilo = getComputedStyle(nomePersonagem);
+      const tamanhoBase = parseFloat(estilo.fontSize);
+      const texto = (nomePersonagem.value || nomePersonagem.placeholder).toLocaleUpperCase("pt-BR");
+      const espacamento = parseFloat(estilo.letterSpacing) || 0;
+      const espacoInterno = parseFloat(estilo.paddingLeft) + parseFloat(estilo.paddingRight);
+      const larguraDisponivel = Math.max(1, nomePersonagem.clientWidth - espacoInterno - 8);
+
+      medidorTexto.font = `${estilo.fontStyle} ${estilo.fontWeight} ${tamanhoBase}px ${estilo.fontFamily}`;
+      const linhaMaisLarga = texto.split(/\r?\n/).reduce((maior, linha) => {
+        return medidorTexto.measureText(linha).width > medidorTexto.measureText(maior).width ? linha : maior;
+      }, "");
+      const larguraTexto = medidorTexto.measureText(linhaMaisLarga).width + Math.max(0, linhaMaisLarga.length - 1) * espacamento;
+      const escala = Math.min(1, larguraDisponivel / Math.max(1, larguraTexto));
+      nomePersonagem.style.fontSize = `${Math.max(36, tamanhoBase * escala)}px`;
+      nomePersonagem.style.height = "auto";
+      nomePersonagem.style.height = `${nomePersonagem.scrollHeight}px`;
+    }
+
+    const classePersonagem = document.querySelector(".metadado-classe input");
+    const subclassePersonagem = document.querySelector(".metadado-subclasse input");
+
+    function ajustarLargurasMetadados() {
+      const metadados = document.querySelector(".metadados-personagem");
+      const larguraNivel = metadados.querySelector(".metadado-nivel").getBoundingClientRect().width;
+      const gap = parseFloat(getComputedStyle(metadados).gap) || 0;
+      const larguraDisponivel = Math.max(1, metadados.clientWidth - larguraNivel - gap * 2);
+      const campos = [
+        { input: classePersonagem, larguraMinima: 88 },
+        { input: subclassePersonagem, larguraMinima: 100 }
+      ].map(({ input, larguraMinima }) => {
+        input.style.removeProperty("font-size");
+        input.style.removeProperty("width");
+        input.parentElement.style.removeProperty("width");
+
+        const estilo = getComputedStyle(input);
+        const texto = (input.value || input.placeholder).toLocaleUpperCase("pt-BR");
+        medidorTexto.font = `${estilo.fontWeight} ${estilo.fontSize} ${estilo.fontFamily}`;
+        return {
+          input,
+          campo: input.parentElement,
+          tamanhoBase: parseFloat(estilo.fontSize),
+          larguraMinima,
+          larguraTexto: medidorTexto.measureText(texto).width,
+          paddingHorizontal: parseFloat(estilo.paddingLeft) + parseFloat(estilo.paddingRight)
+        };
+      });
+
+      const largurasNaturais = campos.map(({ larguraMinima, larguraTexto }) => Math.max(larguraMinima, larguraTexto + 24));
+      const escalaLargura = Math.min(1, larguraDisponivel / Math.max(1, largurasNaturais.reduce((total, largura) => total + largura, 0)));
+
+      campos.forEach(({ input, campo, tamanhoBase, larguraTexto, paddingHorizontal }, indice) => {
+        const largura = largurasNaturais[indice] * escalaLargura;
+        const larguraTextoDisponivel = Math.max(1, largura - paddingHorizontal);
+        const escalaFonte = Math.min(1, larguraTextoDisponivel / Math.max(1, larguraTexto));
+        if (escalaFonte < 1) input.style.fontSize = `${tamanhoBase * escalaFonte}px`;
+        campo.style.width = `${largura}px`;
+        input.style.width = `${largura}px`;
+      });
+    }
+
+    nomePersonagem.addEventListener("input", ajustarNomePersonagem);
+    classePersonagem.addEventListener("input", ajustarLargurasMetadados);
+    subclassePersonagem.addEventListener("input", ajustarLargurasMetadados);
+    window.addEventListener("resize", () => {
+      ajustarNomePersonagem();
+      ajustarLargurasMetadados();
+    });
+    ajustarNomePersonagem();
+    ajustarLargurasMetadados();
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        ajustarNomePersonagem();
+        ajustarLargurasMetadados();
+      });
+    }
+
+    const formFicha = document.querySelector(".cartao-ficha");
+    const botaoCriarPersonagem = document.querySelector(".botao-criar-personagem");
+    const botoesAcaoFicha = document.querySelector(".grupo-acoes-ficha");
+    const arquivoImportarFicha = document.querySelector(".arquivo-importar-ficha");
+    const arquivoRetrato = document.querySelector(".arquivo-retrato");
+    const previewRetrato = document.querySelector(".preview-retrato");
+    const molduraRetrato = document.querySelector(".moldura-retrato");
+    const statusFicha = document.querySelector(".status-ficha");
+    const statusJogavel = document.querySelector(".status-personagem-jogavel");
+    const nivelPersonagem = document.querySelector(".metadado-nivel input");
+    const arquivoPersonagem = new URLSearchParams(window.location.search).get("personagem");
+    const chaveFicha = `ficha-rpg-jogavel-v1:${arquivoPersonagem || "local"}`;
+    const limiteRetratoLocalStorage = 1000000;
+    let retratoBase64 = null;
+    let temporizadorSalvamento;
+
+    function ajustarLargurasValoresRecursos() {
+      formFicha.querySelectorAll(".valores-recurso .valor-recurso").forEach((input) => {
+        medidorTexto.font = getComputedStyle(input).font;
+        const larguraTexto = medidorTexto.measureText(input.value || "00").width;
+        input.style.width = `${larguraTexto + 2}px`;
+      });
+    }
+
+    formFicha.querySelectorAll(".valores-recurso .valor-recurso").forEach((input) => {
+      input.addEventListener("input", ajustarLargurasValoresRecursos);
+    });
+    ajustarLargurasValoresRecursos();
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(ajustarLargurasValoresRecursos);
+    }
+
+    function coletarCampos(selector) {
+      return [...formFicha.querySelectorAll(`${selector} input`)].reduce((campos, input) => {
+        campos[input.name] = input.value;
+        return campos;
+      }, {});
+    }
+
+    function coletarDadosFicha() {
+      const dataLados = [...formFicha.querySelectorAll(".grade-atributos .dado-pericia, .grade-pericias .dado-pericia")]
+        .reduce((lados, dado) => {
+          lados[dado.querySelector("input").name] = Number(dado.dataset.lados);
+          return lados;
+        }, {});
+
+      return {
+        schemaVersion: 1,
+        identificacao: {
+          nome: nomePersonagem.value,
+          nivel: nivelPersonagem.value,
+          classe: classePersonagem.value,
+          subclasse: subclassePersonagem.value
+        },
+        atributos: coletarCampos(".grade-atributos"),
+        pericias: coletarCampos(".grade-pericias"),
+        recursos: coletarCampos(".grade-recursos"),
+        dataLados,
+        habilidades: [...listaHabilidades.querySelectorAll(".poder")].map((habilidade) => ({
+          nome: habilidade.querySelector(".nome-habilidade input").value,
+          custo: habilidade.querySelector(".custo-habilidade input").value,
+          descricao: habilidade.querySelector(".descricao-poder textarea").value
+        })),
+        retrato: retratoBase64
+      };
+    }
+
+    function ehObjeto(valor) {
+      return valor !== null && typeof valor === "object" && !Array.isArray(valor);
+    }
+
+    function validarGrupoCampos(valores, selector) {
+      if (!ehObjeto(valores)) return false;
+      const inputs = [...formFicha.querySelectorAll(`${selector} input`)];
+      if (Object.keys(valores).length !== inputs.length) return false;
+
+      return inputs.every((input) => {
+        const valor = valores[input.name];
+        if (typeof valor !== "string") return false;
+        if (valor === "") return true;
+        const numero = Number(valor);
+        return input.type !== "number" || Number.isFinite(numero);
+      });
+    }
+
+    function validarDadosFicha(dados) {
+      if (!ehObjeto(dados) || dados.schemaVersion !== 1 || !ehObjeto(dados.identificacao)) return false;
+
+      const identificacaoValida = ["nome", "nivel", "classe", "subclasse"].every((campo) => {
+        return typeof dados.identificacao[campo] === "string";
+      });
+      if (!identificacaoValida) return false;
+      if (!validarGrupoCampos(dados.atributos, ".grade-atributos")) return false;
+      if (!validarGrupoCampos(dados.pericias, ".grade-pericias")) return false;
+      if (!validarGrupoCampos(dados.recursos, ".grade-recursos")) return false;
+
+      const dadosDosDados = [...formFicha.querySelectorAll(".grade-atributos .dado-pericia input, .grade-pericias .dado-pericia input")];
+      const valoresLadosPermitidos = [2, 4, 6, 8, 10, 12, 14, 16, 18, 20];
+      if (!ehObjeto(dados.dataLados) || Object.keys(dados.dataLados).length !== dadosDosDados.length) return false;
+      if (!dadosDosDados.every((input) => valoresLadosPermitidos.includes(dados.dataLados[input.name]))) return false;
+
+      if (!Array.isArray(dados.habilidades) || dados.habilidades.length === 0) return false;
+      if (!dados.habilidades.every((habilidade) => {
+        return ehObjeto(habilidade)
+          && typeof habilidade.nome === "string"
+          && typeof habilidade.custo === "string"
+          && typeof habilidade.descricao === "string";
+      })) return false;
+
+      return dados.retrato === null
+        || (typeof dados.retrato === "string" && /^data:image\/[a-z0-9.+-]+;base64,[a-z0-9+/=\r\n]+$/i.test(dados.retrato));
+    }
+
+    function atualizarPreviewRetrato(imagem) {
+      retratoBase64 = imagem;
+      if (imagem) {
+        previewRetrato.src = imagem;
+        previewRetrato.hidden = false;
+        molduraRetrato.classList.add("com-retrato");
+      } else {
+        previewRetrato.removeAttribute("src");
+        previewRetrato.hidden = true;
+        molduraRetrato.classList.remove("com-retrato");
+      }
+    }
+
+    function recriarHabilidades(habilidades) {
+      listaHabilidades.replaceChildren();
+      proximoIdHabilidade = 0;
+      habilidades.forEach((dadosHabilidade) => {
+        const habilidade = criarHabilidade();
+        habilidade.querySelector(".nome-habilidade input").value = dadosHabilidade.nome;
+        habilidade.querySelector(".custo-habilidade input").value = dadosHabilidade.custo;
+        habilidade.querySelector(".descricao-poder textarea").value = dadosHabilidade.descricao;
+        listaHabilidades.append(habilidade);
+      });
+      atualizarEscalaHabilidades();
+    }
+
+    function preencherDadosFicha(dados) {
+      nomePersonagem.value = dados.identificacao.nome;
+      nivelPersonagem.value = dados.identificacao.nivel;
+      classePersonagem.value = dados.identificacao.classe;
+      subclassePersonagem.value = dados.identificacao.subclasse;
+
+      [
+        [".grade-atributos", dados.atributos, true],
+        [".grade-pericias", dados.pericias, true],
+        [".grade-recursos", dados.recursos, false]
+      ].forEach(([seletor, valores, atualizarDado]) => {
+        formFicha.querySelectorAll(`${seletor} input`).forEach((input) => {
+          input.value = valores[input.name];
+          if (atualizarDado) atualizarValorDado(input);
+        });
+      });
+
+      recriarHabilidades(dados.habilidades);
+      atualizarPreviewRetrato(dados.retrato);
+      ajustarLargurasValoresRecursos();
+      ajustarNomePersonagem();
+      ajustarLargurasMetadados();
+    }
+
+    function mostrarStatusFicha(mensagem, tipo) {
+      statusFicha.textContent = mensagem;
+      statusFicha.dataset.tipo = tipo || "info";
+      if (statusJogavel) {
+        statusJogavel.textContent = mensagem;
+        statusJogavel.dataset.tipo = tipo || "info";
+        statusJogavel.hidden = tipo !== "erro";
+      }
+    }
+
+    function salvarDadosFicha() {
+      try {
+        const dados = coletarDadosFicha();
+        if (dados.retrato && dados.retrato.length > limiteRetratoLocalStorage) {
+          dados.retrato = null;
+        }
+        localStorage.setItem(chaveFicha, JSON.stringify(dados));
+        return true;
+      } catch (erro) {
+        mostrarStatusFicha(`Não foi possível salvar a ficha: ${erro.message}`, "erro");
+        return false;
+      }
+    }
+
+    function agendarSalvamentoFicha() {
+      clearTimeout(temporizadorSalvamento);
+      temporizadorSalvamento = setTimeout(() => salvarDadosFicha(), 300);
+    }
+
+    function carregarFichaSalva() {
+      try {
+        const fichaSalva = localStorage.getItem(chaveFicha);
+        if (!fichaSalva) return;
+
+        const dados = JSON.parse(fichaSalva);
+        if (!validarDadosFicha(dados)) {
+          mostrarStatusFicha("Os dados salvos da ficha estão inválidos. Importe um backup JSON válido.", "erro");
+          return;
+        }
+
+        preencherDadosFicha(dados);
+      } catch (erro) {
+        mostrarStatusFicha(`Não foi possível carregar os dados salvos: ${erro.message}`, "erro");
+      }
+    }
+
+    function reiniciarFicha() {
+      formFicha.reset();
+      formFicha.querySelectorAll(".grade-atributos .dado-valor, .grade-pericias .dado-valor").forEach((input) => {
+        input.value = "2";
+        atualizarValorDado(input);
+      });
+      recriarHabilidades(Array.from({ length: 4 }, () => ({ nome: "", custo: "", descricao: "" })));
+      atualizarPreviewRetrato(null);
+      ajustarLargurasValoresRecursos();
+      ajustarNomePersonagem();
+      ajustarLargurasMetadados();
+    }
+
+    function exportarFicha() {
+      const dados = coletarDadosFicha();
+      const nomeSeguro = (dados.identificacao.nome || "personagem")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "") || "personagem";
+      const arquivo = new Blob([JSON.stringify(dados, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(arquivo);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `ficha-${nomeSeguro}.json`;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 0);
+      mostrarStatusFicha("Backup da ficha exportado.", "sucesso");
+    }
+
+    function importarFicha(arquivo) {
+      const leitor = new FileReader();
+      leitor.addEventListener("error", () => {
+        mostrarStatusFicha("Não foi possível ler o arquivo selecionado.", "erro");
+        arquivoImportarFicha.value = "";
+      });
+      leitor.addEventListener("load", () => {
+        try {
+          const dados = JSON.parse(leitor.result);
+          if (!validarDadosFicha(dados)) {
+            mostrarStatusFicha("O arquivo não contém uma ficha válida ou usa uma versão incompatível.", "erro");
+            return;
+          }
+
+          preencherDadosFicha(dados);
+          if (salvarDadosFicha()) mostrarStatusFicha("Ficha importada e salva neste navegador.", "sucesso");
+        } catch (erro) {
+          mostrarStatusFicha(`O arquivo JSON é inválido: ${erro.message}`, "erro");
+        } finally {
+          arquivoImportarFicha.value = "";
+        }
+      });
+      leitor.readAsText(arquivo, "UTF-8");
+    }
+
+    formFicha.addEventListener("input", agendarSalvamentoFicha);
+    formFicha.addEventListener("change", agendarSalvamentoFicha);
+    formFicha.addEventListener("click", (evento) => {
+      if (!(evento.target instanceof Element)) return;
+      if (evento.target.closest(".botao-adicionar-habilidade, .botao-remover-habilidade")) {
+        agendarSalvamentoFicha();
+      }
+    });
+
+    botaoCriarPersonagem.addEventListener("click", () => {
+      if (salvarDadosFicha()) mostrarStatusFicha("Personagem criado e ficha salva neste navegador.", "sucesso");
+    });
+
+    arquivoRetrato.addEventListener("change", () => {
+      const imagem = arquivoRetrato.files[0];
+      if (!imagem) return;
+
+      const leitor = new FileReader();
+      leitor.addEventListener("error", () => mostrarStatusFicha("Não foi possível carregar a imagem do retrato.", "erro"));
+      leitor.addEventListener("load", () => {
+        if (typeof leitor.result !== "string" || !leitor.result.startsWith("data:image/")) {
+          mostrarStatusFicha("O arquivo selecionado não é uma imagem válida.", "erro");
+          return;
+        }
+        atualizarPreviewRetrato(leitor.result);
+        agendarSalvamentoFicha();
+      });
+      leitor.readAsDataURL(imagem);
+    });
+
+    botoesAcaoFicha.addEventListener("click", (evento) => {
+      if (!(evento.target instanceof Element)) return;
+      const acao = evento.target.closest("button")?.dataset.acao;
+      if (acao === "exportar") exportarFicha();
+      if (acao === "importar") arquivoImportarFicha.click();
+      if (acao === "limpar") {
+        if (!confirm("Tem certeza de que deseja limpar a ficha e apagar os dados salvos?")) return;
+        try {
+          localStorage.removeItem(chaveFicha);
+          reiniciarFicha();
+          mostrarStatusFicha("Ficha limpa.", "sucesso");
+        } catch (erro) {
+          mostrarStatusFicha(`Não foi possível apagar os dados salvos: ${erro.message}`, "erro");
+        }
+      }
+    });
+
+    arquivoImportarFicha.addEventListener("change", () => {
+      const arquivo = arquivoImportarFicha.files[0];
+      if (arquivo) importarFicha(arquivo);
+    });
+
+    document.addEventListener("DOMContentLoaded", carregarFichaSalva);
+
+    async function carregarPersonagemSelecionado() {
+      if (!arquivoPersonagem) {
+        window.location.replace("menu-ficha.html");
+        return;
+      }
+      if (!/^ficha-[a-z0-9-]+\.json$/i.test(arquivoPersonagem)) {
+        mostrarStatusFicha("O identificador do personagem é inválido.", "erro");
+        return;
+      }
+
+      mostrarStatusFicha("Carregando personagem...");
+      try {
+        const url = `https://raw.githubusercontent.com/Alex3397/LancerLore/main/Personagens/${encodeURIComponent(arquivoPersonagem)}`;
+        const resposta = await fetch(url);
+        if (!resposta.ok) {
+          throw new Error(`O GitHub respondeu com HTTP ${resposta.status}.`);
+        }
+
+        const dadosRemotos = await resposta.json();
+        if (!validarDadosFicha(dadosRemotos)) {
+          throw new Error("A ficha do repositório não corresponde ao formato esperado.");
+        }
+
+        let dadosParaPreencher = dadosRemotos;
+        const fichaLocal = localStorage.getItem(chaveFicha);
+        if (fichaLocal) {
+          const dadosLocais = JSON.parse(fichaLocal);
+          if (!validarDadosFicha(dadosLocais)) {
+            throw new Error("Os dados salvos localmente para este personagem são inválidos.");
+          }
+          dadosParaPreencher = {
+            ...dadosLocais,
+            retrato: dadosLocais.retrato || dadosRemotos.retrato
+          };
+        }
+
+        preencherDadosFicha(dadosParaPreencher);
+        const nomePersonagem = dadosParaPreencher.identificacao.nome.replace(/\s+/g, " ").trim();
+        mostrarStatusFicha(`Ficha de ${nomePersonagem || "personagem"} carregada.`, "sucesso");
+      } catch (erro) {
+        mostrarStatusFicha(`Não foi possível carregar o personagem: ${erro.message}`, "erro");
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", carregarPersonagemSelecionado);
+  </script>
+</body>
+</html>

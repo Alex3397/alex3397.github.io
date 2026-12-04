@@ -1,0 +1,269 @@
+.cv {
+  margin: 0;
+}
+
+.pagina-menu-ficha {
+  min-height: 100vh;
+  padding: 0;
+}
+
+.pagina-menu-ficha::before {
+  position: fixed;
+}
+
+.menu-ficha-moldura {
+  display: flex;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  max-width: none;
+  margin: 0;
+  border-radius: 0;
+  align-items: stretch;
+}
+
+.menu-ficha-cv {
+  display: flex;
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  margin: 0;
+  flex-direction: column;
+  justify-content: center;
+  gap: 34px;
+  padding: clamp(28px, 6vw, 72px);
+}
+
+.menu-ficha-cabecalho {
+  display: grid;
+  gap: 12px;
+}
+
+.menu-ficha-voltar {
+  justify-self: start;
+  margin-bottom: 12px;
+  color: #dfc06c;
+  font-size: 13px;
+  text-decoration-color: rgba(223, 192, 108, 0.5);
+  text-underline-offset: 4px;
+}
+
+.menu-ficha-etiqueta {
+  color: #dfc06c;
+  font-family: "New Rocker", Georgia, serif;
+  font-size: 14px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.menu-ficha-cabecalho h1 {
+  color: #f3efe8;
+  font-family: "New Rocker", Georgia, serif;
+  font-size: clamp(34px, 5vw, 58px);
+  font-weight: 400;
+  line-height: 1.1;
+  text-shadow: 0 0 12px rgba(110, 218, 240, 0.3);
+}
+
+.menu-ficha-cabecalho > p:last-child {
+  color: #c6c2b9;
+  font-size: 16px;
+}
+
+.menu-ficha-opcoes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.menu-ficha-opcao {
+  display: flex;
+  min-height: 230px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 24px;
+  border: 1px solid rgba(223, 192, 108, 0.58);
+  color: #f3efe8;
+  background:
+    linear-gradient(145deg, rgba(38, 48, 53, 0.9), rgba(15, 20, 23, 0.96));
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  transition: border-color 160ms ease, background-color 160ms ease, transform 160ms ease;
+}
+
+.menu-ficha-opcao[type="button"] {
+  width: 100%;
+  cursor: pointer;
+}
+
+.menu-ficha-opcao:hover,
+.menu-ficha-opcao:focus-visible {
+  transform: translateY(-3px);
+  border-color: #dfc06c;
+  background-color: #263238;
+  outline: 2px solid rgba(223, 192, 108, 0.3);
+  outline-offset: 3px;
+}
+
+.menu-ficha-numero {
+  color: #dfc06c;
+  font-family: "New Rocker", Georgia, serif;
+  font-size: 18px;
+}
+
+.menu-ficha-opcao > strong {
+  font-family: "New Rocker", Georgia, serif;
+  font-size: clamp(22px, 3vw, 30px);
+  font-weight: 400;
+  text-transform: uppercase;
+}
+
+.menu-ficha-opcao > span:nth-of-type(2) {
+  color: #c6c2b9;
+  line-height: 1.6;
+}
+
+.menu-ficha-acao {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid rgba(223, 192, 108, 0.28);
+  color: #dfc06c;
+  font-family: "New Rocker", Georgia, serif;
+  font-size: 15px;
+  text-transform: uppercase;
+}
+
+.menu-ficha-acao span {
+  font-size: 22px;
+}
+
+.menu-ficha-dialog {
+  width: min(560px, calc(100vw - 32px));
+  max-width: none;
+  margin: auto;
+  padding: 0;
+  border: 1px solid #dfc06c;
+  border-radius: 4px;
+  color: #f3efe8;
+  background: #171d21;
+  box-shadow: 0 18px 64px rgba(0, 0, 0, 0.65);
+}
+
+.menu-ficha-dialog::backdrop {
+  background: rgba(5, 8, 10, 0.78);
+  backdrop-filter: blur(4px);
+}
+
+.menu-ficha-dialog-conteudo {
+  position: relative;
+  display: grid;
+  gap: 14px;
+  padding: clamp(24px, 5vw, 36px);
+}
+
+.menu-ficha-dialog-fechar {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  border: 0;
+  color: #dfc06c;
+  background: transparent;
+  font-size: 28px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.menu-ficha-dialog h2 {
+  padding-right: 28px;
+  color: #f3efe8;
+  font-family: "New Rocker", Georgia, serif;
+  font-size: clamp(26px, 5vw, 34px);
+  font-weight: 400;
+}
+
+.menu-ficha-dialog-descricao,
+.menu-ficha-dialog-status {
+  color: #c6c2b9;
+}
+
+.menu-ficha-select-label {
+  margin-top: 8px;
+  color: #dfc06c;
+  font-family: "New Rocker", Georgia, serif;
+  text-transform: uppercase;
+}
+
+.menu-ficha-dialog select {
+  width: 100%;
+  min-height: 46px;
+  padding: 8px 12px;
+  border: 1px solid rgba(223, 192, 108, 0.58);
+  border-radius: 2px;
+  color: #f3efe8;
+  background: #20282d;
+  font: inherit;
+}
+
+.menu-ficha-dialog select:focus-visible,
+.menu-ficha-dialog button:focus-visible {
+  outline: 2px solid #dfc06c;
+  outline-offset: 3px;
+}
+
+.menu-ficha-dialog-status {
+  min-height: 1.5em;
+  margin: 0;
+  font-size: 14px;
+}
+
+.menu-ficha-dialog-retry,
+.menu-ficha-dialog-cancelar,
+.menu-ficha-dialog-confirmar {
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px solid #dfc06c;
+  border-radius: 2px;
+  color: #f3efe8;
+  background: #20282d;
+  font-family: "New Rocker", Georgia, serif;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.menu-ficha-dialog-confirmar {
+  color: #171d21;
+  background: #dfc06c;
+}
+
+.menu-ficha-dialog button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.menu-ficha-dialog-acoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+@media (max-width: 640px) {
+  .menu-ficha-cv {
+    gap: 26px;
+    padding: 28px 20px;
+  }
+
+  .menu-ficha-opcoes {
+    grid-template-columns: 1fr;
+  }
+
+  .menu-ficha-opcao {
+    min-height: 200px;
+  }
+}
