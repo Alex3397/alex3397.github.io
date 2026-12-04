@@ -7,7 +7,7 @@
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <title>Ficha de Personagem Editável | RPG</title>
   <link rel="stylesheet" href="../styles.css?v=17">
-  <link rel="stylesheet" href="ficha-rpg.css?v=15-nivel">
+  <link rel="stylesheet" href="ficha-rpg.css?v=28-letras">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&display=swap" rel="stylesheet">
@@ -123,7 +123,7 @@
         <summary>Armas, rituais e armaduras</summary>
         <div class="conteudo-equipamentos">
           <label class="escolha-armadura">Armadura equipada <select class="armadura-equipada"></select></label>
-          <p>O bônus da armadura equipada substitui a Defesa. Ao removê-la, a Defesa anterior é restaurada.</p>
+          <p>A redução de dano da armadura equipada substitui a Defesa. Ao removê-la, a Defesa anterior é restaurada.</p>
           <div class="grupos-equipamentos"></div>
           <p class="status-equipamentos" role="status" aria-live="polite"></p>
         </div>
@@ -160,10 +160,11 @@
 
   <script src="armazenamento-fichas.js?v=1"></script>
   <script src="metadados-ficha.js?v=1"></script>
-  <script src="habilidades-ficha.js?v=1"></script>
-  <script src="equipamentos-ficha.js?v=7"></script>
+  <script src="simbolos-popups.js?v=3"></script>
+  <script src="habilidades-ficha.js?v=5"></script>
+  <script src="equipamentos-ficha.js?v=8"></script>
   <script src="progressao-ficha.js?v=13"></script>
-  <script src="repositorio-fichas.js?v=2"></script>
+  <script src="repositorio-fichas.js?v=3"></script>
   <script>
     const pericias = {
       esquerdo: ["Acrobacia", "Animais", "Aptidão", "Atletismo", "Bruxaria", "Carisma", "Crime", "Disciplina", "Enganação", "Furtividade"],
@@ -232,6 +233,7 @@
 
     const listaHabilidades = document.querySelector(".lista-habilidades");
     const botaoAdicionarHabilidade = document.querySelector(".botao-adicionar-habilidade");
+    const interfaceHabilidades = criarInterfaceHabilidades(listaHabilidades, false);
     let proximoIdHabilidade = 0;
 
     function criarCampoHabilidade(classe, rotulo, nome, placeholder, tipo) {
@@ -297,6 +299,7 @@
 
       acoes.append(botaoRemover);
       habilidade.append(titulo, descricao, acoes);
+      interfaceHabilidades.preparar(habilidade);
       atualizarEscalaHabilidades();
       return habilidade;
     }
@@ -421,6 +424,7 @@
         recursos: coletarCampos(".grade-recursos"),
         dataLados,
         habilidades: [...listaHabilidades.querySelectorAll(".poder")].map((habilidade) => ({
+          ...interfaceHabilidades.coletar(habilidade),
           nome: habilidade.querySelector(".nome-habilidade input").value,
           custo: habilidade.querySelector(".custo-habilidade input").value,
           descricao: habilidade.querySelector(".descricao-poder textarea").value
@@ -472,7 +476,9 @@
         return ehObjeto(habilidade)
           && typeof habilidade.nome === "string"
           && typeof habilidade.custo === "string"
-          && typeof habilidade.descricao === "string";
+          && typeof habilidade.descricao === "string"
+          && (habilidade.detalhes === undefined
+            || (ehObjeto(habilidade.detalhes) && typeof habilidade.detalhes.nome === "string"));
       })) return false;
 
       return dados.retrato === null
@@ -500,6 +506,7 @@
         habilidade.querySelector(".nome-habilidade input").value = dadosHabilidade.nome;
         habilidade.querySelector(".custo-habilidade input").value = dadosHabilidade.custo;
         habilidade.querySelector(".descricao-poder textarea").value = dadosHabilidade.descricao;
+        interfaceHabilidades.carregar(habilidade, dadosHabilidade);
         listaHabilidades.append(habilidade);
       });
       atualizarEscalaHabilidades();
@@ -537,7 +544,7 @@
     }
 
     function salvarDadosFicha() {
-      if (!fichaPronta || !progressao.podeSalvar() || !equipamentos.podeSalvar()) return Promise.resolve(false);
+      if (!fichaPronta || !progressao.podeSalvar() || !equipamentos.podeSalvar() || !interfaceHabilidades.podeSalvar()) return Promise.resolve(false);
       const dados = coletarDadosFicha();
       filaSalvamento = filaSalvamento.then(async () => {
         try {
@@ -623,7 +630,7 @@
     }
 
     function exportarFicha() {
-      if (!progressao.podeSalvar() || !equipamentos.podeSalvar()) return;
+      if (!progressao.podeSalvar() || !equipamentos.podeSalvar() || !interfaceHabilidades.podeSalvar()) return;
       const dados = coletarDadosFicha();
       const nomeSeguro = (dados.identificacao.nome || "personagem")
         .normalize("NFD")
@@ -682,7 +689,7 @@
 
     async function importarDoRepositorio(dados, origem) {
       if (!validarDadosFicha(dados)) throw new Error("A ficha do repositório não corresponde ao formato esperado.");
-      if (!progressao.podeSalvar() || !equipamentos.podeSalvar()) throw new Error("Conclua a edição dos valores antes de importar.");
+      if (!progressao.podeSalvar() || !equipamentos.podeSalvar() || !interfaceHabilidades.podeSalvar()) throw new Error("Conclua a edição dos valores antes de importar.");
       formFicha.inert = true;
       document.querySelector(".painel-equipamentos").inert = true;
       document.querySelector(".painel-progressao").inert = true;

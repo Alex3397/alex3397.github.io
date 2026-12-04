@@ -84,6 +84,7 @@ function abrirSelecao(tipo) {
   modoSelecao.textContent = mestre ? "Modo mestre" : "Modo jogador";
   tituloSelecao.textContent = mestre ? "Escolha um NPC" : "Escolha seu personagem";
   rotuloSelecao.textContent = mestre ? "NPC" : "Personagem";
+  simbolosPopups.sortear(dialogoSelecao);
   dialogoSelecao.showModal();
   carregarListaPersonagens();
 }

@@ -95,6 +95,7 @@
   function mostrarResultado(conteudo) {
     pararAnimacao();
     cenasAtuais = [];
+    if (painel.hidden) simbolosPopups.sortear(painel);
     painel.hidden = false;
     resultado.replaceChildren(conteudo);
     painel.scrollTop = 0;
@@ -154,6 +155,7 @@
       statusDanoContinuo.textContent = "";
     }));
     statusDanoContinuo.textContent = "";
+    simbolosPopups.sortear(dialogoDanoContinuo);
     dialogoDanoContinuo.showModal();
     tipoEfeitoContinuo.focus();
   }
@@ -239,7 +241,7 @@
     }
     let rolagem;
     try {
-      rolagem = equipamentosFicha.rolarDano(armadura.dano === undefined ? "" : armadura.dano);
+      rolagem = equipamentosFicha.rolarDano(equipamentosFicha.dadosCombinadosLegados(armadura));
     } catch (erro) {
       if (!(erro instanceof equipamentosFicha.ErroDadosDano)) throw erro;
       mostrarErro(`Dados da armadura inválidos: ${erro.message} Corrija-os no cadastro da armadura.`);
@@ -370,7 +372,7 @@
       seletor.add(new Option("Nenhum (+0)", ""));
       const itens = equipamentos.listarAtaque();
       itens.forEach((item, indice) => {
-        seletor.add(new Option(`${item.tipo}: ${item.nome || "Sem nome"} (+${item.bonus})`, String(indice)));
+        seletor.add(new Option(`${item.tipo}: ${item.nome || "Sem nome"}`, String(indice)));
       });
       label.append(seletor);
       const detalhesDano = document.createElement("p");
@@ -389,62 +391,57 @@
 
       function atualizarDano(atualizarVisualizacao = true) {
         const item = seletor.value === "" ? null : itens[Number(seletor.value)];
-        const cura = Boolean(item && item.tipo === "Ritual" && item.tipoEfeito === "cura");
-        resultadoCura.caixa.hidden = !cura;
-        const bonus = item ? Number(item.bonus) : 0;
         detalhesEquipamento.replaceChildren();
         listaDadosDano.replaceChildren();
-        if (item && (item.bonus === "" || !Number.isSafeInteger(bonus) || bonus < 0)) {
-          detalhesDano.textContent = "O bônus do equipamento é inválido. Corrija-o no cadastro.";
+        let configuracao = { bonusAtaque: 0, bonusDano: 0, bonusCura: 0, temDano: false, temCura: false };
+        let rolagens = { dano: { dados: [], total: 0 }, cura: { dados: [], total: 0 } };
+        let novosDados = false;
+        try {
+          if (item) {
+            configuracao = equipamentosFicha.dadosRolagem(item, item.tipo);
+            if (!rolagensEquipamento.has(seletor.value)) {
+              const dano = equipamentosFicha.rolarDano(configuracao.dano);
+              const cura = equipamentosFicha.rolarDano(configuracao.cura);
+              rolagensEquipamento.set(seletor.value, { dano, cura });
+              novosDados = true;
+            }
+            rolagens = rolagensEquipamento.get(seletor.value);
+          }
+        } catch (erro) {
+          if (!(erro instanceof equipamentosFicha.ErroDadosDano)) throw erro;
+          detalhesDano.textContent = `Dados ou bônus inválidos: ${erro.message} Corrija-os no cadastro e faça uma nova rolagem de ataque.`;
           resultadoDano.caixa.hidden = true;
           resultadoCura.caixa.hidden = true;
           if (atualizarVisualizacao) atualizarCenas();
           return;
         }
-        let dadosEquipamento = { dados: [], total: 0 };
-        let novosDados = false;
-        if (item) {
-          if (!rolagensEquipamento.has(seletor.value)) {
-            try {
-              rolagensEquipamento.set(seletor.value, equipamentosFicha.rolarDano(item.dano === undefined ? "" : item.dano));
-              novosDados = true;
-            } catch (erro) {
-              if (!(erro instanceof equipamentosFicha.ErroDadosDano)) throw erro;
-              detalhesDano.textContent = `Dados de dano inválidos: ${erro.message} Corrija-os no cadastro e faça uma nova rolagem de ataque.`;
-              resultadoDano.caixa.hidden = true;
-              resultadoCura.caixa.hidden = true;
-              if (atualizarVisualizacao) atualizarCenas();
-              return;
-            }
-          }
-          dadosEquipamento = rolagensEquipamento.get(seletor.value);
-        }
         resultadoDano.caixa.hidden = false;
-        const dano = progressaoFicha.calcularDano(nivelRolagem, grupos, bonus);
-        const calculoDados = progressaoFicha.calcularDadosDano(nivelRolagem, dadosEquipamento.dados);
-        const indicesCriticos = new Set(calculoDados.criticos);
-        const valorDados = calculoDados.total;
-        const cenasDano = criarCenasDano(dadosEquipamento.dados, indicesCriticos, listaDadosDano, cura);
+        resultadoCura.caixa.hidden = !configuracao.temCura;
+        const dano = progressaoFicha.calcularDano(nivelRolagem, grupos, configuracao.bonusAtaque);
+        const calculoDados = progressaoFicha.calcularDadosDano(nivelRolagem, rolagens.dano.dados);
+        const calculoCura = progressaoFicha.calcularDadosDano(nivelRolagem, rolagens.cura.dados);
+        const cenasDano = [
+          ...criarCenasDano(rolagens.dano.dados, new Set(calculoDados.criticos), listaDadosDano),
+          ...criarCenasDano(rolagens.cura.dados, new Set(calculoCura.criticos), listaDadosDano, true)
+        ];
         const parcelas = dano.maiores.map((indices, grupo) =>
           `${dados[grupo].nome}: ${indices.map((indice) => grupos[grupo][indice].valor).join(" + ")}`);
-        const parcelaDados = dadosEquipamento.dados.length
-          ? ` · Dados de ${cura ? "cura" : "dano"}: ${dadosEquipamento.dados.map((dado) => dado.valor).join(" + ")} = ${dadosEquipamento.total}${indicesCriticos.size ? ` × 2 = ${valorDados} (crítico)` : ""}`
-          : "";
-        detalhesDano.textContent = `${parcelas.join(" · ")} · Equipamento: +${bonus}${parcelaDados} · Nível: +${dano.bonusNivel}`;
+        const descreverDados = (nome, rolagem, calculo, bonus) =>
+          ` · ${nome}: ${rolagem.dados.map((dado) => dado.valor).join(" + ") || "0"}${calculo.criticos.length ? ` × 2 = ${calculo.total} (crítico)` : ""} + ${bonus}`;
+        detalhesDano.textContent = `${parcelas.join(" · ")} · Bônus de ataque: +${configuracao.bonusAtaque} · Nível: +${dano.bonusNivel}`
+          + (configuracao.temDano ? descreverDados("Dano do equipamento", rolagens.dano, calculoDados, configuracao.bonusDano) : "")
+          + (configuracao.temCura ? descreverDados("Cura do ritual", rolagens.cura, calculoCura, configuracao.bonusCura) : "");
         const ataqueTexto = dano.criticos.length ? `(${dano.danoBase} × 2)` : String(dano.total);
-        resultadoDano.operacao.textContent = cura
-          ? (dano.criticos.length ? `${dano.danoBase} × 2 =` : "")
-          : dano.criticos.length || indicesCriticos.size
-          ? `${ataqueTexto} + ${valorDados} =` : "";
-        resultadoDano.valor.textContent = dano.total + (cura ? 0 : valorDados);
-        resultadoCura.operacao.textContent = cura && indicesCriticos.size ? `${calculoDados.soma} × 2 =` : "";
-        resultadoCura.valor.textContent = cura ? valorDados : "";
+        resultadoDano.operacao.textContent = dano.criticos.length || calculoDados.criticos.length
+          ? `${ataqueTexto} + ${calculoDados.total} + ${configuracao.bonusDano} =` : "";
+        resultadoDano.valor.textContent = dano.total + calculoDados.total + configuracao.bonusDano;
+        resultadoCura.operacao.textContent = calculoCura.criticos.length ? `(${calculoCura.soma} × 2) + ${configuracao.bonusCura} =` : "";
+        resultadoCura.valor.textContent = configuracao.temCura ? calculoCura.total + configuracao.bonusCura : "";
         if (item) {
-          [["descricao", "Descrição"], ["efeito", "Efeito"], ["dano", "Dano/cura"],
-            ["rodadas", "Rodadas"], ["resistencia", "Resistência"]].forEach(([campo, nome]) => {
-            if (!item[campo]) return;
+          Object.entries(item).forEach(([campo, valor]) => {
+            if (campo === "tipo" || valor === undefined || valor === null || valor === "") return;
             const linha = document.createElement("p");
-            linha.textContent = `${nome}: ${item[campo]}`;
+            linha.textContent = `${campo}: ${typeof valor === "object" ? JSON.stringify(valor) : valor}`;
             detalhesEquipamento.append(linha);
           });
         }

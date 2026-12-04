@@ -91,6 +91,7 @@ function criarImportadorRepositorio({ pasta, importar }) {
   function abrir(arquivo = "") {
     pastaSelecionada = typeof pasta === "function" ? pasta() : pasta;
     arquivoSelecionado = arquivo;
+    simbolosPopups.sortear(dialogo);
     dialogo.showModal();
     carregar();
   }

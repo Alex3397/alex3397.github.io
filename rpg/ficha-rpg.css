@@ -79,21 +79,92 @@
   opacity: 0.22;
 }
 
+.menu-ficha-dialog,
+.painel-rolagem {
+  isolation: isolate;
+  border: 1px solid rgba(223, 192, 108, 0.8);
+  border-radius: 8px;
+  color: #f3efe8;
+  background: linear-gradient(145deg, rgba(38, 29, 43, 0.92), rgba(15, 20, 23, 0.92));
+  box-shadow: 0 18px 64px rgba(0, 0, 0, 0.65), inset 0 1px rgba(255, 241, 199, 0.08);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+.menu-ficha-dialog::before,
+.painel-rolagem::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  content: "";
+  background-image: var(--simbolo-popup, url("rituais/colecao/ritual-01.svg")), var(--imagens-espalhadas-popup, none);
+  background-position: center, var(--posicoes-espalhadas-popup, center);
+  background-size: min(100%, 440px) auto, var(--tamanhos-espalhados-popup, auto);
+  background-repeat: no-repeat;
+  opacity: 0.24;
+  pointer-events: none;
+}
+
+.menu-ficha-dialog::after,
+.painel-rolagem::after {
+  position: absolute;
+  z-index: -1;
+  top: 50%;
+  left: 50%;
+  width: var(--tamanho-circulos-popup, min(90%, 440px));
+  max-height: 98%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  content: "";
+  background-image: var(--imagens-letras-popup, none);
+  background-position: var(--posicoes-letras-popup, center);
+  background-size: var(--tamanhos-letras-popup, auto);
+  background-repeat: no-repeat;
+  opacity: 0.3;
+  pointer-events: none;
+}
+
+@supports (mask-image: url("rituais/colecao/ritual-01.svg")) or (-webkit-mask-image: url("rituais/colecao/ritual-01.svg")) {
+  .menu-ficha-dialog::before,
+  .painel-rolagem::before {
+    background: var(--cor-simbolo-popup, #dfc06c);
+    -webkit-mask-image: var(--simbolo-popup, url("rituais/colecao/ritual-01.svg")), var(--imagens-espalhadas-popup, none);
+    mask-image: var(--simbolo-popup, url("rituais/colecao/ritual-01.svg")), var(--imagens-espalhadas-popup, none);
+    -webkit-mask-position: center, var(--posicoes-espalhadas-popup, center);
+    mask-position: center, var(--posicoes-espalhadas-popup, center);
+    -webkit-mask-size: min(100%, 440px) auto, var(--tamanhos-espalhados-popup, auto);
+    mask-size: min(100%, 440px) auto, var(--tamanhos-espalhados-popup, auto);
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+  }
+
+  .menu-ficha-dialog::after,
+  .painel-rolagem::after {
+    background: var(--cor-simbolo-popup, #dfc06c);
+    -webkit-mask-image: var(--imagens-letras-popup, none);
+    mask-image: var(--imagens-letras-popup, none);
+    -webkit-mask-position: var(--posicoes-letras-popup, center);
+    mask-position: var(--posicoes-letras-popup, center);
+    -webkit-mask-size: var(--tamanhos-letras-popup, auto);
+    mask-size: var(--tamanhos-letras-popup, auto);
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+  }
+}
+
 .menu-ficha-dialog {
   width: min(560px, calc(100vw - 32px));
   max-width: none;
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
   margin: auto;
   padding: 0;
-  border: 1px solid #dfc06c;
-  border-radius: 4px;
-  color: #f3efe8;
-  background: #171d21;
-  box-shadow: 0 18px 64px rgba(0, 0, 0, 0.65);
+  overflow-y: auto;
 }
 
 .menu-ficha-dialog::backdrop {
-  background: rgba(5, 8, 10, 0.78);
-  backdrop-filter: blur(4px);
+  background: rgba(5, 8, 10, 0.58);
+  backdrop-filter: blur(3px);
 }
 
 .menu-ficha-dialog-conteudo {
@@ -116,7 +187,8 @@
 }
 
 .menu-ficha-dialog h2 {
-  padding-right: 28px;
+  padding: 0 28px 12px 0;
+  border-bottom: 1px solid rgba(223, 192, 108, 0.3);
   color: #f3efe8;
   font-family: "New Rocker", Georgia, serif;
   font-size: clamp(26px, 5vw, 34px);
@@ -126,6 +198,10 @@
 .menu-ficha-dialog-descricao,
 .menu-ficha-dialog-status {
   color: #c6c2b9;
+}
+
+.menu-ficha-dialog-status:empty {
+  display: none;
 }
 
 .menu-ficha-select-label {
@@ -1335,6 +1411,91 @@
 .acoes-habilidade {
   display: flex;
   justify-content: flex-end;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.ficha-jogavel .poder input[readonly],
+.ficha-jogavel .poder textarea[readonly] {
+  cursor: pointer;
+}
+
+.dialogo-habilidade .menu-ficha-dialog-conteudo {
+  gap: 10px;
+  padding: clamp(18px, 4vw, 24px);
+}
+
+.dialogo-habilidade h2 {
+  padding-bottom: 8px;
+  font-size: clamp(24px, 5vw, 30px);
+}
+
+.dialogo-habilidade .conteudo-habilidade {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  gap: 6px;
+}
+
+.dialogo-habilidade .detalhe-habilidade {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 6px;
+  min-width: 0;
+  margin: 0;
+  padding: 6px 8px;
+  border: 1px solid rgba(223, 192, 108, 0.2);
+  border-radius: 4px;
+  background: rgba(8, 7, 12, 0.38);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.dialogo-habilidade .detalhe-habilidade-amplo {
+  grid-column: 1 / -1;
+  border-left: 2px solid rgba(223, 192, 108, 0.7);
+}
+
+.dialogo-habilidade .detalhe-habilidade strong {
+  color: #dfc06c;
+  font-size: 0.75em;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.dialogo-habilidade .detalhe-habilidade span {
+  min-width: 0;
+}
+
+.dialogo-habilidade .conteudo-habilidade > select,
+.dialogo-habilidade .conteudo-habilidade > button {
+  grid-column: 1 / -1;
+}
+
+.detalhes-editaveis {
+  color: #f3efe8;
+  background: #100a17;
+  padding: 8px;
+}
+
+.detalhes-editaveis label {
+  display: grid;
+  gap: 3px;
+  margin-top: 6px;
+}
+
+.detalhes-editaveis input:not([type="checkbox"]) {
+  width: 100%;
+  min-width: 0;
+  padding: 5px;
+  border: 1px solid #a48d59;
+  color: #f3efe8;
+  background: #281c2e;
+  font: inherit;
+}
+
+.detalhes-editaveis input[type="checkbox"] {
+  justify-self: start;
 }
 
 .botao-adicionar-habilidade,
@@ -1404,11 +1565,6 @@
   max-height: min(max(50vh, 220px), 400px, calc(100vh - 40px));
   overflow-y: auto;
   padding: 14px;
-  border: 1px solid #dfc06c;
-  border-radius: 8px;
-  color: #f3efe8;
-  background: #100a17;
-  box-shadow: 0 0 12px rgba(0, 0, 0, 0.8);
   font-family: "New Rocker", Georgia, serif;
   font-size: 16px;
 }
@@ -1492,6 +1648,11 @@
 .escolha-armadura {
   display: grid;
   gap: 3px;
+}
+
+.item-equipamento pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .painel-equipamentos input,

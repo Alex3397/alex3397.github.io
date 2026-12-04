@@ -1,0 +1,75 @@
+const simbolosPopups = (() => {
+  const anteriores = new WeakMap();
+  const quantidade = 33;
+  const cores = ["#dfc06c", "#c78dff", "#6edaf0", "#f080a8", "#a9df76", "#f2a66c"];
+  const letras = "abcefhilmnorstvx";
+  const imagens = [];
+  const posicoes = [];
+  const tamanhos = [];
+
+  for (let camada = 0; camada < 7; camada += 1) {
+    const total = 12 + camada * 2;
+    const raio = 22 + camada * 4;
+    for (let indice = 0; indice < total; indice += 1) {
+      const angulo = 2 * Math.PI * (indice + (camada % 2 ? 0.5 : 0)) / total - Math.PI / 2;
+      const x = (50 + raio * Math.cos(angulo)).toFixed(2);
+      const y = (50 + raio * Math.sin(angulo)).toFixed(2);
+      imagens.push(`url("rituais/alfabeto/simbolo-${letras[(indice + camada * 3) % letras.length]}.svg")`);
+      posicoes.push(`${x}% ${y}%`);
+      tamanhos.push(`${7 + camada}px ${7 + camada}px`);
+    }
+  }
+  const imagensEspalhadas = [];
+  const posicoesEspalhadas = [];
+  const tamanhosEspalhados = [];
+  for (let linha = 0; linha < 6; linha += 1) {
+    for (let coluna = 0; coluna < 6; coluna += 1) {
+      const x = 4 + coluna * 16 + (coluna * 17 + linha * 11) % 9;
+      const y = 4 + linha * 17 + (coluna * 7 + linha * 5) % 6;
+      const tamanho = 9 + (coluna * 3 + linha) % 6;
+      imagensEspalhadas.push(`url("rituais/alfabeto/simbolo-${letras[(coluna + linha * 5) % letras.length]}.svg")`);
+      posicoesEspalhadas.push(`${x}% ${y}%`);
+      tamanhosEspalhados.push(`${tamanho}px ${tamanho}px`);
+    }
+  }
+  const camadas = {
+    "--imagens-letras-popup": imagens.join(", "),
+    "--posicoes-letras-popup": posicoes.join(", "),
+    "--tamanhos-letras-popup": tamanhos.join(", "),
+    "--imagens-espalhadas-popup": imagensEspalhadas.join(", "),
+    "--posicoes-espalhadas-popup": posicoesEspalhadas.join(", "),
+    "--tamanhos-espalhados-popup": tamanhosEspalhados.join(", ")
+  };
+  const observador = typeof ResizeObserver === "undefined" ? null : new ResizeObserver((entradas) => {
+    entradas.forEach(({ target, contentRect }) => {
+      if (contentRect.width > 0 && contentRect.height > 0) {
+        const tamanho = Math.min(contentRect.width * 0.9, contentRect.height * 0.98, 440);
+        target.style.setProperty("--tamanho-circulos-popup", `${tamanho}px`);
+      }
+    });
+  });
+
+  function sortearIndice(total, anterior) {
+    let indice = Math.floor(Math.random() * (anterior === undefined ? total : total - 1));
+    if (anterior !== undefined && indice >= anterior) indice += 1;
+    return indice;
+  }
+
+  function sortear(elemento) {
+    const anterior = anteriores.get(elemento);
+    if (!anterior) {
+      Object.entries(camadas).forEach(([nome, valor]) => elemento.style.setProperty(nome, valor));
+      if (observador) observador.observe(elemento);
+    }
+    const simbolo = sortearIndice(quantidade, anterior?.simbolo);
+    const cor = sortearIndice(cores.length, anterior?.cor);
+    anteriores.set(elemento, { simbolo, cor });
+    const numero = String(simbolo + 1).padStart(2, "0");
+    elemento.style.setProperty("--simbolo-popup", `url("rituais/colecao/ritual-${numero}.svg")`);
+    elemento.style.setProperty("--cor-simbolo-popup", cores[cor]);
+  }
+
+  return { sortear };
+})();
+
+if (typeof module !== "undefined" && module.exports) module.exports = simbolosPopups;

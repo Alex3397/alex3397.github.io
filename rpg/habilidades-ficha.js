@@ -1,3 +1,19 @@
+const habilidadesFicha = (() => {
+  function normalizarNome(nome) {
+    return nome.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("pt-BR")
+      .replace(/[^a-z0-9]+/g, " ").trim();
+  }
+
+  function arquivosPorNome(arquivos, nome) {
+    return arquivos.filter((arquivo) => arquivo.type === "file" && /^[a-z0-9_-]+\.json$/i.test(arquivo.name)
+      && normalizarNome(arquivo.name.replace(/\.json$/i, "")) === normalizarNome(nome));
+  }
+
+  return { normalizarNome, arquivosPorNome };
+})();
+
+if (typeof module !== "undefined" && module.exports) module.exports = habilidadesFicha;
+
 function ajustarLargurasCustos(listaHabilidades, medidorTexto) {
   listaHabilidades.querySelectorAll(".custo-habilidade input").forEach((input) => {
     const estilo = getComputedStyle(input);
@@ -10,4 +26,280 @@ function ajustarLargurasCustos(listaHabilidades, medidorTexto) {
       + Math.max(0, texto.length - 1) * espacamento + padding + bordas + 2;
     input.style.width = `${Math.ceil(largura)}px`;
   });
+}
+
+function criarInterfaceHabilidades(lista, jogavel) {
+  const detalhesPorElemento = new WeakMap();
+  const api = "https://api.github.com/repos/Alex3397/LancerLore/contents/Equipamentos/Habilidades?ref=main";
+  const base = "https://raw.githubusercontent.com/Alex3397/LancerLore/main/Equipamentos/Habilidades/";
+  const dialogo = document.createElement("dialog");
+  dialogo.className = "menu-ficha-dialog dialogo-habilidade";
+  dialogo.setAttribute("aria-labelledby", "titulo-detalhes-habilidade");
+  dialogo.innerHTML = '<div class="menu-ficha-dialog-conteudo"><button type="button" class="menu-ficha-dialog-fechar" aria-label="Fechar">×</button><h2 id="titulo-detalhes-habilidade"></h2><div class="conteudo-habilidade"></div><p class="menu-ficha-dialog-status" role="status" aria-live="polite"></p></div>';
+  document.body.append(dialogo);
+  const titulo = dialogo.querySelector("h2");
+  const conteudo = dialogo.querySelector(".conteudo-habilidade");
+  const status = dialogo.querySelector(".menu-ficha-dialog-status");
+  dialogo.querySelector("button").addEventListener("click", () => dialogo.close());
+  dialogo.addEventListener("click", (evento) => {
+    if (evento.target === dialogo) dialogo.close();
+  });
+  let requisicao = 0;
+  dialogo.addEventListener("close", () => { requisicao += 1; });
+
+  function campos(elemento) {
+    return {
+      nome: elemento.querySelector(".nome-habilidade input, .nome-habilidade textarea"),
+      custo: elemento.querySelector(".custo-habilidade input"),
+      descricao: elemento.querySelector(".descricao-poder textarea")
+    };
+  }
+
+  async function listar() {
+    const resposta = await fetch(api, { headers: { Accept: "application/vnd.github+json" } });
+    if (!resposta.ok) throw new Error(`O GitHub respondeu com HTTP ${resposta.status}.`);
+    const arquivos = await resposta.json();
+    if (!Array.isArray(arquivos)) throw new Error("O catálogo retornou uma lista inválida.");
+    return arquivos.filter((arquivo) => arquivo.type === "file" && /^[a-z0-9_-]+\.json$/i.test(arquivo.name));
+  }
+
+  async function ler(nome) {
+    const resposta = await fetch(base + encodeURIComponent(nome), { cache: "no-store" });
+    if (!resposta.ok) throw new Error(`O GitHub respondeu com HTTP ${resposta.status}.`);
+    const dados = await resposta.json();
+    if (!dados || typeof dados !== "object" || Array.isArray(dados)
+        || typeof dados.nome !== "string" || typeof dados.descricao !== "string"
+        || typeof dados.custo !== "number" || !Number.isFinite(dados.custo)) {
+      throw new Error("A habilidade do repositório possui formato inválido.");
+    }
+    return dados;
+  }
+
+  function exibirDetalhes(dados) {
+    conteudo.replaceChildren();
+    const nomes = {
+      resumo: "Resumo da ficha", descricao: "Descrição", custo: "Custo", resistencia: "Resistência", isDano: "Causa dano",
+      isCura: "Cura", quantidadeDadosDano: "Dados de dano", quantidadeDadosCura: "Dados de cura",
+      tipoDados: "Tipo de dado", bonusArmadura: "Bônus de armadura", bonusDano: "Bônus de dano",
+      bonusCura: "Bônus de cura", efeito: "Efeito", duracao: "Duração",
+      bonusPericia: "Bônus de perícia", bonusAtributo: "Bônus de atributo"
+    };
+    Object.entries(nomes).forEach(([chave, rotulo]) => {
+      const valor = dados[chave];
+      if (valor === undefined || valor === null || valor === "") return;
+      let texto;
+      if (typeof valor === "object") texto = Object.entries(valor).map(([nome, conteudo]) => `${nome}: ${conteudo}`).join(" · ");
+      else if (typeof valor === "boolean") texto = valor ? "Sim" : "Não";
+      else texto = String(valor);
+      const linha = document.createElement("p");
+      linha.className = "detalhe-habilidade";
+      if (["resumo", "descricao", "efeito"].includes(chave)) linha.classList.add("detalhe-habilidade-amplo");
+      const label = document.createElement("strong");
+      label.textContent = `${rotulo}:`;
+      const conteudoValor = document.createElement("span");
+      conteudoValor.textContent = texto;
+      linha.append(label, conteudoValor);
+      conteudo.append(linha);
+    });
+  }
+
+  async function abrirDetalhes(elemento) {
+    const entradas = campos(elemento);
+    if (document.body.classList.contains("ficha-npc-valores-ocultos")
+        && Object.values(entradas).some((entrada) => !entrada.classList.contains("valor-npc-revelado"))) return;
+    const nome = entradas.nome.value.trim();
+    const manual = { nome, custo: entradas.custo.value, descricao: entradas.descricao.value };
+    titulo.textContent = nome || "Habilidade";
+    exibirDetalhes(manual);
+    status.textContent = "";
+    simbolosPopups.sortear(dialogo);
+    dialogo.showModal();
+    const atual = ++requisicao;
+    const detalhes = detalhesPorElemento.get(elemento);
+    if (detalhes && habilidadesFicha.normalizarNome(detalhes.nome) === habilidadesFicha.normalizarNome(nome)) {
+      exibirDetalhes({ ...detalhes, custo: manual.custo || detalhes.custo, resumo: manual.descricao !== detalhes.descricao ? manual.descricao : "" });
+      return;
+    }
+    if (!nome) return;
+    status.textContent = "Buscando detalhes no repositório...";
+    try {
+      const arquivos = await listar();
+      const correspondentes = habilidadesFicha.arquivosPorNome(arquivos, nome);
+      if (atual !== requisicao) return;
+      if (correspondentes.length !== 1) {
+        status.textContent = correspondentes.length
+          ? "Mais de uma habilidade corresponde ao nome. Escolha a correta ao editar o personagem."
+          : "Nenhuma habilidade correspondente encontrada no catálogo. Exibindo os dados da ficha.";
+        return;
+      }
+      const dados = await ler(correspondentes[0].name);
+      if (atual !== requisicao) return;
+      exibirDetalhes({ ...dados, custo: manual.custo || dados.custo, resumo: manual.descricao !== dados.descricao ? manual.descricao : "" });
+      status.textContent = habilidadesFicha.normalizarNome(dados.nome) === habilidadesFicha.normalizarNome(nome)
+        ? "" : `O arquivo correspondente usa o nome "${dados.nome}".`;
+    } catch (erro) {
+      if (atual === requisicao) status.textContent = `Não foi possível carregar os detalhes: ${erro.message}`;
+    }
+  }
+
+  async function escolher(elemento) {
+    titulo.textContent = "Escolher habilidade do repositório";
+    conteudo.replaceChildren();
+    status.textContent = "Carregando catálogo...";
+    simbolosPopups.sortear(dialogo);
+    dialogo.showModal();
+    const atual = ++requisicao;
+    try {
+      const arquivos = await listar();
+      if (atual !== requisicao) return;
+      if (!arquivos.length) {
+        status.textContent = "Nenhuma habilidade disponível no catálogo.";
+        return;
+      }
+      const seletor = document.createElement("select");
+      seletor.setAttribute("aria-label", "Habilidade do repositório");
+      seletor.add(new Option("Selecione uma habilidade...", ""));
+      arquivos.sort((a, b) => a.name.localeCompare(b.name, "pt-BR")).forEach((arquivo) => {
+        seletor.add(new Option(arquivo.name.replace(/\.json$/i, "").replace(/_/g, " "), arquivo.name));
+      });
+      const botao = document.createElement("button");
+      botao.type = "button";
+      botao.className = "menu-ficha-dialog-confirmar";
+      botao.textContent = "Adicionar";
+      botao.addEventListener("click", async () => {
+        if (!arquivos.some((arquivo) => arquivo.name === seletor.value)) {
+          status.textContent = "Selecione uma habilidade.";
+          return;
+        }
+        botao.disabled = true;
+        status.textContent = "Carregando habilidade...";
+        try {
+          const dados = await ler(seletor.value);
+          if (atual !== requisicao) return;
+          const entradas = campos(elemento);
+          entradas.nome.value = dados.nome;
+          entradas.custo.value = `${dados.custo} PD`;
+          entradas.descricao.value = dados.descricao;
+          detalhesPorElemento.set(elemento, dados);
+          preencherEditor(elemento, dados);
+          Object.values(entradas).forEach((entrada) => entrada.dispatchEvent(new Event("input", { bubbles: true })));
+          dialogo.close();
+        } catch (erro) {
+          if (atual === requisicao) status.textContent = `Não foi possível carregar a habilidade: ${erro.message}`;
+        } finally {
+          botao.disabled = false;
+        }
+      });
+      conteudo.append(seletor, botao);
+      status.textContent = "";
+    } catch (erro) {
+      if (atual === requisicao) status.textContent = `Não foi possível carregar o catálogo: ${erro.message}`;
+    }
+  }
+
+  const camposDetalhes = [
+    ["isDano", "Causa dano", "checkbox"], ["isCura", "Cura", "checkbox"],
+    ["quantidadeDadosDano", "Quantidade de dados de dano", "number"],
+    ["quantidadeDadosCura", "Quantidade de dados de cura", "number"],
+    ["tipoDados", "Tipo de dado (ex.: d6)", "text"],
+    ["bonusArmadura", "Bônus de armadura", "number"], ["bonusDano", "Bônus de dano", "number"],
+    ["bonusCura", "Bônus de cura", "number"], ["efeito", "Efeito", "text"], ["duracao", "Duração", "text"],
+    ["resistencia.teste", "Teste de resistência", "text"], ["resistencia.dificuldade", "Dificuldade", "number"],
+    ["bonusPericia.nome", "Perícia", "text"], ["bonusPericia.bonus", "Bônus da perícia", "number"],
+    ["bonusAtributo.nome", "Atributo", "text"], ["bonusAtributo.bonus", "Bônus do atributo", "number"]
+  ];
+
+  function preencherEditor(elemento, dados) {
+    elemento.querySelectorAll(".detalhes-editaveis [data-campo]").forEach((entrada) => {
+      const [chave, subchave] = entrada.dataset.campo.split(".");
+      const valor = subchave ? dados[chave]?.[subchave] : dados[chave];
+      if (entrada.type === "checkbox") entrada.checked = Boolean(valor);
+      else entrada.value = valor ?? "";
+    });
+  }
+
+  function preparar(elemento) {
+    const entradas = campos(elemento);
+    [entradas.nome, entradas.descricao].forEach((entrada) => entrada.addEventListener("input", () => {
+      const detalhes = detalhesPorElemento.get(elemento);
+      if (!detalhes) return;
+      detalhes.nome = entradas.nome.value;
+      detalhes.descricao = entradas.descricao.value;
+    }));
+    if (jogavel) {
+      Object.values(entradas).forEach((entrada) => {
+        entrada.readOnly = true;
+        entrada.title = "Clique ou pressione Enter para ver os detalhes; use Editar personagem para alterar.";
+        entrada.addEventListener("click", () => abrirDetalhes(elemento));
+        entrada.addEventListener("keydown", (evento) => {
+          if (evento.key === "Enter" || evento.key === " ") {
+            evento.preventDefault();
+            abrirDetalhes(elemento);
+          }
+        });
+      });
+      elemento.addEventListener("click", (evento) => {
+        if (evento.target === elemento || evento.target.classList.contains("titulo-poder")) abrirDetalhes(elemento);
+      });
+    } else {
+      const detalhes = document.createElement("details");
+      detalhes.className = "detalhes-editaveis";
+      const resumo = document.createElement("summary");
+      resumo.textContent = "Detalhes da habilidade";
+      detalhes.append(resumo);
+      camposDetalhes.forEach(([chave, rotulo, tipo]) => {
+        const label = document.createElement("label");
+        label.textContent = rotulo;
+        const entrada = document.createElement("input");
+        entrada.type = tipo;
+        entrada.dataset.campo = chave;
+        if (tipo === "number") {
+          entrada.min = "0";
+          entrada.step = "1";
+        }
+        entrada.addEventListener("input", () => {
+          if (!entrada.validity.valid) return;
+          const dados = detalhesPorElemento.get(elemento) || {};
+          const [campo, subcampo] = chave.split(".");
+          const valor = tipo === "checkbox" ? entrada.checked : tipo === "number" ? Number(entrada.value) : entrada.value;
+          if (subcampo) dados[campo] = { ...dados[campo], [subcampo]: valor };
+          else dados[campo] = valor;
+          if (dados.nome === undefined) dados.nome = entradas.nome.value;
+          if (dados.descricao === undefined) dados.descricao = entradas.descricao.value;
+          detalhesPorElemento.set(elemento, dados);
+        });
+        label.append(entrada);
+        detalhes.append(label);
+      });
+      elemento.append(detalhes);
+      const botao = document.createElement("button");
+      botao.type = "button";
+      botao.className = "botao-remover-habilidade";
+      botao.textContent = "Escolher do repositório";
+      botao.addEventListener("click", () => escolher(elemento));
+      elemento.querySelector(".acoes-habilidade").prepend(botao);
+    }
+  }
+
+  return {
+    preparar,
+    carregar: (elemento, dados) => {
+      if (dados.detalhes && typeof dados.detalhes === "object" && !Array.isArray(dados.detalhes)) {
+        detalhesPorElemento.set(elemento, dados.detalhes);
+        preencherEditor(elemento, dados.detalhes);
+      }
+    },
+    podeSalvar: () => {
+      const invalido = lista.querySelector(".detalhes-editaveis input:invalid");
+      if (!invalido) return true;
+      invalido.closest("details").open = true;
+      invalido.reportValidity();
+      return false;
+    },
+    coletar: (elemento) => {
+      const detalhes = detalhesPorElemento.get(elemento);
+      return detalhes && habilidadesFicha.normalizarNome(detalhes.nome || "") === habilidadesFicha.normalizarNome(campos(elemento).nome.value)
+        ? { detalhes } : {};
+    }
+  };
 }
