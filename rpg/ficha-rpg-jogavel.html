@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Ficha de Personagem Jogável | RPG</title>
   <link rel="stylesheet" href="../styles.css?v=17">
-  <link rel="stylesheet" href="ficha-rpg.css?v=3-tablet-2">
+  <link rel="stylesheet" href="ficha-rpg.css?v=3-tablet-3">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&display=swap" rel="stylesheet">
@@ -150,6 +150,7 @@
       const ativa = Boolean(document.fullscreenElement);
       botaoTelaCheia.textContent = ativa ? "Sair da tela cheia" : "Tela cheia";
       botaoTelaCheia.setAttribute("aria-pressed", String(ativa));
+      botaoTelaCheia.hidden = ativa;
     }
 
     botaoTelaCheia.addEventListener("click", async () => {
@@ -323,18 +324,20 @@
       nomePersonagem.style.removeProperty("font-size");
       const estilo = getComputedStyle(nomePersonagem);
       const tamanhoBase = parseFloat(estilo.fontSize);
-      const texto = (nomePersonagem.value || nomePersonagem.placeholder).toLocaleUpperCase("pt-BR");
-      const espacamento = parseFloat(estilo.letterSpacing) || 0;
-      const espacoInterno = parseFloat(estilo.paddingLeft) + parseFloat(estilo.paddingRight);
-      const larguraDisponivel = Math.max(1, nomePersonagem.clientWidth - espacoInterno - 8);
+      if (!layoutCelular.matches) {
+        const texto = (nomePersonagem.value || nomePersonagem.placeholder).toLocaleUpperCase("pt-BR");
+        const espacamento = parseFloat(estilo.letterSpacing) || 0;
+        const espacoInterno = parseFloat(estilo.paddingLeft) + parseFloat(estilo.paddingRight);
+        const larguraDisponivel = Math.max(1, nomePersonagem.clientWidth - espacoInterno - 8);
 
-      medidorTexto.font = `${estilo.fontStyle} ${estilo.fontWeight} ${tamanhoBase}px ${estilo.fontFamily}`;
-      const linhaMaisLarga = texto.split(/\r?\n/).reduce((maior, linha) => {
-        return medidorTexto.measureText(linha).width > medidorTexto.measureText(maior).width ? linha : maior;
-      }, "");
-      const larguraTexto = medidorTexto.measureText(linhaMaisLarga).width + Math.max(0, linhaMaisLarga.length - 1) * espacamento;
-      const escala = Math.min(1, larguraDisponivel / Math.max(1, larguraTexto));
-      nomePersonagem.style.fontSize = `${Math.max(Math.min(36, tamanhoBase), tamanhoBase * escala)}px`;
+        medidorTexto.font = `${estilo.fontStyle} ${estilo.fontWeight} ${tamanhoBase}px ${estilo.fontFamily}`;
+        const linhaMaisLarga = texto.split(/\r?\n/).reduce((maior, linha) => {
+          return medidorTexto.measureText(linha).width > medidorTexto.measureText(maior).width ? linha : maior;
+        }, "");
+        const larguraTexto = medidorTexto.measureText(linhaMaisLarga).width + Math.max(0, linhaMaisLarga.length - 1) * espacamento;
+        const escala = Math.min(1, larguraDisponivel / Math.max(1, larguraTexto));
+        nomePersonagem.style.fontSize = `${Math.max(Math.min(36, tamanhoBase), tamanhoBase * escala)}px`;
+      }
       nomePersonagem.style.height = "auto";
       nomePersonagem.style.height = `${nomePersonagem.scrollHeight}px`;
     }
