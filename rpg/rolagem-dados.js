@@ -57,6 +57,21 @@
     selecionados.clear();
     modoToque = false;
     acoesSelecao.hidden = true;
+    document.body.classList.remove("selecionando-dados");
+    document.body.style.removeProperty("--espaco-selecao-dados");
+  }
+
+  function atualizarEspacoSelecao() {
+    if (acoesSelecao.hidden) return;
+    const retangulo = acoesSelecao.getBoundingClientRect();
+    const espaco = retangulo.height + window.innerHeight - retangulo.bottom + 12;
+    document.body.style.setProperty("--espaco-selecao-dados", `${Math.ceil(espaco)}px`);
+    document.body.classList.add("selecionando-dados");
+  }
+
+  window.addEventListener("resize", atualizarEspacoSelecao);
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(atualizarEspacoSelecao);
   }
 
   function pararAnimacao() {
@@ -154,6 +169,7 @@
     statusSelecao.textContent = modoToque
       ? `${contagem}. Toque em Jogar selecionados para jogar.`
       : `${contagem}. Solte Ctrl para jogar.`;
+    atualizarEspacoSelecao();
   }
 
   function jogarSelecao() {

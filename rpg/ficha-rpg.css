@@ -1043,12 +1043,33 @@
   display: none;
 }
 
+.controle-tela-cheia {
+  position: absolute;
+  z-index: 3;
+  top: 12px;
+  left: 12px;
+  display: none;
+}
+
+.botao-tela-cheia {
+  min-height: 36px;
+}
+
+.status-tela-cheia {
+  max-width: 240px;
+  margin-top: 4px;
+  padding: 6px;
+  color: #ffb1b1;
+  background: #100a17;
+  font-size: 13px;
+}
+
 .acoes-selecao-dados {
   position: fixed;
   z-index: 21;
-  right: 20px;
   bottom: 20px;
   left: 20px;
+  max-width: calc(100vw - 40px);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1083,7 +1104,16 @@
   opacity: 0.5;
 }
 
+.ficha-jogavel.selecionando-dados {
+  height: auto;
+  padding-bottom: var(--espaco-selecao-dados);
+}
+
 @media (any-pointer: coarse), (max-width: 860px) {
+  .controle-tela-cheia {
+    display: block;
+  }
+
   .dica-toque-dados {
     display: block;
     margin: 12px 0 0;

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Ficha de Personagem Jogável | RPG</title>
   <link rel="stylesheet" href="../styles.css?v=17">
-  <link rel="stylesheet" href="ficha-rpg.css?v=3-tablet-1">
+  <link rel="stylesheet" href="ficha-rpg.css?v=3-tela-cheia-1">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&display=swap" rel="stylesheet">
@@ -13,6 +13,10 @@
 </head>
 <body class="corpo ficha-pagina ficha-jogavel">
   <main class="moldura ficha-moldura">
+    <div class="controle-tela-cheia">
+      <button class="botao-ficha botao-tela-cheia" type="button" aria-pressed="false">Tela cheia</button>
+      <p class="status-tela-cheia" role="status" hidden></p>
+    </div>
     <div class="cv ficha-cv">
       <p class="status-personagem-jogavel" role="status" aria-live="polite" hidden></p>
       <button class="botao-ficha botao-tentar-personagem" type="button" hidden>Tentar carregar novamente</button>
@@ -139,6 +143,37 @@
   </aside>
 
   <script>
+    const botaoTelaCheia = document.querySelector(".botao-tela-cheia");
+    const statusTelaCheia = document.querySelector(".status-tela-cheia");
+
+    function atualizarTelaCheia() {
+      const ativa = Boolean(document.fullscreenElement);
+      botaoTelaCheia.textContent = ativa ? "Sair da tela cheia" : "Tela cheia";
+      botaoTelaCheia.setAttribute("aria-pressed", String(ativa));
+    }
+
+    botaoTelaCheia.addEventListener("click", async () => {
+      statusTelaCheia.hidden = true;
+      if (!document.fullscreenEnabled || !document.documentElement.requestFullscreen) {
+        statusTelaCheia.textContent = "Tela cheia indisponível neste navegador.";
+        statusTelaCheia.hidden = false;
+        return;
+      }
+
+      try {
+        if (document.fullscreenElement) {
+          await document.exitFullscreen();
+        } else {
+          await document.documentElement.requestFullscreen();
+        }
+      } catch (erro) {
+        statusTelaCheia.textContent = `Não foi possível alterar a tela cheia: ${erro.message}`;
+        statusTelaCheia.hidden = false;
+      }
+    });
+
+    document.addEventListener("fullscreenchange", atualizarTelaCheia);
+
     const pericias = {
       esquerdo: ["Acrobacia", "Animais", "Aptidão", "Atletismo", "Bruxaria", "Carisma", "Crime", "Disciplina", "Enganação", "Furtividade"],
       direito: ["Inspecionar", "Intimidar", "Intuição", "Luta", "Medicina", "Metalurgia", "Percepção", "Pontaria", "Sobrevivência", "Vigor"]
@@ -752,6 +787,6 @@
     document.addEventListener("DOMContentLoaded", carregarPersonagemSelecionado);
   </script>
   <script src="dado-3d.js?v=5"></script>
-  <script src="rolagem-dados.js?v=6"></script>
+  <script src="rolagem-dados.js?v=7"></script>
 </body>
 </html>
