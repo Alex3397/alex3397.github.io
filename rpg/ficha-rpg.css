@@ -14,10 +14,22 @@
   --fonte-pericia: clamp(14px, 1.9dvh, 22px);
   min-height: 100vh;
   min-height: 100dvh;
+  background-color: #08070c;
 }
 
 .ficha-pagina::before {
   position: fixed;
+  background-image:
+    radial-gradient(ellipse at 14% 20%, rgba(190, 43, 111, 0.17), transparent 40%),
+    radial-gradient(ellipse at 84% 18%, rgba(43, 111, 210, 0.16), transparent 40%),
+    radial-gradient(ellipse at 82% 82%, rgba(113, 174, 56, 0.12), transparent 38%),
+    radial-gradient(ellipse at 18% 82%, rgba(141, 48, 191, 0.16), transparent 42%),
+    url("rituais/anfitriao.svg"),
+    linear-gradient(135deg, #07060b, #100a17 52%, #07090d);
+  background-position: center;
+  background-size: auto, auto, auto, auto, 360px 360px, cover;
+  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, repeat, no-repeat;
+  opacity: 0.22;
 }
 
 .ficha-pagina > .ficha-moldura {
@@ -35,12 +47,21 @@
   flex-direction: column;
   padding: 22px;
   color: #f3efe8;
-  background-color: #171d21;
+  background-color: #0b0810;
 }
 
 .ficha-cv::after {
   border: none;
-  opacity: 0.075;
+  background-image:
+    radial-gradient(ellipse at 14% 20%, rgba(190, 43, 111, 0.1), transparent 40%),
+    radial-gradient(ellipse at 84% 18%, rgba(43, 111, 210, 0.1), transparent 40%),
+    radial-gradient(ellipse at 82% 82%, rgba(113, 174, 56, 0.08), transparent 38%),
+    radial-gradient(ellipse at 18% 82%, rgba(141, 48, 191, 0.1), transparent 42%),
+    url("rituais/anfitriao.svg");
+  background-position: center;
+  background-size: auto, auto, auto, auto, 360px 360px;
+  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, repeat;
+  opacity: 0.22;
 }
 
 .cartao-ficha {
