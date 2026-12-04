@@ -414,8 +414,11 @@
     const statusJogavel = document.querySelector(".status-personagem-jogavel");
     const botaoTentarPersonagem = document.querySelector(".botao-tentar-personagem");
     const nivelPersonagem = document.querySelector(".metadado-nivel input");
-    const arquivoPersonagem = new URLSearchParams(window.location.search).get("personagem");
-    const chaveFicha = `ficha-rpg-jogavel-v1:${arquivoPersonagem || "local"}`;
+    const parametrosFicha = new URLSearchParams(window.location.search);
+    const arquivoPersonagem = parametrosFicha.get("personagem");
+    const fichaNPC = parametrosFicha.get("tipo") === "npc";
+    const pastaPersonagem = fichaNPC ? "NPCs" : "Personagens";
+    const chaveFicha = `ficha-rpg-jogavel-v1:${fichaNPC ? "npc:" : ""}${arquivoPersonagem || "local"}`;
     const limiteRetratoLocalStorage = 1000000;
     let retratoBase64 = null;
     let temporizadorSalvamento;
@@ -739,7 +742,7 @@
 
       mostrarStatusFicha("Carregando personagem...");
       try {
-        const url = `https://raw.githubusercontent.com/Alex3397/LancerLore/main/Personagens/${encodeURIComponent(arquivoPersonagem)}`;
+        const url = `https://raw.githubusercontent.com/Alex3397/LancerLore/main/${pastaPersonagem}/${encodeURIComponent(arquivoPersonagem)}`;
         let resposta;
         try {
           resposta = await fetch(url);
@@ -747,7 +750,7 @@
           if (!(erro instanceof TypeError)) throw erro;
           console.warn("Não foi possível acessar a ficha diretamente; tentando a API do GitHub.", erro);
           mostrarStatusFicha("Conexão direta indisponível; tentando pela API do GitHub.");
-          const urlApi = `https://api.github.com/repos/Alex3397/LancerLore/contents/Personagens/${encodeURIComponent(arquivoPersonagem)}?ref=main`;
+          const urlApi = `https://api.github.com/repos/Alex3397/LancerLore/contents/${pastaPersonagem}/${encodeURIComponent(arquivoPersonagem)}?ref=main`;
           try {
             resposta = await fetch(urlApi, { headers: { Accept: "application/vnd.github.raw+json" } });
           } catch (erroApi) {

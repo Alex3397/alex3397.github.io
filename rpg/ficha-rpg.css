@@ -25,7 +25,8 @@
   }
 }
 
-.ficha-pagina::before {
+.ficha-pagina::before,
+.pagina-menu-ficha::before {
   position: fixed;
   /* O WebP e uma versao leve do SVG editavel em rituais/fundo-rituais.svg. */
   background-image:

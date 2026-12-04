@@ -5,6 +5,7 @@
 .pagina-menu-ficha {
   min-height: 100vh;
   padding: 0;
+  background-color: #08070c;
 }
 
 .pagina-menu-ficha::before {
@@ -61,6 +62,9 @@
   font-weight: 400;
   line-height: 1.1;
   text-shadow: 0 0 12px rgba(110, 218, 240, 0.3);
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 .menu-ficha-cabecalho > p:last-child {
@@ -94,6 +98,10 @@
 .menu-ficha-opcao[type="button"] {
   width: 100%;
   cursor: pointer;
+}
+
+.menu-ficha-opcao[hidden] {
+  display: none;
 }
 
 .menu-ficha-opcao:hover,
