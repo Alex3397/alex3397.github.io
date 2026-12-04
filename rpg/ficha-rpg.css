@@ -1026,6 +1026,21 @@
   color: #80a9e8;
 }
 
+.rolar-armadura {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+
+.rolar-armadura:focus-visible {
+  outline: 2px solid #dfc06c;
+  outline-offset: 3px;
+}
+
 .icone-recurso {
   display: block;
   width: clamp(24px, 2.5vw, 32px);
@@ -1404,6 +1419,61 @@
   cursor: pointer;
 }
 
+.item-equipamento label.controle-armadura-equipada {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+}
+
+.painel-equipamentos .marcar-armadura-equipada {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  accent-color: #dfc06c;
+  cursor: pointer;
+}
+
+.campo-dados-dano,
+.campo-dados-dano > div {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+}
+
+.campo-dados-dano > div {
+  width: 100%;
+}
+
+.dados-dano-editaveis {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.dado-dano-editavel {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.painel-equipamentos .dado-dano-lados {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  color: #281c2e;
+  background: transparent;
+  text-align: center;
+  appearance: none;
+  cursor: pointer;
+}
+
+.painel-equipamentos .remover-dado-dano {
+  padding: 0 5px;
+  font-size: 15px;
+}
+
 .status-equipamentos {
   color: #ffb1b1;
 }
@@ -1611,6 +1681,16 @@
   animation: brilho-critico 0.8s ease-in-out infinite alternate;
 }
 
+.resultado-rolagem .dado-critico-dano canvas,
+.area-animacao-dados canvas.dado-critico-dano {
+  filter: drop-shadow(0 0 7px #ff2222);
+  animation: brilho-critico-dano 0.8s ease-in-out infinite alternate;
+}
+
+@keyframes brilho-critico-dano {
+  to { filter: drop-shadow(0 0 14px #ff2222); }
+}
+
 @keyframes brilho-critico {
   from { filter: drop-shadow(0 0 3px #ffd700); }
   to { filter: drop-shadow(0 0 14px #ffe46b); }
@@ -1618,7 +1698,9 @@
 
 @media (prefers-reduced-motion: reduce) {
   .resultado-rolagem .dado-critico canvas,
-  .area-animacao-dados canvas.dado-critico {
+  .area-animacao-dados canvas.dado-critico,
+  .resultado-rolagem .dado-critico-dano canvas,
+  .area-animacao-dados canvas.dado-critico-dano {
     animation: none;
   }
 }

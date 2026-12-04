@@ -104,6 +104,19 @@ test("identifica críticos por tipo de dado e dobra o dano total", () => {
   assert.equal(progressao.calcularDano(10, [grupo(2, [2, 2])], 0).criticos.length, 0);
 });
 
+test("identifica críticos dos dados de dano separadamente e respeita a faixa de nível", () => {
+  const dados = [{ lados: 6, valor: 6 }, { lados: 6, valor: 6 }, { lados: 8, valor: 7 }];
+  assert.deepEqual(progressao.identificarCriticos(49, [dados]), [{ grupo: 0, indices: [0, 1] }]);
+  assert.deepEqual(progressao.identificarCriticos(50, [dados]), []);
+  assert.deepEqual(progressao.identificarCriticos(50, [[...dados, { lados: 6, valor: 6 }]]),
+    [{ grupo: 0, indices: [0, 1, 3] }]);
+  assert.deepEqual(progressao.identificarCriticos(1, [[{ lados: 6, valor: 6 }, { lados: 8, valor: 6 }]]), []);
+  assert.deepEqual(progressao.identificarCriticos(1, [[]]), []);
+  assert.deepEqual(progressao.calcularDadosDano(49, dados), { criticos: [0, 1], soma: 19, total: 38 });
+  assert.deepEqual(progressao.calcularDadosDano(50, dados), { criticos: [], soma: 19, total: 19 });
+  assert.deepEqual(progressao.calcularDadosDano(1, []), { criticos: [], soma: 0, total: 0 });
+});
+
 test("calcula pontos iniciais, marcos e limites de progressão", () => {
   assert.deepEqual(progressao.analisar(1, atributos, pericias).atributos, { total: 4, gastos: 0, restantes: 4 });
   assert.equal(progressao.analisar(1, atributos, pericias).pericias.restantes, 5);

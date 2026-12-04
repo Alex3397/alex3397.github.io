@@ -7,7 +7,7 @@
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <title>Ficha de Personagem Jogável | RPG</title>
   <link rel="stylesheet" href="../styles.css?v=17">
-  <link rel="stylesheet" href="ficha-rpg.css?v=10-totais">
+  <link rel="stylesheet" href="ficha-rpg.css?v=14-armadura">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&display=swap" rel="stylesheet">
@@ -55,8 +55,8 @@
         </section>
 
         <div class="coluna-dados">
-          <h1 class="nome-personagem" aria-controls="acoes-ficha" aria-describedby="instrucoes-acoes-ficha"></h1>
-          <span id="instrucoes-acoes-ficha" class="texto-acessivel">Mantenha o nome pressionado por um segundo ou use Ctrl + Shift + F para mostrar ou esconder as ações da ficha.</span>
+          <h1 class="nome-personagem" aria-controls="acoes-ficha painel-equipamentos" aria-describedby="instrucoes-acoes-ficha"></h1>
+          <span id="instrucoes-acoes-ficha" class="texto-acessivel">Mantenha o nome pressionado por um segundo ou use Ctrl + Shift + F para mostrar ou esconder as ações da ficha e os equipamentos.</span>
 
           <div class="metadados-personagem">
             <label class="metadado metadado-nivel">
@@ -118,19 +118,21 @@
                   <path d="M8.2 8.5c1.2 0 1.8.8 1.8 1.8m-2 3.2c1.2 0 2 .8 2 2m5.8-7c-1.2 0-1.8.8-1.8 1.8m2 3.2c-1.2 0-2 .8-2 2"/>
                 </svg>
               </label>
-              <label class="recurso recurso-defesa">
+              <div class="recurso recurso-defesa">
                 <input class="valor-recurso" type="number" name="defesa" min="0" aria-label="Defesa">
-                <svg class="icone-recurso" viewBox="0 0 24 24" role="img" aria-label="Defesa">
-                  <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/>
-                  <path d="m9 12 2 2 4-4"/>
-                </svg>
-              </label>
+                <button class="rolar-armadura" type="button" aria-label="Rolar dados da armadura" title="Rolar dados da armadura">
+                  <svg class="icone-recurso" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/>
+                    <path d="m9 12 2 2 4-4"/>
+                  </svg>
+                </button>
+              </div>
             </div>
           </div>
           <div class="lista-habilidades"></div>
         </section>
       </form>
-      <details class="painel-equipamentos" inert>
+      <details id="painel-equipamentos" class="painel-equipamentos esconder" inert>
         <summary>Armas, rituais e armaduras</summary>
         <div class="conteudo-equipamentos">
           <label class="escolha-armadura">Armadura equipada <select class="armadura-equipada"></select></label>
@@ -194,8 +196,8 @@
   <script src="armazenamento-fichas.js?v=1"></script>
   <script src="metadados-ficha.js?v=1"></script>
   <script src="habilidades-ficha.js?v=1"></script>
-  <script src="equipamentos-ficha.js?v=1"></script>
-  <script src="progressao-ficha.js?v=11"></script>
+  <script src="equipamentos-ficha.js?v=6"></script>
+  <script src="progressao-ficha.js?v=12"></script>
   <script src="repositorio-fichas.js?v=2"></script>
   <script>
     const botaoTelaCheia = document.querySelector(".botao-tela-cheia");
@@ -432,8 +434,10 @@
 
     const formFicha = document.querySelector(".cartao-ficha");
     const barraAcoesFicha = document.querySelector(".barra-acoes-ficha");
+    const painelEquipamentos = document.querySelector(".painel-equipamentos");
     function alternarBarraAcoes() {
       const escondida = barraAcoesFicha.classList.toggle("esconder");
+      painelEquipamentos.classList.toggle("esconder", escondida);
       if (!escondida) barraAcoesFicha.scrollIntoView({ block: "nearest" });
     }
 
@@ -1036,7 +1040,7 @@
     botaoTentarPersonagem.addEventListener("click", carregarPersonagemSelecionado);
     document.addEventListener("DOMContentLoaded", carregarPersonagemSelecionado);
   </script>
-  <script src="dado-3d.js?v=6"></script>
-  <script src="rolagem-dados.js?v=12"></script>
+  <script src="dado-3d.js?v=9"></script>
+  <script src="rolagem-dados.js?v=16"></script>
 </body>
 </html>

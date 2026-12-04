@@ -32,28 +32,24 @@ const progressaoFicha = (() => {
     return { indices, soma, bonus, total: (soma + bonus) * (critico ? 2 : 1) };
   }
 
-  function calcularDano(nivel, grupos, bonusEquipamento) {
+  function identificarCriticos(nivel, grupos) {
     if (!nivelValido(nivel)) throw new Error("O nível deve ser um número inteiro maior ou igual a 1.");
-    if (!Number.isSafeInteger(bonusEquipamento) || bonusEquipamento < 0) {
-      throw new Error("O bônus do equipamento deve ser um inteiro não negativo.");
-    }
-    if (!Array.isArray(grupos) || !grupos.length || grupos.some((grupo) => !Array.isArray(grupo) || !grupo.length)) {
+    if (!Array.isArray(grupos) || grupos.some((grupo) => !Array.isArray(grupo)
+      || grupo.some(({ lados, valor }) => !Number.isSafeInteger(Number(lados)) || Number(lados) < 2
+        || !Number.isInteger(valor) || valor < 1 || valor > Number(lados)))) {
       throw new Error("Os grupos de dados são inválidos.");
     }
-    grupos.forEach((grupo) => calcularRolagem(nivel, grupo));
-
     const quantidadeCritica = Number(nivel) >= 50 ? 3 : 2;
     const porTipoEValor = new Map();
-    const maiores = grupos.map((grupo, indiceGrupo) => {
+    grupos.forEach((grupo, indiceGrupo) => {
       grupo.forEach(({ lados, valor }, indice) => {
-        const margem = Number(lados) === 20 ? 2 : 1;
-        if (Number(lados) < 4 || valor < Number(lados) - margem) return;
-        const chave = `${lados}:${valor}`;
+        const numeroLados = Number(lados);
+        const margem = numeroLados === 20 ? 2 : 1;
+        if (numeroLados < 4 || valor < numeroLados - margem) return;
+        const chave = `${numeroLados}:${valor}`;
         if (!porTipoEValor.has(chave)) porTipoEValor.set(chave, []);
         porTipoEValor.get(chave).push({ grupo: indiceGrupo, indice });
       });
-      return grupo.map((dado, indice) => indice)
-        .sort((a, b) => grupo[b].valor - grupo[a].valor || a - b).slice(0, 2);
     });
     const criticosPorGrupo = new Map();
     porTipoEValor.forEach((dados) => {
@@ -63,12 +59,32 @@ const progressaoFicha = (() => {
         criticosPorGrupo.get(grupo).push(indice);
       });
     });
-    const criticos = [...criticosPorGrupo].map(([grupo, indices]) => ({ grupo, indices }));
+    return [...criticosPorGrupo].map(([grupo, indices]) => ({ grupo, indices }));
+  }
+
+  function calcularDano(nivel, grupos, bonusEquipamento) {
+    if (!nivelValido(nivel)) throw new Error("O nível deve ser um número inteiro maior ou igual a 1.");
+    if (!Number.isSafeInteger(bonusEquipamento) || bonusEquipamento < 0) {
+      throw new Error("O bônus do equipamento deve ser um inteiro não negativo.");
+    }
+    if (!Array.isArray(grupos) || !grupos.length || grupos.some((grupo) => !Array.isArray(grupo) || !grupo.length)) {
+      throw new Error("Os grupos de dados são inválidos.");
+    }
+    grupos.forEach((grupo) => calcularRolagem(nivel, grupo));
+    const criticos = identificarCriticos(nivel, grupos);
+    const maiores = grupos.map((grupo) => grupo.map((dado, indice) => indice)
+      .sort((a, b) => grupo[b].valor - grupo[a].valor || a - b).slice(0, 2));
     const somaDados = maiores.reduce((total, indices, grupo) =>
       total + indices.reduce((soma, indice) => soma + grupos[grupo][indice].valor, 0), 0);
     const bonusNivel = Math.floor(Number(nivel) / 10);
     const danoBase = somaDados + bonusEquipamento + bonusNivel;
     return { maiores, somaDados, bonusNivel, bonusEquipamento, criticos, danoBase, total: danoBase * (criticos.length ? 2 : 1) };
+  }
+
+  function calcularDadosDano(nivel, dados) {
+    const criticos = identificarCriticos(nivel, [dados]).flatMap((grupo) => grupo.indices);
+    const soma = dados.reduce((total, dado) => total + dado.valor, 0);
+    return { criticos, soma, total: soma * (criticos.length ? 2 : 1) };
   }
 
   function comNivel(dados, nivel) {
@@ -138,7 +154,7 @@ const progressaoFicha = (() => {
     return { aberto, pontosAtributos, pontosPericias, irregular: situacao.irregular, precisaAtencao };
   }
 
-  return { nivelValido, valorValido, quantidadeDados, calcularRolagem, calcularDano, comNivel, analisar, calcularRecursos, ajustarAtual, estadoPainel };
+  return { nivelValido, valorValido, quantidadeDados, calcularRolagem, calcularDano, calcularDadosDano, identificarCriticos, comNivel, analisar, calcularRecursos, ajustarAtual, estadoPainel };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = progressaoFicha;

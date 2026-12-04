@@ -11,11 +11,14 @@
 
 Para calcular o dano de um ataque bem-sucedido, considere separadamente cada grupo de dados (*pool*) de atributo e perícia adicionados na rolagem:
 
-$$\text{Dano Total} = \sum (\text{2 Maiores Dados de cada Atributo e Perícia rolada}) + \text{Bônus da Arma ou Ritual} + \text{Bônus de nível do personagem}$$
+$$\text{Dano Base} = \sum (\text{2 Maiores Dados de cada Atributo e Perícia rolada}) + \text{Bônus da Arma ou Ritual} + \text{Bônus de nível do personagem}$$
+
+O dano total soma o dano base e os dados de dano da arma ou ritual, após aplicar os críticos de cada parte separadamente.
 
 * **Extração por Pool:** De cada atributo e perícia rolados no ataque, pegue os **2 maiores resultados** obtidos e some-os.
   * *Exceção:* Caso um atributo ou perícia possua apenas 1 dado (ex: `1d2`), utilize o valor desse único dado.
 * **Bônus de Equipamento/Poder:** Ao final da soma dos dados extraídos, adicione o **bônus fixo da arma ou do ritual** utilizado.
+* **Dados de dano ou cura:** Role e some todos os dados cadastrados na arma ou ritual. Eles são rolados ao selecionar o equipamento e verificam crítico separadamente dos dados do ataque. Se formarem crítico, dobre a soma de todos os dados; adicione esse valor depois de aplicar um eventual crítico do ataque. Se o equipamento for selecionado novamente no mesmo ataque, mantenha esses resultados. Os dados da armadura são rolados separadamente ao clicar no ícone de Defesa.
 * **Bônus de Nível do personagem:** Ao final da soma dos dados extraídos, adicione o **bônus fixo de progressão de nível do personagem**.
   * A partir do nível 60, o bônus continua aumentando em 1 a cada 10 níveis (+6 no nível 60, +7 no 70 e assim por diante).
 
@@ -45,4 +48,4 @@ Um ataque é confirmado como **Acerto Crítico** quando a quantidade exigida pel
 
 > **Regra Geral:** No **d20**, os três maiores valores (`20, 19, 18`) são críticos. Em todos os demais dados, o **valor máximo ou 1 abaixo do máximo** são críticos.
 
-Os resultados iguais devem vir de dados do mesmo tipo, mesmo que pertençam a atributos ou perícias diferentes. Do nível 1 ao 49, são necessários 2 resultados; a partir do nível 50, são necessários 3. Em um crítico, o resultado do teste (após somar o bônus de passo) e o dano total são dobrados separadamente.
+Os resultados iguais devem vir de dados do mesmo tipo, mesmo que pertençam a atributos ou perícias diferentes. Do nível 1 ao 49, são necessários 2 resultados; a partir do nível 50, são necessários 3. Em um crítico de ataque, o resultado do teste (após somar o bônus de passo) e o dano base do ataque são dobrados separadamente. Dados de dano do equipamento verificam crítico em separado e são somados após o cálculo do dano base.

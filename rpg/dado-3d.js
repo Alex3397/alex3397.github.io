@@ -157,11 +157,11 @@
       contexto.beginPath();
       pontos.forEach(([x, y], indice) => indice ? contexto.lineTo(x, y) : contexto.moveTo(x, y));
       contexto.closePath();
-      contexto.fillStyle = faceResultado
-        ? "#ffe5a3"
-        : `rgb(${cor}, ${Math.round(cor * 0.91)}, ${Math.round(cor * 0.72)})`;
+      contexto.fillStyle = dado.dano
+        ? (faceResultado ? "#ff8585" : `rgb(${Math.round(cor * 0.8)}, ${Math.round(cor * 0.16)}, ${Math.round(cor * 0.2)})`)
+        : (faceResultado ? "#ffe5a3" : `rgb(${cor}, ${Math.round(cor * 0.91)}, ${Math.round(cor * 0.72)})`);
       contexto.fill();
-      contexto.strokeStyle = faceResultado ? "#a96a16" : "#765b2b";
+      contexto.strokeStyle = dado.dano ? "#66000d" : (faceResultado ? "#a96a16" : "#765b2b");
       contexto.lineWidth = faceResultado ? 2 : 1.4;
       contexto.stroke();
       if (face.numero === null || face.normalGirada[2] < 0.3) return;
@@ -171,7 +171,7 @@
       const altura = Math.max(...pontos.map((ponto) => ponto[1])) - Math.min(...pontos.map((ponto) => ponto[1]));
       const tamanhoFonte = Math.min(faceResultado ? 18 : lados === 2 ? 19 : lados >= 14 ? 12 : 15, altura * 0.65, largura * (numero >= 10 ? 0.7 : 1));
       if (tamanhoFonte < 7 && face.numero !== 1) return;
-      contexto.fillStyle = faceResultado ? "#870025" : "#2b1920";
+      contexto.fillStyle = dado.dano ? "#fff3e8" : (faceResultado ? "#870025" : "#2b1920");
       contexto.font = `bold ${Math.max(7, tamanhoFonte)}px Georgia, serif`;
       contexto.textAlign = "center";
       contexto.textBaseline = "middle";
@@ -192,7 +192,7 @@
       contexto.closePath();
       contexto.fillStyle = "#520018";
       contexto.fill();
-      contexto.strokeStyle = "#f4d276";
+      contexto.strokeStyle = dado.dano ? "#ff8585" : "#f4d276";
       contexto.lineWidth = 2;
       contexto.stroke();
       contexto.fillStyle = "#fff8df";
@@ -203,7 +203,7 @@
     }
   }
 
-  function posicionarDados(cenas, area, ficha, painel, progresso) {
+  function posicionarDados(cenas, area, ficha, painel, progresso, somenteDano) {
     const cartao = ficha.getBoundingClientRect();
     const esquerda = Math.max(0, cartao.left);
     const direita = Math.min(window.innerWidth, cartao.right);
@@ -237,16 +237,17 @@
       const origemX = esquerda + (largura - quantidadeNaLinha * tamanho) / 2;
       const x = origemX + (indice % colunas) * tamanho;
       const y = origemY + linha * tamanho;
+      const progressoDado = somenteDano && !cena.dano ? 1 : progresso;
       let deslocamentoY = 0;
-      if (progresso < 0.6) {
-        const etapa = progresso / 0.6;
+      if (progressoDado < 0.6) {
+        const etapa = progressoDado / 0.6;
         const alturaInicial = window.innerHeight - y + tamanho;
         deslocamentoY = alturaInicial + (-tamanho * 0.55 - alturaInicial) * (1 - (1 - etapa) ** 3);
-      } else if (progresso < 0.8) {
-        const etapa = (progresso - 0.6) / 0.2;
+      } else if (progressoDado < 0.8) {
+        const etapa = (progressoDado - 0.6) / 0.2;
         deslocamentoY = -tamanho * 0.55 * (1 - etapa ** 2);
-      } else if (progresso < 1) {
-        const etapa = (progresso - 0.8) / 0.2;
+      } else if (progressoDado < 1) {
+        const etapa = (progressoDado - 0.8) / 0.2;
         deslocamentoY = -tamanho * 0.18 * Math.sin(etapa * Math.PI) * (1 - etapa);
       }
       cena.canvasFicha.style.width = `${tamanho}px`;
@@ -255,16 +256,17 @@
     });
   }
 
-  window.animarDados3D = (dados, comAnimacao, { area, ficha, painel }) => {
+  window.animarDados3D = (dados, comAnimacao, { area, ficha, painel, somenteDano = false }) => {
     const cenas = dados.map((dado, indice) => ({
       ...dado,
-      modelo: criarModelo(dado.lados),
+      modelo: criarModelo(dado.lados <= 20 && dado.lados % 2 === 0 ? dado.lados : 20),
       contexto: dado.canvas.getContext("2d"),
       canvasFicha: document.createElement("canvas"),
       fase: indice * 0.7
     }));
     cenas.forEach((cena) => {
-      cena.canvasFicha.classList.toggle("dado-critico", Boolean(cena.critico));
+      cena.canvasFicha.classList.toggle("dado-critico", Boolean(cena.critico && !cena.dano));
+      cena.canvasFicha.classList.toggle("dado-critico-dano", Boolean(cena.critico && cena.dano));
       cena.canvasFicha.width = 120;
       cena.canvasFicha.height = 120;
       cena.contextoFicha = cena.canvasFicha.getContext("2d");
@@ -278,7 +280,7 @@
     let inicio;
     let quadro;
     let progressoAtual = duracao ? 0 : 1;
-    const reposicionar = () => posicionarDados(cenas, area, ficha, painel, progressoAtual);
+    const reposicionar = () => posicionarDados(cenas, area, ficha, painel, progressoAtual, somenteDano);
     const observadorTamanho = new ResizeObserver(reposicionar);
     observadorTamanho.observe(ficha);
     observadorTamanho.observe(ficha.parentElement);
@@ -297,8 +299,9 @@
       if (inicio === undefined) inicio = instante;
       progressoAtual = duracao ? Math.min((instante - inicio) / duracao, 1) : 1;
       cenas.forEach((cena) => {
-        desenhar(cena.contexto, cena, progressoAtual, cena.fase);
-        desenhar(cena.contextoFicha, cena, progressoAtual, cena.fase);
+        const progressoDado = somenteDano && !cena.dano ? 1 : progressoAtual;
+        desenhar(cena.contexto, cena, progressoDado, cena.fase);
+        desenhar(cena.contextoFicha, cena, progressoDado, cena.fase);
       });
       reposicionar();
       if (progressoAtual < 1) quadro = requestAnimationFrame(animar);
@@ -306,6 +309,7 @@
     quadro = requestAnimationFrame(animar);
     return () => {
       cancelAnimationFrame(quadro);
+      cenas.forEach((cena) => desenhar(cena.contexto, cena, 1, cena.fase));
       window.removeEventListener("resize", reposicionar);
       window.removeEventListener("scroll", reposicionar, true);
       observadorTamanho.disconnect();
