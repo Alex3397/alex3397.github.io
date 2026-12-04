@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="48" viewBox="0 0 32 48">
+  <title>simbolo-e</title>
+  <g fill="#FFFFFF" fill-rule="evenodd">
+    <path d="M19,3l1,0l0,1l1,0l0,3L20,7l0,4l-1,0l0,5l-1,0l0,4l3,0l0-1l4,0l0,1l2,0l0,1l1,0l0,1l1,0l0,5l-1,0l0,1l-1,0l0,1l-2,0l0,1l-2,0l0,1l-4,0l0,3l1,0l0,1l1,0l0,1l1,0l0,1l1,0l0,1l1,0l0,1l2,0l0,2l-1,0l0,1l-4,0l0-1l-1,0l0-1l-1,0l0-1l-1,0l0-1l-1,0l0,3l1,0l0,2l-1,0l0-1l-1,0l0-4l-1,0l0-5l-2,0l0,3l-1,0l0,1l-1,0l0-2l-1,0l0-2l1,0l0-1l1,0l0-1l1,0l0-1l1,0l0-8l-2,0l0-1l-1,0l0-1l-1,0l0-3l1,0l0,1l2,0l0,1l2,0l0-4l-1,0l0,1l-1,0l0,1l-1,0l0-1l-1,0l0-1l-1,0l0-2l1,0l0-1l3,0l0,1l1,0l0,1l1,0l0-4l1,0l0-4l1,0l0-2l1,0Zm0,19l0,1l-1,0l0,5l6,0l0-1l1,0l0-1l1,0l0-1l1,0l0-2l-1,0l0-1Z"/>
+    <path d="M6,1L9,1L9,2l1,0l0,1l1,0l0,3L10,6l0,2L9,8l0,8L8,16l0,9L7,25L7,41L6,41l0,7L5,48L5,33L4,33l0-5l1,0L5,15L4,15L4,9L5,9L5,7L4,7L4,6L3,6L3,3L5,3L5,2L6,2Z"/>
+  </g>
+</svg>
