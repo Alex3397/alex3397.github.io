@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Ficha de Personagem Jogável | RPG</title>
   <link rel="stylesheet" href="../styles.css?v=17">
-  <link rel="stylesheet" href="ficha-rpg.css?v=3-dado3d-3">
+  <link rel="stylesheet" href="ficha-rpg.css?v=3-mobile-1">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&display=swap" rel="stylesheet">
@@ -199,7 +199,7 @@
       entrada.name = nome;
       entrada.placeholder = placeholder;
       if (tipo === "textarea") {
-        entrada.rows = 2;
+        entrada.rows = classe === "nome-habilidade" ? 1 : 2;
       } else {
         entrada.type = "text";
       }
@@ -222,7 +222,7 @@
       const titulo = document.createElement("div");
       titulo.className = "titulo-poder";
       titulo.append(
-        criarCampoHabilidade("nome-habilidade", `Nome da habilidade ${numero}`, `habilidade-${numero}`, "Habilidade", "input"),
+        criarCampoHabilidade("nome-habilidade", `Nome da habilidade ${numero}`, `habilidade-${numero}`, "Habilidade", "textarea"),
         criarCampoHabilidade("custo-habilidade", `Custo da habilidade ${numero}`, `custo-habilidade-${numero}`, "Custo", "input")
       );
 
@@ -245,6 +245,7 @@
         if (listaHabilidades.children.length <= 1) return;
         habilidade.remove();
         atualizarEscalaHabilidades();
+        ajustarAlturasHabilidades();
       });
 
       acoes.append(botaoRemover);
@@ -256,6 +257,7 @@
     botaoAdicionarHabilidade.addEventListener("click", () => {
       listaHabilidades.append(criarHabilidade());
       atualizarEscalaHabilidades();
+      ajustarAlturasHabilidades();
     });
 
     for (let indice = 0; indice < 4; indice += 1) {
@@ -264,6 +266,22 @@
 
     const nomePersonagem = document.querySelector(".nome-personagem");
     const medidorTexto = document.createElement("canvas").getContext("2d");
+    const layoutCelular = window.matchMedia("(max-width: 860px), (orientation: landscape) and (max-width: 1100px) and (max-height: 600px)");
+
+    function ajustarAlturasHabilidades() {
+      listaHabilidades.querySelectorAll(".nome-habilidade textarea, .descricao-poder textarea").forEach((campo) => {
+        campo.style.removeProperty("height");
+        if (layoutCelular.matches) {
+          campo.style.height = `${campo.scrollHeight}px`;
+        }
+      });
+    }
+
+    listaHabilidades.addEventListener("input", (evento) => {
+      if (evento.target.matches(".nome-habilidade textarea, .descricao-poder textarea")) {
+        ajustarAlturasHabilidades();
+      }
+    });
 
     function ajustarNomePersonagem() {
       nomePersonagem.style.removeProperty("font-size");
@@ -333,13 +351,16 @@
     window.addEventListener("resize", () => {
       ajustarNomePersonagem();
       ajustarLargurasMetadados();
+      ajustarAlturasHabilidades();
     });
     ajustarNomePersonagem();
     ajustarLargurasMetadados();
+    ajustarAlturasHabilidades();
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(() => {
         ajustarNomePersonagem();
         ajustarLargurasMetadados();
+        ajustarAlturasHabilidades();
       });
     }
 
@@ -402,7 +423,7 @@
         recursos: coletarCampos(".grade-recursos"),
         dataLados,
         habilidades: [...listaHabilidades.querySelectorAll(".poder")].map((habilidade) => ({
-          nome: habilidade.querySelector(".nome-habilidade input").value,
+          nome: habilidade.querySelector(".nome-habilidade textarea").value,
           custo: habilidade.querySelector(".custo-habilidade input").value,
           descricao: habilidade.querySelector(".descricao-poder textarea").value
         })),
@@ -474,12 +495,13 @@
       proximoIdHabilidade = 0;
       habilidades.forEach((dadosHabilidade) => {
         const habilidade = criarHabilidade();
-        habilidade.querySelector(".nome-habilidade input").value = dadosHabilidade.nome;
+        habilidade.querySelector(".nome-habilidade textarea").value = dadosHabilidade.nome;
         habilidade.querySelector(".custo-habilidade input").value = dadosHabilidade.custo;
         habilidade.querySelector(".descricao-poder textarea").value = dadosHabilidade.descricao;
         listaHabilidades.append(habilidade);
       });
       atualizarEscalaHabilidades();
+      ajustarAlturasHabilidades();
     }
 
     function preencherDadosFicha(dados) {
