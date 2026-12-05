@@ -31,7 +31,7 @@
   flex-direction: column;
   justify-content: center;
   gap: 15px;
-  padding: 30px;
+  padding: 20px;
 }
 
 .menu-ficha-cabecalho {
@@ -111,6 +111,14 @@
   font-size: clamp(22px, 3vw, 30px);
   font-weight: 400;
   text-transform: uppercase;
+}
+
+.menu-ficha-opcao > span:first-of-type {
+  font-family: "New Rocker", Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(16px, 1.5vw, 20px);
+  color: #c6c2b9;
+  line-height: 1.6;
 }
 
 .menu-ficha-opcao > span:nth-of-type(2) {
