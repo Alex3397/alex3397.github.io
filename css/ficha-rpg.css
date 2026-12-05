@@ -161,6 +161,10 @@
   opacity: 0.75;
 }
 
+.ficha-pagina .ficha-cv::after {
+  opacity: 0.3;
+}
+
 .menu-ficha-dialog,
 .painel-rolagem {
   isolation: isolate;
@@ -519,7 +523,7 @@
 }
 
 .cartao-ficha[data-estado-vida] .preview-retrato {
-  filter: grayscale(0.65) contrast(1.3);
+  filter: grayscale(0.65) contrast(1.3) var(--sombra-retrato);
 }
 
 .cartao-ficha[data-estado-vida] .recurso-vida .icone-recurso {
@@ -537,7 +541,7 @@
 }
 
 .cartao-ficha[data-estado-vida="baixo"] .preview-retrato {
-  filter: grayscale(0.9) brightness(0.85) contrast(1.55);
+  filter: grayscale(0.9) brightness(0.85) contrast(1.55) var(--sombra-retrato);
 }
 
 .cartao-ficha[data-estado-vida="critico"] {
@@ -556,7 +560,7 @@
 }
 
 .cartao-ficha[data-estado-vida="critico"] .preview-retrato {
-  filter: grayscale(1) brightness(0.55) contrast(1.8);
+  filter: grayscale(1) brightness(0.55) contrast(1.8) var(--sombra-retrato);
 }
 
 .ficha-pagina:has(.cartao-ficha:is([data-estado-vida="baixo"], [data-estado-vida="critico"]))::after {
@@ -631,7 +635,7 @@
 }
 
 .cartao-ficha[data-estado-sanidade="critico"] .preview-retrato {
-  filter: grayscale(0.75) invert(0.85) hue-rotate(210deg) brightness(0.55) contrast(1.6);
+  filter: grayscale(0.75) invert(0.85) hue-rotate(210deg) brightness(0.55) contrast(1.6) var(--sombra-retrato);
 }
 
 @keyframes batida-coracao {
@@ -842,6 +846,7 @@
 }
 
 .preview-retrato {
+  --sombra-retrato: drop-shadow(0 0 4px rgba(0, 0, 0, 0.95)) drop-shadow(0 0 12px rgba(0, 0, 0, 0.85));
   position: absolute;
   top: 0;
   bottom: 0;
@@ -849,6 +854,7 @@
   height: 100%;
   object-fit: fill;
   object-position: left center;
+  filter: var(--sombra-retrato);
 }
 
 .moldura-retrato.com-retrato .retrato-vazio {
@@ -927,7 +933,7 @@
 
 .metadado-nivel {
   display: flex;
-  flex: 0 0 100px;
+  flex: 0 0 auto;
   align-items: center;
   gap: 6px;
   letter-spacing: 1px;
@@ -984,16 +990,14 @@
 
 .metadado-nivel input,
 .metadado-nivel output {
-  flex: 0 0 34px;
-  width: 34px;
-  padding: 4px 0;
   font-size: 24px;
   font-family: "New Rocker", Georgia, "Times New Roman", serif;
   background: none;
   outline: none;
 
+  margin-left: 10px;
+
   color: #ffffff;
-  font-weight: bold;
   text-shadow:
     0 0 6px #ffffff,
     0 0 12px #00d4ff,
@@ -1054,6 +1058,30 @@
 
 .metadado-subclasse :is(input, output)::placeholder {
   color: #c6c2b9;
+}
+
+.metadado:is(.metadado-classe, .metadado-subclasse) {
+  --brilho-arquetipo: #f3efe8;
+}
+
+.metadado[data-arquetipo="marcial"] {
+  --brilho-arquetipo: #ff545d;
+}
+
+.metadado[data-arquetipo="mistico"] {
+  --brilho-arquetipo: #c887ff;
+}
+
+.metadado[data-arquetipo="suporte"] {
+  --brilho-arquetipo: #56e58c;
+}
+
+.ficha-pagina :is(.metadado-classe, .metadado-subclasse) :is(input, output) {
+  text-shadow: 0 0 3px var(--brilho-arquetipo), 0 0 9px var(--brilho-arquetipo);
+}
+
+.ficha-npc-valores-ocultos :is(.metadado-classe, .metadado-subclasse) output:not(.valor-npc-revelado) {
+  text-shadow: none;
 }
 
 .botao-criar-personagem,
@@ -1324,7 +1352,7 @@
 
 .ficha-pagina :is(.nome-pericia, .texto-atributo) {
   -webkit-text-stroke: 0.3px var(--brilho-caracteristica);
-  text-shadow: 0 0 3px var(--brilho-caracteristica), 0 0 8px var(--brilho-caracteristica);
+  text-shadow: 0 0 4px #000000, 0 0 8px var(--brilho-caracteristica);
 }
 
 .ficha-pagina .nome-pericia {
@@ -2772,10 +2800,6 @@
     gap: 5px;
   }
 
-  .metadado-nivel {
-    flex-basis: 76px;
-  }
-
   .metadado-nivel input,
   .metadado-nivel output {
     flex-basis: 30px;
@@ -3279,7 +3303,6 @@
   }
 
   .ficha-pagina .metadado-nivel {
-    flex-basis: 80px;
     gap: 2px;
   }
 
@@ -3569,10 +3592,6 @@
   .ficha-pagina:not(.ficha-jogavel) .metadado :is(input, output),
   .ficha-pagina:not(.ficha-jogavel) .metadado-nivel span {
     font-size: 12px;
-  }
-
-  .ficha-pagina:not(.ficha-jogavel) .metadado-nivel {
-    flex-basis: 60px;
   }
 
   .ficha-pagina:not(.ficha-jogavel) .pericia {

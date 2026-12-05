@@ -62,3 +62,11 @@ test("reconhece Apotecária e variantes de Boticária na progressão", () => {
   assert.equal(referencia.bonusPericia.nome, "Medicina");
   assert.equal(referencia.bonusAtributo.nome, "Mente");
 });
+
+test("identifica arquétipos e deixa nomes desconhecidos sem classificação", () => {
+  assert.equal(progresso.arquetipo("Guerreiro"), "marcial");
+  assert.equal(progresso.arquetipo("Druida"), "mistico");
+  assert.equal(progresso.arquetipo("Apotecária"), "suporte");
+  assert.equal(progresso.arquetipo("Desconhecida"), null);
+  assert.equal(progresso.arquetipo("constructor"), null);
+});

@@ -226,8 +226,13 @@ const progressaoClasses = (() => {
     return Object.prototype.hasOwnProperty.call(dados, chave) ? dados[chave] : null;
   }
 
+  function arquetipo(nome) {
+    const chave = normalizarClasse(nome);
+    return Object.prototype.hasOwnProperty.call(arquetipos, chave) ? arquetipos[chave] : null;
+  }
+
   function focos(classe, subclasse) {
-    return [classe, subclasse].map((nome) => arquetipos[normalizarClasse(nome)]).filter(Boolean);
+    return [classe, subclasse].map(arquetipo).filter(Boolean);
   }
 
   function obter(nome, classe = nome, subclasse = "") {
@@ -296,7 +301,7 @@ const progressaoClasses = (() => {
     return resultado;
   }
 
-  return { obter, habilidade };
+  return { obter, habilidade, arquetipo };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = progressaoClasses;

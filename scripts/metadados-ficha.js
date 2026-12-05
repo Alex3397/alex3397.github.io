@@ -8,6 +8,9 @@ function ajustarMetadadosFicha(classe, subclasse, medidorTexto, fonteMinima = 0)
     { input: classe, larguraMinima: 88 },
     { input: subclasse, larguraMinima: 100 }
   ].map(({ input, larguraMinima }) => {
+    const arquetipo = progressaoClasses.arquetipo(input.value);
+    if (arquetipo) input.parentElement.dataset.arquetipo = arquetipo;
+    else delete input.parentElement.dataset.arquetipo;
     input.style.removeProperty("font-size");
     input.style.removeProperty("width");
     input.parentElement.style.removeProperty("width");
