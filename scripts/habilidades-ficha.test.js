@@ -52,7 +52,9 @@ test("exibe detalhes quando o nome do JSON difere do arquivo, mas rejeita nomes 
   let nomesEncontrados = ["circulo_de_raizes.json"];
   let falharBruto = false;
   let falharApiArquivo = false;
-  const habilidade = () => ({ nome: "Circuito de Raízes", descricao: "Detalhes", custo: 3, tipoDados: "d8" });
+  const habilidade = () => ({ nome: "Circuito de Raízes", descricao: "Detalhes", custo: 3, tipoDados: "d8",
+    bonusPericia: { nome: "Medicina", bonus: 1 }, bonusAtributo: { nome: "Mente", bonus: 0 },
+    resistencia: { teste: "Vigor", dificuldade: 12 } });
   const contexto = vm.createContext({
     simbolosPopups: { sortear() {} },
     progressaoClasses: { habilidade: (nome, classe, subclasse, nivel, detalhes) => detalhes },
@@ -76,6 +78,9 @@ test("exibe detalhes quando o nome do JSON difere do arquivo, mas rejeita nomes 
   await entradas.nome.listeners.click();
   assert.equal(leituras, 1);
   assert.ok(conteudo.children.some((linha) => linha.children[0].textContent === "Tipo de dado:" && linha.children[1].textContent === "d8"));
+  assert.ok(conteudo.children.some((linha) => linha.children[0].textContent === "Bônus de perícia:" && linha.children[1].textContent === "Medicina: +1"));
+  assert.ok(conteudo.children.some((linha) => linha.children[0].textContent === "Bônus de atributo:" && linha.children[1].textContent === "Mente: +0"));
+  assert.ok(conteudo.children.some((linha) => linha.children[0].textContent === "Resistência:" && linha.children[1].textContent === "Vigor · Dificuldade: 12"));
   assert.match(status.textContent, /Circuito de Raízes/);
 
   arquivos.push({ type: "file", name: "circulo-de-raizes.json" });

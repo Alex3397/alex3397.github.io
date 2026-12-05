@@ -118,7 +118,7 @@
   background-image:
     radial-gradient(ellipse at 20% 20%, rgba(130, 12, 31, 0.2), transparent 45%),
     radial-gradient(ellipse at 85% 80%, rgba(143, 97, 37, 0.14), transparent 45%),
-    url("../rpg/rituais/fundo-moldura.webp?v=2"),
+    url("../rpg/rituais/fundo-moldura.webp?v=5"),
     linear-gradient(135deg, #080509, #19090e 52%, #080509);
   background-position: center;
   background-size: auto, auto, 1000px 1000px, cover;
@@ -154,7 +154,7 @@
   background-image:
     radial-gradient(ellipse at 20% 5%, rgba(185, 0, 40, 0.48), transparent 42%),
     radial-gradient(ellipse at 85% 95%, rgba(119, 0, 42, 0.42), transparent 45%),
-    url("../rpg/rituais/fundo-moldura.webp?v=2");
+    url("../rpg/rituais/fundo-moldura.webp?v=5");
   background-position: center;
   background-size: auto, auto, 1000px 1000px;
   background-repeat: no-repeat, no-repeat, repeat;
@@ -1308,6 +1308,35 @@
   white-space: nowrap;
 }
 
+.ficha-pagina :is(.atributo, .pericia) {
+  --brilho-caracteristica: #56e58c;
+}
+
+.ficha-pagina .atributo:has([name="fisico"]),
+.ficha-pagina .pericia:has([name="acrobacia"], [name="atletismo"], [name="furtividade"], [name="luta"], [name="pontaria"], [name="vigor"]) {
+  --brilho-caracteristica: #ff545d;
+}
+
+.ficha-pagina .atributo:has([name="mente"]),
+.ficha-pagina .pericia:has([name="bruxaria"], [name="disciplina"], [name="inspecionar"], [name="medicina"], [name="metalurgia"], [name="percepcao"]) {
+  --brilho-caracteristica: #78dcff;
+}
+
+.ficha-pagina :is(.nome-pericia, .texto-atributo) {
+  -webkit-text-stroke: 0.3px var(--brilho-caracteristica);
+  text-shadow: 0 0 3px var(--brilho-caracteristica), 0 0 8px var(--brilho-caracteristica);
+}
+
+.ficha-pagina .nome-pericia {
+  padding: 3px 2px;
+  margin-block: -3px;
+}
+
+.ficha-pagina .texto-atributo {
+  padding: 2px 4px;
+  margin-block: -2px;
+}
+
 .dado-pericia {
   display: grid;
   width: 30px;
@@ -1334,21 +1363,11 @@
 .ficha-jogavel :is(.pericia, .atributo).bonus-habilidade-destacado::before {
   position: absolute;
   z-index: -1;
-  top: 50%;
-  right: -18px;
-  width: calc(var(--tamanho-dado-pericia) + 36px);
-  height: calc(var(--tamanho-dado-pericia) + 36px);
-  background: radial-gradient(circle, #fff 5%, #aaf5ff 30%, rgba(0, 212, 255, 0.8) 48%, transparent 72%);
+  inset: -3px;
+  background: rgba(75, 235, 230, 0.65);
+  filter: blur(12px);
   content: "";
   pointer-events: none;
-  transform: translateY(-50%);
-}
-
-.ficha-jogavel .atributo.bonus-habilidade-destacado::before {
-  right: auto;
-  left: -18px;
-  width: calc(var(--tamanho-dado-atributo) + 36px);
-  height: calc(var(--tamanho-dado-atributo) + 36px);
 }
 
 .ficha-jogavel .dado-selecionado .dado-valor {

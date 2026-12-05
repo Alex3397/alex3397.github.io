@@ -216,13 +216,18 @@ const progressaoClasses = (() => {
       50: "Suporte: ao curar ou proteger um aliado, recebe metade da cura ou armadura." }
   };
 
-  function registros(nome) {
+  function normalizarClasse(nome) {
     const chave = normalizar(nome);
+    return ["boticario", "apotecaria", "apotecario"].includes(chave) ? "boticaria" : chave;
+  }
+
+  function registros(nome) {
+    const chave = normalizarClasse(nome);
     return Object.prototype.hasOwnProperty.call(dados, chave) ? dados[chave] : null;
   }
 
   function focos(classe, subclasse) {
-    return [classe, subclasse].map((nome) => arquetipos[normalizar(nome)]).filter(Boolean);
+    return [classe, subclasse].map((nome) => arquetipos[normalizarClasse(nome)]).filter(Boolean);
   }
 
   function obter(nome, classe = nome, subclasse = "") {

@@ -125,7 +125,14 @@ function criarInterfaceHabilidades(lista, jogavel) {
       const valor = dados[chave];
       if (valor === undefined || valor === null || valor === "") return;
       let texto;
-      if (typeof valor === "object") texto = Object.entries(valor).map(([nome, conteudo]) => `${nome}: ${conteudo}`).join(" · ");
+      if (typeof valor === "object" && ["bonusPericia", "bonusAtributo"].includes(chave)) {
+        const bonus = valor.bonus === undefined || valor.bonus === null ? "" : String(valor.bonus);
+        const numero = bonus && !bonus.startsWith("-") ? `+${bonus}` : bonus;
+        texto = [valor.nome ? `${valor.nome}:` : "", numero].filter(Boolean).join(" ");
+      } else if (typeof valor === "object" && chave === "resistencia") {
+        const dificuldade = valor.dificuldade === undefined || valor.dificuldade === null ? "" : `Dificuldade: ${valor.dificuldade}`;
+        texto = [valor.teste, dificuldade].filter(Boolean).join(" · ");
+      } else if (typeof valor === "object") texto = Object.entries(valor).map(([nome, conteudo]) => `${nome}: ${conteudo}`).join(" · ");
       else if (typeof valor === "boolean") texto = valor ? "Sim" : "Não";
       else texto = String(valor);
       const linha = document.createElement("p");

@@ -280,9 +280,13 @@
       const x = origemX + (indice % colunas) * celula + cena.posicaoX * (celula - tamanho);
       const y = origemY + linha * celula + cena.posicaoY * (celula - tamanho);
       const progressoDado = somenteDano && !cena.dano && !cena.cura ? 1 : progresso;
-      const restante = (1 - progressoDado) ** 2;
-      const animadoX = esquerda + refletir(x - esquerda + cena.velocidadeX * largura * restante, largura - tamanho);
-      const animadoY = topo + refletir(y - topo + cena.velocidadeY * altura * restante, altura - tamanho);
+      const limiteX = Math.max(0, window.innerWidth - tamanho);
+      const limiteY = Math.max(0, window.innerHeight - tamanho);
+      const inicioX = cena.lado === 0 ? 0 : cena.lado === 1 ? limiteX : cena.entrada * limiteX;
+      const inicioY = cena.lado === 2 ? 0 : cena.lado === 3 ? limiteY : cena.entrada * limiteY;
+      const oscilacao = Math.sin(progressoDado * Math.PI * 4) * progressoDado * (1 - progressoDado);
+      const animadoX = refletir(inicioX + (x - inicioX) * progressoDado + cena.velocidadeX * largura * oscilacao, limiteX);
+      const animadoY = refletir(inicioY + (y - inicioY) * progressoDado + cena.velocidadeY * altura * oscilacao, limiteY);
       cena.canvasFicha.style.width = `${tamanho}px`;
       cena.canvasFicha.style.height = `${tamanho}px`;
       cena.canvasFicha.style.transform = `translate(${animadoX}px, ${animadoY}px)`;
@@ -290,16 +294,19 @@
   }
 
   window.animarDados3D = (dados, comAnimacao, { area, ficha, painel, somenteDano = false }) => {
+    const ladoInicial = Math.floor(Math.random() * 4);
     const cenas = dados.map((dado, indice) => ({
       ...dado,
       modelo: criarModelo(dado.lados <= 20 && dado.lados % 2 === 0 ? dado.lados : 20),
       contexto: dado.canvas.getContext("2d"),
       canvasFicha: document.createElement("canvas"),
       fase: indice * 0.7,
+      lado: (ladoInicial + indice) % 4,
+      entrada: Math.random(),
       posicaoX: Math.random(),
       posicaoY: Math.random(),
-      velocidadeX: (Math.random() < 0.5 ? -1 : 1) * (1 + Math.random() * 2),
-      velocidadeY: (Math.random() < 0.5 ? -1 : 1) * (1 + Math.random() * 2)
+      velocidadeX: (Math.random() - 0.5) * 1.5,
+      velocidadeY: (Math.random() - 0.5) * 1.5
     }));
     cenas.forEach((cena) => {
       cena.canvasFicha.classList.toggle("dado-critico", Boolean(cena.critico && !cena.dano && !cena.cura));

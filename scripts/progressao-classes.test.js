@@ -43,10 +43,22 @@ test("não cria efeitos ausentes e preserva marcos narrativos na visualização"
   const cura = progresso.habilidade("Cura", "Druida", "Boticária", 50, {
     isCura: true, bonusCura: 3, bonusArmadura: 0, resistencia: { teste: "", dificuldade: 0 }
   });
+
   assert.equal(cura.bonusArmadura, 0);
   assert.equal(cura.resistencia.dificuldade, 0);
   assert.equal(progresso.habilidade("Inexistente", "", "", 50), null);
   const circulo = progresso.obter("Druida", "Druida", "Boticária")[0];
   assert.match(circulo.marcos.find(([nivel]) => nivel === 40)[1], /inimigos presos/i);
   assert.doesNotMatch(circulo.marcos.find(([nivel]) => nivel === 50)[1], /6d10/);
+});
+
+test("reconhece Apotecária e variantes de Boticária na progressão", () => {
+  const referencia = progresso.habilidade("Infusão de Ervas", "Druida", "Boticária", 10);
+  for (const nome of ["Apotecária", "Apotecário", "Boticário"]) {
+    const habilidade = progresso.habilidade("Infusão de Ervas", "Druida", nome, 10);
+    assert.deepEqual(habilidade, referencia);
+    assert.ok(progresso.obter(nome, "Druida", nome));
+  }
+  assert.equal(referencia.bonusPericia.nome, "Medicina");
+  assert.equal(referencia.bonusAtributo.nome, "Mente");
 });
