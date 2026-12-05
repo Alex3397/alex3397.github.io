@@ -1791,6 +1791,21 @@
   display: none;
 }
 
+.ficha-pagina:not(.ficha-jogavel) .controle-tela-cheia,
+.pagina-menu-ficha .controle-tela-cheia {
+  position: relative;
+  top: auto;
+  left: auto;
+  display: flex;
+  flex-direction: column;
+  align-self: flex-end;
+  align-items: flex-end;
+}
+
+.controle-tela-cheia[hidden] {
+  display: none !important;
+}
+
 .botao-tela-cheia {
   min-height: 36px;
 }

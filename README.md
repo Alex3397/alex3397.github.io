@@ -6,6 +6,8 @@ Os scripts e testes ficam em `scripts`, as folhas de estilo em `css` e os ícone
 
 ## Fichas de RPG
 
+Use **Tela cheia** no menu e na ficha editável para ampliar a visualização. Na ficha jogável, o botão aparece em telas pequenas ou de toque. Ele fica oculto enquanto a tela cheia está ativa; para sair, use o controle do navegador ou do dispositivo.
+
 Crie uma ficha e selecione **Criar personagem** para abri-la em modo jogável. Na ficha jogável, mantenha o nome do personagem pressionado por um segundo ou use Ctrl + Shift + F para acessar as ações, incluindo **Editar personagem** e **Exportar Ficha**. Para alterar o nome, use **Editar personagem**; na edição, **Voltar à ficha** retorna ao mesmo personagem. As fichas e retratos ficam salvos no navegador deste dispositivo; elas não são sincronizadas e podem ser apagadas ao limpar os dados do site. Exporte a ficha e use **Importar Ficha** na ficha editável para guardar ou transferir uma cópia JSON.
 
 Na ficha jogável, altere o retrato, a classe, a subclasse e as habilidades em **Editar personagem**. Os valores atuais de Vida e Determinação continuam editáveis no cartão, e os equipamentos continuam editáveis no painel.

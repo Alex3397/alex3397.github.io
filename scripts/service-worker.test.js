@@ -9,6 +9,7 @@ function ambiente() {
   const armazenados = new Map();
   const eventos = {};
   const requisicoes = [];
+  const arquivosPrecache = [];
   let arvore = {
     sha: "versao1",
     tree: [
@@ -28,6 +29,7 @@ function ambiente() {
           async match(url) { return dados.get(String(url))?.clone(); },
           async addAll(urls) {
             if (new Set(urls).size !== urls.length) throw new Error("URLs duplicadas");
+            arquivosPrecache.push(...urls);
           }
         });
       }
@@ -60,7 +62,7 @@ function ambiente() {
   const contexto = vm.createContext({ self, caches, fetch, URL, Response, Headers, console });
   vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "service-worker.js"), "utf8"), contexto);
   return {
-    caches, eventos, requisicoes,
+    caches, eventos, requisicoes, arquivosPrecache,
     atualizar: () => contexto.atualizar(() => {}),
     offline: (url) => contexto.respostaOffline({ url }),
     definirArvore: (valor) => { arvore = valor; },
@@ -75,6 +77,7 @@ test("instala mesmo quando o CSS repete URLs de fontes", async () => {
   let instalacao;
   ambienteTeste.eventos.install({ waitUntil(promessa) { instalacao = promessa; } });
   await instalacao;
+  assert.ok(ambienteTeste.arquivosPrecache.includes("https://site.test/scripts/tela-cheia.js"));
 });
 
 test("não intercepta nem armazena requisições autenticadas ao GitHub", () => {

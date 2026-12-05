@@ -7,7 +7,7 @@
   <link rel="icon" type="image/svg+xml" href="../favicons/rpg/favicon.svg">
   <title>Ficha de Personagem Jogável | RPG</title>
   <link rel="stylesheet" href="../css/styles.css?v=18">
-  <link rel="stylesheet" href="../css/ficha-rpg.css?v=38">
+  <link rel="stylesheet" href="../css/ficha-rpg.css?v=39">
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -216,6 +216,7 @@
   </aside>
 
   <!-- Dependências compartilhadas devem carregar antes do script da página e manter a mesma ordem na ficha editável. -->
+  <script src="../scripts/tela-cheia.js?v=1"></script>
   <script src="../scripts/armazenamento-fichas.js?v=1"></script>
   <script src="../scripts/retrato-ficha.js?v=1"></script>
   <script src="../scripts/metadados-ficha.js?v=2"></script>
@@ -225,38 +226,6 @@
   <script src="../scripts/progressao-ficha.js?v=14"></script>
   <script src="../scripts/repositorio-fichas.js?v=5"></script>
   <script>
-    const botaoTelaCheia = document.querySelector(".botao-tela-cheia");
-    const statusTelaCheia = document.querySelector(".status-tela-cheia");
-
-    function atualizarTelaCheia() {
-      const ativa = Boolean(document.fullscreenElement);
-      botaoTelaCheia.textContent = ativa ? "Sair da tela cheia" : "Tela cheia";
-      botaoTelaCheia.setAttribute("aria-pressed", String(ativa));
-      botaoTelaCheia.hidden = ativa;
-    }
-
-    botaoTelaCheia.addEventListener("click", async () => {
-      statusTelaCheia.hidden = true;
-      if (!document.fullscreenEnabled || !document.documentElement.requestFullscreen) {
-        statusTelaCheia.textContent = "Tela cheia indisponível neste navegador.";
-        statusTelaCheia.hidden = false;
-        return;
-      }
-
-      try {
-        if (document.fullscreenElement) {
-          await document.exitFullscreen();
-        } else {
-          await document.documentElement.requestFullscreen();
-        }
-      } catch (erro) {
-        statusTelaCheia.textContent = `Não foi possível alterar a tela cheia: ${erro.message}`;
-        statusTelaCheia.hidden = false;
-      }
-    });
-
-    document.addEventListener("fullscreenchange", atualizarTelaCheia);
-
     // Os nomes também definem as chaves persistidas; mudanças exigem compatibilidade com fichas antigas e a ficha editável.
     const pericias = {
       esquerdo: ["Acrobacia", "Animais", "Aptidão", "Atletismo", "Bruxaria", "Carisma", "Crime", "Disciplina", "Enganação", "Furtividade"],

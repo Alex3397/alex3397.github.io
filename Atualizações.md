@@ -1,19 +1,19 @@
 # Atualizações a serem feitas
 
 ## Correções
+- [ ] Confirmar no tablet a correção do fundo dourado nos pop-ups de seleção e importação. Eles usam a mesma decoração corrigida do painel de rolagem. (Continua com problema) (Talvez o problema seja um tablet velho pra caralho)
+- [ ] Confirmar no tablet a correção do fundo dourado no painel de rolagem, inclusive ao jogar d2. A camada decorativa foi reestruturada e testada em navegador de desktop. (Continua com problema)
 - [x] Converter a imagem em base64 só pra enviar para o storage local, nos jsons o retrato deve ser uma url da foto. *
 - [x] Baixar todos os dados do repositório para ficarem salvos localmente. Tentar transformar o site em um aplicativo de navegador para ver se dá pra usar completamente offline. *
 - [x] Remover os campos editáveis do cartão jogável, exceto Vida e Determinação atuais; manter os equipamentos editáveis e exibir o retrato sem input. *
 - [x] Arrumar as proporções da ficha de criação de personagem no celular (971 x 390) e tablet (1300 x 700) para ficar com as mesmas proporções da ficha jogável. O cartão editável tem rolagem própria para manter os controles acessíveis. *
-- [ ] Confirmar no tablet a correção do fundo dourado no painel de rolagem, inclusive ao jogar d2. A camada decorativa foi reestruturada e testada em navegador de desktop.
 - [x] Corrigir a busca dos detalhes de habilidades quando o acesso direto ou a listagem do GitHub falhar; testar também a alternativa pela API e o resumo local.
-- [ ] Confirmar no tablet a correção do fundo dourado nos pop-ups de seleção e importação. Eles usam a mesma decoração corrigida do painel de rolagem.
 - [x] Remover esse texto: "Toque em um dado para jogar. Mantenha pressionado para selecionar vários."
 
 ## Tweaks
-- [ ] Poder dar zoom na ficha de personagem.
+- [x] Poder dar zoom na ficha de personagem.
 - [ ] Colocar armas, rituais e armaduras na horizontal, reduzir a quando de coisa na tela, colocar imagem da armadura, ritual e arma. Deixar bonito igual a parte do personagem. Tirar as informações de json da ficha.
-- [ ] Mudar o background do personagem para uma coisa mais agressiva. Fazer backgrounds temáticos com base na afinidade do personagem.
+- [ ] Mudar o background do personagem para uma coisa mais agressiva.
 - [ ] Mudar a moldura da ficha para usar os símbolos de letras ao invés do svg do currículo.
 
 ## Features
@@ -24,6 +24,7 @@
 - [ ] Quando o usuário for usar uma habilidade ele deve poder segurar ela para usar em conjunto com outros dados e gastar os pontos de sanidade automáticamente quando os dados são lançados.
 
 ## Novas Ideias
+- [ ] Fazer backgrounds temáticos com base na afinidade do personagem.
 - [ ] Concluir o salvamento automático das fichas neste repositório, com autenticação e resolução de conflitos.
 
   **O que já foi feito:**

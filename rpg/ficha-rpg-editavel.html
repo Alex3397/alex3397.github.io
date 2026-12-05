@@ -7,7 +7,7 @@
   <link rel="icon" type="image/svg+xml" href="../favicons/rpg/favicon.svg">
   <title>Ficha de Personagem Editável | RPG</title>
   <link rel="stylesheet" href="../css/styles.css?v=18">
-  <link rel="stylesheet" href="../css/ficha-rpg.css?v=38">
+  <link rel="stylesheet" href="../css/ficha-rpg.css?v=39">
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,6 +17,10 @@
 <body class="corpo ficha-pagina">
   <main class="moldura ficha-moldura">
     <div class="cv ficha-cv">
+      <div class="controle-tela-cheia">
+        <button class="botao-ficha botao-tela-cheia" type="button" aria-pressed="false">Tela cheia</button>
+        <p class="status-tela-cheia" role="status" hidden></p>
+      </div>
       <details class="painel-progressao" aria-label="Progressão do personagem">
         <summary class="resumo-progressao" aria-live="polite">Carregando progressão...</summary>
         <div class="conteudo-progressao">
@@ -160,6 +164,7 @@
   </dialog>
 
   <!-- Dependências compartilhadas devem carregar antes do script da página e manter a mesma ordem na ficha jogável. -->
+  <script src="../scripts/tela-cheia.js?v=1"></script>
   <script src="../scripts/armazenamento-fichas.js?v=1"></script>
   <script src="../scripts/retrato-ficha.js?v=1"></script>
   <script src="../scripts/metadados-ficha.js?v=2"></script>
