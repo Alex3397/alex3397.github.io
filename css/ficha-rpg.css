@@ -81,7 +81,14 @@
 
 @media (max-width: 860px) {
   .ficha-moldura {
-    --espessura-moldura: 6px;
+    --espessura-moldura: 14px;
+    --tamanho-ritual-moldura: calc(3 * var(--espessura-moldura));
+    padding: var(--espessura-moldura);
+    border-radius: 18px;
+  }
+
+  .ficha-pagina:not(.ficha-jogavel) .painel-progressao {
+    margin-inline: calc(var(--tamanho-ritual-moldura) - var(--espessura-moldura));
   }
 }
 
@@ -2438,6 +2445,10 @@
   .controle-tela-cheia {
     display: block;
   }
+
+  .ficha-jogavel .controle-tela-cheia {
+    left: calc(var(--tamanho-ritual-moldura) + 4px);
+  }
 }
 
 .cabecalho-rolagem {
@@ -3125,6 +3136,24 @@
   }
 }
 
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+  .ficha-pagina {
+    --fonte-pericia: clamp(18px, calc(var(--altura-base-ficha) * 0.024), 22px);
+  }
+
+  .ficha-pagina .grade-pericias {
+    container-type: inline-size;
+  }
+
+  .ficha-pagina .pericia {
+    font-size: clamp(14px, calc(5.32cqw - 5.11px), var(--fonte-pericia));
+  }
+
+  .ficha-pagina:not(.ficha-jogavel) .pericia.progressao-destacada {
+    font-size: clamp(14px, calc(5.32cqw - 8.3px), var(--fonte-pericia));
+  }
+}
+
 @media (min-width: 1281px), (min-width: 1101px) and (hover: hover) and (pointer: fine) {
   .ficha-pagina:not(.ficha-jogavel) .titulo-poder {
     min-height: 30px;
@@ -3241,8 +3270,13 @@
   }
 
   .ficha-pagina > .ficha-moldura {
-    --espessura-moldura: 8px;
-    padding: 8px;
+    --espessura-moldura: 14px;
+    --tamanho-ritual-moldura: calc(3 * var(--espessura-moldura));
+    padding: var(--espessura-moldura);
+  }
+
+  .ficha-pagina:not(.ficha-jogavel) .painel-progressao {
+    margin-inline: calc(var(--tamanho-ritual-moldura) - var(--espessura-moldura));
   }
 
   .ficha-pagina .ficha-cv {
@@ -3551,9 +3585,7 @@
   }
 
   .ficha-pagina:not(.ficha-jogavel) > .ficha-moldura {
-    --espessura-moldura: 4px;
     min-height: 0;
-    padding: 4px;
   }
 
   .ficha-pagina:not(.ficha-jogavel) .ficha-cv {

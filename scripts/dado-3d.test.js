@@ -4,7 +4,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
 
-function ambiente() {
+function ambiente(aleatorio = () => 0.5) {
   const contextoCanvas = new Proxy({}, { get: () => () => {} });
   const canvas = () => ({ style: {}, classList: { toggle() {} }, getContext: () => contextoCanvas });
   const area = { hidden: true, children: [], replaceChildren(...filhos) { this.children = filhos; } };
@@ -12,7 +12,7 @@ function ambiente() {
   const painel = { hidden: true, getBoundingClientRect: () => ({}) };
   const janela = { innerWidth: 800, innerHeight: 600, addEventListener() {}, removeEventListener() {} };
   const matematica = Object.create(Math);
-  matematica.random = () => 0.125;
+  matematica.random = aleatorio;
   let quadro;
   const observador = class { observe() {} disconnect() {} };
   const contexto = vm.createContext({
@@ -30,20 +30,61 @@ function ambiente() {
   return { area, ficha, painel, janela, dados, posicoes, quadro: (instante) => quadro(instante) };
 }
 
-test("lança dados pelas quatro bordas e mantém as posições finais", () => {
+test("lança dados pelas laterais e pela base, sem lançar pelo topo", () => {
   const a = ambiente();
   const parar = a.janela.animarDados3D(a.dados, true, a);
-  const [esquerda, direita, topo, base] = a.posicoes();
-  assert.equal(esquerda[0], 0);
+  const [direita, base, esquerda] = a.posicoes();
   assert.ok(Math.abs(direita[0] + direita[2] - 800) < 0.001);
-  assert.equal(topo[1], 0);
   assert.ok(Math.abs(base[1] + base[2] - 600) < 0.001);
+  assert.equal(esquerda[0], 0);
+  assert.ok(a.posicoes().every(([, y]) => y > 0));
   a.quadro(1000);
   a.quadro(2800);
   const finais = a.posicoes();
   assert.ok(finais.every(([x, y, tamanho]) => x >= 0 && y >= 0 && x + tamanho <= 800 && y + tamanho <= 600));
   parar();
   assert.equal(a.area.children.length, 0);
+});
+
+test("dados colidem entre si e invertem a direção", () => {
+  let chamada = 0;
+  const a = ambiente(() => chamada++ === 0 ? 0.1 : 0.5);
+  const parar = a.janela.animarDados3D(a.dados.slice(0, 2), true, a);
+  a.quadro(1000);
+  a.quadro(1350);
+  const antes = a.posicoes();
+  a.quadro(1500);
+  const depois = a.posicoes();
+  assert.ok(depois[0][0] < antes[0][0]);
+  assert.ok(depois[1][0] > antes[1][0]);
+  const distancia = Math.hypot(depois[1][0] - depois[0][0], depois[1][1] - depois[0][1]);
+  assert.ok(distancia >= depois[0][2] * 0.8 - 1);
+  parar();
+});
+
+test("dados ricocheteiam nas bordas da tela", () => {
+  const a = ambiente();
+  const parar = a.janela.animarDados3D(a.dados.slice(0, 1), true, a);
+  a.quadro(1000);
+  a.quadro(1800);
+  const antes = a.posicoes()[0][0];
+  a.quadro(2100);
+  const depois = a.posicoes()[0][0];
+  assert.ok(depois > antes);
+  parar();
+});
+
+test("evita que os dados fiquem atrás do painel de resultados", () => {
+  let chamada = 0;
+  const a = ambiente(() => chamada++ === 0 ? 0.8 : 0.5);
+  a.painel.hidden = false;
+  a.painel.getBoundingClientRect = () => ({ left: 0, right: 360, top: 360, bottom: 600 });
+  const parar = a.janela.animarDados3D(a.dados.slice(0, 1), true, a);
+  a.quadro(1000);
+  a.quadro(2800);
+  const [x, y, tamanho] = a.posicoes()[0];
+  assert.ok(x >= 360 || y + tamanho <= 360);
+  parar();
 });
 
 test("mantém dados anteriores parados quando apenas o dano é animado", () => {

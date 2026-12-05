@@ -4,7 +4,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
 
-function ambiente() {
+function ambiente(classe = "controle-tela-cheia") {
   const eventos = {};
   const botao = {
     hidden: false,
@@ -20,7 +20,7 @@ function ambiente() {
     fullscreenEnabled: true,
     fullscreenElement: null,
     documentElement: {},
-    querySelector() { return controle; },
+    querySelector(seletor) { return seletor.split(", ").includes(`.${classe}`) ? controle : null; },
     addEventListener(tipo, funcao) { eventos[tipo] = funcao; }
   };
   documento.documentElement.requestFullscreen = async () => {
@@ -42,6 +42,18 @@ test("ativa a tela cheia e restaura o controle quando o navegador sai dela", asy
   assert.equal(a.botao.hidden, false);
   assert.equal(a.botao.textContent, "Tela cheia");
   assert.equal(a.botao["aria-pressed"], "false");
+});
+
+test("encontra os controles do menu e da ficha editável", async () => {
+  for (const classe of ["controle-tela-cheia-menu-ficha", "controle-tela-cheia-ficha-editavel"]) {
+    const a = ambiente(classe);
+    await a.eventos.click();
+    assert.equal(a.documento.fullscreenElement, a.documento.documentElement);
+    assert.equal(a.controle.hidden, true);
+    a.documento.fullscreenElement = null;
+    a.eventos.fullscreenchange();
+    assert.equal(a.controle.hidden, false);
+  }
 });
 
 test("informa quando tela cheia não é suportada ou a solicitação falha", async () => {

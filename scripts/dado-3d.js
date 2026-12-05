@@ -236,7 +236,7 @@
     }
   }
 
-  function posicionarDados(cenas, area, ficha, painel, progresso, somenteDano) {
+  function posicionarDados(cenas, area, ficha, painel) {
     // Distribui os dados na parte visível da ficha, evitando sobrepor o painel de resultados quando possível.
     const cartao = ficha.getBoundingClientRect();
     const esquerda = Math.max(0, cartao.left);
@@ -267,48 +267,130 @@
     const celula = tamanho;
     tamanho *= 0.76;
     const origemY = topo + (altura - linhas * celula) / 2;
-    const refletir = (valor, limite) => {
-      if (limite <= 0) return 0;
-      const periodo = 2 * limite;
-      const posicao = ((valor % periodo) + periodo) % periodo;
-      return posicao <= limite ? posicao : periodo - posicao;
-    };
     cenas.forEach((cena, indice) => {
       const linha = Math.floor(indice / colunas);
       const quantidadeNaLinha = Math.min(colunas, cenas.length - linha * colunas);
       const origemX = esquerda + (largura - quantidadeNaLinha * celula) / 2;
       const x = origemX + (indice % colunas) * celula + cena.posicaoX * (celula - tamanho);
       const y = origemY + linha * celula + cena.posicaoY * (celula - tamanho);
-      const progressoDado = somenteDano && !cena.dano && !cena.cura ? 1 : progresso;
       const limiteX = Math.max(0, window.innerWidth - tamanho);
       const limiteY = Math.max(0, window.innerHeight - tamanho);
-      const inicioX = cena.lado === 0 ? 0 : cena.lado === 1 ? limiteX : cena.entrada * limiteX;
-      const inicioY = cena.lado === 2 ? 0 : cena.lado === 3 ? limiteY : cena.entrada * limiteY;
-      const oscilacao = Math.sin(progressoDado * Math.PI * 4) * progressoDado * (1 - progressoDado);
-      const animadoX = refletir(inicioX + (x - inicioX) * progressoDado + cena.velocidadeX * largura * oscilacao, limiteX);
-      const animadoY = refletir(inicioY + (y - inicioY) * progressoDado + cena.velocidadeY * altura * oscilacao, limiteY);
+      if (cena.imovel) {
+        cena.x = x;
+        cena.y = y;
+      } else if (cena.x === undefined) {
+        cena.x = cena.lado === 0 ? 0 : cena.lado === 1 ? limiteX : cena.entrada * limiteX;
+        cena.y = cena.lado === 2 ? limiteY : cena.entrada * limiteY;
+        if (!painel.hidden) {
+          if (cena.lado === 0 && painelRetangulo.left < tamanho && cena.y + tamanho > painelRetangulo.top) {
+            cena.y = Math.max(0, painelRetangulo.top - tamanho);
+          }
+          if (cena.lado === 2 && cena.x < painelRetangulo.right && cena.x + tamanho > painelRetangulo.left
+              && painelRetangulo.right <= limiteX) {
+            cena.x = painelRetangulo.right;
+          }
+        }
+      }
+      cena.x = Math.max(0, Math.min(limiteX, cena.x));
+      cena.y = Math.max(0, Math.min(limiteY, cena.y));
+      cena.tamanho = tamanho;
       cena.canvasFicha.style.width = `${tamanho}px`;
       cena.canvasFicha.style.height = `${tamanho}px`;
-      cena.canvasFicha.style.transform = `translate(${animadoX}px, ${animadoY}px)`;
+      cena.canvasFicha.style.transform = `translate(${cena.x}px, ${cena.y}px)`;
     });
   }
 
+  function simularDados(cenas, painel, intervalo, progresso) {
+    const passos = Math.max(1, Math.ceil(intervalo * 120));
+    const dt = intervalo / passos;
+    const obstaculo = painel.hidden ? null : painel.getBoundingClientRect();
+    for (let passo = 0; passo < passos; passo += 1) {
+      const progressoPasso = progresso - (intervalo - passo * dt) / 1.8;
+      const amortecimento = Math.pow(progressoPasso < 0.72 ? 0.92 : 0.005, dt);
+      for (const cena of cenas) {
+        if (cena.imovel) continue;
+        cena.x += cena.velocidadeX * dt;
+        cena.y += cena.velocidadeY * dt;
+        cena.velocidadeX *= amortecimento;
+        cena.velocidadeY *= amortecimento;
+        const limiteX = Math.max(0, window.innerWidth - cena.tamanho);
+        const limiteY = Math.max(0, window.innerHeight - cena.tamanho);
+        if (cena.x < 0 || cena.x > limiteX) {
+          cena.x = Math.max(0, Math.min(limiteX, cena.x));
+          cena.velocidadeX *= -0.8;
+        }
+        if (cena.y < 0 || cena.y > limiteY) {
+          cena.y = Math.max(0, Math.min(limiteY, cena.y));
+          cena.velocidadeY *= -0.8;
+        }
+        if (obstaculo && cena.x < obstaculo.right && cena.x + cena.tamanho > obstaculo.left
+            && cena.y < obstaculo.bottom && cena.y + cena.tamanho > obstaculo.top) {
+          const saidas = [
+            { distancia: cena.x + cena.tamanho - obstaculo.left, eixo: "x", posicao: obstaculo.left - cena.tamanho, sinal: -1 },
+            { distancia: obstaculo.right - cena.x, eixo: "x", posicao: obstaculo.right, sinal: 1 },
+            { distancia: cena.y + cena.tamanho - obstaculo.top, eixo: "y", posicao: obstaculo.top - cena.tamanho, sinal: -1 },
+            { distancia: obstaculo.bottom - cena.y, eixo: "y", posicao: obstaculo.bottom, sinal: 1 }
+          ].filter((saida) => saida.posicao >= 0 && saida.posicao <= (saida.eixo === "x" ? limiteX : limiteY))
+            .sort((a, b) => a.distancia - b.distancia);
+          if (saidas.length) {
+            const saida = saidas[0];
+            const velocidade = saida.eixo === "x" ? "velocidadeX" : "velocidadeY";
+            cena[saida.eixo] = saida.posicao;
+            if (cena[velocidade] * saida.sinal < 0) cena[velocidade] *= -0.8;
+          }
+        }
+      }
+      for (let i = 0; i < cenas.length; i += 1) {
+        for (let j = i + 1; j < cenas.length; j += 1) {
+          const a = cenas[i], b = cenas[j];
+          if (a.imovel && b.imovel) continue;
+          const dx = b.x + b.tamanho / 2 - a.x - a.tamanho / 2;
+          const dy = b.y + b.tamanho / 2 - a.y - a.tamanho / 2;
+          const distancia = Math.hypot(dx, dy);
+          const distanciaMinima = (a.tamanho + b.tamanho) * 0.4;
+          if (distancia >= distanciaMinima) continue;
+          const nx = distancia ? dx / distancia : 1;
+          const ny = distancia ? dy / distancia : 0;
+          const massaA = a.imovel ? 0 : 1;
+          const massaB = b.imovel ? 0 : 1;
+          const massaTotal = massaA + massaB;
+          const sobreposicao = distanciaMinima - distancia;
+          a.x -= nx * sobreposicao * massaA / massaTotal;
+          a.y -= ny * sobreposicao * massaA / massaTotal;
+          b.x += nx * sobreposicao * massaB / massaTotal;
+          b.y += ny * sobreposicao * massaB / massaTotal;
+          const aproximacao = (b.velocidadeX - a.velocidadeX) * nx + (b.velocidadeY - a.velocidadeY) * ny;
+          if (aproximacao < 0) {
+            const impulso = -1.8 * aproximacao / massaTotal;
+            a.velocidadeX -= impulso * nx * massaA;
+            a.velocidadeY -= impulso * ny * massaA;
+            b.velocidadeX += impulso * nx * massaB;
+            b.velocidadeY += impulso * ny * massaB;
+          }
+        }
+      }
+    }
+  }
+
   window.animarDados3D = (dados, comAnimacao, { area, ficha, painel, somenteDano = false }) => {
-    const ladoInicial = Math.floor(Math.random() * 4);
+    const ladoInicial = Math.floor(Math.random() * 3);
     const cenas = dados.map((dado, indice) => ({
       ...dado,
       modelo: criarModelo(dado.lados <= 20 && dado.lados % 2 === 0 ? dado.lados : 20),
       contexto: dado.canvas.getContext("2d"),
       canvasFicha: document.createElement("canvas"),
       fase: indice * 0.7,
-      lado: (ladoInicial + indice) % 4,
-      entrada: Math.random(),
+      lado: (ladoInicial + indice) % 3,
+      entrada: (Math.random() + Math.floor(indice / 3) * 0.618) % 1,
       posicaoX: Math.random(),
       posicaoY: Math.random(),
-      velocidadeX: (Math.random() - 0.5) * 1.5,
-      velocidadeY: (Math.random() - 0.5) * 1.5
+      imovel: !comAnimacao || (somenteDano && !dado.dano && !dado.cura)
     }));
     cenas.forEach((cena) => {
+      const velocidade = 750 + Math.random() * 250;
+      const desvio = (Math.random() - 0.5) * velocidade;
+      cena.velocidadeX = cena.imovel ? 0 : cena.lado === 0 ? velocidade : cena.lado === 1 ? -velocidade : desvio;
+      cena.velocidadeY = cena.imovel ? 0 : cena.lado === 2 ? -velocidade : desvio;
       cena.canvasFicha.classList.toggle("dado-critico", Boolean(cena.critico && !cena.dano && !cena.cura));
       cena.canvasFicha.classList.toggle("dado-critico-dano", Boolean(cena.critico && cena.dano));
       cena.canvasFicha.classList.toggle("dado-critico-cura", Boolean(cena.critico && cena.cura));
@@ -324,9 +406,10 @@
     // A função de limpeza abaixo desconecta observadores e eventos ao substituir ou fechar a rolagem.
     const duracao = comAnimacao ? 1800 : 0;
     let inicio;
+    let ultimoInstante;
     let quadro;
     let progressoAtual = duracao ? 0 : 1;
-    const reposicionar = () => posicionarDados(cenas, area, ficha, painel, progressoAtual, somenteDano);
+    const reposicionar = () => posicionarDados(cenas, area, ficha, painel);
     const observadorTamanho = new ResizeObserver(reposicionar);
     observadorTamanho.observe(ficha);
     observadorTamanho.observe(ficha.parentElement);
@@ -344,6 +427,11 @@
     function animar(instante) {
       if (inicio === undefined) inicio = instante;
       progressoAtual = duracao ? Math.min((instante - inicio) / duracao, 1) : 1;
+      if (ultimoInstante !== undefined && duracao && !area.hidden) {
+        const intervalo = Math.max(0, Math.min(instante, inicio + duracao) - ultimoInstante) / 1000;
+        simularDados(cenas, painel, intervalo, progressoAtual);
+      }
+      ultimoInstante = instante;
       cenas.forEach((cena) => {
         const progressoDado = somenteDano && !cena.dano && !cena.cura ? 1 : progressoAtual;
         desenhar(cena.contexto, cena, progressoDado, cena.fase);
