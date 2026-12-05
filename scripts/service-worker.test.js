@@ -98,7 +98,7 @@ test("instala mesmo quando o CSS repete URLs de fontes", async () => {
 
 test("busca imagens decorativas no cache antes da rede e baixa quando faltam", async () => {
   const a = ambiente();
-  const cache = await a.caches.open("site-v39");
+  const cache = await a.caches.open("site-v43");
   const url = "https://site.test/rpg/rituais/otimizados/ritual-01.webp";
   await cache.put(url, new Response("imagem salva"));
   async function buscar(endereco) {
@@ -128,6 +128,7 @@ test("reutiliza retrato inalterado e baixa novamente quando seu conteúdo muda",
       { type: "blob", path: "rpg/imagensPersonagens/heroi.png", sha: shaImagem }
     ]
   });
+
   a.definirArvore(arvore("v1", "imagem1"));
   await a.atualizar();
   let resposta;
@@ -144,6 +145,55 @@ test("reutiliza retrato inalterado e baixa novamente quando seu conteúdo muda",
   a.definirArvore(arvore("v3", "imagem2"));
   await a.atualizar();
   assert.equal(a.requisicoes.filter((url) => url.includes("/imagensPersonagens/heroi.png")).length, 2);
+});
+
+test("guarda offline retratos referenciados pelo JSON mesmo com nomes diferentes da ficha", async () => {
+  const a = ambiente();
+  a.imagemDisponivel(true);
+  const caminho = "rpg/imagensPersonagens/retrato-abcd.png";
+  a.definirConteudo(() => ({ retrato: "imagensPersonagens/retrato-abcd.png" }));
+  a.definirArvore({
+    sha: "v-retrato",
+    tree: [
+      { type: "tree", path: "rpg/personagens" },
+      { type: "blob", path: "rpg/personagens/ficha-heroi.json", sha: "ficha" },
+      { type: "blob", path: caminho, sha: "imagem" }
+    ]
+  });
+  await a.atualizar();
+  const cache = await a.caches.open("site-v43");
+  assert.equal(await (await cache.match(`https://site.test/${caminho}`)).text(), "retrato");
+});
+
+test("não troca o snapshot offline quando falta o retrato referenciado", async () => {
+  const a = ambiente();
+  await a.atualizar();
+  a.definirConteudo(() => ({ retrato: "imagensPersonagens/retrato-ausente.png" }));
+  a.definirArvore({
+    sha: "v-sem-retrato",
+    tree: [
+      { type: "tree", path: "rpg/personagens" },
+      { type: "blob", path: "rpg/personagens/ficha-heroi.json", sha: "alterada" }
+    ]
+  });
+  await assert.rejects(a.atualizar(), /Retrato ausente/);
+  const url = "https://raw.githubusercontent.com/Alex3397/alex3397.github.io/master/rpg/personagens/ficha-heroi.json";
+  assert.equal((await (await a.offline(url)).json()).versao, "versao1");
+});
+
+test("mantém obrigatório o retrato referenciado por outra ficha", async () => {
+  const a = ambiente();
+  a.definirConteudo((url) => url.includes("ficha-heroi.json")
+    ? { retrato: "imagensPersonagens/retrato-alias.png" } : {});
+  a.definirArvore({
+    sha: "v-referencia",
+    tree: [
+      { type: "tree", path: "rpg/personagens" },
+      { type: "blob", path: "rpg/personagens/ficha-heroi.json", sha: "hero" },
+      { type: "blob", path: "rpg/personagens/ficha-retrato-alias.json", sha: "alias" }
+    ]
+  });
+  await assert.rejects(a.atualizar(), /Retrato ausente/);
 });
 
 test("não intercepta nem armazena requisições autenticadas ao GitHub", () => {

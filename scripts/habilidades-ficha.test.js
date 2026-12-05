@@ -230,7 +230,7 @@ test("ajusta a largura de valores não editáveis, inclusive quando estão vazio
   const campo = (placeholder) => ({
     value: "", dataset: { placeholder },
     style: { removeProperty() {} },
-    parentElement: { style: { removeProperty() {} } }
+    parentElement: { dataset: {}, style: { removeProperty() {} } }
   });
   const custo = campo("Custo");
   const classe = campo("Classe");
@@ -239,6 +239,7 @@ test("ajusta a largura de valores não editáveis, inclusive quando estão vazio
   const medidor = { measureText(texto) { medidos.push(texto); return { width: texto.length * 5 }; } };
   const contexto = vm.createContext({
     getComputedStyle: estilo,
+    progressaoClasses: require("./progressao-classes.js"),
     document: { querySelector: () => ({ clientWidth: 500, querySelector: () => ({ getBoundingClientRect: () => ({ width: 50 }) }) }) }
   });
   vm.runInContext(fs.readFileSync(path.join(__dirname, "habilidades-ficha.js"), "utf8"), contexto);

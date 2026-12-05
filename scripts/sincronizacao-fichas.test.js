@@ -1,0 +1,213 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const { createHash, webcrypto } = require("node:crypto");
+const sincronizacao = require("./sincronizacao-fichas.js");
+
+if (!globalThis.crypto) globalThis.crypto = webcrypto;
+
+function ambiente() {
+  const dados = new Map();
+  const arquivos = new Map();
+  const requisicoes = [];
+  let confirmar = true;
+  let escolha = "local";
+  let falharPut = false;
+  let antesDoPut;
+  let numero = 0;
+  const armazenamento = {
+    async ler(id) { return structuredClone(dados.get(id)); },
+    async salvar(id, valor) { dados.set(id, structuredClone(valor)); },
+    novoId() { return `local-${String(++numero).padStart(32, "0")}`; },
+    async escolherVersaoRemota(id, novoId, ficha, meta, anterior) {
+      dados.set(novoId, structuredClone(ficha));
+      dados.set(`sincronizacao:${novoId}`, structuredClone(meta));
+      dados.set(`sincronizacao:${id}`, { ...structuredClone(anterior), ativo: false });
+    }
+  };
+  const shaGit = (bytes) => createHash("sha1").update(`blob ${bytes.length}\0`).update(bytes).digest("hex");
+  function definirArquivo(caminho, bytes) {
+    bytes = Buffer.from(bytes);
+    const sha = shaGit(bytes);
+    arquivos.set(caminho, { bytes, sha });
+    return sha;
+  }
+  async function buscar(url, opcoes) {
+    requisicoes.push({ url, opcoes });
+    const caminho = decodeURIComponent(new URL(url).pathname.split("/contents/")[1] || "");
+    if (url.includes("/git/blobs/")) {
+      const sha = url.split("/").pop();
+      const arquivo = [...arquivos.values()].find((item) => item.sha === sha);
+      return Response.json({ encoding: "base64", content: arquivo.bytes.toString("base64") });
+    }
+    if (opcoes.method === "PUT") {
+      if (antesDoPut) await antesDoPut(caminho);
+      if (falharPut) return new Response("", { status: 503 });
+      const corpo = JSON.parse(opcoes.body);
+      const anterior = arquivos.get(caminho);
+      if ((anterior && anterior.sha !== corpo.sha) || (!anterior && corpo.sha)) return new Response("", { status: 409 });
+      const sha = definirArquivo(caminho, Buffer.from(corpo.content, "base64"));
+      return Response.json({ content: { sha } });
+    }
+    const arquivo = arquivos.get(caminho);
+    return arquivo ? Response.json({ type: "file", sha: arquivo.sha }) : new Response("", { status: 404 });
+  }
+  const avisos = [];
+  const motor = sincronizacao.criar({
+    armazenamento, buscar, token: () => "token-de-teste",
+    escolher: async () => escolha,
+    confirmarNova: async () => confirmar,
+    converterPng: async () => new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10, 1]),
+    validar: (ficha) => Boolean(ficha && ficha.identificacao),
+    avisar: (mensagem) => avisos.push(mensagem),
+    locks: { request: async (_nome, funcao) => funcao() }
+  });
+  return {
+    armazenamento, dados, arquivos, requisicoes, avisos, motor, definirArquivo,
+    confirmar: (valor) => { confirmar = valor; },
+    escolher: (valor) => { escolha = valor; },
+    falhar: (valor) => { falharPut = valor; },
+    antesDoPut: (funcao) => { antesDoPut = funcao; }
+  };
+}
+
+const id = "local-11111111111111111111111111111111";
+const ficha = () => ({ identificacao: { nome: "Heroína", nivel: "1" }, retrato: "data:image/png;base64,AAAA", origemRepositorio: null });
+const destino = `rpg/personagens/ficha-heroina-${id.slice(6)}.json`;
+
+test("confirma publicação, envia retrato antes da ficha e não reenvia versão inalterada", async () => {
+  const a = ambiente();
+  await a.armazenamento.salvar(id, ficha());
+  a.confirmar(false);
+  await a.motor.executar(id, true);
+  assert.equal(a.arquivos.size, 0);
+  a.confirmar(true);
+  await a.motor.executar(id, true);
+  const puts = a.requisicoes.filter((r) => r.opcoes.method === "PUT");
+  assert.equal(puts.length, 2);
+  assert.match(puts[0].url, /imagensPersonagens/);
+  assert.match(puts[1].url, /personagens/);
+  const remota = JSON.parse(a.arquivos.get(destino).bytes);
+  assert.match(remota.retrato, /^imagensPersonagens\/retrato-[a-f0-9]{64}\.png$/);
+  assert.equal((await a.armazenamento.ler(id)).retrato, ficha().retrato);
+  await a.motor.executar(id);
+  assert.equal(a.requisicoes.filter((r) => r.opcoes.method === "PUT").length, 2);
+  assert.ok(a.requisicoes.every((r) => r.opcoes.headers.Authorization === "Bearer token-de-teste"));
+});
+
+test("detecta conflito e preserva as duas versões quando a decisão é adiada", async () => {
+  const a = ambiente();
+  await a.armazenamento.salvar(id, ficha());
+  await a.motor.executar(id, true);
+  const remota = { ...ficha(), identificacao: { nome: "Remota", nivel: "2" } };
+  a.definirArquivo(destino, JSON.stringify(remota));
+  const local = { ...ficha(), identificacao: { nome: "Local", nivel: "3" } };
+  await a.armazenamento.salvar(id, local);
+  a.escolher("cancelar");
+  await a.motor.executar(id);
+  assert.deepEqual(await a.armazenamento.ler(id), local);
+  const conflito = await a.armazenamento.ler(`conflito-sincronizacao:${id}`);
+  assert.deepEqual(conflito.local, local);
+  assert.deepEqual(conflito.remoto, remota);
+  assert.equal(JSON.parse(a.arquivos.get(destino).bytes).identificacao.nome, "Remota");
+  const chamadas = a.requisicoes.length;
+  await a.motor.executar(id);
+  assert.equal(a.requisicoes.length, chamadas);
+});
+
+test("versão remota cria cópia sem apagar a local nem reenviar a antiga", async () => {
+  const a = ambiente();
+  await a.armazenamento.salvar(id, ficha());
+  await a.motor.executar(id, true);
+  a.definirArquivo(destino, JSON.stringify({ ...ficha(), identificacao: { nome: "Remota", nivel: "4" } }));
+  a.escolher("remoto");
+  await a.motor.executar(id);
+  const novoId = "local-00000000000000000000000000000001";
+  assert.equal((await a.armazenamento.ler(id)).identificacao.nome, "Heroína");
+  assert.equal((await a.armazenamento.ler(novoId)).identificacao.nome, "Remota");
+  assert.equal((await a.armazenamento.ler(`sincronizacao:${id}`)).ativo, false);
+  await a.motor.executar(novoId);
+  assert.equal(JSON.parse(a.arquivos.get(destino).bytes).identificacao.nome, "Remota");
+});
+
+test("guarda o retrato remoto incorporado na cópia local para funcionar offline", async () => {
+  const a = ambiente();
+  await a.armazenamento.salvar(id, ficha());
+  await a.motor.executar(id, true);
+  const remota = JSON.parse(a.arquivos.get(destino).bytes);
+  remota.identificacao.nome = "Remota";
+  a.definirArquivo(destino, JSON.stringify(remota));
+  a.escolher("remoto");
+  await a.motor.executar(id);
+  const copia = await a.armazenamento.ler("local-00000000000000000000000000000001");
+  assert.match(copia.retrato, /^data:image\/png;base64,/);
+  assert.deepEqual(Buffer.from(copia.retrato.split(",")[1], "base64"),
+    a.arquivos.get(`rpg/${remota.retrato}`).bytes);
+});
+
+test("falhas e edições durante o envio mantêm alterações pendentes para nova tentativa", async () => {
+  const a = ambiente();
+  await a.armazenamento.salvar(id, ficha());
+  a.falhar(true);
+  await assert.rejects(a.motor.executar(id, true), /HTTP 503/);
+  assert.deepEqual(await a.armazenamento.ler(id), ficha());
+  a.falhar(false);
+  let alterou = false;
+  a.antesDoPut(async (caminho) => {
+    if (!alterou && caminho === destino) {
+      alterou = true;
+      await a.armazenamento.salvar(id, { ...ficha(), identificacao: { nome: "Editada", nivel: "2" } });
+    }
+  });
+  assert.deepEqual(await a.motor.executar(id), { pendente: true });
+  await a.motor.executar(id);
+  assert.equal(JSON.parse(a.arquivos.get(destino).bytes).identificacao.nome, "Editada");
+});
+
+test("não substitui alteração remota ocorrida depois da comparação", async () => {
+  const a = ambiente();
+  await a.armazenamento.salvar(id, ficha());
+  await a.motor.executar(id, true);
+  const local = { ...ficha(), identificacao: { nome: "Local", nivel: "2" } };
+  await a.armazenamento.salvar(id, local);
+  let alterou = false;
+  a.antesDoPut(async (caminho) => {
+    if (!alterou && caminho === destino) {
+      alterou = true;
+      a.definirArquivo(destino, JSON.stringify({ ...ficha(), identificacao: { nome: "Outro dispositivo", nivel: "3" } }));
+    }
+  });
+  await assert.rejects(a.motor.executar(id), /HTTP 409/);
+  assert.equal(JSON.parse(a.arquivos.get(destino).bytes).identificacao.nome, "Outro dispositivo");
+  assert.deepEqual(await a.armazenamento.ler(id), local);
+});
+
+test("pergunta antes de recriar ficha removida remotamente e preserva a local", async () => {
+  const a = ambiente();
+  await a.armazenamento.salvar(id, ficha());
+  await a.motor.executar(id, true);
+  a.arquivos.delete(destino);
+  a.escolher("remoto");
+  await a.motor.executar(id);
+  assert.equal(a.arquivos.has(destino), false);
+  assert.deepEqual(await a.armazenamento.ler(id), ficha());
+  assert.equal((await a.armazenamento.ler(`sincronizacao:${id}`)).ativo, false);
+  assert.equal((await a.armazenamento.ler(`conflito-sincronizacao:${id}`)).remoto, null);
+});
+
+test("não publica em destino antigo após a ficha ser vinculada a outro arquivo", async () => {
+  const a = ambiente();
+  await a.armazenamento.salvar(id, ficha());
+  await a.motor.executar(id, true);
+  const outra = { ...ficha(), origemRepositorio: { pasta: "Personagens", arquivo: "ficha-outra.json" } };
+  await a.armazenamento.salvar(id, outra);
+  await assert.rejects(a.motor.executar(id), /vinculada a outro arquivo/);
+  assert.deepEqual(await a.armazenamento.ler(id), outra);
+  assert.equal(JSON.parse(a.arquivos.get(destino).bytes).identificacao.nome, "Heroína");
+});
+
+test("não envia uma ficha local inválida", async () => {
+  const a = ambiente();
+  await a.armazenamento.salvar(id, { identificacao: null });
+  await assert.rejects(a.motor.executar(id, true), /ficha local está inválida/);
+  assert.equal(a.requisicoes.length, 0);
+});

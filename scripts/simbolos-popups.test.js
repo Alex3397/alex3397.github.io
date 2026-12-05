@@ -1,5 +1,8 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
 const simbolos = require("./simbolos-popups.js");
 
 function popup(t) {
@@ -37,15 +40,38 @@ test("o sorteio alcança o último símbolo da coleção", (t) => {
   assert.equal(elemento.style["--matiz-simbolo-popup"], "343deg");
 });
 
-test("sorteia um ritual da coleção para o fundo da ficha", (t) => {
+test("sorteia dois rituais diferentes da coleção para o fundo da ficha", (t) => {
   const elemento = popup(t);
   const aleatorio = t.mock.method(Math, "random", () => 0);
   simbolos.sortearFundo(elemento);
-  assert.equal(elemento.style["--ritual-ficha"], 'url("../rpg/rituais/otimizados/ritual-01.webp")');
+  assert.equal(elemento.style["--ritual-ficha-1"], 'url("../rpg/rituais/otimizados/ritual-01.webp")');
+  assert.equal(elemento.style["--ritual-ficha-2"], 'url("../rpg/rituais/otimizados/ritual-02.webp")');
   aleatorio.mock.mockImplementation(() => 0.999999);
   simbolos.sortearFundo(elemento);
-  assert.equal(elemento.style["--ritual-ficha"], 'url("../rpg/rituais/otimizados/ritual-33.webp")');
+  assert.equal(elemento.style["--ritual-ficha-1"], 'url("../rpg/rituais/otimizados/ritual-33.webp")');
+  assert.equal(elemento.style["--ritual-ficha-2"], 'url("../rpg/rituais/otimizados/ritual-32.webp")');
   assert.equal(elemento.children.length, 0);
+});
+
+test("evita os dois rituais anteriores ao reabrir a ficha", (t) => {
+  t.mock.method(Math, "random", () => 0);
+  const dados = new Map();
+  const localStorage = {
+    getItem: (chave) => dados.get(chave) || null,
+    setItem: (chave, valor) => dados.set(chave, valor)
+  };
+  const codigo = fs.readFileSync(path.join(__dirname, "simbolos-popups.js"), "utf8");
+  function abrirFicha() {
+    const contexto = { module: { exports: {} }, localStorage, Math };
+    vm.runInNewContext(codigo, contexto);
+    const elemento = popup(t);
+    contexto.module.exports.sortearFundo(elemento);
+    return [elemento.style["--ritual-ficha-1"], elemento.style["--ritual-ficha-2"]];
+  }
+  const anterior = abrirFicha();
+  const proximo = abrirFicha();
+  assert.notEqual(proximo[0], proximo[1]);
+  assert.ok(proximo.every((ritual) => !anterior.includes(ritual)));
 });
 
 test("tenta a imagem original quando a otimizada falha", (t) => {

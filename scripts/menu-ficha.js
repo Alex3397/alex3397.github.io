@@ -31,10 +31,15 @@ async function carregarListaPersonagens() {
   let erroLocal = "";
   try {
     const fichas = await armazenamentoFichas.listar();
+    await Promise.all(fichas.map(async (ficha) => {
+      const meta = await armazenamentoFichas.ler(`sincronizacao:${ficha.id}`);
+      if (meta?.origem?.pasta === "NPCs") ficha.npc = true;
+      if (meta?.ativo) ficha.origemSincronizada = meta.origem;
+    }));
     if (requisicao !== requisicaoAtual) return;
     fichasLocais = fichas.filter((ficha) => mestre
-      ? ficha.id.startsWith("remoto:npc:")
-      : ficha.id.startsWith("local-") || ficha.id.startsWith("remoto:ficha-"));
+      ? ficha.id.startsWith("remoto:npc:") || ficha.npc
+      : (ficha.id.startsWith("local-") && !ficha.npc) || ficha.id.startsWith("remoto:ficha-"));
     atualizarOpcoes(mestre);
   } catch (erro) {
     if (requisicao !== requisicaoAtual) return;
@@ -70,7 +75,10 @@ function atualizarOpcoes(mestre) {
       .sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"))
       .map((ficha) => new Option(`${ficha.nome.trim() || "Personagem sem nome"} (neste navegador)`, ficha.id)),
     ...arquivosPersonagens
-      .filter((arquivo) => !fichasLocais.some((ficha) => ficha.id === `remoto:${mestre ? "npc:" : ""}${arquivo.name}`))
+      .filter((arquivo) => !fichasLocais.some((ficha) =>
+        ficha.id === `remoto:${mestre ? "npc:" : ""}${arquivo.name}`
+        || (ficha.origemSincronizada?.pasta === pastasFichas[tipoSelecao]
+          && ficha.origemSincronizada.arquivo === arquivo.name)))
       .sort((a, b) => a.name.localeCompare(b.name, "pt-BR"))
       .map((arquivo) => new Option(repositorioFichas.nomeLegivel(arquivo.name), arquivo.name))
   ];
@@ -156,7 +164,8 @@ botaoConfirmarSelecao.addEventListener("click", () => {
   const nomeArquivo = listaPersonagens.value;
   if (fichasLocais.some((ficha) => ficha.id === nomeArquivo)) {
     if (nomeArquivo.startsWith("local-")) {
-      window.location.href = `ficha-rpg-jogavel.html?local=${encodeURIComponent(nomeArquivo)}`;
+      const tipo = tipoSelecao === "mestre" ? "&tipo=npc" : "";
+      window.location.href = `ficha-rpg-jogavel.html?local=${encodeURIComponent(nomeArquivo)}${tipo}`;
     } else {
       const nome = nomeArquivo.slice(tipoSelecao === "mestre" ? "remoto:npc:".length : "remoto:".length);
       const tipo = tipoSelecao === "mestre" ? "&tipo=npc" : "";

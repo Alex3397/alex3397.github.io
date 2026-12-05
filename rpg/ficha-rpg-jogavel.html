@@ -7,7 +7,7 @@
   <link rel="icon" type="image/svg+xml" href="../favicons/rpg/favicon.svg">
   <title>Ficha de Personagem Jogável | RPG</title>
   <link rel="stylesheet" href="../css/styles.css?v=18">
-  <link rel="stylesheet" href="../css/ficha-rpg.css?v=70">
+  <link rel="stylesheet" href="../css/ficha-rpg.css?v=74">
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -221,18 +221,20 @@
   <!-- Dependências compartilhadas devem carregar antes do script da página e manter a mesma ordem na ficha editável. -->
   <script src="../scripts/moldura-simbolos.js?v=4"></script>
   <script src="../scripts/tela-cheia.js?v=2"></script>
-  <script src="../scripts/armazenamento-fichas.js?v=1"></script>
+  <script src="../scripts/armazenamento-fichas.js?v=2"></script>
   <script src="../scripts/retrato-ficha.js?v=1"></script>
   <script src="../scripts/fundo-ficha.js?v=1"></script>
   <script src="../scripts/metadados-ficha.js?v=3"></script>
-  <script src="../scripts/simbolos-popups.js?v=8"></script>
+  <script src="../scripts/simbolos-popups.js?v=10"></script>
   <script src="../scripts/habilidades-ficha.js?v=12"></script>
   <script src="../scripts/equipamentos-ficha.js?v=14"></script>
   <script src="../scripts/progressao-ficha.js?v=18"></script>
   <script src="../scripts/progressao-classes.js?v=4"></script>
   <script src="../scripts/repositorio-fichas.js?v=5"></script>
+  <script src="../scripts/sincronizacao-fichas.js?v=1"></script>
+  <script src="../scripts/interface-sincronizacao.js?v=1"></script>
   <script>
-    simbolosPopups.sortearFundo(document.querySelector(".ficha-cv"));
+    window.addEventListener("pageshow", () => simbolosPopups.sortearFundo(document.querySelector(".ficha-cv")));
     // Os nomes também definem as chaves persistidas; mudanças exigem compatibilidade com fichas antigas e a ficha editável.
     const pericias = {
       esquerdo: ["Acrobacia", "Animais", "Aptidão", "Atletismo", "Bruxaria", "Carisma", "Crime", "Disciplina", "Enganação", "Furtividade"],
@@ -535,6 +537,7 @@
     let temporizadorSalvamento;
     let filaSalvamento = Promise.resolve();
     let fichaCarregada = false;
+    let sincronizacao;
     formFicha.inert = true;
 
     // Revele apenas valores, não os elementos inteiros; mantenha esta lista sincronizada com o CSS de NPC.
@@ -850,6 +853,7 @@
       filaSalvamento = filaSalvamento.then(async () => {
         try {
           await armazenamentoFichas.salvar(chaveBanco, dados, true);
+          sincronizacao?.agendar();
           return true;
         } catch (erro) {
           mostrarStatusFicha(`Não foi possível salvar a ficha: ${erro.message}`, "erro");
@@ -890,8 +894,8 @@
         if (idLocal) parametros.set("local", idLocal);
         else {
           parametros.set("personagem", arquivoPersonagem);
-          if (fichaNPC) parametros.set("tipo", "npc");
         }
+        if (fichaNPC) parametros.set("tipo", "npc");
         window.location.href = `ficha-rpg-editavel.html?${parametros}`;
       }
     });
@@ -996,6 +1000,7 @@
         dados = { ...dados, origemRepositorio: origem };
         await progressao.preparar(dados, true);
         await armazenamentoFichas.salvar(chaveBanco, dados, true);
+        sincronizacao?.agendar();
         preencherDadosFicha(dados);
         progressao.habilitar();
         mostrarStatusFicha("Ficha importada do repositório e salva neste navegador.", "sucesso");
@@ -1078,6 +1083,7 @@
         await progressao.preparar(dadosLocais, true);
         if (verificacao !== verificacaoNivel) return;
         await armazenamentoFichas.salvar(chaveBanco, dadosLocais, true);
+        sincronizacao?.agendar();
         nivelPersonagem.value = dadosLocais.identificacao.nivel;
         progressao.habilitar();
         ajustarLargurasMetadados();
@@ -1199,6 +1205,17 @@
     const importadorRepositorio = criarImportadorRepositorio({
       pasta: () => origemRepositorio?.pasta || pastaPersonagem,
       importar: importarDoRepositorio
+    });
+    sincronizacao = criarInterfaceSincronizacao({
+      acoes: botoesAcaoFicha,
+      chave: () => chaveBanco,
+      disponivel: () => fichaCarregada,
+      salvar: () => {
+        clearTimeout(temporizadorSalvamento);
+        return salvarDadosFicha();
+      },
+      validar: validarDadosFicha,
+      mostrarStatus: mostrarStatusFicha
     });
     document.querySelector(".importar-repositorio").addEventListener("click", () => {
       if (fichaCarregada) {

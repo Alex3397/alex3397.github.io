@@ -4,6 +4,8 @@ const simbolosPopups = (() => {
   const quantidade = 33;
   const matizes = [0, 227, 146, 295, 56, 343];
   const cores = ["#dfc06c", "#8d9fdf", "#82c9a6", "#d18ed7", "#c5d687", "#e690a4"];
+  const chaveFundo = "rituais-ficha-anteriores-v1";
+  let ultimoFundo;
   // Limita os círculos às dimensões do popup; o CSS fornece um tamanho alternativo sem ResizeObserver.
   const observador = typeof ResizeObserver === "undefined" ? null : new ResizeObserver((entradas) => {
     entradas.forEach(({ target, contentRect }) => {
@@ -56,8 +58,35 @@ const simbolosPopups = (() => {
   }
 
   function sortearFundo(elemento) {
-    const numero = String(sortearIndice(quantidade) + 1).padStart(2, "0");
-    elemento.style.setProperty("--ritual-ficha", `url("../rpg/rituais/otimizados/ritual-${numero}.webp")`);
+    let anterioresFundo = ultimoFundo;
+    try {
+      if (typeof localStorage !== "undefined") {
+        const salvo = localStorage.getItem(chaveFundo);
+        if (salvo && /^\d{1,2},\d{1,2}$/.test(salvo)) {
+          const indices = salvo.split(",").map(Number);
+          if (indices.every((indice) => indice < quantidade) && indices[0] !== indices[1]) anterioresFundo = indices;
+        }
+      }
+    } catch (erro) {
+      console.warn("Não foi possível consultar os rituais anteriores.", erro);
+    }
+
+    const disponiveis = Array.from({ length: quantidade }, (_, indice) => indice)
+      .filter((indice) => !anterioresFundo?.includes(indice));
+    const sorteados = [];
+    for (let posicao = 0; posicao < 2; posicao += 1) {
+      sorteados.push(disponiveis.splice(sortearIndice(disponiveis.length), 1)[0]);
+    }
+    ultimoFundo = sorteados;
+    try {
+      if (typeof localStorage !== "undefined") localStorage.setItem(chaveFundo, sorteados.join(","));
+    } catch (erro) {
+      console.warn("Não foi possível guardar os rituais sorteados.", erro);
+    }
+    sorteados.forEach((indice, posicao) => {
+      const numero = String(indice + 1).padStart(2, "0");
+      elemento.style.setProperty(`--ritual-ficha-${posicao + 1}`, `url("../rpg/rituais/otimizados/ritual-${numero}.webp")`);
+    });
   }
 
   return { sortear, sortearFundo };

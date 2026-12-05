@@ -128,6 +128,7 @@
 }
 
 .ficha-pagina .ficha-cv {
+  position: relative;
   width: 100%;
   isolation: isolate;
 }
@@ -156,21 +157,28 @@
 }
 
 .ficha-pagina .ficha-cv::after {
+  position: absolute;
   z-index: -1;
+  inset: 0;
+  content: "";
+  pointer-events: none;
   background-image:
-    linear-gradient(rgba(24, 4, 12, 0.82), rgba(24, 4, 12, 0.82)),
-    var(--ritual-ficha, url("../rpg/rituais/otimizados/ritual-01.webp")),
+    linear-gradient(rgba(24, 4, 12, 0.55), rgba(24, 4, 12, 0.55)),
+    var(--ritual-ficha-1, url("../rpg/rituais/otimizados/ritual-01.webp")),
+    var(--ritual-ficha-2, url("../rpg/rituais/otimizados/ritual-02.webp")),
     linear-gradient(135deg, #0b0810, #19090e 52%, #0b0810);
-  background-size: cover, auto min(85%, 85vh, 90vw), cover;
-  background-repeat: no-repeat, no-repeat, no-repeat;
+  background-position: center, 48% center, 95% center, center;
+  background-size: cover, min(38%, 55vh) auto, min(38%, 55vh) auto, cover;
+  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat;
   opacity: 0.85;
 }
 
 .ficha-pagina .ficha-cv.fundo-personalizado::after {
-  background-image: linear-gradient(rgba(8, 4, 10, 0.55), rgba(8, 4, 10, 0.55)), var(--imagem-fundo-ficha);
-  background-size: cover, cover;
-  background-position: center;
-  background-repeat: no-repeat;
+  background-image:
+    linear-gradient(rgba(8, 4, 10, 0.55), rgba(8, 4, 10, 0.55)),
+    var(--ritual-ficha-1, url("../rpg/rituais/otimizados/ritual-01.webp")),
+    var(--ritual-ficha-2, url("../rpg/rituais/otimizados/ritual-02.webp")),
+    var(--imagem-fundo-ficha);
   opacity: 1;
 }
 
@@ -326,7 +334,8 @@
   text-transform: uppercase;
 }
 
-.menu-ficha-dialog select {
+.menu-ficha-dialog select,
+.menu-ficha-dialog input[type="password"] {
   width: 100%;
   min-height: 46px;
   padding: 8px 12px;
@@ -394,6 +403,10 @@
   justify-content: flex-end;
   gap: 10px;
   margin-top: 8px;
+}
+
+.dialogo-conflito-github .menu-ficha-dialog-acoes {
+  flex-wrap: wrap;
 }
 
 .painel-progressao {
@@ -772,6 +785,36 @@
   animation: tremor-colapso 0.45s ease-in-out infinite;
 }
 
+.cartao-ficha[data-estado-sanidade="colapso"] .area-retrato:has(.moldura-retrato.com-retrato)::before {
+  position: absolute;
+  z-index: 2;
+  inset: 0 auto 0 0;
+  width: min(100%, 320px);
+  content: "";
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(160deg, transparent 0 45px, rgba(246, 32, 186, 0.7) 46px 48px, transparent 49px 55px, rgba(62, 220, 255, 0.7) 56px 58px, transparent 59px 78px) center 45% / 100% 56% no-repeat,
+    radial-gradient(ellipse at 50% 45%, transparent 36%, rgba(84, 106, 255, 0.3) 68%, transparent 80%),
+    radial-gradient(ellipse at 50% 95%, rgba(214, 0, 255, 0.45), transparent 55%);
+  mix-blend-mode: screen;
+  animation: aura-colapso 1.8s ease-in-out infinite alternate;
+}
+
+.cartao-ficha[data-estado-sanidade="colapso"]:not([data-estado-vida="critico"]) .preview-retrato {
+  filter: grayscale(0.65) sepia(0.8) hue-rotate(215deg) saturate(2.5) brightness(0.8) contrast(1.4)
+    drop-shadow(0 0 8px #95dfff) drop-shadow(0 0 16px #a300ff);
+}
+
+.cartao-ficha[data-estado-sanidade="colapso"][data-estado-vida="critico"] .preview-retrato {
+  filter: grayscale(1) invert(0.85) brightness(0.5) contrast(1.9)
+    drop-shadow(0 0 8px #95dfff) drop-shadow(0 0 16px #a300ff);
+}
+
+@keyframes aura-colapso {
+  from { opacity: 0.55; }
+  to { opacity: 1; }
+}
+
 @keyframes batida-coracao {
   0%, 45%, 100% { transform: scale(1); }
   12% { transform: scale(1.32); }
@@ -869,6 +912,7 @@
   .cartao-ficha .moldura-retrato::after,
   .cartao-ficha .recurso-vida .icone-recurso,
   .cartao-ficha[data-estado-sanidade="colapso"] .area-retrato,
+  .cartao-ficha[data-estado-sanidade="colapso"] .area-retrato::before,
   .cartao-ficha :is(.coluna-dados, .coluna-poderes),
   .cartao-ficha:is([data-estado-sanidade="baixo"], [data-estado-sanidade="critico"], [data-estado-sanidade="colapso"])
     :is(.coluna-dados, .coluna-poderes) > :is(.nome-personagem, .metadados-personagem, .grade-pericias, .grade-status, .lista-habilidades),
@@ -890,6 +934,7 @@
 }
 
 .area-retrato {
+  position: relative;
   grid-column: 1 / -1;
   grid-row: 1;
   display: grid;
@@ -2425,6 +2470,14 @@
   gap: 8px;
 }
 
+.menu-ficha-dialog pre {
+  max-height: 15em;
+  max-width: 100%;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 .dialogo-dano-continuo .campo-dados-dano > span {
   color: #dfc06c;
   font-family: "New Rocker", Georgia, serif;
@@ -2496,6 +2549,22 @@
 .dialogo-dano-continuo .remover-dado-dano {
   padding: 0 5px;
   font-size: 15px;
+}
+
+.ficha-pagina .dialogo-dano-continuo .dado-pericia,
+.dialogo-dano-continuo .dado-dano-lados {
+  width: 48px;
+  height: 48px;
+}
+
+.dialogo-dano-continuo .dado-dano-lados {
+  font-size: 18px;
+}
+
+.ficha-pagina .dialogo-dano-continuo .remover-dado-dano {
+  min-width: 44px;
+  min-height: 44px;
+  font-size: 22px;
 }
 
 .status-equipamentos {

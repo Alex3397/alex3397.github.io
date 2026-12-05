@@ -1,5 +1,5 @@
 // Atualize a versão ao alterar os recursos locais para não modificar o cache da instalação ativa.
-const VERSAO = "site-v39";
+const VERSAO = "site-v43";
 const META = "fichas-meta-v1";
 const PREFIXO = "fichas-dados-";
 const ARVORE = "https://api.github.com/repos/Alex3397/alex3397.github.io/git/trees/master?recursive=1";
@@ -19,7 +19,7 @@ const arquivos = [
   "rpg/menu-ficha.html", "rpg/ficha-rpg-editavel.html", "rpg/ficha-rpg-jogavel.html",
   "rpg/rituais/fundo-moldura.webp", "rpg/rituais/molduras/moldura.svg", "rpg/rituais/papel-rasgado.svg",
   ...["moldura-simbolos", "tela-cheia", "armazenamento-fichas", "retrato-ficha", "fundo-ficha", "metadados-ficha", "simbolos-popups", "habilidades-ficha",
-    "equipamentos-ficha", "progressao-ficha", "progressao-classes", "visualizacao-progressao", "ajuda-caracteristicas", "repositorio-fichas", "menu-ficha", "dado-3d", "rolagem-dados", "offline"]
+    "equipamentos-ficha", "progressao-ficha", "progressao-classes", "visualizacao-progressao", "ajuda-caracteristicas", "repositorio-fichas", "sincronizacao-fichas", "interface-sincronizacao", "menu-ficha", "dado-3d", "rolagem-dados", "offline"]
     .map((nome) => `scripts/${nome}.js`),
   "rpg/rituais/otimizados/circulos-popup.webp", "rpg/rituais/otimizados/letras-popup.webp",
   "rpg/rituais/otimizados/faixa-horizontal.svg", "rpg/rituais/otimizados/faixa-vertical.svg",
@@ -71,19 +71,30 @@ function urlBruta(caminho, referencia = "master") {
   return BRUTO.replace(/master\/$/, `${referencia}/`) + caminho.split("/").map(encodeURIComponent).join("/");
 }
 
-async function atualizarRetratos(itens, anteriores = []) {
+async function atualizarRetratos(itens, anteriores = [], cacheDados) {
   const cacheSite = await caches.open(VERSAO);
   const shasAntigos = new Map(anteriores.map((item) => [item.path, item.sha]));
   const shasAtuais = new Map(itens.filter((item) => item.type === "blob").map((item) => [item.path, item.sha]));
   const personagens = itens.filter((item) => item.type === "blob" && /^rpg\/(personagens|npcs)\/ficha-[a-z0-9-]+\.json$/i.test(item.path));
+  const caminhos = new Map();
   for (const item of personagens) {
     const nome = item.path.split("/").pop().replace(/^ficha-/i, "").replace(/\.json$/i, "");
-    const caminho = `rpg/imagensPersonagens/${nome}.png`;
+    const padrao = `rpg/imagensPersonagens/${nome}.png`;
+    if (!caminhos.has(padrao)) caminhos.set(padrao, false);
+    const resposta = await cacheDados.match(urlBruta(item.path));
+    if (!resposta) throw new Error(`Ficha ausente da cópia offline: ${item.path}`);
+    const ficha = await resposta.json();
+    if (typeof ficha.retrato === "string" && /^imagensPersonagens\/[a-z0-9]+(?:-[a-z0-9]+)*\.png$/i.test(ficha.retrato)) {
+      caminhos.set(`rpg/${ficha.retrato}`, true);
+    }
+  }
+  for (const [caminho, obrigatorio] of caminhos) {
+    if (!shasAtuais.has(caminho) && obrigatorio) throw new Error(`Retrato ausente no repositório: ${caminho}`);
     const url = new URL(caminho, self.registration.scope).href;
     if (shasAtuais.has(caminho) && shasAtuais.get(caminho) === shasAntigos.get(caminho) && await cacheSite.match(url)) continue;
     const imagem = await fetch(url);
     if (imagem.ok) await cacheSite.put(url, imagem);
-    else if (imagem.status !== 404) throw new Error(`Retrato ${nome}: HTTP ${imagem.status}`);
+    else if (obrigatorio || imagem.status !== 404) throw new Error(`Retrato ${caminho}: HTTP ${imagem.status}`);
   }
 }
 
@@ -96,7 +107,7 @@ async function atualizar(notificar) {
   if (!itens.length) throw new Error("Os dados de RPG ainda não foram publicados neste repositório");
   const anterior = await snapshot();
   if (anterior && anterior.sha === arvore.sha && await caches.has(anterior.cache)) {
-    await atualizarRetratos(arvore.tree, anterior.tree);
+    await atualizarRetratos(arvore.tree, anterior.tree, await caches.open(anterior.cache));
     return;
   }
   const nomeCache = `${PREFIXO}${arvore.sha}`;
@@ -125,7 +136,7 @@ async function atualizar(notificar) {
       }
     }));
     if (erroDownload) throw erroDownload;
-    await atualizarRetratos(arvore.tree, anterior?.tree);
+    await atualizarRetratos(arvore.tree, anterior?.tree, cache);
     const meta = await caches.open(META);
     await meta.put(chaveMeta, new Response(JSON.stringify({ sha: arvore.sha, tree: arvore.tree, cache: nomeCache }),
       { headers: { "Content-Type": "application/json" } }));
@@ -228,10 +239,7 @@ self.addEventListener("fetch", (evento) => {
         if (/^[a-z0-9]+(?:-[a-z0-9]+)*\.png$/i.test(nome)) {
           const dados = await snapshot();
           const caminhoImagem = `rpg/imagensPersonagens/${nome}`;
-          const ficha = `ficha-${nome.slice(0, -4)}.json`;
-          const sincronizado = dados?.tree.some((item) => item.type === "blob" && item.path === caminhoImagem)
-            && dados.tree.some((item) => item.type === "blob"
-              && (item.path === `rpg/personagens/${ficha}` || item.path === `rpg/npcs/${ficha}`));
+          const sincronizado = dados?.tree.some((item) => item.type === "blob" && item.path === caminhoImagem);
           if (sincronizado) {
             const salva = await cache.match(chave);
             if (salva) return salva;

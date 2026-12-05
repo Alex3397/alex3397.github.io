@@ -20,7 +20,7 @@
 - [x] Mudar a moldura da ficha principal para usar os símbolos de letras ao invés do svg do currículo.
 
 ## Features
-- [x] Permitir alterar ou remover o fundo de cada ficha. A imagem fica salva neste navegador e incluída na exportação JSON; não é enviada ao repositório.
+- [x] Permitir alterar ou remover o fundo de cada ficha. A imagem fica salva neste navegador e incluída no JSON exportado ou sincronizado.
 - [x] Animar vida e sanidade em 50%, 25% e zero, acumulando os efeitos anteriores; sanidade 1 ativa falhas e zero intensifica os tremores e acelera os efeitos. Movimento reduzido desativa as animações.
 - [x] Melhorar a física dos dados. Fazer eles baterem na tela e ficarem espalhados em locais aleatórios. Criar esquemas de cores para os dados, com mais personalidade, tipo os dados de baldurs gate 3. (Rebotes visuais simulados; confirmar no tablet.)
 - [x] Quando o usuário for usar uma habilidade ele deve poder segurar ela para usar em conjunto com outros dados e gastar os pontos de sanidade automáticamente quando os dados são lançados.
@@ -35,12 +35,21 @@
   - A leitura de personagens, NPCs, equipamentos e habilidades foi alterada de `Alex3397/LancerLore` para `Alex3397/alex3397.github.io`, na branch `master`.
   - As pastas utilizadas são `rpg/personagens`, `rpg/npcs` e `rpg/equipamentos`. O cache offline foi adaptado para esses dados e avisa quando eles ainda não foram publicados.
   - As alterações das fichas continuam sendo salvas no navegador, em IndexedDB. A exportação de retratos em base64 gera um caminho para PNG, sem remover a imagem salva localmente.
-  - Os testes automatizados passaram: 47 testes na última verificação.
+  - A sincronização opcional usa um token individual mantido em `sessionStorage`, compara a versão remota e preserva as duas versões em caso de conflito. A primeira publicação de uma ficha nova exige confirmação.
+  - Retratos incorporados são enviados como PNG com nome baseado no conteúdo antes de publicar o JSON. Fundos e imagens de equipamentos permanecem incorporados no JSON enviado. As cópias locais não são substituídas.
+  - Foram simulados o envio autenticado, conflitos, alterações durante o envio, falha e recuperação de conexão. O cache offline também guarda retratos referenciados pelo JSON.
+  - Os PNGs locais de Briar e Lev correspondem aos retratos incorporados; o de Thrain é diferente. Nenhum JSON existente foi substituído por um caminho.
+
+  **Como usar a sincronização:**
+  - Abra as ações da ficha (segure o nome por um segundo ou use `Ctrl + Shift + F`) e escolha **Conectar GitHub**. Use um token próprio com acesso de leitura e escrita de conteúdo ao repositório.
+  - A sincronização é ativada na ficha aberta. Para ativá-la em outra ficha, abra-a e escolha **Sincronizar agora**. O rascunho de criação só pode ser sincronizado depois de virar uma ficha.
+  - Ao reconectar com uma ficha aberta, o site tenta novamente as fichas com sincronização ativa. Não há envio em segundo plano com todas as abas fechadas. Use **Sincronizar agora** para tentar novamente após uma falha.
+  - Um conflito permite publicar a versão local, guardar a versão remota como outra ficha ou decidir depois. Uma exclusão remota também requer escolha. **Desativar sincronização da ficha** preserva os dados; **Desconectar GitHub** remove o token da sessão.
+  - O navegador precisa oferecer Web Locks em um contexto seguro (HTTPS ou localhost). Todos com permissão de escrita no repositório podem alterá-lo; as fichas e imagens enviadas serão públicas. O navegador pode restaurar a sessão após reiniciar: desconecte o GitHub ao terminar, especialmente em aparelho compartilhado.
+  - Evite editar a mesma ficha em duas abas do mesmo navegador: o armazenamento local é compartilhado e a última gravação local prevalece. A detecção de conflito compara alterações já enviadas ao GitHub.
 
   **O que falta:**
-  - Publicar neste repositório as alterações de código e as pastas de dados, que ainda estão locais. Até então, o site publicado não consegue buscar os novos arquivos.
-  - Implementar a gravação automática no GitHub. A opção escolhida foi informar um token individual no site a cada sessão, sem armazená-lo permanentemente nem incluí-lo no código.
-  - Detectar alterações concorrentes e, em caso de conflito, perguntar qual versão manter, preservando ambas até a escolha. Evitar sobrescrever alterações remotas sem confirmação.
-  - Manter as edições locais quando não houver conexão ou a gravação falhar, informar o problema e permitir sincronizá-las depois.
-  - Revisar os JSONs de fichas já existentes, que ainda contêm retratos em base64, e garantir que os PNGs correspondentes estejam publicados antes de substituir essas imagens por caminhos.
-  - Testar a gravação autenticada, conflitos entre dispositivos, recuperação após falha e o fluxo completo da ficha jogável offline. As fichas publicadas neste repositório serão públicas.
+  - Publicar as alterações de código para disponibilizar a sincronização no site. Os dados existentes em `rpg/personagens`, `rpg/npcs`, `rpg/equipamentos` e `rpg/imagensPersonagens` já estão na branch pública `master`.
+  - Não publicar as alterações locais de código nem novas versões das fichas sem uma decisão posterior.
+  - Após a publicação autorizada, testar a gravação com um token real e verificar o fluxo entre dispositivos. Os testes realizados até agora usam respostas simuladas do GitHub.
+  - Se houver conversão manual dos JSONs antigos, publicar e verificar primeiro os retratos corretos; o PNG atual de Thrain não corresponde ao retrato incorporado.

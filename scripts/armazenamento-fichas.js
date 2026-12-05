@@ -55,9 +55,19 @@ const armazenamentoFichas = (() => {
         }
       });
     },
+    escolherVersaoRemota(id, novoId, dados, metadados, metadadosOriginais) {
+      return executar(["fichas", "personagens"], "readwrite", (tx) => {
+        const fichas = tx.objectStore("fichas");
+        fichas.put(dados, novoId);
+        fichas.put(metadados, `sincronizacao:${novoId}`);
+        fichas.put({ ...metadadosOriginais, ativo: false }, `sincronizacao:${id}`);
+        tx.objectStore("personagens").put({ id: novoId, nome: dados.identificacao.nome });
+      });
+    },
     remover(id) {
       return executar(["fichas", "personagens"], "readwrite", (tx) => {
         tx.objectStore("fichas").delete(id);
+        tx.objectStore("fichas").delete(`sincronizacao:${id}`);
         tx.objectStore("personagens").delete(id);
       });
     },
