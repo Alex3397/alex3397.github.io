@@ -7,7 +7,7 @@
   <link rel="icon" type="image/svg+xml" href="../favicons/rpg/favicon.svg">
   <title>Ficha de Personagem Jogável | RPG</title>
   <link rel="stylesheet" href="../css/styles.css?v=18">
-  <link rel="stylesheet" href="../css/ficha-rpg.css?v=61">
+  <link rel="stylesheet" href="../css/ficha-rpg.css?v=67">
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -20,7 +20,7 @@
       <button class="botao-ficha botao-tela-cheia" type="button" aria-pressed="false">Tela cheia</button>
       <p class="status-tela-cheia" role="status" hidden></p>
     </div>
-    <div class="cv ficha-cv">
+    <div class="ficha-cv">
       <p class="status-personagem-jogavel" role="status" aria-live="polite" hidden></p>
       <button class="botao-ficha botao-tentar-personagem" type="button" hidden>Tentar carregar novamente</button>
       <div class="aviso-nivel-repositorio" hidden>
@@ -221,13 +221,14 @@
   <script src="../scripts/armazenamento-fichas.js?v=1"></script>
   <script src="../scripts/retrato-ficha.js?v=1"></script>
   <script src="../scripts/metadados-ficha.js?v=3"></script>
-  <script src="../scripts/simbolos-popups.js?v=7"></script>
+  <script src="../scripts/simbolos-popups.js?v=8"></script>
   <script src="../scripts/habilidades-ficha.js?v=12"></script>
   <script src="../scripts/equipamentos-ficha.js?v=14"></script>
   <script src="../scripts/progressao-ficha.js?v=17"></script>
   <script src="../scripts/progressao-classes.js?v=4"></script>
   <script src="../scripts/repositorio-fichas.js?v=5"></script>
   <script>
+    simbolosPopups.sortearFundo(document.querySelector(".ficha-cv"));
     // Os nomes também definem as chaves persistidas; mudanças exigem compatibilidade com fichas antigas e a ficha editável.
     const pericias = {
       esquerdo: ["Acrobacia", "Animais", "Aptidão", "Atletismo", "Bruxaria", "Carisma", "Crime", "Disciplina", "Enganação", "Furtividade"],

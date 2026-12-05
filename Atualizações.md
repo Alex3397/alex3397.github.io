@@ -20,7 +20,7 @@
 - [x] Mudar a moldura da ficha principal para usar os símbolos de letras ao invés do svg do currículo.
 
 ## Features
-- [x] Colocar animações na ficha para quando o personagem tá com vida baixa, morrendo, sanidade baixa ou enlouquecido.
+- [x] Animar vida e sanidade em 50%, 25% e zero, acumulando os efeitos dos estágios anteriores: sangue, vinhetas e batimentos para vida; pulsos violetas, distorção e falhas para sanidade. Movimento reduzido desativa as animações.
 - [x] Melhorar a física dos dados. Fazer eles baterem na tela e ficarem espalhados em locais aleatórios. Criar esquemas de cores para os dados, com mais personalidade, tipo os dados de baldurs gate 3. (Rebotes visuais simulados; confirmar no tablet.)
 - [x] Quando o usuário for usar uma habilidade ele deve poder segurar ela para usar em conjunto com outros dados e gastar os pontos de sanidade automáticamente quando os dados são lançados.
 - [x] Quando segurar a classe por 1 segundo deve abrir um popup com a progressão da classe do usuário, a subclasse também vai ter o mesmo comportamento. Os jogadores devem só conseguir ver a progressão que já alcançaram, o mestre deve ver a progressão completa. (Ocultação apenas visual, sem autenticação.)

@@ -37,6 +37,17 @@ test("o sorteio alcança o último símbolo da coleção", (t) => {
   assert.equal(elemento.style["--matiz-simbolo-popup"], "343deg");
 });
 
+test("sorteia um ritual da coleção para o fundo da ficha", (t) => {
+  const elemento = popup(t);
+  const aleatorio = t.mock.method(Math, "random", () => 0);
+  simbolos.sortearFundo(elemento);
+  assert.equal(elemento.style["--ritual-ficha"], 'url("../rpg/rituais/otimizados/ritual-01.webp")');
+  aleatorio.mock.mockImplementation(() => 0.999999);
+  simbolos.sortearFundo(elemento);
+  assert.equal(elemento.style["--ritual-ficha"], 'url("../rpg/rituais/otimizados/ritual-33.webp")');
+  assert.equal(elemento.children.length, 0);
+});
+
 test("tenta a imagem original quando a otimizada falha", (t) => {
   t.mock.method(Math, "random", () => 0);
   t.mock.method(console, "warn", () => {});

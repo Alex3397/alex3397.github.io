@@ -41,11 +41,27 @@ test("atualiza indicadores somente para alterações dos recursos e acompanha a 
   campos["vida-atual"].value = "5";
   entrada({ target: campos["vida-atual"] });
   assert.equal(formulario.dataset.estadoVida, "baixo");
+  campos["determinacao-atual"].value = "10";
+  entrada({ target: campos["determinacao-atual"] });
+  assert.equal(formulario.dataset.estadoSanidade, "ferido");
+  campos["determinacao-atual"].value = "5";
+  entrada({ target: campos["determinacao-atual"] });
+  assert.equal(formulario.dataset.estadoSanidade, "baixo");
+  campos["determinacao-atual"].value = "0";
+  entrada({ target: campos["determinacao-atual"] });
+  assert.equal(formulario.dataset.estadoSanidade, "critico");
+  assert.equal(formulario.dataset.estadoVida, "baixo");
   npcOculto = true;
   mudancaClasse();
   assert.equal(formulario.dataset.estadoVida, undefined);
+  assert.equal(formulario.dataset.estadoSanidade, undefined);
   npcOculto = false;
   mudancaClasse();
+  assert.equal(formulario.dataset.estadoVida, "baixo");
+  assert.equal(formulario.dataset.estadoSanidade, "critico");
+  campos["determinacao-atual"].value = "20";
+  entrada({ target: campos["determinacao-atual"] });
+  assert.equal(formulario.dataset.estadoSanidade, undefined);
   assert.equal(formulario.dataset.estadoVida, "baixo");
 });
 

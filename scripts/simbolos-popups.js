@@ -55,7 +55,12 @@ const simbolosPopups = (() => {
     elemento.style.setProperty("--cor-simbolo-popup", cores[cor]);
   }
 
-  return { sortear };
+  function sortearFundo(elemento) {
+    const numero = String(sortearIndice(quantidade) + 1).padStart(2, "0");
+    elemento.style.setProperty("--ritual-ficha", `url("../rpg/rituais/otimizados/ritual-${numero}.webp")`);
+  }
+
+  return { sortear, sortearFundo };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = simbolosPopups;

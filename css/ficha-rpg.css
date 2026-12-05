@@ -129,6 +129,7 @@
 
 .ficha-pagina .ficha-cv {
   width: 100%;
+  isolation: isolate;
 }
 
 .ficha-cv {
@@ -137,7 +138,6 @@
   min-height: calc(100vh - 80px);
   min-height: calc(100dvh - 80px);
   flex-direction: column;
-  padding: 22px;
   color: #f3efe8;
   background-color: #0b0810;
   box-shadow: inset 0 0 2.5px 2.5px #530012, inset 0 0 12px 12px #530012;
@@ -156,13 +156,35 @@
 }
 
 .ficha-pagina .ficha-cv::after {
+  z-index: -1;
   background-image:
     linear-gradient(rgba(24, 4, 12, 0.82), rgba(24, 4, 12, 0.82)),
-    url("../rpg/rituais/otimizados/ritual-01.webp"),
+    var(--ritual-ficha, url("../rpg/rituais/otimizados/ritual-01.webp")),
     linear-gradient(135deg, #0b0810, #19090e 52%, #0b0810);
-  background-size: cover, min(78vw, 700px) auto, cover;
-  background-repeat: no-repeat, repeat-y, no-repeat;
+  background-size: cover, auto min(85%, 85vh, 90vw), cover;
+  background-repeat: no-repeat, no-repeat, no-repeat;
   opacity: 0.85;
+}
+
+.ficha-pagina .ficha-cv::before {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  background-color: rgba(223, 192, 108, 0.4);
+  -webkit-mask:
+    url("../rpg/rituais/otimizados/letras-popup.webp") 0 0 / 540px 540px repeat,
+    url("../rpg/rituais/otimizados/letras-popup.webp") 270px 0 / 540px 540px repeat,
+    url("../rpg/rituais/otimizados/letras-popup.webp") 0 270px / 540px 540px repeat,
+    url("../rpg/rituais/otimizados/letras-popup.webp") 270px 270px / 540px 540px repeat,
+    url("../rpg/rituais/otimizados/letras-popup.webp") 135px 135px / 540px 540px repeat;
+  mask:
+    url("../rpg/rituais/otimizados/letras-popup.webp") 0 0 / 540px 540px repeat,
+    url("../rpg/rituais/otimizados/letras-popup.webp") 270px 0 / 540px 540px repeat,
+    url("../rpg/rituais/otimizados/letras-popup.webp") 0 270px / 540px 540px repeat,
+    url("../rpg/rituais/otimizados/letras-popup.webp") 270px 270px / 540px 540px repeat,
+    url("../rpg/rituais/otimizados/letras-popup.webp") 135px 135px / 540px 540px repeat;
+  content: "";
+  pointer-events: none;
 }
 
 .ficha-pagina::before {
@@ -532,56 +554,58 @@
 }
 
 .cartao-ficha[data-estado-vida]::before {
-  border-color: rgba(224, 36, 45, 0.65);
-  box-shadow: inset 0 0 35px 12px rgba(150, 0, 20, 0.45);
+  border-color: rgba(210, 17, 30, 0.9);
+  background: radial-gradient(ellipse, transparent 56%, rgba(108, 0, 12, 0.33) 100%);
+  box-shadow: inset 0 0 38px 13px rgba(150, 0, 20, 0.58);
 }
 
 .cartao-ficha[data-estado-sanidade]::after {
   inset: 3px;
-  border-color: rgba(158, 95, 231, 0.65);
-  box-shadow: inset 0 0 32px 8px rgba(102, 31, 169, 0.45);
-  animation: pulsar-sanidade 4s ease-in-out infinite;
+  border-color: rgba(194, 110, 255, 0.85);
+  background: radial-gradient(ellipse, transparent 48%, rgba(80, 8, 118, 0.42) 100%);
+  box-shadow: inset 0 0 55px 15px rgba(124, 34, 194, 0.78);
+  animation: pulsar-sanidade 5s ease-in-out infinite;
 }
 
 .cartao-ficha[data-estado-vida] .preview-retrato {
-  filter: grayscale(0.65) contrast(1.3) var(--sombra-retrato);
+  filter: grayscale(0.75) contrast(1.4) var(--sombra-retrato);
 }
 
 .cartao-ficha[data-estado-vida] .recurso-vida .icone-recurso {
-  animation: batida-coracao 1.6s ease-in-out infinite;
+  animation: batida-coracao 1.7s ease-in-out infinite;
 }
 
 .cartao-ficha[data-estado-vida="baixo"] {
-  animation: tremor-batida 1.6s ease-in-out infinite;
+  animation: tremor-batida 1.7s ease-in-out infinite;
 }
 
 .cartao-ficha[data-estado-vida="baixo"]::before {
-  background: radial-gradient(ellipse, transparent 38%, rgba(84, 0, 9, 0.65) 100%);
-  box-shadow: inset 0 0 60px 20px rgba(140, 0, 12, 0.65);
-  animation: vinheta-batida 1.6s ease-in-out infinite;
+  background: radial-gradient(ellipse, transparent 38%, rgba(95, 0, 9, 0.72) 100%);
+  box-shadow: inset 0 0 65px 22px rgba(140, 0, 12, 0.75);
+  animation: vinheta-batida 1.7s ease-in-out infinite;
 }
 
 .cartao-ficha[data-estado-vida="baixo"] .preview-retrato {
-  filter: grayscale(0.9) brightness(0.85) contrast(1.55) var(--sombra-retrato);
+  filter: grayscale(0.95) brightness(0.8) contrast(1.65) var(--sombra-retrato);
 }
 
 .cartao-ficha[data-estado-vida="critico"] {
   --animacao-texto-vida: apagar-textos 4s ease-in-out infinite;
-  animation: tremor-agonia 2.4s ease-in-out infinite;
+  animation: tremor-agonia 3s ease-in-out infinite;
+}
+
+.ficha-pagina .ficha-cv:has(.cartao-ficha[data-estado-vida="critico"]) {
+  animation: tremor-batida 1.7s ease-in-out infinite;
 }
 
 .cartao-ficha[data-estado-vida="critico"]::before {
-  background:
-    radial-gradient(ellipse 6px 135px at 5% 0, rgba(150, 0, 13, 0.9), transparent 95%),
-    radial-gradient(ellipse 5px 170px at 95% 0, rgba(150, 0, 13, 0.9), transparent 95%),
-    radial-gradient(ellipse, transparent 30%, rgba(10, 0, 2, 0.68) 100%);
-  background-repeat: no-repeat;
-  box-shadow: inset 0 0 65px 18px rgba(70, 0, 5, 0.75);
-  animation: vinheta-batida 3s ease-in-out infinite, sangue-na-tela 9s ease-in-out infinite;
+  background: radial-gradient(ellipse, transparent 29%, rgba(15, 0, 3, 0.82) 100%);
+  box-shadow: inset 0 0 90px 30px rgba(65, 0, 5, 0.9);
+  animation: vinheta-batida 3s ease-in-out infinite;
 }
 
 .cartao-ficha[data-estado-vida="critico"] .preview-retrato {
-  filter: grayscale(1) brightness(0.55) contrast(1.8) var(--sombra-retrato);
+  filter: grayscale(1) brightness(0.55) contrast(1.9) var(--sombra-retrato);
 }
 
 .ficha-pagina:has(.cartao-ficha:is([data-estado-vida="baixo"], [data-estado-vida="critico"]))::after {
@@ -590,19 +614,25 @@
   inset: 0;
   content: "";
   pointer-events: none;
-  background: radial-gradient(ellipse, transparent 56%, rgba(80, 0, 9, 0.4) 100%);
-}
-
-.ficha-pagina:has(.cartao-ficha[data-estado-vida="critico"])::after {
-  background:
-    radial-gradient(ellipse 5px 135px at 5% 0, rgba(160, 0, 15, 0.8), transparent 95%),
-    radial-gradient(ellipse 5px 165px at 95% 0, rgba(160, 0, 15, 0.8), transparent 95%),
-    radial-gradient(ellipse, transparent 48%, rgba(35, 0, 5, 0.55) 100%);
+  /* Gotas de sangue na tela quando a vida está baixa ou crítica */
+  background-image:
+    radial-gradient(ellipse 5px 85px at 14% 50%, rgba(152, 0, 14, 0.85), transparent 95%),
+    radial-gradient(ellipse 7px 110px at 83% 50%, rgba(135, 0, 12, 0.8), transparent 95%),
+    radial-gradient(ellipse, transparent 56%, rgba(80, 0, 9, 0.48) 100%);
+  background-size: 100% 180px, 100% 230px, 100% 100%;
   background-repeat: no-repeat;
-  animation: sangue-na-tela 9s ease-in-out infinite;
+  animation: sangue-na-tela 12s linear infinite;
 }
 
-.cartao-ficha:is([data-estado-vida="baixo"], [data-estado-vida="critico"]) .moldura-retrato::after {
+/* Gotas de sangue na tela quando a vida está crítica */
+.ficha-pagina:has(.cartao-ficha[data-estado-vida="critico"])::after {
+  background-image:
+    radial-gradient(ellipse 7px 85px at 14% 50%, rgba(168, 0, 14, 0.95), transparent 95%),
+    radial-gradient(ellipse 9px 110px at 83% 50%, rgba(150, 0, 12, 0.9), transparent 95%),
+    radial-gradient(ellipse, transparent 43%, rgba(20, 0, 4, 0.72) 100%);
+}
+
+.cartao-ficha[data-estado-vida] .moldura-retrato.com-retrato::after {
   position: absolute;
   z-index: 1;
   inset: 0 auto 0 0;
@@ -610,34 +640,46 @@
   content: "";
   pointer-events: none;
   background:
-    radial-gradient(ellipse 6px 74px at 12% 0, #9b0712 4%, transparent 95%),
-    radial-gradient(ellipse 4px 115px at 29% 0, #870711 4%, transparent 95%),
-    radial-gradient(ellipse 7px 90px at 53% 0, #a20c16 4%, transparent 95%),
-    radial-gradient(ellipse 5px 135px at 76% 0, #81000b 4%, transparent 95%),
-    radial-gradient(ellipse 4px 60px at 91% 0, #a00b15 4%, transparent 95%),
-    linear-gradient(to bottom, rgba(103, 0, 10, 0.8), transparent 25px);
-  opacity: 0.8;
-  animation: escorrer-sangue 9s ease-in-out infinite;
+    radial-gradient(ellipse 6px 80px at 18% 50%, #a30816 6%, transparent 95%),
+    radial-gradient(ellipse 5px 110px at 46% 50%, #87000e 6%, transparent 95%),
+    radial-gradient(ellipse 8px 90px at 72% 50%, #b30c1b 6%, transparent 95%),
+    linear-gradient(to bottom, rgba(118, 0, 10, 0.82), transparent 32px);
+  background-size: 100% 180px, 100% 240px, 100% 200px, 100% 100%;
+  background-repeat: no-repeat;
+  opacity: 0.75;
+  animation: escorrer-sangue 12s linear infinite;
 }
 
-.cartao-ficha[data-estado-vida="critico"] .moldura-retrato::after {
+.cartao-ficha:is([data-estado-vida="baixo"], [data-estado-vida="critico"]) .moldura-retrato.com-retrato::after {
   opacity: 1;
 }
 
-.cartao-ficha[data-estado-sanidade="ferido"] {
-  --animacao-texto-sanidade: foco-instavel 5s ease-in-out infinite;
+.cartao-ficha[data-estado-sanidade] {
+  --animacao-texto-sanidade: foco-instavel 6s ease-in-out infinite;
 }
 
-.cartao-ficha[data-estado-sanidade="baixo"] {
-  --animacao-texto-sanidade: distorcao-sanidade 3.8s ease-in-out infinite;
+.cartao-ficha:is([data-estado-sanidade="baixo"], [data-estado-sanidade="critico"])::after {
+  background: radial-gradient(ellipse, transparent 35%, rgba(67, 4, 97, 0.68) 100%);
+  box-shadow: inset 0 0 85px 28px rgba(112, 22, 168, 0.9);
 }
 
-.cartao-ficha[data-estado-sanidade="baixo"] :is(.coluna-dados, .coluna-poderes) {
-  text-shadow: -1px 0 rgba(236, 42, 136, 0.8), 1px 0 rgba(64, 190, 255, 0.8);
+.cartao-ficha:is([data-estado-sanidade="baixo"], [data-estado-sanidade="critico"])
+  :is(.coluna-dados, .coluna-poderes) > :is(.nome-personagem, .metadados-personagem, .grade-pericias, .grade-status, .lista-habilidades) {
+  animation: distorcao-sanidade 6s ease-in-out infinite;
 }
 
-.cartao-ficha[data-estado-sanidade="critico"] {
-  --animacao-texto-sanidade: glitch-sanidade 4s steps(1, end) infinite;
+.cartao-ficha[data-estado-sanidade="baixo"]:not([data-estado-vida]) .preview-retrato {
+  filter: grayscale(0.35) hue-rotate(35deg) brightness(0.75) contrast(1.4) var(--sombra-retrato);
+}
+
+.cartao-ficha:is([data-estado-sanidade="baixo"], [data-estado-sanidade="critico"])
+  :is(.nome-personagem, .nome-pericia, .texto-atributo, .metadado, .valor-recurso, .descricao-poder :is(textarea, output)) {
+  text-shadow: -3px 0 rgba(255, 36, 145, 0.95), 3px 0 rgba(63, 180, 255, 0.95), 0 0 5px #000;
+}
+
+.cartao-ficha[data-estado-sanidade="critico"]
+  :is(.lista-pericias, .metadados-personagem > .metadado, .grade-status > *, .lista-habilidades > .poder) {
+  animation: glitch-sanidade 6s steps(1, end) infinite;
 }
 
 .cartao-ficha:is([data-estado-vida="critico"], [data-estado-sanidade]) :is(.coluna-dados, .coluna-poderes) {
@@ -645,39 +687,41 @@
 }
 
 .cartao-ficha[data-estado-sanidade="critico"]::after {
-  border-style: dashed;
-  border-color: #b462ff;
-  box-shadow: inset 3px 0 35px #640d91, inset -3px 0 35px #214180;
-  animation: borda-corrompida 4s steps(1, end) infinite;
-}
-
-.cartao-ficha[data-estado-sanidade="critico"] :is(.coluna-dados, .coluna-poderes) {
-  text-shadow: -2px 0 rgba(255, 36, 145, 0.8), 2px 0 rgba(63, 180, 255, 0.8);
+  border: 4px dashed #b462ff;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 37px, rgba(207, 63, 230, 0.2) 38px 41px, transparent 42px 83px),
+    radial-gradient(ellipse, transparent 30%, rgba(49, 0, 76, 0.78) 100%);
+  box-shadow: inset 8px 0 85px 20px #640d91, inset -8px 0 85px 20px #214180;
+  animation: pulsar-sanidade 5s ease-in-out infinite, borda-corrompida 7s steps(1, end) infinite;
 }
 
 .cartao-ficha[data-estado-sanidade="critico"] .preview-retrato {
   filter: grayscale(0.75) invert(0.85) hue-rotate(210deg) brightness(0.55) contrast(1.6) var(--sombra-retrato);
 }
 
+.cartao-ficha[data-estado-vida="critico"][data-estado-sanidade="critico"] .preview-retrato {
+  filter: grayscale(1) invert(0.85) brightness(0.5) contrast(1.9) var(--sombra-retrato);
+}
+
 @keyframes batida-coracao {
   0%, 45%, 100% { transform: scale(1); }
-  12% { transform: scale(1.24); }
+  12% { transform: scale(1.32); }
   24% { transform: scale(1.08); }
-  32% { transform: scale(1.18); }
+  32% { transform: scale(1.22); }
 }
 
 @keyframes tremor-batida {
   0%, 28%, 100% { transform: translate(0); filter: brightness(1); }
-  8% { transform: translate(-2px, 1px); filter: brightness(0.94); }
-  14% { transform: translate(2px, -1px); filter: brightness(1.08); }
+  8% { transform: translate(-2px, 1px) scale(0.997); filter: brightness(0.92); }
+  14% { transform: translate(2px, -1px) scale(1.003); filter: brightness(1.1); }
   20% { transform: translate(-1px, 0); filter: brightness(1.03); }
 }
 
 @keyframes tremor-agonia {
   0%, 25%, 55%, 100% { transform: translate(0); }
-  8%, 62% { transform: translate(-2px, 1px); }
-  14%, 70% { transform: translate(2px, -1px); }
-  20%, 76% { transform: translate(-1px, -1px); }
+  8%, 62% { transform: translate(-3px, 2px); }
+  14%, 70% { transform: translate(3px, -2px); }
+  20%, 76% { transform: translate(-2px, -1px); }
 }
 
 @keyframes vinheta-batida {
@@ -687,57 +731,65 @@
 }
 
 @keyframes escorrer-sangue {
-  0%, 100% { transform: translateY(-12px); }
-  80% { transform: translateY(12px); }
+  0% { background-position: 0 -160px, 0 -100px, 0 -200px, 0 0; }
+  100% { background-position: 0 360px, 0 320px, 0 440px, 0 0; }
 }
 
 @keyframes sangue-na-tela {
-  0%, 100% { background-position: 0 -12px, 0 -20px, center; }
-  80% { background-position: 0 18px, 0 24px, center; }
+  0% { background-position: 0 -150px, 0 -230px, center; }
+  100% { background-position: 0 75vh, 0 60vh, center; }
 }
 
 @keyframes apagar-textos {
   0%, 100% { opacity: 0.9; }
-  50% { opacity: 0.72; }
+  50% { opacity: 0.68; }
 }
 
 @keyframes pulsar-sanidade {
-  0%, 100% { opacity: 0.55; }
+  0%, 100% { opacity: 0.45; }
   50% { opacity: 1; }
 }
 
 @keyframes foco-instavel {
-  0%, 100% { filter: blur(0) brightness(1); }
-  45% { filter: blur(0.5px) brightness(1.12); }
-  70% { filter: blur(0.2px) brightness(0.92); }
+  0%, 28%, 48%, 100% { filter: blur(0) brightness(1); }
+  35% { filter: blur(1.2px) brightness(1.25); }
+  39% { filter: blur(0.4px) brightness(0.75); }
+  43% { filter: blur(0.8px) brightness(1.18); }
 }
 
 @keyframes distorcao-sanidade {
-  0%, 100% { filter: hue-rotate(0deg); transform: translate(0); }
-  18% { filter: hue-rotate(12deg); transform: translate(1px, -1px); }
-  46% { filter: hue-rotate(-10deg); transform: translate(-1px, 1px); }
-  72% { filter: hue-rotate(8deg); transform: translate(1px, 0); }
+  0%, 22%, 41%, 65%, 100% { filter: hue-rotate(0deg); transform: translate(0); }
+  24%, 69% { filter: hue-rotate(35deg); transform: translate(4px, -2px); }
+  27%, 72% { filter: hue-rotate(-28deg); transform: translate(-4px, 2px); }
+  32%, 76% { filter: hue-rotate(18deg); transform: translate(2px, -1px); }
 }
 
 @keyframes glitch-sanidade {
   0%, 24%, 53%, 82%, 100% { transform: translate(0); filter: hue-rotate(0deg); }
-  26%, 56% { transform: translate(-2px, 1px); filter: hue-rotate(20deg); }
-  29%, 59%, 86% { transform: translate(2px, -1px); filter: hue-rotate(-18deg); }
+  25%, 54%, 83% { transform: translate(-7px, 2px); filter: hue-rotate(45deg); }
+  27%, 56%, 85% { transform: translate(7px, -3px); filter: hue-rotate(-38deg); }
+  29%, 58%, 87% { transform: translate(-4px, 1px); filter: hue-rotate(24deg); }
 }
 
 @keyframes borda-corrompida {
-  0%, 24%, 53%, 82%, 100% { opacity: 0.8; }
-  26%, 56%, 86% { opacity: 0.4; }
+  0%, 24%, 53%, 82%, 100% { transform: translate(0); }
+  25%, 54%, 83% { transform: translateX(-5px); }
+  27%, 56%, 85% { transform: translateX(5px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .ficha-pagina::after,
+  .ficha-pagina .ficha-cv:has(.cartao-ficha[data-estado-vida="critico"]),
   .cartao-ficha,
   .cartao-ficha::before,
   .cartao-ficha::after,
   .cartao-ficha .moldura-retrato::after,
   .cartao-ficha .recurso-vida .icone-recurso,
-  .cartao-ficha :is(.coluna-dados, .coluna-poderes) {
+  .cartao-ficha :is(.coluna-dados, .coluna-poderes),
+  .cartao-ficha:is([data-estado-sanidade="baixo"], [data-estado-sanidade="critico"])
+    :is(.coluna-dados, .coluna-poderes) > :is(.nome-personagem, .metadados-personagem, .grade-pericias, .grade-status, .lista-habilidades),
+  .cartao-ficha[data-estado-sanidade="critico"]
+    :is(.lista-pericias, .metadados-personagem > .metadado, .grade-status > *, .lista-habilidades > .poder) {
     animation: none !important;
   }
 }
@@ -2115,7 +2167,7 @@
   background: #100a17;
 }
 
-.secao-equipamentos::before {
+.item-equipamento::before {
   position: absolute;
   z-index: -1;
   inset: 0;
@@ -2123,9 +2175,9 @@
   pointer-events: none;
   opacity: 0.15;
   background-image:
-    url("../rpg/rituais/colecao/ritual-01.svg"),
-    url("../rpg/rituais/colecao/ritual-12.svg"),
-    url("../rpg/rituais/colecao/ritual-24.svg"),
+    url("../rpg/rituais/otimizados/ritual-01.webp"),
+    url("../rpg/rituais/otimizados/ritual-12.webp"),
+    url("../rpg/rituais/otimizados/ritual-24.webp"),
     url("../rpg/rituais/alfabeto/simbolo-a.svg"),
     url("../rpg/rituais/alfabeto/simbolo-m.svg"),
     url("../rpg/rituais/alfabeto/simbolo-r.svg"),
@@ -2137,10 +2189,13 @@
 }
 
 .item-equipamento {
+  position: relative;
+  isolation: isolate;
   display: grid;
   gap: 10px;
   min-width: 0;
   margin: 0;
+  overflow: hidden;
   padding: 12px;
   border: 1px solid #a48d59;
   border-radius: 8px;
@@ -2499,13 +2554,25 @@
 }
 
 .fechar-rolagem {
-  padding: 0 6px;
+  display: grid;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  padding: 0;
   border: 0;
   color: inherit;
   background: transparent;
   font: inherit;
-  font-size: 24px;
+  font-family: Arial, sans-serif;
+  font-size: 36px;
+  line-height: 1;
   cursor: pointer;
+}
+
+.fechar-rolagem:focus-visible {
+  outline: 2px solid #dfc06c;
+  outline-offset: -2px;
 }
 
 .totais-rolagem {
@@ -3301,6 +3368,14 @@
     overflow-y: auto;
   }
 
+  .ficha-pagina .cartao-ficha:has(.moldura-retrato:not(.com-retrato)) {
+    grid-template-columns: minmax(0, 0.55fr) minmax(0, 1.3fr) minmax(0, 1.25fr);
+  }
+
+  .ficha-pagina .moldura-retrato:not(.com-retrato) {
+    width: 100%;
+  }
+
   body.ficha-pagina {
     --tamanho-dado-pericia: 22px;
     --tamanho-dado-atributo: 24px;
@@ -3537,8 +3612,29 @@
     --tamanho-dado-atributo: clamp(26px, 5.2vh, 36px);
   }
 
+  .ficha-pagina > .ficha-moldura {
+    height: calc(100vh - 10px);
+    height: calc(100dvh - 10px);
+    min-height: 0;
+  }
+
+  .ficha-pagina.ficha-jogavel > .ficha-moldura {
+    height: calc(100vh - 16px);
+    height: calc(100dvh - 16px);
+    min-height: 0;
+  }
+
+  .ficha-pagina .ficha-cv {
+    min-height: 0;
+    overflow-y: auto;
+  }
+
   .ficha-pagina .cartao-ficha {
-    min-height: calc(100vh - 100px);
+    flex: 1 1 0;
+    grid-template-rows: minmax(0, 1fr);
+    min-height: 0;
+    max-height: none;
+    overflow-y: auto;
   }
 
   .ficha-pagina .nome-personagem {
@@ -3554,6 +3650,14 @@
   .ficha-pagina .grade-pericias,
   .ficha-pagina .lista-habilidades {
     flex: 1;
+  }
+
+  .ficha-pagina .lista-habilidades {
+    grid-auto-rows: minmax(min-content, 1fr);
+  }
+
+  .ficha-pagina .poder {
+    min-height: min-content;
   }
 
   .ficha-pagina .grade-pericias {
@@ -3601,6 +3705,48 @@
     font-size: 15px;
     line-height: 1.2;
   }
+
+  .ficha-pagina:not(.ficha-jogavel) .lista-habilidades .descricao-poder textarea {
+    min-height: 36px;
+    height: 36px;
+    padding: 2px 6px;
+  }
+
+  .ficha-pagina:not(.ficha-jogavel) .acoes-habilidade {
+    gap: 3px;
+  }
+
+  .ficha-pagina:not(.ficha-jogavel) .acoes-habilidade button {
+    padding: 3px 6px;
+    font-size: 11px;
+  }
+
+  .ficha-pagina:not(.ficha-jogavel) .painel-progressao {
+    margin-bottom: 4px;
+    padding-block: 4px;
+  }
+
+  .ficha-pagina:not(.ficha-jogavel) .painel-equipamentos {
+    margin-block: 4px;
+    padding: 6px;
+  }
+
+  .ficha-pagina:not(.ficha-jogavel) .barra-acoes-ficha {
+    gap: 4px;
+    margin-top: 4px;
+    padding-top: 4px;
+  }
+
+  .ficha-pagina:not(.ficha-jogavel) .grupo-acoes-ficha {
+    gap: 4px;
+  }
+
+  .ficha-pagina:not(.ficha-jogavel) .grupo-acoes-ficha .botao-ficha {
+    min-width: 0;
+    min-height: 36px;
+    padding: 4px 7px;
+    font-size: 12px;
+  }
 }
 
 @media (any-pointer: coarse) {
@@ -3614,6 +3760,25 @@
   .ficha-pagina .dado-pericia[data-lados="18"],
   .ficha-pagina .dado-pericia[data-lados="20"] {
     clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%);
+  }
+}
+
+@media (any-pointer: coarse) and (orientation: landscape) and (min-width: 701px) and (max-width: 1280px) and (min-height: 601px) and (max-height: 700px) {
+  body.ficha-pagina {
+    --tamanho-dado-pericia: 26px;
+    --tamanho-dado-atributo: 28px;
+  }
+
+  .ficha-pagina .pericia {
+    font-size: 12px;
+  }
+
+  .ficha-pagina:not(.ficha-jogavel) .controle-progressao {
+    width: 20px;
+    height: 20px;
+    min-width: 20px;
+    min-height: 20px;
+    font-size: 14px;
   }
 }
 
