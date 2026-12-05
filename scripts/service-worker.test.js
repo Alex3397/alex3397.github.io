@@ -80,9 +80,35 @@ test("instala mesmo quando o CSS repete URLs de fontes", async () => {
   assert.ok(ambienteTeste.arquivosPrecache.includes("https://site.test/scripts/tela-cheia.js"));
   assert.ok(ambienteTeste.arquivosPrecache.includes("https://site.test/scripts/moldura-simbolos.js"));
   assert.ok(ambienteTeste.arquivosPrecache.includes("https://site.test/rpg/rituais/fundo-moldura.webp"));
+  for (let i = 1; i <= 33; i++) {
+    assert.ok(ambienteTeste.arquivosPrecache.includes(`https://site.test/rpg/rituais/otimizados/ritual-${String(i).padStart(2, "0")}.webp`));
+  }
+  assert.ok(ambienteTeste.arquivosPrecache.includes("https://site.test/rpg/rituais/otimizados/circulos-popup.webp"));
+  assert.ok(ambienteTeste.arquivosPrecache.includes("https://site.test/rpg/rituais/otimizados/letras-popup.webp"));
   for (const letra of "abcdefghijklmnopqrstuvwxyz") {
     assert.ok(ambienteTeste.arquivosPrecache.includes(`https://site.test/rpg/rituais/alfabeto/simbolo-${letra}.svg`));
   }
+});
+
+test("busca imagens decorativas no cache antes da rede e baixa quando faltam", async () => {
+  const a = ambiente();
+  const cache = await a.caches.open("site-v28");
+  const url = "https://site.test/rpg/rituais/otimizados/ritual-01.webp";
+  await cache.put(url, new Response("imagem salva"));
+  async function buscar(endereco) {
+    let resposta;
+    a.eventos.fetch({
+      request: { method: "GET", url: endereco, headers: new Headers() },
+      respondWith(promessa) { resposta = promessa; }
+    });
+    return resposta;
+  }
+  assert.equal(await (await buscar(`${url}?v=1`)).text(), "imagem salva");
+  assert.equal(a.requisicoes.length, 0);
+  const outra = "https://site.test/rpg/rituais/alfabeto/simbolo-a.svg";
+  assert.equal((await buscar(outra)).ok, true);
+  assert.equal(a.requisicoes.length, 1);
+  assert.ok(await cache.match(outra));
 });
 
 test("não intercepta nem armazena requisições autenticadas ao GitHub", () => {

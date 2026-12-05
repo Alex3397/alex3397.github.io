@@ -169,7 +169,18 @@
 }
 
 .ficha-pagina .ficha-cv::after {
+  background-image:
+    radial-gradient(ellipse at 20% 5%, rgba(120, 0, 30, 0.3), transparent 50%),
+    radial-gradient(ellipse at 85% 95%, rgba(80, 0, 35, 0.25), transparent 50%),
+    linear-gradient(135deg, #0b0810, #19090e 52%, #0b0810);
+  background-size: cover;
   opacity: 0.3;
+}
+
+.ficha-pagina::before {
+  background-image: linear-gradient(135deg, #080509, #19090e 52%, #080509);
+  background-size: cover;
+  opacity: 1;
 }
 
 .menu-ficha-dialog,
@@ -212,14 +223,20 @@
   max-height: 98%;
   aspect-ratio: 1;
   transform: translate(-50%, -50%);
+  -webkit-mask: url("../rpg/rituais/otimizados/circulos-popup.webp") center / contain no-repeat;
+  mask: url("../rpg/rituais/otimizados/circulos-popup.webp") center / contain no-repeat;
 }
 
-.letra-popup {
+.letras-popup {
   position: absolute;
-  transform: translate(-50%, -50%);
+  inset: 0;
+  -webkit-mask: url("../rpg/rituais/otimizados/letras-popup.webp") center / 100% 100% no-repeat;
+  mask: url("../rpg/rituais/otimizados/letras-popup.webp") center / 100% 100% no-repeat;
+}
+
+.circulos-popup,
+.letras-popup {
   background-color: var(--cor-simbolo-popup, #dfc06c);
-  -webkit-mask: var(--imagem-letra-popup) center / contain no-repeat;
-  mask: var(--imagem-letra-popup) center / contain no-repeat;
   opacity: 0.3;
 }
 
@@ -236,6 +253,15 @@
 .menu-ficha-dialog::backdrop {
   background: rgba(5, 8, 10, 0.58);
   backdrop-filter: blur(3px);
+}
+
+@media (any-pointer: coarse), (max-width: 860px) {
+  .menu-ficha-dialog,
+  .painel-rolagem,
+  .menu-ficha-dialog::backdrop {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
 
 .menu-ficha-dialog-conteudo {

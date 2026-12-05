@@ -16,7 +16,7 @@
     .map((canto, indice) => {
       const ritual = document.createElement("img");
       ritual.className = `ritual-canto ritual-canto-${canto}`;
-      ritual.src = `../rpg/rituais/colecao/ritual-0${indice + 1}.svg`;
+      ritual.src = `../rpg/rituais/otimizados/ritual-0${indice + 1}.webp`;
       ritual.alt = "";
       ritual.setAttribute("aria-hidden", "true");
       return ritual;

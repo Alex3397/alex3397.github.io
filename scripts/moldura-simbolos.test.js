@@ -49,10 +49,10 @@ test("repete as letras para equilibrar a densidade e adiciona os rituais aos can
   }
   const rituais = moldura.children.slice(4);
   assert.deepEqual(rituais.map((ritual) => ritual.src), [1, 2, 3, 4].map((indice) =>
-    `../rpg/rituais/colecao/ritual-0${indice}.svg`));
+    `../rpg/rituais/otimizados/ritual-0${indice}.webp`));
   assert.ok(rituais.every((ritual) => ritual.attributes["aria-hidden"] === "true"));
   for (let indice = 1; indice <= 4; indice++) {
-    assert.ok(fs.existsSync(path.join(__dirname, "..", "rpg", "rituais", "colecao", `ritual-0${indice}.svg`)));
+    assert.ok(fs.existsSync(path.join(__dirname, "..", "rpg", "rituais", "otimizados", `ritual-0${indice}.webp`)));
   }
 
   largura = 600;

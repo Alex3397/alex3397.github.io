@@ -1,5 +1,5 @@
 // Atualize a versão ao alterar os recursos locais para não modificar o cache da instalação ativa.
-const VERSAO = "site-v27";
+const VERSAO = "site-v28";
 const META = "fichas-meta-v1";
 const PREFIXO = "fichas-dados-";
 const ARVORE = "https://api.github.com/repos/Alex3397/alex3397.github.io/git/trees/master?recursive=1";
@@ -21,7 +21,8 @@ const arquivos = [
   ...["moldura-simbolos", "tela-cheia", "armazenamento-fichas", "retrato-ficha", "metadados-ficha", "simbolos-popups", "habilidades-ficha",
     "equipamentos-ficha", "progressao-ficha", "progressao-classes", "visualizacao-progressao", "ajuda-caracteristicas", "repositorio-fichas", "menu-ficha", "dado-3d", "rolagem-dados", "offline"]
     .map((nome) => `scripts/${nome}.js`),
-  ...Array.from({ length: 33 }, (_, i) => `rpg/rituais/colecao/ritual-${String(i + 1).padStart(2, "0")}.svg`),
+  "rpg/rituais/otimizados/circulos-popup.webp", "rpg/rituais/otimizados/letras-popup.webp",
+  ...Array.from({ length: 33 }, (_, i) => `rpg/rituais/otimizados/ritual-${String(i + 1).padStart(2, "0")}.webp`),
   ..."abcdefghijklmnopqrstuvwxyz".split("").map((letra) => `rpg/rituais/alfabeto/simbolo-${letra}.svg`)
 ];
 
@@ -210,6 +211,12 @@ self.addEventListener("fetch", (evento) => {
     evento.respondWith((async () => {
       const cache = await caches.open(VERSAO);
       const chave = new URL(url.pathname, url.origin).href;
+      const imagensRituais = new URL("rpg/rituais/otimizados/", self.registration.scope).pathname;
+      const alfabeto = new URL("rpg/rituais/alfabeto/", self.registration.scope).pathname;
+      if (url.pathname.startsWith(imagensRituais) || url.pathname.startsWith(alfabeto)) {
+        const salva = await cache.match(chave);
+        if (salva) return salva;
+      }
       try {
         const resposta = await fetch(evento.request);
         if (resposta.ok) await cache.put(chave, resposta.clone());
