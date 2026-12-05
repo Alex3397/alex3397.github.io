@@ -1,0 +1,27 @@
+{
+  "nome": "Reparo Rápido",
+  "custo": 0,
+  "resistencia": {
+    "teste": "",
+    "dificuldade": 0
+  },
+  "descricao": "Passiva: Durante um descanso curto, você usa suas ferramentas para afiar armas ou reparar armadura de um aliado, concedendo bônus no próximo combate",
+  "isDano": false,
+  "isCura": false,
+  "quantidadeDadosDano": 0,
+  "quantidadeDadosCura": 0,
+  "tipoDados": "",
+  "bonusArmadura": 1,
+  "bonusDano": 0,
+  "bonusCura": 1,
+  "efeito": "Melhora armas e armaduras de aliados durante descanso",
+  "duracao": "Próximo combate",
+  "bonusPericia": {
+    "nome": "Metalurgia",
+    "bonus": 2
+  },
+  "bonusAtributo": {
+    "nome": "Mente",
+    "bonus": 1
+  }
+}

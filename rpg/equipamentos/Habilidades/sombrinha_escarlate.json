@@ -1,0 +1,27 @@
+{
+  "nome": "Sombrinha Escarlate",
+  "custo": 1,
+  "resistencia": {
+    "teste": "",
+    "dificuldade": 0
+  },
+  "descricao": "Abre seu guarda-chuva como um escudo reduzindo dano ou protegendo contra efeitos climáticos e maldições",
+  "isDano": false,
+  "isCura": false,
+  "quantidadeDadosDano": 0,
+  "quantidadeDadosCura": 0,
+  "tipoDados": "d6",
+  "bonusArmadura": 3,
+  "bonusDano": 0,
+  "bonusCura": 0,
+  "efeito": "Reduz dano ou protege contra efeitos negativos",
+  "duracao": "1 rodada",
+  "bonusPericia": {
+    "nome": "Disciplina",
+    "bonus": 1
+  },
+  "bonusAtributo": {
+    "nome": "Físico",
+    "bonus": 1
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "nome": "Ataque Rápido",
+  "custo": 0,
+  "resistencia": {
+    "teste": "Vigor",
+    "dificuldade": 12
+  },
+  "descricao": "Um ataque rápido e preciso com a arma equipada",
+  "isDano": true,
+  "isCura": false,
+  "quantidadeDadosDano": 1,
+  "quantidadeDadosCura": 0,
+  "tipoDados": "d6",
+  "bonusArmadura": 0,
+  "bonusDano": 2,
+  "bonusCura": 0,
+  "efeito": "Causa dano ao alvo inimigo",
+  "duracao": "Instantâneo",
+  "bonusPericia": {
+    "nome": "Luta",
+    "bonus": 1
+  },
+  "bonusAtributo": {
+    "nome": "Físico",
+    "bonus": 1
+  }
+}

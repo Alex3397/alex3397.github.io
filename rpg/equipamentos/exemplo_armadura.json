@@ -1,0 +1,38 @@
+{
+  "nome": "Armadura de couro reforçado",
+  "descricao": "Uma proteção flexível de couro reforçado, adequada para viagens e combate.",
+  "categoria": "Armadura leve",
+  "equipada": false,
+  "reducaoDano": 2,
+  "caracteristicas": [
+    "Leve",
+    "Reforçada",
+    "Flexível",
+    "Silenciosa",
+    "Camuflada",
+    "Impermeável",
+    "Isolante",
+    "Resistente a fogo",
+    "Resistente a frio",
+    "Resistente a veneno",
+    "Resistente a maldições",
+    "Mágica",
+    "Absorvente",
+    "Regenerativa",
+    "Oculta"
+  ],
+  "penalidades": [
+    "Desvantagem em Furtividade",
+    "Desvantagem em Acrobacia",
+    "Redução de deslocamento",
+    "Penalidade em Iniciativa",
+    "Penalidade em Esquiva",
+    "Limita natação",
+    "Ruído ao se mover",
+    "Exige Força mínima",
+    "Restrição de movimento",
+    "Consome energia"
+  ],
+  "peso": 4,
+  "preco": 25
+}

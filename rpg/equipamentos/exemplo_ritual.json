@@ -1,0 +1,27 @@
+{
+  "nome": "Bola de Fogo",
+  "custo": 10,
+  "resistencia": {
+    "teste": "Acrobacia",
+    "dificuldade": 12
+  },
+  "descricao": "Um ritual arcano que conjura uma esfera de chamas no alvo",
+  "isDano": true,
+  "isCura": false,
+  "quantidadeDadosDano": 3,
+  "quantidadeDadosCura": 0,
+  "tipoDados": "d8",
+  "bonusArmadura": 0,
+  "bonusDano": 5,
+  "bonusCura": 0,
+  "efeito": "Causa dano de fogo em área, afeta todos os inimigos próximos",
+  "duracao": "Instantâneo",
+  "bonusPericia": {
+    "nome": "Bruxaria",
+    "bonus": 3
+  },
+  "bonusAtributo": {
+    "nome": "Mente",
+    "bonus": 2
+  }
+}

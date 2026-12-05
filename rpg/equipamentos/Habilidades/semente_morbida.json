@@ -1,0 +1,27 @@
+{
+  "nome": "Semente Mórbida",
+  "custo": 1,
+  "resistencia": {
+    "teste": "",
+    "dificuldade": 0
+  },
+  "descricao": "Gaste 1 PD para drenar a energia vital de um corpo morto ou ser ferido em alcance curto. Você recupera uma quantidade de PV igual ao dado rolado em um teste de Bruxaria ao maior dado relacionado à Sobrevivência",
+  "isDano": false,
+  "isCura": true,
+  "quantidadeDadosDano": 0,
+  "quantidadeDadosCura": 1,
+  "tipoDados": "d6",
+  "bonusArmadura": 0,
+  "bonusDano": 0,
+  "bonusCura": 2,
+  "efeito": "Drena vida e cura o usuário",
+  "duracao": "Instantâneo",
+  "bonusPericia": {
+    "nome": "Bruxaria",
+    "bonus": 2
+  },
+  "bonusAtributo": {
+    "nome": "Mente",
+    "bonus": 1
+  }
+}

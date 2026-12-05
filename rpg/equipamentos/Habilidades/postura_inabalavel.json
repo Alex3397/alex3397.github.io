@@ -1,0 +1,27 @@
+{
+  "nome": "Postura Inabalável",
+  "custo": 0,
+  "resistencia": {
+    "teste": "",
+    "dificuldade": 0
+  },
+  "descricao": "Passiva: Você cruza os braços e firma os pés no chão, ganhando vantagem para resistir a empurrões, agarrões e efeitos de intimidação até o início do seu próximo turno",
+  "isDano": false,
+  "isCura": false,
+  "quantidadeDadosDano": 0,
+  "quantidadeDadosCura": 0,
+  "tipoDados": "",
+  "bonusArmadura": 2,
+  "bonusDano": 0,
+  "bonusCura": 0,
+  "efeito": "Resiste a empurrões, agarrões e intimidação",
+  "duracao": "Até próximo turno",
+  "bonusPericia": {
+    "nome": "Vigor",
+    "bonus": 1
+  },
+  "bonusAtributo": {
+    "nome": "Físico",
+    "bonus": 1
+  }
+}

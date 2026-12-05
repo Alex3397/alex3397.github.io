@@ -1,0 +1,36 @@
+{
+  "nome": "Espada vampírica",
+  "descricao": "Uma espada leve que drena a vitalidade dos alvos atingidos.",
+  "categoria": "Arma corpo a corpo",
+  "pericia": "Luta",
+  "alcance": "Corpo a corpo",
+  "dano": {
+    "dados": "1d6",
+    "tipo": "cortante",
+    "bonus": 0
+  },
+  "propriedades": [
+    "Leve",
+    "Vampírica"
+  ],
+  "propriedadesPossiveis": [
+    "Leve",
+    "Pesada",
+    "Duas mãos",
+    "Versátil",
+    "Alcance",
+    "Arremesso",
+    "Rápida",
+    "Precisa",
+    "Brutal",
+    "Não letal",
+    "Quebra-armadura",
+    "Área",
+    "Recarga",
+    "Mágica",
+    "Vampírica"
+  ],
+  "porcentagemRouboVida": 25,
+  "peso": 1,
+  "preco": 10
+}
