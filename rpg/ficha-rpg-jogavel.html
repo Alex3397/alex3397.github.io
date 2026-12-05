@@ -225,7 +225,7 @@
   <!-- Dependências compartilhadas devem carregar antes do script da página e manter a mesma ordem na ficha editável. -->
   <script src="../scripts/moldura-simbolos.js?v=4"></script>
   <script src="../scripts/tela-cheia.js?v=2"></script>
-  <script src="../scripts/armazenamento-fichas.js?v=4"></script>
+  <script src="../scripts/armazenamento-fichas.js?v=5"></script>
   <script src="../scripts/retrato-ficha.js?v=1"></script>
   <script src="../scripts/fundo-ficha.js?v=1"></script>
   <script src="../scripts/metadados-ficha.js?v=3"></script>
@@ -235,7 +235,7 @@
   <script src="../scripts/progressao-ficha.js?v=19"></script>
   <script src="../scripts/progressao-classes.js?v=5"></script>
   <script src="../scripts/repositorio-fichas.js?v=6"></script>
-  <script src="../scripts/sincronizacao-fichas.js?v=3"></script>
+  <script src="../scripts/sincronizacao-fichas.js?v=4"></script>
   <script src="../scripts/interface-sincronizacao.js?v=3"></script>
   <script>
     window.addEventListener("pageshow", () => simbolosPopups.sortearFundo(document.querySelector(".ficha-cv")));
@@ -546,6 +546,8 @@
 
     // Revele apenas valores, não os elementos inteiros; mantenha esta lista sincronizada com o CSS de NPC.
     if (fichaNPC) {
+      document.querySelector('[data-acao="deletar"]').textContent = "Deletar NPC";
+      document.querySelector(".editar-ficha").textContent = "Editar NPC";
       const seletorValoresNpc = [
         ".grade-atributos .dado-valor",
         ".grade-pericias .dado-valor",
@@ -704,6 +706,7 @@
 
       return {
         schemaVersion: 1,
+        ...(fichaNPC ? { tipoFicha: "npc" } : {}),
         identificacao: {
           nome: nomePersonagem.textContent,
           nivel: nivelPersonagem.value,
@@ -1020,7 +1023,7 @@
       if (acao === "importar") arquivoImportarFicha.click();
       if (acao === "progressao") progressao.mostrar();
       if (acao === "deletar") {
-        if (!confirm("Deletar este personagem deste navegador, incluindo seus backups? Uma versão no GitHub não será apagada e continuará disponível no menu.")) return;
+        if (!confirm(`Deletar ${fichaNPC ? "este NPC" : "este personagem"} deste navegador, incluindo seus backups? Uma versão no GitHub não será apagada e continuará disponível no menu.`)) return;
         fichaCarregada = false;
         verificacaoNivel += 1;
         formFicha.inert = true;

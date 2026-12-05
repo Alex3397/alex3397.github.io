@@ -12,10 +12,18 @@ function ambiente(locks) {
       const tx = {
         objectStore(nome) {
           const loja = nome === "fichas" ? fichas : personagens;
-          return { delete: (chave) => loja.delete(chave) };
+          return {
+            delete: (chave) => loja.delete(chave),
+            put: (valor, chave) => loja.set(chave === undefined ? valor.id : chave, valor),
+            get(chave) {
+              const pedido = {};
+              setImmediate(() => { pedido.result = loja.get(chave); pedido.onsuccess(); });
+              return pedido;
+            }
+          };
         }
       };
-      setImmediate(() => tx.oncomplete());
+      setImmediate(() => setImmediate(() => tx.oncomplete()));
       return tx;
     }
   };
@@ -31,6 +39,16 @@ function ambiente(locks) {
   vm.runInContext(fonte, contexto);
   return { fichas, personagens, armazenamento: vm.runInContext("armazenamentoFichas", contexto) };
 }
+
+test("classifica NPCs locais e de repositório sem alterar a classificação de personagens", async () => {
+  const { personagens, armazenamento } = ambiente();
+  await armazenamento.salvar("local-npc", { identificacao: { nome: "NPC" }, tipoFicha: "npc" }, true);
+  await armazenamento.salvar("local-copia", { identificacao: { nome: "Cópia" }, origemRepositorio: { pasta: "NPCs" } }, true);
+  await armazenamento.salvar("local-jogador", { identificacao: { nome: "Jogador" } }, true);
+  assert.equal(personagens.get("local-npc").npc, true);
+  assert.equal(personagens.get("local-copia").npc, true);
+  assert.equal(personagens.get("local-jogador").npc, undefined);
+});
 
 test("exclui ficha, backups e metadados sem afetar outros personagens", async () => {
   const { fichas, personagens, armazenamento } = ambiente();

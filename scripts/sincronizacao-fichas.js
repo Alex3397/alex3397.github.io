@@ -147,15 +147,21 @@ const sincronizacaoFichas = (() => {
         if (!meta || !meta.ativo) {
           if (!iniciar) return;
           let origem = dados.origemRepositorio;
+          if (dados.tipoFicha === "npc" && origem && origem.pasta !== "NPCs") {
+            throw new Error("Esta ficha de NPC está vinculada a um arquivo de personagem. Importe uma ficha de NPC do repositório antes de sincronizar.");
+          }
           if (!origem) {
             const nome = dados.identificacao.nome.normalize("NFD").replace(/[\u0300-\u036f]/g, "")
               .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
             if (!nome) throw new Error("Informe o nome do personagem antes de sincronizar.");
-            origem = { pasta: "Personagens", arquivo: `ficha-${nome}-${id.replace(/^local-/, "")}.json` };
+            origem = { pasta: dados.tipoFicha === "npc" ? "NPCs" : "Personagens", arquivo: `ficha-${nome}-${id.replace(/^local-/, "")}.json` };
           }
           caminho(origem);
           meta = { ativo: true, origem, sha: null, fingerprint: null, confirmada: false };
           await armazenamento.salvar(chaveMeta(id), meta);
+        }
+        if (dados.tipoFicha === "npc" && meta.origem?.pasta !== "NPCs") {
+          throw new Error("Esta ficha de NPC está vinculada a um arquivo de personagem. Desative a sincronização e importe uma ficha de NPC antes de conectar novamente.");
         }
         if (dados.origemRepositorio && (dados.origemRepositorio.pasta !== meta.origem.pasta
             || dados.origemRepositorio.arquivo !== meta.origem.arquivo)) {

@@ -105,6 +105,28 @@ test("confirma publicação, envia retrato antes da ficha e não reenvia versão
   assert.ok(a.requisicoes.every((r) => r.opcoes.headers.Authorization === "Bearer token-de-teste"));
 });
 
+test("publica NPC novo na pasta de NPCs após confirmação", async () => {
+  const a = ambiente();
+  const npc = { ...ficha(), tipoFicha: "npc", retrato: null };
+  await a.armazenamento.salvar(id, npc);
+  a.confirmar(false);
+  await a.motor.executar(id, true);
+  assert.equal(a.arquivos.size, 0);
+  a.confirmar(true);
+  await a.motor.executar(id, true);
+  const caminho = `rpg/npcs/ficha-heroina-${id.slice(6)}.json`;
+  assert.equal(JSON.parse(a.arquivos.get(caminho).bytes).tipoFicha, "npc");
+  assert.equal(a.arquivos.has(destino), false);
+});
+
+test("não publica NPC vinculado à pasta de personagens", async () => {
+  const a = ambiente();
+  const npc = { ...ficha(), tipoFicha: "npc", origemRepositorio: { pasta: "Personagens", arquivo: "ficha-outra.json" } };
+  await a.armazenamento.salvar(id, npc);
+  await assert.rejects(a.motor.executar(id, true), /vinculada a um arquivo de personagem/);
+  assert.equal(a.arquivos.size, 0);
+});
+
 test("detecta conflito e preserva as duas versões quando a decisão é adiada", async () => {
   const a = ambiente();
   await a.armazenamento.salvar(id, ficha());

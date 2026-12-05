@@ -98,7 +98,7 @@ test("instala mesmo quando o CSS repete URLs de fontes", async () => {
 
 test("busca imagens decorativas no cache antes da rede e baixa quando faltam", async () => {
   const a = ambiente();
-  const cache = await a.caches.open("site-v49");
+  const cache = await a.caches.open("site-v50");
   const url = "https://site.test/rpg/rituais/otimizados/ritual-01.webp";
   await cache.put(url, new Response("imagem salva"));
   async function buscar(endereco) {
@@ -161,7 +161,7 @@ test("guarda offline retratos referenciados pelo JSON mesmo com nomes diferentes
     ]
   });
   await a.atualizar();
-  const cache = await a.caches.open("site-v49");
+  const cache = await a.caches.open("site-v50");
   assert.equal(await (await cache.match(`https://site.test/${caminho}`)).text(), "retrato");
 });
 

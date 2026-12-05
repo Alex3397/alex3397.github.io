@@ -172,7 +172,7 @@
   <!-- Dependências compartilhadas devem carregar antes do script da página e manter a mesma ordem na ficha jogável. -->
   <script src="../scripts/moldura-simbolos.js?v=4"></script>
   <script src="../scripts/tela-cheia.js?v=2"></script>
-  <script src="../scripts/armazenamento-fichas.js?v=4"></script>
+  <script src="../scripts/armazenamento-fichas.js?v=5"></script>
   <script src="../scripts/retrato-ficha.js?v=1"></script>
   <script src="../scripts/fundo-ficha.js?v=1"></script>
   <script src="../scripts/metadados-ficha.js?v=3"></script>
@@ -182,7 +182,7 @@
   <script src="../scripts/progressao-ficha.js?v=19"></script>
   <script src="../scripts/progressao-classes.js?v=5"></script>
   <script src="../scripts/repositorio-fichas.js?v=6"></script>
-  <script src="../scripts/sincronizacao-fichas.js?v=3"></script>
+  <script src="../scripts/sincronizacao-fichas.js?v=4"></script>
   <script src="../scripts/interface-sincronizacao.js?v=3"></script>
   <script>
     window.addEventListener("pageshow", () => simbolosPopups.sortearFundo(document.querySelector(".ficha-cv")));
@@ -420,12 +420,12 @@
     const molduraRetrato = document.querySelector(".moldura-retrato");
     const statusFicha = document.querySelector(".status-ficha");
     const nivelPersonagem = document.querySelector(".metadado-nivel input");
-    const chaveFicha = "ficha-rpg-editavel-v1";
-    const chaveRascunho = "rascunho";
     const parametrosFicha = new URLSearchParams(window.location.search);
     const idLocal = parametrosFicha.get("local");
     const arquivoPersonagem = parametrosFicha.get("personagem");
     const fichaNPC = parametrosFicha.get("tipo") === "npc";
+    const chaveFicha = fichaNPC ? "ficha-rpg-editavel-npc-v1" : "ficha-rpg-editavel-v1";
+    const chaveRascunho = fichaNPC ? "rascunho-npc" : "rascunho";
     const modoEdicao = parametrosFicha.has("local") || parametrosFicha.has("personagem");
     const chaveEdicao = idLocal || `remoto:${fichaNPC ? "npc:" : ""}${arquivoPersonagem}`;
     let fichaPronta = false;
@@ -439,8 +439,10 @@
     if (modoEdicao) {
       botaoCriarPersonagem.textContent = "Voltar à ficha";
       const botaoLimpar = botoesAcaoFicha.querySelector('[data-acao="limpar"]');
-      botaoLimpar.textContent = "Deletar personagem";
+      botaoLimpar.textContent = fichaNPC ? "Deletar NPC" : "Deletar personagem";
       botaoLimpar.dataset.acao = "deletar";
+    } else if (fichaNPC) {
+      botaoCriarPersonagem.textContent = "Criar NPC";
     }
 
     function coletarCampos(selector) {
@@ -460,6 +462,7 @@
 
       return {
         schemaVersion: 1,
+        ...(fichaNPC ? { tipoFicha: "npc" } : {}),
         identificacao: {
           nome: nomePersonagem.value,
           nivel: nivelPersonagem.value,
@@ -812,9 +815,9 @@
         const id = armazenamentoFichas.novoId();
         await progressao.copiarBackups(id);
         await armazenamentoFichas.salvar(id, coletarDadosFicha(), true);
-        window.location.href = `ficha-rpg-jogavel.html?local=${encodeURIComponent(id)}`;
+        window.location.href = `ficha-rpg-jogavel.html?local=${encodeURIComponent(id)}${fichaNPC ? "&tipo=npc" : ""}`;
       } catch (erro) {
-        mostrarStatusFicha(`Não foi possível criar o personagem: ${erro.message}`, "erro");
+        mostrarStatusFicha(`Não foi possível criar ${fichaNPC ? "o NPC" : "o personagem"}: ${erro.message}`, "erro");
       } finally {
         botaoCriarPersonagem.disabled = false;
       }
@@ -848,7 +851,7 @@
       if (acao === "importar") arquivoImportarFicha.click();
       if (acao === "progressao") progressao.mostrar();
       if (acao === "deletar") {
-        if (!confirm("Deletar este personagem deste navegador, incluindo seus backups? Uma versão no GitHub não será apagada e continuará disponível no menu.")) return;
+        if (!confirm(`Deletar ${fichaNPC ? "este NPC" : "este personagem"} deste navegador, incluindo seus backups? Uma versão no GitHub não será apagada e continuará disponível no menu.`)) return;
         fichaPronta = false;
         formFicha.inert = true;
         document.querySelector(".painel-equipamentos").inert = true;

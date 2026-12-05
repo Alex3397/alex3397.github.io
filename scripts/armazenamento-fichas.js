@@ -3,6 +3,12 @@ const armazenamentoFichas = (() => {
   let abertura;
   const geracoes = new Map();
   const chaveGeracao = (id) => `geracao-ficha:${id}`;
+  const entradaPersonagem = (id, dados) => ({
+    id,
+    nome: dados.identificacao.nome,
+    ...(dados.tipoFicha === "npc" || dados.origemRepositorio?.pasta === "NPCs" || id.startsWith("remoto:npc:")
+      ? { npc: true } : {})
+  });
 
   function abrir() {
     if (!abertura) {
@@ -64,7 +70,7 @@ const armazenamentoFichas = (() => {
         const fichas = tx.objectStore("fichas");
         const gravar = () => {
           fichas.put(dados, id);
-          if (listar) tx.objectStore("personagens").put({ id, nome: dados.identificacao.nome });
+          if (listar) tx.objectStore("personagens").put(entradaPersonagem(id, dados));
         };
         if (!listar) return gravar();
         const pedido = fichas.get(chaveGeracao(id));
@@ -128,7 +134,7 @@ const armazenamentoFichas = (() => {
             fichas.put(metadados, `sincronizacao:${id}`);
             fichas.delete(`nivel-manual:${id}`);
             fichas.put(armazenamentoFichas.novoId(), chaveGeracao(id));
-            tx.objectStore("personagens").put({ id, nome: dados.identificacao.nome });
+            tx.objectStore("personagens").put(entradaPersonagem(id, dados));
           };
         };
       });
@@ -139,7 +145,7 @@ const armazenamentoFichas = (() => {
         fichas.put(dados, novoId);
         fichas.put(metadados, `sincronizacao:${novoId}`);
         fichas.put({ ...metadadosOriginais, ativo: false }, `sincronizacao:${id}`);
-        tx.objectStore("personagens").put({ id: novoId, nome: dados.identificacao.nome });
+        tx.objectStore("personagens").put(entradaPersonagem(novoId, dados));
       });
     },
     remover(id) {
