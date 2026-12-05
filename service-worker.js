@@ -1,5 +1,5 @@
 // Atualize a versão ao alterar os recursos locais para não modificar o cache da instalação ativa.
-const VERSAO = "site-v38";
+const VERSAO = "site-v39";
 const META = "fichas-meta-v1";
 const PREFIXO = "fichas-dados-";
 const ARVORE = "https://api.github.com/repos/Alex3397/alex3397.github.io/git/trees/master?recursive=1";
@@ -18,7 +18,7 @@ const arquivos = [
   ...["bran.png", "Eileen.png", "gwayne.jpeg", "Mael.png", "zuri.png"].map((nome) => `rpg/a vigília/${nome}`),
   "rpg/menu-ficha.html", "rpg/ficha-rpg-editavel.html", "rpg/ficha-rpg-jogavel.html",
   "rpg/rituais/fundo-moldura.webp", "rpg/rituais/molduras/moldura.svg", "rpg/rituais/papel-rasgado.svg",
-  ...["moldura-simbolos", "tela-cheia", "armazenamento-fichas", "retrato-ficha", "metadados-ficha", "simbolos-popups", "habilidades-ficha",
+  ...["moldura-simbolos", "tela-cheia", "armazenamento-fichas", "retrato-ficha", "fundo-ficha", "metadados-ficha", "simbolos-popups", "habilidades-ficha",
     "equipamentos-ficha", "progressao-ficha", "progressao-classes", "visualizacao-progressao", "ajuda-caracteristicas", "repositorio-fichas", "menu-ficha", "dado-3d", "rolagem-dados", "offline"]
     .map((nome) => `scripts/${nome}.js`),
   "rpg/rituais/otimizados/circulos-popup.webp", "rpg/rituais/otimizados/letras-popup.webp",

@@ -7,7 +7,7 @@
   <link rel="icon" type="image/svg+xml" href="../favicons/rpg/favicon.svg">
   <title>Ficha de Personagem Editável | RPG</title>
   <link rel="stylesheet" href="../css/styles.css?v=18">
-  <link rel="stylesheet" href="../css/ficha-rpg.css?v=69">
+  <link rel="stylesheet" href="../css/ficha-rpg.css?v=70">
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -139,6 +139,9 @@
           <button class="botao-criar-personagem" type="button">Criar personagem</button>
           <button class="botao-ficha" type="button" data-acao="exportar">Exportar Ficha</button>
           <button class="botao-ficha" type="button" data-acao="importar">Importar Ficha</button>
+          <button class="botao-ficha escolher-fundo" type="button">Alterar fundo</button>
+          <button class="botao-ficha remover-fundo" type="button" hidden>Remover fundo</button>
+          <input class="arquivo-fundo" type="file" accept="image/png,image/jpeg,image/webp,image/gif" aria-label="Selecionar imagem de fundo" hidden>
           <button class="botao-ficha" type="button" data-acao="progressao">Progressão</button>
           <button class="botao-ficha botao-limpar-ficha" type="button" data-acao="limpar">Limpar Ficha</button>
           <input class="arquivo-importar-ficha" type="file" accept=".json,application/json" aria-label="Selecionar arquivo JSON da ficha" hidden>
@@ -168,6 +171,7 @@
   <script src="../scripts/tela-cheia.js?v=2"></script>
   <script src="../scripts/armazenamento-fichas.js?v=1"></script>
   <script src="../scripts/retrato-ficha.js?v=1"></script>
+  <script src="../scripts/fundo-ficha.js?v=1"></script>
   <script src="../scripts/metadados-ficha.js?v=3"></script>
   <script src="../scripts/simbolos-popups.js?v=8"></script>
   <script src="../scripts/habilidades-ficha.js?v=12"></script>
@@ -463,6 +467,7 @@
         })),
         equipamentos: equipamentos.coletar(),
         retrato: retratoBase64,
+        fundo: fundo.obter(),
         origemRepositorio
       };
     }
@@ -514,7 +519,7 @@
             || (ehObjeto(habilidade.detalhes) && typeof habilidade.detalhes.nome === "string"));
       })) return false;
 
-      return retratoFicha.valido(dados.retrato);
+      return retratoFicha.valido(dados.retrato) && fundoFicha.valido(dados.fundo);
     }
 
     function atualizarPreviewRetrato(imagem) {
@@ -566,6 +571,7 @@
       recriarHabilidades(dados.habilidades);
       equipamentos.carregar(dados.equipamentos);
       atualizarPreviewRetrato(dados.retrato);
+      fundo.atualizar(dados.fundo);
       indicadoresEstado.atualizar();
       ajustarNomePersonagem();
       ajustarLargurasMetadados();
@@ -596,6 +602,17 @@
       clearTimeout(temporizadorSalvamento);
       temporizadorSalvamento = setTimeout(() => salvarDadosFicha(), 300);
     }
+
+    const fundo = fundoFicha.criar({
+      raiz: botoesAcaoFicha,
+      superficie: document.querySelector(".ficha-cv"),
+      disponivel: () => fichaPronta,
+      salvar: () => {
+        clearTimeout(temporizadorSalvamento);
+        return salvarDadosFicha();
+      },
+      mostrarStatus: mostrarStatusFicha
+    });
 
     async function carregarFichaSalva() {
       try {
@@ -658,6 +675,7 @@
       recriarHabilidades(Array.from({ length: 4 }, () => ({ nome: "", custo: "", descricao: "" })));
       equipamentos.carregar(undefined);
       atualizarPreviewRetrato(null);
+      fundo.atualizar(null);
       ajustarNomePersonagem();
       ajustarLargurasMetadados();
       progressao.inicializarRecursos();

@@ -166,6 +166,14 @@
   opacity: 0.85;
 }
 
+.ficha-pagina .ficha-cv.fundo-personalizado::after {
+  background-image: linear-gradient(rgba(8, 4, 10, 0.55), rgba(8, 4, 10, 0.55)), var(--imagem-fundo-ficha);
+  background-size: cover, cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  opacity: 1;
+}
+
 .ficha-pagina .ficha-cv::before {
   position: absolute;
   z-index: 0;
@@ -3438,7 +3446,7 @@
   }
 }
 
-@media (orientation: landscape) and (min-width: 701px) and (max-width: 1100px) and (max-height: 600px), (any-pointer: coarse) and (orientation: landscape) and (min-width: 701px) and (max-width: 1280px) {
+@media (orientation: landscape) and (min-width: 701px) and (max-height: 600px), (any-pointer: coarse) and (orientation: landscape) and (min-width: 701px) and (max-width: 1280px) {
   .ficha-pagina:not(.ficha-jogavel) .cartao-ficha {
     max-height: calc(100dvh - 57px);
     overflow-y: auto;
@@ -4005,6 +4013,75 @@
 
   .ficha-pagina:not(.ficha-jogavel) .status-ficha:empty {
     display: none;
+  }
+}
+
+@media (orientation: landscape) and (min-width: 701px) and (max-height: 600px) {
+  body.ficha-pagina {
+    padding: 8px;
+  }
+
+  .ficha-pagina > .ficha-moldura,
+  .ficha-pagina.ficha-jogavel > .ficha-moldura {
+    height: calc(100vh - 16px);
+    height: calc(100dvh - 16px);
+    min-height: 0;
+  }
+
+  .ficha-pagina .ficha-cv {
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .ficha-pagina:not(.ficha-jogavel) .cartao-ficha {
+    flex: 1 0 auto;
+  }
+
+  .ficha-pagina:not(.ficha-jogavel) .grade-pericias {
+    flex: 1;
+    align-items: stretch;
+  }
+
+  .ficha-pagina:not(.ficha-jogavel) .lista-pericias {
+    grid-auto-rows: minmax(0, 1fr);
+  }
+
+  body.ficha-pagina.ficha-jogavel {
+    --tamanho-dado-pericia: clamp(18px, 5dvh, 30px);
+    --tamanho-dado-atributo: clamp(20px, 5.3dvh, 32px);
+  }
+
+  .ficha-jogavel .cartao-ficha {
+    flex: 1 1 0;
+    min-height: 0;
+    max-height: none;
+    overflow-y: auto;
+  }
+
+  .ficha-jogavel .grade-pericias,
+  .ficha-jogavel .lista-habilidades {
+    flex: 1;
+  }
+
+  .ficha-jogavel .grade-pericias {
+    align-items: stretch;
+  }
+
+  .ficha-jogavel .lista-pericias {
+    grid-auto-rows: minmax(0, 1fr);
+    align-content: stretch;
+  }
+
+  .ficha-jogavel .lista-habilidades {
+    grid-auto-rows: minmax(min-content, 1fr);
+  }
+
+  .ficha-jogavel .pericia {
+    font-size: clamp(11px, 2.5dvh, 15px);
+  }
+
+  .ficha-jogavel .nome-personagem {
+    font-size: clamp(22px, 6dvh, 38px);
   }
 }
 
