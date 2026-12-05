@@ -20,6 +20,7 @@
 - [x] Mudar a moldura da ficha principal para usar os símbolos de letras ao invés do svg do currículo.
 
 ## Features
+- [x] Aplicar diretamente um valor de dano ou cura à vida ou à sanidade pelo mesmo diálogo usado para rolar dados.
 - [x] Permitir alterar ou remover o fundo de cada ficha. A imagem fica salva neste navegador e incluída no JSON exportado ou sincronizado.
 - [x] Animar vida e sanidade em 50%, 25% e zero, acumulando os efeitos anteriores; sanidade 1 ativa falhas e zero intensifica os tremores e acelera os efeitos. Movimento reduzido desativa as animações.
 - [x] Melhorar a física dos dados. Fazer eles baterem na tela e ficarem espalhados em locais aleatórios. Criar esquemas de cores para os dados, com mais personalidade, tipo os dados de baldurs gate 3. (Rebotes visuais simulados; confirmar no tablet.)

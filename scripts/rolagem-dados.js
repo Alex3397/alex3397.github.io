@@ -17,6 +17,7 @@
   const descricaoDanoContinuo = document.querySelector(".descricao-dano-continuo");
   const seletorDadosContinuo = document.querySelector(".seletor-dados-continuo");
   const tipoEfeitoContinuo = document.querySelector("#tipo-efeito-continuo");
+  const valorEfeitoContinuo = document.querySelector("#valor-efeito-continuo");
   const statusDanoContinuo = document.querySelector("#status-dano-continuo");
   const chaveAnimacao = "ficha-rpg-animacao-dados";
   const selecionados = new Set();
@@ -104,11 +105,12 @@
     cancelarAnimacao = null;
   }
 
-  function mostrarResultado(conteudo) {
+  function mostrarResultado(conteudo, titulo = "Rolagem de dados") {
     pararAnimacao();
     cenasAtuais = [];
     if (painel.hidden) simbolosPopups.sortear(painel);
     painel.hidden = false;
+    painel.querySelector(".cabecalho-rolagem strong").textContent = titulo;
     resultado.replaceChildren(conteudo);
     painel.scrollTop = 0;
   }
@@ -209,10 +211,11 @@
     const ehVida = recurso === "vida";
     tituloDanoContinuo.textContent = ehVida ? "Dano ou cura de vida" : "Dano ou cura de sanidade";
     descricaoDanoContinuo.textContent = ehVida
-      ? "Selecione os dados do efeito recebido na vida."
-      : "Selecione os dados do efeito recebido na sanidade.";
+      ? "Informe um valor ou selecione os dados do efeito recebido na vida."
+      : "Informe um valor ou selecione os dados do efeito recebido na sanidade.";
     const configuracao = dadosContinuos.get(recurso);
     tipoEfeitoContinuo.value = configuracao.tipoEfeito;
+    valorEfeitoContinuo.value = "";
     seletorDadosContinuo.replaceChildren(criarCampoDadosDano(configuracao, () => {
       statusDanoContinuo.textContent = "";
     }));
@@ -224,6 +227,9 @@
 
   tipoEfeitoContinuo.addEventListener("change", () => {
     dadosContinuos.get(recursoContinuo).tipoEfeito = tipoEfeitoContinuo.value;
+    statusDanoContinuo.textContent = "";
+  });
+  valorEfeitoContinuo.addEventListener("input", () => {
     statusDanoContinuo.textContent = "";
   });
   document.querySelectorAll(".acionar-dado-continuo").forEach((botao) => {
@@ -243,28 +249,38 @@
     const tipoEfeito = tipoEfeitoContinuo.value;
     const atual = ficha.querySelector(`[name="${recursoContinuo}-atual"]`);
     const maximo = ficha.querySelector(`[name="${recursoContinuo}-maxima"]`);
-    if (!progressaoFicha.nivelValido(nivelPersonagem.value)) {
-      statusDanoContinuo.textContent = "O nível deve ser um número inteiro maior ou igual a 1 para jogar os dados.";
-      return;
-    }
-    // Valida recurso e dados antes de alterar a ficha; a notificação input aciona o salvamento existente.
-    let rolagem;
+    const manual = evento.submitter && evento.submitter.value === "manual";
+    let rolagem = null;
+    let calculo;
     try {
       progressaoFicha.aplicarEfeitoRecurso(atual.value, maximo.value, 0, tipoEfeito);
-      rolagem = equipamentosFicha.rolarDano(expressao);
+      if (manual) {
+        const entrada = valorEfeitoContinuo.value;
+        const quantidade = Number(entrada);
+        if (!/^\d+$/.test(entrada) || !Number.isSafeInteger(quantidade)) {
+          statusDanoContinuo.textContent = "Informe um valor inteiro maior ou igual a zero.";
+          return;
+        }
+        calculo = { total: quantidade };
+      } else {
+        if (!progressaoFicha.nivelValido(nivelPersonagem.value)) {
+          statusDanoContinuo.textContent = "O nível deve ser um número inteiro maior ou igual a 1 para jogar os dados.";
+          return;
+        }
+        rolagem = equipamentosFicha.rolarDano(expressao);
+        if (!rolagem.dados.length) {
+          statusDanoContinuo.textContent = "Informe pelo menos um dado para rolar.";
+          return;
+        }
+        calculo = progressaoFicha.calcularDadosDano(Number(nivelPersonagem.value), rolagem.dados);
+      }
     } catch (erro) {
       if (!(erro instanceof equipamentosFicha.ErroDadosDano) && !(erro instanceof progressaoFicha.ErroRecurso)) throw erro;
       statusDanoContinuo.textContent = erro.message;
       return;
     }
-    if (!rolagem.dados.length) {
-      statusDanoContinuo.textContent = "Informe pelo menos um dado para rolar.";
-      return;
-    }
-
     const ehVida = recursoContinuo === "vida";
     const cura = tipoEfeito === "cura";
-    const calculo = progressaoFicha.calcularDadosDano(Number(nivelPersonagem.value), rolagem.dados);
     const valorAnterior = Number(atual.value);
     atual.value = progressaoFicha.aplicarEfeitoRecurso(atual.value, maximo.value, calculo.total, tipoEfeito);
     atual.dispatchEvent(new Event("input", { bubbles: true }));
@@ -273,23 +289,32 @@
     totais.className = "totais-rolagem";
     const total = criarTotal(`${cura ? "Cura" : "Dano"} de ${ehVida ? "vida" : "sanidade"}`,
       cura ? "total-cura" : "total-dano");
-    total.operacao.textContent = calculo.criticos.length
-      ? `${calculo.soma} × 2 =` : rolagem.dados.map((dado) => dado.valor).join(" + ");
+    if (rolagem) {
+      total.operacao.textContent = calculo.criticos.length
+        ? `${calculo.soma} × 2 =` : rolagem.dados.map((dado) => dado.valor).join(" + ");
+    }
     total.valor.textContent = calculo.total;
     totais.append(total.caixa);
     const detalhes = document.createElement("p");
     const nomeRecurso = ehVida ? "Vida" : "Sanidade";
     detalhes.textContent = valorNpcOculto(atual)
-      ? `${nomeRecurso} atualizada · ${expressao}`
-      : `${nomeRecurso}: ${valorAnterior} → ${atual.value} · ${expressao}`;
-    const lista = document.createElement("ul");
-    lista.className = "dados-dano-rolados";
-    const cenas = criarCenasDano(rolagem.dados, new Set(calculo.criticos), lista, cura);
-    conteudo.append(totais, detalhes, lista);
+      ? `${nomeRecurso} atualizada`
+      : `${nomeRecurso}: ${valorAnterior} → ${atual.value}`;
+    if (rolagem) detalhes.textContent += ` · ${expressao}`;
+    conteudo.append(totais, detalhes);
+    let cenas;
+    if (rolagem) {
+      const lista = document.createElement("ul");
+      lista.className = "dados-dano-rolados";
+      cenas = criarCenasDano(rolagem.dados, new Set(calculo.criticos), lista, cura);
+      conteudo.append(lista);
+    }
     dialogoDanoContinuo.close();
-    mostrarResultado(conteudo);
-    cenasAtuais = cenas;
-    cancelarAnimacao = window.animarDados3D(cenas, animacaoAtivada, { ficha, painel, area: areaDados });
+    mostrarResultado(conteudo, manual ? "Efeito aplicado" : "Rolagem de dados");
+    if (rolagem) {
+      cenasAtuais = cenas;
+      cancelarAnimacao = window.animarDados3D(cenas, animacaoAtivada, { ficha, painel, area: areaDados });
+    }
   });
 
   function jogarArmadura() {

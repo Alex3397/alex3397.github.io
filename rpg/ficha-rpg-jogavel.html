@@ -7,7 +7,7 @@
   <link rel="icon" type="image/svg+xml" href="../favicons/rpg/favicon.svg">
   <title>Ficha de Personagem Jogável | RPG</title>
   <link rel="stylesheet" href="../css/styles.css?v=18">
-  <link rel="stylesheet" href="../css/ficha-rpg.css?v=77">
+  <link rel="stylesheet" href="../css/ficha-rpg.css?v=78">
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -106,7 +106,7 @@
                   <span aria-hidden="true">/</span>
                   <output class="valor-recurso" name="vida-maxima" aria-label="Vida máxima"></output>
                 </span>
-                <button class="acionar-dado-continuo" type="button" data-recurso="vida" aria-label="Rolar dano de longo prazo" title="Rolar dano de longo prazo">
+                <button class="acionar-dado-continuo" type="button" data-recurso="vida" aria-label="Aplicar dano ou cura de vida" title="Aplicar dano ou cura de vida">
                   <svg class="icone-recurso" viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1 7.8 7.8 7.8-7.8 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/>
                   </svg>
@@ -118,7 +118,7 @@
                   <span aria-hidden="true">/</span>
                   <output class="valor-recurso" name="determinacao-maxima" aria-label="Determinação máxima"></output>
                 </span>
-                <button class="acionar-dado-continuo" type="button" data-recurso="determinacao" aria-label="Rolar dano de sanidade" title="Rolar dano de sanidade">
+                <button class="acionar-dado-continuo" type="button" data-recurso="determinacao" aria-label="Aplicar dano ou cura de sanidade" title="Aplicar dano ou cura de sanidade">
                   <svg class="icone-recurso" viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M12 5.5a3.5 3.5 0 0 0-6.8-1.2 3.7 3.7 0 0 0-1.7 6.9A3.5 3.5 0 0 0 5 17.8 3.5 3.5 0 0 0 12 18V5.5Zm0 0a3.5 3.5 0 0 1 6.8-1.2 3.7 3.7 0 0 1 1.7 6.9 3.5 3.5 0 0 1-1.5 6.6A3.5 3.5 0 0 1 12 18V5.5Z"/>
                     <path d="M8.2 8.5c1.2 0 1.8.8 1.8 1.8m-2 3.2c1.2 0 2 .8 2 2m5.8-7c-1.2 0-1.8.8-1.8 1.8m2 3.2c-1.2 0-2 .8-2 2"/>
@@ -184,7 +184,7 @@
   </dialog>
 
   <dialog class="menu-ficha-dialog dialogo-dano-continuo" aria-labelledby="titulo-dano-continuo">
-    <form class="menu-ficha-dialog-conteudo formulario-dano-continuo">
+    <form class="menu-ficha-dialog-conteudo formulario-dano-continuo" novalidate>
       <button class="menu-ficha-dialog-fechar fechar-dano-continuo" type="button" aria-label="Fechar rolagem de dano">×</button>
       <h2 id="titulo-dano-continuo">Dano de longo prazo</h2>
       <p class="menu-ficha-dialog-descricao descricao-dano-continuo">Informe os dados que serão rolados.</p>
@@ -193,11 +193,14 @@
         <option value="dano">Dano recebido</option>
         <option value="cura">Cura recebida</option>
       </select>
+      <label class="menu-ficha-select-label" for="valor-efeito-continuo">Valor de dano ou cura</label>
+      <input class="entrada-dado-continuo" id="valor-efeito-continuo" type="number" min="0" step="1" inputmode="numeric" placeholder="Informe um valor">
       <div class="seletor-dados-continuo"></div>
       <p id="status-dano-continuo" class="menu-ficha-dialog-status" role="status" aria-live="polite"></p>
       <div class="menu-ficha-dialog-acoes">
         <button class="menu-ficha-dialog-cancelar cancelar-dano-continuo" type="button">Cancelar</button>
-        <button class="menu-ficha-dialog-confirmar" type="submit">Rolar</button>
+        <button class="menu-ficha-dialog-confirmar" type="submit" value="manual">Aplicar valor</button>
+        <button class="menu-ficha-dialog-confirmar" type="submit" value="dados">Rolar</button>
       </div>
     </form>
   </dialog>
@@ -1254,7 +1257,7 @@
   <script src="../scripts/dado-3d.js?v=15"></script>
   <script src="../scripts/visualizacao-progressao.js?v=2"></script>
   <script src="../scripts/ajuda-caracteristicas.js?v=2"></script>
-  <script src="../scripts/rolagem-dados.js?v=26"></script>
+  <script src="../scripts/rolagem-dados.js?v=27"></script>
   <script src="../scripts/offline.js?v=1"></script>
 </body>
 </html>
