@@ -8,7 +8,7 @@
   },
   "atributos": {
     "fisico": "6",
-    "mente": "6",
+    "mente": "8",
     "emocao": "6"
   },
   "pericias": {
@@ -36,8 +36,8 @@
   "recursos": {
     "vida-atual": "102",
     "vida-maxima": "102",
-    "determinacao-atual": "90",
-    "determinacao-maxima": "90",
+    "determinacao-atual": "98",
+    "determinacao-maxima": "98",
     "defesa": "8"
   },
   "dataLados": {
@@ -62,7 +62,7 @@
     "sobrevivencia": 14,
     "vigor": 12,
     "fisico": 6,
-    "mente": 6,
+    "mente": 8,
     "emocao": 6
   },
   "habilidades": [
