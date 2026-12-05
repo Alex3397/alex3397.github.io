@@ -1,6 +1,53 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const vm = require("node:vm");
+const path = require("node:path");
 const progressao = require("./progressao-ficha.js");
+
+test("atualiza indicadores somente para alterações dos recursos e acompanha a ocultação de NPC", () => {
+  let leituras = 0;
+  const campo = (valor) => ({
+    get value() { leituras += 1; return valor; },
+    set value(novo) { valor = novo; },
+    classList: { contains: () => false }
+  });
+  const campos = {
+    "vida-atual": campo("10"), "vida-maxima": campo("20"),
+    "determinacao-atual": campo("20"), "determinacao-maxima": campo("20")
+  };
+  let entrada;
+  let mudancaClasse;
+  let npcOculto = false;
+  const formulario = {
+    dataset: {},
+    querySelector: (seletor) => campos[seletor.match(/name="([^"]+)"/)[1]],
+    addEventListener: (tipo, funcao) => { if (tipo === "input") entrada = funcao; }
+  };
+  const contexto = vm.createContext({
+    module: { exports: {} },
+    document: { body: { classList: { contains: () => npcOculto } } },
+    MutationObserver: class {
+      constructor(funcao) { mudancaClasse = funcao; }
+      observe() {}
+    }
+  });
+  vm.runInContext(fs.readFileSync(path.join(__dirname, "progressao-ficha.js"), "utf8"), contexto);
+  contexto.criarIndicadoresEstado(formulario);
+  assert.equal(formulario.dataset.estadoVida, "ferido");
+  leituras = 0;
+  entrada({ target: {} });
+  assert.equal(leituras, 0);
+  campos["vida-atual"].value = "5";
+  entrada({ target: campos["vida-atual"] });
+  assert.equal(formulario.dataset.estadoVida, "baixo");
+  npcOculto = true;
+  mudancaClasse();
+  assert.equal(formulario.dataset.estadoVida, undefined);
+  npcOculto = false;
+  mudancaClasse();
+  assert.equal(formulario.dataset.estadoVida, "baixo");
+});
 
 test("soma o teste uma vez ao efeito da habilidade após o crítico dos dados", () => {
   const dados = progressao.calcularDadosDano(1, [{ lados: 6, valor: 6 }, { lados: 6, valor: 6 }]);

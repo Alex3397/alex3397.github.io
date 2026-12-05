@@ -7,7 +7,7 @@
   <link rel="icon" type="image/svg+xml" href="../favicons/rpg/favicon.svg">
   <title>Ficha de Personagem Editável | RPG</title>
   <link rel="stylesheet" href="../css/styles.css?v=18">
-  <link rel="stylesheet" href="../css/ficha-rpg.css?v=60">
+  <link rel="stylesheet" href="../css/ficha-rpg.css?v=61">
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -172,7 +172,7 @@
   <script src="../scripts/simbolos-popups.js?v=7"></script>
   <script src="../scripts/habilidades-ficha.js?v=12"></script>
   <script src="../scripts/equipamentos-ficha.js?v=14"></script>
-  <script src="../scripts/progressao-ficha.js?v=16"></script>
+  <script src="../scripts/progressao-ficha.js?v=17"></script>
   <script src="../scripts/progressao-classes.js?v=4"></script>
   <script src="../scripts/repositorio-fichas.js?v=5"></script>
   <script>
@@ -332,9 +332,26 @@
 
     const nomePersonagem = document.querySelector(".nome-personagem");
     const medidorTexto = document.createElement("canvas").getContext("2d");
+    let ajustesPendentes = new Set();
+    let quadroAjustes = null;
+    function agendarAjuste(ajuste) {
+      ajustesPendentes.add(ajuste);
+      if (quadroAjustes !== null) return;
+      quadroAjustes = requestAnimationFrame(() => {
+        quadroAjustes = null;
+        const ajustes = ajustesPendentes;
+        ajustesPendentes = new Set();
+        ajustes.forEach((executar) => executar());
+      });
+    }
+
     listaHabilidades.addEventListener("input", (evento) => {
-      if (evento.target.matches(".custo-habilidade input")) ajustarLargurasCustos(listaHabilidades, medidorTexto);
+      if (evento.target.matches(".custo-habilidade input")) agendarAjuste(ajustarCustos);
     });
+
+    function ajustarCustos() {
+      ajustarLargurasCustos(listaHabilidades, medidorTexto);
+    }
 
     function ajustarNomePersonagem() {
       nomePersonagem.style.removeProperty("font-size");
@@ -364,13 +381,13 @@
       ajustarMetadadosFicha(classePersonagem, subclassePersonagem, medidorTexto, 12);
     }
 
-    nomePersonagem.addEventListener("input", ajustarNomePersonagem);
-    classePersonagem.addEventListener("input", ajustarLargurasMetadados);
-    subclassePersonagem.addEventListener("input", ajustarLargurasMetadados);
+    nomePersonagem.addEventListener("input", () => agendarAjuste(ajustarNomePersonagem));
+    classePersonagem.addEventListener("input", () => agendarAjuste(ajustarLargurasMetadados));
+    subclassePersonagem.addEventListener("input", () => agendarAjuste(ajustarLargurasMetadados));
     window.addEventListener("resize", () => {
-      ajustarNomePersonagem();
-      ajustarLargurasMetadados();
-      ajustarLargurasCustos(listaHabilidades, medidorTexto);
+      agendarAjuste(ajustarNomePersonagem);
+      agendarAjuste(ajustarLargurasMetadados);
+      agendarAjuste(ajustarCustos);
     });
     ajustarNomePersonagem();
     ajustarLargurasMetadados();

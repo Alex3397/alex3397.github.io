@@ -206,11 +206,14 @@ function criarIndicadoresEstado(formulario) {
       const oculto = document.body.classList.contains("ficha-npc-valores-ocultos")
         && (!atual.classList.contains("valor-npc-revelado") || !maximo.classList.contains("valor-npc-revelado"));
       const estado = oculto ? null : progressaoFicha.estadoRecurso(atual.value, maximo.value);
-      if (estado) formulario.dataset[`estado${nome === "vida" ? "Vida" : "Sanidade"}`] = estado;
-      else delete formulario.dataset[`estado${nome === "vida" ? "Vida" : "Sanidade"}`];
+      const chave = `estado${nome === "vida" ? "Vida" : "Sanidade"}`;
+      if (estado && formulario.dataset[chave] !== estado) formulario.dataset[chave] = estado;
+      else if (!estado && chave in formulario.dataset) delete formulario.dataset[chave];
     });
   }
-  formulario.addEventListener("input", atualizar);
+  formulario.addEventListener("input", (evento) => {
+    if (recursos.some(({ atual, maximo }) => evento.target === atual || evento.target === maximo)) atualizar();
+  });
   const observador = new MutationObserver(atualizar);
   observador.observe(document.body, { attributes: true, attributeFilter: ["class"] });
   recursos.forEach(({ atual, maximo }) => {

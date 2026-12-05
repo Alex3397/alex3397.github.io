@@ -5,7 +5,7 @@
 
 .pagina-menu-ficha {
   min-height: 100vh;
-  padding: 0;
+  padding: 20px;
   background-color: #08070c;
 }
 
@@ -16,8 +16,6 @@
 .menu-ficha-moldura {
   display: flex;
   width: 100%;
-  min-height: 100vh;
-  min-height: 100dvh;
   max-width: none;
   margin: 0;
   border-radius: 0;
@@ -98,7 +96,17 @@
   font: inherit;
   text-align: left;
   text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
   transition: border-color 160ms ease, background-color 160ms ease, transform 160ms ease;
+}
+
+.menu-ficha-opcao * {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 .menu-ficha-opcao[type="button"] {
@@ -110,13 +118,33 @@
   display: none;
 }
 
-.menu-ficha-opcao:hover,
 .menu-ficha-opcao:focus-visible {
   transform: translateY(-3px);
   border-color: #dfc06c;
   background-color: #263238;
   outline: 2px solid rgba(223, 192, 108, 0.3);
   outline-offset: 3px;
+}
+
+@media (hover: hover) {
+  .menu-ficha-opcao:hover {
+    transform: translateY(-3px);
+    border-color: #dfc06c;
+    background-color: #263238;
+    outline: 2px solid rgba(223, 192, 108, 0.3);
+    outline-offset: 3px;
+  }
+}
+
+@media (max-width: 860px), (any-pointer: coarse) and (max-width: 1280px), (orientation: landscape) and (max-width: 1100px) and (max-height: 600px) {
+  body.pagina-menu-ficha {
+    padding: 8px;
+  }
+
+  .menu-ficha-moldura {
+    min-height: calc(100vh - 16px);
+    min-height: calc(100dvh - 16px);
+  }
 }
 
 .menu-ficha-opcao > strong {
