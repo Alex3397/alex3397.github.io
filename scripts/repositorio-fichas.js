@@ -15,6 +15,13 @@ const repositorioFichas = (() => {
   async function listar(pasta) {
     if (!pastas[pasta]) throw new Error("A pasta de personagens é inválida.");
     const resposta = await fetch(`${api}/${pastas[pasta]}?ref=master`, { headers: { Accept: "application/vnd.github+json" } });
+    if (resposta.status === 404) {
+      const diretorio = await fetch(`${api}?ref=master`, { headers: { Accept: "application/vnd.github+json" } });
+      if (!diretorio.ok) throw new Error(`Não foi possível verificar a pasta de fichas: o GitHub respondeu com HTTP ${diretorio.status}.`);
+      const entradas = await diretorio.json();
+      if (!Array.isArray(entradas)) throw new Error("O repositório retornou uma lista inválida.");
+      if (!entradas.some((entrada) => entrada.name === pastas[pasta])) return [];
+    }
     if (!resposta.ok) throw new Error(`O GitHub respondeu com HTTP ${resposta.status}.`);
     const arquivos = await resposta.json();
     if (!Array.isArray(arquivos)) throw new Error("O repositório retornou uma lista inválida.");

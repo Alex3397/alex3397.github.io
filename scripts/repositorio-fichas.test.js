@@ -17,6 +17,32 @@ test("lista apenas arquivos de fichas do repositório", async (t) => {
   assert.deepEqual(await repositorio.listar("Personagens"), [{ type: "file", name: "ficha-heroi.json" }]);
 });
 
+test("pasta ausente é tratada como lista vazia quando o diretório pai existe", async (t) => {
+  const fetchOriginal = global.fetch;
+  t.after(() => { global.fetch = fetchOriginal; });
+  const requisicoes = [];
+  global.fetch = async (url) => {
+    requisicoes.push(url);
+    if (requisicoes.length === 1) return new Response("", { status: 404 });
+    return Response.json([{ type: "dir", name: "npcs" }]);
+  };
+  assert.deepEqual(await repositorio.listar("Personagens"), []);
+  assert.match(requisicoes[1], /contents\/rpg\?ref=master$/);
+});
+
+test("não confunde erros de acesso ou pasta existente com ausência de fichas", async (t) => {
+  const fetchOriginal = global.fetch;
+  t.after(() => { global.fetch = fetchOriginal; });
+  let respostaPai = new Response("", { status: 503 });
+  global.fetch = async (url) => url.includes("/personagens?")
+    ? new Response("", { status: 404 }) : respostaPai;
+  await assert.rejects(repositorio.listar("Personagens"), /HTTP 503/);
+  respostaPai = Response.json([{ type: "dir", name: "personagens" }]);
+  await assert.rejects(repositorio.listar("Personagens"), /HTTP 404/);
+  respostaPai = Response.json({ message: "inválido" });
+  await assert.rejects(repositorio.listar("Personagens"), /lista inválida/);
+});
+
 test("tenta a API quando o acesso direto à ficha falha", async (t) => {
   const fetchOriginal = global.fetch;
   const avisoOriginal = console.warn;

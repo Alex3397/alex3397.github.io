@@ -43,6 +43,7 @@ function ajustarLargurasCustos(listaHabilidades, medidorTexto) {
 function criarInterfaceHabilidades(lista, jogavel) {
   // Os detalhes acompanham cada elemento sem impedir sua remoção; o resumo manual continua disponível offline.
   const detalhesPorElemento = new WeakMap();
+  const detalhesConsultados = new WeakMap();
   const apiPasta = "https://api.github.com/repos/Alex3397/alex3397.github.io/contents/rpg/equipamentos/Habilidades";
   const api = `${apiPasta}?ref=master`;
   const base = "https://raw.githubusercontent.com/Alex3397/alex3397.github.io/master/rpg/equipamentos/Habilidades/";
@@ -109,6 +110,35 @@ function criarInterfaceHabilidades(lista, jogavel) {
       throw new Error("A habilidade do repositório possui formato inválido.");
     }
     return dados;
+  }
+
+  async function buscarDetalhes(nome) {
+    let correspondentes;
+    let erroCatalogo;
+    try {
+      correspondentes = habilidadesFicha.arquivosPorNome(await listar(), nome);
+    } catch (erro) {
+      erroCatalogo = erro;
+      try {
+        correspondentes = await habilidadesFicha.buscarDiretamente(nome, ler);
+      } catch (erroDireto) {
+        throw new Error(`Catálogo: ${erro.message} Busca direta: ${erroDireto.message}`);
+      }
+    }
+    if (correspondentes.length !== 1) {
+      throw new Error(correspondentes.length
+        ? "Mais de uma habilidade corresponde ao nome. Escolha a correta ao editar o personagem."
+        : erroCatalogo
+          ? `${erroCatalogo.message} A busca direta não encontrou a habilidade. Exibindo os dados da ficha.`
+          : "Nenhuma habilidade correspondente encontrada no catálogo. Exibindo os dados da ficha.");
+    }
+    const dados = erroCatalogo ? correspondentes[0].dados : await ler(correspondentes[0].name);
+    const avisoNome = habilidadesFicha.normalizarNome(dados.nome) === habilidadesFicha.normalizarNome(nome)
+      ? "" : `O arquivo correspondente usa o nome "${dados.nome}".`;
+    const aviso = erroCatalogo
+      ? `${erroCatalogo.message} Detalhes encontrados por nome de arquivo. Confirme se são da habilidade correta. ${avisoNome}`.trim()
+      : avisoNome;
+    return { dados, aviso };
   }
 
   function exibirDetalhes(dados) {
@@ -180,36 +210,13 @@ function criarInterfaceHabilidades(lista, jogavel) {
     if (!nome) return;
     status.textContent = "Buscando detalhes no repositório...";
     try {
-      let correspondentes;
-      let erroCatalogo;
-      try {
-        const arquivos = await listar();
-        correspondentes = habilidadesFicha.arquivosPorNome(arquivos, nome);
-      } catch (erro) {
-        erroCatalogo = erro;
-        try {
-          correspondentes = await habilidadesFicha.buscarDiretamente(nome, ler);
-        } catch (erroDireto) {
-          throw new Error(`Catálogo: ${erro.message} Busca direta: ${erroDireto.message}`);
-        }
-      }
+      const { dados, aviso } = await buscarDetalhes(nome);
       if (atual !== requisicao) return;
-      if (correspondentes.length !== 1) {
-        status.textContent = correspondentes.length
-          ? "Mais de uma habilidade corresponde ao nome. Escolha a correta ao editar o personagem."
-          : erroCatalogo
-            ? `${erroCatalogo.message} A busca direta não encontrou a habilidade. Exibindo os dados da ficha.`
-            : "Nenhuma habilidade correspondente encontrada no catálogo. Exibindo os dados da ficha.";
-        return;
+      if (habilidadesFicha.normalizarNome(dados.nome) === habilidadesFicha.normalizarNome(nome)) {
+        detalhesConsultados.set(elemento, dados);
       }
-      const dados = erroCatalogo ? correspondentes[0].dados : await ler(correspondentes[0].name);
-      if (atual !== requisicao) return;
       exibirDetalhes(aplicarProgressao({ ...dados, custo: manual.custo || dados.custo, resumo: manual.descricao !== dados.descricao ? manual.descricao : "" }));
-      const avisoNome = habilidadesFicha.normalizarNome(dados.nome) === habilidadesFicha.normalizarNome(nome)
-        ? "" : `O arquivo correspondente usa o nome "${dados.nome}".`;
-      status.textContent = erroCatalogo
-        ? `${erroCatalogo.message} Detalhes encontrados por nome de arquivo. Confirme se são da habilidade correta. ${avisoNome}`.trim()
-        : avisoNome;
+      status.textContent = aviso;
     } catch (erro) {
       if (atual === requisicao) status.textContent = `Não foi possível carregar os detalhes: ${erro.message}`;
     }
@@ -417,6 +424,23 @@ function criarInterfaceHabilidades(lista, jogavel) {
       const detalhes = detalhesPorElemento.get(elemento);
       return detalhes && habilidadesFicha.normalizarNome(detalhes.nome || "") === habilidadesFicha.normalizarNome(campos(elemento).nome.value)
         ? { detalhes } : {};
+    },
+    detalhesParaRolagem: (elemento) => {
+      const nome = habilidadesFicha.normalizarNome(campos(elemento).nome.value);
+      return [detalhesPorElemento.get(elemento), detalhesConsultados.get(elemento)]
+        .find((detalhes) => detalhes && habilidadesFicha.normalizarNome(detalhes.nome || "") === nome);
+    },
+    async consultarParaRolagem(elemento) {
+      const nome = campos(elemento).nome.value.trim();
+      if (this.detalhesParaRolagem(elemento) || !nome) return;
+      const { dados, aviso } = await buscarDetalhes(nome);
+      if (habilidadesFicha.normalizarNome(dados.nome) !== habilidadesFicha.normalizarNome(nome)) {
+        throw new Error(aviso || "O nome da habilidade encontrada não corresponde ao da ficha.");
+      }
+      if (habilidadesFicha.normalizarNome(campos(elemento).nome.value) === habilidadesFicha.normalizarNome(nome)) {
+        detalhesConsultados.set(elemento, dados);
+      }
+      return aviso;
     }
   };
 }

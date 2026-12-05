@@ -7,7 +7,7 @@
   <link rel="icon" type="image/svg+xml" href="../favicons/rpg/favicon.svg">
   <title>Ficha de Personagem Jogável | RPG</title>
   <link rel="stylesheet" href="../css/styles.css?v=18">
-  <link rel="stylesheet" href="../css/ficha-rpg.css?v=75">
+  <link rel="stylesheet" href="../css/ficha-rpg.css?v=76">
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,10 +16,6 @@
 </head>
 <body class="corpo ficha-pagina ficha-jogavel">
   <main class="moldura ficha-moldura">
-    <div class="controle-tela-cheia">
-      <button class="botao-ficha botao-tela-cheia" type="button" aria-pressed="false">Tela cheia</button>
-      <p class="status-tela-cheia" role="status" hidden></p>
-    </div>
     <div class="ficha-cv">
       <p class="status-personagem-jogavel" role="status" aria-live="polite" hidden></p>
       <button class="botao-ficha botao-tentar-personagem" type="button" hidden>Tentar carregar novamente</button>
@@ -27,21 +23,27 @@
         <p role="status" aria-live="polite"></p>
         <button class="botao-ficha verificar-nivel-repositorio" type="button" hidden>Tentar novamente</button>
       </div>
-      <details class="painel-progressao" aria-label="Progressão do personagem">
-        <summary class="resumo-progressao" aria-live="polite">Carregando progressão...</summary>
-        <div class="conteudo-progressao">
-          <div class="acoes-progressao">
-            <button type="button" class="subir-nivel" disabled>Subir nível</button>
-            <button type="button" class="redistribuir-pontos" aria-pressed="false" disabled>Redistribuir</button>
-            <button type="button" class="importar-repositorio">Importar do repositório</button>
+      <div class="cabecalho-ficha">
+        <details class="painel-progressao" aria-label="Progressão do personagem">
+          <summary class="resumo-progressao" aria-live="polite">Carregando progressão...</summary>
+          <div class="conteudo-progressao">
+            <div class="acoes-progressao">
+              <button type="button" class="subir-nivel" disabled>Subir nível</button>
+              <button type="button" class="redistribuir-pontos" aria-pressed="false" disabled>Redistribuir</button>
+              <button type="button" class="importar-repositorio">Importar do repositório</button>
+            </div>
+            <p class="aviso-progressao" aria-live="polite"></p>
+            <div class="grupo-backup-progressao" hidden>
+              <label>Backup original <select class="selecionar-backup" aria-label="Selecionar backup anterior à progressão"></select></label>
+              <button type="button" class="baixar-backup-progressao">Baixar backup</button>
+            </div>
           </div>
-          <p class="aviso-progressao" aria-live="polite"></p>
-          <div class="grupo-backup-progressao" hidden>
-            <label>Backup original <select class="selecionar-backup" aria-label="Selecionar backup anterior à progressão"></select></label>
-            <button type="button" class="baixar-backup-progressao">Baixar backup</button>
-          </div>
+        </details>
+        <div class="controle-tela-cheia">
+          <button class="botao-ficha botao-tela-cheia" type="button" aria-pressed="false">Tela cheia</button>
+          <p class="status-tela-cheia" role="status" hidden></p>
         </div>
-      </details>
+      </div>
       <form class="cartao-ficha" autocomplete="off">
         <section class="area-retrato" aria-label="Espaço para foto do personagem">
           <div class="moldura-retrato">
@@ -205,6 +207,7 @@
     <span class="contagem-selecao-dados"></span>
     <button type="button" class="jogar-selecionados">Jogar selecionados</button>
     <button type="button" class="cancelar-selecao-dados">Cancelar</button>
+    <p class="status-consulta-habilidades" hidden></p>
   </div>
   <div class="area-animacao-dados" aria-hidden="true" hidden></div>
   <aside class="painel-rolagem" aria-label="Resultado dos dados" hidden>
@@ -226,11 +229,11 @@
   <script src="../scripts/fundo-ficha.js?v=1"></script>
   <script src="../scripts/metadados-ficha.js?v=3"></script>
   <script src="../scripts/simbolos-popups.js?v=10"></script>
-  <script src="../scripts/habilidades-ficha.js?v=12"></script>
+  <script src="../scripts/habilidades-ficha.js?v=13"></script>
   <script src="../scripts/equipamentos-ficha.js?v=14"></script>
   <script src="../scripts/progressao-ficha.js?v=18"></script>
-  <script src="../scripts/progressao-classes.js?v=4"></script>
-  <script src="../scripts/repositorio-fichas.js?v=5"></script>
+  <script src="../scripts/progressao-classes.js?v=5"></script>
+  <script src="../scripts/repositorio-fichas.js?v=6"></script>
   <script src="../scripts/sincronizacao-fichas.js?v=2"></script>
   <script src="../scripts/interface-sincronizacao.js?v=2"></script>
   <script>
@@ -1220,7 +1223,7 @@
   <script src="../scripts/dado-3d.js?v=15"></script>
   <script src="../scripts/visualizacao-progressao.js?v=2"></script>
   <script src="../scripts/ajuda-caracteristicas.js?v=2"></script>
-  <script src="../scripts/rolagem-dados.js?v=25"></script>
+  <script src="../scripts/rolagem-dados.js?v=26"></script>
   <script src="../scripts/offline.js?v=1"></script>
 </body>
 </html>

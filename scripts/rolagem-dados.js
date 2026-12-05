@@ -6,6 +6,7 @@
   const statusSelecao = document.querySelector("#status-selecao-dados");
   const acoesSelecao = document.querySelector(".acoes-selecao-dados");
   const contagemSelecao = document.querySelector(".contagem-selecao-dados");
+  const statusConsultaHabilidades = document.querySelector(".status-consulta-habilidades");
   const botaoJogar = document.querySelector(".jogar-selecionados");
   const botaoAnimacao = document.querySelector(".alternar-animacao-dados");
   const statusAnimacao = document.querySelector(".status-animacao-dados");
@@ -20,6 +21,8 @@
   const chaveAnimacao = "ficha-rpg-animacao-dados";
   const selecionados = new Set();
   const habilidadesSelecionadas = new Set();
+  const consultasHabilidades = new Map();
+  const avisosHabilidades = new Map();
   // Respeita movimento reduzido por padrão, mas mantém a preferência explícita do usuário quando disponível.
   const movimentoReduzido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   let animacaoAtivada = !movimentoReduzido;
@@ -75,6 +78,7 @@
       habilidade.removeAttribute("aria-selected");
     });
     habilidadesSelecionadas.clear();
+    avisosHabilidades.clear();
     ficha.querySelectorAll(".bonus-habilidade-destacado").forEach((elemento) => elemento.classList.remove("bonus-habilidade-destacado"));
     modoToque = false;
     acoesSelecao.hidden = true;
@@ -347,7 +351,7 @@
       if (!nome || (!custoEncontrado && !passiva)) throw new Error("Informe o nome e um custo inteiro em PD para cada habilidade selecionada.");
       const custo = passiva ? 0 : Number(custoEncontrado[1]);
       if (!Number.isSafeInteger(custo)) throw new Error(`Custo inválido para ${nome}.`);
-      const detalhes = interfaceHabilidades.coletar(elemento).detalhes;
+      const detalhes = interfaceHabilidades.detalhesParaRolagem(elemento);
       const efetiva = progressaoClasses.habilidade(nome, classe, subclasse, nivel, { ...detalhes, custo });
       for (const campo of ["bonusPericia", "bonusAtributo"]) {
         const bonus = efetiva && efetiva[campo];
@@ -656,7 +660,7 @@
     const nomes = new Set();
     habilidadesSelecionadas.forEach((elemento) => {
       const nome = elemento.querySelector(".nome-habilidade output").value.trim();
-      const detalhes = interfaceHabilidades.coletar(elemento).detalhes;
+      const detalhes = interfaceHabilidades.detalhesParaRolagem(elemento);
       const habilidade = progressaoClasses.habilidade(nome, ficha.querySelector('[name="classe"]').value,
         ficha.querySelector('[name="subclasse"]').value,
         progressaoFicha.nivelValido(nivelPersonagem.value) ? nivelPersonagem.value : 1, detalhes);
@@ -673,10 +677,16 @@
     });
     const contagem = `${selecionados.size} dado(s) e ${habilidadesSelecionadas.size} habilidade(s) selecionado(s)`;
     contagemSelecao.textContent = contagem;
-    botaoJogar.disabled = !selecionados.size && !habilidadesSelecionadas.size;
-    statusSelecao.textContent = modoToque
+    const consultando = [...habilidadesSelecionadas].some((habilidade) => consultasHabilidades.has(habilidade));
+    botaoJogar.disabled = consultando || (!selecionados.size && !habilidadesSelecionadas.size);
+    const status = modoToque
       ? `${contagem}. Toque em Jogar selecionados para jogar.`
       : `${contagem}. Solte Ctrl para jogar.`;
+    const consulta = consultando ? "Buscando detalhes das habilidades..."
+      : [...habilidadesSelecionadas].map((habilidade) => avisosHabilidades.get(habilidade)).filter(Boolean).join(" ");
+    statusConsultaHabilidades.textContent = consulta;
+    statusConsultaHabilidades.hidden = !consulta;
+    statusSelecao.textContent = `${status} ${consulta}`.trim();
     atualizarEspacoSelecao();
   }
 
@@ -688,9 +698,24 @@
     if (habilidadesSelecionadas.has(habilidade)) {
       habilidadesSelecionadas.delete(habilidade);
       habilidade.classList.remove("habilidade-selecionada");
+      avisosHabilidades.delete(habilidade);
     } else {
       habilidadesSelecionadas.add(habilidade);
       habilidade.classList.add("habilidade-selecionada");
+      if (!interfaceHabilidades.detalhesParaRolagem(habilidade) && !consultasHabilidades.has(habilidade)) {
+        const consulta = interfaceHabilidades.consultarParaRolagem(habilidade);
+        consultasHabilidades.set(habilidade, consulta);
+        consulta.then((aviso) => {
+          if (aviso && habilidadesSelecionadas.has(habilidade)) avisosHabilidades.set(habilidade, aviso);
+        }, (erro) => {
+          if (habilidadesSelecionadas.has(habilidade)) {
+            avisosHabilidades.set(habilidade, `Não foi possível consultar os detalhes: ${erro.message} Usando os dados disponíveis na ficha.`);
+          }
+        }).finally(() => {
+          consultasHabilidades.delete(habilidade);
+          if (habilidadesSelecionadas.has(habilidade)) atualizarSelecao();
+        });
+      }
     }
     atualizarSelecao();
   }
@@ -711,6 +736,7 @@
 
   function jogarSelecao() {
     if (!selecionados.size && !habilidadesSelecionadas.size) return;
+    if ([...habilidadesSelecionadas].some((habilidade) => consultasHabilidades.has(habilidade))) return;
     const dados = [...selecionados];
     const habilidades = [...habilidadesSelecionadas];
     if (jogar(dados, habilidades)) {

@@ -54,9 +54,10 @@ async function carregarListaPersonagens() {
     arquivosPersonagens = arquivos;
 
     atualizarOpcoes(mestre);
-    const mensagem = mestre
-      ? `${fichasLocais.length} NPC(s) neste navegador e ${arquivosPersonagens.length} no repositório.`
-      : `${fichasLocais.length} ficha(s) neste navegador e ${arquivosPersonagens.length} no repositório.`;
+    const locais = mestre ? `${fichasLocais.length} NPC(s)` : `${fichasLocais.length} ficha(s)`;
+    const mensagem = arquivosPersonagens.length
+      ? `${locais} neste navegador e ${arquivosPersonagens.length} no repositório.`
+      : `Nenhuma ficha encontrada no repositório. ${locais} neste navegador.`;
     statusSelecao.textContent = erroLocal ? `${erroLocal} ${mensagem}` : mensagem;
   } catch (erro) {
     if (requisicao !== requisicaoAtual) return;

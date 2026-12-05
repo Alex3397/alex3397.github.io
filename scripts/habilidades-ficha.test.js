@@ -132,6 +132,37 @@ test("busca direta deduplica nomes e expõe falhas em vez de tratar como arquivo
   await assert.rejects(habilidades.buscarDiretamente("Luz azul", async () => { throw new Error("rede indisponível"); }), /rede indisponível/);
 });
 
+test("consulta detalhes para rolagem sem substituir os dados salvos da ficha", async () => {
+  const elementos = { nome: { value: "Toque da Podridão" }, custo: {}, descricao: {} };
+  const item = { querySelector: (seletor) => seletor.startsWith(".nome") ? elementos.nome
+    : seletor.startsWith(".custo") ? elementos.custo : elementos.descricao };
+  const dialogo = {
+    setAttribute() {}, addEventListener() {},
+    querySelector() { return { addEventListener() {} }; }
+  };
+  let consultas = 0;
+  const contexto = vm.createContext({
+    document: { body: { append() {} }, createElement: () => dialogo },
+    fetch: async (url) => {
+      consultas += 1;
+      return url.includes("api.github.com")
+        ? Response.json([{ type: "file", name: "toque_da_podridao.json" }])
+        : Response.json({ nome: "Toque da Podridão", descricao: "Descrição", custo: 2,
+          bonusPericia: { nome: "Luta ou Bruxaria", bonus: 3 } });
+    }
+  });
+  vm.runInContext(fs.readFileSync(path.join(__dirname, "habilidades-ficha.js"), "utf8"), contexto);
+  const interfaceHabilidades = contexto.criarInterfaceHabilidades({}, true);
+  await interfaceHabilidades.consultarParaRolagem(item);
+  assert.equal(interfaceHabilidades.detalhesParaRolagem(item).bonusPericia.nome, "Luta ou Bruxaria");
+  assert.equal(interfaceHabilidades.coletar(item).detalhes, undefined);
+  await interfaceHabilidades.consultarParaRolagem(item);
+  assert.equal(consultas, 2);
+  elementos.nome.value = "Outra habilidade";
+  assert.equal(interfaceHabilidades.detalhesParaRolagem(item), undefined);
+  await assert.rejects(interfaceHabilidades.consultarParaRolagem(item), /Nenhuma habilidade correspondente/);
+});
+
 test("edita os detalhes em um diálogo ligado à habilidade e impede fechamento com valor inválido", () => {
   class Elemento {
     constructor(tipo = "") {

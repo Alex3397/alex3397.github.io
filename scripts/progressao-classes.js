@@ -128,7 +128,7 @@ const progressaoClasses = (() => {
         nome: "Toque da Podridão",
         base: { custo: 2, isDano: true, isCura: false, quantidadeDadosDano: 2, quantidadeDadosCura: 0,
           tipoDados: "d8", bonusDano: 8, resistencia: { teste: "Vigor", dificuldade: 12 },
-          bonusPericia: { nome: "Bruxaria", bonus: 3 }, bonusAtributo: { nome: "Mente", bonus: 2 } },
+          bonusPericia: { nome: "Luta ou Bruxaria", bonus: 3 }, bonusAtributo: { nome: "Mente", bonus: 2 } },
         marcos: [
           [10, "Dano +10 e dificuldade 15.", { bonusDano: 10, resistencia: { dificuldade: 15 } }],
           [20, "3d8; Bruxaria +4 e Mente +3.", { quantidadeDadosDano: 3, bonusPericia: { bonus: 4 }, bonusAtributo: { bonus: 3 } }],

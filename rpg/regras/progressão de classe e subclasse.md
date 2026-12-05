@@ -63,4 +63,6 @@ Na ficha jogável, segure a classe ou subclasse por um segundo para ver os marco
 
 A ficha calcula dados, bônus fixos, bônus de teste, dificuldade e redução de custo marcial. Os bônus de perícia e atributo só entram quando seus dados são selecionados. O resultado final do teste é somado uma vez ao dano e à cura de cada habilidade selecionada; sem teste, não há essa parcela. Ao marcar que a cura é para o próprio personagem, ela é aplicada imediatamente, uma única vez por resultado.
 
+Ao selecionar uma habilidade antiga sem detalhes salvos, a ficha consulta o catálogo antes da rolagem. Se a consulta falhar, ela avisa e usa os dados disponíveis na ficha ou na base local de progressão.
+
 Condições, armadura, alvos, duração, efeitos contínuos e invocações são resolvidos pelo grupo. Os efeitos de arquétipo que exigem escolhas ou alvos, inclusive a Sobrecarga e o gasto adicional de PD, também são manuais; a ficha não os aplica nem cobra esse custo. Os números iniciais vêm do cadastro da habilidade e do custo da ficha; texto descritivo não cria automaticamente dados estruturados.

@@ -70,3 +70,9 @@ test("identifica arquétipos e deixa nomes desconhecidos sem classificação", (
   assert.equal(progresso.arquetipo("Desconhecida"), null);
   assert.equal(progresso.arquetipo("constructor"), null);
 });
+
+test("mantém as duas opções de perícia do Toque da Podridão na base local", () => {
+  const habilidade = progresso.habilidade("Toque da Podridão", "Necromante", "Coveiro", 20);
+  assert.equal(habilidade.bonusPericia.nome, "Luta ou Bruxaria");
+  assert.equal(habilidade.bonusPericia.bonus, 4);
+});

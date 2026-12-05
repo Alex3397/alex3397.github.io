@@ -73,10 +73,6 @@
     padding: var(--espessura-moldura);
     border-radius: 18px;
   }
-
-  .ficha-pagina:not(.ficha-jogavel) .painel-progressao {
-    margin-inline: calc(var(--tamanho-ritual-moldura) - var(--espessura-moldura));
-  }
 }
 
 @media print {
@@ -429,9 +425,22 @@
   white-space: pre-wrap;
 }
 
+.cabecalho-ficha {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 6px;
+  margin-inline: max(0px, calc(var(--tamanho-ritual-moldura) - var(--espessura-moldura)));
+}
+
 .painel-progressao {
   position: relative;
   z-index: 2;
+  min-width: 0;
+  max-width: 100%;
   margin-bottom: 8px;
   padding: 8px 10px;
   border: 1px solid #8e7541;
@@ -519,17 +528,27 @@
 }
 
 .aviso-progressao {
-  flex-basis: 100%;
+  flex: 0 1 auto;
   margin: 0;
   font-size: 12px;
 }
 
 .grupo-backup-progressao {
   flex-basis: 100%;
+  min-width: 0;
+}
+
+.grupo-backup-progressao label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .grupo-backup-progressao select {
-  max-width: min(60vw, 350px);
+  max-width: min(100%, 350px);
 }
 
 .controle-progressao {
@@ -2611,10 +2630,13 @@
 }
 
 .controle-tela-cheia-ficha-editavel {
-  position: absolute !important;
-  z-index: 3;
-  top: 22px;
-  right: 22px;
+  position: relative;
+}
+
+.cabecalho-ficha .controle-tela-cheia {
+  position: relative;
+  top: auto;
+  left: auto;
 }
 
 .ficha-pagina:not(.ficha-jogavel) .controle-tela-cheia,
@@ -2685,6 +2707,11 @@
   opacity: 0.5;
 }
 
+.status-consulta-habilidades {
+  flex-basis: 100%;
+  font: 14px/1.3 Georgia, serif;
+}
+
 .ficha-jogavel.selecionando-dados {
   height: auto;
   padding-bottom: var(--espaco-selecao-dados);
@@ -2712,10 +2739,6 @@
 @media (any-pointer: coarse), (max-width: 860px) {
   .controle-tela-cheia {
     display: block;
-  }
-
-  .ficha-jogavel .controle-tela-cheia {
-    left: calc(var(--tamanho-ritual-moldura) + 4px);
   }
 }
 
@@ -3561,10 +3584,6 @@
     --espessura-moldura: 14px;
     --tamanho-ritual-moldura: calc(3 * var(--espessura-moldura));
     padding: var(--espessura-moldura);
-  }
-
-  .ficha-pagina:not(.ficha-jogavel) .painel-progressao {
-    margin-inline: calc(var(--tamanho-ritual-moldura) - var(--espessura-moldura));
   }
 
   .ficha-pagina .ficha-cv {
