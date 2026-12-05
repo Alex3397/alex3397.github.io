@@ -3,8 +3,8 @@ const equipamentosFicha = (() => {
   const camposComuns = ["nome", "bonus", "efeito", "dano", "rodadas", "resistencia"];
   const campos = { armas: camposComuns, rituais: camposComuns, armaduras: camposComuns };
   const diretorios = { armas: "Armas", rituais: "Rituais", armaduras: "Armaduras" };
-  const api = "https://api.github.com/repos/Alex3397/LancerLore/contents/Equipamentos";
-  const arquivosBrutos = "https://raw.githubusercontent.com/Alex3397/LancerLore/main/Equipamentos";
+  const api = "https://api.github.com/repos/Alex3397/alex3397.github.io/contents/rpg/equipamentos";
+  const arquivosBrutos = "https://raw.githubusercontent.com/Alex3397/alex3397.github.io/master/rpg/equipamentos";
   const origensCatalogo = new WeakMap();
 
   function vazio() {
@@ -323,7 +323,7 @@ function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa
 
   function atualizarDefesa() {
     const equipada = dados.armaduraEquipada !== null;
-    defesa.readOnly = equipada;
+    if (defesa.tagName === "INPUT") defesa.readOnly = equipada;
     if (equipada) {
       const armadura = dados.armaduras[dados.armaduraEquipada];
       defesa.value = armadura.reducaoDano === undefined ? armadura.bonus : armadura.reducaoDano;

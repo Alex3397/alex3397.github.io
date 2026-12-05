@@ -2,12 +2,12 @@
 
 ## Correções
 - [x] Converter a imagem em base64 só pra enviar para o storage local, nos jsons o retrato deve ser uma url da foto. *
-- [ ] Baixar todos os dados do repositório para ficarem salvos localmente. Tentar transformar o site em um aplicativo de navegador para ver se dá pra usar completamente offline. *
-- [ ] Arrumar as proporções da ficha de criação de personagem no celular (971 x 390) e tablet (1300 x 700) para ficar com as mesmas proporções da ficha jogável. *
-- [ ] Não deve ter input ou campos editáveis na ficha jogável, a imagem do personagem também deve se torna algo que não seja input. *
-- [ ] No tablet ainda tem um problema do background mudar para uma cor dourada quando os de são jogados.
-- [ ] O tablet tem um problema de baixar os dados do repositório ao carregar os detalhes das habilidades.
-- [ ] No menu também acontece de selecionar para selecionar personagem e ficar com tudo dourado, pode ser que seja um símbolo específico ou uma cor que esteja causando isso.
+- [x] Baixar todos os dados do repositório para ficarem salvos localmente. Tentar transformar o site em um aplicativo de navegador para ver se dá pra usar completamente offline. *
+- [x] Remover os campos editáveis do cartão jogável, exceto Vida e Determinação atuais; manter os equipamentos editáveis e exibir o retrato sem input. *
+- [x] Arrumar as proporções da ficha de criação de personagem no celular (971 x 390) e tablet (1300 x 700) para ficar com as mesmas proporções da ficha jogável. O cartão editável tem rolagem própria para manter os controles acessíveis. *
+- [ ] Confirmar no tablet a correção do fundo dourado no painel de rolagem, inclusive ao jogar d2. A camada decorativa foi reestruturada e testada em navegador de desktop.
+- [x] Corrigir a busca dos detalhes de habilidades quando o acesso direto ou a listagem do GitHub falhar; testar também a alternativa pela API e o resumo local.
+- [ ] Confirmar no tablet a correção do fundo dourado nos pop-ups de seleção e importação. Eles usam a mesma decoração corrigida do painel de rolagem.
 - [x] Remover esse texto: "Toque em um dado para jogar. Mantenha pressionado para selecionar vários."
 
 ## Tweaks
@@ -24,4 +24,18 @@
 - [ ] Quando o usuário for usar uma habilidade ele deve poder segurar ela para usar em conjunto com outros dados e gastar os pontos de sanidade automáticamente quando os dados são lançados.
 
 ## Novas Ideias
-- [ ] E se tiver outro lugar para colocar a imagem, enquanto ela não existe no repositório?
+- [ ] Concluir o salvamento automático das fichas neste repositório, com autenticação e resolução de conflitos.
+
+  **O que já foi feito:**
+  - A leitura de personagens, NPCs, equipamentos e habilidades foi alterada de `Alex3397/LancerLore` para `Alex3397/alex3397.github.io`, na branch `master`.
+  - As pastas utilizadas são `rpg/personagens`, `rpg/npcs` e `rpg/equipamentos`. O cache offline foi adaptado para esses dados e avisa quando eles ainda não foram publicados.
+  - As alterações das fichas continuam sendo salvas no navegador, em IndexedDB. A exportação de retratos em base64 gera um caminho para PNG, sem remover a imagem salva localmente.
+  - Os testes automatizados passaram: 47 testes na última verificação.
+
+  **O que falta:**
+  - Publicar neste repositório as alterações de código e as pastas de dados, que ainda estão locais. Até então, o site publicado não consegue buscar os novos arquivos.
+  - Implementar a gravação automática no GitHub. A opção escolhida foi informar um token individual no site a cada sessão, sem armazená-lo permanentemente nem incluí-lo no código.
+  - Detectar alterações concorrentes e, em caso de conflito, perguntar qual versão manter, preservando ambas até a escolha. Evitar sobrescrever alterações remotas sem confirmação.
+  - Manter as edições locais quando não houver conexão ou a gravação falhar, informar o problema e permitir sincronizá-las depois.
+  - Revisar os JSONs de fichas já existentes, que ainda contêm retratos em base64, e garantir que os PNGs correspondentes estejam publicados antes de substituir essas imagens por caminhos.
+  - Testar a gravação autenticada, conflitos entre dispositivos, recuperação após falha e o fluxo completo da ficha jogável offline. As fichas publicadas neste repositório serão públicas.

@@ -2,48 +2,9 @@ const simbolosPopups = (() => {
   // O histórico pertence a cada popup sem impedir sua coleta; quantidade deve acompanhar os arquivos ritual-XX.svg.
   const anteriores = new WeakMap();
   const quantidade = 33;
-  // Os ângulos variam a cor do filtro dourado definido em ficha-rpg.css.
   const matizes = [0, 227, 146, 295, 56, 343];
+  const cores = ["#dfc06c", "#8d9fdf", "#82c9a6", "#d18ed7", "#c5d687", "#e690a4"];
   const letras = "abcefhilmnorstvx";
-  const imagens = [];
-  const posicoes = [];
-  const tamanhos = [];
-
-  // Cada camada acrescenta letras e aumenta o raio e o tamanho; ajuste os limites para mudar a composição.
-  for (let camada = 0; camada < 7; camada += 1) {
-    const total = 12 + camada * 2;
-    const raio = 22 + camada * 4;
-    for (let indice = 0; indice < total; indice += 1) {
-      const angulo = 2 * Math.PI * (indice + (camada % 2 ? 0.5 : 0)) / total - Math.PI / 2;
-      const x = (50 + raio * Math.cos(angulo)).toFixed(2);
-      const y = (50 + raio * Math.sin(angulo)).toFixed(2);
-      imagens.push(`url("../rpg/rituais/alfabeto/simbolo-${letras[(indice + camada * 3) % letras.length]}.svg")`);
-      posicoes.push(`${x}% ${y}%`);
-      tamanhos.push(`${7 + camada}px ${7 + camada}px`);
-    }
-  }
-  // A grade com deslocamentos determinísticos preenche o fundo sem exigir animação contínua.
-  const imagensEspalhadas = [];
-  const posicoesEspalhadas = [];
-  const tamanhosEspalhados = [];
-  for (let linha = 0; linha < 6; linha += 1) {
-    for (let coluna = 0; coluna < 6; coluna += 1) {
-      const x = 4 + coluna * 16 + (coluna * 17 + linha * 11) % 9;
-      const y = 4 + linha * 17 + (coluna * 7 + linha * 5) % 6;
-      const tamanho = 9 + (coluna * 3 + linha) % 6;
-      imagensEspalhadas.push(`url("../rpg/rituais/alfabeto/simbolo-${letras[(coluna + linha * 5) % letras.length]}.svg")`);
-      posicoesEspalhadas.push(`${x}% ${y}%`);
-      tamanhosEspalhados.push(`${tamanho}px ${tamanho}px`);
-    }
-  }
-  const camadas = {
-    "--imagens-letras-popup": imagens.join(", "),
-    "--posicoes-letras-popup": posicoes.join(", "),
-    "--tamanhos-letras-popup": tamanhos.join(", "),
-    "--imagens-espalhadas-popup": imagensEspalhadas.join(", "),
-    "--posicoes-espalhadas-popup": posicoesEspalhadas.join(", "),
-    "--tamanhos-espalhados-popup": tamanhosEspalhados.join(", ")
-  };
   // Limita os círculos às dimensões do popup; o CSS fornece um tamanho alternativo sem ResizeObserver.
   const observador = typeof ResizeObserver === "undefined" ? null : new ResizeObserver((entradas) => {
     entradas.forEach(({ target, contentRect }) => {
@@ -61,18 +22,58 @@ const simbolosPopups = (() => {
     return indice;
   }
 
+  function adicionarLetra(grupo, letra, x, y, tamanho) {
+    const elemento = document.createElement("span");
+    elemento.className = "letra-popup";
+    elemento.style.left = `${x}%`;
+    elemento.style.top = `${y}%`;
+    elemento.style.width = `${tamanho}px`;
+    elemento.style.height = `${tamanho}px`;
+    elemento.style.setProperty("--imagem-letra-popup", `url("../rpg/rituais/alfabeto/simbolo-${letra}.svg")`);
+    grupo.append(elemento);
+  }
+
+  function criarDecoracao(elemento) {
+    const decoracao = document.createElement("div");
+    decoracao.className = "decoracao-popup";
+    decoracao.setAttribute("aria-hidden", "true");
+    const ritual = document.createElement("img");
+    ritual.className = "ritual-popup";
+    ritual.alt = "";
+    const circulos = document.createElement("div");
+    circulos.className = "circulos-popup";
+    decoracao.append(ritual, circulos);
+    for (let camada = 0; camada < 7; camada += 1) {
+      const total = 12 + camada * 2;
+      const raio = 22 + camada * 4;
+      for (let indice = 0; indice < total; indice += 1) {
+        const angulo = 2 * Math.PI * (indice + (camada % 2 ? 0.5 : 0)) / total - Math.PI / 2;
+        adicionarLetra(circulos, letras[(indice + camada * 3) % letras.length],
+          (50 + raio * Math.cos(angulo)).toFixed(2), (50 + raio * Math.sin(angulo)).toFixed(2), 7 + camada);
+      }
+    }
+    for (let linha = 0; linha < 6; linha += 1) {
+      for (let coluna = 0; coluna < 6; coluna += 1) {
+        adicionarLetra(decoracao, letras[(coluna + linha * 5) % letras.length],
+          4 + coluna * 16 + (coluna * 17 + linha * 11) % 9,
+          4 + linha * 17 + (coluna * 7 + linha * 5) % 6, 9 + (coluna * 3 + linha) % 6);
+      }
+    }
+    elemento.append(decoracao);
+    return ritual;
+  }
+
   function sortear(elemento) {
     const anterior = anteriores.get(elemento);
-    if (!anterior) {
-      Object.entries(camadas).forEach(([nome, valor]) => elemento.style.setProperty(nome, valor));
-      if (observador) observador.observe(elemento);
-    }
+    const ritual = anterior ? anterior.ritual : criarDecoracao(elemento);
+    if (!anterior && observador) observador.observe(elemento);
     const simbolo = sortearIndice(quantidade, anterior?.simbolo);
     const cor = sortearIndice(matizes.length, anterior?.cor);
-    anteriores.set(elemento, { simbolo, cor });
+    anteriores.set(elemento, { simbolo, cor, ritual });
     const numero = String(simbolo + 1).padStart(2, "0");
-    elemento.style.setProperty("--simbolo-popup", `url("../rpg/rituais/colecao/ritual-${numero}.svg")`);
+    ritual.src = `../rpg/rituais/colecao/ritual-${numero}.svg`;
     elemento.style.setProperty("--matiz-simbolo-popup", `${matizes[cor]}deg`);
+    elemento.style.setProperty("--cor-simbolo-popup", cores[cor]);
   }
 
   return { sortear };

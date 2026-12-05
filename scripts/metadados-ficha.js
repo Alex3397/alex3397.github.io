@@ -13,7 +13,7 @@ function ajustarMetadadosFicha(classe, subclasse, medidorTexto, fonteMinima = 0)
     input.parentElement.style.removeProperty("width");
 
     const estilo = getComputedStyle(input);
-    const texto = (input.value || input.placeholder).toLocaleUpperCase("pt-BR");
+    const texto = (input.value || input.placeholder || input.dataset.placeholder || "").toLocaleUpperCase("pt-BR");
     medidorTexto.font = `${estilo.fontWeight} ${estilo.fontSize} ${estilo.fontFamily}`;
     return {
       input,

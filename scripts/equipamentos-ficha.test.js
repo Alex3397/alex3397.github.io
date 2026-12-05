@@ -137,7 +137,7 @@ test("catálogo trata pasta ausente como vazio, carrega JSON e expõe erros", as
   };
   assert.deepEqual(await equipamentos.carregarCatalogo("armas", buscar), [{ nome: "Espada", dano: { dados: "1d6", bonus: 0 } }]);
   assert.equal(requisicoes.length, 3);
-  assert.equal(requisicoes[2].url, "https://raw.githubusercontent.com/Alex3397/LancerLore/main/Equipamentos/Armas/espada.json");
+  assert.equal(requisicoes[2].url, "https://raw.githubusercontent.com/Alex3397/alex3397.github.io/master/rpg/equipamentos/Armas/espada.json");
   await assert.rejects(equipamentos.carregarCatalogo("rituais", async () => resposta({}, 403)), /HTTP 403/);
   await assert.rejects(equipamentos.carregarCatalogo("rituais", async () => { throw new Error("rede indisponível"); }), /rede indisponível/);
   let chamadas = 0;
@@ -148,7 +148,7 @@ test("catálogo trata pasta ausente como vazio, carrega JSON e expõe erros", as
 });
 
 test("catálogo de rituais combina pastas e oferece habilidades compatíveis sem duplicar caminhos", async () => {
-  const raiz = "https://api.github.com/repos/Alex3397/LancerLore/contents/Equipamentos";
+  const raiz = "https://api.github.com/repos/Alex3397/alex3397.github.io/contents/rpg/equipamentos";
   const ok = (valor) => ({ ok: true, json: async () => valor });
   const publico = (nome) => ({ nome, isDano: false, isCura: true, quantidadeDadosCura: 1, tipoDados: "d6" });
   const urls = [];
@@ -176,7 +176,7 @@ test("catálogo de rituais combina pastas e oferece habilidades compatíveis sem
 });
 
 test("catálogo de rituais identifica arquivo JSON ou formato inválido e erros de rede", async () => {
-  const raiz = "https://api.github.com/repos/Alex3397/LancerLore/contents/Equipamentos";
+  const raiz = "https://api.github.com/repos/Alex3397/alex3397.github.io/contents/rpg/equipamentos";
   const ok = (valor) => ({ ok: true, json: async () => valor });
   const buscar = (respostaArquivo) => async (url) => {
     if (url === raiz) return ok([{ name: "Habilidades", type: "dir" }]);

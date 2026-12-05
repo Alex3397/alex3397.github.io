@@ -1,11 +1,11 @@
 // Atualize a versão ao alterar os recursos locais para não modificar o cache da instalação ativa.
-const VERSAO = "site-v3";
-const META = "lancerlore-meta-v1";
-const PREFIXO = "lancerlore-dados-";
-const ARVORE = "https://api.github.com/repos/Alex3397/LancerLore/git/trees/main?recursive=1";
-const API = "https://api.github.com/repos/Alex3397/LancerLore/contents";
-const BRUTO = "https://raw.githubusercontent.com/Alex3397/LancerLore/main/";
-const chaveMeta = new URL("snapshot-lancerlore", self.registration.scope).href;
+const VERSAO = "site-v7";
+const META = "fichas-meta-v1";
+const PREFIXO = "fichas-dados-";
+const ARVORE = "https://api.github.com/repos/Alex3397/alex3397.github.io/git/trees/master?recursive=1";
+const API = "https://api.github.com/repos/Alex3397/alex3397.github.io/contents";
+const BRUTO = "https://raw.githubusercontent.com/Alex3397/alex3397.github.io/master/";
+const chaveMeta = new URL("snapshot-fichas", self.registration.scope).href;
 const arquivos = [
   "", "index.html", "projetos.html", "manifest.webmanifest",
   "css/styles.css", "css/ficha-rpg.css", "css/menu-ficha.css",
@@ -65,13 +65,13 @@ async function snapshot() {
   return resposta ? resposta.json() : null;
 }
 
-function urlBruta(caminho, referencia = "main") {
-  return BRUTO.replace(/main\/$/, `${referencia}/`) + caminho.split("/").map(encodeURIComponent).join("/");
+function urlBruta(caminho, referencia = "master") {
+  return BRUTO.replace(/master\/$/, `${referencia}/`) + caminho.split("/").map(encodeURIComponent).join("/");
 }
 
 async function atualizarRetratos(itens) {
   const cacheSite = await caches.open(VERSAO);
-  const personagens = itens.filter((item) => item.type === "blob" && /^(Personagens|NPCs)\/ficha-[a-z0-9-]+\.json$/i.test(item.path));
+  const personagens = itens.filter((item) => item.type === "blob" && /^rpg\/(personagens|npcs)\/ficha-[a-z0-9-]+\.json$/i.test(item.path));
   for (const item of personagens) {
     const nome = item.path.split("/").pop().replace(/^ficha-/i, "").replace(/\.json$/i, "");
     const url = new URL(`rpg/imagensPersonagens/${nome}.png`, self.registration.scope).href;
@@ -86,6 +86,8 @@ async function atualizar(notificar) {
   if (!resposta.ok) throw new Error(`GitHub respondeu HTTP ${resposta.status}`);
   const arvore = await resposta.json();
   if (arvore.truncated || !Array.isArray(arvore.tree) || !arvore.sha) throw new Error("O GitHub retornou uma lista incompleta");
+  const itens = arvore.tree.filter((item) => item.type === "blob" && /^rpg\/(personagens|npcs|equipamentos)\//.test(item.path));
+  if (!itens.length) throw new Error("Os dados de RPG ainda não foram publicados neste repositório");
   const anterior = await snapshot();
   if (anterior && anterior.sha === arvore.sha && await caches.has(anterior.cache)) {
     await atualizarRetratos(arvore.tree);
@@ -95,7 +97,6 @@ async function atualizar(notificar) {
   const cache = await caches.open(nomeCache);
   const antigo = anterior && await caches.has(anterior.cache) ? await caches.open(anterior.cache) : null;
   const shasAntigos = new Map((anterior?.tree || []).map((item) => [item.path, item.sha]));
-  const itens = arvore.tree.filter((item) => item.type === "blob");
   let atual = 0;
   let indice = 0;
   let erroDownload;
@@ -164,8 +165,9 @@ async function respostaOffline(request) {
     }
     return null;
   }
-  if (url.origin !== "https://api.github.com" || !url.pathname.startsWith("/repos/Alex3397/LancerLore/contents/")) return null;
-  const pasta = decodeURIComponent(url.pathname.slice("/repos/Alex3397/LancerLore/contents/".length));
+  const prefixoApi = `${new URL(API).pathname}/`;
+  if (url.origin !== "https://api.github.com" || !url.pathname.startsWith(prefixoApi)) return null;
+  const pasta = decodeURIComponent(url.pathname.slice(prefixoApi.length));
   const item = dados.tree.find((entrada) => entrada.path === pasta);
   if (item?.type === "blob") {
     const resposta = await cache.match(urlBruta(pasta));
@@ -186,10 +188,10 @@ function marcarOffline(resposta) {
 }
 
 self.addEventListener("fetch", (evento) => {
-  if (evento.request.method !== "GET") return;
+  if (evento.request.method !== "GET" || evento.request.headers.has("Authorization")) return;
   const url = new URL(evento.request.url);
   const remoto = evento.request.url.startsWith(BRUTO)
-    || (url.origin === "https://api.github.com" && url.pathname.startsWith("/repos/Alex3397/LancerLore/contents/"));
+    || (url.origin === "https://api.github.com" && url.pathname.startsWith(`${new URL(API).pathname}/`));
   if (remoto) {
     evento.respondWith((async () => {
       try {

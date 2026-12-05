@@ -7,7 +7,7 @@
   <link rel="icon" type="image/svg+xml" href="../favicons/rpg/favicon.svg">
   <title>Ficha de Personagem Jogável | RPG</title>
   <link rel="stylesheet" href="../css/styles.css?v=18">
-  <link rel="stylesheet" href="../css/ficha-rpg.css?v=35-popup">
+  <link rel="stylesheet" href="../css/ficha-rpg.css?v=38">
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -44,15 +44,13 @@
       </details>
       <form class="cartao-ficha" autocomplete="off">
         <section class="area-retrato" aria-label="Espaço para foto do personagem">
-          <label class="moldura-retrato">
-            <input class="arquivo-retrato" type="file" name="retrato" accept="image/*" aria-label="Adicionar foto do personagem">
+          <div class="moldura-retrato">
             <span class="retrato-vazio">
-              <span class="icone-adicionar" aria-hidden="true">+</span>
-              <strong>Espaço para retrato</strong>
-              <small>Clique para adicionar uma imagem</small>
+              <strong>Sem retrato</strong>
+              <small>Use Editar personagem para adicionar uma imagem</small>
             </span>
-            <img class="preview-retrato" alt="Prévia do retrato selecionado" hidden>
-          </label>
+            <img class="preview-retrato" alt="Retrato do personagem" hidden>
+          </div>
         </section>
 
         <div class="coluna-dados">
@@ -65,14 +63,14 @@
               <output id="valor-nivel" name="nivel" role="presentation">1</output>
             </button>
             <span id="instrucoes-nivel" class="texto-acessivel">Mantenha pressionado por um segundo para subir de nível. No teclado, pressione Enter ou Espaço.</span>
-            <label class="metadado metadado-classe">
+            <div class="metadado metadado-classe">
               <span>Classe</span>
-              <input type="text" name="classe" placeholder="Classe" aria-label="Classe do personagem">
-            </label>
-            <label class="metadado metadado-subclasse">
+              <output name="classe" data-placeholder="Classe" aria-label="Classe do personagem"></output>
+            </div>
+            <div class="metadado metadado-subclasse">
               <span>Subclasse</span>
-              <input type="text" name="subclasse" placeholder="Subclasse" aria-label="Subclasse do personagem">
-            </label>
+              <output name="subclasse" data-placeholder="Subclasse" aria-label="Subclasse do personagem"></output>
+            </div>
           </div>
 
           <div class="grade-pericias">
@@ -103,7 +101,7 @@
                 <span class="valores-recurso">
                   <input class="valor-recurso" type="number" name="vida-atual" min="0" aria-label="Vida atual">
                   <span aria-hidden="true">/</span>
-                  <input class="valor-recurso" type="number" name="vida-maxima" min="0" aria-label="Vida máxima" readonly>
+                  <output class="valor-recurso" name="vida-maxima" aria-label="Vida máxima"></output>
                 </span>
                 <button class="acionar-dado-continuo" type="button" data-recurso="vida" aria-label="Rolar dano de longo prazo" title="Rolar dano de longo prazo">
                   <svg class="icone-recurso" viewBox="0 0 24 24" aria-hidden="true">
@@ -115,7 +113,7 @@
                 <span class="valores-recurso">
                   <input class="valor-recurso" type="number" name="determinacao-atual" min="0" aria-label="Determinação atual">
                   <span aria-hidden="true">/</span>
-                  <input class="valor-recurso" type="number" name="determinacao-maxima" min="0" aria-label="Determinação máxima" readonly>
+                  <output class="valor-recurso" name="determinacao-maxima" aria-label="Determinação máxima"></output>
                 </span>
                 <button class="acionar-dado-continuo" type="button" data-recurso="determinacao" aria-label="Rolar dano de sanidade" title="Rolar dano de sanidade">
                   <svg class="icone-recurso" viewBox="0 0 24 24" aria-hidden="true">
@@ -125,7 +123,7 @@
                 </button>
               </div>
               <div class="recurso recurso-defesa">
-                <input class="valor-recurso" type="number" name="defesa" min="0" aria-label="Defesa">
+                <output class="valor-recurso" name="defesa" aria-label="Defesa"></output>
                 <button class="rolar-armadura" type="button" aria-label="Rolar dados da armadura" title="Rolar dados da armadura">
                   <svg class="icone-recurso" viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/>
@@ -220,12 +218,12 @@
   <!-- Dependências compartilhadas devem carregar antes do script da página e manter a mesma ordem na ficha editável. -->
   <script src="../scripts/armazenamento-fichas.js?v=1"></script>
   <script src="../scripts/retrato-ficha.js?v=1"></script>
-  <script src="../scripts/metadados-ficha.js?v=1"></script>
-  <script src="../scripts/simbolos-popups.js?v=5"></script>
-  <script src="../scripts/habilidades-ficha.js?v=6"></script>
-  <script src="../scripts/equipamentos-ficha.js?v=9"></script>
+  <script src="../scripts/metadados-ficha.js?v=2"></script>
+  <script src="../scripts/simbolos-popups.js?v=6"></script>
+  <script src="../scripts/habilidades-ficha.js?v=9"></script>
+  <script src="../scripts/equipamentos-ficha.js?v=11"></script>
   <script src="../scripts/progressao-ficha.js?v=14"></script>
-  <script src="../scripts/repositorio-fichas.js?v=4"></script>
+  <script src="../scripts/repositorio-fichas.js?v=5"></script>
   <script>
     const botaoTelaCheia = document.querySelector(".botao-tela-cheia");
     const statusTelaCheia = document.querySelector(".status-tela-cheia");
@@ -311,22 +309,20 @@
     const interfaceHabilidades = criarInterfaceHabilidades(listaHabilidades, true);
     let proximoIdHabilidade = 0;
 
-    function criarCampoHabilidade(classe, rotulo, nome, placeholder, tipo) {
-      const campo = document.createElement("label");
+    function criarCampoHabilidade(classe, rotulo, nome, placeholder) {
+      const campo = document.createElement("div");
       campo.className = classe;
 
       const textoAcessivel = document.createElement("span");
       textoAcessivel.className = "texto-acessivel";
       textoAcessivel.textContent = rotulo;
 
-      const entrada = document.createElement(tipo);
+      const entrada = document.createElement("output");
       entrada.name = nome;
-      entrada.placeholder = placeholder;
-      if (tipo === "textarea") {
-        entrada.rows = classe === "nome-habilidade" ? 1 : 2;
-      } else {
-        entrada.type = "text";
-      }
+      entrada.dataset.placeholder = placeholder;
+      entrada.setAttribute("aria-label", rotulo);
+      entrada.setAttribute("role", "button");
+      entrada.tabIndex = 0;
 
       campo.append(textoAcessivel, entrada);
       return campo;
@@ -346,16 +342,15 @@
       const titulo = document.createElement("div");
       titulo.className = "titulo-poder";
       titulo.append(
-        criarCampoHabilidade("nome-habilidade", `Nome da habilidade ${numero}`, `habilidade-${numero}`, "Habilidade", "textarea"),
-        criarCampoHabilidade("custo-habilidade", `Custo da habilidade ${numero}`, `custo-habilidade-${numero}`, "Custo", "input")
+        criarCampoHabilidade("nome-habilidade", `Nome da habilidade ${numero}`, `habilidade-${numero}`, "Habilidade"),
+        criarCampoHabilidade("custo-habilidade", `Custo da habilidade ${numero}`, `custo-habilidade-${numero}`, "Custo")
       );
 
       const descricao = criarCampoHabilidade(
         "descricao-poder",
         `Descrição da habilidade ${numero}`,
         `descricao-habilidade-${numero}`,
-        "Descrição da habilidade...",
-        "textarea"
+        "Descrição da habilidade..."
       );
       const acoes = document.createElement("div");
       acoes.className = "acoes-habilidade";
@@ -396,23 +391,13 @@
     const layoutCelular = window.matchMedia("(max-width: 860px), (orientation: landscape) and (max-width: 1100px) and (max-height: 600px), (any-pointer: coarse) and (orientation: landscape) and (max-width: 1280px)");
 
     function ajustarAlturasHabilidades() {
-      listaHabilidades.querySelectorAll(".nome-habilidade textarea, .descricao-poder textarea").forEach((campo) => {
+      listaHabilidades.querySelectorAll(".nome-habilidade output, .descricao-poder output").forEach((campo) => {
         campo.style.removeProperty("height");
         if (layoutCelular.matches) {
           campo.style.height = `${campo.scrollHeight}px`;
         }
       });
     }
-
-    listaHabilidades.addEventListener("input", (evento) => {
-      if (evento.target.matches(".custo-habilidade input")) {
-        ajustarLargurasCustos(listaHabilidades, medidorTexto);
-        ajustarAlturasHabilidades();
-      }
-      if (evento.target.matches(".nome-habilidade textarea, .descricao-poder textarea")) {
-        ajustarAlturasHabilidades();
-      }
-    });
 
     function ajustarNomePersonagem() {
       nomePersonagem.style.removeProperty("font-size");
@@ -434,15 +419,13 @@
       }
     }
 
-    const classePersonagem = document.querySelector(".metadado-classe input");
-    const subclassePersonagem = document.querySelector(".metadado-subclasse input");
+    const classePersonagem = document.querySelector(".metadado-classe output");
+    const subclassePersonagem = document.querySelector(".metadado-subclasse output");
 
     function ajustarLargurasMetadados() {
       ajustarMetadadosFicha(classePersonagem, subclassePersonagem, medidorTexto);
     }
 
-    classePersonagem.addEventListener("input", ajustarLargurasMetadados);
-    subclassePersonagem.addEventListener("input", ajustarLargurasMetadados);
     window.addEventListener("resize", () => {
       ajustarNomePersonagem();
       ajustarLargurasMetadados();
@@ -511,7 +494,6 @@
     const botaoCriarPersonagem = document.querySelector(".botao-criar-personagem");
     const botoesAcaoFicha = document.querySelector(".grupo-acoes-ficha");
     const arquivoImportarFicha = document.querySelector(".arquivo-importar-ficha");
-    const arquivoRetrato = document.querySelector(".arquivo-retrato");
     const previewRetrato = document.querySelector(".preview-retrato");
     const molduraRetrato = document.querySelector(".moldura-retrato");
     const statusFicha = document.querySelector(".status-ficha");
@@ -585,11 +567,11 @@
         ".grade-pericias .dado-valor",
         ".valor-recurso",
         ".metadado-nivel output",
-        ".metadado-classe input",
-        ".metadado-subclasse input",
-        ".nome-habilidade textarea",
-        ".custo-habilidade input",
-        ".descricao-poder textarea"
+        ".metadado-classe output",
+        ".metadado-subclasse output",
+        ".nome-habilidade output",
+        ".custo-habilidade output",
+        ".descricao-poder output"
       ].join(", ");
       let pressaoValor;
       let pressaoRetrato;
@@ -598,6 +580,9 @@
 
       document.body.classList.add("ficha-npc-valores-ocultos");
       molduraRetrato.title = "Mantenha pressionado por um segundo para revelar ou ocultar todos os valores";
+      molduraRetrato.tabIndex = 0;
+      molduraRetrato.setAttribute("role", "button");
+      molduraRetrato.setAttribute("aria-label", "Revelar ou ocultar todos os valores do NPC");
 
       function cancelarPressaoValor() {
         if (pressaoValor) clearTimeout(pressaoValor.temporizador);
@@ -635,20 +620,31 @@
         cliqueValorSuprimido = undefined;
       }, true);
 
+      function alternarValoresNpc() {
+        const ocultos = document.body.classList.toggle("ficha-npc-valores-ocultos");
+        formFicha.querySelectorAll(".valor-npc-revelado").forEach((valor) => {
+          valor.classList.remove("valor-npc-revelado");
+        });
+        if (ocultos) formFicha.querySelectorAll(seletorValoresNpc).forEach((valor) => valor.blur());
+      }
+
       molduraRetrato.addEventListener("pointerdown", (evento) => {
         if (!evento.isPrimary || evento.button !== 0) return;
         cancelarPressaoRetrato();
         const inicio = { id: evento.pointerId, x: evento.clientX, y: evento.clientY };
         inicio.temporizador = setTimeout(() => {
           if (pressaoRetrato !== inicio) return;
-          const ocultos = document.body.classList.toggle("ficha-npc-valores-ocultos");
-          formFicha.querySelectorAll(".valor-npc-revelado").forEach((valor) => {
-            valor.classList.remove("valor-npc-revelado");
-          });
-          if (ocultos) formFicha.querySelectorAll(seletorValoresNpc).forEach((valor) => valor.blur());
+          alternarValoresNpc();
           cliqueRetratoSuprimido = true;
         }, 1000);
         pressaoRetrato = inicio;
+      });
+
+      molduraRetrato.addEventListener("keydown", (evento) => {
+        if (evento.key === "Enter" || evento.key === " ") {
+          evento.preventDefault();
+          alternarValoresNpc();
+        }
       });
 
       molduraRetrato.addEventListener("click", (evento) => {
@@ -708,7 +704,7 @@
     }
 
     function coletarCampos(selector) {
-      return [...formFicha.querySelectorAll(`${selector} input, ${selector} .dado-valor`)].reduce((campos, campo) => {
+      return [...formFicha.querySelectorAll(`${selector} input, ${selector} output, ${selector} .dado-valor`)].reduce((campos, campo) => {
         campos[campo.name] = campo.value;
         return campos;
       }, {});
@@ -736,9 +732,9 @@
         dataLados,
         habilidades: [...listaHabilidades.querySelectorAll(".poder")].map((habilidade) => ({
           ...interfaceHabilidades.coletar(habilidade),
-          nome: habilidade.querySelector(".nome-habilidade textarea").value,
-          custo: habilidade.querySelector(".custo-habilidade input").value,
-          descricao: habilidade.querySelector(".descricao-poder textarea").value
+          nome: habilidade.querySelector(".nome-habilidade output").value,
+          custo: habilidade.querySelector(".custo-habilidade output").value,
+          descricao: habilidade.querySelector(".descricao-poder output").value
         })),
         equipamentos: equipamentos.coletar(),
         retrato: retratoBase64,
@@ -752,7 +748,7 @@
 
     function validarGrupoCampos(valores, selector) {
       if (!ehObjeto(valores)) return false;
-      const campos = [...formFicha.querySelectorAll(`${selector} input, ${selector} .dado-valor`)];
+      const campos = [...formFicha.querySelectorAll(`${selector} input, ${selector} output, ${selector} .dado-valor`)];
       if (Object.keys(valores).length !== campos.length) return false;
 
       return campos.every((campo) => {
@@ -760,7 +756,7 @@
         if (typeof valor !== "string") return false;
         if (valor === "") return true;
         const numero = Number(valor);
-        return (campo.type !== "number" && !campo.classList.contains("dado-valor")) || Number.isFinite(numero);
+        return (selector !== ".grade-recursos" && campo.type !== "number" && !campo.classList.contains("dado-valor")) || Number.isFinite(numero);
       });
     }
 
@@ -814,9 +810,9 @@
       proximoIdHabilidade = 0;
       habilidades.forEach((dadosHabilidade) => {
         const habilidade = criarHabilidade();
-        habilidade.querySelector(".nome-habilidade textarea").value = dadosHabilidade.nome;
-        habilidade.querySelector(".custo-habilidade input").value = dadosHabilidade.custo;
-        habilidade.querySelector(".descricao-poder textarea").value = dadosHabilidade.descricao;
+        habilidade.querySelector(".nome-habilidade output").value = dadosHabilidade.nome;
+        habilidade.querySelector(".custo-habilidade output").value = dadosHabilidade.custo;
+        habilidade.querySelector(".descricao-poder output").value = dadosHabilidade.descricao;
         interfaceHabilidades.carregar(habilidade, dadosHabilidade);
         listaHabilidades.append(habilidade);
       });
@@ -839,7 +835,7 @@
         [".grade-pericias", dados.pericias, true],
         [".grade-recursos", dados.recursos, false]
       ].forEach(([seletor, valores, atualizarDado]) => {
-        formFicha.querySelectorAll(`${seletor} input, ${seletor} .dado-valor`).forEach((campo) => {
+        formFicha.querySelectorAll(`${seletor} input, ${seletor} output, ${seletor} .dado-valor`).forEach((campo) => {
           campo.value = valores[campo.name];
           if (atualizarDado) atualizarValorDado(campo);
         });
@@ -1031,23 +1027,6 @@
 
     botaoCriarPersonagem.addEventListener("click", async () => {
       if (await salvarDadosFicha()) mostrarStatusFicha("Personagem criado e ficha salva neste navegador.", "sucesso");
-    });
-
-    arquivoRetrato.addEventListener("change", () => {
-      const imagem = arquivoRetrato.files[0];
-      if (!imagem) return;
-
-      const leitor = new FileReader();
-      leitor.addEventListener("error", () => mostrarStatusFicha("Não foi possível carregar a imagem do retrato.", "erro"));
-      leitor.addEventListener("load", () => {
-        if (typeof leitor.result !== "string" || !leitor.result.startsWith("data:image/")) {
-          mostrarStatusFicha("O arquivo selecionado não é uma imagem válida.", "erro");
-          return;
-        }
-        atualizarPreviewRetrato(leitor.result);
-        agendarSalvamentoFicha();
-      });
-      leitor.readAsDataURL(imagem);
     });
 
     botoesAcaoFicha.addEventListener("click", async (evento) => {

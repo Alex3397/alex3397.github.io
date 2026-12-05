@@ -92,47 +92,43 @@
   backdrop-filter: blur(12px);
 }
 
-/* Símbolo, cor e posições são fornecidos por simbolos-popups.js; os valores abaixo são alternativas sem sorteio. */
-.menu-ficha-dialog::before,
-.painel-rolagem::before {
+.decoracao-popup {
   position: absolute;
   z-index: -1;
   inset: 0;
-  content: "";
-  background-image: var(--simbolo-popup, url("../rpg/rituais/colecao/ritual-01.svg")), var(--imagens-espalhadas-popup, none);
-  background-position: center, var(--posicoes-espalhadas-popup, center);
-  background-size: min(100%, 440px) auto, var(--tamanhos-espalhados-popup, auto);
-  background-repeat: no-repeat;
-  opacity: 0.24;
+  overflow: hidden;
   pointer-events: none;
 }
 
-.menu-ficha-dialog::after,
-.painel-rolagem::after {
+.ritual-popup {
   position: absolute;
-  z-index: -1;
+  top: 50%;
+  left: 50%;
+  width: min(100%, 440px);
+  height: auto;
+  transform: translate(-50%, -50%);
+  opacity: 0.24;
+  filter: brightness(0) saturate(100%) invert(78%) sepia(25%) saturate(605%)
+    hue-rotate(var(--matiz-simbolo-popup, 0deg)) brightness(96%) contrast(91%);
+}
+
+.circulos-popup {
+  position: absolute;
   top: 50%;
   left: 50%;
   width: var(--tamanho-circulos-popup, min(90%, 440px));
   max-height: 98%;
   aspect-ratio: 1;
   transform: translate(-50%, -50%);
-  content: "";
-  background-image: var(--imagens-letras-popup, none);
-  background-position: var(--posicoes-letras-popup, center);
-  background-size: var(--tamanhos-letras-popup, auto);
-  background-repeat: no-repeat;
-  opacity: 0.3;
-  pointer-events: none;
 }
 
-/* Colorir as próprias imagens evita uma camada sólida quando o navegador não renderiza muitas máscaras. */
-.menu-ficha-dialog::before,
-.painel-rolagem::before,
-.menu-ficha-dialog::after,
-.painel-rolagem::after {
-  filter: brightness(0) saturate(100%) invert(78%) sepia(25%) saturate(605%)
-    hue-rotate(var(--matiz-simbolo-popup, 0deg)) brightness(96%) contrast(91%);
+.letra-popup {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  background-color: var(--cor-simbolo-popup, #dfc06c);
+  -webkit-mask: var(--imagem-letra-popup) center / contain no-repeat;
+  mask: var(--imagem-letra-popup) center / contain no-repeat;
+  opacity: 0.3;
 }
 
 .menu-ficha-dialog {
@@ -418,6 +414,16 @@
   align-items: stretch;
 }
 
+.ficha-jogavel .cartao-ficha {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.ficha-jogavel .cartao-ficha :is(input, textarea) {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
 .area-retrato {
   grid-column: 1 / -1;
   grid-row: 1;
@@ -480,7 +486,7 @@
 }
 
 @media (orientation: landscape) and (min-width: 701px) and (max-width: 1100px) and (max-height: 600px), (any-pointer: coarse) and (orientation: landscape) and (min-width: 701px) and (max-width: 1280px) {
-  .ficha-jogavel .cartao-ficha:has(.moldura-retrato:not(.com-retrato)) {
+  .ficha-pagina .cartao-ficha:has(.moldura-retrato:not(.com-retrato)) {
     grid-template-columns: 300px minmax(0, 1.3fr) minmax(0, 1.2fr);
   }
 }
@@ -651,7 +657,9 @@
   white-space: nowrap;
 }
 
-.metadado input {
+.metadado input,
+.metadado-classe output,
+.metadado-subclasse output {
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
@@ -710,7 +718,7 @@
   appearance: none;
 }
 
-.metadado-classe input {
+.metadado-classe :is(input, output) {
   width: 8ch;
   max-width: 100%;
   min-height: 36px;
@@ -729,11 +737,11 @@
   opacity: 0.8;
 }
 
-.metadado-classe input::placeholder {
+.metadado-classe :is(input, output)::placeholder {
   color: #333;
 }
 
-.metadado-subclasse input {
+.metadado-subclasse :is(input, output) {
   width: 10ch;
   max-width: 100%;
   min-height: 36px;
@@ -741,7 +749,7 @@
   background: transparent;
 }
 
-.metadado-subclasse input::placeholder {
+.metadado-subclasse :is(input, output)::placeholder {
   color: #c6c2b9;
 }
 
@@ -1228,11 +1236,11 @@
   .grade-pericias .dado-valor,
   .valor-recurso,
   .metadado-nivel output,
-  .metadado-classe input,
-  .metadado-subclasse input,
-  .nome-habilidade textarea,
-  .custo-habilidade input,
-  .descricao-poder textarea
+  .metadado-classe :is(input, output),
+  .metadado-subclasse :is(input, output),
+  .nome-habilidade :is(textarea, output),
+  .custo-habilidade :is(input, output),
+  .descricao-poder :is(textarea, output)
 ):not(.valor-npc-revelado) {
   --cor-texto-borrao: #f7f5ef;
   color: transparent !important;
@@ -1248,9 +1256,9 @@
 .ficha-npc-valores-ocultos :is(
   .grade-atributos .dado-valor,
   .grade-pericias .dado-valor,
-  .metadado-classe input,
-  .nome-habilidade textarea,
-  .custo-habilidade input
+  .metadado-classe :is(input, output),
+  .nome-habilidade :is(textarea, output),
+  .custo-habilidade :is(input, output)
 ):not(.valor-npc-revelado) {
   --cor-texto-borrao: #17191a;
 }
@@ -1268,8 +1276,8 @@
 }
 
 .ficha-npc-valores-ocultos :is(
-  .nome-habilidade textarea,
-  .custo-habilidade input
+  .nome-habilidade :is(textarea, output),
+  .custo-habilidade :is(input, output)
 ):not(.valor-npc-revelado)::placeholder,
 .ficha-npc-valores-ocultos .metadado input:not(.valor-npc-revelado)::placeholder {
   color: transparent;
@@ -1317,8 +1325,8 @@
 }
 
 .nome-habilidade input,
-.nome-habilidade textarea,
-.custo-habilidade input {
+.nome-habilidade :is(textarea, output),
+.custo-habilidade :is(input, output) {
   width: 100%;
   min-width: 0;
   padding: 2px 0;
@@ -1332,7 +1340,7 @@
 }
 
 .nome-habilidade input,
-.nome-habilidade textarea {
+.nome-habilidade :is(textarea, output) {
   font-size: calc(24px * var(--escala-habilidade, 1));
   text-shadow: 
   2px 0 #8affc8, /* Direita */
@@ -1345,7 +1353,7 @@
   -1px 1px #8affc8; /* Diagonal Esquerda-Baixo */
 }
 
-.nome-habilidade textarea {
+.nome-habilidade :is(textarea, output) {
   display: block;
   min-height: 1.2em;
   overflow: hidden;
@@ -1354,7 +1362,7 @@
   white-space: nowrap;
 }
 
-.custo-habilidade input {
+.custo-habilidade :is(input, output) {
   width: 5ch;
   max-width: 100%;
   font-size: calc(20px * var(--escala-habilidade, 1));
@@ -1372,13 +1380,13 @@
 }
 
 .nome-habilidade input::placeholder,
-.nome-habilidade textarea::placeholder,
-.custo-habilidade input::placeholder {
+.nome-habilidade :is(textarea, output)::placeholder,
+.custo-habilidade :is(input, output)::placeholder {
   color: #333;
   opacity: 0.72;
 }
 
-.descricao-poder textarea {
+.descricao-poder :is(textarea, output) {
   width: 100%;
   min-height: 68px;
   padding: 7px 12px;
@@ -1400,8 +1408,38 @@
 }
 
 .ficha-jogavel .poder input[readonly],
-.ficha-jogavel .poder textarea[readonly] {
+.ficha-jogavel .poder textarea[readonly],
+.ficha-jogavel .poder output {
   cursor: pointer;
+}
+
+.ficha-jogavel .poder output,
+.ficha-jogavel .metadado-classe output,
+.ficha-jogavel .metadado-subclasse output {
+  display: block;
+  box-sizing: border-box;
+}
+
+.ficha-jogavel .descricao-poder output {
+  overflow-y: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.ficha-jogavel .poder output:empty::before,
+.ficha-jogavel .metadado output:empty::before {
+  content: attr(data-placeholder);
+  opacity: 0.72;
+}
+
+.ficha-jogavel .poder output:focus-visible,
+.ficha-npc-valores-ocultos .moldura-retrato:focus-visible {
+  outline: 2px solid #dfc06c;
+  outline-offset: 2px;
+}
+
+.ficha-jogavel:not(.ficha-npc-valores-ocultos) .moldura-retrato:not([role="button"]) {
+  cursor: default;
 }
 
 .dialogo-habilidade .menu-ficha-dialog-conteudo {
@@ -1510,7 +1548,7 @@
   font-size: 12px;
 }
 
-.descricao-poder textarea::placeholder {
+.descricao-poder :is(textarea, output)::placeholder {
   color: #aaa9a4;
   opacity: 0.8;
 }
@@ -2265,7 +2303,7 @@
     min-height: 0;
   }
 
-  .descricao-poder textarea {
+  .descricao-poder :is(textarea, output) {
     flex: 1;
     height: 100%;
     min-height: clamp(68px, calc(var(--altura-base-ficha) * 0.08), 150px);
@@ -2429,7 +2467,7 @@
   transform-origin: left center;
 }
 
-.ficha-jogavel .lista-habilidades .descricao-poder textarea {
+.ficha-jogavel .lista-habilidades .descricao-poder :is(textarea, output) {
   transform: rotate(var(--inclinacao-descricao));
   transform-origin: left center;
 }
@@ -2449,33 +2487,37 @@
   content: "Nome";
 }
 
-.ficha-jogavel .metadado-classe input,
-.ficha-jogavel .metadado-subclasse input {
+.ficha-jogavel .metadado-classe :is(input, output),
+.ficha-jogavel .metadado-subclasse :is(input, output) {
   padding-right: 4px;
   padding-left: 4px;
 }
 
-.ficha-jogavel .lista-habilidades .descricao-poder textarea {
+.ficha-jogavel .lista-habilidades .descricao-poder :is(textarea, output) {
   background: linear-gradient(180deg, rgba(0, 0, 0, 0.82), rgba(0, 0, 0, 0.68));
   clip-path: polygon(0 6%, 5% 2%, 15% 5%, 26% 1%, 38% 4%, 50% 0, 64% 5%, 78% 1%, 91% 4%, 100% 0, 98% 20%, 100% 41%, 98% 62%, 100% 82%, 97% 100%, 84% 96%, 70% 100%, 56% 96%, 42% 100%, 27% 95%, 13% 100%, 0 96%, 2% 76%, 0 55%, 2% 35%);
   scrollbar-color: rgba(223, 192, 108, 0.65) rgba(0, 0, 0, 0.35);
   scrollbar-width: thin;
 }
 
-.ficha-jogavel .lista-habilidades .descricao-poder textarea::-webkit-scrollbar {
+.ficha-jogavel .lista-habilidades .descricao-poder :is(textarea, output)::-webkit-scrollbar {
   width: 6px;
 }
 
-.ficha-jogavel .lista-habilidades .descricao-poder textarea::-webkit-scrollbar-thumb {
+.ficha-jogavel .lista-habilidades .descricao-poder :is(textarea, output)::-webkit-scrollbar-thumb {
   border-radius: 3px;
   background: rgba(223, 192, 108, 0.65);
 }
 
-.ficha-jogavel .lista-habilidades .descricao-poder textarea::-webkit-scrollbar-track {
+.ficha-jogavel .lista-habilidades .descricao-poder :is(textarea, output)::-webkit-scrollbar-track {
   background: rgba(0, 0, 0, 0.35);
 }
 
 @media (min-width: 861px) {
+  .ficha-jogavel .descricao-poder output {
+    max-height: clamp(68px, calc(var(--altura-base-ficha) * 0.08), 150px);
+  }
+
   .ficha-jogavel {
     --espaco-vertical-ficha: clamp(6px, calc(var(--altura-base-ficha) * 0.008), 10px);
     --espaco-linha-ficha: clamp(3px, calc(var(--altura-base-ficha) * 0.005), 5px);
@@ -2491,43 +2533,62 @@
   }
 }
 
+@media (orientation: landscape) and (min-width: 1101px) and (max-width: 1400px) and (max-height: 750px) {
+  .ficha-pagina:not(.ficha-jogavel) {
+    --espaco-vertical-ficha: clamp(6px, calc(var(--altura-base-ficha) * 0.008), 10px);
+    --espaco-linha-ficha: clamp(3px, calc(var(--altura-base-ficha) * 0.005), 5px);
+  }
+
+  .ficha-pagina:not(.ficha-jogavel) .cartao-ficha {
+    max-height: calc(100dvh - 26px);
+  }
+
+  .ficha-pagina:not(.ficha-jogavel) .pericia {
+    padding-block: clamp(1px, calc(var(--altura-base-ficha) * 0.0015), 2px);
+  }
+}
+
 @media (max-width: 860px), (orientation: landscape) and (max-width: 1100px) and (max-height: 600px), (any-pointer: coarse) and (orientation: landscape) and (max-width: 1280px) {
-  .ficha-jogavel .nome-personagem {
+  .ficha-pagina .descricao-poder output {
+    max-height: none;
+  }
+
+  .ficha-pagina .nome-personagem {
     font-size: clamp(32px, 7vw, 52px);
   }
 
-  .ficha-jogavel .cartao-ficha {
+  .ficha-pagina .cartao-ficha {
     flex: 0 0 auto;
     max-height: none;
     overflow: visible;
   }
 
-  .ficha-jogavel .lista-habilidades {
+  .ficha-pagina .lista-habilidades {
     flex: 0 0 auto;
     grid-auto-rows: auto;
   }
 
-  .ficha-jogavel .poder {
+  .ficha-pagina .poder {
     grid-template-rows: auto;
   }
 
-  .ficha-jogavel .lista-habilidades .titulo-poder,
-  .ficha-jogavel .lista-habilidades .descricao-poder textarea {
+  .ficha-pagina .lista-habilidades .titulo-poder,
+  .ficha-pagina .lista-habilidades .descricao-poder :is(textarea, output) {
     transform: none;
   }
 
-  .ficha-jogavel .titulo-poder {
+  .ficha-pagina .titulo-poder {
     padding-top: 10px;
     padding-bottom: 10px;
   }
 
-  .ficha-jogavel .nome-habilidade textarea {
+  .ficha-pagina .nome-habilidade :is(input, textarea, output) {
     font-size: 19px;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
   }
 
-  .ficha-jogavel .lista-habilidades .descricao-poder textarea {
+  .ficha-pagina .lista-habilidades .descricao-poder :is(textarea, output) {
     min-height: 68px;
     padding: 10px 12px;
     overflow: hidden;
@@ -2535,7 +2596,12 @@
     resize: none;
   }
 
-  .ficha-jogavel .nome-pericia {
+  .ficha-pagina:not(.ficha-jogavel) .lista-habilidades .descricao-poder textarea {
+    overflow-y: auto;
+    resize: vertical;
+  }
+
+  .ficha-pagina .nome-pericia {
     overflow: visible;
     overflow-wrap: anywhere;
     line-height: 1.2;
@@ -2544,7 +2610,12 @@
 }
 
 @media (orientation: landscape) and (min-width: 701px) and (max-width: 1100px) and (max-height: 600px), (any-pointer: coarse) and (orientation: landscape) and (min-width: 701px) and (max-width: 1280px) {
-  body.ficha-jogavel {
+  .ficha-pagina:not(.ficha-jogavel) .cartao-ficha {
+    max-height: calc(100dvh - 57px);
+    overflow-y: auto;
+  }
+
+  body.ficha-pagina {
     --tamanho-dado-pericia: 22px;
     --tamanho-dado-atributo: 24px;
     --espaco-linha-ficha: 1px;
@@ -2552,52 +2623,52 @@
     padding: 5px;
   }
 
-  .ficha-jogavel > .ficha-moldura {
+  .ficha-pagina > .ficha-moldura {
     padding: 8px;
   }
 
-  .ficha-jogavel .ficha-cv {
+  .ficha-pagina .ficha-cv {
     padding: 6px;
   }
 
-  .ficha-jogavel .cartao-ficha {
+  .ficha-pagina .cartao-ficha {
     grid-template-columns: minmax(0, 0.5fr) minmax(0, 1.3fr) minmax(0, 1.2fr);
     grid-template-rows: auto;
     gap: 0;
   }
 
-  .ficha-jogavel .area-retrato {
+  .ficha-pagina .area-retrato {
     grid-column: 1 / -1;
     grid-row: 1;
     min-height: 0;
   }
 
-  .ficha-jogavel .moldura-retrato {
+  .ficha-pagina .moldura-retrato {
     justify-content: flex-start;
   }
 
-  .ficha-jogavel .preview-retrato {
+  .ficha-pagina .preview-retrato {
     width: auto;
     object-position: left center;
   }
 
-  .ficha-jogavel .coluna-poderes,
-  .ficha-jogavel .coluna-dados {
+  .ficha-pagina .coluna-poderes,
+  .ficha-pagina .coluna-dados {
     gap: 2px;
     padding: 3px;
   }
 
-  .ficha-jogavel .coluna-poderes {
+  .ficha-pagina .coluna-poderes {
     grid-column: 2;
     grid-row: 1;
   }
 
-  .ficha-jogavel .coluna-dados {
+  .ficha-pagina .coluna-dados {
     grid-column: 3;
     grid-row: 1;
   }
 
-  .ficha-jogavel .nome-personagem {
+  .ficha-pagina .nome-personagem {
     margin-bottom: 0;
     padding: 2px 6px;
     font-size: clamp(28px, 3.6vw, 38px);
@@ -2605,50 +2676,50 @@
     transform: none;
   }
 
-  .ficha-jogavel .metadados-personagem {
+  .ficha-pagina .metadados-personagem {
     gap: 2px;
   }
 
-  .ficha-jogavel .metadado {
+  .ficha-pagina .metadado {
     line-height: 1;
   }
 
-  .ficha-jogavel .metadado-nivel {
+  .ficha-pagina .metadado-nivel {
     flex-basis: 80px;
     gap: 2px;
   }
 
-  .ficha-jogavel .metadado input,
-  .ficha-jogavel .metadado-nivel span,
-  .ficha-jogavel .metadado-nivel output {
+  .ficha-pagina .metadado :is(input, output),
+  .ficha-pagina .metadado-nivel span,
+  .ficha-pagina .metadado-nivel output {
     padding: 1px;
     font-size: 15px;
     line-height: 1;
   }
 
-  .ficha-jogavel .metadado-nivel output {
+  .ficha-pagina .metadado-nivel output {
     width: 23px;
     flex-basis: 23px;
   }
 
-  .ficha-jogavel .metadado-classe input,
-  .ficha-jogavel .metadado-subclasse input {
+  .ficha-pagina .metadado-classe :is(input, output),
+  .ficha-pagina .metadado-subclasse :is(input, output) {
     min-height: 20px;
     padding: 1px 2px;
   }
 
-  .ficha-jogavel .grade-pericias {
+  .ficha-pagina .grade-pericias {
     flex: 0 0 auto;
     align-items: start;
     column-gap: 5px;
   }
 
-  .ficha-jogavel .lista-pericias {
+  .ficha-pagina .lista-pericias {
     grid-auto-rows: auto;
     gap: 1px;
   }
 
-  .ficha-jogavel .pericia {
+  .ficha-pagina .pericia {
     grid-template-columns: minmax(0, 1fr) var(--tamanho-dado-pericia);
     gap: 2px;
     padding: 0;
@@ -2656,112 +2727,112 @@
     line-height: 1;
   }
 
-  .ficha-jogavel .dado-pericia {
+  .ficha-pagina .dado-pericia {
     width: var(--tamanho-dado-pericia);
     height: var(--tamanho-dado-pericia);
   }
 
-  .ficha-jogavel .dado-valor {
+  .ficha-pagina .dado-valor {
     font-size: 13px !important;
   }
 
-  .ficha-jogavel .grade-status {
+  .ficha-pagina .grade-status {
     gap: 3px;
   }
 
-  .ficha-jogavel .grade-atributos {
+  .ficha-pagina .grade-atributos {
     gap: 1px;
   }
 
-  .ficha-jogavel .atributo {
+  .ficha-pagina .atributo {
     grid-template-columns: var(--tamanho-dado-atributo) max-content;
     gap: 2px;
     font-size: 14px;
   }
 
-  .ficha-jogavel .atributo .dado-pericia {
+  .ficha-pagina .atributo .dado-pericia {
     width: var(--tamanho-dado-atributo);
     height: var(--tamanho-dado-atributo);
   }
 
-  .ficha-jogavel .atributo .dado-valor {
+  .ficha-pagina .atributo .dado-valor {
     font-size: 16px !important;
   }
 
-  .ficha-jogavel .grade-recursos {
+  .ficha-pagina .grade-recursos {
     gap: 1px;
   }
 
-  .ficha-jogavel .recurso {
+  .ficha-pagina .recurso {
     gap: 2px;
     padding: 0;
   }
 
-  .ficha-jogavel .icone-recurso {
+  .ficha-pagina .icone-recurso {
     width: 22px;
     height: 22px;
     transform: none;
   }
 
-  .ficha-jogavel .valores-recurso,
-  .ficha-jogavel .recurso-defesa .valor-recurso {
+  .ficha-pagina .valores-recurso,
+  .ficha-pagina .recurso-defesa .valor-recurso {
     transform: none;
   }
 
-  .ficha-jogavel .valor-recurso,
-  .ficha-jogavel .recurso-defesa > .valor-recurso,
-  .ficha-jogavel .valores-recurso > [aria-hidden="true"] {
+  .ficha-pagina .valor-recurso,
+  .ficha-pagina .recurso-defesa > .valor-recurso,
+  .ficha-pagina .valores-recurso > [aria-hidden="true"] {
     font-size: 16px;
   }
 
-  .ficha-jogavel .lista-habilidades {
+  .ficha-pagina .lista-habilidades {
     gap: 2px;
     margin-top: clamp(7px, 1.15vw, 13px);
     padding-bottom: clamp(6px, 1vw, 12px);
   }
 
-  .ficha-jogavel .lista-habilidades .titulo-poder,
-  .ficha-jogavel .lista-habilidades .descricao-poder textarea {
+  .ficha-pagina .lista-habilidades .titulo-poder,
+  .ficha-pagina .lista-habilidades .descricao-poder :is(textarea, output) {
     transform: rotate(calc(var(--inclinacao-titulo) * 0.65));
     transform-origin: left center;
   }
 
-  .ficha-jogavel .poder {
+  .ficha-pagina .poder {
     gap: 1px;
   }
 
-  .ficha-jogavel .poder:nth-child(4n + 5) {
+  .ficha-pagina .poder:nth-child(4n + 5) {
     margin-top: clamp(16px, 3vw, 32px);
   }
 
-  .ficha-jogavel .titulo-poder {
+  .ficha-pagina .titulo-poder {
     min-height: 18px;
     gap: 2px;
     padding: 0 6px;
   }
 
-  .ficha-jogavel .nome-habilidade,
-  .ficha-jogavel .custo-habilidade {
+  .ficha-pagina .nome-habilidade,
+  .ficha-pagina .custo-habilidade {
     line-height: 1;
   }
 
-  .ficha-jogavel .nome-habilidade textarea {
+  .ficha-pagina .nome-habilidade :is(input, textarea, output) {
     padding: 1px 0;
     font-size: 12px;
     line-height: 1.05;
   }
 
-  .ficha-jogavel .custo-habilidade input {
+  .ficha-pagina .custo-habilidade :is(input, output) {
     padding: 1px 0;
     font-size: 11px;
     line-height: 1;
   }
 
-  .ficha-jogavel .descricao-poder {
+  .ficha-pagina .descricao-poder {
     display: flex;
   }
 
-  .ficha-jogavel .lista-habilidades .descricao-poder textarea {
+  .ficha-pagina .lista-habilidades .descricao-poder :is(textarea, output) {
     min-height: 0;
     padding: 2px 5px;
     font-size: 11px;
@@ -2770,71 +2841,71 @@
 }
 
 @media (any-pointer: coarse) and (orientation: landscape) and (min-width: 701px) and (max-width: 1280px) and (min-height: 601px) {
-  body.ficha-jogavel {
+  body.ficha-pagina {
     --tamanho-dado-pericia: clamp(24px, 5vh, 34px);
     --tamanho-dado-atributo: clamp(26px, 5.2vh, 36px);
   }
 
-  .ficha-jogavel .cartao-ficha {
+  .ficha-pagina .cartao-ficha {
     min-height: calc(100vh - 100px);
   }
 
-  .ficha-jogavel .nome-personagem {
+  .ficha-pagina .nome-personagem {
     font-size: clamp(40px, 7vh, 54px);
   }
 
-  .ficha-jogavel .metadado input,
-  .ficha-jogavel .metadado-nivel span,
-  .ficha-jogavel .metadado-nivel output {
+  .ficha-pagina .metadado :is(input, output),
+  .ficha-pagina .metadado-nivel span,
+  .ficha-pagina .metadado-nivel output {
     font-size: 19px;
   }
 
-  .ficha-jogavel .grade-pericias,
-  .ficha-jogavel .lista-habilidades {
+  .ficha-pagina .grade-pericias,
+  .ficha-pagina .lista-habilidades {
     flex: 1;
   }
 
-  .ficha-jogavel .grade-pericias {
+  .ficha-pagina .grade-pericias {
     align-items: stretch;
   }
 
-  .ficha-jogavel .lista-pericias {
+  .ficha-pagina .lista-pericias {
     grid-auto-rows: minmax(0, 1fr);
     align-content: stretch;
   }
 
-  .ficha-jogavel .pericia {
+  .ficha-pagina .pericia {
     font-size: 15px;
   }
 
-  .ficha-jogavel .dado-valor {
+  .ficha-pagina .dado-valor {
     font-size: 17px !important;
   }
 
-  .ficha-jogavel .atributo {
+  .ficha-pagina .atributo {
     font-size: 20px;
   }
 
-  .ficha-jogavel .icone-recurso {
+  .ficha-pagina .icone-recurso {
     width: 30px;
     height: 30px;
   }
 
-  .ficha-jogavel .valor-recurso,
-  .ficha-jogavel .recurso-defesa > .valor-recurso,
-  .ficha-jogavel .valores-recurso > [aria-hidden="true"] {
+  .ficha-pagina .valor-recurso,
+  .ficha-pagina .recurso-defesa > .valor-recurso,
+  .ficha-pagina .valores-recurso > [aria-hidden="true"] {
     font-size: 21px;
   }
 
-  .ficha-jogavel .nome-habilidade textarea {
+  .ficha-pagina .nome-habilidade :is(input, textarea, output) {
     font-size: 18px;
   }
 
-  .ficha-jogavel .custo-habilidade input {
+  .ficha-pagina .custo-habilidade :is(input, output) {
     font-size: 16px;
   }
 
-  .ficha-jogavel .lista-habilidades .descricao-poder textarea {
+  .ficha-pagina .lista-habilidades .descricao-poder :is(textarea, output) {
     padding: 5px 8px;
     font-size: 15px;
     line-height: 1.2;
@@ -2842,8 +2913,8 @@
 }
 
 @media (any-pointer: coarse) {
-  .ficha-jogavel .titulo-poder,
-  .ficha-jogavel .metadado-classe input {
+  .ficha-pagina .titulo-poder,
+  .ficha-pagina .metadado-classe :is(input, output) {
     clip-path: none;
     background: transparent url("../rpg/rituais/papel-rasgado.svg") center / 100% 100% no-repeat;
     box-shadow: none;

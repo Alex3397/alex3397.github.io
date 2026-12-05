@@ -12,8 +12,8 @@ function ambiente() {
   let arvore = {
     sha: "versao1",
     tree: [
-      { type: "tree", path: "Personagens" },
-      { type: "blob", path: "Personagens/ficha-heroi.json", sha: "arquivo1" }
+      { type: "tree", path: "rpg/personagens" },
+      { type: "blob", path: "rpg/personagens/ficha-heroi.json", sha: "arquivo1" }
     ]
   };
   let falharArquivo = false;
@@ -77,17 +77,38 @@ test("instala mesmo quando o CSS repete URLs de fontes", async () => {
   await instalacao;
 });
 
+test("não intercepta nem armazena requisições autenticadas ao GitHub", () => {
+  const a = ambiente();
+  let interceptada = false;
+  a.eventos.fetch({
+    request: {
+      method: "GET",
+      url: "https://api.github.com/repos/Alex3397/alex3397.github.io/contents/rpg/personagens/ficha-heroi.json",
+      headers: new Headers({ Authorization: "Bearer token-de-teste" })
+    },
+    respondWith() { interceptada = true; }
+  });
+  assert.equal(interceptada, false);
+});
+
+test("avisa quando os dados ainda não foram publicados", async () => {
+  const a = ambiente();
+  a.definirArvore({ sha: "vazio", tree: [{ type: "blob", path: "README.md", sha: "abc" }] });
+  await assert.rejects(a.atualizar(), /ainda não foram publicados/);
+  assert.equal(await a.caches.has("fichas-dados-vazio"), false);
+});
+
 test("preserva o snapshot completo quando o download falha e identifica respostas offline", async () => {
   const a = ambiente();
   await a.atualizar();
-  assert.ok(a.requisicoes.some((url) => url.includes("/versao1/Personagens/ficha-heroi.json")));
-  const url = "https://raw.githubusercontent.com/Alex3397/LancerLore/main/Personagens/ficha-heroi.json";
+  assert.ok(a.requisicoes.some((url) => url.includes("/versao1/rpg/personagens/ficha-heroi.json")));
+  const url = "https://raw.githubusercontent.com/Alex3397/alex3397.github.io/master/rpg/personagens/ficha-heroi.json";
   const resposta = await a.offline(url);
   assert.equal(resposta.headers.get("X-LancerLore-Offline"), "1");
   assert.equal((await resposta.json()).versao, "versao1");
-  const lista = await a.offline("https://api.github.com/repos/Alex3397/LancerLore/contents/Personagens?ref=main");
+  const lista = await a.offline("https://api.github.com/repos/Alex3397/alex3397.github.io/contents/rpg/personagens?ref=master");
   assert.equal((await lista.json())[0].name, "ficha-heroi.json");
-  assert.equal((await a.offline("https://raw.githubusercontent.com/Alex3397/LancerLore/main/Personagens/inexistente.json")).status, 404);
+  assert.equal((await a.offline("https://raw.githubusercontent.com/Alex3397/alex3397.github.io/master/rpg/personagens/inexistente.json")).status, 404);
   const downloadsAntes = a.requisicoes.filter((item) => item.includes("/versao1/")).length;
   await a.atualizar();
   assert.equal(a.requisicoes.filter((item) => item.includes("/versao1/")).length, downloadsAntes);
@@ -96,14 +117,14 @@ test("preserva o snapshot completo quando o download falha e identifica resposta
   a.definirArvore({
     sha: "versao2",
     tree: [
-      { type: "tree", path: "Personagens" },
-      { type: "blob", path: "Personagens/ficha-heroi.json", sha: "arquivo2" }
+      { type: "tree", path: "rpg/personagens" },
+      { type: "blob", path: "rpg/personagens/ficha-heroi.json", sha: "arquivo2" }
     ]
   });
   a.falharArquivo(true);
   await assert.rejects(a.atualizar(), /HTTP 503/);
   assert.equal((await (await a.offline(url)).json()).versao, "versao1");
-  assert.equal(await a.caches.has("lancerlore-dados-versao2"), false);
+  assert.equal(await a.caches.has("fichas-dados-versao2"), false);
 });
 
 test("reconstitui as listagens usadas pelos catálogos offline", async () => {
@@ -112,10 +133,10 @@ test("reconstitui as listagens usadas pelos catálogos offline", async () => {
   a.definirArvore({
     sha: "catalogo",
     tree: [
-      { type: "tree", path: "Equipamentos" },
+      { type: "tree", path: "rpg/equipamentos" },
       ...pastas.flatMap((pasta) => [
-        { type: "tree", path: `Equipamentos/${pasta}` },
-        { type: "blob", path: `Equipamentos/${pasta}/item.json`, sha: pasta }
+        { type: "tree", path: `rpg/equipamentos/${pasta}` },
+        { type: "blob", path: `rpg/equipamentos/${pasta}/item.json`, sha: pasta }
       ])
     ]
   });
@@ -134,8 +155,8 @@ test("mantém o snapshot novo quando a limpeza do anterior falha", async (t) => 
   a.definirArvore({
     sha: "versao2",
     tree: [
-      { type: "tree", path: "Personagens" },
-      { type: "blob", path: "Personagens/ficha-heroi.json", sha: "arquivo2" }
+      { type: "tree", path: "rpg/personagens" },
+      { type: "blob", path: "rpg/personagens/ficha-heroi.json", sha: "arquivo2" }
     ]
   });
   const aviso = console.warn;
@@ -143,7 +164,7 @@ test("mantém o snapshot novo quando a limpeza do anterior falha", async (t) => 
   console.warn = () => {};
   a.falharExclusao(true);
   await a.atualizar();
-  assert.equal(await a.caches.has("lancerlore-dados-versao2"), true);
-  const url = "https://raw.githubusercontent.com/Alex3397/LancerLore/main/Personagens/ficha-heroi.json";
+  assert.equal(await a.caches.has("fichas-dados-versao2"), true);
+  const url = "https://raw.githubusercontent.com/Alex3397/alex3397.github.io/master/rpg/personagens/ficha-heroi.json";
   assert.equal((await (await a.offline(url)).json()).versao, "versao2");
 });

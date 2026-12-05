@@ -27,9 +27,9 @@ const habilidadesFicha = (() => {
 if (typeof module !== "undefined" && module.exports) module.exports = habilidadesFicha;
 
 function ajustarLargurasCustos(listaHabilidades, medidorTexto) {
-  listaHabilidades.querySelectorAll(".custo-habilidade input").forEach((input) => {
+  listaHabilidades.querySelectorAll(".custo-habilidade input, .custo-habilidade output").forEach((input) => {
     const estilo = getComputedStyle(input);
-    const texto = (input.value || input.placeholder).toLocaleUpperCase("pt-BR");
+    const texto = (input.value || input.placeholder || input.dataset.placeholder || "").toLocaleUpperCase("pt-BR");
     const espacamento = parseFloat(estilo.letterSpacing) || 0;
     const padding = parseFloat(estilo.paddingLeft) + parseFloat(estilo.paddingRight);
     const bordas = parseFloat(estilo.borderLeftWidth) + parseFloat(estilo.borderRightWidth);
@@ -43,8 +43,9 @@ function ajustarLargurasCustos(listaHabilidades, medidorTexto) {
 function criarInterfaceHabilidades(lista, jogavel) {
   // Os detalhes acompanham cada elemento sem impedir sua remoção; o resumo manual continua disponível offline.
   const detalhesPorElemento = new WeakMap();
-  const api = "https://api.github.com/repos/Alex3397/LancerLore/contents/Equipamentos/Habilidades?ref=main";
-  const base = "https://raw.githubusercontent.com/Alex3397/LancerLore/main/Equipamentos/Habilidades/";
+  const apiPasta = "https://api.github.com/repos/Alex3397/alex3397.github.io/contents/rpg/equipamentos/Habilidades";
+  const api = `${apiPasta}?ref=master`;
+  const base = "https://raw.githubusercontent.com/Alex3397/alex3397.github.io/master/rpg/equipamentos/Habilidades/";
   const dialogo = document.createElement("dialog");
   dialogo.className = "menu-ficha-dialog dialogo-habilidade";
   dialogo.setAttribute("aria-labelledby", "titulo-detalhes-habilidade");
@@ -63,9 +64,9 @@ function criarInterfaceHabilidades(lista, jogavel) {
 
   function campos(elemento) {
     return {
-      nome: elemento.querySelector(".nome-habilidade input, .nome-habilidade textarea"),
-      custo: elemento.querySelector(".custo-habilidade input"),
-      descricao: elemento.querySelector(".descricao-poder textarea")
+      nome: elemento.querySelector(".nome-habilidade input, .nome-habilidade textarea, .nome-habilidade output"),
+      custo: elemento.querySelector(".custo-habilidade input, .custo-habilidade output"),
+      descricao: elemento.querySelector(".descricao-poder textarea, .descricao-poder output")
     };
   }
 
@@ -85,9 +86,22 @@ function criarInterfaceHabilidades(lista, jogavel) {
   }
 
   async function ler(nome, aceitarAusente = false) {
-    const resposta = await fetch(base + encodeURIComponent(nome), { cache: "no-store" });
-    if (aceitarAusente && resposta.status === 404) return null;
-    if (!resposta.ok) throw new Error(`O GitHub respondeu com HTTP ${resposta.status}.`);
+    let resposta;
+    try {
+      resposta = await fetch(base + encodeURIComponent(nome), { cache: "no-store" });
+      if (aceitarAusente && resposta.status === 404) return null;
+      if (!resposta.ok) throw new Error(`HTTP ${resposta.status}`);
+    } catch (erroDireto) {
+      try {
+        resposta = await fetch(`${apiPasta}/${encodeURIComponent(nome)}?ref=master`, {
+          headers: { Accept: "application/vnd.github.raw+json" }, cache: "no-store"
+        });
+        if (aceitarAusente && resposta.status === 404) return null;
+        if (!resposta.ok) throw new Error(`HTTP ${resposta.status}`);
+      } catch (erroApi) {
+        throw new Error(`Acesso direto: ${erroDireto.message}; API: ${erroApi.message}.`);
+      }
+    }
     const dados = await resposta.json();
     if (!dados || typeof dados !== "object" || Array.isArray(dados)
         || typeof dados.nome !== "string" || typeof dados.descricao !== "string"
@@ -148,31 +162,34 @@ function criarInterfaceHabilidades(lista, jogavel) {
     status.textContent = "Buscando detalhes no repositório...";
     try {
       let correspondentes;
-      let buscaDireta = false;
+      let erroCatalogo;
       try {
         const arquivos = await listar();
         correspondentes = habilidadesFicha.arquivosPorNome(arquivos, nome);
       } catch (erro) {
-        if (!erro.limiteGithub) throw erro;
-        buscaDireta = true;
-        correspondentes = await habilidadesFicha.buscarDiretamente(nome, ler);
+        erroCatalogo = erro;
+        try {
+          correspondentes = await habilidadesFicha.buscarDiretamente(nome, ler);
+        } catch (erroDireto) {
+          throw new Error(`Catálogo: ${erro.message} Busca direta: ${erroDireto.message}`);
+        }
       }
       if (atual !== requisicao) return;
       if (correspondentes.length !== 1) {
         status.textContent = correspondentes.length
           ? "Mais de uma habilidade corresponde ao nome. Escolha a correta ao editar o personagem."
-          : buscaDireta
-            ? "O limite da API do GitHub foi atingido e a busca direta não encontrou a habilidade. Exibindo os dados da ficha."
+          : erroCatalogo
+            ? `${erroCatalogo.message} A busca direta não encontrou a habilidade. Exibindo os dados da ficha.`
             : "Nenhuma habilidade correspondente encontrada no catálogo. Exibindo os dados da ficha.";
         return;
       }
-      const dados = buscaDireta ? correspondentes[0].dados : await ler(correspondentes[0].name);
+      const dados = erroCatalogo ? correspondentes[0].dados : await ler(correspondentes[0].name);
       if (atual !== requisicao) return;
       exibirDetalhes({ ...dados, custo: manual.custo || dados.custo, resumo: manual.descricao !== dados.descricao ? manual.descricao : "" });
       const avisoNome = habilidadesFicha.normalizarNome(dados.nome) === habilidadesFicha.normalizarNome(nome)
         ? "" : `O arquivo correspondente usa o nome "${dados.nome}".`;
-      status.textContent = buscaDireta
-        ? `Limite da API do GitHub atingido; detalhes encontrados por nome de arquivo. Confirme se são da habilidade correta. ${avisoNome}`.trim()
+      status.textContent = erroCatalogo
+        ? `${erroCatalogo.message} Detalhes encontrados por nome de arquivo. Confirme se são da habilidade correta. ${avisoNome}`.trim()
         : avisoNome;
     } catch (erro) {
       if (atual === requisicao) status.textContent = `Não foi possível carregar os detalhes: ${erro.message}`;
@@ -257,15 +274,8 @@ function criarInterfaceHabilidades(lista, jogavel) {
 
   function preparar(elemento) {
     const entradas = campos(elemento);
-    [entradas.nome, entradas.descricao].forEach((entrada) => entrada.addEventListener("input", () => {
-      const detalhes = detalhesPorElemento.get(elemento);
-      if (!detalhes) return;
-      detalhes.nome = entradas.nome.value;
-      detalhes.descricao = entradas.descricao.value;
-    }));
     if (jogavel) {
       Object.values(entradas).forEach((entrada) => {
-        entrada.readOnly = true;
         entrada.title = "Clique ou pressione Enter para ver os detalhes; use Editar personagem para alterar.";
         entrada.addEventListener("click", () => abrirDetalhes(elemento));
         entrada.addEventListener("keydown", (evento) => {
@@ -279,6 +289,12 @@ function criarInterfaceHabilidades(lista, jogavel) {
         if (evento.target === elemento || evento.target.classList.contains("titulo-poder")) abrirDetalhes(elemento);
       });
     } else {
+      [entradas.nome, entradas.descricao].forEach((entrada) => entrada.addEventListener("input", () => {
+        const detalhes = detalhesPorElemento.get(elemento);
+        if (!detalhes) return;
+        detalhes.nome = entradas.nome.value;
+        detalhes.descricao = entradas.descricao.value;
+      }));
       const detalhes = document.createElement("details");
       detalhes.className = "detalhes-editaveis";
       const resumo = document.createElement("summary");

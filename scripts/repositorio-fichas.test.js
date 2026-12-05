@@ -7,7 +7,7 @@ test("lista apenas arquivos de fichas do repositório", async (t) => {
   const fetchOriginal = global.fetch;
   t.after(() => { global.fetch = fetchOriginal; });
   global.fetch = async (url) => {
-    assert.match(url, /contents\/Personagens\?ref=main$/);
+    assert.match(url, /contents\/rpg\/personagens\?ref=master$/);
     return { ok: true, json: async () => [
       { type: "file", name: "ficha-heroi.json" },
       { type: "file", name: "outro.json" },
@@ -31,7 +31,7 @@ test("tenta a API quando o acesso direto à ficha falha", async (t) => {
   let avisou = false;
   assert.deepEqual(await repositorio.ler("NPCs", "ficha-npc.json", () => { avisou = true; }), { nome: "NPC" });
   assert.equal(avisou, true);
-  assert.match(requisicoes[1].url, /contents\/NPCs\/ficha-npc\.json\?ref=main$/);
+  assert.match(requisicoes[1].url, /contents\/rpg\/npcs\/ficha-npc\.json\?ref=master$/);
   assert.equal(requisicoes[1].opcoes.headers.Accept, "application/vnd.github.raw+json");
 });
 

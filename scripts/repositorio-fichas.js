@@ -1,5 +1,7 @@
 const repositorioFichas = (() => {
-  const api = "https://api.github.com/repos/Alex3397/LancerLore/contents";
+  const api = "https://api.github.com/repos/Alex3397/alex3397.github.io/contents/rpg";
+  const bruto = "https://raw.githubusercontent.com/Alex3397/alex3397.github.io/master/rpg";
+  const pastas = { Personagens: "personagens", NPCs: "npcs" };
   // Restringe a origem às pastas e aos nomes de ficha esperados antes de montar URLs remotas.
   const arquivoValido = (nome) => typeof nome === "string" && /^ficha-[a-z0-9-]+\.json$/i.test(nome);
   const origemValida = (origem) => origem !== null && typeof origem === "object"
@@ -11,7 +13,8 @@ const repositorioFichas = (() => {
   }
 
   async function listar(pasta) {
-    const resposta = await fetch(`${api}/${pasta}?ref=main`, { headers: { Accept: "application/vnd.github+json" } });
+    if (!pastas[pasta]) throw new Error("A pasta de personagens é inválida.");
+    const resposta = await fetch(`${api}/${pastas[pasta]}?ref=master`, { headers: { Accept: "application/vnd.github+json" } });
     if (!resposta.ok) throw new Error(`O GitHub respondeu com HTTP ${resposta.status}.`);
     const arquivos = await resposta.json();
     if (!Array.isArray(arquivos)) throw new Error("O repositório retornou uma lista inválida.");
@@ -25,13 +28,13 @@ const repositorioFichas = (() => {
     // A API é alternativa para falhas de conexão ao conteúdo bruto; respostas HTTP inválidas continuam sendo erros.
     let resposta;
     try {
-      resposta = await fetch(`https://raw.githubusercontent.com/Alex3397/LancerLore/main/${pasta}/${encodeURIComponent(nome)}`, { cache: "no-store" });
+      resposta = await fetch(`${bruto}/${pastas[pasta]}/${encodeURIComponent(nome)}`, { cache: "no-store" });
     } catch (erro) {
       if (!(erro instanceof TypeError)) throw erro;
       console.warn("Não foi possível acessar a ficha diretamente; tentando a API do GitHub.", erro);
       aoUsarApi();
       try {
-        resposta = await fetch(`${api}/${pasta}/${encodeURIComponent(nome)}?ref=main`, {
+        resposta = await fetch(`${api}/${pastas[pasta]}/${encodeURIComponent(nome)}?ref=master`, {
           headers: { Accept: "application/vnd.github.raw+json" },
           cache: "no-store"
         });
