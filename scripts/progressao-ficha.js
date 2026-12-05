@@ -237,11 +237,12 @@ function criarIndicadoresEstado(formulario) {
   return { atualizar };
 }
 
-function criarInterfaceProgressao({ formulario, chave, atualizarDado, agendarSalvamento, mostrarStatus, atualizarRecursos }) {
+function criarInterfaceProgressao({ formulario, chave, atualizarDado, agendarSalvamento, mostrarStatus, atualizarRecursos, coletarDados, aoDiminuirNivel = () => {} }) {
   const painel = document.querySelector(".painel-progressao");
   const resumo = painel.querySelector(".resumo-progressao");
   const aviso = painel.querySelector(".aviso-progressao");
   const subirNivel = painel.querySelector(".subir-nivel");
+  const diminuirNivel = painel.querySelector(".diminuir-nivel");
   const redistribuir = painel.querySelector(".redistribuir-pontos");
   const seletorBackups = painel.querySelector(".selecionar-backup");
   const baixarBackup = painel.querySelector(".baixar-backup-progressao");
@@ -291,29 +292,21 @@ function criarInterfaceProgressao({ formulario, chave, atualizarDado, agendarSal
     backups = historico || [];
     // Uma ficha irregular só pode ser ajustada depois que sua cópia original estiver salva.
     if (situacao.irregular && (importacao || backups.length === 0)) {
-      const novoHistorico = [...backups, { data: new Date().toISOString(), ficha: dados }];
       try {
-        await armazenamentoFichas.salvar(chaveBackup, novoHistorico);
+        backups = await armazenamentoFichas.adicionarBackup(chave, { data: new Date().toISOString(), ficha: dados });
       } catch (erro) {
         throw new Error(`Não foi possível guardar o backup obrigatório da ficha: ${erro.message}`);
       }
-      backups = novoHistorico;
     }
     atualizarListaBackups();
   }
 
-  async function guardarBackup(dados) {
-    const historico = await armazenamentoFichas.ler(chaveBackup);
-    if (historico !== undefined && !Array.isArray(historico)) {
-      throw new Error("Os backups estão inválidos; a ficha não foi alterada.");
-    }
-    const novoHistorico = [...(historico || []), {
+  async function guardarBackup(dados, motivo = "antes da importação") {
+    backups = await armazenamentoFichas.adicionarBackup(chave, {
       data: new Date().toISOString(),
       ficha: dados,
-      motivo: "antes da importação"
-    }];
-    await armazenamentoFichas.salvar(chaveBackup, novoHistorico);
-    backups = novoHistorico;
+      motivo
+    });
     atualizarListaBackups();
   }
 
@@ -355,7 +348,7 @@ function criarInterfaceProgressao({ formulario, chave, atualizarDado, agendarSal
   }
 
   function mensagemSaldo(nome, saldo) {
-    return saldo < 0 ? `${nome}: reduza ${-saldo}` : `${nome}: ${saldo} ${saldo === 1 ? "ponto" : "pontos"}`;
+    return saldo < 0 ? `${nome}: reduza ${-saldo}` : `${nome}: ${saldo}`;
   }
 
   function comunicarErro(mensagem) {
@@ -367,6 +360,7 @@ function criarInterfaceProgressao({ formulario, chave, atualizarDado, agendarSal
 
   function renderizar() {
     subirNivel.disabled = !pronto;
+    diminuirNivel.disabled = !pronto || nivelConfirmado <= 1;
     redistribuir.disabled = !pronto;
     if (!pronto) return;
     const situacao = analisar();
@@ -381,10 +375,7 @@ function criarInterfaceProgressao({ formulario, chave, atualizarDado, agendarSal
     painel.classList.toggle("tem-excesso", situacao.irregular);
     aviso.textContent = situacao.irregular
       ? `Ajuste os valores destacados. ${situacao.periciasAcimaDoLimite.length ? "No nível 1, perícias não podem passar de 6. " : ""}O backup original está disponível abaixo.`
-      : modoReducao ? "Use − para devolver pontos; depois selecione Alocar pontos."
-        : situacao.atributos.restantes > 0 || situacao.pericias.restantes > 0
-          ? "Use + nos dados destacados para distribuir os pontos."
-          : "Todos os pontos foram distribuídos.";
+      : modoReducao ? "Use − para devolver pontos; depois selecione Alocar pontos." : "";
     redistribuir.textContent = modoReducao ? "Alocar pontos" : "Redistribuir";
     redistribuir.setAttribute("aria-pressed", String(modoReducao));
 
@@ -465,13 +456,13 @@ function criarInterfaceProgressao({ formulario, chave, atualizarDado, agendarSal
     }
   });
 
-  function alterarNivel(valor) {
+  function alterarNivel(valor, permitirExcesso = false) {
     if (!progressaoFicha.nivelValido(valor)) throw new Error("O nível deve ser um número inteiro maior ou igual a 1.");
     const anterior = nivelConfirmado;
     const { atributos, pericias } = grupos();
     const atual = progressaoFicha.analisar(anterior, atributos, pericias);
     const proximo = progressaoFicha.analisar(valor, atributos, pericias);
-    if (Number(valor) < anterior && (
+    if (!permitirExcesso && Number(valor) < anterior && (
       Math.min(0, proximo.atributos.restantes) < Math.min(0, atual.atributos.restantes)
       || Math.min(0, proximo.pericias.restantes) < Math.min(0, atual.pericias.restantes)
       || proximo.periciasAcimaDoLimite.length > atual.periciasAcimaDoLimite.length
@@ -504,6 +495,26 @@ function criarInterfaceProgressao({ formulario, chave, atualizarDado, agendarSal
       agendarSalvamento();
     } catch (erro) {
       comunicarErro(erro.message);
+    }
+  });
+  diminuirNivel.addEventListener("click", async () => {
+    if (!pronto || nivelConfirmado <= 1) return;
+    if (!confirm(`Diminuir o nível de ${nivelConfirmado} para ${nivelConfirmado - 1}? Ajuste os pontos excedentes manualmente.`)) return;
+    aoDiminuirNivel();
+    const anterior = nivelConfirmado;
+    const estadoInert = formulario.inert;
+    formulario.inert = true;
+    painel.inert = true;
+    try {
+      await guardarBackup(coletarDados(), "antes de diminuir o nível");
+      await armazenamentoFichas.salvar(`nivel-manual:${chave}`, anterior - 1);
+      alterarNivel(anterior - 1, true);
+      agendarSalvamento();
+    } catch (erro) {
+      comunicarErro(`Não foi possível diminuir o nível: ${erro.message}`);
+    } finally {
+      formulario.inert = estadoInert;
+      painel.inert = false;
     }
   });
   redistribuir.addEventListener("click", () => {

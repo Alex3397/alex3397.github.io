@@ -1,6 +1,8 @@
 const armazenamentoFichas = (() => {
   // Reutiliza a conexão; alterações no esquema exigem incrementar a versão e migrar os dados em onupgradeneeded.
   let abertura;
+  const geracoes = new Map();
+  const chaveGeracao = (id) => `geracao-ficha:${id}`;
 
   function abrir() {
     if (!abertura) {
@@ -35,13 +37,23 @@ const armazenamentoFichas = (() => {
       const pedido = operacao(transacao);
       transacao.oncomplete = () => resolve(pedido ? pedido.result : undefined);
       transacao.onerror = () => reject(transacao.error);
-      transacao.onabort = () => reject(transacao.error || new Error("A operação de armazenamento foi cancelada."));
+      transacao.onabort = () => reject(transacao.erroPersonalizado || transacao.error || new Error("A operação de armazenamento foi cancelada."));
     });
   }
 
   return {
     ler(id) {
-      return executar(["fichas"], "readonly", (tx) => tx.objectStore("fichas").get(id));
+      return executar(["fichas"], "readonly", (tx) => {
+        const fichas = tx.objectStore("fichas");
+        const pedido = fichas.get(id);
+        if (!geracoes.has(id)) {
+          const geracao = fichas.get(chaveGeracao(id));
+          geracao.onsuccess = () => {
+            if (!geracoes.has(id)) geracoes.set(id, geracao.result);
+          };
+        }
+        return pedido;
+      });
     },
     listar() {
       return executar(["personagens"], "readonly", (tx) => tx.objectStore("personagens").getAll());
@@ -49,10 +61,76 @@ const armazenamentoFichas = (() => {
     salvar(id, dados, listar = false) {
       // A ficha e sua entrada no menu são gravadas juntas para evitar uma lista inconsistente.
       return executar(["fichas", "personagens"], "readwrite", (tx) => {
-        tx.objectStore("fichas").put(dados, id);
-        if (listar) {
-          tx.objectStore("personagens").put({ id, nome: dados.identificacao.nome });
-        }
+        const fichas = tx.objectStore("fichas");
+        const gravar = () => {
+          fichas.put(dados, id);
+          if (listar) tx.objectStore("personagens").put({ id, nome: dados.identificacao.nome });
+        };
+        if (!listar) return gravar();
+        const pedido = fichas.get(chaveGeracao(id));
+        pedido.onsuccess = () => {
+          if (geracoes.has(id) && geracoes.get(id) !== pedido.result) {
+            tx.erroPersonalizado = new Error("Esta ficha foi substituída em outra aba. Exporte suas alterações e recarregue a página antes de salvar.");
+            tx.abort();
+            return;
+          }
+          if (!geracoes.has(id)) geracoes.set(id, pedido.result);
+          gravar();
+        };
+      });
+    },
+    async adicionarBackup(id, backup) {
+      let novoHistorico;
+      await executar(["fichas"], "readwrite", (tx) => {
+        const fichas = tx.objectStore("fichas");
+        const geracao = fichas.get(chaveGeracao(id));
+        geracao.onsuccess = () => {
+          if (geracoes.has(id) && geracoes.get(id) !== geracao.result) {
+            tx.erroPersonalizado = new Error("Esta ficha foi substituída em outra aba. Exporte suas alterações e recarregue a página.");
+            tx.abort();
+            return;
+          }
+          const historico = fichas.get(`backups-progressao:${id}`);
+          historico.onsuccess = () => {
+            if (historico.result !== undefined && !Array.isArray(historico.result)) {
+              tx.erroPersonalizado = new Error("Os backups estão inválidos; a ficha não foi alterada.");
+              tx.abort();
+              return;
+            }
+            novoHistorico = [...(historico.result || []), backup];
+            fichas.put(novoHistorico, `backups-progressao:${id}`);
+          };
+        };
+      });
+      return novoHistorico;
+    },
+    substituirVersaoRemota(id, anterior, dados, metadados) {
+      return executar(["fichas", "personagens"], "readwrite", (tx) => {
+        const fichas = tx.objectStore("fichas");
+        const atual = fichas.get(id);
+        atual.onsuccess = () => {
+          if (!atual.result || JSON.stringify(atual.result) !== JSON.stringify(anterior)) {
+            tx.erroPersonalizado = new Error("A ficha local mudou durante a escolha; compare as versões novamente.");
+            tx.abort();
+            return;
+          }
+          const historico = fichas.get(`backups-progressao:${id}`);
+          historico.onsuccess = () => {
+            if (historico.result !== undefined && !Array.isArray(historico.result)) {
+              tx.erroPersonalizado = new Error("Os backups estão inválidos; a ficha não foi substituída.");
+              tx.abort();
+              return;
+            }
+            fichas.put([...(historico.result || []), {
+              data: new Date().toISOString(), ficha: anterior, motivo: "antes da importação do GitHub"
+            }], `backups-progressao:${id}`);
+            fichas.put(dados, id);
+            fichas.put(metadados, `sincronizacao:${id}`);
+            fichas.delete(`nivel-manual:${id}`);
+            fichas.put(armazenamentoFichas.novoId(), chaveGeracao(id));
+            tx.objectStore("personagens").put({ id, nome: dados.identificacao.nome });
+          };
+        };
       });
     },
     escolherVersaoRemota(id, novoId, dados, metadados, metadadosOriginais) {
@@ -78,6 +156,8 @@ const armazenamentoFichas = (() => {
         fichas.delete(`sincronizacao:${id}`);
         fichas.delete(`conflito-sincronizacao:${id}`);
         fichas.delete(`backups-progressao:${id}`);
+        fichas.delete(`nivel-manual:${id}`);
+        fichas.delete(chaveGeracao(id));
         tx.objectStore("personagens").delete(id);
       });
       if (navigator.locks && typeof navigator.locks.request === "function") {

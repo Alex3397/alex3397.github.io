@@ -14,6 +14,7 @@ function ambiente() {
   let escolha = "local";
   let falharPut = false;
   let antesDoPut;
+  let antesDaEscolha;
   let numero = 0;
   const armazenamento = {
     async ler(id) { return structuredClone(dados.get(id)); },
@@ -23,6 +24,13 @@ function ambiente() {
       dados.set(novoId, structuredClone(ficha));
       dados.set(`sincronizacao:${novoId}`, structuredClone(meta));
       dados.set(`sincronizacao:${id}`, { ...structuredClone(anterior), ativo: false });
+    },
+    async substituirVersaoRemota(id, anterior, ficha, meta) {
+      if (JSON.stringify(dados.get(id)) !== JSON.stringify(anterior)) throw new Error("A ficha local mudou durante a escolha");
+      const historico = dados.get(`backups-progressao:${id}`) || [];
+      dados.set(`backups-progressao:${id}`, [...historico, { ficha: structuredClone(anterior) }]);
+      dados.set(id, structuredClone(ficha));
+      dados.set(`sincronizacao:${id}`, structuredClone(meta));
     }
   };
   const shaGit = (bytes) => createHash("sha1").update(`blob ${bytes.length}\0`).update(bytes).digest("hex");
@@ -56,7 +64,7 @@ function ambiente() {
   const motivos = [];
   const motor = sincronizacao.criar({
     armazenamento, buscar, token: () => "token-de-teste",
-    escolher: async (conflito) => { motivos.push(conflito.motivo); return escolha; },
+    escolher: async (conflito) => { motivos.push(conflito.motivo); if (antesDaEscolha) await antesDaEscolha(); return escolha; },
     confirmarNova: async () => confirmar,
     converterPng: async () => new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10, 1]),
     validar: (ficha) => Boolean(ficha && ficha.identificacao),
@@ -68,7 +76,8 @@ function ambiente() {
     confirmar: (valor) => { confirmar = valor; },
     escolher: (valor) => { escolha = valor; },
     falhar: (valor) => { falharPut = valor; },
-    antesDoPut: (funcao) => { antesDoPut = funcao; }
+    antesDoPut: (funcao) => { antesDoPut = funcao; },
+    antesDaEscolha: (funcao) => { antesDaEscolha = funcao; }
   };
 }
 
@@ -145,6 +154,52 @@ test("guarda o retrato remoto incorporado na cópia local para funcionar offline
   assert.match(copia.retrato, /^data:image\/png;base64,/);
   assert.deepEqual(Buffer.from(copia.retrato.split(",")[1], "base64"),
     a.arquivos.get(`rpg/${remota.retrato}`).bytes);
+});
+
+test("importa a versão remota na mesma ficha e preserva a versão local", async () => {
+  const a = ambiente();
+  await a.armazenamento.salvar(id, ficha());
+  await a.motor.executar(id, true);
+  const remota = JSON.parse(a.arquivos.get(destino).bytes);
+  remota.identificacao.nome = "Remota";
+  a.definirArquivo(destino, JSON.stringify(remota));
+  a.escolher("importar");
+  await a.motor.executar(id);
+  const importada = await a.armazenamento.ler(id);
+  assert.equal(importada.identificacao.nome, "Remota");
+  assert.match(importada.retrato, /^data:image\/png;base64,/);
+  assert.deepEqual((await a.armazenamento.ler(`backups-progressao:${id}`))[0].ficha, ficha());
+  const puts = a.requisicoes.filter((r) => r.opcoes.method === "PUT").length;
+  await a.motor.executar(id);
+  assert.equal(a.requisicoes.filter((r) => r.opcoes.method === "PUT").length, puts);
+});
+
+test("não importa se a ficha local ou remota mudar durante a escolha", async () => {
+  for (const alterada of ["local", "remota"]) {
+    const a = ambiente();
+    await a.armazenamento.salvar(id, ficha());
+    await a.motor.executar(id, true);
+    a.definirArquivo(destino, JSON.stringify({ ...ficha(), identificacao: { nome: "Remota", nivel: "2" } }));
+    a.escolher("importar");
+    a.antesDaEscolha(async () => {
+      if (alterada === "local") await a.armazenamento.salvar(id, { ...ficha(), identificacao: { nome: "Editada", nivel: "3" } });
+      else a.definirArquivo(destino, JSON.stringify({ ...ficha(), identificacao: { nome: "Outra", nivel: "3" } }));
+    });
+    await assert.rejects(a.motor.executar(id), /mudou durante a escolha/);
+    assert.equal((await a.armazenamento.ler(id)).identificacao.nome, alterada === "local" ? "Editada" : "Heroína");
+    assert.equal(await a.armazenamento.ler(`backups-progressao:${id}`), undefined);
+  }
+});
+
+test("rejeita ficha remota cujo conteúdo não corresponde ao SHA", async () => {
+  const a = ambiente();
+  await a.armazenamento.salvar(id, ficha());
+  await a.motor.executar(id, true);
+  a.definirArquivo(destino, JSON.stringify({ ...ficha(), identificacao: { nome: "Remota", nivel: "2" } }));
+  a.arquivos.get(destino).bytes = Buffer.from(JSON.stringify(ficha()));
+  a.escolher("importar");
+  await assert.rejects(a.motor.executar(id), /não corresponde à versão/);
+  assert.deepEqual(await a.armazenamento.ler(id), ficha());
 });
 
 test("falhas e edições durante o envio mantêm alterações pendentes para nova tentativa", async () => {

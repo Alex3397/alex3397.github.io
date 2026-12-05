@@ -33,7 +33,7 @@ const sincronizacaoFichas = (() => {
     return hash("SHA-1", conjunto);
   }
 
-  function criar({ armazenamento, buscar = fetch, token, escolher, confirmarNova, converterPng, validar, avisar, locks }) {
+  function criar({ armazenamento, buscar = fetch, token, escolher, confirmarNova, converterPng, validar, avisar, locks, substituir = (_id, operacao) => operacao() }) {
     function caminho(origem) {
       if (!origem || !pasta[origem.pasta] || !/^ficha-[a-z0-9-]+\.json$/i.test(origem.arquivo)) {
         throw new Error("O destino da ficha no repositório é inválido.");
@@ -72,7 +72,9 @@ const sincronizacaoFichas = (() => {
       if (info.type !== "file" || !/^[a-f0-9]{40}$/i.test(info.sha)) throw new Error("O GitHub retornou metadados de arquivo inválidos.");
       const blob = await requisicao(`/git/blobs/${info.sha}`);
       if (blob.encoding !== "base64" || typeof blob.content !== "string") throw new Error("O GitHub retornou uma ficha ilegível.");
-      const dados = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytesBase64(blob.content)));
+      const bytes = bytesBase64(blob.content);
+      if (await hashGit(bytes) !== info.sha) throw new Error("A ficha remota não corresponde à versão informada pelo GitHub.");
+      const dados = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
       if (!validar(dados)) throw new Error("A ficha remota é inválida; nenhuma versão foi substituída.");
       return { sha: info.sha, dados };
     }
@@ -174,6 +176,22 @@ const sincronizacaoFichas = (() => {
           });
           const motivo = meta.sha && meta.fingerprint ? "alterada" : "sem-referencia";
           const decisao = await escolher({ id, origem: meta.origem, local: dados, remoto: remoto.dados, motivo });
+          if (decisao === "importar") {
+            await substituir(id, async () => {
+              const copia = { ...remoto.dados, retrato: await baixarRetrato(remoto.dados.retrato), origemRepositorio: meta.origem };
+              if (!validar(copia)) throw new Error("A ficha remota é inválida; nenhuma versão foi substituída.");
+              const ultima = await metadadosArquivo(arquivo);
+              if (!ultima || ultima.type !== "file" || ultima.sha !== remoto.sha) {
+                throw new Error("A ficha no GitHub mudou durante a escolha; compare as versões novamente.");
+              }
+              await armazenamento.substituirVersaoRemota(id, dados, copia, {
+                ativo: true, origem: meta.origem, sha: remoto.sha,
+                fingerprint: await fingerprint(copia), confirmada: true
+              });
+            });
+            avisar("A ficha do GitHub foi importada. A versão local anterior foi guardada nos backups.");
+            return;
+          }
           if (decisao === "remoto") {
             const copia = { ...remoto.dados, retrato: await baixarRetrato(remoto.dados.retrato), origemRepositorio: meta.origem };
             const novoId = armazenamento.novoId();

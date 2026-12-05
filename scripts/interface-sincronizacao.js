@@ -25,7 +25,7 @@ function compararDadosSincronizacao(local, remoto) {
 
 if (typeof module !== "undefined" && module.exports) module.exports = { compararDadosSincronizacao };
 
-function criarInterfaceSincronizacao({ acoes, chave, disponivel, salvar, validar, mostrarStatus }) {
+function criarInterfaceSincronizacao({ acoes, chave, disponivel, salvar, validar, mostrarStatus, substituirFicha }) {
   const chaveToken = "fichas-github-token-sessao";
   const conectar = document.createElement("button");
   conectar.type = "button";
@@ -74,10 +74,11 @@ function criarInterfaceSincronizacao({ acoes, chave, disponivel, salvar, validar
       <ul class="lista-diferencas-conflito"></ul>
     </section>
     <p>As imagens incorporadas não são exibidas no texto, mas permanecem nas versões preservadas.</p>
-    <p>Escolher a versão local substitui ou recria a ficha remota. Escolher a remota cria outra ficha neste navegador, ou mantém a remoção, sem apagar a cópia local anterior.</p>
+    <p>Publicar substitui ou recria a ficha remota. Manter a versão remota cria outra ficha neste navegador, ou mantém a remoção. Importar substitui a ficha local e guarda um backup da versão anterior.</p>
     <div class="menu-ficha-dialog-acoes">
       <button type="button" class="menu-ficha-dialog-cancelar" data-escolha="cancelar">Decidir depois</button>
       <button type="button" class="menu-ficha-dialog-cancelar" data-escolha="remoto">Manter versão remota</button>
+      <button type="button" class="menu-ficha-dialog-cancelar" data-escolha="importar">Importar dados do GitHub</button>
       <button type="button" class="menu-ficha-dialog-confirmar" data-escolha="local">Publicar versão local</button>
     </div>
   </div>`;
@@ -121,6 +122,7 @@ function criarInterfaceSincronizacao({ acoes, chave, disponivel, salvar, validar
     dialogoConflito.querySelector(".resumo-conflito-local").textContent = `Neste navegador: ${resumo(local)}`;
     dialogoConflito.querySelector(".resumo-conflito-remoto").textContent = remoto
       ? `No GitHub (${origem.arquivo}): ${resumo(remoto)}` : `No GitHub (${origem.arquivo}): arquivo removido`;
+    dialogoConflito.querySelector('[data-escolha="importar"]').hidden = !remoto;
     const texto = (dados) => JSON.stringify(dados, (_chave, valor) =>
       typeof valor === "string" && /^data:image\//i.test(valor) ? "[imagem incorporada]" : valor, 2);
     dialogoConflito.querySelector(".dados-conflito-local").textContent = texto(local);
@@ -163,6 +165,8 @@ function criarInterfaceSincronizacao({ acoes, chave, disponivel, salvar, validar
       function fechar(evento) {
         const escolha = evento.target.closest("[data-escolha]");
         if (!escolha) return;
+        if (escolha.dataset.escolha === "importar"
+            && !confirm("Substituir a ficha local pelos dados do GitHub? A versão local anterior será guardada nos backups.")) return;
         dialogoConflito.close(escolha.dataset.escolha);
       }
       function terminou() {
@@ -204,6 +208,7 @@ function criarInterfaceSincronizacao({ acoes, chave, disponivel, salvar, validar
     validar,
     converterPng,
     escolher,
+    substituir: (id, operacao) => id === chave() ? substituirFicha(operacao) : operacao(),
     confirmarNova: ({ origem }) => confirm(`Publicar ${origem.arquivo} no repositório público? A ficha e suas imagens ficarão públicas.`),
     avisar: (mensagem) => mostrarStatus(mensagem, "info")
   });

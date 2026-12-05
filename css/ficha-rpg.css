@@ -439,6 +439,10 @@
 .painel-progressao {
   position: relative;
   z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 8px;
   min-width: 0;
   max-width: 100%;
   margin-bottom: 8px;
@@ -447,7 +451,7 @@
   border-radius: 4px;
   color: #f3efe8;
   background: #17111a;
-  font: 600 14px/1.3 Georgia, serif;
+  font: 600 12px/1.3 Georgia, serif;
 }
 
 .painel-progressao.tem-pontos {
@@ -474,8 +478,17 @@
 }
 
 .resumo-progressao {
+  display: inline-block;
   color: #ffe294;
   cursor: pointer;
+}
+
+.resumo-progressao::before {
+  content: "▸ ";
+}
+
+.painel-progressao[open] .resumo-progressao::before {
+  content: "▾ ";
 }
 
 .resumo-progressao:focus-visible {
@@ -484,11 +497,12 @@
 }
 
 .conteudo-progressao {
-  display: flex;
+  display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 5px 12px;
-  margin-top: 5px;
+  max-width: 100%;
+  vertical-align: middle;
 }
 
 .acoes-progressao,
@@ -497,6 +511,8 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 5px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .painel-progressao[hidden],
@@ -533,8 +549,11 @@
   font-size: 12px;
 }
 
+.aviso-progressao:empty {
+  display: none;
+}
+
 .grupo-backup-progressao {
-  flex-basis: 100%;
   min-width: 0;
 }
 
@@ -548,7 +567,19 @@
 }
 
 .grupo-backup-progressao select {
-  max-width: min(100%, 350px);
+  width: 160px;
+  max-width: 100%;
+}
+
+@media (max-width: 700px) {
+  .painel-progressao {
+    display: block;
+  }
+
+  .conteudo-progressao {
+    display: flex;
+    width: 100%;
+  }
 }
 
 .controle-progressao {
@@ -3999,7 +4030,7 @@
 
   .ficha-pagina:not(.ficha-jogavel) .conteudo-progressao {
     gap: 3px 8px;
-    margin-top: 2px;
+    margin-top: 0;
   }
 
   .ficha-pagina:not(.ficha-jogavel) .painel-progressao button {

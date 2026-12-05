@@ -299,3 +299,67 @@ test("abre o painel para pontos ou ajustes e fecha ao concluir a distribuição"
   const semPontos = progressao.estadoPainel(situacao(0, 0), null, false);
   assert.equal(progressao.estadoPainel(situacao(0, 0), semPontos, true).aberto, true);
 });
+
+test("diminui nível com backup e permite corrigir pontos excedentes manualmente", async () => {
+  function elemento() {
+    const eventos = {};
+    return {
+      eventos, dataset: {}, classList: { toggle() {} }, hidden: false,
+      addEventListener(tipo, funcao) { eventos[tipo] = funcao; },
+      setAttribute() {}, append() {}, replaceChildren() {}, scrollIntoView() {}
+    };
+  }
+  const nomes = [".resumo-progressao", ".aviso-progressao", ".subir-nivel", ".diminuir-nivel",
+    ".redistribuir-pontos", ".selecionar-backup", ".baixar-backup-progressao", ".grupo-backup-progressao"];
+  const partes = Object.fromEntries(nomes.map((nome) => [nome, elemento()]));
+  const painel = { ...elemento(), open: true, querySelector: (nome) => partes[nome] };
+  const nivel = { ...elemento(), value: "2" };
+  const atributosTeste = { ...atributos };
+  const periciasTeste = { ...pericias, acrobacia: "6", animais: "6", aptidao: "6", atletismo: "6" };
+  const campos = [...Object.entries(atributosTeste), ...Object.entries(periciasTeste)].map(([name, value]) => {
+    const controle = elemento();
+    const linha = { append() {}, querySelector: () => controle, classList: { toggle() {} } };
+    return {
+      ...elemento(), name, value, tagName: "INPUT",
+      getAttribute: () => `Valor de ${name}`,
+      closest: (seletor) => seletor === ".grade-atributos" ? name in atributosTeste : linha
+    };
+  });
+  const formulario = {
+    inert: false,
+    querySelector: () => nivel,
+    querySelectorAll: () => campos
+  };
+  const salvos = new Map();
+  const storage = {
+    async ler(id) { return salvos.get(id); },
+    async salvar(id, valor) { salvos.set(id, valor); },
+    async adicionarBackup(id, backup) {
+      const lista = [...(salvos.get(`backups-progressao:${id}`) || []), backup];
+      salvos.set(`backups-progressao:${id}`, lista);
+      return lista;
+    }
+  };
+  const contexto = vm.createContext({
+    module: { exports: {} },
+    document: { querySelector: () => painel, createElement: elemento },
+    armazenamentoFichas: storage, confirm: () => true
+  });
+  vm.runInContext(fs.readFileSync(path.join(__dirname, "progressao-ficha.js"), "utf8"), contexto);
+  const ficha = { identificacao: { nome: "NPC", nivel: "2" }, atributos: atributosTeste, pericias: periciasTeste };
+  let salvamentos = 0;
+  const interfaceProgressao = contexto.criarInterfaceProgressao({
+    formulario, chave: "npc", coletarDados: () => ficha,
+    atualizarDado() {}, atualizarRecursos() {}, mostrarStatus(m) { throw new Error(m); },
+    agendarSalvamento() { salvamentos += 1; }
+  });
+  await interfaceProgressao.preparar(ficha);
+  interfaceProgressao.habilitar();
+  await partes[".diminuir-nivel"].eventos.click();
+  assert.equal(nivel.value, 1);
+  assert.match(partes[".resumo-progressao"].textContent, /Perícias: reduza 3/);
+  assert.equal(partes[".diminuir-nivel"].disabled, true);
+  assert.equal(salvos.get("nivel-manual:npc"), 1);
+  assert.equal(salvos.get("backups-progressao:npc")[0].ficha.identificacao.nivel, "2");
+  assert.equal(salvamentos, 1);
+});

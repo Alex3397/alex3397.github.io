@@ -7,7 +7,7 @@
   <link rel="icon" type="image/svg+xml" href="../favicons/rpg/favicon.svg">
   <title>Ficha de Personagem Editável | RPG</title>
   <link rel="stylesheet" href="../css/styles.css?v=18">
-  <link rel="stylesheet" href="../css/ficha-rpg.css?v=76">
+  <link rel="stylesheet" href="../css/ficha-rpg.css?v=77">
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -23,6 +23,7 @@
           <div class="conteudo-progressao">
             <div class="acoes-progressao">
               <button type="button" class="subir-nivel" disabled>Subir nível</button>
+              <button type="button" class="diminuir-nivel" disabled>Diminuir nível</button>
               <button type="button" class="redistribuir-pontos" aria-pressed="false" disabled>Redistribuir</button>
               <button type="button" class="importar-repositorio">Importar do repositório</button>
             </div>
@@ -171,18 +172,18 @@
   <!-- Dependências compartilhadas devem carregar antes do script da página e manter a mesma ordem na ficha jogável. -->
   <script src="../scripts/moldura-simbolos.js?v=4"></script>
   <script src="../scripts/tela-cheia.js?v=2"></script>
-  <script src="../scripts/armazenamento-fichas.js?v=3"></script>
+  <script src="../scripts/armazenamento-fichas.js?v=4"></script>
   <script src="../scripts/retrato-ficha.js?v=1"></script>
   <script src="../scripts/fundo-ficha.js?v=1"></script>
   <script src="../scripts/metadados-ficha.js?v=3"></script>
   <script src="../scripts/simbolos-popups.js?v=10"></script>
   <script src="../scripts/habilidades-ficha.js?v=13"></script>
   <script src="../scripts/equipamentos-ficha.js?v=14"></script>
-  <script src="../scripts/progressao-ficha.js?v=18"></script>
+  <script src="../scripts/progressao-ficha.js?v=19"></script>
   <script src="../scripts/progressao-classes.js?v=5"></script>
   <script src="../scripts/repositorio-fichas.js?v=6"></script>
-  <script src="../scripts/sincronizacao-fichas.js?v=2"></script>
-  <script src="../scripts/interface-sincronizacao.js?v=2"></script>
+  <script src="../scripts/sincronizacao-fichas.js?v=3"></script>
+  <script src="../scripts/interface-sincronizacao.js?v=3"></script>
   <script>
     window.addEventListener("pageshow", () => simbolosPopups.sortearFundo(document.querySelector(".ficha-cv")));
     // Os nomes também definem as chaves persistidas; mudanças exigem compatibilidade com fichas antigas e a ficha jogável.
@@ -898,6 +899,7 @@
       formulario: formFicha,
       chave: modoEdicao ? chaveEdicao : chaveRascunho,
       atualizarDado: atualizarValorDado,
+      coletarDados: coletarDadosFicha,
       agendarSalvamento: agendarSalvamentoFicha,
       mostrarStatus: mostrarStatusFicha,
       atualizarRecursos: indicadoresEstado.atualizar
@@ -914,6 +916,28 @@
         salvar: () => {
           clearTimeout(temporizadorSalvamento);
           return salvarDadosFicha();
+        },
+        substituirFicha: async (operacao) => {
+          if (!fichaPronta) throw new Error("Aguarde o carregamento da ficha.");
+          formFicha.inert = true;
+          document.querySelector(".painel-equipamentos").inert = true;
+          document.querySelector(".painel-progressao").inert = true;
+          botoesAcaoFicha.inert = true;
+          let substituida = false;
+          try {
+            clearTimeout(temporizadorSalvamento);
+            if (!await salvarDadosFicha()) throw new Error("Não foi possível salvar as alterações pendentes.");
+            await operacao();
+            substituida = true;
+            window.location.reload();
+          } finally {
+            if (!substituida) {
+              formFicha.inert = false;
+              document.querySelector(".painel-equipamentos").inert = false;
+              document.querySelector(".painel-progressao").inert = false;
+              botoesAcaoFicha.inert = false;
+            }
+          }
         },
         validar: validarDadosFicha,
         mostrarStatus: mostrarStatusFicha
