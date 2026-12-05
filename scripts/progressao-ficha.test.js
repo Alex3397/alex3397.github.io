@@ -2,6 +2,22 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const progressao = require("./progressao-ficha.js");
 
+test("soma o teste uma vez ao efeito da habilidade após o crítico dos dados", () => {
+  const dados = progressao.calcularDadosDano(1, [{ lados: 6, valor: 6 }, { lados: 6, valor: 6 }]);
+  assert.equal(dados.total, 24);
+  assert.equal(progressao.calcularEfeitoHabilidade(dados.total, 3, 10), 37);
+  assert.equal(progressao.calcularEfeitoHabilidade(dados.total, 3), 27);
+  assert.throws(() => progressao.calcularEfeitoHabilidade(4, 0, -1), /inválidos/);
+});
+
+test("classifica vida e sanidade nos limites de ferido, baixo e crítico", () => {
+  for (const [atual, maximo, estado] of [[51, 100, null], [50, 100, "ferido"], [26, 100, "ferido"],
+    [25, 100, "baixo"], [1, 100, "baixo"], [0, 100, "critico"], ["", 100, null],
+    [1, 0, null], [-1, 100, null], [101, 100, null]]) {
+    assert.equal(progressao.estadoRecurso(atual, maximo), estado);
+  }
+});
+
 const atributos = { fisico: "2", mente: "2", emocao: "2" };
 const nomesPericias = [
   "acrobacia", "animais", "aptidao", "atletismo", "bruxaria", "carisma", "crime", "disciplina", "enganacao", "furtividade",

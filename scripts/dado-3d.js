@@ -127,9 +127,8 @@
   function desenhar(contexto, dado, progresso, fase) {
     const { modelo, valor, lados } = dado;
     const restante = (1 - progresso) ** 2;
-    const inclinacao = lados === 16 || lados === 18 ? 0.12 : 0.25;
-    const anguloX = inclinacao + restante * (Math.PI * 5 + fase);
-    const anguloY = -inclinacao + restante * (Math.PI * 6 + fase);
+    const anguloX = restante * (Math.PI * 5 + fase);
+    const anguloY = restante * (Math.PI * 6 + fase);
     const anguloZ = restante * (Math.PI * 3 + fase);
     const girarPonto = (ponto) => girar(ponto, anguloX, anguloY, anguloZ);
     const vertices = modelo.vertices.map(girarPonto);
@@ -161,23 +160,51 @@
       contexto.beginPath();
       pontos.forEach(([x, y], indice) => indice ? contexto.lineTo(x, y) : contexto.moveTo(x, y));
       contexto.closePath();
+      const paletas = [
+        { face: [0.18, 0.39, 0.62], destaque: "#a9e3ff", borda: "#133451" },
+        { face: [0.38, 0.19, 0.55], destaque: "#e1c4ff", borda: "#31164b" },
+        { face: [0.63, 0.32, 0.13], destaque: "#ffe0a3", borda: "#58300d" },
+        { face: [0.15, 0.43, 0.37], destaque: "#b2ffe6", borda: "#0d463c" }
+      ];
+      const paleta = paletas[Math.floor(lados / 2) % paletas.length];
       contexto.fillStyle = dado.cura
         ? (faceResultado ? "#8befa7" : `rgb(${Math.round(cor * 0.13)}, ${Math.round(cor * 0.65)}, ${Math.round(cor * 0.25)})`)
         : dado.dano
         ? (faceResultado ? "#ff8585" : `rgb(${Math.round(cor * 0.8)}, ${Math.round(cor * 0.16)}, ${Math.round(cor * 0.2)})`)
-        : (faceResultado ? "#ffe5a3" : `rgb(${cor}, ${Math.round(cor * 0.91)}, ${Math.round(cor * 0.72)})`);
+        : (faceResultado ? paleta.destaque : `rgb(${paleta.face.map((valor) => Math.round(cor * valor)).join(", ")})`);
       contexto.fill();
-      contexto.strokeStyle = dado.cura ? "#07551a" : dado.dano ? "#66000d" : (faceResultado ? "#a96a16" : "#765b2b");
+      contexto.strokeStyle = dado.cura ? "#07551a" : dado.dano ? "#66000d" : paleta.borda;
       contexto.lineWidth = faceResultado ? 2 : 1.4;
       contexto.stroke();
+      const centro = pontos.reduce((soma, ponto) => [soma[0] + ponto[0] / pontos.length, soma[1] + ponto[1] / pontos.length], [0, 0]);
+      contexto.save();
+      contexto.clip();
+      contexto.strokeStyle = faceResultado ? "rgba(50, 20, 25, 0.35)" : "rgba(255, 232, 175, 0.32)";
+      contexto.lineWidth = 0.8;
+      contexto.beginPath();
+      pontos.forEach(([x, y], indice) => {
+        const proximo = pontos[(indice + 1) % pontos.length];
+        contexto.moveTo(centro[0] + (x - centro[0]) * 0.7, centro[1] + (y - centro[1]) * 0.7);
+        contexto.lineTo(centro[0] + (proximo[0] - centro[0]) * 0.7, centro[1] + (proximo[1] - centro[1]) * 0.7);
+        const anterior = pontos[(indice + pontos.length - 1) % pontos.length];
+        const ponto = (vizinho) => [
+          centro[0] + (x * 0.72 + vizinho[0] * 0.12 - centro[0] * 0.84),
+          centro[1] + (y * 0.72 + vizinho[1] * 0.12 - centro[1] * 0.84)
+        ];
+        contexto.moveTo(...ponto(anterior));
+        contexto.lineTo(centro[0] + (x - centro[0]) * 0.58, centro[1] + (y - centro[1]) * 0.58);
+        contexto.lineTo(...ponto(proximo));
+      });
+      contexto.closePath();
+      contexto.stroke();
+      contexto.restore();
       if (face.numero === null || face.normalGirada[2] < 0.3) return;
       const numero = face.numero === 1 ? valor : face.numero === valor ? 1 : face.numero;
-      const centro = pontos.reduce((soma, ponto) => [soma[0] + ponto[0] / pontos.length, soma[1] + ponto[1] / pontos.length], [0, 0]);
       const largura = Math.max(...pontos.map((ponto) => ponto[0])) - Math.min(...pontos.map((ponto) => ponto[0]));
       const altura = Math.max(...pontos.map((ponto) => ponto[1])) - Math.min(...pontos.map((ponto) => ponto[1]));
       const tamanhoFonte = Math.min(faceResultado ? 18 : lados === 2 ? 19 : lados >= 14 ? 12 : 15, altura * 0.65, largura * (numero >= 10 ? 0.7 : 1));
       if (tamanhoFonte < 7 && face.numero !== 1) return;
-      contexto.fillStyle = dado.cura || dado.dano ? "#fff3e8" : (faceResultado ? "#870025" : "#2b1920");
+      contexto.fillStyle = faceResultado && !dado.cura && !dado.dano ? "#281c30" : "#fff3e8";
       contexto.font = `bold ${Math.max(7, tamanhoFonte)}px Georgia, serif`;
       contexto.textAlign = "center";
       contexto.textBaseline = "middle";
@@ -237,29 +264,28 @@
       }
     }
     const linhas = Math.ceil(cenas.length / colunas);
-    const origemY = topo + (altura - linhas * tamanho) / 2;
+    const celula = tamanho;
+    tamanho *= 0.76;
+    const origemY = topo + (altura - linhas * celula) / 2;
+    const refletir = (valor, limite) => {
+      if (limite <= 0) return 0;
+      const periodo = 2 * limite;
+      const posicao = ((valor % periodo) + periodo) % periodo;
+      return posicao <= limite ? posicao : periodo - posicao;
+    };
     cenas.forEach((cena, indice) => {
       const linha = Math.floor(indice / colunas);
       const quantidadeNaLinha = Math.min(colunas, cenas.length - linha * colunas);
-      const origemX = esquerda + (largura - quantidadeNaLinha * tamanho) / 2;
-      const x = origemX + (indice % colunas) * tamanho;
-      const y = origemY + linha * tamanho;
+      const origemX = esquerda + (largura - quantidadeNaLinha * celula) / 2;
+      const x = origemX + (indice % colunas) * celula + cena.posicaoX * (celula - tamanho);
+      const y = origemY + linha * celula + cena.posicaoY * (celula - tamanho);
       const progressoDado = somenteDano && !cena.dano && !cena.cura ? 1 : progresso;
-      let deslocamentoY = 0;
-      if (progressoDado < 0.6) {
-        const etapa = progressoDado / 0.6;
-        const alturaInicial = window.innerHeight - y + tamanho;
-        deslocamentoY = alturaInicial + (-tamanho * 0.55 - alturaInicial) * (1 - (1 - etapa) ** 3);
-      } else if (progressoDado < 0.8) {
-        const etapa = (progressoDado - 0.6) / 0.2;
-        deslocamentoY = -tamanho * 0.55 * (1 - etapa ** 2);
-      } else if (progressoDado < 1) {
-        const etapa = (progressoDado - 0.8) / 0.2;
-        deslocamentoY = -tamanho * 0.18 * Math.sin(etapa * Math.PI) * (1 - etapa);
-      }
+      const restante = (1 - progressoDado) ** 2;
+      const animadoX = esquerda + refletir(x - esquerda + cena.velocidadeX * largura * restante, largura - tamanho);
+      const animadoY = topo + refletir(y - topo + cena.velocidadeY * altura * restante, altura - tamanho);
       cena.canvasFicha.style.width = `${tamanho}px`;
       cena.canvasFicha.style.height = `${tamanho}px`;
-      cena.canvasFicha.style.transform = `translate(${x}px, ${y + deslocamentoY}px)`;
+      cena.canvasFicha.style.transform = `translate(${animadoX}px, ${animadoY}px)`;
     });
   }
 
@@ -269,7 +295,11 @@
       modelo: criarModelo(dado.lados <= 20 && dado.lados % 2 === 0 ? dado.lados : 20),
       contexto: dado.canvas.getContext("2d"),
       canvasFicha: document.createElement("canvas"),
-      fase: indice * 0.7
+      fase: indice * 0.7,
+      posicaoX: Math.random(),
+      posicaoY: Math.random(),
+      velocidadeX: (Math.random() < 0.5 ? -1 : 1) * (1 + Math.random() * 2),
+      velocidadeY: (Math.random() < 0.5 ? -1 : 1) * (1 + Math.random() * 2)
     }));
     cenas.forEach((cena) => {
       cena.canvasFicha.classList.toggle("dado-critico", Boolean(cena.critico && !cena.dano && !cena.cura));

@@ -1,0 +1,52 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const progresso = require("./progressao-classes.js");
+
+test("aplica a tabela universal em cada faixa sobre a base sem alterá-la", () => {
+  const base = { custo: 2, isDano: true, quantidadeDadosDano: 2, tipoDados: "d8", bonusDano: 3,
+    bonusPericia: { nome: "Luta", bonus: 1 }, resistencia: { teste: "Vigor", dificuldade: 12 } };
+  const esperado = [
+    [1, 2, "d8", 3, 1, 12], [10, 2, "d8", 5, 1, 15], [20, 3, "d8", 5, 2, 15],
+    [30, 3, "d10", 7, 2, 18], [40, 4, "d10", 9, 3, 18], [50, 5, "d12", 11, 3, 20],
+    [70, 5, "d12", 11, 3, 20]
+  ];
+  for (const [nivel, quantidade, tipo, bonus, pericia, dificuldade] of esperado) {
+    const resultado = progresso.habilidade("Personalizada", "", "", nivel, base);
+    assert.deepEqual([resultado.quantidadeDadosDano, resultado.tipoDados, resultado.bonusDano,
+      resultado.bonusPericia.bonus, resultado.resistencia.dificuldade], [quantidade, tipo, bonus, pericia, dificuldade]);
+  }
+  assert.equal(base.bonusDano, 3);
+  assert.equal(base.resistencia.dificuldade, 12);
+});
+
+test("aplica arquétipos de classe e subclasse, inclusive iguais, e limita custo e tipo", () => {
+  const marcial = progresso.habilidade("Corte", "Guerreiro", "", 50,
+    { custo: 2, isDano: true, quantidadeDadosDano: 2, tipoDados: "d8", bonusDano: 3 });
+  assert.deepEqual([marcial.quantidadeDadosDano, marcial.tipoDados, marcial.bonusDano, marcial.custo], [5, "d12", 13, 1]);
+  const mistico = progresso.habilidade("Toque da Podridão", "Necromante", "Coveiro", 50);
+  assert.equal(mistico.resistencia.dificuldade, 24);
+  assert.equal(progresso.habilidade("Espiral da Colheita", "Necromante", "Coveiro", 50).tipoDados, "d16");
+  const suporte = progresso.habilidade("Infusão de Ervas", "Druida", "Boticária", 50);
+  assert.deepEqual([suporte.quantidadeDadosCura, suporte.tipoDados, suporte.bonusCura], [5, "d10", 13]);
+  const misto = progresso.habilidade("Golpe de Bigorna", "Guerreiro", "Ferreiro", 30);
+  assert.deepEqual([misto.quantidadeDadosDano, misto.tipoDados, misto.bonusDano, misto.custo], [3, "d12", 11, 1]);
+  const teto = progresso.habilidade("Teste", "", "", 50, { isDano: true, quantidadeDadosDano: 1, tipoDados: "d20" });
+  assert.equal(teto.tipoDados, "d20");
+});
+
+test("não cria efeitos ausentes e preserva marcos narrativos na visualização", () => {
+  const passiva = progresso.habilidade("Passiva", "Guerreiro", "Ferreiro", 50, { custo: 0, isDano: false, isCura: false });
+  assert.equal(passiva.bonusDano, undefined);
+  assert.equal(passiva.bonusCura, undefined);
+  assert.equal(passiva.bonusArmadura, undefined);
+  assert.equal(passiva.custo, 0);
+  const cura = progresso.habilidade("Cura", "Druida", "Boticária", 50, {
+    isCura: true, bonusCura: 3, bonusArmadura: 0, resistencia: { teste: "", dificuldade: 0 }
+  });
+  assert.equal(cura.bonusArmadura, 0);
+  assert.equal(cura.resistencia.dificuldade, 0);
+  assert.equal(progresso.habilidade("Inexistente", "", "", 50), null);
+  const circulo = progresso.obter("Druida", "Druida", "Boticária")[0];
+  assert.match(circulo.marcos.find(([nivel]) => nivel === 40)[1], /inimigos presos/i);
+  assert.doesNotMatch(circulo.marcos.find(([nivel]) => nivel === 50)[1], /6d10/);
+});

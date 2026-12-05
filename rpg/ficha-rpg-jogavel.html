@@ -7,7 +7,7 @@
   <link rel="icon" type="image/svg+xml" href="../favicons/rpg/favicon.svg">
   <title>Ficha de Personagem Jogável | RPG</title>
   <link rel="stylesheet" href="../css/styles.css?v=18">
-  <link rel="stylesheet" href="../css/ficha-rpg.css?v=39">
+  <link rel="stylesheet" href="../css/ficha-rpg.css?v=52">
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -196,7 +196,7 @@
     </form>
   </dialog>
 
-  <p id="instrucoes-rolagem" class="texto-acessivel">Clique ou pressione Enter para jogar. Segure Ctrl e clique ou pressione Enter nos dados para selecioná-los; solte Ctrl para jogá-los juntos. Em telas de toque, mantenha um dado pressionado para selecionar vários e depois toque em Jogar selecionados.</p>
+  <p id="instrucoes-rolagem" class="texto-acessivel">Clique ou pressione Enter para jogar. Segure Ctrl e clique ou pressione Enter nos dados para selecioná-los; solte Ctrl para jogá-los juntos. Mantenha um dado ou habilidade pressionado para selecionar vários; em habilidades, também use Shift + Enter ou Shift + Espaço. Depois, toque em Jogar selecionados.</p>
   <p id="status-selecao-dados" class="texto-acessivel" role="status" aria-live="polite"></p>
   <div class="acoes-selecao-dados" aria-label="Seleção de dados" hidden>
     <span class="contagem-selecao-dados"></span>
@@ -212,18 +212,20 @@
     <button type="button" class="alternar-animacao-dados" aria-pressed="false"></button>
     <p class="status-animacao-dados" role="status" aria-live="polite" hidden></p>
     <div class="resultado-rolagem" role="status" aria-live="polite"></div>
-    <p class="dica-rolagem">Ctrl + clique para selecionar dados; solte Ctrl para jogá-los juntos. No toque, mantenha um dado pressionado para selecionar vários.</p>
+    <p class="dica-rolagem">Ctrl + clique seleciona dados. Mantenha habilidades pressionadas para combiná-las com dados; no teclado, use Shift + Enter.</p>
   </aside>
 
   <!-- Dependências compartilhadas devem carregar antes do script da página e manter a mesma ordem na ficha editável. -->
+  <script src="../scripts/moldura-simbolos.js?v=2"></script>
   <script src="../scripts/tela-cheia.js?v=1"></script>
   <script src="../scripts/armazenamento-fichas.js?v=1"></script>
   <script src="../scripts/retrato-ficha.js?v=1"></script>
   <script src="../scripts/metadados-ficha.js?v=2"></script>
   <script src="../scripts/simbolos-popups.js?v=6"></script>
-  <script src="../scripts/habilidades-ficha.js?v=9"></script>
-  <script src="../scripts/equipamentos-ficha.js?v=11"></script>
-  <script src="../scripts/progressao-ficha.js?v=14"></script>
+  <script src="../scripts/habilidades-ficha.js?v=11"></script>
+  <script src="../scripts/equipamentos-ficha.js?v=14"></script>
+  <script src="../scripts/progressao-ficha.js?v=16"></script>
+  <script src="../scripts/progressao-classes.js?v=2"></script>
   <script src="../scripts/repositorio-fichas.js?v=5"></script>
   <script>
     // Os nomes também definem as chaves persistidas; mudanças exigem compatibilidade com fichas antigas e a ficha editável.
@@ -415,6 +417,7 @@
     }
 
     const formFicha = document.querySelector(".cartao-ficha");
+    const indicadoresEstado = criarIndicadoresEstado(formFicha);
     const barraAcoesFicha = document.querySelector(".barra-acoes-ficha");
     const painelEquipamentos = document.querySelector(".painel-equipamentos");
     function alternarBarraAcoes() {
@@ -813,6 +816,7 @@
       recriarHabilidades(dados.habilidades);
       equipamentos.carregar(dados.equipamentos);
       atualizarPreviewRetrato(dados.retrato);
+      indicadoresEstado.atualizar();
       ajustarLargurasValoresRecursos();
       ajustarNomePersonagem();
       ajustarLargurasMetadados();
@@ -1171,7 +1175,7 @@
       atualizarDado: atualizarValorDado,
       agendarSalvamento: agendarSalvamentoFicha,
       mostrarStatus: mostrarStatusFicha,
-      atualizarRecursos: ajustarLargurasValoresRecursos
+      atualizarRecursos: () => { ajustarLargurasValoresRecursos(); indicadoresEstado.atualizar(); }
     });
     const importadorRepositorio = criarImportadorRepositorio({
       pasta: () => origemRepositorio?.pasta || pastaPersonagem,
@@ -1188,8 +1192,10 @@
     botaoTentarPersonagem.addEventListener("click", carregarPersonagemSelecionado);
     document.addEventListener("DOMContentLoaded", carregarPersonagemSelecionado);
   </script>
-  <script src="../scripts/dado-3d.js?v=10"></script>
-  <script src="../scripts/rolagem-dados.js?v=22"></script>
+  <script src="../scripts/dado-3d.js?v=12"></script>
+  <script src="../scripts/visualizacao-progressao.js?v=2"></script>
+  <script src="../scripts/ajuda-caracteristicas.js?v=2"></script>
+  <script src="../scripts/rolagem-dados.js?v=25"></script>
   <script src="../scripts/offline.js?v=1"></script>
 </body>
 </html>

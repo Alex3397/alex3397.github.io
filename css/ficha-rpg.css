@@ -3,8 +3,93 @@
 }
 
 .ficha-moldura {
+  --espessura-moldura: 20px;
+  --tamanho-ritual-moldura: calc(4 * var(--espessura-moldura));
   max-width: 1600px;
-  background-image: url("../rpg/rituais/molduras/moldura.svg");
+  background-color: #530012;
+  background-image:
+    url("../rpg/rituais/alfabeto/simbolo-a.svg"),
+    url("../rpg/rituais/alfabeto/simbolo-m.svg"),
+    url("../rpg/rituais/alfabeto/simbolo-r.svg"),
+    url("../rpg/rituais/alfabeto/simbolo-v.svg");
+  background-position: top center, bottom center, left center, right center;
+  background-size: 20px 20px;
+  background-repeat: repeat-x, repeat-x, repeat-y, repeat-y;
+}
+
+.ficha-moldura.simbolos-completos {
+  background-image: none;
+}
+
+.faixa-simbolos {
+  position: absolute;
+  z-index: 2;
+  display: grid;
+  pointer-events: none;
+}
+
+.faixa-simbolos-horizontal {
+  right: var(--tamanho-ritual-moldura);
+  left: var(--tamanho-ritual-moldura);
+  height: var(--espessura-moldura);
+  grid-template-columns: repeat(var(--quantidade-simbolos, 26), minmax(0, 1fr));
+}
+
+.faixa-simbolos-vertical {
+  top: var(--tamanho-ritual-moldura);
+  bottom: var(--tamanho-ritual-moldura);
+  width: var(--espessura-moldura);
+  grid-template-rows: repeat(var(--quantidade-simbolos, 26), minmax(0, 1fr));
+}
+
+.faixa-simbolos-superior { top: 0; }
+.faixa-simbolos-inferior { bottom: 0; }
+.faixa-simbolos-esquerda { left: 0; }
+.faixa-simbolos-direita { right: 0; }
+
+.faixa-simbolos img {
+  width: 100%;
+  height: 100%;
+  max-width: 20px;
+  max-height: 20px;
+  object-fit: contain;
+  place-self: center;
+}
+
+.faixa-simbolos img:nth-child(odd) {
+  filter: brightness(0) saturate(100%) invert(78%) sepia(25%) saturate(605%) brightness(96%) contrast(91%);
+}
+
+.faixa-simbolos img:nth-child(even),
+.ritual-canto {
+  filter: brightness(0) saturate(100%) invert(23%) sepia(92%) saturate(4794%) hue-rotate(341deg) brightness(93%) contrast(104%);
+}
+
+.ritual-canto {
+  position: absolute;
+  z-index: 3;
+  width: var(--tamanho-ritual-moldura);
+  height: var(--tamanho-ritual-moldura);
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.ritual-canto-superior-esquerdo { top: 0; left: 0; }
+.ritual-canto-superior-direito { top: 0; right: 0; }
+.ritual-canto-inferior-direito { bottom: 0; right: 0; }
+.ritual-canto-inferior-esquerdo { bottom: 0; left: 0; }
+
+@media (max-width: 860px) {
+  .ficha-moldura {
+    --espessura-moldura: 6px;
+  }
+}
+
+@media print {
+  .faixa-simbolos,
+  .ritual-canto {
+    display: none;
+  }
 }
 
 /* As dimensões acompanham a altura da tela; ajuste estas variáveis para redimensionar a ficha em conjunto. */
@@ -29,17 +114,15 @@
 .ficha-pagina::before,
 .pagina-menu-ficha::before {
   position: fixed;
-  /* O WebP e uma versao leve do SVG editavel em rituais/fundo-rituais.svg. */
+  /* O WebP e a versao leve do SVG editavel em rituais/fundo-moldura.svg. */
   background-image:
-    radial-gradient(ellipse at 14% 20%, rgba(190, 43, 111, 0.17), transparent 40%),
-    radial-gradient(ellipse at 84% 18%, rgba(43, 111, 210, 0.16), transparent 40%),
-    radial-gradient(ellipse at 82% 82%, rgba(113, 174, 56, 0.12), transparent 38%),
-    radial-gradient(ellipse at 18% 82%, rgba(141, 48, 191, 0.16), transparent 42%),
-    url("../rpg/rituais/fundo-rituais.webp"),
-    linear-gradient(135deg, #07060b, #100a17 52%, #07090d);
+    radial-gradient(ellipse at 20% 20%, rgba(130, 12, 31, 0.2), transparent 45%),
+    radial-gradient(ellipse at 85% 80%, rgba(143, 97, 37, 0.14), transparent 45%),
+    url("../rpg/rituais/fundo-moldura.webp?v=2"),
+    linear-gradient(135deg, #080509, #19090e 52%, #080509);
   background-position: center;
-  background-size: auto, auto, auto, auto, 1500px 1500px, cover;
-  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, repeat, no-repeat;
+  background-size: auto, auto, 1000px 1000px, cover;
+  background-repeat: no-repeat, no-repeat, repeat, no-repeat;
   opacity: 0.22;
 }
 
@@ -63,21 +146,19 @@
   padding: 22px;
   color: #f3efe8;
   background-color: #0b0810;
-  box-shadow: inset 0 0 2.5px 2.5px #7c001b, inset 0 0 6px 6px #b90028;
+  box-shadow: inset 0 0 2.5px 2.5px #530012, inset 0 0 12px 12px #530012;
 }
 
 .ficha-cv::after {
   border: none;
   background-image:
-    radial-gradient(ellipse at 14% 20%, rgba(190, 43, 111, 0.1), transparent 40%),
-    radial-gradient(ellipse at 84% 18%, rgba(43, 111, 210, 0.1), transparent 40%),
-    radial-gradient(ellipse at 82% 82%, rgba(113, 174, 56, 0.08), transparent 38%),
-    radial-gradient(ellipse at 18% 82%, rgba(141, 48, 191, 0.1), transparent 42%),
-    url("../rpg/rituais/fundo-rituais.webp");
+    radial-gradient(ellipse at 20% 5%, rgba(185, 0, 40, 0.48), transparent 42%),
+    radial-gradient(ellipse at 85% 95%, rgba(119, 0, 42, 0.42), transparent 45%),
+    url("../rpg/rituais/fundo-moldura.webp?v=2");
   background-position: center;
-  background-size: auto, auto, auto, auto, 1500px 1500px;
-  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, repeat;
-  opacity: 0.22;
+  background-size: auto, auto, 1000px 1000px;
+  background-repeat: no-repeat, no-repeat, repeat;
+  opacity: 0.75;
 }
 
 .menu-ficha-dialog,
@@ -412,6 +493,228 @@
   display: grid;
   grid-template-columns: minmax(190px, 0.72fr) minmax(370px, 1.1fr) minmax(390px, 1.28fr);
   align-items: stretch;
+}
+
+.cartao-ficha::before,
+.cartao-ficha::after {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  border: 2px solid transparent;
+  border-radius: 4px;
+  content: "";
+  pointer-events: none;
+}
+
+.cartao-ficha[data-estado-vida]::before {
+  border-color: rgba(224, 36, 45, 0.65);
+  box-shadow: inset 0 0 35px 12px rgba(150, 0, 20, 0.45);
+}
+
+.cartao-ficha[data-estado-sanidade]::after {
+  inset: 3px;
+  border-color: rgba(158, 95, 231, 0.65);
+  box-shadow: inset 0 0 32px 8px rgba(102, 31, 169, 0.45);
+  animation: pulsar-sanidade 4s ease-in-out infinite;
+}
+
+.cartao-ficha[data-estado-vida] .preview-retrato {
+  filter: grayscale(0.65) contrast(1.3);
+}
+
+.cartao-ficha[data-estado-vida] .recurso-vida .icone-recurso {
+  animation: batida-coracao 1.6s ease-in-out infinite;
+}
+
+.cartao-ficha[data-estado-vida="baixo"] {
+  animation: tremor-batida 1.6s ease-in-out infinite;
+}
+
+.cartao-ficha[data-estado-vida="baixo"]::before {
+  background: radial-gradient(ellipse, transparent 38%, rgba(84, 0, 9, 0.65) 100%);
+  box-shadow: inset 0 0 60px 20px rgba(140, 0, 12, 0.65);
+  animation: vinheta-batida 1.6s ease-in-out infinite;
+}
+
+.cartao-ficha[data-estado-vida="baixo"] .preview-retrato {
+  filter: grayscale(0.9) brightness(0.85) contrast(1.55);
+}
+
+.cartao-ficha[data-estado-vida="critico"] {
+  --animacao-texto-vida: apagar-textos 4s ease-in-out infinite;
+  animation: tremor-agonia 2.4s ease-in-out infinite;
+}
+
+.cartao-ficha[data-estado-vida="critico"]::before {
+  background:
+    radial-gradient(ellipse 6px 135px at 5% 0, rgba(150, 0, 13, 0.9), transparent 95%),
+    radial-gradient(ellipse 5px 170px at 95% 0, rgba(150, 0, 13, 0.9), transparent 95%),
+    radial-gradient(ellipse, transparent 30%, rgba(10, 0, 2, 0.68) 100%);
+  background-repeat: no-repeat;
+  box-shadow: inset 0 0 65px 18px rgba(70, 0, 5, 0.75);
+  animation: vinheta-batida 3s ease-in-out infinite, sangue-na-tela 9s ease-in-out infinite;
+}
+
+.cartao-ficha[data-estado-vida="critico"] .preview-retrato {
+  filter: grayscale(1) brightness(0.55) contrast(1.8);
+}
+
+.ficha-pagina:has(.cartao-ficha:is([data-estado-vida="baixo"], [data-estado-vida="critico"]))::after {
+  position: fixed;
+  z-index: 18;
+  inset: 0;
+  content: "";
+  pointer-events: none;
+  background: radial-gradient(ellipse, transparent 56%, rgba(80, 0, 9, 0.4) 100%);
+}
+
+.ficha-pagina:has(.cartao-ficha[data-estado-vida="critico"])::after {
+  background:
+    radial-gradient(ellipse 5px 135px at 5% 0, rgba(160, 0, 15, 0.8), transparent 95%),
+    radial-gradient(ellipse 5px 165px at 95% 0, rgba(160, 0, 15, 0.8), transparent 95%),
+    radial-gradient(ellipse, transparent 48%, rgba(35, 0, 5, 0.55) 100%);
+  background-repeat: no-repeat;
+  animation: sangue-na-tela 9s ease-in-out infinite;
+}
+
+.cartao-ficha:is([data-estado-vida="baixo"], [data-estado-vida="critico"]) .moldura-retrato::after {
+  position: absolute;
+  z-index: 1;
+  inset: 0 auto 0 0;
+  width: min(100%, 320px);
+  content: "";
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 6px 74px at 12% 0, #9b0712 4%, transparent 95%),
+    radial-gradient(ellipse 4px 115px at 29% 0, #870711 4%, transparent 95%),
+    radial-gradient(ellipse 7px 90px at 53% 0, #a20c16 4%, transparent 95%),
+    radial-gradient(ellipse 5px 135px at 76% 0, #81000b 4%, transparent 95%),
+    radial-gradient(ellipse 4px 60px at 91% 0, #a00b15 4%, transparent 95%),
+    linear-gradient(to bottom, rgba(103, 0, 10, 0.8), transparent 25px);
+  opacity: 0.8;
+  animation: escorrer-sangue 9s ease-in-out infinite;
+}
+
+.cartao-ficha[data-estado-vida="critico"] .moldura-retrato::after {
+  opacity: 1;
+}
+
+.cartao-ficha[data-estado-sanidade="ferido"] {
+  --animacao-texto-sanidade: foco-instavel 5s ease-in-out infinite;
+}
+
+.cartao-ficha[data-estado-sanidade="baixo"] {
+  --animacao-texto-sanidade: distorcao-sanidade 3.8s ease-in-out infinite;
+}
+
+.cartao-ficha[data-estado-sanidade="baixo"] :is(.coluna-dados, .coluna-poderes) {
+  text-shadow: -1px 0 rgba(236, 42, 136, 0.8), 1px 0 rgba(64, 190, 255, 0.8);
+}
+
+.cartao-ficha[data-estado-sanidade="critico"] {
+  --animacao-texto-sanidade: glitch-sanidade 4s steps(1, end) infinite;
+}
+
+.cartao-ficha:is([data-estado-vida="critico"], [data-estado-sanidade]) :is(.coluna-dados, .coluna-poderes) {
+  animation: var(--animacao-texto-vida, none), var(--animacao-texto-sanidade, none);
+}
+
+.cartao-ficha[data-estado-sanidade="critico"]::after {
+  border-style: dashed;
+  border-color: #b462ff;
+  box-shadow: inset 3px 0 35px #640d91, inset -3px 0 35px #214180;
+  animation: borda-corrompida 4s steps(1, end) infinite;
+}
+
+.cartao-ficha[data-estado-sanidade="critico"] :is(.coluna-dados, .coluna-poderes) {
+  text-shadow: -2px 0 rgba(255, 36, 145, 0.8), 2px 0 rgba(63, 180, 255, 0.8);
+}
+
+.cartao-ficha[data-estado-sanidade="critico"] .preview-retrato {
+  filter: grayscale(0.75) invert(0.85) hue-rotate(210deg) brightness(0.55) contrast(1.6);
+}
+
+@keyframes batida-coracao {
+  0%, 45%, 100% { transform: scale(1); }
+  12% { transform: scale(1.24); }
+  24% { transform: scale(1.08); }
+  32% { transform: scale(1.18); }
+}
+
+@keyframes tremor-batida {
+  0%, 28%, 100% { transform: translate(0); filter: brightness(1); }
+  8% { transform: translate(-2px, 1px); filter: brightness(0.94); }
+  14% { transform: translate(2px, -1px); filter: brightness(1.08); }
+  20% { transform: translate(-1px, 0); filter: brightness(1.03); }
+}
+
+@keyframes tremor-agonia {
+  0%, 25%, 55%, 100% { transform: translate(0); }
+  8%, 62% { transform: translate(-2px, 1px); }
+  14%, 70% { transform: translate(2px, -1px); }
+  20%, 76% { transform: translate(-1px, -1px); }
+}
+
+@keyframes vinheta-batida {
+  0%, 100% { opacity: 0.75; }
+  16% { opacity: 1; }
+  40% { opacity: 0.85; }
+}
+
+@keyframes escorrer-sangue {
+  0%, 100% { transform: translateY(-12px); }
+  80% { transform: translateY(12px); }
+}
+
+@keyframes sangue-na-tela {
+  0%, 100% { background-position: 0 -12px, 0 -20px, center; }
+  80% { background-position: 0 18px, 0 24px, center; }
+}
+
+@keyframes apagar-textos {
+  0%, 100% { opacity: 0.9; }
+  50% { opacity: 0.72; }
+}
+
+@keyframes pulsar-sanidade {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+
+@keyframes foco-instavel {
+  0%, 100% { filter: blur(0) brightness(1); }
+  45% { filter: blur(0.5px) brightness(1.12); }
+  70% { filter: blur(0.2px) brightness(0.92); }
+}
+
+@keyframes distorcao-sanidade {
+  0%, 100% { filter: hue-rotate(0deg); transform: translate(0); }
+  18% { filter: hue-rotate(12deg); transform: translate(1px, -1px); }
+  46% { filter: hue-rotate(-10deg); transform: translate(-1px, 1px); }
+  72% { filter: hue-rotate(8deg); transform: translate(1px, 0); }
+}
+
+@keyframes glitch-sanidade {
+  0%, 24%, 53%, 82%, 100% { transform: translate(0); filter: hue-rotate(0deg); }
+  26%, 56% { transform: translate(-2px, 1px); filter: hue-rotate(20deg); }
+  29%, 59%, 86% { transform: translate(2px, -1px); filter: hue-rotate(-18deg); }
+}
+
+@keyframes borda-corrompida {
+  0%, 24%, 53%, 82%, 100% { opacity: 0.8; }
+  26%, 56%, 86% { opacity: 0.4; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ficha-pagina::after,
+  .cartao-ficha,
+  .cartao-ficha::before,
+  .cartao-ficha::after,
+  .cartao-ficha .moldura-retrato::after,
+  .cartao-ficha .recurso-vida .icone-recurso,
+  .cartao-ficha :is(.coluna-dados, .coluna-poderes) {
+    animation: none !important;
+  }
 }
 
 .ficha-jogavel .cartao-ficha {
@@ -1023,8 +1326,77 @@
   filter: drop-shadow(0 0 5px #ff6262);
 }
 
+.ficha-jogavel :is(.pericia, .atributo).bonus-habilidade-destacado {
+  position: relative;
+  isolation: isolate;
+}
+
+.ficha-jogavel :is(.pericia, .atributo).bonus-habilidade-destacado::before {
+  position: absolute;
+  z-index: -1;
+  top: 50%;
+  right: -18px;
+  width: calc(var(--tamanho-dado-pericia) + 36px);
+  height: calc(var(--tamanho-dado-pericia) + 36px);
+  background: radial-gradient(circle, #fff 5%, #aaf5ff 30%, rgba(0, 212, 255, 0.8) 48%, transparent 72%);
+  content: "";
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+.ficha-jogavel .atributo.bonus-habilidade-destacado::before {
+  right: auto;
+  left: -18px;
+  width: calc(var(--tamanho-dado-atributo) + 36px);
+  height: calc(var(--tamanho-dado-atributo) + 36px);
+}
+
 .ficha-jogavel .dado-selecionado .dado-valor {
   color: #b90028 !important;
+}
+
+.ficha-jogavel .habilidade-selecionada {
+  position: relative;
+  isolation: isolate;
+}
+
+.ficha-jogavel .habilidade-selecionada::before {
+  position: absolute;
+  z-index: -1;
+  inset: -3px;
+  background: rgba(75, 235, 230, 0.65);
+  filter: blur(12px);
+  content: "";
+  pointer-events: none;
+}
+
+.ficha-jogavel :is(.nome-pericia, .texto-atributo)[role="button"] {
+  cursor: pointer;
+}
+
+.ficha-jogavel :is(.nome-pericia, .texto-atributo, .metadado output)[role="button"]:focus-visible {
+  outline: 2px solid #dfc06c;
+  outline-offset: 2px;
+}
+
+.ajuda-caracteristica {
+  position: fixed;
+  z-index: 20;
+  width: min(200px, calc(100vw - 24px));
+  box-sizing: border-box;
+  padding: 6px 8px;
+  border: 1px solid #967441;
+  border-radius: 4px;
+  color: #f5ead2;
+  background: #28151b;
+  font: 14px/1.35 Georgia, serif;
+  text-align: left;
+  text-transform: none;
+  cursor: pointer;
+}
+
+.ajuda-caracteristica[hidden] {
+  display: none;
 }
 
 .ficha-jogavel button.dado-valor {
@@ -1403,8 +1775,13 @@
 .acoes-habilidade {
   display: flex;
   justify-content: flex-end;
-  gap: 6px;
+  gap: 5px;
   flex-wrap: wrap;
+}
+
+.acoes-habilidade .botao-remover-habilidade {
+  padding-right: 8px;
+  padding-left: 8px;
 }
 
 .ficha-jogavel .poder input[readonly],
@@ -1496,14 +1873,11 @@
 
 .detalhes-editaveis {
   color: #f3efe8;
-  background: #100a17;
-  padding: 8px;
 }
 
 .detalhes-editaveis label {
   display: grid;
   gap: 3px;
-  margin-top: 6px;
 }
 
 .detalhes-editaveis input:not([type="checkbox"]) {
@@ -1643,8 +2017,7 @@
 
 .grupos-equipamentos {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
-  gap: 12px;
+  gap: 18px;
 }
 
 .grupos-equipamentos section,
@@ -1654,24 +2027,160 @@
   gap: 8px;
 }
 
+.secao-equipamentos {
+  position: relative;
+  isolation: isolate;
+}
+
+.secao-equipamentos {
+  overflow: hidden;
+  padding: 12px;
+  border: 1px solid rgba(223, 192, 108, 0.25);
+  border-radius: 6px;
+  background: #100a17;
+}
+
+.secao-equipamentos::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  content: "";
+  pointer-events: none;
+  opacity: 0.15;
+  background-image:
+    url("../rpg/rituais/colecao/ritual-01.svg"),
+    url("../rpg/rituais/colecao/ritual-12.svg"),
+    url("../rpg/rituais/colecao/ritual-24.svg"),
+    url("../rpg/rituais/alfabeto/simbolo-a.svg"),
+    url("../rpg/rituais/alfabeto/simbolo-m.svg"),
+    url("../rpg/rituais/alfabeto/simbolo-r.svg"),
+    url("../rpg/rituais/alfabeto/simbolo-v.svg"),
+    url("../rpg/rituais/alfabeto/simbolo-e.svg");
+  background-position: 8% 12%, 88% 24%, 53% 85%, 28% 8%, 72% 13%, 40% 55%, 95% 70%, 15% 80%;
+  background-size: 130px, 105px, 120px, 24px, 20px, 28px, 22px, 24px;
+  background-repeat: no-repeat;
+}
+
 .item-equipamento {
   display: grid;
-  gap: 6px;
+  gap: 10px;
   min-width: 0;
   margin: 0;
-  padding: 8px;
-  border: 1px solid #8e7848;
+  padding: 12px;
+  border: 1px solid #a48d59;
+  border-radius: 8px;
+  background: linear-gradient(135deg, rgba(40, 28, 46, 0.84), rgba(16, 10, 23, 0.84));
+  box-shadow: inset 0 0 0 1px rgba(223, 192, 108, 0.1);
+}
+
+.cabecalho-equipamento {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.imagem-equipamento {
+  display: grid;
+  flex: 0 0 clamp(72px, 12vw, 110px);
+  aspect-ratio: 1;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid #a48d59;
+  border-radius: 5px;
+  color: #dfc06c;
+  background: #100a17;
+  font-size: 12px;
+  text-align: center;
+}
+
+.imagem-equipamento img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.identificacao-equipamento {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.identificacao-equipamento h4 {
+  margin: 3px 0 6px;
+  color: #f3efe8;
+  font-size: 19px;
+}
+
+.categoria-equipamento {
+  color: #dfc06c;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.resumo-equipamento {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 14px;
+  margin: 0;
+  color: #d3c7b1;
+}
+
+.resumo-equipamento div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.resumo-equipamento dt {
+  color: #dfc06c;
+}
+
+.resumo-equipamento dt::after {
+  content: ":";
+}
+
+.resumo-equipamento dd {
+  margin: 0;
+}
+
+.painel-equipamentos .abrir-detalhes-equipamento {
+  justify-self: end;
+}
+
+.dialogo-equipamento .menu-ficha-dialog-conteudo {
+  gap: 10px;
+  padding: clamp(18px, 4vw, 24px);
+}
+
+.dialogo-equipamento h2 {
+  padding-right: 28px;
+  font-size: clamp(22px, 5vw, 28px);
+}
+
+.painel-equipamentos .dialogo-equipamento .menu-ficha-dialog-fechar {
+  padding: 0;
+  border: 0;
+  color: #dfc06c;
+  background: transparent;
+}
+
+.campos-equipamento {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  align-items: start;
+  gap: 8px;
+}
+
+.campos-equipamento .campo-equipamento-amplo,
+.campos-equipamento .campo-dados-dano {
+  grid-column: 1 / -1;
 }
 
 .item-equipamento label,
 .escolha-armadura {
   display: grid;
   gap: 3px;
-}
-
-.item-equipamento pre {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
 }
 
 .painel-equipamentos input,
@@ -1789,6 +2298,20 @@
   top: 12px;
   left: 12px;
   display: none;
+}
+
+.controle-tela-cheia-menu-ficha {
+  position: absolute !important;
+  z-index: 3;
+  top: 35px;
+  right: 35px;
+}
+
+.controle-tela-cheia-ficha-editavel {
+  position: absolute !important;
+  z-index: 3;
+  top: 22px;
+  right: 22px;
 }
 
 .ficha-pagina:not(.ficha-jogavel) .controle-tela-cheia,
@@ -1982,6 +2505,17 @@
 .resultado-dano h3,
 .resultado-dano p {
   margin: 0;
+}
+
+.aplicacao-cura {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.aplicacao-cura input {
+  width: auto;
 }
 
 .detalhes-ritual {
@@ -2548,6 +3082,31 @@
   }
 }
 
+@media (min-width: 1281px), (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+  .ficha-pagina:not(.ficha-jogavel) .titulo-poder {
+    min-height: 30px;
+    padding-top: 2px;
+    padding-bottom: 2px;
+  }
+
+  .ficha-pagina:not(.ficha-jogavel) .nome-habilidade input {
+    font-size: calc(20px * var(--escala-habilidade, 1));
+    line-height: 1.15;
+  }
+
+  .ficha-pagina:not(.ficha-jogavel) .custo-habilidade input {
+    font-size: calc(17px * var(--escala-habilidade, 1));
+  }
+
+  .ficha-pagina:not(.ficha-jogavel) .lista-habilidades .descricao-poder textarea {
+    min-height: 40px;
+    padding: 3px 8px;
+    font-size: calc(14px * var(--escala-habilidade, 1));
+    line-height: 1.2;
+    overflow-y: auto;
+  }
+}
+
 @media (orientation: landscape) and (min-width: 1101px) and (max-width: 1400px) and (max-height: 750px) {
   .ficha-pagina:not(.ficha-jogavel) {
     --espaco-vertical-ficha: clamp(6px, calc(var(--altura-base-ficha) * 0.008), 10px);
@@ -2639,6 +3198,7 @@
   }
 
   .ficha-pagina > .ficha-moldura {
+    --espessura-moldura: 8px;
     padding: 8px;
   }
 
@@ -2938,6 +3498,162 @@
   .ficha-pagina .dado-pericia[data-lados="18"],
   .ficha-pagina .dado-pericia[data-lados="20"] {
     clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%);
+  }
+}
+
+@media (orientation: landscape) and (min-width: 701px) and (max-width: 1100px) and (max-height: 600px) {
+  body.ficha-pagina:not(.ficha-jogavel) {
+    --tamanho-dado-pericia: 18px;
+    --tamanho-dado-atributo: 20px;
+    padding: 2px;
+  }
+
+  .ficha-pagina:not(.ficha-jogavel) > .ficha-moldura {
+    --espessura-moldura: 4px;
+    min-height: 0;
+    padding: 4px;
+  }
+
+  .ficha-pagina:not(.ficha-jogavel) .ficha-cv {
+    min-height: 0;
+    padding: 4px;
+  }
+
+  .ficha-pagina:not(.ficha-jogavel) .painel-progressao {
+    margin-bottom: 3px;
+    padding: 3px 6px;
+    font-size: 11px;
+    line-height: 1.1;
+  }
+
+  .ficha-pagina:not(.ficha-jogavel) .conteudo-progressao {
+    gap: 3px 8px;
+    margin-top: 2px;
+  }
+
+  .ficha-pagina:not(.ficha-jogavel) .painel-progressao button {
+    padding: 2px 5px;
+  }
+
+  .ficha-pagina:not(.ficha-jogavel) .aviso-progressao {
+    flex-basis: auto;
+    font-size: 10px;
+  }
+
+  .ficha-pagina:not(.ficha-jogavel) .cartao-ficha,
+  .ficha-pagina:not(.ficha-jogavel) .cartao-ficha:has(.moldura-retrato:not(.com-retrato)) {
+    grid-template-columns: minmax(0, 0.58fr) minmax(0, 1.3fr) minmax(0, 1.2fr);
+    max-height: none;
+    overflow: visible;
+  }
+
+  .ficha-pagina:not(.ficha-jogavel) .metadado :is(input, output),
+  .ficha-pagina:not(.ficha-jogavel) .metadado-nivel span {
+    font-size: 12px;
+  }
+
+  .ficha-pagina:not(.ficha-jogavel) .metadado-nivel {
+    flex-basis: 60px;
+  }
+
+  .ficha-pagina:not(.ficha-jogavel) .pericia {
+    font-size: 11px;
+  }
+
+  .ficha-pagina:not(.ficha-jogavel) .controle-progressao {
+    width: 18px;
+    height: 18px;
+    min-width: 18px;
+    min-height: 18px;
+    padding: 0;
+    font-size: 12px;
+    line-height: 1;
+  }
+
+  .ficha-pagina:not(.ficha-jogavel) .pericia.progressao-destacada {
+    grid-template-columns: minmax(0, 1fr) 18px 18px;
+  }
+
+  .ficha-pagina:not(.ficha-jogavel) .atributo.progressao-destacada {
+    grid-template-columns: 20px 18px max-content;
+  }
+
+  .ficha-pagina:not(.ficha-jogavel) .valor-recurso,
+  .ficha-pagina:not(.ficha-jogavel) .recurso-defesa > .valor-recurso,
+  .ficha-pagina:not(.ficha-jogavel) .valores-recurso > [aria-hidden="true"] {
+    padding: 0 1px;
+    font-size: 13px;
+  }
+
+  .ficha-pagina:not(.ficha-jogavel) .icone-recurso {
+    width: 19px;
+    height: 19px;
+  }
+
+  .ficha-pagina:not(.ficha-jogavel) .lista-habilidades {
+    margin-top: 2px;
+    padding-bottom: 0;
+  }
+
+  .ficha-pagina:not(.ficha-jogavel) .poder {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    column-gap: 3px;
+  }
+
+  .ficha-pagina:not(.ficha-jogavel) .titulo-poder {
+    grid-column: 1 / -1;
+    min-height: 15px;
+  }
+
+  .ficha-pagina:not(.ficha-jogavel) .lista-habilidades .descricao-poder textarea {
+    height: 20px;
+    min-height: 20px;
+    padding: 1px 5px;
+    resize: none;
+  }
+
+  .ficha-pagina:not(.ficha-jogavel) .acoes-habilidade {
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 3px;
+  }
+
+  .ficha-pagina:not(.ficha-jogavel) .acoes-habilidade button {
+    padding: 2px 5px;
+    font-size: 10px;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .ficha-pagina:not(.ficha-jogavel) .painel-equipamentos {
+    margin: 3px 0;
+    padding: 2px 5px;
+  }
+
+  .ficha-pagina:not(.ficha-jogavel) .painel-equipamentos summary {
+    font-size: 11px;
+  }
+
+  .ficha-pagina:not(.ficha-jogavel) .barra-acoes-ficha {
+    gap: 2px;
+    margin-top: 3px;
+    padding: 3px 0 0;
+  }
+
+  .ficha-pagina:not(.ficha-jogavel) .grupo-acoes-ficha {
+    gap: 3px;
+  }
+
+  .ficha-pagina:not(.ficha-jogavel) .grupo-acoes-ficha button {
+    min-width: 0;
+    padding: 2px 5px;
+    font-size: 10px;
+    line-height: 1.1;
+  }
+
+  .ficha-pagina:not(.ficha-jogavel) .status-ficha:empty {
+    display: none;
   }
 }
 

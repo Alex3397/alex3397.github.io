@@ -10,6 +10,17 @@ const progressaoFicha = (() => {
     return String(valor).trim() !== "" && Number.isInteger(numero) && numero >= 2 && numero <= 20 && numero % 2 === 0;
   }
 
+  function estadoRecurso(atual, maximo) {
+    if (String(atual).trim() === "" || String(maximo).trim() === "") return null;
+    const valor = Number(atual);
+    const limite = Number(maximo);
+    if (!Number.isFinite(valor) || !Number.isFinite(limite) || valor < 0 || limite <= 0 || valor > limite) return null;
+    if (valor === 0) return "critico";
+    if (valor / limite <= 0.25) return "baixo";
+    if (valor / limite <= 0.5) return "ferido";
+    return null;
+  }
+
   function quantidadeDados(valor) {
     if (!valorValido(valor)) throw new Error("O valor do dado deve ser par entre 2 e 20.");
     return Math.floor(Number(valor) / 4) + 1;
@@ -88,6 +99,13 @@ const progressaoFicha = (() => {
     const criticos = identificarCriticos(nivel, [dados]).flatMap((grupo) => grupo.indices);
     const soma = dados.reduce((total, dado) => total + dado.valor, 0);
     return { criticos, soma, total: soma * (criticos.length ? 2 : 1) };
+  }
+
+  function calcularEfeitoHabilidade(dados, bonus, resultadoTeste = 0) {
+    if (![dados, bonus, resultadoTeste].every((valor) => Number.isSafeInteger(valor) && valor >= 0)) {
+      throw new Error("Os valores do efeito da habilidade são inválidos.");
+    }
+    return dados + bonus + resultadoTeste;
   }
 
   function comNivel(dados, nivel) {
@@ -172,10 +190,36 @@ const progressaoFicha = (() => {
     return { aberto, pontosAtributos, pontosPericias, irregular: situacao.irregular, precisaAtencao };
   }
 
-  return { nivelValido, valorValido, quantidadeDados, calcularRolagem, calcularDano, calcularDadosDano, identificarCriticos, comNivel, analisar, calcularRecursos, ajustarAtual, aplicarEfeitoRecurso, ErroRecurso, estadoPainel };
+  return { nivelValido, valorValido, estadoRecurso, quantidadeDados, calcularRolagem, calcularDano, calcularDadosDano, calcularEfeitoHabilidade, identificarCriticos, comNivel, analisar, calcularRecursos, ajustarAtual, aplicarEfeitoRecurso, ErroRecurso, estadoPainel };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = progressaoFicha;
+
+function criarIndicadoresEstado(formulario) {
+  const recursos = ["vida", "determinacao"].map((nome) => ({
+    nome,
+    atual: formulario.querySelector(`[name="${nome}-atual"]`),
+    maximo: formulario.querySelector(`[name="${nome}-maxima"]`)
+  }));
+  function atualizar() {
+    recursos.forEach(({ nome, atual, maximo }) => {
+      const oculto = document.body.classList.contains("ficha-npc-valores-ocultos")
+        && (!atual.classList.contains("valor-npc-revelado") || !maximo.classList.contains("valor-npc-revelado"));
+      const estado = oculto ? null : progressaoFicha.estadoRecurso(atual.value, maximo.value);
+      if (estado) formulario.dataset[`estado${nome === "vida" ? "Vida" : "Sanidade"}`] = estado;
+      else delete formulario.dataset[`estado${nome === "vida" ? "Vida" : "Sanidade"}`];
+    });
+  }
+  formulario.addEventListener("input", atualizar);
+  const observador = new MutationObserver(atualizar);
+  observador.observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  recursos.forEach(({ atual, maximo }) => {
+    observador.observe(atual, { attributes: true, attributeFilter: ["class"] });
+    observador.observe(maximo, { attributes: true, attributeFilter: ["class"], childList: true, characterData: true, subtree: true });
+  });
+  atualizar();
+  return { atualizar };
+}
 
 function criarInterfaceProgressao({ formulario, chave, atualizarDado, agendarSalvamento, mostrarStatus, atualizarRecursos }) {
   const painel = document.querySelector(".painel-progressao");

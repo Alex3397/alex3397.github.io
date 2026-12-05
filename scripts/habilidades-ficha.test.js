@@ -45,6 +45,7 @@ test("exibe detalhes quando o nome do JSON difere do arquivo, mas rejeita nomes 
   const item = new Elemento();
   item.querySelector = (seletor) => seletor.startsWith(".nome") ? entradas.nome
     : seletor.startsWith(".custo") ? entradas.custo : entradas.descricao;
+  item.closest = () => ({ querySelector: (seletor) => ({ value: seletor.includes("nivel") ? "1" : "" }) });
   const arquivos = [{ type: "file", name: "circulo_de_raizes.json" }];
   let leituras = 0;
   let respostaApi = { ok: true, json: async () => arquivos };
@@ -54,6 +55,7 @@ test("exibe detalhes quando o nome do JSON difere do arquivo, mas rejeita nomes 
   const habilidade = () => ({ nome: "Circuito de Raízes", descricao: "Detalhes", custo: 3, tipoDados: "d8" });
   const contexto = vm.createContext({
     simbolosPopups: { sortear() {} },
+    progressaoClasses: { habilidade: (nome, classe, subclasse, nivel, detalhes) => detalhes },
     document: {
       body: Object.assign(new Elemento(), { classList: { contains: () => false } }),
       createElement: (tipo) => tipo === "dialog" ? dialogo : new Elemento()
@@ -123,6 +125,98 @@ test("busca direta deduplica nomes e expõe falhas em vez de tratar como arquivo
   assert.deepEqual(chamadas, [["luz.json", true]]);
   assert.equal(resultados.length, 1);
   await assert.rejects(habilidades.buscarDiretamente("Luz azul", async () => { throw new Error("rede indisponível"); }), /rede indisponível/);
+});
+
+test("edita os detalhes em um diálogo ligado à habilidade e impede fechamento com valor inválido", () => {
+  class Elemento {
+    constructor(tipo = "") {
+      this.tipo = tipo;
+      this.children = [];
+      this.listeners = {};
+      this.dataset = {};
+      this.validity = { valid: true };
+      this.value = "";
+      this.open = false;
+    }
+    append(...filhos) {
+      filhos.forEach((filho) => { filho.parent = this; this.children.push(filho); });
+    }
+    prepend(...filhos) {
+      filhos.forEach((filho) => { filho.parent = this; });
+      this.children.unshift(...filhos);
+    }
+    addEventListener(tipo, funcao) { this.listeners[tipo] = funcao; }
+    setAttribute() {}
+    showModal() { this.open = true; }
+    close() { this.open = false; }
+    reportValidity() { this.validadeExibida = true; }
+    closest(tipo) { return this.tipo === tipo ? this : this.parent?.closest(tipo); }
+    descendentes() { return this.children.flatMap((filho) => [filho, ...filho.descendentes()]); }
+    querySelector(seletor) {
+      if (seletor === "input:invalid" || seletor === ".detalhes-editaveis input:invalid") {
+        return this.descendentes().find((filho) => filho.tipo === "input" && !filho.validity.valid) || null;
+      }
+      return this.seletores?.[seletor] || null;
+    }
+    querySelectorAll(seletor) {
+      return seletor === ".detalhes-editaveis [data-campo]"
+        ? this.descendentes().filter((filho) => filho.dataset.campo) : [];
+    }
+  }
+  const dialogoLeitura = new Elemento("dialog");
+  dialogoLeitura.seletores = {
+    h2: new Elemento(), ".conteudo-habilidade": new Elemento(),
+    ".menu-ficha-dialog-status": new Elemento(), button: new Elemento()
+  };
+  let primeiroDialogo = true;
+  const contexto = vm.createContext({
+    simbolosPopups: { sortear() {} },
+    document: {
+      body: new Elemento(),
+      createElement(tipo) {
+        if (tipo === "dialog" && primeiroDialogo) {
+          primeiroDialogo = false;
+          return dialogoLeitura;
+        }
+        return new Elemento(tipo);
+      }
+    }
+  });
+  vm.runInContext(fs.readFileSync(path.join(__dirname, "habilidades-ficha.js"), "utf8"), contexto);
+  const lista = new Elemento();
+  const habilidade = new Elemento();
+  const nome = new Elemento("input");
+  nome.value = "Cura";
+  const acoes = new Elemento();
+  habilidade.seletores = {
+    ".nome-habilidade input, .nome-habilidade textarea, .nome-habilidade output": nome,
+    ".custo-habilidade input, .custo-habilidade output": new Elemento("input"),
+    ".descricao-poder textarea, .descricao-poder output": new Elemento("textarea"),
+    ".acoes-habilidade": acoes
+  };
+  habilidade.append(acoes);
+  lista.append(habilidade);
+  const interfaceHabilidades = contexto.criarInterfaceHabilidades(lista, false);
+  interfaceHabilidades.preparar(habilidade);
+  const botao = acoes.children.find((filho) => filho.textContent === "Detalhes");
+  const dialogo = habilidade.children.find((filho) => filho.tipo === "dialog");
+  assert.ok(botao);
+  botao.listeners.click();
+  assert.equal(dialogo.open, true);
+  const campo = dialogo.descendentes().find((filho) => filho.dataset.campo === "quantidadeDadosCura");
+  campo.value = "2";
+  campo.listeners.input();
+  assert.equal(interfaceHabilidades.coletar(habilidade).detalhes.quantidadeDadosCura, 2);
+  const concluir = dialogo.descendentes().find((filho) => filho.textContent === "Concluir");
+  campo.validity.valid = false;
+  concluir.listeners.click();
+  assert.equal(dialogo.open, true);
+  assert.equal(campo.validadeExibida, true);
+  assert.equal(interfaceHabilidades.podeSalvar(), false);
+  campo.validity.valid = true;
+  concluir.listeners.click();
+  assert.equal(dialogo.open, false);
+  assert.equal(interfaceHabilidades.podeSalvar(), true);
 });
 
 test("ajusta a largura de valores não editáveis, inclusive quando estão vazios", () => {

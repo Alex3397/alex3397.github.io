@@ -7,7 +7,7 @@
   <link rel="icon" type="image/svg+xml" href="../favicons/rpg/favicon.svg">
   <title>Escolher Ficha de RPG</title>
   <link rel="stylesheet" href="../css/styles.css?v=18">
-  <link rel="stylesheet" href="../css/ficha-rpg.css?v=39">
+  <link rel="stylesheet" href="../css/ficha-rpg.css?v=52">
   <link rel="stylesheet" href="../css/menu-ficha.css?v=6">
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,13 +16,12 @@
 </head>
 <body class="corpo pagina-menu-ficha">
   <main class="moldura ficha-moldura menu-ficha-moldura">
+    <div class="controle-tela-cheia-menu-ficha">
+      <button class="botao-ficha botao-tela-cheia" type="button" aria-pressed="false">Tela cheia</button>
+      <p class="status-tela-cheia" role="status" hidden></p>
+    </div>
     <div class="cv ficha-cv menu-ficha-cv">
-      <div class="controle-tela-cheia">
-        <button class="botao-ficha botao-tela-cheia" type="button" aria-pressed="false">Tela cheia</button>
-        <p class="status-tela-cheia" role="status" hidden></p>
-      </div>
       <header class="menu-ficha-cabecalho">
-        <a class="menu-ficha-voltar" href="../projetos.html">Voltar aos projetos</a>
         <p class="menu-ficha-etiqueta">Ficha de personagem de RPG</p>
         <h1 id="titulo-menu-ficha">Como você quer continuar?</h1>
         <p>Escolha uma opção para abrir a ficha adequada ao seu papel.</p>
@@ -66,6 +65,7 @@
     </div>
   </dialog>
   <!-- A ordem importa: o menu usa armazenamento, símbolos e repositório inicializados pelos scripts anteriores. -->
+  <script src="../scripts/moldura-simbolos.js?v=2" defer></script>
   <script src="../scripts/tela-cheia.js?v=1" defer></script>
   <script src="../scripts/armazenamento-fichas.js?v=1" defer></script>
   <script src="../scripts/simbolos-popups.js?v=6" defer></script>

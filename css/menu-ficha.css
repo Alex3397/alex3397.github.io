@@ -30,22 +30,13 @@
   margin: 0;
   flex-direction: column;
   justify-content: center;
-  gap: 34px;
+  gap: 15px;
   padding: 30px;
 }
 
 .menu-ficha-cabecalho {
   display: grid;
   gap: 12px;
-}
-
-.menu-ficha-voltar {
-  justify-self: start;
-  margin-bottom: 12px;
-  color: #dfc06c;
-  font-size: 13px;
-  text-decoration-color: rgba(223, 192, 108, 0.5);
-  text-underline-offset: 4px;
 }
 
 .menu-ficha-etiqueta {

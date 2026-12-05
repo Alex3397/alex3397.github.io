@@ -146,8 +146,20 @@ function criarInterfaceHabilidades(lista, jogavel) {
         && Object.values(entradas).some((entrada) => !entrada.classList.contains("valor-npc-revelado"))) return;
     const nome = entradas.nome.value.trim();
     const manual = { nome, custo: entradas.custo.value, descricao: entradas.descricao.value };
+    const aplicarProgressao = (dados) => {
+      if (!jogavel) return dados;
+      const ficha = elemento.closest(".cartao-ficha");
+      if (document.body.classList.contains("ficha-npc-valores-ocultos")
+          && [...ficha.querySelectorAll('.metadado-nivel output, .metadado-classe output, .metadado-subclasse output')]
+            .some((campo) => !campo.classList.contains("valor-npc-revelado"))) return dados;
+      const custo = /^(\d+)\s*(?:pd)?$/i.exec(manual.custo.trim());
+      const valorCusto = custo ? Number(custo[1]) : /^passiv[ao]$/i.test(manual.custo.trim()) ? 0 : manual.custo;
+      return progressaoClasses.habilidade(nome, ficha.querySelector('[name="classe"]').value,
+        ficha.querySelector('[name="subclasse"]').value, ficha.querySelector('[name="nivel"]').value,
+        { ...dados, custo: valorCusto });
+    };
     titulo.textContent = nome || "Habilidade";
-    exibirDetalhes(manual);
+    exibirDetalhes(aplicarProgressao(manual));
     status.textContent = "";
     simbolosPopups.sortear(dialogo);
     dialogo.showModal();
@@ -155,7 +167,7 @@ function criarInterfaceHabilidades(lista, jogavel) {
     const detalhes = detalhesPorElemento.get(elemento);
     // Só reutiliza detalhes salvos quando ainda pertencem à habilidade atualmente nomeada.
     if (detalhes && habilidadesFicha.normalizarNome(detalhes.nome) === habilidadesFicha.normalizarNome(nome)) {
-      exibirDetalhes({ ...detalhes, custo: manual.custo || detalhes.custo, resumo: manual.descricao !== detalhes.descricao ? manual.descricao : "" });
+      exibirDetalhes(aplicarProgressao({ ...detalhes, custo: manual.custo || detalhes.custo, resumo: manual.descricao !== detalhes.descricao ? manual.descricao : "" }));
       return;
     }
     if (!nome) return;
@@ -185,7 +197,7 @@ function criarInterfaceHabilidades(lista, jogavel) {
       }
       const dados = erroCatalogo ? correspondentes[0].dados : await ler(correspondentes[0].name);
       if (atual !== requisicao) return;
-      exibirDetalhes({ ...dados, custo: manual.custo || dados.custo, resumo: manual.descricao !== dados.descricao ? manual.descricao : "" });
+      exibirDetalhes(aplicarProgressao({ ...dados, custo: manual.custo || dados.custo, resumo: manual.descricao !== dados.descricao ? manual.descricao : "" }));
       const avisoNome = habilidadesFicha.normalizarNome(dados.nome) === habilidadesFicha.normalizarNome(nome)
         ? "" : `O arquivo correspondente usa o nome "${dados.nome}".`;
       status.textContent = erroCatalogo
@@ -276,7 +288,7 @@ function criarInterfaceHabilidades(lista, jogavel) {
     const entradas = campos(elemento);
     if (jogavel) {
       Object.values(entradas).forEach((entrada) => {
-        entrada.title = "Clique ou pressione Enter para ver os detalhes; use Editar personagem para alterar.";
+        entrada.title = "Clique para ver os detalhes; mantenha pressionado ou use Shift + Enter para selecionar.";
         entrada.addEventListener("click", () => abrirDetalhes(elemento));
         entrada.addEventListener("keydown", (evento) => {
           if (evento.key === "Enter" || evento.key === " ") {
@@ -295,11 +307,36 @@ function criarInterfaceHabilidades(lista, jogavel) {
         detalhes.nome = entradas.nome.value;
         detalhes.descricao = entradas.descricao.value;
       }));
-      const detalhes = document.createElement("details");
-      detalhes.className = "detalhes-editaveis";
-      const resumo = document.createElement("summary");
-      resumo.textContent = "Detalhes da habilidade";
-      detalhes.append(resumo);
+      const detalhes = document.createElement("dialog");
+      detalhes.className = "menu-ficha-dialog dialogo-habilidade detalhes-editaveis";
+      detalhes.setAttribute("aria-label", "Detalhes da habilidade");
+      const conteudoEditor = document.createElement("div");
+      conteudoEditor.className = "menu-ficha-dialog-conteudo";
+      const fechar = document.createElement("button");
+      fechar.type = "button";
+      fechar.className = "menu-ficha-dialog-fechar";
+      fechar.setAttribute("aria-label", "Fechar detalhes da habilidade");
+      fechar.textContent = "×";
+      const tituloEditor = document.createElement("h2");
+      tituloEditor.textContent = "Detalhes da habilidade";
+      conteudoEditor.append(fechar, tituloEditor);
+      detalhes.append(conteudoEditor);
+      function fecharEditor() {
+        const invalido = detalhes.querySelector("input:invalid");
+        if (invalido) {
+          invalido.reportValidity();
+          return;
+        }
+        detalhes.close();
+      }
+      fechar.addEventListener("click", fecharEditor);
+      detalhes.addEventListener("cancel", (evento) => {
+        evento.preventDefault();
+        fecharEditor();
+      });
+      detalhes.addEventListener("click", (evento) => {
+        if (evento.target === detalhes) fecharEditor();
+      });
       camposDetalhes.forEach(([chave, rotulo, tipo]) => {
         const label = document.createElement("label");
         label.textContent = rotulo;
@@ -322,15 +359,31 @@ function criarInterfaceHabilidades(lista, jogavel) {
           detalhesPorElemento.set(elemento, dados);
         });
         label.append(entrada);
-        detalhes.append(label);
+        conteudoEditor.append(label);
       });
+      const concluir = document.createElement("button");
+      concluir.type = "button";
+      concluir.className = "menu-ficha-dialog-confirmar";
+      concluir.textContent = "Concluir";
+      concluir.addEventListener("click", fecharEditor);
+      conteudoEditor.append(concluir);
       elemento.append(detalhes);
       const botao = document.createElement("button");
       botao.type = "button";
       botao.className = "botao-remover-habilidade";
       botao.textContent = "Escolher do repositório";
       botao.addEventListener("click", () => escolher(elemento));
-      elemento.querySelector(".acoes-habilidade").prepend(botao);
+      const botaoDetalhes = document.createElement("button");
+      botaoDetalhes.type = "button";
+      botaoDetalhes.className = "botao-remover-habilidade";
+      botaoDetalhes.textContent = "Detalhes";
+      botaoDetalhes.setAttribute("aria-label", "Detalhes da habilidade");
+      botaoDetalhes.addEventListener("click", () => {
+        tituloEditor.textContent = entradas.nome.value.trim() || "Detalhes da habilidade";
+        simbolosPopups.sortear(detalhes);
+        detalhes.showModal();
+      });
+      elemento.querySelector(".acoes-habilidade").prepend(botao, botaoDetalhes);
     }
   }
 
@@ -345,7 +398,11 @@ function criarInterfaceHabilidades(lista, jogavel) {
     podeSalvar: () => {
       const invalido = lista.querySelector(".detalhes-editaveis input:invalid");
       if (!invalido) return true;
-      invalido.closest("details").open = true;
+      const dialogoEditor = invalido.closest("dialog");
+      if (!dialogoEditor.open) {
+        simbolosPopups.sortear(dialogoEditor);
+        dialogoEditor.showModal();
+      }
       invalido.reportValidity();
       return false;
     },

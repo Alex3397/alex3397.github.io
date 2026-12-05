@@ -78,6 +78,11 @@ test("instala mesmo quando o CSS repete URLs de fontes", async () => {
   ambienteTeste.eventos.install({ waitUntil(promessa) { instalacao = promessa; } });
   await instalacao;
   assert.ok(ambienteTeste.arquivosPrecache.includes("https://site.test/scripts/tela-cheia.js"));
+  assert.ok(ambienteTeste.arquivosPrecache.includes("https://site.test/scripts/moldura-simbolos.js"));
+  assert.ok(ambienteTeste.arquivosPrecache.includes("https://site.test/rpg/rituais/fundo-moldura.webp"));
+  for (const letra of "abcdefghijklmnopqrstuvwxyz") {
+    assert.ok(ambienteTeste.arquivosPrecache.includes(`https://site.test/rpg/rituais/alfabeto/simbolo-${letra}.svg`));
+  }
 });
 
 test("não intercepta nem armazena requisições autenticadas ao GitHub", () => {

@@ -1,5 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
 const equipamentos = require("./equipamentos-ficha.js");
 const progressao = require("./progressao-ficha.js");
 
@@ -19,6 +21,58 @@ test("aceita fichas anteriores e valida equipamentos e seleção", () => {
   assert.equal(equipamentos.valido({ ...dados, armaduras: [{ nome: "Cota", bonus: "" }] }), false);
   assert.equal(equipamentos.valido({ ...dados, armas: [{ nome: "Espada", bonus: "-1" }] }), false);
   assert.equal(equipamentos.valido({ ...dados, rituais: [{ nome: "Ritual", bonus: "2" }] }), true);
+});
+
+test("a armadura equipada do NPC aponta para um item existente", () => {
+  const ficha = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "rpg", "npcs", "ficha-lev-davidovich-bronstein.json"), "utf8"));
+  assert.equal(equipamentos.valido(ficha.equipamentos), true);
+});
+
+test("preserva imagens de equipamentos e rejeita dados de imagem inseguros", () => {
+  const imagem = "data:image/png;base64,AAAA";
+  for (const tipo of ["armas", "rituais", "armaduras"]) {
+    const item = { nome: "Item", bonus: "1", imagem };
+    const dados = { ...equipamentos.vazio(), [tipo]: [item] };
+    assert.equal(equipamentos.valido(dados), true);
+    assert.deepEqual(equipamentos.unificarDados(item), item);
+    for (const invalida of [null, 42, "https://example.com/imagem.png", "data:image/svg+xml;base64,AAAA", "data:text/html;base64,AAAA"]) {
+      assert.equal(equipamentos.valido({ ...dados, [tipo]: [{ ...item, imagem: invalida }] }), false);
+    }
+  }
+});
+
+test("apresenta efeitos e bônus do equipamento sem exibir JSON ou imagem", () => {
+  const detalhes = equipamentos.detalhesInformativos({
+    descricao: "Uma magia", resistencia: { teste: "Vigor", dificuldade: 12 },
+    efeito: "Atordoa", bonusPericia: { nome: "Luta", bonus: 2 },
+    propriedades: ["Vampírica", "Leve"], porcentagemRouboVida: 25,
+    dano: { dados: "1d6", tipo: "cortante", bonus: 1 }, imagem: "data:image/png;base64,AAAA"
+  });
+  assert.deepEqual(detalhes, [
+    ["Descrição", "Uma magia"], ["Tipo de dano", "cortante"], ["Propriedades", "Vampírica, Leve"],
+    ["Roubo de vida", "25%"], ["Resistência", "Vigor · dificuldade 12"], ["Efeito", "Atordoa"],
+    ["Bônus de perícia", "Luta +2"]
+  ]);
+  assert.deepEqual(equipamentos.detalhesInformativos({ resistencia: "Teste de Vigor", rodadas: "3" }),
+    [["Resistência", "Teste de Vigor"], ["Rodadas", "3"]]);
+});
+
+test("resume valores de armas, rituais e armaduras sem confundir bônus legados", () => {
+  const resumo = (tipo, item) => Object.fromEntries(equipamentos.resumoEquipamento(tipo, item));
+  assert.deepEqual(resumo("armas", { pericia: "Luta", dano: { dados: "2d6", bonus: 3 } }),
+    { "Perícia": "Luta", "Dados de dano": "2d6", "Bônus de dano": "3" });
+  assert.deepEqual(resumo("armaduras", { reducaoDano: 2, penalidades: ["Furtividade", "Esquiva"] }),
+    { "Redução de dano": "2", Penalidades: "Furtividade, Esquiva" });
+  assert.deepEqual(resumo("rituais", { custo: 2, isDano: true, isCura: true, quantidadeDadosDano: 3,
+    quantidadeDadosCura: 2, tipoDados: "d8", bonusDano: 5, bonusCura: 4, resistencia: { teste: "Vigor", dificuldade: 12 } }),
+  { Custo: "2", "Dados de dano": "3d8", "Bônus de dano": "5", "Dados de cura": "2d8",
+    "Bônus de cura": "4", "Teste de resistência": "Vigor", Dificuldade: "12" });
+  const legado = resumo("rituais", { bonus: "3", tipoEfeito: "cura", dano: "2d6", resistencia: "Vigor" });
+  assert.equal(legado["Dados de dano"], "—");
+  assert.equal(legado["Dados de cura"], "2d6");
+  assert.equal(legado["Bônus de cura"], "—");
+  assert.equal(legado["Teste de resistência"], "Vigor");
+  assert.equal(resumo("rituais", { isDano: true, quantidadeDadosDano: 2 })["Dados de dano"], "2 (tipo não informado)");
 });
 
 test("aceita os detalhes comuns e rejeita valores inválidos em qualquer equipamento", () => {

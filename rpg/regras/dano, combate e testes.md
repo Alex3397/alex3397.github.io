@@ -3,7 +3,7 @@
 ## 1. Rolagens de Ataque
 
 * Sempre que as perícias **Pontaria**, **Luta** ou **Bruxaria** forem roladas, o teste é considerado uma **rolagem de ataque** e gera cálculo de dano mesmo que não acerte o alvo.
-* O **dano é calculado à parte** do resultado de sucesso da rolagem de acerto (não se soma a dificuldade ou o resultado final do teste ao dano).
+* O **dano de ataque com arma ou ritual é calculado à parte** do resultado de sucesso da rolagem (não se soma a dificuldade ou o resultado final do teste a esse dano). Como exceção, o dano e a cura de cada habilidade selecionada somam o resultado final do teste uma vez; sem teste, não há essa parcela.
 
 ---
 

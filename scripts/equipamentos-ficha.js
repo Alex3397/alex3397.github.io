@@ -7,6 +7,10 @@ const equipamentosFicha = (() => {
   const arquivosBrutos = "https://raw.githubusercontent.com/Alex3397/alex3397.github.io/master/rpg/equipamentos";
   const origensCatalogo = new WeakMap();
 
+  function imagemValida(imagem) {
+    return imagem === undefined || /^data:image\/(?:png|jpeg|webp|gif);base64,[a-z0-9+/=\r\n]+$/i.test(imagem);
+  }
+
   function vazio() {
     return { armas: [], rituais: [], armaduras: [], armaduraEquipada: null, defesaSemArmadura: "" };
   }
@@ -45,7 +49,7 @@ const equipamentosFicha = (() => {
     }
     if (!Object.entries(campos).every(([tipo, nomes]) => Array.isArray(dados[tipo])
       && dados[tipo].every((item) => item && typeof item === "object" && !Array.isArray(item)
-        && typeof item.nome === "string"
+        && typeof item.nome === "string" && imagemValida(item.imagem)
         && (!novoFormato(tipo, item) || formatoPublico(tipo, item))
         && (item.bonus !== undefined
           || (tipo === "armas" && item.dano && typeof item.dano === "object")
@@ -146,6 +150,67 @@ const equipamentosFicha = (() => {
       temDano: !curaAntiga, temCura: curaAntiga || Boolean(curaSeparada) };
   }
 
+  function detalhesInformativos(item) {
+    const linhas = [];
+    function incluir(rotulo, valor) {
+      if (valor !== undefined && valor !== null && valor !== "") linhas.push([rotulo, String(valor)]);
+    }
+    incluir("Descrição", item.descricao);
+    incluir("Categoria", item.categoria);
+    incluir("Perícia", item.pericia);
+    incluir("Alcance", item.alcance);
+    if (item.dano && typeof item.dano === "object") incluir("Tipo de dano", item.dano.tipo);
+    if (Array.isArray(item.propriedades) && item.propriedades.length) incluir("Propriedades", item.propriedades.join(", "));
+    if (item.porcentagemRouboVida) incluir("Roubo de vida", `${item.porcentagemRouboVida}%`);
+    incluir("Custo", item.custo);
+    if (item.resistencia && typeof item.resistencia === "object") {
+      const { teste, dificuldade } = item.resistencia;
+      incluir("Resistência", [teste, dificuldade === undefined ? "" : `dificuldade ${dificuldade}`].filter(Boolean).join(" · "));
+    } else incluir("Resistência", item.resistencia);
+    incluir("Efeito", item.efeito);
+    incluir("Duração", item.duracao);
+    incluir("Rodadas", item.rodadas);
+    if (item.bonusArmadura) incluir("Bônus de armadura", item.bonusArmadura);
+    for (const [campo, rotulo] of [["bonusPericia", "Bônus de perícia"], ["bonusAtributo", "Bônus de atributo"]]) {
+      const bonus = item[campo];
+      if (bonus && (bonus.nome || bonus.bonus)) incluir(rotulo, [bonus.nome, `+${bonus.bonus || 0}`].filter(Boolean).join(" "));
+    }
+    return linhas;
+  }
+
+  function resumoEquipamento(tipo, item) {
+    const linhas = [];
+    const incluir = (rotulo, valor) => linhas.push([rotulo, valor === undefined || valor === null || valor === "" ? "—" : String(valor)]);
+    if (tipo === "armas") {
+      const dano = item.dano && typeof item.dano === "object" ? item.dano : null;
+      incluir("Perícia", item.pericia);
+      incluir("Dados de dano", dano ? dano.dados : item.dano);
+      incluir("Bônus de dano", dano ? dano.bonus : undefined);
+    } else if (tipo === "armaduras") {
+      incluir("Redução de dano", item.reducaoDano === undefined ? item.bonus : item.reducaoDano);
+      incluir("Penalidades", Array.isArray(item.penalidades) && item.penalidades.length ? item.penalidades.join(", ") : "Nenhuma");
+    } else {
+      incluir("Custo", item.custo);
+      if (novoFormato(tipo, item)) {
+        const dados = (ativo, quantidade) => ativo && quantidade ? `${quantidade}${item.tipoDados || " (tipo não informado)"}` : "—";
+        incluir("Dados de dano", dados(item.isDano, item.quantidadeDadosDano));
+        incluir("Bônus de dano", item.isDano ? item.bonusDano : undefined);
+        incluir("Dados de cura", dados(item.isCura, item.quantidadeDadosCura));
+        incluir("Bônus de cura", item.isCura ? item.bonusCura : undefined);
+      } else {
+        const curaAntiga = item.tipoEfeito === "cura" && !item.cura;
+        incluir("Dados de dano", curaAntiga ? "" : item.dano);
+        incluir("Bônus de dano", undefined);
+        incluir("Dados de cura", curaAntiga ? item.dano : item.cura);
+        incluir("Bônus de cura", undefined);
+      }
+      const resistencia = item.resistencia;
+      incluir("Teste de resistência", resistencia && typeof resistencia === "object" ? resistencia.teste : resistencia);
+      incluir("Dificuldade", resistencia && typeof resistencia === "object" ? resistencia.dificuldade : undefined);
+    }
+    return linhas;
+  }
+
   async function carregarCatalogo(tipo, buscar = fetch) {
     if (!diretorios[tipo]) throw new Error("Tipo de catálogo desconhecido.");
     async function json(url) {
@@ -189,7 +254,7 @@ const equipamentosFicha = (() => {
   }
 
   return { campos, vazio, valido, interpretarDano, rolarDano, unificarDados, dadosCombinadosLegados, dadosRolagem,
-    carregarCatalogo, origemCatalogo: (item) => origensCatalogo.get(item), novoFormato, ErroDadosDano };
+    carregarCatalogo, origemCatalogo: (item) => origensCatalogo.get(item), novoFormato, imagemValida, detalhesInformativos, resumoEquipamento, ErroDadosDano };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = equipamentosFicha;
@@ -289,6 +354,7 @@ function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa
     rodadas: "Duração de rodadas", resistencia: "Condição de resistência"
   };
   const listas = {};
+  const leiturasImagem = new WeakMap();
   const status = raiz.querySelector(".status-equipamentos");
   const seletorArmadura = raiz.querySelector(".armadura-equipada");
   let dados = equipamentosFicha.vazio();
@@ -306,7 +372,7 @@ function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa
     armas: [["nome", "Nome"], ["descricao", "Descrição", "texto"], ["categoria", "Categoria"], ["pericia", "Perícia"],
       ["alcance", "Alcance"], ["dano.dados", "Dados de dano", "dados"], ["dano.tipo", "Tipo de dano"],
       ["dano.bonus", "Bônus de dano", "numero"], ["propriedades", "Propriedades (uma por linha)", "lista"],
-      ["porcentagemRouboVida", "Roubo de vida (%)", "numero"], ["peso", "Peso", "numero"], ["preco", "Preço", "numero"]],
+      ["porcentagemRouboVida", "Roubo de vida (%)", "numero"], ["peso", "Peso", "numero"]],
     rituais: [["nome", "Nome"], ["descricao", "Descrição", "texto"], ["custo", "Custo", "numero"],
       ["resistencia.teste", "Teste de resistência"], ["resistencia.dificuldade", "Dificuldade da resistência", "numeroOpcional"],
       ["isDano", "Causa dano", "booleano"], ["isCura", "Causa cura", "booleano"],
@@ -317,7 +383,7 @@ function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa
       ["bonusAtributo.bonus", "Bônus de atributo", "numero"], ["efeito", "Efeito", "texto"], ["duracao", "Duração"]],
     armaduras: [["nome", "Nome"], ["descricao", "Descrição", "texto"], ["categoria", "Categoria"],
       ["reducaoDano", "Redução de dano / Defesa", "numero"], ["caracteristicas", "Características (uma por linha)", "lista"],
-      ["penalidades", "Penalidades (uma por linha)", "lista"], ["peso", "Peso", "numero"], ["preco", "Preço", "numero"]]
+      ["penalidades", "Penalidades (uma por linha)", "lista"], ["peso", "Peso", "numero"]]
   };
   const novoFormato = equipamentosFicha.novoFormato;
 
@@ -340,11 +406,146 @@ function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa
   }
 
   function criarItem(tipo, item, indice) {
-    const bloco = document.createElement("fieldset");
+    const bloco = document.createElement("article");
     bloco.className = "item-equipamento";
-    const legenda = document.createElement("legend");
-    legenda.textContent = `${singular[tipo]} ${indice + 1}`;
-    bloco.append(legenda);
+    const cabecalho = document.createElement("div");
+    cabecalho.className = "cabecalho-equipamento";
+    const moldura = document.createElement("div");
+    moldura.className = "imagem-equipamento";
+    const imagem = document.createElement("img");
+    imagem.alt = "";
+    const semImagem = document.createElement("span");
+    semImagem.textContent = "Sem imagem";
+    moldura.append(imagem, semImagem);
+    const identificacao = document.createElement("div");
+    identificacao.className = "identificacao-equipamento";
+    const categoria = document.createElement("span");
+    categoria.className = "categoria-equipamento";
+    categoria.textContent = singular[tipo];
+    const titulo = document.createElement("h4");
+    const resumoValores = document.createElement("dl");
+    resumoValores.className = "resumo-equipamento";
+    function atualizarResumo() {
+      titulo.textContent = item.nome || `${singular[tipo]} ${indice + 1}`;
+      resumoValores.replaceChildren(...equipamentosFicha.resumoEquipamento(tipo, item).map(([nome, valor]) => {
+        const entrada = document.createElement("div");
+        const rotulo = document.createElement("dt");
+        const conteudo = document.createElement("dd");
+        rotulo.textContent = nome;
+        conteudo.textContent = valor;
+        entrada.append(rotulo, conteudo);
+        return entrada;
+      }));
+    }
+    function atualizarImagem() {
+      imagem.hidden = !item.imagem;
+      semImagem.hidden = Boolean(item.imagem);
+      if (item.imagem) imagem.src = item.imagem;
+      else imagem.removeAttribute("src");
+    }
+    atualizarResumo();
+    atualizarImagem();
+    identificacao.append(categoria, titulo, resumoValores);
+    cabecalho.append(moldura, identificacao);
+    bloco.append(cabecalho);
+
+    const detalhes = document.createElement("dialog");
+    detalhes.className = "menu-ficha-dialog dialogo-equipamento";
+    detalhes.setAttribute("aria-label", `Detalhes de ${singular[tipo].toLowerCase()} ${indice + 1}`);
+    const conteudoDialogo = document.createElement("div");
+    conteudoDialogo.className = "menu-ficha-dialog-conteudo";
+    const fechar = document.createElement("button");
+    fechar.type = "button";
+    fechar.className = "menu-ficha-dialog-fechar";
+    fechar.setAttribute("aria-label", "Fechar detalhes");
+    fechar.textContent = "×";
+    const tituloDialogo = document.createElement("h2");
+    tituloDialogo.textContent = `Detalhes e edição — ${singular[tipo]}`;
+    const camposItem = document.createElement("div");
+    camposItem.className = "campos-equipamento";
+    function fecharDetalhes() {
+      const invalido = detalhes.querySelector('input[type="number"]:invalid');
+      if (invalido) {
+        invalido.reportValidity();
+        return;
+      }
+      detalhes.close();
+    }
+    fechar.addEventListener("click", fecharDetalhes);
+    detalhes.addEventListener("cancel", (evento) => {
+      evento.preventDefault();
+      fecharDetalhes();
+    });
+    const concluir = document.createElement("button");
+    concluir.type = "button";
+    concluir.textContent = "Concluir";
+    concluir.addEventListener("click", fecharDetalhes);
+    conteudoDialogo.append(fechar, tituloDialogo, camposItem, concluir);
+    detalhes.append(conteudoDialogo);
+    const abrir = document.createElement("button");
+    abrir.type = "button";
+    abrir.className = "abrir-detalhes-equipamento";
+    abrir.textContent = "Detalhes e edição";
+    abrir.setAttribute("aria-label", `Detalhes e edição de ${singular[tipo].toLowerCase()} ${indice + 1}`);
+    abrir.addEventListener("click", () => {
+      simbolosPopups.sortear(detalhes);
+      detalhes.showModal();
+    });
+    bloco.append(abrir, detalhes);
+
+    const labelImagem = document.createElement("label");
+    labelImagem.textContent = "Imagem do item (PNG, JPEG, WebP ou GIF; até 3 MB)";
+    const arquivoImagem = document.createElement("input");
+    arquivoImagem.type = "file";
+    arquivoImagem.accept = "image/png,image/jpeg,image/webp,image/gif";
+    arquivoImagem.addEventListener("change", () => {
+      const arquivo = arquivoImagem.files[0];
+      if (!arquivo) return;
+      const leitura = (leiturasImagem.get(item) || 0) + 1;
+      leiturasImagem.set(item, leitura);
+      arquivoImagem.value = "";
+      if (!["image/png", "image/jpeg", "image/webp", "image/gif"].includes(arquivo.type) || arquivo.size > 3 * 1024 * 1024) {
+        status.textContent = "Escolha uma imagem PNG, JPEG, WebP ou GIF de até 3 MB.";
+        return;
+      }
+      const leitor = new FileReader();
+      leitor.addEventListener("error", () => {
+        if (leitura === leiturasImagem.get(item) && dados[tipo].includes(item)) status.textContent = "Não foi possível carregar a imagem do item.";
+      });
+      leitor.addEventListener("load", () => {
+        if (leitura !== leiturasImagem.get(item) || !dados[tipo].includes(item)) return;
+        if (typeof leitor.result !== "string" || !equipamentosFicha.imagemValida(leitor.result)) {
+          status.textContent = "O arquivo selecionado não é uma imagem válida.";
+          return;
+        }
+        const teste = new Image();
+        teste.onload = () => {
+          if (leitura !== leiturasImagem.get(item) || !dados[tipo].includes(item)) return;
+          item.imagem = leitor.result;
+          if (bloco.isConnected) atualizarImagem();
+          else renderizar();
+          status.textContent = "";
+          aoAlterar();
+        };
+        teste.onerror = () => {
+          if (leitura === leiturasImagem.get(item) && dados[tipo].includes(item)) status.textContent = "O arquivo selecionado não é uma imagem válida.";
+        };
+        teste.src = leitor.result;
+      });
+      leitor.readAsDataURL(arquivo);
+    });
+    labelImagem.append(arquivoImagem);
+    const removerImagem = document.createElement("button");
+    removerImagem.type = "button";
+    removerImagem.textContent = "Remover imagem";
+    removerImagem.addEventListener("click", () => {
+      leiturasImagem.set(item, (leiturasImagem.get(item) || 0) + 1);
+      delete item.imagem;
+      atualizarImagem();
+      status.textContent = "";
+      aoAlterar();
+    });
+    camposItem.append(labelImagem, removerImagem);
 
     if (tipo === "armaduras") {
       const label = document.createElement("label");
@@ -355,7 +556,7 @@ function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa
       marcar.checked = dados.armaduraEquipada === indice;
       marcar.addEventListener("change", () => selecionarArmadura(marcar.checked ? indice : null));
       label.append(marcar, document.createTextNode("Equipada"));
-      bloco.append(label);
+      camposItem.append(label);
     }
 
     if (tipo === "rituais" && !novoFormato(tipo, item)) {
@@ -368,10 +569,11 @@ function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa
       seletor.value = item.tipoEfeito || "dano";
       seletor.addEventListener("change", () => {
         item.tipoEfeito = seletor.value;
+        atualizarResumo();
         aoAlterar();
       });
       label.append(seletor);
-      bloco.append(label);
+      camposItem.append(label);
     }
 
     if (novoFormato(tipo, item)) {
@@ -387,11 +589,12 @@ function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa
         };
         if (formato === "dados") {
           const proxy = { dano: obter() || "" };
-          bloco.append(criarCampoDadosDano(proxy, () => { definir(proxy.dano); aoAlterar(); }));
+          camposItem.append(criarCampoDadosDano(proxy, () => { definir(proxy.dano); atualizarResumo(); aoAlterar(); }));
           return;
         }
         const label = document.createElement("label");
         label.textContent = titulo;
+        if (formato === "texto" || formato === "lista") label.className = "campo-equipamento-amplo";
         const entrada = document.createElement(formato === "texto" || formato === "lista" ? "textarea" : "input");
         if (formato === "booleano") {
           entrada.type = "checkbox";
@@ -415,20 +618,22 @@ function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa
           if (formato === "numeroOpcional" && valor === null) {
             if (item[partes[0]]) delete item[partes[0]][partes[1]];
           } else definir(valor);
+          atualizarResumo();
           if (tipo === "armaduras" && caminho === "nome") atualizarSeletor();
           if (tipo === "armaduras" && caminho === "reducaoDano" && dados.armaduraEquipada === indice) atualizarDefesa();
           aoAlterar();
         });
         label.append(entrada);
-        bloco.append(label);
+        camposItem.append(label);
       });
     } else equipamentosFicha.campos[tipo].forEach((campo) => {
       if (campo === "dano") {
-        bloco.append(criarCampoDadosDano(item, aoAlterar));
+        camposItem.append(criarCampoDadosDano(item, () => { atualizarResumo(); aoAlterar(); }));
         return;
       }
       const label = document.createElement("label");
       label.textContent = rotulos[campo];
+      if (["resistencia", "efeito", "rodadas"].includes(campo)) label.className = "campo-equipamento-amplo";
       const entrada = document.createElement(["resistencia", "efeito", "rodadas"].includes(campo) ? "textarea" : "input");
       if (campo === "bonus") {
         entrada.type = "number";
@@ -441,6 +646,7 @@ function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa
       entrada.value = item[campo] === undefined ? "" : item[campo];
       entrada.addEventListener("input", () => {
         item[campo] = entrada.value;
+        atualizarResumo();
         if (tipo === "armaduras" && campo === "nome") atualizarSeletor();
         if (tipo === "armaduras" && campo === "bonus" && dados.armaduraEquipada === indice) atualizarDefesa();
         status.textContent = campo === "bonus" && !entrada.validity.valid ? "Informe um bônus inteiro não negativo." : "";
@@ -448,25 +654,15 @@ function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa
       });
 
       label.append(entrada);
-      bloco.append(label);
+      camposItem.append(label);
     });
 
     if (!novoFormato(tipo, item) && (tipo === "rituais" || item.cura !== undefined)) {
       const campoCura = { dano: item.cura || "" };
       const tituloCura = document.createElement("p");
       tituloCura.textContent = tipo === "rituais" ? "Dados de cura (legado)" : "Dados adicionais legados (somados ao dano)";
-      bloco.append(tituloCura, criarCampoDadosDano(campoCura, () => { item.cura = campoCura.dano; aoAlterar(); }));
+      camposItem.append(tituloCura, criarCampoDadosDano(campoCura, () => { item.cura = campoCura.dano; atualizarResumo(); aoAlterar(); }));
     }
-
-    const informacoes = document.createElement("details");
-    const resumo = document.createElement("summary");
-    resumo.textContent = "Todas as informações do item";
-    const conteudoInformacoes = document.createElement("pre");
-    informacoes.addEventListener("toggle", () => {
-      if (informacoes.open) conteudoInformacoes.textContent = JSON.stringify(item, null, 2);
-    });
-    informacoes.append(resumo, conteudoInformacoes);
-    bloco.append(informacoes);
 
     const remover = document.createElement("button");
     remover.type = "button";
@@ -484,7 +680,7 @@ function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa
       atualizarDefesa();
       aoAlterar();
     });
-    bloco.append(remover);
+    camposItem.append(remover);
     return bloco;
   }
 
@@ -497,6 +693,7 @@ function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa
 
   Object.keys(nomes).forEach((tipo) => {
     const secao = document.createElement("section");
+    secao.className = "secao-equipamentos";
     const titulo = document.createElement("h3");
     titulo.textContent = nomes[tipo];
     const lista = document.createElement("div");
@@ -586,8 +783,17 @@ function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa
     if (invalido || !equipamentosFicha.valido(dados)) {
       status.textContent = "Corrija os campos inválidos dos equipamentos antes de salvar.";
       raiz.open = true;
+      if (invalido) {
+        const dialogo = invalido.closest("dialog");
+        if (dialogo && !dialogo.open) {
+          simbolosPopups.sortear(dialogo);
+          dialogo.showModal();
+        }
+        invalido.reportValidity();
+      }
       return false;
     }
+    if (status.textContent === "Corrija os campos inválidos dos equipamentos antes de salvar.") status.textContent = "";
     return true;
   }
 
