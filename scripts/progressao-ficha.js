@@ -21,6 +21,14 @@ const progressaoFicha = (() => {
     return null;
   }
 
+  function estadoSanidade(atual, maximo) {
+    const estado = estadoRecurso(atual, maximo);
+    if (estado === "critico") return "colapso";
+    if (Number(atual) === 1 && String(maximo).trim() !== ""
+      && Number.isFinite(Number(maximo)) && Number(maximo) >= 1) return "critico";
+    return estado;
+  }
+
   function quantidadeDados(valor) {
     if (!valorValido(valor)) throw new Error("O valor do dado deve ser par entre 2 e 20.");
     return Math.floor(Number(valor) / 4) + 1;
@@ -190,7 +198,7 @@ const progressaoFicha = (() => {
     return { aberto, pontosAtributos, pontosPericias, irregular: situacao.irregular, precisaAtencao };
   }
 
-  return { nivelValido, valorValido, estadoRecurso, quantidadeDados, calcularRolagem, calcularDano, calcularDadosDano, calcularEfeitoHabilidade, identificarCriticos, comNivel, analisar, calcularRecursos, ajustarAtual, aplicarEfeitoRecurso, ErroRecurso, estadoPainel };
+  return { nivelValido, valorValido, estadoRecurso, estadoSanidade, quantidadeDados, calcularRolagem, calcularDano, calcularDadosDano, calcularEfeitoHabilidade, identificarCriticos, comNivel, analisar, calcularRecursos, ajustarAtual, aplicarEfeitoRecurso, ErroRecurso, estadoPainel };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = progressaoFicha;
@@ -205,10 +213,15 @@ function criarIndicadoresEstado(formulario) {
     recursos.forEach(({ nome, atual, maximo }) => {
       const oculto = document.body.classList.contains("ficha-npc-valores-ocultos")
         && (!atual.classList.contains("valor-npc-revelado") || !maximo.classList.contains("valor-npc-revelado"));
-      const estado = oculto ? null : progressaoFicha.estadoRecurso(atual.value, maximo.value);
+      const estado = oculto ? null : (nome === "vida" ? progressaoFicha.estadoRecurso : progressaoFicha.estadoSanidade)(atual.value, maximo.value);
       const chave = `estado${nome === "vida" ? "Vida" : "Sanidade"}`;
       if (estado && formulario.dataset[chave] !== estado) formulario.dataset[chave] = estado;
       else if (!estado && chave in formulario.dataset) delete formulario.dataset[chave];
+      if (nome === "vida") {
+        const sangrando = estado && Number(atual.value) / Number(maximo.value) < 0.25;
+        if (sangrando && !("sangueRetrato" in formulario.dataset)) formulario.dataset.sangueRetrato = "";
+        else if (!sangrando && "sangueRetrato" in formulario.dataset) delete formulario.dataset.sangueRetrato;
+      }
     });
   }
   formulario.addEventListener("input", (evento) => {

@@ -564,7 +564,7 @@
   border-color: rgba(194, 110, 255, 0.85);
   background: radial-gradient(ellipse, transparent 48%, rgba(80, 8, 118, 0.42) 100%);
   box-shadow: inset 0 0 55px 15px rgba(124, 34, 194, 0.78);
-  animation: pulsar-sanidade 5s ease-in-out infinite;
+  animation: pulsar-sanidade var(--duracao-pulso-sanidade, 5s) ease-in-out infinite;
 }
 
 .cartao-ficha[data-estado-vida] .preview-retrato {
@@ -616,10 +616,20 @@
   pointer-events: none;
   /* Gotas de sangue na tela quando a vida está baixa ou crítica */
   background-image:
-    radial-gradient(ellipse 5px 85px at 14% 50%, rgba(152, 0, 14, 0.85), transparent 95%),
-    radial-gradient(ellipse 7px 110px at 83% 50%, rgba(135, 0, 12, 0.8), transparent 95%),
+    radial-gradient(ellipse 50% 100% at 50% 100%, rgba(152, 0, 14, 0.9) 90%, transparent 100%),
+    radial-gradient(ellipse, rgba(152, 0, 14, 0.95) 60%, transparent 72%),
+    radial-gradient(ellipse 50% 100% at 50% 100%, rgba(135, 0, 12, 0.9) 90%, transparent 100%),
+    radial-gradient(ellipse, rgba(135, 0, 12, 0.95) 60%, transparent 72%),
+    radial-gradient(ellipse 50% 100% at 50% 100%, rgba(152, 0, 14, 0.9) 90%, transparent 100%),
+    radial-gradient(ellipse, rgba(152, 0, 14, 0.95) 60%, transparent 72%),
+    radial-gradient(ellipse 50% 100% at 50% 100%, rgba(135, 0, 12, 0.9) 90%, transparent 100%),
+    radial-gradient(ellipse, rgba(135, 0, 12, 0.95) 60%, transparent 72%),
+    radial-gradient(ellipse 50% 100% at 50% 100%, rgba(152, 0, 14, 0.9) 90%, transparent 100%),
+    radial-gradient(ellipse, rgba(152, 0, 14, 0.95) 60%, transparent 72%),
+    radial-gradient(ellipse 50% 100% at 50% 100%, rgba(135, 0, 12, 0.9) 90%, transparent 100%),
+    radial-gradient(ellipse, rgba(135, 0, 12, 0.95) 60%, transparent 72%),
     radial-gradient(ellipse, transparent 56%, rgba(80, 0, 9, 0.48) 100%);
-  background-size: 100% 180px, 100% 230px, 100% 100%;
+  background-size: 18px 90px, 26px 34px, 21px 125px, 30px 38px, 17px 105px, 25px 32px, 20px 115px, 29px 36px, 21px 135px, 30px 38px, 16px 100px, 24px 32px, 100% 100%;
   background-repeat: no-repeat;
   animation: sangue-na-tela 12s linear infinite;
 }
@@ -627,8 +637,18 @@
 /* Gotas de sangue na tela quando a vida está crítica */
 .ficha-pagina:has(.cartao-ficha[data-estado-vida="critico"])::after {
   background-image:
-    radial-gradient(ellipse 7px 85px at 14% 50%, rgba(168, 0, 14, 0.95), transparent 95%),
-    radial-gradient(ellipse 9px 110px at 83% 50%, rgba(150, 0, 12, 0.9), transparent 95%),
+    radial-gradient(ellipse 50% 100% at 50% 100%, #a8000e 90%, transparent 100%),
+    radial-gradient(ellipse, #a8000e 60%, transparent 72%),
+    radial-gradient(ellipse 50% 100% at 50% 100%, #96000c 90%, transparent 100%),
+    radial-gradient(ellipse, #96000c 60%, transparent 72%),
+    radial-gradient(ellipse 50% 100% at 50% 100%, #a8000e 90%, transparent 100%),
+    radial-gradient(ellipse, #a8000e 60%, transparent 72%),
+    radial-gradient(ellipse 50% 100% at 50% 100%, #96000c 90%, transparent 100%),
+    radial-gradient(ellipse, #96000c 60%, transparent 72%),
+    radial-gradient(ellipse 50% 100% at 50% 100%, #a8000e 90%, transparent 100%),
+    radial-gradient(ellipse, #a8000e 60%, transparent 72%),
+    radial-gradient(ellipse 50% 100% at 50% 100%, #96000c 90%, transparent 100%),
+    radial-gradient(ellipse, #96000c 60%, transparent 72%),
     radial-gradient(ellipse, transparent 43%, rgba(20, 0, 4, 0.72) 100%);
 }
 
@@ -640,11 +660,14 @@
   content: "";
   pointer-events: none;
   background:
-    radial-gradient(ellipse 6px 80px at 18% 50%, #a30816 6%, transparent 95%),
-    radial-gradient(ellipse 5px 110px at 46% 50%, #87000e 6%, transparent 95%),
-    radial-gradient(ellipse 8px 90px at 72% 50%, #b30c1b 6%, transparent 95%),
+    radial-gradient(ellipse 50% 100% at 50% 100%, #a30816 90%, transparent 100%),
+    radial-gradient(ellipse, #a30816 60%, transparent 72%),
+    radial-gradient(ellipse 50% 100% at 50% 100%, #87000e 90%, transparent 100%),
+    radial-gradient(ellipse, #87000e 60%, transparent 72%),
+    radial-gradient(ellipse 50% 100% at 50% 100%, #b30c1b 90%, transparent 100%),
+    radial-gradient(ellipse, #b30c1b 60%, transparent 72%),
     linear-gradient(to bottom, rgba(118, 0, 10, 0.82), transparent 32px);
-  background-size: 100% 180px, 100% 240px, 100% 200px, 100% 100%;
+  background-size: 14px 75px, 24px 30px, 16px 95px, 26px 34px, 18px 85px, 28px 36px, 100% 100%;
   background-repeat: no-repeat;
   opacity: 0.75;
   animation: escorrer-sangue 12s linear infinite;
@@ -654,53 +677,91 @@
   opacity: 1;
 }
 
+.cartao-ficha[data-sangue-retrato] .moldura-retrato.com-retrato::before {
+  position: absolute;
+  z-index: 1;
+  inset: 0 auto 0 0;
+  width: min(100%, 320px);
+  content: "";
+  pointer-events: none;
+  background-image:
+    radial-gradient(ellipse 18px 9px at 38% 36%, rgba(135, 0, 12, 0.9), transparent 80%),
+    radial-gradient(ellipse 16px 10px at 68% 55%, rgba(155, 0, 15, 0.9), transparent 80%),
+    radial-gradient(ellipse 50% 100% at 50% 100%, rgba(150, 0, 12, 0.9) 90%, transparent 100%),
+    radial-gradient(ellipse, #a30816 60%, transparent 72%),
+    radial-gradient(ellipse 50% 100% at 50% 100%, rgba(125, 0, 10, 0.9) 90%, transparent 100%),
+    radial-gradient(ellipse, #87000e 60%, transparent 72%);
+  background-size: 100% 100%, 100% 100%, 14px 50px, 24px 30px, 16px 65px, 27px 33px;
+  background-repeat: no-repeat;
+  animation: sangue-do-retrato 10s linear infinite;
+}
+
 .cartao-ficha[data-estado-sanidade] {
   --animacao-texto-sanidade: foco-instavel 6s ease-in-out infinite;
 }
 
-.cartao-ficha:is([data-estado-sanidade="baixo"], [data-estado-sanidade="critico"])::after {
+.cartao-ficha:is([data-estado-sanidade="baixo"], [data-estado-sanidade="critico"], [data-estado-sanidade="colapso"])::after {
   background: radial-gradient(ellipse, transparent 35%, rgba(67, 4, 97, 0.68) 100%);
   box-shadow: inset 0 0 85px 28px rgba(112, 22, 168, 0.9);
 }
 
-.cartao-ficha:is([data-estado-sanidade="baixo"], [data-estado-sanidade="critico"])
+.cartao-ficha:is([data-estado-sanidade="baixo"], [data-estado-sanidade="critico"], [data-estado-sanidade="colapso"])
   :is(.coluna-dados, .coluna-poderes) > :is(.nome-personagem, .metadados-personagem, .grade-pericias, .grade-status, .lista-habilidades) {
-  animation: distorcao-sanidade 6s ease-in-out infinite;
+  animation: distorcao-sanidade var(--duracao-distorcao-sanidade, 6s) ease-in-out infinite;
 }
 
 .cartao-ficha[data-estado-sanidade="baixo"]:not([data-estado-vida]) .preview-retrato {
   filter: grayscale(0.35) hue-rotate(35deg) brightness(0.75) contrast(1.4) var(--sombra-retrato);
 }
 
-.cartao-ficha:is([data-estado-sanidade="baixo"], [data-estado-sanidade="critico"])
+.cartao-ficha:is([data-estado-sanidade="baixo"], [data-estado-sanidade="critico"], [data-estado-sanidade="colapso"])
   :is(.nome-personagem, .nome-pericia, .texto-atributo, .metadado, .valor-recurso, .descricao-poder :is(textarea, output)) {
   text-shadow: -3px 0 rgba(255, 36, 145, 0.95), 3px 0 rgba(63, 180, 255, 0.95), 0 0 5px #000;
 }
 
-.cartao-ficha[data-estado-sanidade="critico"]
+.cartao-ficha:is([data-estado-sanidade="critico"], [data-estado-sanidade="colapso"])
   :is(.lista-pericias, .metadados-personagem > .metadado, .grade-status > *, .lista-habilidades > .poder) {
-  animation: glitch-sanidade 6s steps(1, end) infinite;
+  animation: glitch-sanidade var(--duracao-glitch-sanidade, 6s) steps(1, end) infinite;
 }
 
 .cartao-ficha:is([data-estado-vida="critico"], [data-estado-sanidade]) :is(.coluna-dados, .coluna-poderes) {
   animation: var(--animacao-texto-vida, none), var(--animacao-texto-sanidade, none);
 }
 
-.cartao-ficha[data-estado-sanidade="critico"]::after {
+.cartao-ficha:is([data-estado-sanidade="critico"], [data-estado-sanidade="colapso"])::after {
+  inset: 10px;
   border: 4px dashed #b462ff;
   background:
     repeating-linear-gradient(0deg, transparent 0 37px, rgba(207, 63, 230, 0.2) 38px 41px, transparent 42px 83px),
     radial-gradient(ellipse, transparent 30%, rgba(49, 0, 76, 0.78) 100%);
   box-shadow: inset 8px 0 85px 20px #640d91, inset -8px 0 85px 20px #214180;
-  animation: pulsar-sanidade 5s ease-in-out infinite, borda-corrompida 7s steps(1, end) infinite;
+  animation: pulsar-sanidade var(--duracao-pulso-sanidade, 5s) ease-in-out infinite,
+    borda-corrompida var(--duracao-borda-sanidade, 7s) steps(1, end) infinite;
 }
 
-.cartao-ficha[data-estado-sanidade="critico"] .preview-retrato {
+.cartao-ficha:is([data-estado-sanidade="critico"], [data-estado-sanidade="colapso"]) .preview-retrato {
   filter: grayscale(0.75) invert(0.85) hue-rotate(210deg) brightness(0.55) contrast(1.6) var(--sombra-retrato);
 }
 
-.cartao-ficha[data-estado-vida="critico"][data-estado-sanidade="critico"] .preview-retrato {
+.cartao-ficha[data-estado-vida="critico"]:is([data-estado-sanidade="critico"], [data-estado-sanidade="colapso"]) .preview-retrato {
   filter: grayscale(1) invert(0.85) brightness(0.5) contrast(1.9) var(--sombra-retrato);
+}
+
+.cartao-ficha[data-estado-sanidade="colapso"] {
+  --animacao-texto-sanidade: foco-instavel 2s ease-in-out infinite;
+  --duracao-pulso-sanidade: 2s;
+  --duracao-distorcao-sanidade: 2.1s;
+  --duracao-glitch-sanidade: 1.6s;
+  --duracao-borda-sanidade: 2.2s;
+  padding: 16px;
+}
+
+.cartao-ficha[data-estado-sanidade="colapso"] :is(.coluna-dados, .coluna-poderes) {
+  animation: var(--animacao-texto-vida, none), var(--animacao-texto-sanidade, none), tremor-colapso 0.45s ease-in-out infinite;
+}
+
+.cartao-ficha[data-estado-sanidade="colapso"] .area-retrato {
+  animation: tremor-colapso 0.45s ease-in-out infinite;
 }
 
 @keyframes batida-coracao {
@@ -731,13 +792,18 @@
 }
 
 @keyframes escorrer-sangue {
-  0% { background-position: 0 -160px, 0 -100px, 0 -200px, 0 0; }
-  100% { background-position: 0 360px, 0 320px, 0 440px, 0 0; }
+  0% { background-position: 18% -75px, 18% -7px, 46% -95px, 46% -7px, 72% -85px, 72% -7px, 0 0; }
+  100% { background-position: 18% 285px, 18% 353px, 46% 225px, 46% 313px, 72% 355px, 72% 433px, 0 0; }
 }
 
 @keyframes sangue-na-tela {
-  0% { background-position: 0 -150px, 0 -230px, center; }
-  100% { background-position: 0 75vh, 0 60vh, center; }
+  0% { background-position: 14% -90px, 14% -7px, 39% -205px, 39% -87px, 55% -145px, 55% -47px, 72% -220px, 72% -112px, 83% -165px, 83% -37px, 94% -270px, 94% -177px, center; }
+  100% { background-position: 14% calc(75vh - 90px), 14% calc(75vh - 7px), 39% calc(85vh - 125px), 39% calc(85vh - 7px), 55% calc(65vh - 105px), 55% calc(65vh - 7px), 72% calc(80vh - 115px), 72% calc(80vh - 7px), 83% calc(60vh - 135px), 83% calc(60vh - 7px), 94% calc(90vh - 100px), 94% calc(90vh - 7px), center; }
+}
+
+@keyframes sangue-do-retrato {
+  0% { background-position: 0 0, 0 0, 38% calc(36% + 18px), 38% calc(36% + 53.8px), 68% calc(55% + 35.75px), 68% calc(55% + 76.15px); }
+  100% { background-position: 0 0, 0 0, 38% calc(36% + 118px), 38% calc(36% + 153.8px), 68% calc(55% + 115.75px), 68% calc(55% + 156.15px); }
 }
 
 @keyframes apagar-textos {
@@ -777,18 +843,28 @@
   27%, 56%, 85% { transform: translateX(5px); }
 }
 
+@keyframes tremor-colapso {
+  0%, 100% { transform: translate(0); }
+  15% { transform: translate(-8px, 5px) rotate(-0.4deg); }
+  35% { transform: translate(8px, -5px) rotate(0.4deg); }
+  55% { transform: translate(-7px, -4px) rotate(-0.3deg); }
+  75% { transform: translate(7px, 4px) rotate(0.3deg); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ficha-pagina::after,
   .ficha-pagina .ficha-cv:has(.cartao-ficha[data-estado-vida="critico"]),
   .cartao-ficha,
   .cartao-ficha::before,
   .cartao-ficha::after,
+  .cartao-ficha .moldura-retrato::before,
   .cartao-ficha .moldura-retrato::after,
   .cartao-ficha .recurso-vida .icone-recurso,
+  .cartao-ficha[data-estado-sanidade="colapso"] .area-retrato,
   .cartao-ficha :is(.coluna-dados, .coluna-poderes),
-  .cartao-ficha:is([data-estado-sanidade="baixo"], [data-estado-sanidade="critico"])
+  .cartao-ficha:is([data-estado-sanidade="baixo"], [data-estado-sanidade="critico"], [data-estado-sanidade="colapso"])
     :is(.coluna-dados, .coluna-poderes) > :is(.nome-personagem, .metadados-personagem, .grade-pericias, .grade-status, .lista-habilidades),
-  .cartao-ficha[data-estado-sanidade="critico"]
+  .cartao-ficha:is([data-estado-sanidade="critico"], [data-estado-sanidade="colapso"])
     :is(.lista-pericias, .metadados-personagem > .metadado, .grade-status > *, .lista-habilidades > .poder) {
     animation: none !important;
   }

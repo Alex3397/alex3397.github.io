@@ -41,24 +41,33 @@ test("atualiza indicadores somente para alterações dos recursos e acompanha a 
   campos["vida-atual"].value = "5";
   entrada({ target: campos["vida-atual"] });
   assert.equal(formulario.dataset.estadoVida, "baixo");
+  assert.equal("sangueRetrato" in formulario.dataset, false);
+  campos["vida-atual"].value = "4";
+  entrada({ target: campos["vida-atual"] });
+  assert.equal("sangueRetrato" in formulario.dataset, true);
   campos["determinacao-atual"].value = "10";
   entrada({ target: campos["determinacao-atual"] });
   assert.equal(formulario.dataset.estadoSanidade, "ferido");
   campos["determinacao-atual"].value = "5";
   entrada({ target: campos["determinacao-atual"] });
   assert.equal(formulario.dataset.estadoSanidade, "baixo");
-  campos["determinacao-atual"].value = "0";
+  campos["determinacao-atual"].value = "1";
   entrada({ target: campos["determinacao-atual"] });
   assert.equal(formulario.dataset.estadoSanidade, "critico");
+  campos["determinacao-atual"].value = "0";
+  entrada({ target: campos["determinacao-atual"] });
+  assert.equal(formulario.dataset.estadoSanidade, "colapso");
   assert.equal(formulario.dataset.estadoVida, "baixo");
   npcOculto = true;
   mudancaClasse();
   assert.equal(formulario.dataset.estadoVida, undefined);
   assert.equal(formulario.dataset.estadoSanidade, undefined);
+  assert.equal("sangueRetrato" in formulario.dataset, false);
   npcOculto = false;
   mudancaClasse();
   assert.equal(formulario.dataset.estadoVida, "baixo");
-  assert.equal(formulario.dataset.estadoSanidade, "critico");
+  assert.equal(formulario.dataset.estadoSanidade, "colapso");
+  assert.equal("sangueRetrato" in formulario.dataset, true);
   campos["determinacao-atual"].value = "20";
   entrada({ target: campos["determinacao-atual"] });
   assert.equal(formulario.dataset.estadoSanidade, undefined);
@@ -73,11 +82,18 @@ test("soma o teste uma vez ao efeito da habilidade após o crítico dos dados", 
   assert.throws(() => progressao.calcularEfeitoHabilidade(4, 0, -1), /inválidos/);
 });
 
-test("classifica vida e sanidade nos limites de ferido, baixo e crítico", () => {
+test("classifica vida nos limites de ferido, baixo e crítico", () => {
   for (const [atual, maximo, estado] of [[51, 100, null], [50, 100, "ferido"], [26, 100, "ferido"],
     [25, 100, "baixo"], [1, 100, "baixo"], [0, 100, "critico"], ["", 100, null],
     [1, 0, null], [-1, 100, null], [101, 100, null]]) {
     assert.equal(progressao.estadoRecurso(atual, maximo), estado);
+  }
+});
+
+test("classifica sanidade em um ponto e zero sem alterar a validação de recursos", () => {
+  for (const [atual, maximo, estado] of [[2, 100, "baixo"], [1, 100, "critico"], [1, 1, "critico"],
+    [0, 100, "colapso"], [1, 0, null], [1, "", null], [1, "Infinity", null], ["", 100, null]]) {
+    assert.equal(progressao.estadoSanidade(atual, maximo), estado);
   }
 });
 
