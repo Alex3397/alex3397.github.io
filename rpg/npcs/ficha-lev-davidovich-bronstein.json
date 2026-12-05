@@ -19,7 +19,7 @@
     "bruxaria": "20",
     "carisma": "2",
     "crime": "2",
-    "disciplina": "16",
+    "disciplina": "14",
     "enganacao": "2",
     "furtividade": "2",
     "inspecionar": "2",
@@ -36,8 +36,8 @@
   "recursos": {
     "vida-atual": "102",
     "vida-maxima": "102",
-    "determinacao-atual": "96",
-    "determinacao-maxima": "96",
+    "determinacao-atual": "90",
+    "determinacao-maxima": "90",
     "defesa": "8"
   },
   "dataLados": {
@@ -48,7 +48,7 @@
     "bruxaria": 20,
     "carisma": 2,
     "crime": 2,
-    "disciplina": 16,
+    "disciplina": 14,
     "enganacao": 2,
     "furtividade": 2,
     "inspecionar": 2,
