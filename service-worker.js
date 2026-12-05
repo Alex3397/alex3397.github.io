@@ -1,5 +1,5 @@
 // Atualize a versão ao alterar os recursos locais para não modificar o cache da instalação ativa.
-const VERSAO = "site-v28";
+const VERSAO = "site-v29";
 const META = "fichas-meta-v1";
 const PREFIXO = "fichas-dados-";
 const ARVORE = "https://api.github.com/repos/Alex3397/alex3397.github.io/git/trees/master?recursive=1";
@@ -22,6 +22,7 @@ const arquivos = [
     "equipamentos-ficha", "progressao-ficha", "progressao-classes", "visualizacao-progressao", "ajuda-caracteristicas", "repositorio-fichas", "menu-ficha", "dado-3d", "rolagem-dados", "offline"]
     .map((nome) => `scripts/${nome}.js`),
   "rpg/rituais/otimizados/circulos-popup.webp", "rpg/rituais/otimizados/letras-popup.webp",
+  "rpg/rituais/otimizados/faixa-horizontal.svg", "rpg/rituais/otimizados/faixa-vertical.svg",
   ...Array.from({ length: 33 }, (_, i) => `rpg/rituais/otimizados/ritual-${String(i + 1).padStart(2, "0")}.webp`),
   ..."abcdefghijklmnopqrstuvwxyz".split("").map((letra) => `rpg/rituais/alfabeto/simbolo-${letra}.svg`)
 ];
@@ -70,12 +71,16 @@ function urlBruta(caminho, referencia = "master") {
   return BRUTO.replace(/master\/$/, `${referencia}/`) + caminho.split("/").map(encodeURIComponent).join("/");
 }
 
-async function atualizarRetratos(itens) {
+async function atualizarRetratos(itens, anteriores = []) {
   const cacheSite = await caches.open(VERSAO);
+  const shasAntigos = new Map(anteriores.map((item) => [item.path, item.sha]));
+  const shasAtuais = new Map(itens.filter((item) => item.type === "blob").map((item) => [item.path, item.sha]));
   const personagens = itens.filter((item) => item.type === "blob" && /^rpg\/(personagens|npcs)\/ficha-[a-z0-9-]+\.json$/i.test(item.path));
   for (const item of personagens) {
     const nome = item.path.split("/").pop().replace(/^ficha-/i, "").replace(/\.json$/i, "");
-    const url = new URL(`rpg/imagensPersonagens/${nome}.png`, self.registration.scope).href;
+    const caminho = `rpg/imagensPersonagens/${nome}.png`;
+    const url = new URL(caminho, self.registration.scope).href;
+    if (shasAtuais.has(caminho) && shasAtuais.get(caminho) === shasAntigos.get(caminho) && await cacheSite.match(url)) continue;
     const imagem = await fetch(url);
     if (imagem.ok) await cacheSite.put(url, imagem);
     else if (imagem.status !== 404) throw new Error(`Retrato ${nome}: HTTP ${imagem.status}`);
@@ -91,7 +96,7 @@ async function atualizar(notificar) {
   if (!itens.length) throw new Error("Os dados de RPG ainda não foram publicados neste repositório");
   const anterior = await snapshot();
   if (anterior && anterior.sha === arvore.sha && await caches.has(anterior.cache)) {
-    await atualizarRetratos(arvore.tree);
+    await atualizarRetratos(arvore.tree, anterior.tree);
     return;
   }
   const nomeCache = `${PREFIXO}${arvore.sha}`;
@@ -120,7 +125,7 @@ async function atualizar(notificar) {
       }
     }));
     if (erroDownload) throw erroDownload;
-    await atualizarRetratos(itens);
+    await atualizarRetratos(arvore.tree, anterior?.tree);
     const meta = await caches.open(META);
     await meta.put(chaveMeta, new Response(JSON.stringify({ sha: arvore.sha, tree: arvore.tree, cache: nomeCache }),
       { headers: { "Content-Type": "application/json" } }));
@@ -216,6 +221,22 @@ self.addEventListener("fetch", (evento) => {
       if (url.pathname.startsWith(imagensRituais) || url.pathname.startsWith(alfabeto)) {
         const salva = await cache.match(chave);
         if (salva) return salva;
+      }
+      const retratos = new URL("rpg/imagensPersonagens/", self.registration.scope).pathname;
+      if (url.pathname.startsWith(retratos)) {
+        const nome = url.pathname.slice(retratos.length);
+        if (/^[a-z0-9]+(?:-[a-z0-9]+)*\.png$/i.test(nome)) {
+          const dados = await snapshot();
+          const caminhoImagem = `rpg/imagensPersonagens/${nome}`;
+          const ficha = `ficha-${nome.slice(0, -4)}.json`;
+          const sincronizado = dados?.tree.some((item) => item.type === "blob" && item.path === caminhoImagem)
+            && dados.tree.some((item) => item.type === "blob"
+              && (item.path === `rpg/personagens/${ficha}` || item.path === `rpg/npcs/${ficha}`));
+          if (sincronizado) {
+            const salva = await cache.match(chave);
+            if (salva) return salva;
+          }
+        }
       }
       try {
         const resposta = await fetch(evento.request);

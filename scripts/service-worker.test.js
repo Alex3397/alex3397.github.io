@@ -19,6 +19,7 @@ function ambiente() {
   };
   let falharArquivo = false;
   let falharExclusao = false;
+  let imagemDisponivel = false;
   let conteudoArquivo = () => ({ versao: arvore.sha });
   const caches = {
     async open(nome) {
@@ -55,7 +56,9 @@ function ambiente() {
     if (String(url).includes("fonts.googleapis.com")) {
       return new Response("url(https://fonts.gstatic.com/a.woff2) url(https://fonts.gstatic.com/a.woff2)");
     }
-    if (String(url).includes("/imagensPersonagens/")) return new Response("", { status: 404 });
+    if (String(url).includes("/imagensPersonagens/")) {
+      return imagemDisponivel ? new Response("retrato") : new Response("", { status: 404 });
+    }
     if (falharArquivo) return new Response("", { status: 503 });
     return Response.json(conteudoArquivo(String(url)));
   }
@@ -68,7 +71,8 @@ function ambiente() {
     definirArvore: (valor) => { arvore = valor; },
     definirConteudo: (funcao) => { conteudoArquivo = funcao; },
     falharArquivo: (valor) => { falharArquivo = valor; },
-    falharExclusao: (valor) => { falharExclusao = valor; }
+    falharExclusao: (valor) => { falharExclusao = valor; },
+    imagemDisponivel: (valor) => { imagemDisponivel = valor; }
   };
 }
 
@@ -85,6 +89,8 @@ test("instala mesmo quando o CSS repete URLs de fontes", async () => {
   }
   assert.ok(ambienteTeste.arquivosPrecache.includes("https://site.test/rpg/rituais/otimizados/circulos-popup.webp"));
   assert.ok(ambienteTeste.arquivosPrecache.includes("https://site.test/rpg/rituais/otimizados/letras-popup.webp"));
+  assert.ok(ambienteTeste.arquivosPrecache.includes("https://site.test/rpg/rituais/otimizados/faixa-horizontal.svg"));
+  assert.ok(ambienteTeste.arquivosPrecache.includes("https://site.test/rpg/rituais/otimizados/faixa-vertical.svg"));
   for (const letra of "abcdefghijklmnopqrstuvwxyz") {
     assert.ok(ambienteTeste.arquivosPrecache.includes(`https://site.test/rpg/rituais/alfabeto/simbolo-${letra}.svg`));
   }
@@ -92,7 +98,7 @@ test("instala mesmo quando o CSS repete URLs de fontes", async () => {
 
 test("busca imagens decorativas no cache antes da rede e baixa quando faltam", async () => {
   const a = ambiente();
-  const cache = await a.caches.open("site-v28");
+  const cache = await a.caches.open("site-v29");
   const url = "https://site.test/rpg/rituais/otimizados/ritual-01.webp";
   await cache.put(url, new Response("imagem salva"));
   async function buscar(endereco) {
@@ -109,6 +115,35 @@ test("busca imagens decorativas no cache antes da rede e baixa quando faltam", a
   assert.equal((await buscar(outra)).ok, true);
   assert.equal(a.requisicoes.length, 1);
   assert.ok(await cache.match(outra));
+});
+
+test("reutiliza retrato inalterado e baixa novamente quando seu conteúdo muda", async () => {
+  const a = ambiente();
+  a.imagemDisponivel(true);
+  const arvore = (shaArvore, shaImagem) => ({
+    sha: shaArvore,
+    tree: [
+      { type: "tree", path: "rpg/personagens" },
+      { type: "blob", path: "rpg/personagens/ficha-heroi.json", sha: "ficha" },
+      { type: "blob", path: "rpg/imagensPersonagens/heroi.png", sha: shaImagem }
+    ]
+  });
+  a.definirArvore(arvore("v1", "imagem1"));
+  await a.atualizar();
+  let resposta;
+  const urlRetrato = "https://site.test/rpg/imagensPersonagens/heroi.png";
+  a.eventos.fetch({
+    request: { method: "GET", url: urlRetrato, headers: new Headers() },
+    respondWith(promessa) { resposta = promessa; }
+  });
+  assert.equal(await (await resposta).text(), "retrato");
+  await a.atualizar();
+  a.definirArvore(arvore("v2", "imagem1"));
+  await a.atualizar();
+  assert.equal(a.requisicoes.filter((url) => url.includes("/imagensPersonagens/heroi.png")).length, 1);
+  a.definirArvore(arvore("v3", "imagem2"));
+  await a.atualizar();
+  assert.equal(a.requisicoes.filter((url) => url.includes("/imagensPersonagens/heroi.png")).length, 2);
 });
 
 test("não intercepta nem armazena requisições autenticadas ao GitHub", () => {

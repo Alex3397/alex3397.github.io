@@ -5,7 +5,9 @@ const path = require("node:path");
 const vm = require("node:vm");
 
 function ambiente(aleatorio = () => 0.5) {
-  const contextoCanvas = new Proxy({}, { get: () => () => {} });
+  const copias = [];
+  const contextoCanvas = new Proxy({}, { get: (_, nome) => nome === "drawImage"
+    ? (...argumentos) => copias.push(argumentos) : () => {} });
   const canvas = () => ({ style: {}, classList: { toggle() {} }, getContext: () => contextoCanvas });
   const area = { hidden: true, children: [], replaceChildren(...filhos) { this.children = filhos; } };
   const ficha = { parentElement: {}, getBoundingClientRect: () => ({ left: 0, right: 800, top: 0, bottom: 600 }) };
@@ -27,7 +29,7 @@ function ambiente(aleatorio = () => 0.5) {
     const [, x, y] = /translate\(([-.\d]+)px, ([-.\d]+)px\)/.exec(item.style.transform);
     return [Number(x), Number(y), parseFloat(item.style.width)];
   });
-  return { area, ficha, painel, janela, dados, posicoes, quadro: (instante) => quadro(instante) };
+  return { area, ficha, painel, janela, dados, posicoes, copias, quadro: (instante) => quadro(instante) };
 }
 
 test("lança dados pelas laterais e pela base, sem lançar pelo topo", () => {
@@ -92,7 +94,9 @@ test("mantém dados anteriores parados quando apenas o dano é animado", () => {
   const parar = a.janela.animarDados3D(a.dados, true, { ...a, somenteDano: true });
   const inicio = a.posicoes();
   a.quadro(1000);
+  assert.equal(a.copias.length, 4);
   a.quadro(2800);
+  assert.equal(a.copias.length, 5);
   const fim = a.posicoes();
   assert.deepEqual(inicio.slice(0, 3), fim.slice(0, 3));
   assert.notDeepEqual(inicio[3], fim[3]);

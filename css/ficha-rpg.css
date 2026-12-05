@@ -5,6 +5,8 @@
 .ficha-moldura {
   --espessura-moldura: 20px;
   --tamanho-ritual-moldura: calc(4 * var(--espessura-moldura));
+  --tamanho-sigilo: 14px;
+  --unidade-sigilo: min(var(--espessura-moldura), var(--tamanho-sigilo));
   max-width: 1600px;
   background-color: #530012;
   background-image:
@@ -24,7 +26,6 @@
 .faixa-simbolos {
   position: absolute;
   z-index: 2;
-  display: grid;
   pointer-events: none;
 }
 
@@ -32,14 +33,14 @@
   right: var(--tamanho-ritual-moldura);
   left: var(--tamanho-ritual-moldura);
   height: var(--espessura-moldura);
-  grid-template-columns: repeat(var(--quantidade-simbolos, 26), minmax(0, 1fr));
+  background: url("../rpg/rituais/otimizados/faixa-horizontal.svg") center / calc(26 * var(--unidade-sigilo)) var(--unidade-sigilo) repeat-x;
 }
 
 .faixa-simbolos-vertical {
   top: var(--tamanho-ritual-moldura);
   bottom: var(--tamanho-ritual-moldura);
   width: var(--espessura-moldura);
-  grid-template-rows: repeat(var(--quantidade-simbolos, 26), minmax(0, 1fr));
+  background: url("../rpg/rituais/otimizados/faixa-vertical.svg") center / var(--unidade-sigilo) calc(26 * var(--unidade-sigilo)) repeat-y;
 }
 
 .faixa-simbolos-superior { top: 0; }
@@ -47,20 +48,6 @@
 .faixa-simbolos-esquerda { left: 0; }
 .faixa-simbolos-direita { right: 0; }
 
-.faixa-simbolos img {
-  width: 100%;
-  height: 100%;
-  max-width: 20px;
-  max-height: 20px;
-  object-fit: contain;
-  place-self: center;
-}
-
-.faixa-simbolos img:nth-child(odd) {
-  filter: brightness(0) saturate(100%) invert(78%) sepia(25%) saturate(605%) brightness(96%) contrast(91%);
-}
-
-.faixa-simbolos img:nth-child(even),
 .ritual-canto {
   filter: brightness(0) saturate(100%) invert(23%) sepia(92%) saturate(4794%) hue-rotate(341deg) brightness(93%) contrast(104%);
 }
@@ -110,6 +97,17 @@
   min-height: 100vh;
   min-height: 100dvh;
   background-color: #08070c;
+}
+
+.ficha-pagina.ficha-jogavel {
+  display: flex;
+  height: auto;
+  flex-direction: column;
+  padding-block: 0;
+}
+
+.ficha-jogavel > .ficha-moldura {
+  flex: 1 0 auto;
 }
 
 @supports (height: 100dvh) {
@@ -170,11 +168,12 @@
 
 .ficha-pagina .ficha-cv::after {
   background-image:
-    radial-gradient(ellipse at 20% 5%, rgba(120, 0, 30, 0.3), transparent 50%),
-    radial-gradient(ellipse at 85% 95%, rgba(80, 0, 35, 0.25), transparent 50%),
+    linear-gradient(rgba(24, 4, 12, 0.82), rgba(24, 4, 12, 0.82)),
+    url("../rpg/rituais/otimizados/ritual-01.webp"),
     linear-gradient(135deg, #0b0810, #19090e 52%, #0b0810);
-  background-size: cover;
-  opacity: 0.3;
+  background-size: cover, min(78vw, 700px) auto, cover;
+  background-repeat: no-repeat, repeat-y, no-repeat;
+  opacity: 0.85;
 }
 
 .ficha-pagina::before {
@@ -755,6 +754,7 @@
 }
 
 .ficha-jogavel .cartao-ficha {
+  max-height: max(800px, calc(100dvh - 80px));
   -webkit-user-select: none;
   user-select: none;
 }
@@ -888,6 +888,12 @@
   object-fit: fill;
   object-position: left center;
   filter: var(--sombra-retrato);
+}
+
+@media (any-pointer: coarse), (max-width: 860px) {
+  .preview-retrato {
+    --sombra-retrato: drop-shadow(0 1px 5px rgba(0, 0, 0, 0.9));
+  }
 }
 
 .moldura-retrato.com-retrato .retrato-vazio {

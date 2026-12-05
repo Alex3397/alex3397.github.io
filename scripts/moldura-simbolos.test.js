@@ -4,7 +4,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
 
-test("repete as letras para equilibrar a densidade e adiciona os rituais aos cantos", () => {
+test("redimensiona as faixas sem criar imagens individuais e adiciona os rituais aos cantos", () => {
   let largura = 1200;
   let altura = 600;
   let atualizar;
@@ -12,7 +12,7 @@ test("repete as letras para equilibrar a densidade e adiciona os rituais aos can
     constructor() {
       this.children = [];
       this.attributes = {};
-      this.style = { setProperty: (nome, valor) => { this[nome] = valor; } };
+      this.style = { setProperty: (nome, valor) => { this.style[nome] = valor; } };
       this.classList = { add: (nome) => { this.classeAdicionada = nome; } };
     }
     append(...filhos) { this.children.push(...filhos); }
@@ -37,15 +37,14 @@ test("repete as letras para equilibrar a densidade e adiciona os rituais aos can
   assert.equal(moldura.children.length, 8);
   const letras = "abcdefghijklmnopqrstuvwxyz".split("");
   const faixas = moldura.children.slice(0, 4);
-  assert.deepEqual(faixas.map((faixa) => faixa.children.length), [52, 26, 52, 26]);
   for (const faixa of faixas) {
     assert.equal(faixa.attributes["aria-hidden"], "true");
-    assert.deepEqual(faixa.children.slice(0, 26).map((imagem) => imagem.src), letras.map((letra) =>
-      `../rpg/rituais/alfabeto/simbolo-${letra}.svg`));
+    assert.equal(faixa.children.length, 0);
   }
-  assert.equal(faixas[0].children[26].src, faixas[0].children[0].src);
-  for (const letra of letras) {
-    assert.ok(fs.existsSync(path.join(__dirname, "..", "rpg", "rituais", "alfabeto", `simbolo-${letra}.svg`)));
+  assert.equal(moldura.style["--tamanho-sigilo"], "20px");
+  for (const orientacao of ["horizontal", "vertical"]) {
+    const imagem = fs.readFileSync(path.join(__dirname, "..", "rpg", "rituais", "otimizados", `faixa-${orientacao}.svg`), "utf8");
+    for (const letra of letras) assert.match(imagem, new RegExp(`<use href="#s-${letra}"`));
   }
   const rituais = moldura.children.slice(4);
   assert.deepEqual(rituais.map((ritual) => ritual.src), [1, 2, 3, 4].map((indice) =>
@@ -55,10 +54,10 @@ test("repete as letras para equilibrar a densidade e adiciona os rituais aos can
     assert.ok(fs.existsSync(path.join(__dirname, "..", "rpg", "rituais", "otimizados", `ritual-0${indice}.webp`)));
   }
 
-  largura = 600;
+  largura = 260;
   altura = 1200;
   atualizar();
-  assert.deepEqual(faixas.map((faixa) => faixa.children.length), [26, 52, 26, 52]);
+  assert.equal(moldura.style["--tamanho-sigilo"], "10px");
 });
 
 test("atualiza as faixas ao redimensionar sem ResizeObserver", () => {
@@ -67,7 +66,7 @@ test("atualiza as faixas ao redimensionar sem ResizeObserver", () => {
   class Elemento {
     constructor() {
       this.children = [];
-      this.style = { setProperty() {} };
+      this.style = { setProperty: (nome, valor) => { this.style[nome] = valor; } };
       this.classList = { add() {} };
     }
     append(...filhos) { this.children.push(...filhos); }
@@ -87,7 +86,7 @@ test("atualiza as faixas ao redimensionar sem ResizeObserver", () => {
       atualizar = callback;
     } }
   });
-  largura = 1200;
+  largura = 260;
   atualizar();
-  assert.deepEqual(moldura.children.slice(0, 4).map((faixa) => faixa.children.length), [52, 26, 52, 26]);
+  assert.equal(moldura.style["--tamanho-sigilo"], "10px");
 });

@@ -1,6 +1,5 @@
 (() => {
   const moldura = document.querySelector(".ficha-moldura");
-  const letras = "abcdefghijklmnopqrstuvwxyz";
   const faixas = [
     ["horizontal", "superior"],
     ["vertical", "direita"],
@@ -23,25 +22,15 @@
     });
   moldura.append(...faixas, ...cantos);
 
-  function preencher(faixa, quantidade) {
-    if (faixa.children.length === quantidade) return;
-    const simbolos = Array.from({ length: quantidade }, (_, indice) => {
-      const simbolo = document.createElement("img");
-      simbolo.src = `../rpg/rituais/alfabeto/simbolo-${letras[indice % letras.length]}.svg`;
-      simbolo.alt = "";
-      return simbolo;
-    });
-    faixa.style.setProperty("--quantidade-simbolos", quantidade);
-    faixa.replaceChildren(...simbolos);
-  }
-
+  let tamanhoAnterior;
   function atualizar() {
     const horizontal = faixas[0].clientWidth;
     const vertical = faixas[1].clientHeight;
-    const menor = Math.min(horizontal, vertical);
-    const quantidadeHorizontal = menor > 0 ? Math.max(letras.length, Math.round(letras.length * horizontal / menor)) : letras.length;
-    const quantidadeVertical = menor > 0 ? Math.max(letras.length, Math.round(letras.length * vertical / menor)) : letras.length;
-    faixas.forEach((faixa, indice) => preencher(faixa, indice % 2 === 0 ? quantidadeHorizontal : quantidadeVertical));
+    if (!horizontal || !vertical) return;
+    const tamanho = Math.min(horizontal / 26, vertical / 26, 20);
+    if (tamanho === tamanhoAnterior) return;
+    tamanhoAnterior = tamanho;
+    moldura.style.setProperty("--tamanho-sigilo", `${tamanho}px`);
   }
 
   atualizar();

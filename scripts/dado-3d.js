@@ -433,9 +433,12 @@
       }
       ultimoInstante = instante;
       cenas.forEach((cena) => {
+        if (cena.imovel && cena.renderizada) return;
         const progressoDado = somenteDano && !cena.dano && !cena.cura ? 1 : progressoAtual;
         desenhar(cena.contexto, cena, progressoDado, cena.fase);
-        desenhar(cena.contextoFicha, cena, progressoDado, cena.fase);
+        cena.contextoFicha.clearRect(0, 0, 120, 120);
+        cena.contextoFicha.drawImage(cena.canvas, 0, 0);
+        cena.renderizada = true;
       });
       reposicionar();
       if (progressoAtual < 1) quadro = requestAnimationFrame(animar);
