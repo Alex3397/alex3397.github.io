@@ -2,6 +2,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const { createHash, webcrypto } = require("node:crypto");
 const sincronizacao = require("./sincronizacao-fichas.js");
+const { compararDadosSincronizacao } = require("./interface-sincronizacao.js");
 
 if (!globalThis.crypto) globalThis.crypto = webcrypto;
 
@@ -210,4 +211,29 @@ test("não envia uma ficha local inválida", async () => {
   await a.armazenamento.salvar(id, { identificacao: null });
   await assert.rejects(a.motor.executar(id, true), /ficha local está inválida/);
   assert.equal(a.requisicoes.length, 0);
+});
+
+test("compara campos aninhados e listas, distinguindo valores ausentes de nulos", () => {
+  const local = { identificacao: { nome: "Heroína", nivel: 2 }, itens: [{ nome: "Espada" }, "Escudo"], vazio: null };
+  const remoto = { identificacao: { nivel: 1, nome: "Heroína" }, itens: [{ nome: "Machado" }], novo: false };
+  assert.deepEqual(compararDadosSincronizacao(local, remoto), [
+    { caminho: "$.identificacao.nivel", local: "2", remoto: "1" },
+    { caminho: "$.itens[0].nome", local: '"Espada"', remoto: '"Machado"' },
+    { caminho: "$.itens[1]", local: '"Escudo"', remoto: "(campo ausente)" },
+    { caminho: "$.vazio", local: "null", remoto: "(campo ausente)" },
+    { caminho: "$.novo", local: "(campo ausente)", remoto: "false" }
+  ]);
+  assert.deepEqual(compararDadosSincronizacao({ a: 1, b: [] }, { b: [], a: 1 }), []);
+});
+
+test("mostra mudanças de tipo e oculta dados de imagens diferentes", () => {
+  const local = { retrato: "data:image/png;base64,AAAA", equipamento: { imagem: "data:image/png;base64,BBBB" } };
+  const remoto = { retrato: "data:image/png;base64,CCCC", equipamento: [] };
+  const diferencas = compararDadosSincronizacao(local, remoto);
+  assert.deepEqual(diferencas[0], {
+    caminho: "$.retrato", local: '"[imagem incorporada]"', remoto: '"[imagem incorporada]"'
+  });
+  assert.match(diferencas[1].local, /\[imagem incorporada\]/);
+  assert.equal(diferencas[1].remoto, "[]");
+  assert.doesNotMatch(JSON.stringify(diferencas), /AAAA|BBBB|CCCC/);
 });

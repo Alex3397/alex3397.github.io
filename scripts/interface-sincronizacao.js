@@ -1,3 +1,30 @@
+function compararDadosSincronizacao(local, remoto) {
+  const ausente = Symbol("ausente");
+  const diferencas = [];
+  function comparar(a, b, caminho) {
+    if (Object.is(a, b)) return;
+    const objetoA = a !== null && typeof a === "object";
+    const objetoB = b !== null && typeof b === "object";
+    if (objetoA && objetoB && Array.isArray(a) === Array.isArray(b)) {
+      const chaves = new Set([...Object.keys(a), ...Object.keys(b)]);
+      for (const chave of chaves) {
+        const proximo = Array.isArray(a) ? `${caminho}[${chave}]`
+          : /^[a-zA-Z_$][\w$]*$/.test(chave) ? `${caminho}.${chave}` : `${caminho}[${JSON.stringify(chave)}]`;
+        comparar(Object.prototype.hasOwnProperty.call(a, chave) ? a[chave] : ausente,
+          Object.prototype.hasOwnProperty.call(b, chave) ? b[chave] : ausente, proximo);
+      }
+      return;
+    }
+    const formatar = (valor) => valor === ausente ? "(campo ausente)" : JSON.stringify(valor, (_chave, item) =>
+      typeof item === "string" && /^data:image\//i.test(item) ? "[imagem incorporada]" : item, 2);
+    diferencas.push({ caminho, local: formatar(a), remoto: formatar(b) });
+  }
+  comparar(local, remoto, "$");
+  return diferencas;
+}
+
+if (typeof module !== "undefined" && module.exports) module.exports = { compararDadosSincronizacao };
+
 function criarInterfaceSincronizacao({ acoes, chave, disponivel, salvar, validar, mostrarStatus }) {
   const chaveToken = "fichas-github-token-sessao";
   const conectar = document.createElement("button");
@@ -41,6 +68,11 @@ function criarInterfaceSincronizacao({ acoes, chave, disponivel, salvar, validar
     <p class="resumo-conflito-remoto"></p>
     <details><summary>Ver dados da versão local</summary><pre class="dados-conflito-local"></pre></details>
     <details><summary>Ver dados da versão remota</summary><pre class="dados-conflito-remoto"></pre></details>
+    <section class="diferencas-conflito" aria-labelledby="titulo-diferencas-conflito">
+      <h3 id="titulo-diferencas-conflito">Diferenças entre as versões</h3>
+      <p class="aviso-diferencas-conflito"></p>
+      <ul class="lista-diferencas-conflito"></ul>
+    </section>
     <p>As imagens incorporadas não são exibidas no texto, mas permanecem nas versões preservadas.</p>
     <p>Escolher a versão local substitui ou recria a ficha remota. Escolher a remota cria outra ficha neste navegador, ou mantém a remoção, sem apagar a cópia local anterior.</p>
     <div class="menu-ficha-dialog-acoes">
@@ -83,9 +115,36 @@ function criarInterfaceSincronizacao({ acoes, chave, disponivel, salvar, validar
     dialogoConflito.querySelector(".resumo-conflito-remoto").textContent = remoto
       ? `No GitHub (${origem.arquivo}): ${resumo(remoto)}` : `No GitHub (${origem.arquivo}): arquivo removido`;
     const texto = (dados) => JSON.stringify(dados, (_chave, valor) =>
-      typeof valor === "string" && valor.startsWith("data:image/") ? "[imagem incorporada]" : valor, 2);
+      typeof valor === "string" && /^data:image\//i.test(valor) ? "[imagem incorporada]" : valor, 2);
     dialogoConflito.querySelector(".dados-conflito-local").textContent = texto(local);
     dialogoConflito.querySelector(".dados-conflito-remoto").textContent = texto(remoto);
+    const aviso = dialogoConflito.querySelector(".aviso-diferencas-conflito");
+    const lista = dialogoConflito.querySelector(".lista-diferencas-conflito");
+    lista.replaceChildren();
+    if (!remoto) {
+      aviso.textContent = "O arquivo remoto foi removido; não há dados remotos para comparar.";
+    } else {
+      const diferencas = compararDadosSincronizacao(local, remoto);
+      aviso.textContent = diferencas.length
+        ? "Comparação dos dados armazenados. Uma imagem incorporada e um caminho podem representar a mesma imagem."
+        : "Nenhuma diferença encontrada nos dados; a versão remota do arquivo mudou.";
+      for (const diferenca of diferencas) {
+        const item = document.createElement("li");
+        const campo = document.createElement("strong");
+        const valorLocal = document.createElement("div");
+        const valorRemoto = document.createElement("div");
+        campo.textContent = diferenca.caminho;
+        valorLocal.textContent = `Neste navegador: ${diferenca.local}`;
+        valorRemoto.textContent = `No GitHub: ${diferenca.remoto}`;
+        item.append(campo, valorLocal, valorRemoto);
+        if (diferenca.local === diferenca.remoto) {
+          const observacao = document.createElement("div");
+          observacao.textContent = "Os conteúdos são diferentes, mas estão ocultos.";
+          item.append(observacao);
+        }
+        lista.append(item);
+      }
+    }
     return new Promise((resolve) => {
       function fechar(evento) {
         const escolha = evento.target.closest("[data-escolha]");

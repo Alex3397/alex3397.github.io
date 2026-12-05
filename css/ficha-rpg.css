@@ -409,6 +409,26 @@
   flex-wrap: wrap;
 }
 
+.diferencas-conflito h3 {
+  margin: 0 0 8px;
+  color: #dfc06c;
+}
+
+.lista-diferencas-conflito {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lista-diferencas-conflito li {
+  padding: 10px;
+  border: 1px solid rgba(223, 192, 108, 0.3);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
 .painel-progressao {
   position: relative;
   z-index: 2;
