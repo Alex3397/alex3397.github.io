@@ -71,6 +71,20 @@ const armazenamentoFichas = (() => {
         tx.objectStore("personagens").delete(id);
       });
     },
+    async removerPersonagem(id) {
+      const remover = () => executar(["fichas", "personagens"], "readwrite", (tx) => {
+        const fichas = tx.objectStore("fichas");
+        fichas.delete(id);
+        fichas.delete(`sincronizacao:${id}`);
+        fichas.delete(`conflito-sincronizacao:${id}`);
+        fichas.delete(`backups-progressao:${id}`);
+        tx.objectStore("personagens").delete(id);
+      });
+      if (navigator.locks && typeof navigator.locks.request === "function") {
+        return navigator.locks.request("sincronizacao-fichas-github", remover);
+      }
+      return remover();
+    },
     novoId() {
       const bytes = new Uint8Array(16);
       crypto.getRandomValues(bytes);

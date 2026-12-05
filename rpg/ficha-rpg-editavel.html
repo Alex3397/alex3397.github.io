@@ -169,7 +169,7 @@
   <!-- Dependências compartilhadas devem carregar antes do script da página e manter a mesma ordem na ficha jogável. -->
   <script src="../scripts/moldura-simbolos.js?v=4"></script>
   <script src="../scripts/tela-cheia.js?v=2"></script>
-  <script src="../scripts/armazenamento-fichas.js?v=2"></script>
+  <script src="../scripts/armazenamento-fichas.js?v=3"></script>
   <script src="../scripts/retrato-ficha.js?v=1"></script>
   <script src="../scripts/fundo-ficha.js?v=1"></script>
   <script src="../scripts/metadados-ficha.js?v=3"></script>
@@ -433,7 +433,12 @@
     let sincronizacao;
     botaoCriarPersonagem.disabled = true;
     formFicha.inert = true;
-    if (modoEdicao) botaoCriarPersonagem.textContent = "Voltar à ficha";
+    if (modoEdicao) {
+      botaoCriarPersonagem.textContent = "Voltar à ficha";
+      const botaoLimpar = botoesAcaoFicha.querySelector('[data-acao="limpar"]');
+      botaoLimpar.textContent = "Deletar personagem";
+      botaoLimpar.dataset.acao = "deletar";
+    }
 
     function coletarCampos(selector) {
       return [...formFicha.querySelectorAll(`${selector} input`)].reduce((campos, input) => {
@@ -839,16 +844,33 @@
       if (acao === "exportar") exportarFicha();
       if (acao === "importar") arquivoImportarFicha.click();
       if (acao === "progressao") progressao.mostrar();
+      if (acao === "deletar") {
+        if (!confirm("Deletar este personagem deste navegador, incluindo seus backups? Uma versão no GitHub não será apagada e continuará disponível no menu.")) return;
+        fichaPronta = false;
+        formFicha.inert = true;
+        document.querySelector(".painel-equipamentos").inert = true;
+        document.querySelector(".painel-progressao").inert = true;
+        botoesAcaoFicha.inert = true;
+        try {
+          clearTimeout(temporizadorSalvamento);
+          await filaSalvamento;
+          if (!idLocal) localStorage.removeItem(`ficha-rpg-jogavel-v1:${fichaNPC ? "npc:" : ""}${arquivoPersonagem}`);
+          await armazenamentoFichas.removerPersonagem(chaveEdicao);
+          window.location.href = "menu-ficha.html";
+        } catch (erro) {
+          fichaPronta = true;
+          formFicha.inert = false;
+          document.querySelector(".painel-equipamentos").inert = false;
+          document.querySelector(".painel-progressao").inert = false;
+          botoesAcaoFicha.inert = false;
+          mostrarStatusFicha(`Não foi possível deletar o personagem: ${erro.message}`, "erro");
+        }
+      }
       if (acao === "limpar") {
         if (!confirm("Tem certeza de que deseja limpar a ficha e apagar os dados salvos?")) return;
         try {
           clearTimeout(temporizadorSalvamento);
           await filaSalvamento;
-          if (modoEdicao) {
-            reiniciarFicha();
-            if (await salvarDadosFicha()) mostrarStatusFicha("Ficha limpa.", "sucesso");
-            return;
-          }
           await armazenamentoFichas.remover(chaveRascunho);
           localStorage.removeItem(chaveFicha);
           reiniciarFicha();

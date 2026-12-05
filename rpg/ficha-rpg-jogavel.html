@@ -155,7 +155,7 @@
           <button class="botao-ficha remover-fundo" type="button" hidden>Remover fundo</button>
           <input class="arquivo-fundo" type="file" accept="image/png,image/jpeg,image/webp,image/gif" aria-label="Selecionar imagem de fundo" hidden>
           <button class="botao-ficha" type="button" data-acao="progressao">Progressão</button>
-          <button class="botao-ficha botao-limpar-ficha" type="button" data-acao="limpar">Limpar Ficha</button>
+          <button class="botao-ficha botao-limpar-ficha" type="button" data-acao="deletar">Deletar personagem</button>
           <button class="botao-ficha editar-ficha" type="button">Editar personagem</button>
           <a class="botao-ficha voltar-menu-jogavel" href="menu-ficha.html">Voltar ao menu</a>
           <input class="arquivo-importar-ficha" type="file" accept=".json,application/json" aria-label="Selecionar arquivo JSON da ficha" hidden>
@@ -221,7 +221,7 @@
   <!-- Dependências compartilhadas devem carregar antes do script da página e manter a mesma ordem na ficha editável. -->
   <script src="../scripts/moldura-simbolos.js?v=4"></script>
   <script src="../scripts/tela-cheia.js?v=2"></script>
-  <script src="../scripts/armazenamento-fichas.js?v=2"></script>
+  <script src="../scripts/armazenamento-fichas.js?v=3"></script>
   <script src="../scripts/retrato-ficha.js?v=1"></script>
   <script src="../scripts/fundo-ficha.js?v=1"></script>
   <script src="../scripts/metadados-ficha.js?v=3"></script>
@@ -900,27 +900,6 @@
       }
     });
 
-    function reiniciarFicha() {
-      verificacaoNivel += 1;
-      avisoNivelRepositorio.hidden = true;
-      origemRepositorio = null;
-      formFicha.reset();
-      nomePersonagem.textContent = "";
-      formFicha.querySelectorAll(".grade-atributos .dado-valor, .grade-pericias .dado-valor").forEach((botao) => {
-        botao.value = "2";
-        atualizarValorDado(botao);
-      });
-      recriarHabilidades(Array.from({ length: 4 }, () => ({ nome: "", custo: "", descricao: "" })));
-      equipamentos.carregar(undefined);
-      atualizarPreviewRetrato(null);
-      fundo.atualizar(null);
-      ajustarLargurasValoresRecursos();
-      ajustarNomePersonagem();
-      ajustarLargurasMetadados();
-      progressao.inicializarRecursos();
-      progressao.habilitar();
-    }
-
     function exportarFicha() {
       if (!progressao.podeSalvar() || !equipamentos.podeSalvar() || !interfaceHabilidades.podeSalvar()) return;
       const dados = coletarDadosFicha();
@@ -1036,17 +1015,27 @@
       if (acao === "exportar") exportarFicha();
       if (acao === "importar") arquivoImportarFicha.click();
       if (acao === "progressao") progressao.mostrar();
-      if (acao === "limpar") {
-        if (!confirm("Tem certeza de que deseja limpar a ficha e apagar os dados salvos?")) return;
+      if (acao === "deletar") {
+        if (!confirm("Deletar este personagem deste navegador, incluindo seus backups? Uma versão no GitHub não será apagada e continuará disponível no menu.")) return;
+        fichaCarregada = false;
+        verificacaoNivel += 1;
+        formFicha.inert = true;
+        document.querySelector(".painel-equipamentos").inert = true;
+        document.querySelector(".painel-progressao").inert = true;
+        botoesAcaoFicha.inert = true;
         try {
           clearTimeout(temporizadorSalvamento);
           await filaSalvamento;
-          await armazenamentoFichas.remover(chaveBanco);
-          localStorage.removeItem(chaveFicha);
-          reiniciarFicha();
-          mostrarStatusFicha("Ficha limpa.", "sucesso");
+          if (!idLocal) localStorage.removeItem(chaveFicha);
+          await armazenamentoFichas.removerPersonagem(chaveBanco);
+          window.location.href = "menu-ficha.html";
         } catch (erro) {
-          mostrarStatusFicha(`Não foi possível apagar os dados salvos: ${erro.message}`, "erro");
+          fichaCarregada = true;
+          formFicha.inert = false;
+          document.querySelector(".painel-equipamentos").inert = false;
+          document.querySelector(".painel-progressao").inert = false;
+          botoesAcaoFicha.inert = false;
+          mostrarStatusFicha(`Não foi possível deletar o personagem: ${erro.message}`, "erro");
         }
       }
     });
