@@ -63,7 +63,7 @@ function criarInterfaceSincronizacao({ acoes, chave, disponivel, salvar, validar
   dialogoConflito.setAttribute("aria-labelledby", "titulo-conflito-github");
   dialogoConflito.innerHTML = `<div class="menu-ficha-dialog-conteudo">
     <h2 id="titulo-conflito-github">Conflito de sincronização</h2>
-    <p>A ficha do repositório foi alterada ou removida desde a última versão conhecida. As versões disponíveis foram preservadas neste navegador.</p>
+    <p class="motivo-conflito"></p>
     <p class="resumo-conflito-local"></p>
     <p class="resumo-conflito-remoto"></p>
     <details><summary>Ver dados da versão local</summary><pre class="dados-conflito-local"></pre></details>
@@ -110,7 +110,14 @@ function criarInterfaceSincronizacao({ acoes, chave, disponivel, salvar, validar
     return `${nome}, nível ${nivel}`;
   }
 
-  function escolher({ origem, local, remoto }) {
+  function escolher({ origem, local, remoto, motivo }) {
+    const motivos = {
+      "sem-referencia": "Este navegador ainda não tem uma versão de referência para esta ficha, mas já existe um arquivo no GitHub. Compare as versões antes de decidir.",
+      alterada: "O arquivo no GitHub mudou desde a última versão sincronizada. Compare as versões antes de decidir.",
+      removida: "O arquivo no GitHub foi removido desde a última versão sincronizada."
+    };
+    dialogoConflito.querySelector(".motivo-conflito").textContent =
+      `${motivos[motivo]} As versões disponíveis foram preservadas neste navegador.`;
     dialogoConflito.querySelector(".resumo-conflito-local").textContent = `Neste navegador: ${resumo(local)}`;
     dialogoConflito.querySelector(".resumo-conflito-remoto").textContent = remoto
       ? `No GitHub (${origem.arquivo}): ${resumo(remoto)}` : `No GitHub (${origem.arquivo}): arquivo removido`;
@@ -126,17 +133,24 @@ function criarInterfaceSincronizacao({ acoes, chave, disponivel, salvar, validar
     } else {
       const diferencas = compararDadosSincronizacao(local, remoto);
       aviso.textContent = diferencas.length
-        ? "Comparação dos dados armazenados. Uma imagem incorporada e um caminho podem representar a mesma imagem."
+        ? "Diferenças nos dados armazenados; elas não indicam necessariamente o que mudou no GitHub. Uma imagem incorporada e um caminho podem representar a mesma imagem."
         : "Nenhuma diferença encontrada nos dados; a versão remota do arquivo mudou.";
       for (const diferenca of diferencas) {
         const item = document.createElement("li");
         const campo = document.createElement("strong");
         const valorLocal = document.createElement("div");
         const valorRemoto = document.createElement("div");
-        campo.textContent = diferenca.caminho;
+        const fundoVazio = diferenca.caminho === "$.fundo"
+          && [diferenca.local, diferenca.remoto].every((valor) => valor === "null" || valor === "(campo ausente)");
+        campo.textContent = diferenca.caminho === "$.fundo" ? "Fundo personalizado ($.fundo)" : diferenca.caminho;
         valorLocal.textContent = `Neste navegador: ${diferenca.local}`;
         valorRemoto.textContent = `No GitHub: ${diferenca.remoto}`;
         item.append(campo, valorLocal, valorRemoto);
+        if (fundoVazio) {
+          const observacao = document.createElement("div");
+          observacao.textContent = "Nas duas versões, não há fundo personalizado.";
+          item.append(observacao);
+        }
         if (diferenca.local === diferenca.remoto) {
           const observacao = document.createElement("div");
           observacao.textContent = "Os conteúdos são diferentes, mas estão ocultos.";

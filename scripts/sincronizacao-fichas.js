@@ -172,7 +172,8 @@ const sincronizacaoFichas = (() => {
           await armazenamento.salvar(`conflito-sincronizacao:${id}`, {
             data: new Date().toISOString(), local: dados, remoto: remoto.dados, sha: remoto.sha
           });
-          const decisao = await escolher({ id, origem: meta.origem, local: dados, remoto: remoto.dados });
+          const motivo = meta.sha && meta.fingerprint ? "alterada" : "sem-referencia";
+          const decisao = await escolher({ id, origem: meta.origem, local: dados, remoto: remoto.dados, motivo });
           if (decisao === "remoto") {
             const copia = { ...remoto.dados, retrato: await baixarRetrato(remoto.dados.retrato), origemRepositorio: meta.origem };
             const novoId = armazenamento.novoId();
@@ -197,7 +198,7 @@ const sincronizacaoFichas = (() => {
           await armazenamento.salvar(`conflito-sincronizacao:${id}`, {
             data: new Date().toISOString(), local: dados, remoto: null, sha: null
           });
-          const decisao = await escolher({ id, origem: meta.origem, local: dados, remoto: null });
+          const decisao = await escolher({ id, origem: meta.origem, local: dados, remoto: null, motivo: "removida" });
           if (decisao === "remoto") {
             await armazenamento.salvar(chaveMeta(id), { ...meta, ativo: false });
             avisar("A remoção remota foi mantida. A cópia local foi preservada e a sincronização foi desativada.");

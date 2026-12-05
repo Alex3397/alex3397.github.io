@@ -39,17 +39,17 @@
   - Retratos incorporados são enviados como PNG com nome baseado no conteúdo antes de publicar o JSON. Fundos e imagens de equipamentos permanecem incorporados no JSON enviado. As cópias locais não são substituídas.
   - Foram simulados o envio autenticado, conflitos, alterações durante o envio, falha e recuperação de conexão. O cache offline também guarda retratos referenciados pelo JSON.
   - Os PNGs locais de Briar e Lev correspondem aos retratos incorporados; o de Thrain é diferente. Nenhum JSON existente foi substituído por um caminho.
+  - Após a publicação autorizada, testar a gravação com um token real e verificar o fluxo entre dispositivos. Os testes realizados até agora usam respostas simuladas do GitHub.
 
   **Como usar a sincronização:**
   - Abra as ações da ficha (segure o nome por um segundo ou use `Ctrl + Shift + F`) e escolha **Conectar GitHub**. Use um token próprio com acesso de leitura e escrita de conteúdo ao repositório.
   - A sincronização é ativada na ficha aberta. Para ativá-la em outra ficha, abra-a e escolha **Sincronizar agora**. O rascunho de criação só pode ser sincronizado depois de virar uma ficha.
   - Ao reconectar com uma ficha aberta, o site tenta novamente as fichas com sincronização ativa. Não há envio em segundo plano com todas as abas fechadas. Use **Sincronizar agora** para tentar novamente após uma falha.
-  - Um conflito mostra os campos diferentes abaixo dos dados JSON e permite publicar a versão local, guardar a versão remota como outra ficha ou decidir depois. A comparação é dos dados armazenados: uma imagem incorporada e um caminho podem representar a mesma imagem. Uma exclusão remota também requer escolha. **Desativar sincronização da ficha** preserva os dados; **Desconectar GitHub** remove o token da sessão.
+  - Um conflito informa se falta uma referência anterior, se o arquivo remoto mudou ou se foi removido. Mostra os campos diferentes abaixo dos dados JSON e permite publicar a versão local, guardar a versão remota como outra ficha ou decidir depois. As diferenças são entre as versões atuais, não necessariamente as alterações feitas no GitHub; uma imagem incorporada e um caminho podem representar a mesma imagem. **Desativar sincronização da ficha** preserva os dados; **Desconectar GitHub** remove o token da sessão.
   - O navegador precisa oferecer Web Locks em um contexto seguro (HTTPS ou localhost). Todos com permissão de escrita no repositório podem alterá-lo; as fichas e imagens enviadas serão públicas. O navegador pode restaurar a sessão após reiniciar: desconecte o GitHub ao terminar, especialmente em aparelho compartilhado.
   - Evite editar a mesma ficha em duas abas do mesmo navegador: o armazenamento local é compartilhado e a última gravação local prevalece. A detecção de conflito compara alterações já enviadas ao GitHub.
 
-  **O que falta:**
+  **Ficar atento às atualizações:**
   - Publicar as alterações de código para disponibilizar a sincronização no site. Os dados existentes em `rpg/personagens`, `rpg/npcs`, `rpg/equipamentos` e `rpg/imagensPersonagens` já estão na branch pública `master`.
   - Não publicar as alterações locais de código nem novas versões das fichas sem uma decisão posterior.
-  - Após a publicação autorizada, testar a gravação com um token real e verificar o fluxo entre dispositivos. Os testes realizados até agora usam respostas simuladas do GitHub.
   - Se houver conversão manual dos JSONs antigos, publicar e verificar primeiro os retratos corretos; o PNG atual de Thrain não corresponde ao retrato incorporado.

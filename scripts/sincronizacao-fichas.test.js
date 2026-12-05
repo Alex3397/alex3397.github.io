@@ -53,9 +53,10 @@ function ambiente() {
     return arquivo ? Response.json({ type: "file", sha: arquivo.sha }) : new Response("", { status: 404 });
   }
   const avisos = [];
+  const motivos = [];
   const motor = sincronizacao.criar({
     armazenamento, buscar, token: () => "token-de-teste",
-    escolher: async () => escolha,
+    escolher: async (conflito) => { motivos.push(conflito.motivo); return escolha; },
     confirmarNova: async () => confirmar,
     converterPng: async () => new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10, 1]),
     validar: (ficha) => Boolean(ficha && ficha.identificacao),
@@ -63,7 +64,7 @@ function ambiente() {
     locks: { request: async (_nome, funcao) => funcao() }
   });
   return {
-    armazenamento, dados, arquivos, requisicoes, avisos, motor, definirArquivo,
+    armazenamento, dados, arquivos, requisicoes, avisos, motivos, motor, definirArquivo,
     confirmar: (valor) => { confirmar = valor; },
     escolher: (valor) => { escolha = valor; },
     falhar: (valor) => { falharPut = valor; },
@@ -105,6 +106,7 @@ test("detecta conflito e preserva as duas versões quando a decisão é adiada",
   await a.armazenamento.salvar(id, local);
   a.escolher("cancelar");
   await a.motor.executar(id);
+  assert.deepEqual(a.motivos, ["alterada"]);
   assert.deepEqual(await a.armazenamento.ler(id), local);
   const conflito = await a.armazenamento.ler(`conflito-sincronizacao:${id}`);
   assert.deepEqual(conflito.local, local);
@@ -190,9 +192,21 @@ test("pergunta antes de recriar ficha removida remotamente e preserva a local", 
   a.escolher("remoto");
   await a.motor.executar(id);
   assert.equal(a.arquivos.has(destino), false);
+  assert.deepEqual(a.motivos, ["removida"]);
   assert.deepEqual(await a.armazenamento.ler(id), ficha());
   assert.equal((await a.armazenamento.ler(`sincronizacao:${id}`)).ativo, false);
   assert.equal((await a.armazenamento.ler(`conflito-sincronizacao:${id}`)).remoto, null);
+});
+
+test("informa ausência de referência ao sincronizar pela primeira vez com arquivo existente", async () => {
+  const a = ambiente();
+  await a.armazenamento.salvar(id, ficha());
+  a.definirArquivo(destino, JSON.stringify(ficha()));
+  a.escolher("cancelar");
+  await a.motor.executar(id, true);
+  assert.deepEqual(a.motivos, ["sem-referencia"]);
+  assert.deepEqual(await a.armazenamento.ler(id), ficha());
+  assert.equal(a.requisicoes.filter((r) => r.opcoes.method === "PUT").length, 0);
 });
 
 test("não publica em destino antigo após a ficha ser vinculada a outro arquivo", async () => {
