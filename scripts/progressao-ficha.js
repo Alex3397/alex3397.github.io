@@ -456,7 +456,14 @@ function criarInterfaceProgressao({ formulario, chave, atualizarDado, agendarSal
       comunicarErro("Backup não encontrado.");
       return;
     }
-    const url = URL.createObjectURL(new Blob([JSON.stringify(backup.ficha, null, 2)], { type: "application/json" }));
+    let exportacao;
+    try {
+      exportacao = retratoFicha.paraExportacao(backup.ficha);
+    } catch (erro) {
+      comunicarErro(erro.message);
+      return;
+    }
+    const url = URL.createObjectURL(new Blob([JSON.stringify(exportacao.dados, null, 2)], { type: "application/json" }));
     const link = document.createElement("a");
     link.href = url;
     link.download = "ficha-antes-da-progressao.json";
@@ -464,6 +471,7 @@ function criarInterfaceProgressao({ formulario, chave, atualizarDado, agendarSal
     link.click();
     link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 0);
+    if (exportacao.aviso) comunicarErro(exportacao.aviso);
   });
 
   function podeSalvar() {

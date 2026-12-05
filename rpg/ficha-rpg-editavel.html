@@ -8,6 +8,7 @@
   <title>Ficha de Personagem Editável | RPG</title>
   <link rel="stylesheet" href="../css/styles.css?v=18">
   <link rel="stylesheet" href="../css/ficha-rpg.css?v=35-popup">
+  <link rel="manifest" href="../manifest.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&display=swap" rel="stylesheet">
@@ -160,12 +161,13 @@
 
   <!-- Dependências compartilhadas devem carregar antes do script da página e manter a mesma ordem na ficha jogável. -->
   <script src="../scripts/armazenamento-fichas.js?v=1"></script>
+  <script src="../scripts/retrato-ficha.js?v=1"></script>
   <script src="../scripts/metadados-ficha.js?v=1"></script>
   <script src="../scripts/simbolos-popups.js?v=5"></script>
   <script src="../scripts/habilidades-ficha.js?v=6"></script>
   <script src="../scripts/equipamentos-ficha.js?v=9"></script>
-  <script src="../scripts/progressao-ficha.js?v=13"></script>
-  <script src="../scripts/repositorio-fichas.js?v=3"></script>
+  <script src="../scripts/progressao-ficha.js?v=14"></script>
+  <script src="../scripts/repositorio-fichas.js?v=4"></script>
   <script>
     // Os nomes também definem as chaves persistidas; mudanças exigem compatibilidade com fichas antigas e a ficha jogável.
     const pericias = {
@@ -485,8 +487,7 @@
             || (ehObjeto(habilidade.detalhes) && typeof habilidade.detalhes.nome === "string"));
       })) return false;
 
-      return dados.retrato === null
-        || (typeof dados.retrato === "string" && /^data:image\/[a-z0-9.+-]+;base64,[a-z0-9+/=\r\n]+$/i.test(dados.retrato));
+      return retratoFicha.valido(dados.retrato);
     }
 
     function atualizarPreviewRetrato(imagem) {
@@ -638,13 +639,20 @@
     function exportarFicha() {
       if (!progressao.podeSalvar() || !equipamentos.podeSalvar() || !interfaceHabilidades.podeSalvar()) return;
       const dados = coletarDadosFicha();
+      let exportacao;
+      try {
+        exportacao = retratoFicha.paraExportacao(dados);
+      } catch (erro) {
+        mostrarStatusFicha(erro.message, "erro");
+        return;
+      }
       const nomeSeguro = (dados.identificacao.nome || "personagem")
         .normalize("NFD")
         .replace(/[\u0300-\u036f]/g, "")
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, "-")
         .replace(/^-|-$/g, "") || "personagem";
-      const arquivo = new Blob([JSON.stringify(dados, null, 2)], { type: "application/json" });
+      const arquivo = new Blob([JSON.stringify(exportacao.dados, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(arquivo);
       const link = document.createElement("a");
       link.href = url;
@@ -653,7 +661,7 @@
       link.click();
       link.remove();
       setTimeout(() => URL.revokeObjectURL(url), 0);
-      mostrarStatusFicha("Backup da ficha exportado.", "sucesso");
+      mostrarStatusFicha(`Backup da ficha exportado. ${exportacao.aviso}`.trim(), exportacao.aviso ? "erro" : "sucesso");
     }
 
     function importarFicha(arquivo) {
@@ -829,5 +837,6 @@
     });
     document.addEventListener("DOMContentLoaded", carregarFichaSalva);
   </script>
+  <script src="../scripts/offline.js?v=1"></script>
 </body>
 </html>

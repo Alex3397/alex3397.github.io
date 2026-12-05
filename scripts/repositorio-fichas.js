@@ -18,7 +18,7 @@ const repositorioFichas = (() => {
     return arquivos.filter((arquivo) => arquivo.type === "file" && arquivoValido(arquivo.name));
   }
 
-  async function ler(pasta, nome, aoUsarApi = () => {}) {
+  async function ler(pasta, nome, aoUsarApi = () => {}, { exigirAtual = false } = {}) {
     if (!["Personagens", "NPCs"].includes(pasta) || !arquivoValido(nome)) {
       throw new Error("O identificador do personagem é inválido.");
     }
@@ -41,6 +41,9 @@ const repositorioFichas = (() => {
       }
     }
     if (!resposta.ok) throw new Error(`O GitHub respondeu com HTTP ${resposta.status}.`);
+    if (exigirAtual && resposta.headers?.get("X-LancerLore-Offline") === "1") {
+      throw new Error("Somente uma cópia offline está disponível; o nível local foi preservado.");
+    }
     return resposta.json();
   }
 

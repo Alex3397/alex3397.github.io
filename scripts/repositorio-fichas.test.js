@@ -56,3 +56,13 @@ test("valida vínculos e busca dados atualizados sem usar o cache do navegador",
   };
   await repositorio.ler("Personagens", "ficha-heroi.json");
 });
+
+test("não usa cópia offline para atualizar o nível local", async (t) => {
+  const fetchOriginal = global.fetch;
+  t.after(() => { global.fetch = fetchOriginal; });
+  global.fetch = async () => new Response('{"nivel":2}', {
+    headers: { "X-LancerLore-Offline": "1" }
+  });
+  assert.deepEqual(await repositorio.ler("Personagens", "ficha-heroi.json"), { nivel: 2 });
+  await assert.rejects(repositorio.ler("Personagens", "ficha-heroi.json", undefined, { exigirAtual: true }), /nível local foi preservado/);
+});

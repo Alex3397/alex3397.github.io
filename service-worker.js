@@ -1,0 +1,235 @@
+// Atualize a versão ao alterar os recursos locais para não modificar o cache da instalação ativa.
+const VERSAO = "site-v3";
+const META = "lancerlore-meta-v1";
+const PREFIXO = "lancerlore-dados-";
+const ARVORE = "https://api.github.com/repos/Alex3397/LancerLore/git/trees/main?recursive=1";
+const API = "https://api.github.com/repos/Alex3397/LancerLore/contents";
+const BRUTO = "https://raw.githubusercontent.com/Alex3397/LancerLore/main/";
+const chaveMeta = new URL("snapshot-lancerlore", self.registration.scope).href;
+const arquivos = [
+  "", "index.html", "projetos.html", "manifest.webmanifest",
+  "css/styles.css", "css/ficha-rpg.css", "css/menu-ficha.css",
+  "corpo.svg", "moldura.svg", "cv.svg", "arabesco.svg", "cabecalho.svg",
+  "images/foto.jpg", "favicons/site/favicon.png", "favicons/site/favicon.svg",
+  "favicons/rpg/favicon.png", "favicons/rpg/favicon.svg", "favicons/rpg/icone-192.png", "favicons/rpg/icone-512.png",
+  "pdfs/Brasil Ecommerce - Analise de Produtos e Pedidos.pdf", "pdfs/Open Finance - Analise Financeira.pdf",
+  "certificados/Certificado Analise de dados com Python.pdf", "certificados/Certificado Excel para análise de dados.pdf",
+  "certificados/Certificado Gestao de Tempo.pdf", "certificados/Certificado Power BI.pdf",
+  ...["bran.png", "Eileen.png", "gwayne.jpeg", "Mael.png", "zuri.png"].map((nome) => `rpg/a vigília/${nome}`),
+  "rpg/menu-ficha.html", "rpg/ficha-rpg-editavel.html", "rpg/ficha-rpg-jogavel.html",
+  "rpg/rituais/fundo-rituais.webp", "rpg/rituais/molduras/moldura.svg", "rpg/rituais/papel-rasgado.svg",
+  ...["armazenamento-fichas", "retrato-ficha", "metadados-ficha", "simbolos-popups", "habilidades-ficha",
+    "equipamentos-ficha", "progressao-ficha", "repositorio-fichas", "menu-ficha", "dado-3d", "rolagem-dados", "offline"]
+    .map((nome) => `scripts/${nome}.js`),
+  ...Array.from({ length: 33 }, (_, i) => `rpg/rituais/colecao/ritual-${String(i + 1).padStart(2, "0")}.svg`),
+  ..."abcefhilmnorstvx".split("").map((letra) => `rpg/rituais/alfabeto/simbolo-${letra}.svg`)
+];
+
+const fontes = [
+  "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap",
+  "https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&display=swap",
+  "https://fonts.googleapis.com/css2?family=New+Rocker&display=swap"
+];
+
+let sincronizacao;
+const portas = new Set();
+
+self.addEventListener("install", (evento) => {
+  evento.waitUntil((async () => {
+    const cache = await caches.open(VERSAO);
+    await cache.addAll(arquivos.map((caminho) => new URL(caminho, self.registration.scope).href));
+    for (const url of fontes) {
+      const resposta = await fetch(url);
+      if (!resposta.ok) throw new Error(`Fonte indisponível: HTTP ${resposta.status}`);
+      const css = await resposta.clone().text();
+      await cache.put(url, resposta);
+      const urls = [...new Set([...css.matchAll(/url\((https:\/\/fonts\.gstatic\.com\/[^)]+)\)/g)].map((item) => item[1]))];
+      await cache.addAll(urls);
+    }
+    await self.skipWaiting();
+  })());
+});
+
+self.addEventListener("activate", (evento) => {
+  evento.waitUntil((async () => {
+    await self.clients.claim();
+    for (const nome of await caches.keys()) {
+      if (nome.startsWith("site-") && nome !== VERSAO) await caches.delete(nome);
+    }
+  })());
+});
+
+async function snapshot() {
+  const cache = await caches.open(META);
+  const resposta = await cache.match(chaveMeta);
+  return resposta ? resposta.json() : null;
+}
+
+function urlBruta(caminho, referencia = "main") {
+  return BRUTO.replace(/main\/$/, `${referencia}/`) + caminho.split("/").map(encodeURIComponent).join("/");
+}
+
+async function atualizarRetratos(itens) {
+  const cacheSite = await caches.open(VERSAO);
+  const personagens = itens.filter((item) => item.type === "blob" && /^(Personagens|NPCs)\/ficha-[a-z0-9-]+\.json$/i.test(item.path));
+  for (const item of personagens) {
+    const nome = item.path.split("/").pop().replace(/^ficha-/i, "").replace(/\.json$/i, "");
+    const url = new URL(`rpg/imagensPersonagens/${nome}.png`, self.registration.scope).href;
+    const imagem = await fetch(url);
+    if (imagem.ok) await cacheSite.put(url, imagem);
+    else if (imagem.status !== 404) throw new Error(`Retrato ${nome}: HTTP ${imagem.status}`);
+  }
+}
+
+async function atualizar(notificar) {
+  const resposta = await fetch(ARVORE, { cache: "no-store" });
+  if (!resposta.ok) throw new Error(`GitHub respondeu HTTP ${resposta.status}`);
+  const arvore = await resposta.json();
+  if (arvore.truncated || !Array.isArray(arvore.tree) || !arvore.sha) throw new Error("O GitHub retornou uma lista incompleta");
+  const anterior = await snapshot();
+  if (anterior && anterior.sha === arvore.sha && await caches.has(anterior.cache)) {
+    await atualizarRetratos(arvore.tree);
+    return;
+  }
+  const nomeCache = `${PREFIXO}${arvore.sha}`;
+  const cache = await caches.open(nomeCache);
+  const antigo = anterior && await caches.has(anterior.cache) ? await caches.open(anterior.cache) : null;
+  const shasAntigos = new Map((anterior?.tree || []).map((item) => [item.path, item.sha]));
+  const itens = arvore.tree.filter((item) => item.type === "blob");
+  let atual = 0;
+  let indice = 0;
+  let erroDownload;
+  try {
+    await Promise.all(Array.from({ length: 4 }, async () => {
+      while (indice < itens.length && !erroDownload) {
+        const item = itens[indice++];
+        try {
+          const url = urlBruta(item.path);
+          let arquivo = antigo && shasAntigos.get(item.path) === item.sha ? await antigo.match(url) : null;
+          if (!arquivo) {
+            arquivo = await fetch(urlBruta(item.path, arvore.sha));
+            if (!arquivo.ok) throw new Error(`${item.path}: HTTP ${arquivo.status}`);
+          }
+          await cache.put(url, arquivo);
+          notificar({ tipo: "progresso", atual: ++atual, total: itens.length });
+        } catch (erro) {
+          erroDownload = erro;
+        }
+      }
+    }));
+    if (erroDownload) throw erroDownload;
+    await atualizarRetratos(itens);
+    const meta = await caches.open(META);
+    await meta.put(chaveMeta, new Response(JSON.stringify({ sha: arvore.sha, tree: arvore.tree, cache: nomeCache }),
+      { headers: { "Content-Type": "application/json" } }));
+  } catch (erro) {
+    if (!anterior || anterior.cache !== nomeCache) await caches.delete(nomeCache);
+    throw erro;
+  }
+  if (anterior && anterior.cache !== nomeCache) {
+    try {
+      await caches.delete(anterior.cache);
+    } catch (erro) {
+      console.warn("Não foi possível remover a cópia offline anterior.", erro);
+    }
+  }
+}
+
+self.addEventListener("message", (evento) => {
+  if (evento.data?.tipo !== "sincronizar" || !evento.ports[0]) return;
+  const porta = evento.ports[0];
+  portas.add(porta);
+  if (!sincronizacao) {
+    sincronizacao = atualizar((dados) => {
+      for (const destino of portas) destino.postMessage(dados);
+    }).finally(() => { sincronizacao = null; });
+  }
+  evento.waitUntil(sincronizacao.then(
+    () => porta.postMessage({ tipo: "pronto" }),
+    (erro) => porta.postMessage({ tipo: "erro", mensagem: erro.message })
+  ).finally(() => { portas.delete(porta); porta.close(); }));
+});
+
+async function respostaOffline(request) {
+  const dados = await snapshot();
+  if (!dados) return null;
+  const url = new URL(request.url);
+  const cache = await caches.open(dados.cache);
+  if (request.url.startsWith(BRUTO)) {
+    const caminho = decodeURIComponent(url.pathname.slice(new URL(BRUTO).pathname.length));
+    const resposta = await cache.match(urlBruta(caminho));
+    if (resposta) return marcarOffline(resposta);
+    if (!dados.tree.some((item) => item.path === caminho && item.type === "blob")) {
+      return new Response("Arquivo não encontrado na cópia offline.", { status: 404 });
+    }
+    return null;
+  }
+  if (url.origin !== "https://api.github.com" || !url.pathname.startsWith("/repos/Alex3397/LancerLore/contents/")) return null;
+  const pasta = decodeURIComponent(url.pathname.slice("/repos/Alex3397/LancerLore/contents/".length));
+  const item = dados.tree.find((entrada) => entrada.path === pasta);
+  if (item?.type === "blob") {
+    const resposta = await cache.match(urlBruta(pasta));
+    return resposta && marcarOffline(resposta);
+  }
+  const prefixo = `${pasta}/`;
+  const entradas = dados.tree.filter((entrada) => entrada.path.startsWith(prefixo)
+    && !entrada.path.slice(prefixo.length).includes("/"))
+    .map((entrada) => ({ name: entrada.path.slice(prefixo.length), type: entrada.type === "tree" ? "dir" : "file" }));
+  if (!item || item.type !== "tree") return new Response("Pasta não encontrada na cópia offline.", { status: 404 });
+  return new Response(JSON.stringify(entradas), { headers: { "Content-Type": "application/json" } });
+}
+
+function marcarOffline(resposta) {
+  const headers = new Headers(resposta.headers);
+  headers.set("X-LancerLore-Offline", "1");
+  return new Response(resposta.body, { status: resposta.status, statusText: resposta.statusText, headers });
+}
+
+self.addEventListener("fetch", (evento) => {
+  if (evento.request.method !== "GET") return;
+  const url = new URL(evento.request.url);
+  const remoto = evento.request.url.startsWith(BRUTO)
+    || (url.origin === "https://api.github.com" && url.pathname.startsWith("/repos/Alex3397/LancerLore/contents/"));
+  if (remoto) {
+    evento.respondWith((async () => {
+      try {
+        const resposta = await fetch(evento.request);
+        if (resposta.ok || ![403, 429, 500, 502, 503, 504].includes(resposta.status)) return resposta;
+        return await respostaOffline(evento.request) || resposta;
+      } catch (erro) {
+        const alternativa = await respostaOffline(evento.request);
+        if (alternativa) return alternativa;
+        throw erro;
+      }
+    })());
+    return;
+  }
+  if (url.origin === self.location.origin) {
+    evento.respondWith((async () => {
+      const cache = await caches.open(VERSAO);
+      const chave = new URL(url.pathname, url.origin).href;
+      try {
+        const resposta = await fetch(evento.request);
+        if (resposta.ok) await cache.put(chave, resposta.clone());
+        return resposta;
+      } catch (erro) {
+        const salva = await cache.match(chave);
+        if (salva) return salva;
+        throw erro;
+      }
+    })());
+  } else if (url.hostname === "fonts.googleapis.com" || url.hostname === "fonts.gstatic.com") {
+    evento.respondWith((async () => {
+      const cache = await caches.open(VERSAO);
+      try {
+        const resposta = await fetch(evento.request);
+        if (resposta.ok) await cache.put(evento.request, resposta.clone());
+        return resposta;
+      } catch (erro) {
+        const salva = await cache.match(evento.request);
+        if (salva) return salva;
+        throw erro;
+      }
+    })());
+  }
+});

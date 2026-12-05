@@ -1577,10 +1577,6 @@
   box-shadow: inset 0 0 6px #ffd86c;
 }
 
-.dica-toque-dados {
-  display: none;
-}
-
 .painel-equipamentos {
   margin: 12px 0;
   padding: 10px;
@@ -1818,13 +1814,6 @@
 @media (any-pointer: coarse), (max-width: 860px) {
   .controle-tela-cheia {
     display: block;
-  }
-
-  .dica-toque-dados {
-    display: block;
-    margin: 12px 0 0;
-    color: #c6c2b9;
-    font: 14px "New Rocker", Georgia, serif;
   }
 }
 
