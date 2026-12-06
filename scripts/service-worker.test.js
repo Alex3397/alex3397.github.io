@@ -84,6 +84,8 @@ test("instala mesmo quando o CSS repete URLs de fontes", async () => {
   assert.ok(ambienteTeste.arquivosPrecache.includes("https://site.test/scripts/tela-cheia.js"));
   assert.ok(ambienteTeste.arquivosPrecache.includes("https://site.test/scripts/moldura-simbolos.js"));
   assert.ok(ambienteTeste.arquivosPrecache.includes("https://site.test/rpg/rituais/fundo-moldura.webp"));
+  assert.ok(ambienteTeste.arquivosPrecache.includes("https://site.test/rpg/rituais/aura-chamas.svg"));
+  assert.ok(ambienteTeste.arquivosPrecache.includes("https://site.test/rpg/rituais/aura-raios.svg"));
   for (let i = 1; i <= 33; i++) {
     assert.ok(ambienteTeste.arquivosPrecache.includes(`https://site.test/rpg/rituais/otimizados/ritual-${String(i).padStart(2, "0")}.webp`));
   }
@@ -102,7 +104,7 @@ test("instala mesmo quando o CSS repete URLs de fontes", async () => {
 
 test("busca imagens decorativas no cache antes da rede e baixa quando faltam", async () => {
   const a = ambiente();
-  const cache = await a.caches.open("site-v60");
+  const cache = await a.caches.open("site-v66");
   const url = "https://site.test/rpg/rituais/otimizados/ritual-01.webp";
   await cache.put(url, new Response("imagem salva"));
   async function buscar(endereco) {
@@ -165,7 +167,7 @@ test("guarda offline retratos referenciados pelo JSON mesmo com nomes diferentes
     ]
   });
   await a.atualizar();
-  const cache = await a.caches.open("site-v60");
+  const cache = await a.caches.open("site-v66");
   assert.equal(await (await cache.match(`https://site.test/${caminho}`)).text(), "retrato");
 });
 

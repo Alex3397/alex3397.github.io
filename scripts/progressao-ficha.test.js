@@ -5,6 +5,19 @@ const vm = require("node:vm");
 const path = require("node:path");
 const progressao = require("./progressao-ficha.js");
 
+test("a aura é quase invisível até o nível 5 e cresce até atingir o máximo no nível 100", () => {
+  const intensidades = Array.from({ length: 100 }, (_, indice) => progressao.intensidadeAura(indice + 1));
+  assert.ok(intensidades[0] > 0);
+  assert.ok(intensidades[4] <= 0.03);
+  assert.ok(intensidades[14] >= 0.15 && intensidades[14] <= 0.17);
+  assert.equal(intensidades[99], 1);
+  assert.equal(progressao.intensidadeAura(200), 1);
+  for (let i = 1; i < intensidades.length; i += 1) {
+    assert.ok(intensidades[i] > intensidades[i - 1]);
+  }
+  assert.throws(() => progressao.intensidadeAura(0), /nível/i);
+});
+
 test("atualiza indicadores somente para alterações dos recursos e acompanha a ocultação de NPC", () => {
   let leituras = 0;
   const campo = (valor) => ({
@@ -327,6 +340,7 @@ test("diminui nível com backup e permite corrigir pontos excedentes manualmente
   });
   const formulario = {
     inert: false,
+    style: { setProperty(nome, valor) { this[nome] = Number(valor); } },
     querySelector: () => nivel,
     querySelectorAll: () => campos
   };
@@ -355,11 +369,15 @@ test("diminui nível com backup e permite corrigir pontos excedentes manualmente
   });
   await interfaceProgressao.preparar(ficha);
   interfaceProgressao.habilitar();
+  assert.equal(formulario.style["--intensidade-aura"], progressao.intensidadeAura(2));
   await partes[".diminuir-nivel"].eventos.click();
   assert.equal(nivel.value, 1);
+  assert.equal(formulario.style["--intensidade-aura"], progressao.intensidadeAura(1));
   assert.match(partes[".resumo-progressao"].textContent, /Perícias: reduza 3/);
   assert.equal(partes[".diminuir-nivel"].disabled, true);
   assert.equal(salvos.get("nivel-manual:npc"), 1);
   assert.equal(salvos.get("backups-progressao:npc")[0].ficha.identificacao.nivel, "2");
   assert.equal(salvamentos, 1);
+  partes[".subir-nivel"].eventos.click();
+  assert.equal(formulario.style["--intensidade-aura"], progressao.intensidadeAura(2));
 });

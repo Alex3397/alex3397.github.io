@@ -5,6 +5,15 @@ const progressaoFicha = (() => {
     return String(valor).trim() !== "" && Number.isSafeInteger(numero) && numero >= 1;
   }
 
+  function intensidadeAura(nivel) {
+    if (!nivelValido(nivel)) throw new Error("O nível deve ser um número inteiro maior ou igual a 1.");
+    const numero = Number(nivel);
+    if (numero <= 5) return 0.01 + (numero - 1) * 0.005;
+    if (numero <= 15) return 0.03 + (numero - 5) * 0.013;
+    if (numero >= 100) return 1;
+    return 0.16 + (numero - 15) * 0.84 / 85;
+  }
+
   function valorValido(valor) {
     const numero = Number(valor);
     return String(valor).trim() !== "" && Number.isInteger(numero) && numero >= 2 && numero <= 20 && numero % 2 === 0;
@@ -198,7 +207,7 @@ const progressaoFicha = (() => {
     return { aberto, pontosAtributos, pontosPericias, irregular: situacao.irregular, precisaAtencao };
   }
 
-  return { nivelValido, valorValido, estadoRecurso, estadoSanidade, quantidadeDados, calcularRolagem, calcularDano, calcularDadosDano, calcularEfeitoHabilidade, identificarCriticos, comNivel, analisar, calcularRecursos, ajustarAtual, aplicarEfeitoRecurso, ErroRecurso, estadoPainel };
+  return { nivelValido, intensidadeAura, valorValido, estadoRecurso, estadoSanidade, quantidadeDados, calcularRolagem, calcularDano, calcularDadosDano, calcularEfeitoHabilidade, identificarCriticos, comNivel, analisar, calcularRecursos, ajustarAtual, aplicarEfeitoRecurso, ErroRecurso, estadoPainel };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = progressaoFicha;
@@ -316,6 +325,7 @@ function criarInterfaceProgressao({ formulario, chave, atualizarDado, agendarSal
     pronto = true;
     modoReducao = false;
     situacaoAnterior = null;
+    formulario.style.setProperty("--intensidade-aura", progressaoFicha.intensidadeAura(nivelConfirmado));
     renderizar();
   }
 
@@ -475,6 +485,7 @@ function criarInterfaceProgressao({ formulario, chave, atualizarDado, agendarSal
       throw erro;
     }
     nivelConfirmado = Number(valor);
+    formulario.style.setProperty("--intensidade-aura", progressaoFicha.intensidadeAura(nivelConfirmado));
     renderizar();
   }
 

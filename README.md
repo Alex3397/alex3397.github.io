@@ -12,6 +12,8 @@ Crie uma ficha e selecione **Criar personagem** para abri-la em modo jogável. N
 
 Na ficha jogável, altere o retrato, a classe, a subclasse e as habilidades em **Editar personagem**. Os valores atuais de Vida e Determinação continuam editáveis no cartão, e os equipamentos continuam editáveis no painel.
 
+A aura de chamas e filamentos de energia do retrato usa as cores da classe e subclasse; quando as cores coincidem, usa uma cor de contraste. É quase invisível até o nível 5, torna-se mais perceptível a partir do nível 15 e cresce até o nível 100. Em NPCs, sua intensidade permanece oculta enquanto o nível estiver oculto. A preferência de movimento reduzido mantém a aura estática.
+
 Nos cartões de equipamentos, os principais valores ficam visíveis junto à imagem; use **Detalhes e edição** para editar os demais campos. Os dados e bônus de dano e cura dos rituais são exibidos separadamente a partir dos campos cadastrados, sem interpretar automaticamente o texto da descrição.
 
 Na ficha editável em telas baixas na horizontal, os controles são compactados para manter a ficha inicial visível. Descrições longas continuam roláveis dentro do campo; habilidades adicionais e painéis expandidos podem exigir rolagem da página.

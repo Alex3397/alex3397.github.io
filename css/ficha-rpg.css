@@ -1188,6 +1188,8 @@
   .cartao-ficha::after,
   .cartao-ficha .moldura-retrato::before,
   .cartao-ficha .moldura-retrato::after,
+  .cartao-ficha .envoltoria-retrato::before,
+  .cartao-ficha .envoltoria-retrato::after,
   .cartao-ficha .recurso-vida .icone-recurso,
   .cartao-ficha[data-estado-sanidade="colapso"] .area-retrato,
   .cartao-ficha[data-estado-sanidade="colapso"] .area-retrato::before,
@@ -1211,6 +1213,10 @@
   user-select: text;
 }
 
+.ficha-npc-valores-ocultos .cartao-ficha:not(:has(.metadado-nivel output.valor-npc-revelado)) {
+  --intensidade-aura: 0 !important;
+}
+
 .area-retrato {
   position: relative;
   grid-column: 1 / -1;
@@ -1226,8 +1232,9 @@
   z-index: -1;
   inset: 0 auto 0 0;
   width: min(100%, 260px);
-  background: radial-gradient(ellipse, var(--brilho-fundo-classe, transparent), var(--brilho-fundo-subclasse, transparent) 45%, transparent 75%);
-  opacity: 0.4;
+  background:
+    radial-gradient(ellipse, var(--brilho-fundo-classe, transparent), var(--brilho-fundo-subclasse, transparent) 45%, transparent 75%);
+  opacity: calc(0.8 * var(--intensidade-aura, 0));
   content: "";
   pointer-events: none;
 }
@@ -1337,22 +1344,71 @@
   line-height: 1;
 }
 
-.preview-retrato {
-  --sombra-retrato: drop-shadow(0 0 4px rgba(0, 0, 0, 0.95)) drop-shadow(0 0 12px rgba(0, 0, 0, 0.85))
-    drop-shadow(0 0 4px var(--brilho-retrato-classe, transparent)) drop-shadow(0 0 7px var(--brilho-retrato-subclasse, transparent));
+.envoltoria-retrato {
+  --cor-aura-secundaria: var(--tema-sigilo-contraste, var(--tema-secundario));
   position: absolute;
   top: 0;
   bottom: 0;
   left: 0;
+  height: 100%;
+  isolation: isolate;
+}
+
+.com-retrato .envoltoria-retrato::before,
+.com-retrato .envoltoria-retrato::after {
+  position: absolute;
+  z-index: -1;
+  inset: 0 -4% 0 0;
+  content: "";
+  pointer-events: none;
+}
+
+.com-retrato .envoltoria-retrato::before {
+  inset: 0 -24% 0 -8%;
+  background: linear-gradient(145deg, rgb(var(--tema-principal, 83, 0, 18)) 10%, rgb(var(--cor-aura-secundaria, 83, 0, 18)) 85%);
+  -webkit-mask: url("../rpg/rituais/aura-chamas.svg?v=2") center / 100% 100% no-repeat;
+  mask: url("../rpg/rituais/aura-chamas.svg?v=2") center / 100% 100% no-repeat;
+  opacity: calc(0.8 * var(--intensidade-aura, 0));
+  animation: chamas-aura 4s ease-in-out infinite alternate;
+}
+
+.com-retrato .envoltoria-retrato::after {
+  inset: 0 -6% 0 0;
+  background: linear-gradient(200deg, rgb(var(--cor-aura-secundaria, 83, 0, 18)) 15%, rgb(var(--tema-principal, 83, 0, 18)) 85%);
+  -webkit-mask: url("../rpg/rituais/aura-raios.svg?v=4") center / 100% 100% no-repeat;
+  mask: url("../rpg/rituais/aura-raios.svg?v=4") center / 100% 100% no-repeat;
+  opacity: calc(0.9 * var(--intensidade-aura, 0));
+  animation: chamas-aura 5s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes chamas-aura {
+  from { transform: translateY(3px) scale(0.98); }
+  to { transform: translateY(-4px) scale(1.02); }
+}
+
+.preview-retrato {
+  --aura-classe: rgba(var(--tema-principal), calc(0.7 * var(--intensidade-aura, 0)));
+  --aura-subclasse: rgba(var(--cor-aura-secundaria), calc(0.55 * var(--intensidade-aura, 0)));
+  --sombra-retrato: drop-shadow(0 0 4px rgba(0, 0, 0, 0.95)) drop-shadow(0 0 12px rgba(0, 0, 0, 0.85))
+    drop-shadow(0 0 calc(4px + 9px * var(--intensidade-aura, 0)) var(--aura-classe, transparent))
+    drop-shadow(0 0 calc(7px + 13px * var(--intensidade-aura, 0)) var(--aura-subclasse, transparent));
+  position: relative;
+  display: block;
   height: 100%;
   object-fit: fill;
   object-position: left center;
   filter: var(--sombra-retrato);
 }
 
+.preview-retrato[hidden] {
+  display: none;
+}
+
 @media (any-pointer: coarse), (max-width: 860px) {
   .preview-retrato {
-    --sombra-retrato: drop-shadow(0 1px 5px rgba(0, 0, 0, 0.9)) drop-shadow(0 0 4px var(--brilho-retrato-classe, transparent));
+    --sombra-retrato: drop-shadow(0 1px 5px rgba(0, 0, 0, 0.9))
+      drop-shadow(0 0 calc(4px + 9px * var(--intensidade-aura, 0)) var(--aura-classe, transparent))
+      drop-shadow(0 0 calc(7px + 13px * var(--intensidade-aura, 0)) var(--aura-subclasse, transparent));
   }
 }
 
@@ -1369,6 +1425,7 @@
 .moldura-retrato.com-retrato {
   background: none;
   border: none;
+  overflow: visible;
 }
 
 .coluna-dados,
@@ -3407,6 +3464,10 @@
     justify-content: center;
   }
 
+  .envoltoria-retrato {
+    width: 100%;
+  }
+
   .preview-retrato {
     width: 100%;
     object-position: center;
@@ -3980,6 +4041,10 @@
 
   .ficha-pagina .moldura-retrato {
     justify-content: flex-start;
+  }
+
+  .ficha-pagina .envoltoria-retrato {
+    width: auto;
   }
 
   .ficha-pagina .preview-retrato {

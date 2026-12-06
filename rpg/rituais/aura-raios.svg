@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 800" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="suavizar-extremos" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#fff" stop-opacity="0"/>
+      <stop offset=".12" stop-color="#fff"/>
+      <stop offset=".88" stop-color="#fff"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <mask id="limites" maskContentUnits="objectBoundingBox">
+      <rect width="1" height="1" fill="url(#suavizar-extremos)"/>
+    </mask>
+    <filter id="brilho" x="-30%" y="-10%" width="160%" height="120%">
+      <feGaussianBlur stdDeviation="3"/>
+    </filter>
+    <g id="fluxos" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round">
+      <g stroke-width="3">
+        <path d="M179 302C150 283 143 257 118 243S72 223 62 197 49 153 23 136"/>
+        <path d="M170 395c-28-10-43-25-57-47S79 325 62 308 40 277 19 270"/>
+        <path d="M176 474c-34 19-40 45-64 60s-47 17-58 42-16 46-38 62"/>
+        <path d="M164 583c-26 16-35 41-56 56S74 662 64 685 47 727 28 741"/>
+        <path d="M223 291c31-20 35-49 61-60s46-15 59-43 16-43 38-57"/>
+        <path d="M231 395c29-10 42-27 58-47s35-24 50-43 22-29 42-36"/>
+        <path d="M224 485c30 17 42 42 63 58s48 19 60 44 14 44 38 60"/>
+        <path d="M237 587c25 15 36 39 55 54s38 25 47 47 18 40 35 54"/>
+      </g>
+      <g stroke-width="1.2" opacity=".8">
+        <path d="M173 306c-28-18-38-44-62-58S65 227 55 201 43 157 19 143M186 298c-31-21-36-48-61-62S79 216 69 191 54 148 29 129"/>
+        <path d="M169 402c-29-12-47-27-61-47s-34-25-51-41-22-29-39-35M176 387c-30-10-42-25-56-46s-35-23-51-40-23-30-43-37"/>
+        <path d="M182 479c-33 20-40 46-65 61s-46 19-57 43-17 44-36 58M170 468c-33 18-39 43-63 57s-47 19-60 43-14 45-34 61"/>
+        <path d="M217 296c32-21 38-49 64-59s47-19 58-43 16-42 38-54M229 285c31-20 35-50 62-62s46-16 59-42 14-41 33-56"/>
+        <path d="M230 402c31-11 45-29 60-48s36-26 52-43 23-29 39-34M227 388c30-10 42-26 58-47s35-23 49-42 22-29 43-37"/>
+        <path d="M218 490c32 17 42 44 64 59s46 21 58 45 16 42 37 57M231 479c31 17 42 42 63 57s48 19 61 43 14 43 32 58"/>
+      </g>
+      <g stroke-width=".8" opacity=".7">
+        <path d="M118 243c-15-20-10-41-25-56S69 172 64 152M95 231c-19-3-35-14-40-32s-20-22-31-26M112 348c-22-4-33-15-40-34S50 289 36 284M62 308c-15 3-29-5-41-18"/>
+        <path d="M112 534c-20 3-34 18-39 36s-23 22-37 34M55 576c-17 3-29 14-38 32M108 639c-17 2-29 13-38 29s-24 22-35 32"/>
+        <path d="M284 231c17-17 12-36 28-50s24-18 27-35M308 224c20-4 34-15 40-31s20-22 30-27M289 348c23-3 34-17 42-34s22-24 34-28M339 305c15 2 28-6 39-18"/>
+        <path d="M287 543c20 3 35 18 41 36s22 22 36 34M347 587c17 3 27 14 36 30M292 641c17 3 30 15 38 30s22 20 34 31"/>
+      </g>
+    </g>
+  </defs>
+  <g mask="url(#limites)">
+    <use href="#fluxos" filter="url(#brilho)" opacity=".8"/>
+    <use href="#fluxos"/>
+  </g>
+</svg>
