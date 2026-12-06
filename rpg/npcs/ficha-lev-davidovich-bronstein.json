@@ -39,7 +39,7 @@
     "vida-maxima": "96",
     "determinacao-atual": "101",
     "determinacao-maxima": "104",
-    "defesa": "8"
+    "defesa": "15"
   },
   "dataLados": {
     "acrobacia": 2,
@@ -125,7 +125,7 @@
         "nome": "Casaco de Couro Batido",
         "descricao": "Um sobretudo de couro grosso, sujo de terra e sangue seco, com pequenas placas de metal costuradas por dentro para proteção.",
         "categoria": "Leve",
-        "reducaoDano": 8,
+        "reducaoDano": 15,
         "caracteristicas": [
           "Flexível",
           "Resistência a frio"
