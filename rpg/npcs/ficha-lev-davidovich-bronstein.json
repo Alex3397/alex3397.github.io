@@ -1,7 +1,8 @@
 {
   "schemaVersion": 1,
+  "tipoFicha": "npc",
   "identificacao": {
-    "nome": "Lev  Davidovich \nBronstein",
+    "nome": "Lev Davidovich \nBronstein",
     "nivel": "10",
     "classe": "Necromante",
     "subclasse": "coveiro"
@@ -19,25 +20,25 @@
     "bruxaria": "20",
     "carisma": "2",
     "crime": "2",
-    "disciplina": "14",
+    "disciplina": "16",
     "enganacao": "2",
     "furtividade": "2",
     "inspecionar": "2",
     "intimidar": "2",
     "intuicao": "2",
-    "luta": "12",
-    "medicina": "4",
+    "luta": "10",
+    "medicina": "6",
     "metalurgia": "2",
     "percepcao": "2",
     "pontaria": "2",
-    "sobrevivencia": "14",
+    "sobrevivencia": "12",
     "vigor": "12"
   },
   "recursos": {
-    "vida-atual": "102",
-    "vida-maxima": "102",
-    "determinacao-atual": "98",
-    "determinacao-maxima": "98",
+    "vida-atual": "96",
+    "vida-maxima": "96",
+    "determinacao-atual": "101",
+    "determinacao-maxima": "104",
     "defesa": "8"
   },
   "dataLados": {
@@ -48,18 +49,18 @@
     "bruxaria": 20,
     "carisma": 2,
     "crime": 2,
-    "disciplina": 14,
+    "disciplina": 16,
     "enganacao": 2,
     "furtividade": 2,
     "inspecionar": 2,
     "intimidar": 2,
     "intuicao": 2,
-    "luta": 12,
-    "medicina": 4,
+    "luta": 10,
+    "medicina": 6,
     "metalurgia": 2,
     "percepcao": 2,
     "pontaria": 2,
-    "sobrevivencia": 14,
+    "sobrevivencia": 12,
     "vigor": 12,
     "fisico": 6,
     "mente": 8,
@@ -105,7 +106,8 @@
           "Pesada"
         ],
         "porcentagemRouboVida": 0,
-        "peso": 3
+        "peso": 3,
+        "preco": 0
       }
     ],
     "rituais": [
@@ -129,7 +131,8 @@
           "Resistência a frio"
         ],
         "penalidades": [],
-        "peso": 2
+        "peso": 2,
+        "preco": 0
       }
     ],
     "armaduraEquipada": 0,
