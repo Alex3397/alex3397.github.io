@@ -1,5 +1,6 @@
 {
   "schemaVersion": 1,
+  "tipoFicha": "npc",
   "identificacao": {
     "nome": "Briar \nfolha-Rubra",
     "nivel": "8",
@@ -115,7 +116,7 @@
   "retrato": "imagensPersonagens/retrato-bd1df1b4ce2f1e5fb500f862ca16c39e68830936086009785d1075a8a0747cb8.png",
   "fundo": null,
   "origemRepositorio": {
-    "pasta": "Personagens",
+    "pasta": "NPCs",
     "arquivo": "ficha-briar-folha-rubra.json"
   }
 }
