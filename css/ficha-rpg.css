@@ -833,6 +833,12 @@
   display: grid;
   grid-template-columns: minmax(190px, 0.72fr) minmax(370px, 1.1fr) minmax(390px, 1.28fr);
   align-items: stretch;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
 }
 
 .cartao-ficha::before,
