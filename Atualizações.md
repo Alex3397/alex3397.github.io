@@ -61,3 +61,20 @@
   - Se houver conversão manual dos JSONs antigos, publicar e verificar primeiro os retratos corretos; o PNG atual de Thrain não corresponde ao retrato incorporado.
 
 ## Novas Ideias
+- [ ] **Sistema de Mochila e Inventário em Grid**
+  - **Conceito Geral:** Adicionar um slot de mochila na seção de equipamentos ("Armas, rituais e armaduras"). A mochila funciona como um contêiner visual com imagem própria, nome, descrição e capacidade máxima definida em grade (linhas × colunas).
+  - **Abertura e Interface (Grid):**
+    - Ao clicar na imagem ou no card da mochila, abre-se um modal/pop-up (seguindo o estilo visual dos pop-ups de habilidades e detalhes de equipamentos, com o fundo padrão e sigilos).
+    - Dentro do pop-up, é exibido um **grid interativo** onde cada célula representa 1 unidade de espaço.
+    - Exibir um contador de capacidade (ex.: `Espaço ocupado: 12/20`) e, opcionalmente, alerta visual caso o personagem ultrapasse o limite ou carregue itens pesados.
+  - **Propriedades dos Itens:**
+    - Cada item adicionado à mochila possui **nome**, **imagem/ícone**, **descrição/efeito**, **quantidade** (para itens empilháveis, como poções ou munições) e **dimensões em células** (ex.: `1x1` para um anel ou frasco, `1x2` para uma adaga ou pergaminho, `2x2` para um kit de primeiros socorros, `1x3` para uma espada curta).
+    - Permitir **rotacionar o item** (ex.: alternar entre `1x3` e `3x1`) antes ou durante o posicionamento no grid para facilitar a organização.
+  - **Interação e Usabilidade (Desktop e Mobile/Tablet):**
+    - **Arrastar e soltar (Drag & Drop)** para mover itens entre células do grid, com pré-visualização em destaque (verde quando a posição é válida, vermelho quando há colisão com outro item ou borda).
+    - **Suporte a toque (Touch):** Como o sistema já possui suporte e ajustes específicos para celular e tablet, permitir também selecionar um item com um toque e tocar na célula de destino para posicioná-lo (evitando depender apenas de arrastar em telas pequenas).
+    - **Menu de ações ao tocar/clicar no item:** Visualizar detalhes, usar/consumir item (reduzindo a quantidade ou removendo do grid), dividir pilha, girar ou remover da mochila.
+  - **Integração com a Ficha e Persistência:**
+    - Salvar a estrutura da mochila e as coordenadas (`x`, `y`, `largura`, `altura`, `rotacao`) de cada item no **IndexedDB** e incluir esses dados no **JSON exportado e na sincronização com o GitHub**.
+    - Suportar imagens personalizadas ou ícones padrão para mochilas e itens (mantendo o padrão de armazenamento local e exportação do projeto).
+    - Permitir trocar o modelo da mochila (ex.: *Bolsa de Couro 4x4*, *Mochila de Explorador 5x6*), validando se os itens atuais cabem no novo tamanho antes de confirmar a troca.
