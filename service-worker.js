@@ -1,5 +1,5 @@
 // Atualize a versão ao alterar os recursos locais para não modificar o cache da instalação ativa.
-const VERSAO = "site-v53";
+const VERSAO = "site-v57";
 const META = "fichas-meta-v1";
 const PREFIXO = "fichas-dados-";
 const ARVORE = "https://api.github.com/repos/Alex3397/alex3397.github.io/git/trees/master?recursive=1";
@@ -22,7 +22,9 @@ const arquivos = [
     "equipamentos-ficha", "progressao-ficha", "progressao-classes", "visualizacao-progressao", "ajuda-caracteristicas", "repositorio-fichas", "sincronizacao-fichas", "interface-sincronizacao", "menu-ficha", "dado-3d", "rolagem-dados", "offline"]
     .map((nome) => `scripts/${nome}.js`),
   "rpg/rituais/otimizados/circulos-popup.webp", "rpg/rituais/otimizados/letras-popup.webp",
+  "rpg/rituais/otimizados/letras-fundo-1.svg", "rpg/rituais/otimizados/letras-fundo-2.svg",
   "rpg/rituais/otimizados/faixa-horizontal.svg", "rpg/rituais/otimizados/faixa-vertical.svg",
+  "rpg/rituais/otimizados/faixa-dourada-horizontal.svg", "rpg/rituais/otimizados/faixa-dourada-vertical.svg",
   ...Array.from({ length: 33 }, (_, i) => `rpg/rituais/otimizados/ritual-${String(i + 1).padStart(2, "0")}.webp`),
   ..."abcdefghijklmnopqrstuvwxyz".split("").map((letra) => `rpg/rituais/alfabeto/simbolo-${letra}.svg`)
 ];

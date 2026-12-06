@@ -283,4 +283,15 @@ test("ajusta a largura de valores não editáveis, inclusive quando estão vazio
   assert.ok(medidos.includes("CLASSE"));
   assert.ok(medidos.includes("SUBCLASSE"));
   assert.equal(custo.style.width, "27px");
+
+  classe.value = "Guerreiro";
+  subclasse.value = "Boticária";
+  contexto.ajustarMetadadosFicha(classe, subclasse, medidor);
+  assert.equal(classe.parentElement.dataset.arquetipo, "marcial");
+  assert.equal(subclasse.parentElement.dataset.arquetipo, "suporte");
+  classe.value = "Desconhecida";
+  subclasse.value = "Necromante";
+  contexto.ajustarMetadadosFicha(classe, subclasse, medidor);
+  assert.equal(classe.parentElement.dataset.arquetipo, undefined);
+  assert.equal(subclasse.parentElement.dataset.arquetipo, "mistico");
 });

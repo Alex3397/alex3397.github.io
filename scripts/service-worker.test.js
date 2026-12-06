@@ -89,8 +89,12 @@ test("instala mesmo quando o CSS repete URLs de fontes", async () => {
   }
   assert.ok(ambienteTeste.arquivosPrecache.includes("https://site.test/rpg/rituais/otimizados/circulos-popup.webp"));
   assert.ok(ambienteTeste.arquivosPrecache.includes("https://site.test/rpg/rituais/otimizados/letras-popup.webp"));
+  assert.ok(ambienteTeste.arquivosPrecache.includes("https://site.test/rpg/rituais/otimizados/letras-fundo-1.svg"));
+  assert.ok(ambienteTeste.arquivosPrecache.includes("https://site.test/rpg/rituais/otimizados/letras-fundo-2.svg"));
   assert.ok(ambienteTeste.arquivosPrecache.includes("https://site.test/rpg/rituais/otimizados/faixa-horizontal.svg"));
   assert.ok(ambienteTeste.arquivosPrecache.includes("https://site.test/rpg/rituais/otimizados/faixa-vertical.svg"));
+  assert.ok(ambienteTeste.arquivosPrecache.includes("https://site.test/rpg/rituais/otimizados/faixa-dourada-horizontal.svg"));
+  assert.ok(ambienteTeste.arquivosPrecache.includes("https://site.test/rpg/rituais/otimizados/faixa-dourada-vertical.svg"));
   for (const letra of "abcdefghijklmnopqrstuvwxyz") {
     assert.ok(ambienteTeste.arquivosPrecache.includes(`https://site.test/rpg/rituais/alfabeto/simbolo-${letra}.svg`));
   }
@@ -98,7 +102,7 @@ test("instala mesmo quando o CSS repete URLs de fontes", async () => {
 
 test("busca imagens decorativas no cache antes da rede e baixa quando faltam", async () => {
   const a = ambiente();
-  const cache = await a.caches.open("site-v53");
+  const cache = await a.caches.open("site-v57");
   const url = "https://site.test/rpg/rituais/otimizados/ritual-01.webp";
   await cache.put(url, new Response("imagem salva"));
   async function buscar(endereco) {
@@ -161,7 +165,7 @@ test("guarda offline retratos referenciados pelo JSON mesmo com nomes diferentes
     ]
   });
   await a.atualizar();
-  const cache = await a.caches.open("site-v53");
+  const cache = await a.caches.open("site-v57");
   assert.equal(await (await cache.match(`https://site.test/${caminho}`)).text(), "retrato");
 });
 

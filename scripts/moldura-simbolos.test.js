@@ -90,3 +90,20 @@ test("atualiza as faixas ao redimensionar sem ResizeObserver", () => {
   atualizar();
   assert.equal(moldura.style["--tamanho-sigilo"], "10px");
 });
+
+test("as máscaras preservam apenas os sigilos dourados e suas posições originais", () => {
+  for (const orientacao of ["horizontal", "vertical"]) {
+    const diretorio = path.join(__dirname, "..", "rpg", "rituais", "otimizados");
+    const original = fs.readFileSync(path.join(diretorio, `faixa-${orientacao}.svg`), "utf8");
+    const mascara = fs.readFileSync(path.join(diretorio, `faixa-dourada-${orientacao}.svg`), "utf8");
+    const simbolosOriginais = [...original.matchAll(/<symbol id="s-([a-z])"[^>]*>[\s\S]*?<\/symbol>/g)];
+    const dourados = simbolosOriginais.filter((simbolo) => simbolo[0].includes('fill="#dfc06c"'));
+    const simbolosMascara = [...mascara.matchAll(/<symbol id="s-([a-z])"[^>]*>[\s\S]*?<\/symbol>/g)];
+    const usosOriginais = [...original.matchAll(/<use href="#s-([a-z])"[^>]*\/>/g)];
+    const usosMascara = [...mascara.matchAll(/<use href="#s-([a-z])"[^>]*\/>/g)];
+    assert.equal(dourados.length, 13);
+    assert.deepEqual(simbolosMascara.map((simbolo) => simbolo[0]), dourados.map((simbolo) => simbolo[0]));
+    assert.deepEqual(usosMascara.map((uso) => uso[0]), usosOriginais.filter((uso) =>
+      dourados.some((simbolo) => simbolo[1] === uso[1])).map((uso) => uso[0]));
+  }
+});

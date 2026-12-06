@@ -74,6 +74,24 @@ test("evita os dois rituais anteriores ao reabrir a ficha", (t) => {
   assert.ok(proximo.every((ritual) => !anterior.includes(ritual)));
 });
 
+test("alterna os sigilos do fundo sem alterar ou dividir os desenhos originais", () => {
+  const diretorio = path.join(__dirname, "..", "rpg", "rituais", "otimizados");
+  const original = fs.readFileSync(path.join(diretorio, "letras-popup.svg"), "utf8");
+  const usos = [...original.matchAll(/<use href="#s-([a-z])"[^>]*\/>/g)];
+  const simbolos = [...original.matchAll(/<symbol id="s-([a-z])"[^>]*>[\s\S]*?<\/symbol>/g)];
+  assert.equal(usos.length, 36);
+  for (let grupo = 0; grupo < 2; grupo++) {
+    const mascara = fs.readFileSync(path.join(diretorio, `letras-fundo-${grupo + 1}.svg`), "utf8");
+    const selecionados = usos.filter((_, indice) => (indice + Math.floor(indice / 6)) % 2 === grupo);
+    const letras = new Set(selecionados.map((uso) => uso[1]));
+    assert.deepEqual([...mascara.matchAll(/<use href="#s-([a-z])"[^>]*\/>/g)].map((uso) => uso[0]),
+      selecionados.map((uso) => uso[0]));
+    assert.deepEqual([...mascara.matchAll(/<symbol id="s-([a-z])"[^>]*>[\s\S]*?<\/symbol>/g)].map((simbolo) => simbolo[0]),
+      simbolos.filter((simbolo) => letras.has(simbolo[1])).map((simbolo) => simbolo[0]));
+    assert.match(mascara, /viewBox="0 0 440 440"/);
+  }
+});
+
 test("tenta a imagem original quando a otimizada falha", (t) => {
   t.mock.method(Math, "random", () => 0);
   t.mock.method(console, "warn", () => {});

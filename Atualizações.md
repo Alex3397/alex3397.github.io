@@ -20,6 +20,10 @@
 - [x] Mudar a moldura da ficha principal para usar os símbolos de letras ao invés do svg do currículo.
 
 ## Features
+- [x] Usar as cores dos arquétipos de classe e subclasse no fundo, na moldura, nos rituais, no nome, nos destaques de habilidades e na aura do retrato. Valores ocultos de NPCs não revelam suas cores até serem exibidos.
+- [x] Colorir os sigilos da moldura conforme a classe e a subclasse; arquétipos iguais usam uma cor de contraste nos sigilos da subclasse.
+- [x] Aplicar essas cores também aos sigilos do fundo, inclusive com imagem personalizada.
+- [x] Alternar individualmente as cores dos sigilos pequenos do fundo.
 - [x] Aplicar diretamente um valor de dano ou cura à vida ou à sanidade pelo mesmo diálogo usado para rolar dados.
 - [x] Permitir alterar ou remover o fundo de cada ficha. A imagem fica salva neste navegador e incluída no JSON exportado ou sincronizado.
 - [x] Animar vida e sanidade em 50%, 25% e zero, acumulando os efeitos anteriores; sanidade 1 ativa falhas e zero intensifica os tremores e acelera os efeitos. Movimento reduzido desativa as animações.

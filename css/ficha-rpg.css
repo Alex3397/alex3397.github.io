@@ -19,6 +19,82 @@
   background-repeat: repeat-x, repeat-x, repeat-y, repeat-y;
 }
 
+.ficha-pagina .ficha-moldura {
+  --tema-principal: var(--tema-classe, var(--tema-subclasse));
+  --tema-secundario: var(--tema-subclasse, var(--tema-classe));
+  --tema-escuro: var(--tema-escuro-classe, var(--tema-escuro-subclasse, 83, 0, 18));
+  --filtro-ritual-principal: var(--filtro-classe, var(--filtro-subclasse));
+  --filtro-ritual-secundario: var(--filtro-subclasse, var(--filtro-classe));
+  --brilho-fundo-classe: rgba(var(--tema-principal), 0.24);
+  --brilho-fundo-subclasse: rgba(var(--tema-secundario), 0.16);
+  --brilho-retrato-classe: rgba(var(--tema-principal), 0.3);
+  --brilho-retrato-subclasse: rgba(var(--tema-secundario), 0.2);
+  background-color: rgb(var(--tema-escuro));
+}
+
+.ficha-pagina:not(.ficha-npc-valores-ocultos) .ficha-moldura:has(.metadado-classe[data-arquetipo="marcial"]),
+.ficha-npc-valores-ocultos .ficha-moldura:has(.metadado-classe[data-arquetipo="marcial"] output.valor-npc-revelado) {
+  --tema-classe: var(--cor-arquetipo-marcial);
+  --tema-escuro-classe: 83, 0, 18;
+  --filtro-classe: brightness(0) saturate(100%) invert(44%) sepia(83%) saturate(1656%) hue-rotate(326deg) brightness(105%) contrast(102%);
+}
+
+.ficha-pagina:not(.ficha-npc-valores-ocultos) .ficha-moldura:has(.metadado-classe[data-arquetipo="mistico"]),
+.ficha-npc-valores-ocultos .ficha-moldura:has(.metadado-classe[data-arquetipo="mistico"] output.valor-npc-revelado) {
+  --tema-classe: var(--cor-arquetipo-mistico);
+  --tema-escuro-classe: 44, 8, 67;
+  --filtro-classe: brightness(0) saturate(100%) invert(70%) sepia(36%) saturate(1160%) hue-rotate(218deg) brightness(102%) contrast(101%);
+}
+
+.ficha-pagina:not(.ficha-npc-valores-ocultos) .ficha-moldura:has(.metadado-classe[data-arquetipo="suporte"]),
+.ficha-npc-valores-ocultos .ficha-moldura:has(.metadado-classe[data-arquetipo="suporte"] output.valor-npc-revelado) {
+  --tema-classe: var(--cor-arquetipo-suporte);
+  --tema-escuro-classe: 8, 57, 34;
+  --filtro-classe: brightness(0) saturate(100%) invert(80%) sepia(35%) saturate(757%) hue-rotate(86deg) brightness(97%) contrast(94%);
+}
+
+.ficha-pagina:not(.ficha-npc-valores-ocultos) .ficha-moldura:has(.metadado-subclasse[data-arquetipo="marcial"]),
+.ficha-npc-valores-ocultos .ficha-moldura:has(.metadado-subclasse[data-arquetipo="marcial"] output.valor-npc-revelado) {
+  --tema-subclasse: var(--cor-arquetipo-marcial);
+  --tema-escuro-subclasse: 83, 0, 18;
+  --filtro-subclasse: brightness(0) saturate(100%) invert(44%) sepia(83%) saturate(1656%) hue-rotate(326deg) brightness(105%) contrast(102%);
+}
+
+.ficha-pagina:not(.ficha-npc-valores-ocultos) .ficha-moldura:has(.metadado-subclasse[data-arquetipo="mistico"]),
+.ficha-npc-valores-ocultos .ficha-moldura:has(.metadado-subclasse[data-arquetipo="mistico"] output.valor-npc-revelado) {
+  --tema-subclasse: var(--cor-arquetipo-mistico);
+  --tema-escuro-subclasse: 44, 8, 67;
+  --filtro-subclasse: brightness(0) saturate(100%) invert(70%) sepia(36%) saturate(1160%) hue-rotate(218deg) brightness(102%) contrast(101%);
+}
+
+.ficha-pagina:not(.ficha-npc-valores-ocultos) .ficha-moldura:has(.metadado-subclasse[data-arquetipo="suporte"]),
+.ficha-npc-valores-ocultos .ficha-moldura:has(.metadado-subclasse[data-arquetipo="suporte"] output.valor-npc-revelado) {
+  --tema-subclasse: var(--cor-arquetipo-suporte);
+  --tema-escuro-subclasse: 8, 57, 34;
+  --filtro-subclasse: brightness(0) saturate(100%) invert(80%) sepia(35%) saturate(757%) hue-rotate(86deg) brightness(97%) contrast(94%);
+}
+
+.ficha-pagina:not(.ficha-npc-valores-ocultos) .ficha-moldura:has(.metadado-classe[data-arquetipo="marcial"]):has(.metadado-subclasse[data-arquetipo="marcial"]),
+.ficha-npc-valores-ocultos .ficha-moldura:has(.metadado-classe[data-arquetipo="marcial"] output.valor-npc-revelado):has(.metadado-subclasse[data-arquetipo="marcial"] output.valor-npc-revelado) {
+  --tema-sigilo-contraste: 86, 229, 229;
+}
+
+.ficha-pagina:not(.ficha-npc-valores-ocultos) .ficha-moldura:has(.metadado-classe[data-arquetipo="mistico"]):has(.metadado-subclasse[data-arquetipo="mistico"]),
+.ficha-npc-valores-ocultos .ficha-moldura:has(.metadado-classe[data-arquetipo="mistico"] output.valor-npc-revelado):has(.metadado-subclasse[data-arquetipo="mistico"] output.valor-npc-revelado) {
+  --tema-sigilo-contraste: 255, 214, 86;
+}
+
+.ficha-pagina:not(.ficha-npc-valores-ocultos) .ficha-moldura:has(.metadado-classe[data-arquetipo="suporte"]):has(.metadado-subclasse[data-arquetipo="suporte"]),
+.ficha-npc-valores-ocultos .ficha-moldura:has(.metadado-classe[data-arquetipo="suporte"] output.valor-npc-revelado):has(.metadado-subclasse[data-arquetipo="suporte"] output.valor-npc-revelado) {
+  --tema-sigilo-contraste: 255, 110, 200;
+}
+
+.ficha-pagina .ficha-moldura.simbolos-completos {
+  background-image: linear-gradient(135deg,
+    rgba(var(--tema-principal, 83, 0, 18), 0.18),
+    rgba(var(--tema-secundario, 83, 0, 18), 0.18));
+}
+
 .ficha-moldura.simbolos-completos {
   background-image: none;
 }
@@ -43,6 +119,39 @@
   background: url("../rpg/rituais/otimizados/faixa-vertical.svg") center / var(--unidade-sigilo) calc(26 * var(--unidade-sigilo)) repeat-y;
 }
 
+@supports ((mask: url("")) or (-webkit-mask: url(""))) {
+  .ficha-pagina .faixa-simbolos {
+    background: rgb(var(--tema-classe, 224, 22, 50));
+  }
+
+  .ficha-pagina .faixa-simbolos::after {
+    position: absolute;
+    inset: 0;
+    background: rgb(var(--tema-sigilo-contraste, var(--tema-subclasse, 223, 192, 108)));
+    content: "";
+  }
+
+  .ficha-pagina .faixa-simbolos-horizontal {
+    -webkit-mask: url("../rpg/rituais/otimizados/faixa-horizontal.svg") center / calc(26 * var(--unidade-sigilo)) var(--unidade-sigilo) repeat-x;
+    mask: url("../rpg/rituais/otimizados/faixa-horizontal.svg") center / calc(26 * var(--unidade-sigilo)) var(--unidade-sigilo) repeat-x;
+  }
+
+  .ficha-pagina .faixa-simbolos-horizontal::after {
+    -webkit-mask: url("../rpg/rituais/otimizados/faixa-dourada-horizontal.svg") center / calc(26 * var(--unidade-sigilo)) var(--unidade-sigilo) repeat-x;
+    mask: url("../rpg/rituais/otimizados/faixa-dourada-horizontal.svg") center / calc(26 * var(--unidade-sigilo)) var(--unidade-sigilo) repeat-x;
+  }
+
+  .ficha-pagina .faixa-simbolos-vertical {
+    -webkit-mask: url("../rpg/rituais/otimizados/faixa-vertical.svg") center / var(--unidade-sigilo) calc(26 * var(--unidade-sigilo)) repeat-y;
+    mask: url("../rpg/rituais/otimizados/faixa-vertical.svg") center / var(--unidade-sigilo) calc(26 * var(--unidade-sigilo)) repeat-y;
+  }
+
+  .ficha-pagina .faixa-simbolos-vertical::after {
+    -webkit-mask: url("../rpg/rituais/otimizados/faixa-dourada-vertical.svg") center / var(--unidade-sigilo) calc(26 * var(--unidade-sigilo)) repeat-y;
+    mask: url("../rpg/rituais/otimizados/faixa-dourada-vertical.svg") center / var(--unidade-sigilo) calc(26 * var(--unidade-sigilo)) repeat-y;
+  }
+}
+
 .faixa-simbolos-superior { top: 0; }
 .faixa-simbolos-inferior { bottom: 0; }
 .faixa-simbolos-esquerda { left: 0; }
@@ -50,6 +159,14 @@
 
 .ritual-canto {
   filter: brightness(0) saturate(100%) invert(23%) sepia(92%) saturate(4794%) hue-rotate(341deg) brightness(93%) contrast(104%);
+}
+
+.ficha-pagina .ritual-canto {
+  filter: var(--filtro-ritual-principal, brightness(0) saturate(100%) invert(23%) sepia(92%) saturate(4794%) hue-rotate(341deg) brightness(93%) contrast(104%));
+}
+
+.ficha-pagina :is(.ritual-canto-superior-direito, .ritual-canto-inferior-esquerdo) {
+  filter: var(--filtro-ritual-secundario, brightness(0) saturate(100%) invert(23%) sepia(92%) saturate(4794%) hue-rotate(341deg) brightness(93%) contrast(104%));
 }
 
 .ritual-canto {
@@ -84,6 +201,9 @@
 
 /* As dimensões acompanham a altura da tela; ajuste estas variáveis para redimensionar a ficha em conjunto. */
 .ficha-pagina {
+  --cor-arquetipo-marcial: 255, 84, 93;
+  --cor-arquetipo-mistico: 200, 135, 255;
+  --cor-arquetipo-suporte: 86, 229, 140;
   --altura-base-ficha: min(100vh, 800px);
   --espaco-vertical-ficha: clamp(12px, calc(var(--altura-base-ficha) * 0.018), 26px);
   --espaco-linha-ficha: clamp(4px, calc(var(--altura-base-ficha) * 0.008), 10px);
@@ -137,7 +257,7 @@
   flex-direction: column;
   color: #f3efe8;
   background-color: #0b0810;
-  box-shadow: inset 0 0 2.5px 2.5px #530012, inset 0 0 12px 12px #530012;
+  box-shadow: inset 0 0 2.5px 2.5px rgb(var(--tema-escuro, 83, 0, 18)), inset 0 0 12px 12px rgb(var(--tema-escuro, 83, 0, 18));
 }
 
 .ficha-cv::after {
@@ -160,43 +280,124 @@
   pointer-events: none;
   background-image:
     linear-gradient(rgba(24, 4, 12, 0.55), rgba(24, 4, 12, 0.55)),
+    radial-gradient(ellipse at 15% 50%, var(--brilho-fundo-classe, transparent), transparent 65%),
+    radial-gradient(ellipse at 85% 50%, var(--brilho-fundo-subclasse, transparent), transparent 65%),
     var(--ritual-ficha-1, url("../rpg/rituais/otimizados/ritual-01.webp")),
     var(--ritual-ficha-2, url("../rpg/rituais/otimizados/ritual-02.webp")),
     linear-gradient(135deg, #0b0810, #19090e 52%, #0b0810);
-  background-position: center, 48% center, 95% center, center;
-  background-size: cover, min(38%, 55vh) auto, min(38%, 55vh) auto, cover;
-  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat;
+  background-position: center, center, center, 48% center, 95% center, center;
+  background-size: cover, cover, cover, min(38%, 55vh) auto, min(38%, 55vh) auto, cover;
+  background-repeat: no-repeat;
   opacity: 0.85;
 }
 
 .ficha-pagina .ficha-cv.fundo-personalizado::after {
   background-image:
     linear-gradient(rgba(8, 4, 10, 0.55), rgba(8, 4, 10, 0.55)),
+    radial-gradient(ellipse at 15% 50%, var(--brilho-fundo-classe, transparent), transparent 65%),
+    radial-gradient(ellipse at 85% 50%, var(--brilho-fundo-subclasse, transparent), transparent 65%),
     var(--ritual-ficha-1, url("../rpg/rituais/otimizados/ritual-01.webp")),
     var(--ritual-ficha-2, url("../rpg/rituais/otimizados/ritual-02.webp")),
     var(--imagem-fundo-ficha);
   opacity: 1;
 }
 
-.ficha-pagina .ficha-cv::before {
+.sigilos-fundo-ficha {
   position: absolute;
   z-index: 0;
   inset: 0;
-  background-color: rgba(223, 192, 108, 0.4);
-  -webkit-mask:
-    url("../rpg/rituais/otimizados/letras-popup.webp") 0 0 / 540px 540px repeat,
-    url("../rpg/rituais/otimizados/letras-popup.webp") 270px 0 / 540px 540px repeat,
-    url("../rpg/rituais/otimizados/letras-popup.webp") 0 270px / 540px 540px repeat,
-    url("../rpg/rituais/otimizados/letras-popup.webp") 270px 270px / 540px 540px repeat,
-    url("../rpg/rituais/otimizados/letras-popup.webp") 135px 135px / 540px 540px repeat;
-  mask:
-    url("../rpg/rituais/otimizados/letras-popup.webp") 0 0 / 540px 540px repeat,
-    url("../rpg/rituais/otimizados/letras-popup.webp") 270px 0 / 540px 540px repeat,
-    url("../rpg/rituais/otimizados/letras-popup.webp") 0 270px / 540px 540px repeat,
-    url("../rpg/rituais/otimizados/letras-popup.webp") 270px 270px / 540px 540px repeat,
-    url("../rpg/rituais/otimizados/letras-popup.webp") 135px 135px / 540px 540px repeat;
-  content: "";
   pointer-events: none;
+}
+
+@supports ((mask: url("")) or (-webkit-mask: url(""))) {
+  .sigilos-fundo-ficha::before,
+  .sigilos-fundo-ficha::after {
+    position: absolute;
+    inset: 0;
+    content: "";
+  }
+
+  .sigilos-fundo-ficha::before {
+    background-color: rgba(var(--tema-classe, 223, 192, 108), 0.4);
+    -webkit-mask:
+      url("../rpg/rituais/otimizados/letras-fundo-1.svg") 0 0 / 540px 540px repeat,
+      url("../rpg/rituais/otimizados/letras-fundo-1.svg") 270px 0 / 540px 540px repeat,
+      url("../rpg/rituais/otimizados/letras-fundo-1.svg") 0 270px / 540px 540px repeat,
+      url("../rpg/rituais/otimizados/letras-fundo-1.svg") 270px 270px / 540px 540px repeat,
+      url("../rpg/rituais/otimizados/letras-fundo-1.svg") 135px 135px / 540px 540px repeat;
+    mask:
+      url("../rpg/rituais/otimizados/letras-fundo-1.svg") 0 0 / 540px 540px repeat,
+      url("../rpg/rituais/otimizados/letras-fundo-1.svg") 270px 0 / 540px 540px repeat,
+      url("../rpg/rituais/otimizados/letras-fundo-1.svg") 0 270px / 540px 540px repeat,
+      url("../rpg/rituais/otimizados/letras-fundo-1.svg") 270px 270px / 540px 540px repeat,
+      url("../rpg/rituais/otimizados/letras-fundo-1.svg") 135px 135px / 540px 540px repeat;
+  }
+
+  .sigilos-fundo-ficha::after {
+    background-color: rgba(var(--tema-sigilo-contraste, var(--tema-subclasse, 223, 192, 108)), 0.4);
+    -webkit-mask:
+      url("../rpg/rituais/otimizados/letras-fundo-2.svg") 0 0 / 540px 540px repeat,
+      url("../rpg/rituais/otimizados/letras-fundo-2.svg") 270px 0 / 540px 540px repeat,
+      url("../rpg/rituais/otimizados/letras-fundo-2.svg") 0 270px / 540px 540px repeat,
+      url("../rpg/rituais/otimizados/letras-fundo-2.svg") 270px 270px / 540px 540px repeat,
+      url("../rpg/rituais/otimizados/letras-fundo-2.svg") 135px 135px / 540px 540px repeat;
+    mask:
+      url("../rpg/rituais/otimizados/letras-fundo-2.svg") 0 0 / 540px 540px repeat,
+      url("../rpg/rituais/otimizados/letras-fundo-2.svg") 270px 0 / 540px 540px repeat,
+      url("../rpg/rituais/otimizados/letras-fundo-2.svg") 0 270px / 540px 540px repeat,
+      url("../rpg/rituais/otimizados/letras-fundo-2.svg") 270px 270px / 540px 540px repeat,
+      url("../rpg/rituais/otimizados/letras-fundo-2.svg") 135px 135px / 540px 540px repeat;
+  }
+
+  .ficha-pagina .ficha-cv::after {
+    z-index: -2;
+    background-image:
+      linear-gradient(rgba(24, 4, 12, 0.55), rgba(24, 4, 12, 0.55)),
+      radial-gradient(ellipse at 15% 50%, var(--brilho-fundo-classe, transparent), transparent 65%),
+      radial-gradient(ellipse at 85% 50%, var(--brilho-fundo-subclasse, transparent), transparent 65%),
+      linear-gradient(135deg, #0b0810, #19090e 52%, #0b0810);
+    background-position: center;
+    background-size: cover;
+  }
+
+  .ficha-pagina .ficha-cv.fundo-personalizado::after {
+    background-image:
+      linear-gradient(rgba(8, 4, 10, 0.55), rgba(8, 4, 10, 0.55)),
+      radial-gradient(ellipse at 15% 50%, var(--brilho-fundo-classe, transparent), transparent 65%),
+      radial-gradient(ellipse at 85% 50%, var(--brilho-fundo-subclasse, transparent), transparent 65%),
+      var(--imagem-fundo-ficha);
+  }
+
+  .rituais-fundo-ficha {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.3825;
+  }
+
+  .fundo-personalizado .rituais-fundo-ficha {
+    opacity: 0.45;
+  }
+
+  .rituais-fundo-ficha::before,
+  .rituais-fundo-ficha::after {
+    position: absolute;
+    inset: 0;
+    content: "";
+  }
+
+  .rituais-fundo-ficha::before {
+    background: rgb(var(--tema-classe, 255, 255, 255));
+    -webkit-mask: var(--ritual-ficha-1, url("../rpg/rituais/otimizados/ritual-01.webp")) 48% center / min(38%, 55vh) auto no-repeat;
+    mask: var(--ritual-ficha-1, url("../rpg/rituais/otimizados/ritual-01.webp")) 48% center / min(38%, 55vh) auto no-repeat;
+  }
+
+  .rituais-fundo-ficha::after {
+    background: rgb(var(--tema-sigilo-contraste, var(--tema-subclasse, 255, 255, 255)));
+    -webkit-mask: var(--ritual-ficha-2, url("../rpg/rituais/otimizados/ritual-02.webp")) 95% center / min(38%, 55vh) auto no-repeat;
+    mask: var(--ritual-ficha-2, url("../rpg/rituais/otimizados/ritual-02.webp")) 95% center / min(38%, 55vh) auto no-repeat;
+  }
 }
 
 .ficha-pagina::before {
@@ -1014,6 +1215,17 @@
   z-index: 0;
 }
 
+.ficha-pagina .area-retrato::after {
+  position: absolute;
+  z-index: -1;
+  inset: 0 auto 0 0;
+  width: min(100%, 260px);
+  background: radial-gradient(ellipse, var(--brilho-fundo-classe, transparent), var(--brilho-fundo-subclasse, transparent) 45%, transparent 75%);
+  opacity: 0.4;
+  content: "";
+  pointer-events: none;
+}
+
 .coluna-poderes {
   grid-column: 2;
   grid-row: 1;
@@ -1120,7 +1332,8 @@
 }
 
 .preview-retrato {
-  --sombra-retrato: drop-shadow(0 0 4px rgba(0, 0, 0, 0.95)) drop-shadow(0 0 12px rgba(0, 0, 0, 0.85));
+  --sombra-retrato: drop-shadow(0 0 4px rgba(0, 0, 0, 0.95)) drop-shadow(0 0 12px rgba(0, 0, 0, 0.85))
+    drop-shadow(0 0 4px var(--brilho-retrato-classe, transparent)) drop-shadow(0 0 7px var(--brilho-retrato-subclasse, transparent));
   position: absolute;
   top: 0;
   bottom: 0;
@@ -1133,7 +1346,7 @@
 
 @media (any-pointer: coarse), (max-width: 860px) {
   .preview-retrato {
-    --sombra-retrato: drop-shadow(0 1px 5px rgba(0, 0, 0, 0.9));
+    --sombra-retrato: drop-shadow(0 1px 5px rgba(0, 0, 0, 0.9)) drop-shadow(0 0 4px var(--brilho-retrato-classe, transparent));
   }
 }
 
@@ -1184,8 +1397,8 @@
     0 -1px 0 #071013,
     0 1px 0 #071013,
     0 0 6px #ffffff,
-    0 0 12px #00d4ff,
-    0 0 24px #6edaf0;
+    0 0 12px rgb(var(--tema-principal, 0, 212, 255)),
+    0 0 24px rgb(var(--tema-secundario, 110, 218, 240));
   text-transform: uppercase;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
@@ -1345,15 +1558,15 @@
 }
 
 .metadado[data-arquetipo="marcial"] {
-  --brilho-arquetipo: #ff545d;
+  --brilho-arquetipo: rgb(var(--cor-arquetipo-marcial));
 }
 
 .metadado[data-arquetipo="mistico"] {
-  --brilho-arquetipo: #c887ff;
+  --brilho-arquetipo: rgb(var(--cor-arquetipo-mistico));
 }
 
 .metadado[data-arquetipo="suporte"] {
-  --brilho-arquetipo: #56e58c;
+  --brilho-arquetipo: rgb(var(--cor-arquetipo-suporte));
 }
 
 .ficha-pagina :is(.metadado-classe, .metadado-subclasse) :is(input, output) {
@@ -1672,7 +1885,7 @@
   position: absolute;
   z-index: -1;
   inset: -3px;
-  background: rgba(75, 235, 230, 0.65);
+  background: linear-gradient(135deg, rgba(var(--tema-principal, 75, 235, 230), 0.65), rgba(var(--tema-secundario, 75, 235, 230), 0.65));
   filter: blur(12px);
   content: "";
   pointer-events: none;
@@ -1691,7 +1904,7 @@
   position: absolute;
   z-index: -1;
   inset: -3px;
-  background: rgba(75, 235, 230, 0.65);
+  background: linear-gradient(135deg, rgba(var(--tema-principal, 75, 235, 230), 0.65), rgba(var(--tema-secundario, 75, 235, 230), 0.65));
   filter: blur(12px);
   content: "";
   pointer-events: none;
