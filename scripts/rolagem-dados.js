@@ -600,11 +600,27 @@
       listaDadosDano.className = "dados-dano-rolados";
       const detalhesEquipamento = document.createElement("div");
       detalhesEquipamento.className = "detalhes-ritual";
+      function exibirDetalhesEquipamento(item) {
+        const campos = equipamentosFicha.detalhesInformativos(item);
+        if (!campos.length) return;
+        const lista = document.createElement("dl");
+        campos.forEach(([rotulo, valor]) => {
+          const linha = document.createElement("div");
+          const termo = document.createElement("dt");
+          const descricao = document.createElement("dd");
+          termo.textContent = rotulo;
+          descricao.textContent = valor;
+          linha.append(termo, descricao);
+          lista.append(linha);
+        });
+        detalhesEquipamento.append(lista);
+      }
       const aplicacaoCura = document.createElement("div");
       const rolagensEquipamento = new Map();
       const confirmarRitual = document.createElement("button");
       confirmarRitual.type = "button";
-      confirmarRitual.textContent = "Confirmar ritual";
+      confirmarRitual.className = "confirmar-ritual";
+      confirmarRitual.textContent = "Lançar ritual";
       confirmarRitual.hidden = true;
       const statusRitual = document.createElement("p");
       statusRitual.setAttribute("role", "status");
@@ -628,11 +644,7 @@
           resultadoDano.caixa.hidden = true;
           resultadoCura.caixa.hidden = true;
           detalhesDano.textContent = "Confirme o ritual para aplicar seu custo, bônus e rolar seus dados.";
-          equipamentosFicha.detalhesInformativos(item).forEach(([rotulo, valor]) => {
-            const linha = document.createElement("p");
-            linha.textContent = `${rotulo}: ${valor}`;
-            detalhesEquipamento.append(linha);
-          });
+          exibirDetalhesEquipamento(item);
           if (atualizarVisualizacao) atualizarCenas();
           return;
         }
@@ -683,13 +695,7 @@
         if (configuracao.temCura && item) {
           aplicacaoCura.append(criarAplicacaoCura(calculoCura.total + configuracao.bonusCura, rolagens.estadoCura));
         }
-        if (item) {
-          equipamentosFicha.detalhesInformativos(item).forEach(([rotulo, valor]) => {
-            const linha = document.createElement("p");
-            linha.textContent = `${rotulo}: ${valor}`;
-            detalhesEquipamento.append(linha);
-          });
-        }
+        if (item) exibirDetalhesEquipamento(item);
         if (atualizarVisualizacao) atualizarCenas(cenasDano, novosDados);
       }
 

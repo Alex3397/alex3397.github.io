@@ -40,6 +40,13 @@ test("o sorteio alcança o último símbolo da coleção", (t) => {
   assert.equal(elemento.style["--matiz-simbolo-popup"], "343deg");
 });
 
+test("sorteia rituais distintos para cada cartão usando toda a coleção", (t) => {
+  const aleatorio = t.mock.method(Math, "random", () => 0);
+  assert.deepEqual(simbolos.sortearRituais(3), [0, 1, 2]);
+  aleatorio.mock.mockImplementation(() => 0.999999);
+  assert.deepEqual(simbolos.sortearRituais(3), [32, 31, 30]);
+});
+
 test("sorteia dois rituais diferentes da coleção para o fundo da ficha", (t) => {
   const elemento = popup(t);
   const aleatorio = t.mock.method(Math, "random", () => 0);

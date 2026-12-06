@@ -341,6 +341,18 @@ function criarInterfaceHabilidades(lista, jogavel) {
           invalido.reportValidity();
           return;
         }
+        const dados = detalhesPorElemento.get(elemento) || {};
+        dados.nome = entradas.nome.value;
+        dados.descricao = entradas.descricao.value;
+        detalhes.querySelectorAll("[data-campo]").forEach((entrada) => {
+          const [campo, subcampo] = entrada.dataset.campo.split(".");
+          const valor = entrada.type === "checkbox" ? entrada.checked
+            : entrada.type === "number" ? Number(entrada.value) : entrada.value;
+          if (subcampo) dados[campo] = { ...dados[campo], [subcampo]: valor };
+          else dados[campo] = valor;
+        });
+        detalhesPorElemento.set(elemento, dados);
+        elemento.dispatchEvent(new Event("input", { bubbles: true }));
         detalhes.close();
       }
       fechar.addEventListener("click", fecharEditor);

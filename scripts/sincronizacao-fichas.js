@@ -33,7 +33,145 @@ const sincronizacaoFichas = (() => {
     return hash("SHA-1", conjunto);
   }
 
-  function criar({ armazenamento, buscar = fetch, token, escolher, confirmarNova, converterPng, validar, avisar, locks, substituir = (_id, operacao) => operacao() }) {
+  function prepararCatalogo(dados, equipamentos) {
+    const itens = [];
+    const perdas = [];
+    const nomeArquivo = (nome) => nome.normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+    const adicionar = (pasta, item) => {
+      if (!item.nome.trim()) return;
+      const nome = nomeArquivo(item.nome);
+      if (!nome) throw new Error(`O nome "${item.nome}" não pode ser usado no catálogo.`);
+      itens.push({ pasta, nome, item });
+    };
+    const numero = (valor, campo, nome) => {
+      if (valor === undefined || valor === null || valor === "") return 0;
+      const n = Number(valor);
+      if (!Number.isSafeInteger(n) || n < 0) throw new Error(`${campo} inválido em "${nome}".`);
+      return n;
+    };
+    const numeroLegado = (valor, nome) => {
+      if (valor === undefined || valor === "") return 0;
+      const n = Number(valor);
+      if (Number.isFinite(n) && n >= 0) return n;
+      perdas.push(nome);
+      return 0;
+    };
+    const listaLegada = (valor, nome) => {
+      if (valor === undefined) return [];
+      if (Array.isArray(valor) && valor.every((entrada) => typeof entrada === "string")) return valor;
+      perdas.push(nome);
+      return [];
+    };
+    const dadosRitual = (expressao, nome) => {
+      if (!expressao || !expressao.trim()) return { quantidade: 0, tipo: "" };
+      try {
+        const grupos = equipamentos.interpretarDano(expressao);
+        const lados = grupos[0].lados;
+        if (grupos.some((grupo) => grupo.lados !== lados)) perdas.push(nome);
+        return { quantidade: grupos.filter((grupo) => grupo.lados === lados).reduce((soma, grupo) => soma + grupo.quantidade, 0), tipo: `d${lados}` };
+      } catch (erro) {
+        if (!(erro instanceof equipamentos.ErroDadosDano)) throw erro;
+        perdas.push(nome);
+        return { quantidade: 0, tipo: "" };
+      }
+    };
+    for (const [tipo, pasta] of [["armas", "Armas"], ["rituais", "Rituais"], ["armaduras", "Armaduras"]]) {
+      for (const original of dados.equipamentos?.[tipo] || []) {
+        if (!original.nome.trim()) continue;
+        let item;
+        const formatoAtual = tipo === "rituais" ? original.isDano !== undefined || original.isCura !== undefined
+          : equipamentos.novoFormato(tipo, original);
+        if (formatoAtual) {
+          const modelos = {
+            armas: { nome: "", descricao: "", categoria: "", pericia: "", alcance: "",
+              propriedades: [], propriedadesPossiveis: [], porcentagemRouboVida: 0, peso: 0, preco: 0 },
+            armaduras: { nome: "", descricao: "", categoria: "", equipada: false, reducaoDano: 0,
+              caracteristicas: [], penalidades: [], peso: 0, preco: 0 },
+            rituais: { nome: "", custo: 0, resistencia: { teste: "", dificuldade: 0 }, descricao: "",
+              isDano: false, isCura: false, quantidadeDadosDano: 0, quantidadeDadosCura: 0,
+              tipoDados: "", bonusArmadura: 0, bonusDano: 0, bonusCura: 0, efeito: "", duracao: "",
+              bonusPericia: { nome: "", bonus: 0 }, bonusAtributo: { nome: "", bonus: 0 } }
+          };
+          item = { ...modelos[tipo], ...structuredClone(original) };
+          if (tipo === "armas") item.dano = { dados: "", tipo: "", bonus: 0, ...item.dano };
+        } else {
+          perdas.push(original.nome);
+          if (tipo === "armas") {
+            item = { nome: original.nome, descricao: original.descricao || "", categoria: original.categoria || "",
+              pericia: original.pericia || "", alcance: original.alcance || "",
+              dano: { dados: equipamentos.dadosCombinadosLegados(original), tipo: "", bonus: 0 },
+              propriedades: listaLegada(original.propriedades, original.nome),
+              propriedadesPossiveis: listaLegada(original.propriedadesPossiveis, original.nome),
+              porcentagemRouboVida: numeroLegado(original.porcentagemRouboVida, original.nome),
+              peso: numeroLegado(original.peso, original.nome), preco: numeroLegado(original.preco, original.nome) };
+          } else if (tipo === "armaduras") {
+            item = { nome: original.nome, descricao: original.descricao || "", categoria: original.categoria || "",
+              equipada: false, reducaoDano: numero(original.bonus, "Defesa", original.nome),
+              caracteristicas: listaLegada(original.caracteristicas, original.nome),
+              penalidades: listaLegada(original.penalidades, original.nome),
+              peso: numeroLegado(original.peso, original.nome), preco: numeroLegado(original.preco, original.nome) };
+          } else {
+            const efeitos = equipamentos.efeitosRitualLegado(original);
+            const dano = dadosRitual(efeitos.dano, original.nome);
+            const cura = dadosRitual(efeitos.cura, original.nome);
+            item = { nome: original.nome, custo: numero(original.custo, "Custo", original.nome),
+              resistencia: typeof original.resistencia === "object" ? original.resistencia
+                : { teste: original.resistencia || "", dificuldade: 0 },
+              descricao: original.descricao || "", isDano: efeitos.temDano, isCura: efeitos.temCura,
+              quantidadeDadosDano: dano.quantidade, quantidadeDadosCura: cura.quantidade,
+              tipoDados: dano.tipo || cura.tipo, tipoDadosCura: cura.tipo,
+              bonusArmadura: numero(original.bonusArmadura, "Bônus de armadura", original.nome),
+              bonusDano: numero(original.bonusDano, "Bônus de dano", original.nome),
+              bonusCura: numero(original.bonusCura, "Bônus de cura", original.nome),
+              efeito: original.efeito || "", duracao: original.duracao || original.rodadas || "",
+              bonusPericia: original.bonusPericia || { nome: "", bonus: 0 },
+              bonusAtributo: original.bonusAtributo || { nome: "", bonus: 0 } };
+          }
+        }
+        if (!equipamentos.valido({ ...equipamentos.vazio(), [tipo]: [item] })) {
+          throw new Error(`O equipamento "${original.nome}" não pode ser publicado no catálogo; revise seus campos.`);
+        }
+        adicionar(pasta, item);
+      }
+    }
+    for (const habilidade of dados.habilidades || []) {
+      if (!habilidade.nome.trim()) continue;
+      const detalhes = habilidade.detalhes;
+      const campos = ["isDano", "isCura", "quantidadeDadosDano", "quantidadeDadosCura", "tipoDados",
+        "bonusArmadura", "bonusDano", "bonusCura", "efeito", "duracao", "resistencia", "bonusPericia", "bonusAtributo"];
+      const completo = detalhes && typeof detalhes === "object" && !Array.isArray(detalhes)
+        && campos.every((campo) => Object.hasOwn(detalhes, campo))
+        && [["resistencia", "teste", "dificuldade"], ["bonusPericia", "nome", "bonus"], ["bonusAtributo", "nome", "bonus"]]
+          .every(([campo, primeiro, segundo]) => detalhes[campo] && typeof detalhes[campo] === "object"
+            && Object.hasOwn(detalhes[campo], primeiro) && Object.hasOwn(detalhes[campo], segundo));
+      if (!completo) {
+        throw new Error(`Preencha e conclua os detalhes da habilidade "${habilidade.nome}" antes de sincronizar.`);
+      }
+      const custoTexto = habilidade.custo.trim();
+      const custo = /^(\d+)\s*(?:pd)?$/i.exec(custoTexto);
+      const valor = custo ? Number(custo[1]) : /^passiv[ao]$/i.test(custoTexto) ? 0
+        : custoTexto === "" ? habilidade.detalhes.custo : NaN;
+      if (!Number.isSafeInteger(valor) || valor < 0) throw new Error(`Custo inválido na habilidade "${habilidade.nome}".`);
+      const item = { ...structuredClone(detalhes), nome: habilidade.nome, custo: valor, descricao: habilidade.descricao };
+      if (!equipamentos.valido({ ...equipamentos.vazio(), rituais: [item] })) {
+        throw new Error(`Detalhes inválidos na habilidade "${habilidade.nome}".`);
+      }
+      adicionar("Habilidades", item);
+    }
+    const unicos = new Map();
+    for (const entrada of itens) {
+      const chave = `${entrada.pasta}/${entrada.nome}`;
+      const anterior = unicos.get(chave);
+      if (anterior && JSON.stringify(anterior.item) !== JSON.stringify(entrada.item)) {
+        throw new Error(`Há itens diferentes com o mesmo nome no catálogo: "${entrada.item.nome}".`);
+      }
+      unicos.set(chave, entrada);
+    }
+    return { itens: [...unicos.values()], perdas: [...new Set(perdas)] };
+  }
+
+  function criar({ armazenamento, buscar = fetch, token, escolher, confirmarNova, converterPng, validar, avisar, locks, equipamentos = typeof equipamentosFicha !== "undefined" ? equipamentosFicha : null, substituir = (_id, operacao) => operacao() }) {
     function caminho(origem) {
       if (!origem || !pasta[origem.pasta] || !/^ficha-[a-z0-9-]+\.json$/i.test(origem.arquivo)) {
         throw new Error("O destino da ficha no repositório é inválido.");
@@ -90,6 +228,39 @@ const sincronizacaoFichas = (() => {
           ...(sha ? { sha } : {})
         })
       });
+    }
+
+    async function publicarCatalogo(itens) {
+      const pastas = new Map();
+      for (const { pasta } of itens) {
+        if (pastas.has(pasta)) continue;
+        const arquivos = await requisicao(`/contents/rpg/equipamentos/${pasta}?ref=master`, { permitirAusente: true });
+        if (arquivos !== null && !Array.isArray(arquivos)) throw new Error(`A pasta ${pasta} do catálogo é inválida.`);
+        if (arquivos && arquivos.length >= 1000) throw new Error(`A pasta ${pasta} atingiu o limite de listagem do GitHub.`);
+        pastas.set(pasta, arquivos || []);
+      }
+      const normalizar = (nome) => nome.replace(/\.json$/i, "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+      const publicacoes = [];
+      for (const entrada of itens) {
+        const encontrados = pastas.get(entrada.pasta).filter((arquivo) => arquivo.type === "file"
+          && typeof arquivo.name === "string" && /\.json$/i.test(arquivo.name) && normalizar(arquivo.name) === entrada.nome);
+        if (encontrados.length > 1) throw new Error(`Mais de um arquivo corresponde a "${entrada.item.nome}" no catálogo ${entrada.pasta}.`);
+        if (encontrados[0]?.name.includes("/")) throw new Error(`Nome de arquivo inválido no catálogo ${entrada.pasta}.`);
+        const arquivo = `rpg/equipamentos/${entrada.pasta}/${encontrados[0]?.name || `${entrada.nome}.json`}`;
+        const info = await metadadosArquivo(arquivo);
+        if (info && (info.type !== "file" || !/^[a-f0-9]{40}$/i.test(info.sha))) {
+          throw new Error(`Metadados inválidos para ${arquivo}.`);
+        }
+        const bytes = new TextEncoder().encode(`${JSON.stringify(entrada.item, null, 2)}\n`);
+        if (!info || info.sha !== await hashGit(bytes)) publicacoes.push({ arquivo, bytes, sha: info?.sha });
+      }
+      for (const publicacao of publicacoes) {
+        const resultado = await gravar(publicacao.arquivo, publicacao.bytes, publicacao.sha);
+        if (resultado.content?.sha !== await hashGit(publicacao.bytes)) {
+          throw new Error(`O GitHub não confirmou o conteúdo de ${publicacao.arquivo}`);
+        }
+      }
     }
 
     async function publicarRetrato(retrato) {
@@ -175,6 +346,7 @@ const sincronizacaoFichas = (() => {
         }
         let remoto = infoRemota && { sha: infoRemota.sha };
         const hashLocal = await fingerprint(dados);
+        let escolhidoLocal = false;
         if (remoto && (meta.sha !== remoto.sha || !meta.fingerprint)) {
           remoto = await lerRemoto(infoRemota);
           await armazenamento.salvar(`conflito-sincronizacao:${id}`, {
@@ -218,6 +390,7 @@ const sincronizacaoFichas = (() => {
             throw new Error("A ficha local mudou durante a escolha; tente novamente para comparar as versões atuais.");
           }
           meta = { ...meta, sha: remoto.sha };
+          escolhidoLocal = true;
         } else if (!remoto && meta.sha) {
           await armazenamento.salvar(`conflito-sincronizacao:${id}`, {
             data: new Date().toISOString(), local: dados, remoto: null, sha: null
@@ -248,23 +421,42 @@ const sincronizacaoFichas = (() => {
           meta = { ...meta, confirmada: true };
           await armazenamento.salvar(chaveMeta(id), meta);
         }
-        if (remoto && meta.sha === remoto.sha && meta.fingerprint === hashLocal) {
-          avisar("Ficha sincronizada com o GitHub.");
+        const fichaIgual = remoto && !escolhidoLocal && meta.sha === remoto.sha && meta.fingerprint === hashLocal;
+        const avisoPerdas = (perdas) => perdas?.length
+          ? ` Itens antigos convertidos com possível perda de dados no catálogo: ${perdas.join(", ")}. Os dados originais continuam na ficha.` : "";
+        if (fichaIgual && meta.catalogo === 1 && !iniciar) {
+          avisar(`Ficha sincronizada com o GitHub.${avisoPerdas(meta.perdasCatalogo)}`);
           return;
         }
-        const retrato = await publicarRetrato(dados.retrato);
-        const publicacao = { ...dados, retrato, origemRepositorio: meta.origem };
-        const conteudo = new TextEncoder().encode(`${JSON.stringify(publicacao, null, 2)}\n`);
-        const resultado = await gravar(arquivo, conteudo, remoto?.sha);
-        const sha = resultado.content?.sha;
+        if (!equipamentos) throw new Error("O módulo de equipamentos não está disponível para sincronização.");
+        const catalogo = prepararCatalogo(dados, equipamentos);
+        const retrato = fichaIgual ? null : await publicarRetrato(dados.retrato);
+        try {
+          await publicarCatalogo(catalogo.itens);
+        } catch (erro) {
+          throw new Error(`Não foi possível publicar o catálogo: ${erro.message}. Alguns arquivos do catálogo podem já ter sido atualizados; tente novamente.`);
+        }
+        let sha = remoto?.sha;
+        if (!fichaIgual) {
+          const publicacao = { ...dados, retrato, origemRepositorio: meta.origem };
+          const conteudo = new TextEncoder().encode(`${JSON.stringify(publicacao, null, 2)}\n`);
+          let resultado;
+          try {
+            resultado = await gravar(arquivo, conteudo, remoto?.sha);
+          } catch (erro) {
+            throw new Error(`Não foi possível publicar a ficha: ${erro.message}. Os arquivos do catálogo podem já ter sido atualizados.`);
+          }
+          sha = resultado.content?.sha;
+        }
         if (!sha || !/^[a-f0-9]{40}$/i.test(sha)) throw new Error("O GitHub não confirmou a versão salva. Verifique a ficha remota antes de tentar novamente.");
-        await armazenamento.salvar(chaveMeta(id), { ...meta, sha, fingerprint: hashLocal, confirmada: true });
+        await armazenamento.salvar(chaveMeta(id), { ...meta, sha, fingerprint: hashLocal, confirmada: true,
+          catalogo: 1, perdasCatalogo: catalogo.perdas });
         const atual = await armazenamento.ler(id);
         if (atual && await fingerprint(atual) !== hashLocal) {
           avisar("Uma versão foi enviada; alterações mais recentes continuam pendentes.");
           return { pendente: true };
         }
-        avisar("Ficha e imagens sincronizadas com o GitHub.");
+        avisar(`Ficha, imagens e catálogo sincronizados com o GitHub.${avisoPerdas(catalogo.perdas)}`);
       });
     }
 
@@ -281,7 +473,7 @@ const sincronizacaoFichas = (() => {
     return { executar, desativar };
   }
 
-  return { criar };
+  return { criar, prepararCatalogo };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = sincronizacaoFichas;

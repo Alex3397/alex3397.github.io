@@ -172,6 +172,7 @@ test("edita os detalhes em um diálogo ligado à habilidade e impede fechamento 
       this.dataset = {};
       this.validity = { valid: true };
       this.value = "";
+      this.checked = false;
       this.open = false;
     }
     append(...filhos) {
@@ -182,6 +183,7 @@ test("edita os detalhes em um diálogo ligado à habilidade e impede fechamento 
       this.children.unshift(...filhos);
     }
     addEventListener(tipo, funcao) { this.listeners[tipo] = funcao; }
+    dispatchEvent(evento) { this.ultimoEvento = evento.type; }
     setAttribute() {}
     showModal() { this.open = true; }
     close() { this.open = false; }
@@ -195,7 +197,7 @@ test("edita os detalhes em um diálogo ligado à habilidade e impede fechamento 
       return this.seletores?.[seletor] || null;
     }
     querySelectorAll(seletor) {
-      return seletor === ".detalhes-editaveis [data-campo]"
+      return seletor === ".detalhes-editaveis [data-campo]" || seletor === "[data-campo]"
         ? this.descendentes().filter((filho) => filho.dataset.campo) : [];
     }
   }
@@ -207,6 +209,7 @@ test("edita os detalhes em um diálogo ligado à habilidade e impede fechamento 
   let primeiroDialogo = true;
   const contexto = vm.createContext({
     simbolosPopups: { sortear() {} },
+    Event: class { constructor(type) { this.type = type; } },
     document: {
       body: new Elemento(),
       createElement(tipo) {
@@ -253,6 +256,8 @@ test("edita os detalhes em um diálogo ligado à habilidade e impede fechamento 
   concluir.listeners.click();
   assert.equal(dialogo.open, false);
   assert.equal(interfaceHabilidades.podeSalvar(), true);
+  assert.equal(habilidade.ultimoEvento, "input");
+  assert.equal(interfaceHabilidades.coletar(habilidade).detalhes.isDano, false);
 });
 
 test("ajusta a largura de valores não editáveis, inclusive quando estão vazios", () => {

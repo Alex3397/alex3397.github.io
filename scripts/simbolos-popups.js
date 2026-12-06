@@ -23,6 +23,15 @@ const simbolosPopups = (() => {
     return indice;
   }
 
+  function sortearRituais(total, excluir = []) {
+    const disponiveis = Array.from({ length: quantidade }, (_, indice) => indice)
+      .filter((indice) => !excluir.includes(indice));
+    if (!Number.isInteger(total) || total < 0 || total > disponiveis.length) {
+      throw new RangeError("Quantidade de rituais inválida.");
+    }
+    return Array.from({ length: total }, () => disponiveis.splice(sortearIndice(disponiveis.length), 1)[0]);
+  }
+
   function criarDecoracao(elemento) {
     const decoracao = document.createElement("div");
     decoracao.className = "decoracao-popup";
@@ -71,12 +80,7 @@ const simbolosPopups = (() => {
       console.warn("Não foi possível consultar os rituais anteriores.", erro);
     }
 
-    const disponiveis = Array.from({ length: quantidade }, (_, indice) => indice)
-      .filter((indice) => !anterioresFundo?.includes(indice));
-    const sorteados = [];
-    for (let posicao = 0; posicao < 2; posicao += 1) {
-      sorteados.push(disponiveis.splice(sortearIndice(disponiveis.length), 1)[0]);
-    }
+    const sorteados = sortearRituais(2, anterioresFundo || []);
     ultimoFundo = sorteados;
     try {
       if (typeof localStorage !== "undefined") localStorage.setItem(chaveFundo, sorteados.join(","));
@@ -89,7 +93,7 @@ const simbolosPopups = (() => {
     });
   }
 
-  return { sortear, sortearFundo };
+  return { sortear, sortearFundo, sortearRituais };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = simbolosPopups;

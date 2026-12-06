@@ -392,6 +392,7 @@ function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa
   };
   const listas = {};
   const leiturasImagem = new WeakMap();
+  const rituaisDosItens = new WeakMap();
   const status = raiz.querySelector(".status-equipamentos");
   const seletorArmadura = raiz.querySelector(".armadura-equipada");
   let dados = equipamentosFicha.vazio();
@@ -446,6 +447,11 @@ function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa
   function criarItem(tipo, item, indice) {
     const bloco = document.createElement("article");
     bloco.className = "item-equipamento";
+    if (!rituaisDosItens.has(item)) rituaisDosItens.set(item, simbolosPopups.sortearRituais(3));
+    rituaisDosItens.get(item).forEach((indiceRitual, posicao) => {
+      const numero = String(indiceRitual + 1).padStart(2, "0");
+      bloco.style.setProperty(`--ritual-equipamento-${posicao + 1}`, `url("../rpg/rituais/otimizados/ritual-${numero}.webp")`);
+    });
     const cabecalho = document.createElement("div");
     cabecalho.className = "cabecalho-equipamento";
     const moldura = document.createElement("div");
@@ -464,10 +470,12 @@ function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa
     const resumoValores = document.createElement("dl");
     resumoValores.className = "resumo-equipamento";
     const abrir = document.createElement("button");
+    const remover = document.createElement("button");
     function atualizarResumo() {
       titulo.textContent = item.nome || `${singular[tipo]} ${indice + 1}`;
       abrir.textContent = `Detalhes de ${titulo.textContent}`;
       abrir.setAttribute("aria-label", abrir.textContent);
+      remover.setAttribute("aria-label", `Remover ${titulo.textContent} da ficha`);
       resumoValores.replaceChildren(...equipamentosFicha.resumoEquipamento(tipo, item).map(([nome, valor]) => {
         const entrada = document.createElement("div");
         const rotulo = document.createElement("dt");
@@ -529,7 +537,10 @@ function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa
       simbolosPopups.sortear(detalhes);
       detalhes.showModal();
     });
-    bloco.append(abrir, detalhes);
+    const acoes = document.createElement("div");
+    acoes.className = "acoes-equipamento";
+    acoes.append(abrir, remover);
+    bloco.append(acoes, detalhes);
 
     const labelImagem = document.createElement("label");
     labelImagem.textContent = "Imagem do item (PNG, JPEG, WebP ou GIF; até 3 MB)";
@@ -756,11 +767,11 @@ function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa
       ]);
     }
 
-    const remover = document.createElement("button");
     remover.type = "button";
-    remover.textContent = "Remover";
-    remover.setAttribute("aria-label", `Remover ${singular[tipo].toLowerCase()} ${indice + 1}`);
+    remover.className = "remover-equipamento";
+    remover.textContent = "Remover da ficha";
     remover.addEventListener("click", () => {
+      if (!confirm(`Remover ${titulo.textContent} da ficha?`)) return;
       if (tipo === "armaduras" && dados.armaduraEquipada === indice) {
         defesa.value = dados.defesaSemArmadura;
         dados.armaduraEquipada = null;
@@ -772,7 +783,6 @@ function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa
       atualizarDefesa();
       aoAlterar();
     });
-    camposItem.append(remover);
     return bloco;
   }
 

@@ -2,6 +2,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const { createHash, webcrypto } = require("node:crypto");
 const sincronizacao = require("./sincronizacao-fichas.js");
+const equipamentos = require("./equipamentos-ficha.js");
 const { compararDadosSincronizacao } = require("./interface-sincronizacao.js");
 
 if (!globalThis.crypto) globalThis.crypto = webcrypto;
@@ -57,6 +58,11 @@ function ambiente() {
       const sha = definirArquivo(caminho, Buffer.from(corpo.content, "base64"));
       return Response.json({ content: { sha } });
     }
+    if (/^rpg\/equipamentos\/(?:Armas|Armaduras|Rituais|Habilidades)$/.test(caminho)) {
+      const prefixo = `${caminho}/`;
+      return Response.json([...arquivos.keys()].filter((nome) => nome.startsWith(prefixo) && !nome.slice(prefixo.length).includes("/"))
+        .map((nome) => ({ type: "file", name: nome.slice(prefixo.length) })));
+    }
     const arquivo = arquivos.get(caminho);
     return arquivo ? Response.json({ type: "file", sha: arquivo.sha }) : new Response("", { status: 404 });
   }
@@ -67,7 +73,7 @@ function ambiente() {
     escolher: async (conflito) => { motivos.push(conflito.motivo); if (antesDaEscolha) await antesDaEscolha(); return escolha; },
     confirmarNova: async () => confirmar,
     converterPng: async () => new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10, 1]),
-    validar: (ficha) => Boolean(ficha && ficha.identificacao),
+    validar: (ficha) => Boolean(ficha && ficha.identificacao), equipamentos,
     avisar: (mensagem) => avisos.push(mensagem),
     locks: { request: async (_nome, funcao) => funcao() }
   });
@@ -119,6 +125,132 @@ test("publica NPC novo na pasta de NPCs após confirmação", async () => {
   assert.equal(a.arquivos.has(destino), false);
 });
 
+test("publica e atualiza os quatro catálogos, preservando itens removidos e renomeados", async () => {
+  const a = ambiente();
+  const dados = { ...ficha(), retrato: null, habilidades: [{
+    nome: "Ataque Rápido", custo: "2 PD", descricao: "Rápido",
+    detalhes: { nome: "Ataque Rápido", isDano: true, isCura: false, quantidadeDadosDano: 1,
+      quantidadeDadosCura: 0, tipoDados: "d6", bonusArmadura: 0, bonusDano: 0, bonusCura: 0,
+      efeito: "", duracao: "", resistencia: { teste: "", dificuldade: 0 },
+      bonusPericia: { nome: "", bonus: 0 }, bonusAtributo: { nome: "", bonus: 0 } }
+  }], equipamentos: { ...equipamentos.vazio(),
+    armas: [{ nome: "Espada", dano: { dados: "1d6", tipo: "cortante", bonus: 1 } }],
+    rituais: [{ nome: "Cura", isDano: true, isCura: true, quantidadeDadosDano: 1,
+      quantidadeDadosCura: 2, tipoDados: "d8", tipoDadosCura: "d6" }],
+    armaduras: [{ nome: "Couro", reducaoDano: 2 }]
+  } };
+  await a.armazenamento.salvar(id, dados);
+  a.definirArquivo("rpg/equipamentos/Habilidades/ataque-rapido.json", JSON.stringify({ nome: "Antigo" }));
+  await a.motor.executar(id, true);
+  const nomes = ["Armas/espada", "Rituais/cura", "Armaduras/couro", "Habilidades/ataque-rapido"];
+  for (const nome of nomes) assert.ok(a.arquivos.has(`rpg/equipamentos/${nome}.json`), nome);
+  assert.equal(JSON.parse(a.arquivos.get("rpg/equipamentos/Habilidades/ataque-rapido.json").bytes).custo, 2);
+  assert.equal(JSON.parse(a.arquivos.get("rpg/equipamentos/Rituais/cura.json").bytes).isCura, true);
+  assert.deepEqual(JSON.parse(a.arquivos.get(destino).bytes).equipamentos, dados.equipamentos);
+  const puts = a.requisicoes.filter((r) => r.opcoes.method === "PUT").length;
+  await a.motor.executar(id);
+  assert.equal(a.requisicoes.filter((r) => r.opcoes.method === "PUT").length, puts);
+  const escritasFicha = a.requisicoes.filter((r) => r.opcoes.method === "PUT" && r.url.includes("/personagens/")).length;
+  a.definirArquivo("rpg/equipamentos/Armas/espada.json", '{"nome":"Outra versão"}');
+  await a.motor.executar(id, true);
+  assert.equal(JSON.parse(a.arquivos.get("rpg/equipamentos/Armas/espada.json").bytes).dano.bonus, 1);
+  assert.equal(a.requisicoes.filter((r) => r.opcoes.method === "PUT" && r.url.includes("/personagens/")).length, escritasFicha);
+  dados.equipamentos.armas[0].dano.bonus = 4;
+  dados.equipamentos.rituais[0].nome = "Cura Maior";
+  dados.equipamentos.armaduras = [];
+  await a.armazenamento.salvar(id, dados);
+  await a.motor.executar(id);
+  assert.equal(JSON.parse(a.arquivos.get("rpg/equipamentos/Armas/espada.json").bytes).dano.bonus, 4);
+  assert.ok(a.arquivos.has("rpg/equipamentos/Rituais/cura.json"));
+  assert.ok(a.arquivos.has("rpg/equipamentos/Rituais/cura_maior.json"));
+  assert.ok(a.arquivos.has("rpg/equipamentos/Armaduras/couro.json"));
+});
+
+test("bloqueia habilidades sem detalhes e não publica nem substitui o catálogo", async () => {
+  const a = ambiente();
+  await a.armazenamento.salvar(id, { ...ficha(), retrato: null,
+    habilidades: [{ nome: "Ataque", custo: "1", descricao: "Ataque" }] });
+  a.definirArquivo("rpg/equipamentos/Habilidades/ataque.json", '{"nome":"Ataque","custo":5}');
+  await assert.rejects(a.motor.executar(id, true), /Preencha e conclua os detalhes.*Ataque/);
+  assert.equal(a.requisicoes.filter((r) => r.opcoes.method === "PUT").length, 0);
+  assert.equal(JSON.parse(a.arquivos.get("rpg/equipamentos/Habilidades/ataque.json").bytes).custo, 5);
+  const parcial = await a.armazenamento.ler(id);
+  parcial.habilidades[0].detalhes = { nome: "Ataque", isDano: true };
+  await a.armazenamento.salvar(id, parcial);
+  await assert.rejects(a.motor.executar(id, true), /Preencha e conclua os detalhes.*Ataque/);
+  assert.equal(JSON.parse(a.arquivos.get("rpg/equipamentos/Habilidades/ataque.json").bytes).custo, 5);
+});
+
+test("publica catálogo de ficha sincronizada antes desta atualização sem regravar a ficha", async () => {
+  const a = ambiente();
+  await a.armazenamento.salvar(id, { ...ficha(), retrato: null, equipamentos: { ...equipamentos.vazio(),
+    armas: [{ nome: "Espada", dano: { dados: "1d6" } }] } });
+  await a.motor.executar(id, true);
+  const caminho = "rpg/equipamentos/Armas/espada.json";
+  a.arquivos.delete(caminho);
+  const meta = await a.armazenamento.ler(`sincronizacao:${id}`);
+  delete meta.catalogo;
+  await a.armazenamento.salvar(`sincronizacao:${id}`, meta);
+  const escritasFicha = a.requisicoes.filter((r) => r.opcoes.method === "PUT" && r.url.includes("/personagens/")).length;
+  await a.motor.executar(id);
+  assert.ok(a.arquivos.has(caminho));
+  assert.equal(a.requisicoes.filter((r) => r.opcoes.method === "PUT" && r.url.includes("/personagens/")).length, escritasFicha);
+});
+
+test("converte equipamentos antigos preservando a ficha original e avisa sobre dados descartados", async () => {
+  const a = ambiente();
+  const dados = { ...ficha(), retrato: null, equipamentos: { ...equipamentos.vazio(),
+    armas: [{ nome: "Lâmina", bonus: "3", dano: "1d6 + 1d8" }],
+    armaduras: [{ nome: "Manto", bonus: "5", dano: "1d4" }],
+    rituais: [{ nome: "Ritual", bonus: "6", dano: "1d20 + 2d14 + 2d20", cura: "2d8", tipoEfeito: "ambos" }]
+  } };
+  await a.armazenamento.salvar(id, dados);
+  await a.motor.executar(id, true);
+  const arma = JSON.parse(a.arquivos.get("rpg/equipamentos/Armas/lamina.json").bytes);
+  assert.equal(arma.dano.dados, "1d6 + 1d8");
+  assert.equal(JSON.parse(a.arquivos.get("rpg/equipamentos/Armaduras/manto.json").bytes).reducaoDano, 5);
+  const ritual = JSON.parse(a.arquivos.get("rpg/equipamentos/Rituais/ritual.json").bytes);
+  assert.deepEqual([ritual.isDano, ritual.quantidadeDadosDano, ritual.tipoDados], [true, 3, "d20"]);
+  assert.deepEqual([ritual.isCura, ritual.quantidadeDadosCura, ritual.tipoDadosCura], [true, 2, "d8"]);
+  assert.deepEqual(JSON.parse(a.arquivos.get(destino).bytes).equipamentos, dados.equipamentos);
+  assert.match(a.avisos.at(-1), /possível perda de dados.*Lâmina.*Ritual.*Manto/);
+});
+
+test("detecta nomes duplicados e colisões ambíguas antes de publicar", async () => {
+  const a = ambiente();
+  const dados = { ...ficha(), retrato: null, equipamentos: { ...equipamentos.vazio(),
+    armas: [{ nome: "Espada", dano: { dados: "1d6" } }, { nome: "Éspada", dano: { dados: "1d8" } }] } };
+  await a.armazenamento.salvar(id, dados);
+  await assert.rejects(a.motor.executar(id, true), /itens diferentes com o mesmo nome/);
+  assert.equal(a.requisicoes.filter((r) => r.opcoes.method === "PUT").length, 0);
+  dados.equipamentos.armas.pop();
+  await a.armazenamento.salvar(id, dados);
+  a.definirArquivo("rpg/equipamentos/Armas/espada.json", "{}");
+  a.definirArquivo("rpg/equipamentos/Armas/espada_.json", "{}");
+  await assert.rejects(a.motor.executar(id, true), /Mais de um arquivo corresponde/);
+  assert.equal(a.requisicoes.filter((r) => r.opcoes.method === "PUT").length, 0);
+});
+
+test("não sobrescreve uma alteração simultânea no catálogo e permite tentar novamente", async () => {
+  const a = ambiente();
+  const caminho = "rpg/equipamentos/Armas/espada.json";
+  await a.armazenamento.salvar(id, { ...ficha(), retrato: null, equipamentos: { ...equipamentos.vazio(),
+    armas: [{ nome: "Espada", dano: { dados: "1d6" } }] } });
+  a.definirArquivo(caminho, "{}");
+  let mudou = false;
+  a.antesDoPut(async (arquivo) => {
+    if (arquivo === caminho && !mudou) {
+      mudou = true;
+      a.definirArquivo(caminho, '{"nome":"Outra versão"}');
+    }
+  });
+  await assert.rejects(a.motor.executar(id, true), /HTTP 409/);
+  assert.equal(JSON.parse(a.arquivos.get(caminho).bytes).nome, "Outra versão");
+  assert.equal(a.arquivos.has(destino), false);
+  await a.motor.executar(id, true);
+  assert.equal(JSON.parse(a.arquivos.get(caminho).bytes).nome, "Espada");
+});
+
 test("não publica NPC vinculado à pasta de personagens", async () => {
   const a = ambiente();
   const npc = { ...ficha(), tipoFicha: "npc", origemRepositorio: { pasta: "Personagens", arquivo: "ficha-outra.json" } };
@@ -146,6 +278,18 @@ test("detecta conflito e preserva as duas versões quando a decisão é adiada",
   const chamadas = a.requisicoes.length;
   await a.motor.executar(id);
   assert.equal(a.requisicoes.length, chamadas);
+});
+
+test("publica a versão local escolhida mesmo quando ela não mudou", async () => {
+  const a = ambiente();
+  await a.armazenamento.salvar(id, { ...ficha(), retrato: null });
+  await a.motor.executar(id, true);
+  const remota = JSON.parse(a.arquivos.get(destino).bytes);
+  remota.identificacao.nome = "Alterada remotamente";
+  a.definirArquivo(destino, JSON.stringify(remota));
+  a.escolher("local");
+  await a.motor.executar(id);
+  assert.equal(JSON.parse(a.arquivos.get(destino).bytes).identificacao.nome, "Heroína");
 });
 
 test("versão remota cria cópia sem apagar a local nem reenviar a antiga", async () => {

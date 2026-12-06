@@ -209,7 +209,7 @@ function criarInterfaceSincronizacao({ acoes, chave, disponivel, salvar, validar
     converterPng,
     escolher,
     substituir: (id, operacao) => id === chave() ? substituirFicha(operacao) : operacao(),
-    confirmarNova: ({ origem }) => confirm(`Publicar ${origem.arquivo} no repositório público? A ficha e suas imagens ficarão públicas.`),
+    confirmarNova: ({ origem }) => confirm(`Publicar ${origem.arquivo} no repositório público? A ficha, suas imagens e itens ficarão públicos. Itens com o mesmo nome no catálogo compartilhado serão substituídos.`),
     avisar: (mensagem) => mostrarStatus(mensagem, "info")
   });
 

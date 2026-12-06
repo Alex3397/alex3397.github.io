@@ -2,8 +2,73 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
+const vm = require("node:vm");
 const equipamentos = require("./equipamentos-ficha.js");
 const progressao = require("./progressao-ficha.js");
+
+test("remove equipamento pelo cartão, preservando a defesa e os rituais sorteados", () => {
+  class Elemento {
+    constructor(tipo = "") {
+      this.tagName = tipo.toUpperCase();
+      this.children = [];
+      this.dataset = {};
+      this.listeners = {};
+      this.attributes = {};
+      this.style = { setProperty(nome, valor) { this[nome] = valor; } };
+      this.value = "";
+    }
+    get value() { return this.valor; }
+    set value(valor) { this.valor = String(valor); }
+    append(...filhos) { this.children.push(...filhos); }
+    add(filho) { this.append(filho); }
+    replaceChildren(...filhos) { this.children = filhos; }
+    setAttribute(nome, valor) { this.attributes[nome] = valor; }
+    removeAttribute(nome) { delete this.attributes[nome]; }
+    addEventListener(tipo, funcao) { this.listeners[tipo] = funcao; }
+    querySelectorAll() { return []; }
+    descendentes() { return this.children.flatMap((filho) => [filho, ...filho.descendentes()]); }
+  }
+  const grupos = new Elemento();
+  const seletor = new Elemento("select");
+  const status = new Elemento();
+  const raiz = new Elemento();
+  raiz.querySelector = (nome) => ({
+    ".grupos-equipamentos": grupos, ".armadura-equipada": seletor, ".status-equipamentos": status
+  })[nome];
+  const defesa = new Elemento("input");
+  defesa.value = "9";
+  let confirmar = false;
+  let alteracoes = 0;
+  let sorteios = 0;
+  const contexto = vm.createContext({
+    document: { createElement: (tipo) => new Elemento(tipo), createTextNode: () => new Elemento() },
+    Option: class extends Elemento { constructor(texto, valor) { super("option"); this.textContent = texto; this.value = valor; } },
+    simbolosPopups: { sortearRituais: () => [sorteios++ % 33, 1, 2] },
+    confirm: () => confirmar,
+    structuredClone
+  });
+  vm.runInContext(fs.readFileSync(path.join(__dirname, "equipamentos-ficha.js"), "utf8"), contexto);
+  const ui = contexto.criarInterfaceEquipamentos({ raiz, defesa, aoAlterar: () => alteracoes++, aoAtualizarDefesa() {} });
+  ui.carregar({ armas: [], rituais: [], armaduras: [
+    { nome: "Cota", reducaoDano: 3 }, { nome: "Manto", reducaoDano: 5 }
+  ], armaduraEquipada: 1, defesaSemArmadura: "9" });
+  const botoes = () => grupos.descendentes().filter((elemento) => elemento.className === "remover-equipamento");
+  const cartoes = () => grupos.descendentes().filter((elemento) => elemento.className === "item-equipamento");
+  const ritual = cartoes()[1].style["--ritual-equipamento-1"];
+  botoes()[0].listeners.click();
+  assert.equal(ui.coletar().armaduras.length, 2);
+  assert.equal(alteracoes, 0);
+  confirmar = true;
+  botoes()[0].listeners.click();
+  assert.equal(ui.coletar().armaduraEquipada, 0);
+  assert.equal(defesa.value, "5");
+  assert.equal(cartoes()[0].style["--ritual-equipamento-1"], ritual);
+  botoes()[0].listeners.click();
+  assert.equal(ui.coletar().armaduraEquipada, null);
+  assert.equal(ui.coletar().armaduras.length, 0);
+  assert.equal(defesa.value, "9");
+  assert.equal(alteracoes, 2);
+});
 
 test("aceita fichas anteriores e valida equipamentos e seleção", () => {
   assert.equal(equipamentos.valido(undefined), true);

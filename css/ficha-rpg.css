@@ -2541,7 +2541,9 @@
   border: 1px solid #dfc06c;
   border-radius: 6px;
   color: #f3efe8;
-  background: #100a17;
+  background:
+    linear-gradient(120deg, rgba(var(--tema-principal, 83, 0, 18), 0.12), rgba(var(--tema-secundario, 83, 0, 18), 0.12)),
+    #100a17;
   font: 14px "New Rocker", Georgia, serif;
 }
 
@@ -2583,28 +2585,75 @@
   padding: 12px;
   border: 1px solid rgba(223, 192, 108, 0.25);
   border-radius: 6px;
-  background: #100a17;
+  background:
+    linear-gradient(120deg, rgba(var(--tema-principal, 83, 0, 18), 0.08), rgba(var(--tema-secundario, 83, 0, 18), 0.08)),
+    #100a17;
 }
 
-.item-equipamento::before {
+.item-equipamento::before,
+.item-equipamento::after {
   position: absolute;
   z-index: -1;
   inset: 0;
   content: "";
   pointer-events: none;
-  opacity: 0.15;
-  background-image:
-    url("../rpg/rituais/otimizados/ritual-01.webp"),
-    url("../rpg/rituais/otimizados/ritual-12.webp"),
-    url("../rpg/rituais/otimizados/ritual-24.webp"),
+  opacity: 0.24;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+.item-equipamento::before {
+  background: rgb(var(--tema-principal, 223, 192, 108));
+  -webkit-mask-image:
+    var(--ritual-equipamento-1, url("../rpg/rituais/otimizados/ritual-01.webp")),
+    var(--ritual-equipamento-2, url("../rpg/rituais/otimizados/ritual-12.webp")),
     url("../rpg/rituais/alfabeto/simbolo-a.svg"),
     url("../rpg/rituais/alfabeto/simbolo-m.svg"),
     url("../rpg/rituais/alfabeto/simbolo-r.svg"),
     url("../rpg/rituais/alfabeto/simbolo-v.svg"),
-    url("../rpg/rituais/alfabeto/simbolo-e.svg");
-  background-position: 8% 12%, 88% 24%, 53% 85%, 28% 8%, 72% 13%, 40% 55%, 95% 70%, 15% 80%;
-  background-size: 130px, 105px, 120px, 24px, 20px, 28px, 22px, 24px;
-  background-repeat: no-repeat;
+    url("../rpg/rituais/alfabeto/simbolo-e.svg"),
+    url("../rpg/rituais/alfabeto/simbolo-k.svg"),
+    url("../rpg/rituais/alfabeto/simbolo-p.svg");
+  mask-image:
+    var(--ritual-equipamento-1, url("../rpg/rituais/otimizados/ritual-01.webp")),
+    var(--ritual-equipamento-2, url("../rpg/rituais/otimizados/ritual-12.webp")),
+    url("../rpg/rituais/alfabeto/simbolo-a.svg"),
+    url("../rpg/rituais/alfabeto/simbolo-m.svg"),
+    url("../rpg/rituais/alfabeto/simbolo-r.svg"),
+    url("../rpg/rituais/alfabeto/simbolo-v.svg"),
+    url("../rpg/rituais/alfabeto/simbolo-e.svg"),
+    url("../rpg/rituais/alfabeto/simbolo-k.svg"),
+    url("../rpg/rituais/alfabeto/simbolo-p.svg");
+  -webkit-mask-position: clamp(140px, 25%, 220px) center, max(140px, 86%) 30%, 23% 10%, 37% 80%, 48% 10%, 62% 80%, 75% 12%, 92% 70%, 97% 12%;
+  mask-position: clamp(140px, 25%, 220px) center, max(140px, 86%) 30%, 23% 10%, 37% 80%, 48% 10%, 62% 80%, 75% 12%, 92% 70%, 97% 12%;
+  -webkit-mask-size: 180px, 160px, 24px, 22px, 26px, 22px, 24px, 20px, 24px;
+  mask-size: 180px, 160px, 24px, 22px, 26px, 22px, 24px, 20px, 24px;
+}
+
+.item-equipamento::after {
+  background: rgb(var(--tema-sigilo-contraste, var(--tema-secundario, 223, 192, 108)));
+  -webkit-mask-image:
+    var(--ritual-equipamento-3, url("../rpg/rituais/otimizados/ritual-24.webp")),
+    url("../rpg/rituais/alfabeto/simbolo-b.svg"),
+    url("../rpg/rituais/alfabeto/simbolo-d.svg"),
+    url("../rpg/rituais/alfabeto/simbolo-h.svg"),
+    url("../rpg/rituais/alfabeto/simbolo-l.svg"),
+    url("../rpg/rituais/alfabeto/simbolo-n.svg"),
+    url("../rpg/rituais/alfabeto/simbolo-s.svg"),
+    url("../rpg/rituais/alfabeto/simbolo-t.svg");
+  mask-image:
+    var(--ritual-equipamento-3, url("../rpg/rituais/otimizados/ritual-24.webp")),
+    url("../rpg/rituais/alfabeto/simbolo-b.svg"),
+    url("../rpg/rituais/alfabeto/simbolo-d.svg"),
+    url("../rpg/rituais/alfabeto/simbolo-h.svg"),
+    url("../rpg/rituais/alfabeto/simbolo-l.svg"),
+    url("../rpg/rituais/alfabeto/simbolo-n.svg"),
+    url("../rpg/rituais/alfabeto/simbolo-s.svg"),
+    url("../rpg/rituais/alfabeto/simbolo-t.svg");
+  -webkit-mask-position: max(140px, 58%) center, 18% 80%, 30% 20%, 43% 55%, 53% 85%, 68% 12%, 81% 75%, 95% 45%;
+  mask-position: max(140px, 58%) center, 18% 80%, 30% 20%, 43% 55%, 53% 85%, 68% 12%, 81% 75%, 95% 45%;
+  -webkit-mask-size: 165px, 22px, 24px, 20px, 24px, 22px, 26px, 20px;
+  mask-size: 165px, 22px, 24px, 20px, 24px, 22px, 26px, 20px;
 }
 
 .item-equipamento {
@@ -2618,7 +2667,9 @@
   padding: 12px;
   border: 1px solid #a48d59;
   border-radius: 8px;
-  background: linear-gradient(135deg, rgba(40, 28, 46, 0.84), rgba(16, 10, 23, 0.84));
+  background:
+    linear-gradient(120deg, rgba(var(--tema-principal, 83, 0, 18), 0.19), rgba(var(--tema-secundario, 83, 0, 18), 0.15)),
+    #17101e;
   box-shadow: inset 0 0 0 1px rgba(223, 192, 108, 0.1);
 }
 
@@ -2693,8 +2744,15 @@
   margin: 0;
 }
 
-.painel-equipamentos .abrir-detalhes-equipamento {
-  justify-self: end;
+.acoes-equipamento {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.painel-equipamentos .abrir-detalhes-equipamento,
+.painel-equipamentos .remover-equipamento {
   max-width: 100%;
   overflow-wrap: anywhere;
 }
@@ -2756,6 +2814,21 @@
   background: #f2f0e9;
   font: inherit;
   cursor: pointer;
+}
+
+.painel-equipamentos .remover-equipamento {
+  border-color: #db8983;
+  color: #ffe6e2;
+  background: #54282b;
+}
+
+.painel-equipamentos .remover-equipamento:hover {
+  background: #713437;
+}
+
+.painel-equipamentos .remover-equipamento:focus-visible {
+  outline: 2px solid #ffe6e2;
+  outline-offset: 2px;
 }
 
 .dialogo-dano-continuo .campo-dados-dano {
@@ -3121,6 +3194,27 @@
   margin: 0;
 }
 
+.resultado-dano .confirmar-ritual {
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1px solid #ffe3a1;
+  border-radius: 6px;
+  color: #24160c;
+  background: linear-gradient(135deg, #ffe7a7, #d6a64c);
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.35);
+  font: bold 17px "New Rocker", Georgia, serif;
+  cursor: pointer;
+}
+
+.resultado-dano .confirmar-ritual:hover {
+  background: linear-gradient(135deg, #fff2cc, #ecc66f);
+}
+
+.resultado-dano .confirmar-ritual:focus-visible {
+  outline: 2px solid #fff4d2;
+  outline-offset: 3px;
+}
+
 .aplicacao-cura {
   display: flex;
   flex-wrap: wrap;
@@ -3133,9 +3227,38 @@
 }
 
 .detalhes-ritual {
-  display: grid;
-  gap: 4px;
+  font: 16px/1.45 system-ui, sans-serif;
   overflow-wrap: anywhere;
+}
+
+.detalhes-ritual dl {
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid rgba(223, 192, 108, 0.55);
+  border-radius: 6px;
+  background: rgba(15, 10, 23, 0.85);
+}
+
+.detalhes-ritual dl > div {
+  display: grid;
+  grid-template-columns: minmax(75px, 0.8fr) minmax(0, 1.4fr);
+  gap: 8px;
+  padding: 9px 10px;
+}
+
+.detalhes-ritual dl > div + div {
+  border-top: 1px solid rgba(223, 192, 108, 0.25);
+}
+
+.detalhes-ritual dt {
+  color: #f5d894;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.detalhes-ritual dd {
+  margin: 0;
+  color: #fffaf0;
 }
 
 .resultado-rolagem .dado-critico canvas,
