@@ -2,6 +2,13 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const progresso = require("./progressao-classes.js");
 
+test("evolui separadamente os tipos de dados de dano e cura", () => {
+  const resultado = progresso.habilidade("Ritual", "", "", 30,
+    { isDano: true, isCura: true, quantidadeDadosDano: 1, quantidadeDadosCura: 1, tipoDados: "d12", tipoDadosCura: "d4" });
+  assert.equal(resultado.tipoDados, "d14");
+  assert.equal(resultado.tipoDadosCura, "d6");
+});
+
 test("aplica a tabela universal em cada faixa sobre a base sem alterá-la", () => {
   const base = { custo: 2, isDano: true, quantidadeDadosDano: 2, tipoDados: "d8", bonusDano: 3,
     bonusPericia: { nome: "Luta", bonus: 1 }, resistencia: { teste: "Vigor", dificuldade: 12 } };

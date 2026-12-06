@@ -2695,6 +2695,8 @@
 
 .painel-equipamentos .abrir-detalhes-equipamento {
   justify-self: end;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .dialogo-equipamento .menu-ficha-dialog-conteudo {

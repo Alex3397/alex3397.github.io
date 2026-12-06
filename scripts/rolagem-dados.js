@@ -479,6 +479,9 @@
     const totais = document.createElement("div");
     totais.className = "totais-rolagem";
     let resultadoTeste = 0;
+    let atualizarTeste = () => {};
+    const atualizadoresPoderes = [];
+    const curasHabilidades = [];
     if (calculo) {
       const parcelasBonus = poderes.flatMap((poder) => ["bonusPericia", "bonusAtributo"].flatMap((campo) => {
         const bonus = poder.efetiva && poder.efetiva[campo];
@@ -486,14 +489,19 @@
         const dado = dados.find((entrada) => nomes.includes(habilidadesFicha.normalizarNome(entrada.nome)));
         return bonus && dado ? [{ nome: `${poder.nome} (${dado.nome})`, valor: Number(bonus.bonus || 0) }] : [];
       }));
-      const bonusHabilidades = parcelasBonus.reduce((soma, parcela) => soma + parcela.valor, 0);
-      resultadoTeste = calculo.total + bonusHabilidades * (critico ? 2 : 1);
       const total = criarTotal("Resultado do teste", "total-teste");
       const maiorPasso = Math.max(...dados.map((dado) => dado.lados));
-      const parcelas = [`${calculo.soma} (dados)`, `${calculo.bonus} (passo d${maiorPasso})`,
-        ...parcelasBonus.map((parcela) => `${parcela.valor} (${parcela.nome})`)];
-      total.operacao.textContent = `${critico ? `(${parcelas.join(" + ")}) × 2 (crítico)` : parcelas.join(" + ")} =`;
-      total.valor.textContent = resultadoTeste;
+      atualizarTeste = (bonusRitual = []) => {
+        const todosBonus = [...parcelasBonus, ...bonusRitual];
+        const bonusTotal = todosBonus.reduce((soma, parcela) => soma + parcela.valor, 0);
+        resultadoTeste = calculo.total + bonusTotal * (critico ? 2 : 1);
+        const parcelas = [`${calculo.soma} (dados)`, `${calculo.bonus} (passo d${maiorPasso})`,
+          ...todosBonus.map((parcela) => `${parcela.valor} (${parcela.nome})`)];
+        total.operacao.textContent = `${critico ? `(${parcelas.join(" + ")}) × 2 (crítico)` : parcelas.join(" + ")} =`;
+        total.valor.textContent = resultadoTeste;
+        atualizadoresPoderes.forEach((atualizar) => atualizar());
+      };
+      atualizarTeste();
       totais.append(total.caixa);
     }
     const resultadoDano = calculoAtaque ? criarTotal("Dano total", "total-dano") : null;
@@ -532,13 +540,27 @@
         const totalPoder = criarTotal(cura ? "Cura da habilidade" : "Dano da habilidade", cura ? "total-cura" : "total-dano");
         const dadosTexto = rolagem.dados.map((dado) => dado.valor).join(" + ") || "0";
         const parcelaDados = calculoPoder.criticos.length ? `(${dadosTexto}) × 2 (crítico)` : `(${dadosTexto})`;
-        totalPoder.operacao.textContent = `${parcelaDados} + ${bonus} (bônus fixo)${calculo ? ` + ${resultadoTeste} (teste)` : ""} =`;
-        const valorPoder = progressaoFicha.calcularEfeitoHabilidade(calculoPoder.total, bonus, resultadoTeste);
-        totalPoder.valor.textContent = valorPoder;
+        const atualizarPoder = () => {
+          totalPoder.operacao.textContent = `${parcelaDados} + ${bonus} (bônus fixo)${calculo ? ` + ${resultadoTeste} (teste)` : ""} =`;
+          totalPoder.valor.textContent = progressaoFicha.calcularEfeitoHabilidade(calculoPoder.total, bonus, resultadoTeste);
+        };
+        atualizadoresPoderes.push(atualizarPoder);
+        atualizarPoder();
         const listaPoder = document.createElement("ul");
         cenasHabilidades.push(...criarCenasDano(rolagem.dados, new Set(calculoPoder.criticos), listaPoder, cura));
         secao.append(totalPoder.caixa, listaPoder);
-        if (cura) secao.append(criarAplicacaoCura(valorPoder, { aplicada: false }));
+        if (cura) {
+          const aplicacao = document.createElement("div");
+          const estado = { aplicada: false };
+          curasHabilidades.push(estado);
+          const atualizarCura = () => {
+            if (!estado.aplicada) aplicacao.replaceChildren(criarAplicacaoCura(
+              progressaoFicha.calcularEfeitoHabilidade(calculoPoder.total, bonus, resultadoTeste), estado));
+          };
+          atualizadoresPoderes.push(atualizarCura);
+          atualizarCura();
+          secao.append(aplicacao);
+        }
       }
       if (!poder.configuracao.temDano && !poder.configuracao.temCura) {
         const aviso = document.createElement("p");
@@ -580,6 +602,13 @@
       detalhesEquipamento.className = "detalhes-ritual";
       const aplicacaoCura = document.createElement("div");
       const rolagensEquipamento = new Map();
+      const confirmarRitual = document.createElement("button");
+      confirmarRitual.type = "button";
+      confirmarRitual.textContent = "Confirmar ritual";
+      confirmarRitual.hidden = true;
+      const statusRitual = document.createElement("p");
+      statusRitual.setAttribute("role", "status");
+      let ritualConfirmado = null;
 
       function atualizarCenas(cenasDano = [], animar = false) {
         pararAnimacao();
@@ -593,6 +622,20 @@
         detalhesEquipamento.replaceChildren();
         aplicacaoCura.replaceChildren();
         listaDadosDano.replaceChildren();
+        confirmarRitual.hidden = !item || item.tipo !== "Ritual" || ritualConfirmado === seletor.value;
+        statusRitual.textContent = "";
+        if (!confirmarRitual.hidden) {
+          resultadoDano.caixa.hidden = true;
+          resultadoCura.caixa.hidden = true;
+          detalhesDano.textContent = "Confirme o ritual para aplicar seu custo, bônus e rolar seus dados.";
+          equipamentosFicha.detalhesInformativos(item).forEach(([rotulo, valor]) => {
+            const linha = document.createElement("p");
+            linha.textContent = `${rotulo}: ${valor}`;
+            detalhesEquipamento.append(linha);
+          });
+          if (atualizarVisualizacao) atualizarCenas();
+          return;
+        }
         let configuracao = { bonusAtaque: 0, bonusDano: 0, bonusCura: 0, temDano: false, temCura: false };
         let rolagens = { dano: { dados: [], total: 0 }, cura: { dados: [], total: 0 } };
         let novosDados = false;
@@ -650,8 +693,38 @@
         if (atualizarVisualizacao) atualizarCenas(cenasDano, novosDados);
       }
 
+      confirmarRitual.addEventListener("click", () => {
+        const item = itens[Number(seletor.value)];
+        try {
+          const custo = item.custo === undefined ? 0 : item.custo;
+          if (!Number.isSafeInteger(custo) || custo < 0) throw new equipamentosFicha.ErroDadosDano("O custo do ritual é inválido.");
+          if (valorNpcOculto(sanidade) || valorNpcOculto(sanidadeMaxima)) {
+            throw new equipamentosFicha.ErroDadosDano("Revele a sanidade atual e máxima do NPC antes de usar um ritual.");
+          }
+          if (curasHabilidades.some((estado) => estado.aplicada)) {
+            throw new equipamentosFicha.ErroDadosDano("Uma cura desta rolagem já foi aplicada. Faça uma nova rolagem para usar o ritual.");
+          }
+          const configuracao = equipamentosFicha.dadosRolagem(item, item.tipo);
+          equipamentosFicha.interpretarDano(configuracao.dano);
+          equipamentosFicha.interpretarDano(configuracao.cura);
+          const bonus = equipamentosFicha.bonusTeste(item, dados);
+          const atual = progressaoFicha.aplicarEfeitoRecurso(sanidade.value, sanidadeMaxima.value, 0, "dano");
+          if (custo > atual) throw new equipamentosFicha.ErroDadosDano(`Sanidade insuficiente: são necessários ${custo} PD.`);
+          const restante = progressaoFicha.aplicarEfeitoRecurso(atual, sanidadeMaxima.value, custo, "dano");
+          ritualConfirmado = seletor.value;
+          seletor.disabled = true;
+          atualizarTeste(bonus);
+          atualizarDano();
+          sanidade.value = String(restante);
+          sanidade.dispatchEvent(new Event("input", { bubbles: true }));
+          statusRitual.textContent = `Ritual confirmado: ${custo} PD gasto(s).`;
+        } catch (erro) {
+          if (!(erro instanceof equipamentosFicha.ErroDadosDano) && !(erro instanceof progressaoFicha.ErroRecurso)) throw erro;
+          statusRitual.textContent = `Não foi possível usar o ritual: ${erro.message}`;
+        }
+      });
       seletor.addEventListener("change", () => atualizarDano());
-      secaoDano.append(titulo, label, detalhesDano, listaDadosDano, aplicacaoCura, detalhesEquipamento);
+      secaoDano.append(titulo, label, confirmarRitual, statusRitual, detalhesDano, listaDadosDano, aplicacaoCura, detalhesEquipamento);
       conteudo.append(secaoDano);
       atualizarDano(false);
     }

@@ -30,7 +30,7 @@ const equipamentosFicha = (() => {
     const texto = (valor) => valor === undefined || typeof valor === "string";
     const lista = (valor) => valor === undefined || (Array.isArray(valor) && valor.every((entrada) => typeof entrada === "string"));
     function formatoPublico(tipo, item) {
-      if (!["categoria", "pericia", "alcance", "duracao", "tipoDados"].every((campo) => texto(item[campo]))) return false;
+      if (!["categoria", "pericia", "alcance", "duracao", "tipoDados", "tipoDadosCura"].every((campo) => texto(item[campo]))) return false;
       if (!["peso", "preco", "porcentagemRouboVida"].every((campo) => numero(item[campo]))) return false;
       if (!["reducaoDano", "custo", "quantidadeDadosDano", "quantidadeDadosCura", "bonusArmadura", "bonusDano", "bonusCura"]
         .every((campo) => numero(item[campo], true))) return false;
@@ -50,7 +50,7 @@ const equipamentosFicha = (() => {
     if (!Object.entries(campos).every(([tipo, nomes]) => Array.isArray(dados[tipo])
       && dados[tipo].every((item) => item && typeof item === "object" && !Array.isArray(item)
         && typeof item.nome === "string" && imagemValida(item.imagem)
-        && (!novoFormato(tipo, item) || formatoPublico(tipo, item))
+        && (!(novoFormato(tipo, item) || tipo === "rituais") || formatoPublico(tipo, item))
         && (item.bonus !== undefined
           || (tipo === "armas" && item.dano && typeof item.dano === "object")
           || (tipo === "armaduras" && item.reducaoDano !== undefined)
@@ -61,7 +61,7 @@ const equipamentosFicha = (() => {
           || (tipo === "armas" && item.dano && typeof item.dano === "object" && !Array.isArray(item.dano)))
         && (item.resistencia === undefined || item.resistencia === null || typeof item.resistencia === "string"
           || (tipo === "rituais" && typeof item.resistencia === "object" && !Array.isArray(item.resistencia)))
-        && (item.tipoEfeito === undefined || ["dano", "cura"].includes(item.tipoEfeito))
+        && (item.tipoEfeito === undefined || ["dano", "cura", "ambos", "nenhum", "somente-dano", "somente-cura"].includes(item.tipoEfeito))
         && [...nomes.filter((nome) => !["nome", "bonus", "dano", "resistencia"].includes(nome)), "descricao", "cura"]
           .every((nome) => item[nome] === undefined || typeof item[nome] === "string")))) return false;
     if (typeof dados.defesaSemArmadura !== "string"
@@ -100,6 +100,20 @@ const equipamentosFicha = (() => {
     return { dados, total: dados.reduce((soma, dado) => soma + dado.valor, 0) };
   }
 
+  function resumirDados(expressao) {
+    if (typeof expressao !== "string" || !expressao.trim()) return expressao;
+    try {
+      const grupos = new Map();
+      interpretarDano(expressao).forEach(({ quantidade, lados }) => {
+        grupos.set(lados, (grupos.get(lados) || 0) + quantidade);
+      });
+      return [...grupos].sort(([a], [b]) => a - b).map(([lados, quantidade]) => `${quantidade}d${lados}`).join(" + ");
+    } catch (erro) {
+      if (!(erro instanceof ErroDadosDano)) throw erro;
+      return expressao;
+    }
+  }
+
   function unificarDados(item) {
     return structuredClone(item);
   }
@@ -112,6 +126,17 @@ const equipamentosFicha = (() => {
     return item.cura && item.cura.trim()
       ? [dano, item.cura].filter((valor) => valor && valor.trim()).join(" + ")
       : dano;
+  }
+
+  function efeitosRitualLegado(item) {
+    const dano = typeof item.dano === "string" ? item.dano : "";
+    const curaSeparada = typeof item.cura === "string" ? item.cura : "";
+    const curaAntiga = item.tipoEfeito === "cura" && !curaSeparada;
+    const temDano = !curaAntiga && !["somente-cura", "nenhum"].includes(item.tipoEfeito);
+    const temCura = !["somente-dano", "nenhum"].includes(item.tipoEfeito)
+      && (curaAntiga || item.tipoEfeito === "cura" || item.tipoEfeito === "somente-cura"
+        || item.tipoEfeito === "ambos" || Boolean(curaSeparada));
+    return { dano: temDano ? dano : "", cura: temCura ? (curaAntiga ? dano : curaSeparada) : "", temDano, temCura };
   }
 
   function dadosRolagem(item, tipo) {
@@ -129,7 +154,7 @@ const equipamentosFicha = (() => {
     };
     if (tipo === "Ritual" && (item.isDano !== undefined || item.isCura !== undefined)) {
       return { dano: expressao(item.isDano, item.quantidadeDadosDano, item.tipoDados),
-        cura: expressao(item.isCura, item.quantidadeDadosCura, item.tipoDados),
+        cura: expressao(item.isCura, item.quantidadeDadosCura, item.tipoDadosCura || item.tipoDados),
         bonusAtaque: 0, bonusDano: item.isDano ? numero(item.bonusDano) : 0,
         bonusCura: item.isCura ? numero(item.bonusCura) : 0,
         temDano: Boolean(item.isDano), temCura: Boolean(item.isCura) };
@@ -142,12 +167,10 @@ const equipamentosFicha = (() => {
       return { dano: dadosCombinadosLegados(item), cura: "", bonusAtaque: numero(item.bonus),
         bonusDano: 0, bonusCura: 0, temDano: true, temCura: false };
     }
-    const dano = typeof item.dano === "string" ? item.dano : "";
-    const curaSeparada = typeof item.cura === "string" ? item.cura : "";
-    const curaAntiga = tipo === "Ritual" && item.tipoEfeito === "cura" && !curaSeparada;
-    return { dano: curaAntiga ? "" : dano, cura: curaAntiga ? dano : curaSeparada,
-      bonusAtaque: numero(item.bonus), bonusDano: 0, bonusCura: 0,
-      temDano: !curaAntiga, temCura: curaAntiga || Boolean(curaSeparada) };
+    const efeitos = efeitosRitualLegado(item);
+    return { dano: efeitos.dano, cura: efeitos.cura, bonusAtaque: numero(item.bonus),
+      bonusDano: efeitos.temDano ? numero(item.bonusDano) : 0,
+      bonusCura: efeitos.temCura ? numero(item.bonusCura) : 0, temDano: efeitos.temDano, temCura: efeitos.temCura };
   }
 
   function detalhesInformativos(item) {
@@ -178,31 +201,45 @@ const equipamentosFicha = (() => {
     return linhas;
   }
 
+  function bonusTeste(item, dados) {
+    const normalizar = (valor) => String(valor || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+    return ["bonusPericia", "bonusAtributo"].flatMap((campo) => {
+      const bonus = item[campo];
+      if (!bonus || !bonus.nome) return [];
+      const valor = bonus.bonus === undefined ? 0 : Number(bonus.bonus);
+      if (!Number.isSafeInteger(valor) || valor < 0) throw new ErroDadosDano("Bônus de perícia ou atributo inválido.");
+      const nomes = bonus.nome.split(/\s+ou\s+/i).map(normalizar);
+      const dado = dados.find((entrada) => nomes.includes(normalizar(entrada.nome)));
+      return dado ? [{ nome: `${item.nome || "Ritual"} (${dado.nome})`, valor }] : [];
+    });
+  }
+
   function resumoEquipamento(tipo, item) {
     const linhas = [];
     const incluir = (rotulo, valor) => linhas.push([rotulo, valor === undefined || valor === null || valor === "" ? "—" : String(valor)]);
     if (tipo === "armas") {
       const dano = item.dano && typeof item.dano === "object" ? item.dano : null;
       incluir("Perícia", item.pericia);
-      incluir("Dados de dano", dano ? dano.dados : item.dano);
+      incluir("Dados de dano", resumirDados(dano ? dano.dados : item.dano));
       incluir("Bônus de dano", dano ? dano.bonus : undefined);
     } else if (tipo === "armaduras") {
       incluir("Redução de dano", item.reducaoDano === undefined ? item.bonus : item.reducaoDano);
       incluir("Penalidades", Array.isArray(item.penalidades) && item.penalidades.length ? item.penalidades.join(", ") : "Nenhuma");
     } else {
       incluir("Custo", item.custo);
-      if (novoFormato(tipo, item)) {
-        const dados = (ativo, quantidade) => ativo && quantidade ? `${quantidade}${item.tipoDados || " (tipo não informado)"}` : "—";
-        incluir("Dados de dano", dados(item.isDano, item.quantidadeDadosDano));
+        if (novoFormato(tipo, item)) {
+        const dados = (ativo, quantidade, lados) => ativo && quantidade ? `${quantidade}${lados || " (tipo não informado)"}` : "—";
+        incluir("Dados de dano", dados(item.isDano, item.quantidadeDadosDano, item.tipoDados));
         incluir("Bônus de dano", item.isDano ? item.bonusDano : undefined);
-        incluir("Dados de cura", dados(item.isCura, item.quantidadeDadosCura));
+        incluir("Dados de cura", dados(item.isCura, item.quantidadeDadosCura, item.tipoDadosCura || item.tipoDados));
         incluir("Bônus de cura", item.isCura ? item.bonusCura : undefined);
       } else {
-        const curaAntiga = item.tipoEfeito === "cura" && !item.cura;
-        incluir("Dados de dano", curaAntiga ? "" : item.dano);
-        incluir("Bônus de dano", undefined);
-        incluir("Dados de cura", curaAntiga ? item.dano : item.cura);
-        incluir("Bônus de cura", undefined);
+        const dados = efeitosRitualLegado(item);
+        incluir("Dados de dano", resumirDados(dados.dano));
+        incluir("Bônus de dano", item.bonusDano);
+        incluir("Dados de cura", resumirDados(dados.cura));
+        incluir("Bônus de cura", item.bonusCura);
       }
       const resistencia = item.resistencia;
       incluir("Teste de resistência", resistencia && typeof resistencia === "object" ? resistencia.teste : resistencia);
@@ -253,18 +290,18 @@ const equipamentosFicha = (() => {
     return itens;
   }
 
-  return { campos, vazio, valido, interpretarDano, rolarDano, unificarDados, dadosCombinadosLegados, dadosRolagem,
-    carregarCatalogo, origemCatalogo: (item) => origensCatalogo.get(item), novoFormato, imagemValida, detalhesInformativos, resumoEquipamento, ErroDadosDano };
+  return { campos, vazio, valido, interpretarDano, resumirDados, rolarDano, unificarDados, dadosCombinadosLegados, dadosRolagem,
+    carregarCatalogo, origemCatalogo: (item) => origensCatalogo.get(item), novoFormato, imagemValida, detalhesInformativos, resumoEquipamento, efeitosRitualLegado, bonusTeste, ErroDadosDano };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = equipamentosFicha;
 
-function criarCampoDadosDano(item, aoAlterar) {
+function criarCampoDadosDano(item, aoAlterar, rotulo = "Dados de dano ou cura") {
     // Permite corrigir texto legado inválido em vez de descartá-lo ao abrir o editor visual.
     const campo = document.createElement("div");
     campo.className = "campo-dados-dano";
     const titulo = document.createElement("span");
-    titulo.textContent = "Dados de dano ou cura";
+    titulo.textContent = rotulo;
     campo.append(titulo);
     const conteudo = document.createElement("div");
     campo.append(conteudo);
@@ -364,7 +401,7 @@ function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa
     armas: () => ({ nome: "", descricao: "", categoria: "", pericia: "", alcance: "",
       dano: { dados: "", tipo: "", bonus: 0 }, propriedades: [], porcentagemRouboVida: 0, peso: 0, preco: 0 }),
     rituais: () => ({ nome: "", custo: 0, resistencia: null, descricao: "", isDano: false, isCura: false,
-      quantidadeDadosDano: 0, quantidadeDadosCura: 0, tipoDados: "", bonusArmadura: 0, bonusDano: 0,
+      quantidadeDadosDano: 0, quantidadeDadosCura: 0, tipoDados: "", tipoDadosCura: "", bonusArmadura: 0, bonusDano: 0,
       bonusCura: 0, efeito: "", duracao: "", bonusPericia: { nome: "", bonus: 0 }, bonusAtributo: { nome: "", bonus: 0 } }),
     armaduras: () => ({ nome: "", descricao: "", categoria: "", reducaoDano: 0, caracteristicas: [], penalidades: [], peso: 0, preco: 0 })
   };
@@ -377,7 +414,8 @@ function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa
       ["resistencia.teste", "Teste de resistência"], ["resistencia.dificuldade", "Dificuldade da resistência", "numeroOpcional"],
       ["isDano", "Causa dano", "booleano"], ["isCura", "Causa cura", "booleano"],
       ["quantidadeDadosDano", "Quantidade de dados de dano", "numero"], ["quantidadeDadosCura", "Quantidade de dados de cura", "numero"],
-      ["tipoDados", "Tipo de dado (ex.: d8)"], ["bonusDano", "Bônus de dano", "numero"], ["bonusCura", "Bônus de cura", "numero"],
+      ["tipoDados", "Tipo de dado de dano (ex.: d8)"], ["tipoDadosCura", "Tipo de dado de cura (vazio usa o tipo de dano)"],
+      ["bonusDano", "Bônus de dano", "numero"], ["bonusCura", "Bônus de cura", "numero"],
       ["bonusArmadura", "Bônus de armadura", "numero"], ["bonusPericia.nome", "Perícia beneficiada"],
       ["bonusPericia.bonus", "Bônus de perícia", "numero"], ["bonusAtributo.nome", "Atributo beneficiado"],
       ["bonusAtributo.bonus", "Bônus de atributo", "numero"], ["efeito", "Efeito", "texto"], ["duracao", "Duração"]],
@@ -425,8 +463,11 @@ function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa
     const titulo = document.createElement("h4");
     const resumoValores = document.createElement("dl");
     resumoValores.className = "resumo-equipamento";
+    const abrir = document.createElement("button");
     function atualizarResumo() {
       titulo.textContent = item.nome || `${singular[tipo]} ${indice + 1}`;
+      abrir.textContent = `Detalhes de ${titulo.textContent}`;
+      abrir.setAttribute("aria-label", abrir.textContent);
       resumoValores.replaceChildren(...equipamentosFicha.resumoEquipamento(tipo, item).map(([nome, valor]) => {
         const entrada = document.createElement("div");
         const rotulo = document.createElement("dt");
@@ -482,11 +523,8 @@ function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa
     concluir.addEventListener("click", fecharDetalhes);
     conteudoDialogo.append(fechar, tituloDialogo, camposItem, concluir);
     detalhes.append(conteudoDialogo);
-    const abrir = document.createElement("button");
     abrir.type = "button";
     abrir.className = "abrir-detalhes-equipamento";
-    abrir.textContent = "Detalhes e edição";
-    abrir.setAttribute("aria-label", `Detalhes e edição de ${singular[tipo].toLowerCase()} ${indice + 1}`);
     abrir.addEventListener("click", () => {
       simbolosPopups.sortear(detalhes);
       detalhes.showModal();
@@ -564,26 +602,42 @@ function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa
       label.textContent = "Tipo de efeito";
       const seletor = document.createElement("select");
       seletor.setAttribute("aria-label", `Tipo de efeito do ritual ${indice + 1}`);
-      seletor.add(new Option("Dano", "dano"));
-      seletor.add(new Option("Cura", "cura"));
-      seletor.value = item.tipoEfeito || "dano";
+      seletor.add(new Option("Dano", "somente-dano"));
+      seletor.add(new Option("Cura", "somente-cura"));
+      seletor.add(new Option("Dano e cura", "ambos"));
+      seletor.add(new Option("Sem dano ou cura", "nenhum"));
+      const atual = equipamentosFicha.efeitosRitualLegado(item);
+      seletor.value = atual.temDano && atual.temCura ? "ambos"
+        : atual.temCura ? "somente-cura" : atual.temDano ? "somente-dano" : "nenhum";
       seletor.addEventListener("change", () => {
+        if (item.tipoEfeito === "cura" && !item.cura && item.dano) {
+          item.cura = item.dano;
+          item.dano = "";
+        }
         item.tipoEfeito = seletor.value;
-        atualizarResumo();
+        renderizar();
+        const dialogoAtualizado = listas[tipo].children[indice].querySelector(".dialogo-equipamento");
+        simbolosPopups.sortear(dialogoAtualizado);
+        dialogoAtualizado.showModal();
         aoAlterar();
       });
       label.append(seletor);
       camposItem.append(label);
     }
 
-    if (novoFormato(tipo, item)) {
-      camposNovos[tipo].forEach(([caminho, titulo, formato]) => {
+    function criarCamposNovos(camposLista) {
+      camposLista.forEach(([caminho, titulo, formato]) => {
         const partes = caminho.split(".");
-        const obter = () => partes.length === 1 ? item[partes[0]] : (item[partes[0]] || {})[partes[1]];
+        const obter = () => partes.length === 1 ? item[partes[0]]
+          : partes[0] === "resistencia" && partes[1] === "teste" && typeof item.resistencia === "string"
+            ? item.resistencia : (item[partes[0]] || {})[partes[1]];
         const definir = (valor) => {
           if (partes.length === 1) item[partes[0]] = valor;
           else {
-            if (!item[partes[0]] || typeof item[partes[0]] !== "object") item[partes[0]] = {};
+            if (!item[partes[0]] || typeof item[partes[0]] !== "object") {
+              const anterior = item[partes[0]];
+              item[partes[0]] = partes[0] === "resistencia" && typeof anterior === "string" ? { teste: anterior } : {};
+            }
             item[partes[0]][partes[1]] = valor;
           }
         };
@@ -616,7 +670,8 @@ function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa
           else if (formato === "lista") valor = entrada.value.split("\n").map((linha) => linha.trim()).filter(Boolean);
           else if (formato === "numero" || formato === "numeroOpcional") valor = entrada.value === "" ? null : Number(entrada.value);
           if (formato === "numeroOpcional" && valor === null) {
-            if (item[partes[0]]) delete item[partes[0]][partes[1]];
+            if (partes.length === 1) delete item[partes[0]];
+            else if (item[partes[0]] && typeof item[partes[0]] === "object") delete item[partes[0]][partes[1]];
           } else definir(valor);
           atualizarResumo();
           if (tipo === "armaduras" && caminho === "nome") atualizarSeletor();
@@ -626,8 +681,31 @@ function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa
         label.append(entrada);
         camposItem.append(label);
       });
+    }
+
+    let curaLegadaNoDano = tipo === "rituais" && item.tipoEfeito === "cura" && !item.cura && Boolean(item.dano);
+    function separarCuraLegada() {
+      if (!curaLegadaNoDano) return;
+      item.cura = item.dano;
+      item.dano = "";
+      curaLegadaNoDano = false;
+    }
+
+    if (novoFormato(tipo, item)) {
+      criarCamposNovos(camposNovos[tipo]);
     } else equipamentosFicha.campos[tipo].forEach((campo) => {
+      if (tipo === "rituais" && campo === "resistencia") return;
       if (campo === "dano") {
+        if (tipo === "rituais") {
+          const proxy = { dano: curaLegadaNoDano ? "" : item.dano || "" };
+          camposItem.append(criarCampoDadosDano(proxy, () => {
+            separarCuraLegada();
+            item.dano = proxy.dano;
+            atualizarResumo();
+            aoAlterar();
+          }, "Dados de dano"));
+          return;
+        }
         camposItem.append(criarCampoDadosDano(item, () => { atualizarResumo(); aoAlterar(); }));
         return;
       }
@@ -658,10 +736,24 @@ function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa
     });
 
     if (!novoFormato(tipo, item) && (tipo === "rituais" || item.cura !== undefined)) {
-      const campoCura = { dano: item.cura || "" };
-      const tituloCura = document.createElement("p");
-      tituloCura.textContent = tipo === "rituais" ? "Dados de cura (legado)" : "Dados adicionais legados (somados ao dano)";
-      camposItem.append(tituloCura, criarCampoDadosDano(campoCura, () => { item.cura = campoCura.dano; atualizarResumo(); aoAlterar(); }));
+      const campoCura = { dano: curaLegadaNoDano ? item.dano : item.cura || "" };
+      camposItem.append(criarCampoDadosDano(campoCura, () => {
+        separarCuraLegada();
+        item.cura = campoCura.dano;
+        atualizarResumo();
+        aoAlterar();
+      }, tipo === "rituais" ? "Dados de cura" : "Dados adicionais legados (somados ao dano)"));
+    }
+
+    if (tipo === "rituais" && !novoFormato(tipo, item)) {
+      criarCamposNovos([
+        ["descricao", "Descrição", "texto"], ["custo", "Custo", "numeroOpcional"],
+        ["resistencia.teste", "Teste de resistência"], ["resistencia.dificuldade", "Dificuldade da resistência", "numeroOpcional"],
+        ["bonusDano", "Bônus de dano", "numeroOpcional"], ["bonusCura", "Bônus de cura", "numeroOpcional"],
+        ["bonusArmadura", "Bônus de armadura", "numeroOpcional"], ["bonusPericia.nome", "Perícia beneficiada"],
+        ["bonusPericia.bonus", "Bônus de perícia", "numeroOpcional"], ["bonusAtributo.nome", "Atributo beneficiado"],
+        ["bonusAtributo.bonus", "Bônus de atributo", "numeroOpcional"], ["duracao", "Duração"]
+      ]);
     }
 
     const remover = document.createElement("button");

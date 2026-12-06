@@ -279,8 +279,10 @@ const progressaoClasses = (() => {
     for (const [campo, ativo] of [["quantidadeDadosDano", resultado.isDano], ["quantidadeDadosCura", resultado.isCura]]) {
       if (ativo && Number(resultado[campo]) > 0) resultado[campo] = Number(resultado[campo]) + bonusDados;
     }
-    const tipo = /^d(\d+)$/i.exec(resultado.tipoDados || "");
-    if (tipo && Number(tipo[1]) <= 20) resultado.tipoDados = `d${Math.min(20, Number(tipo[1]) + passos * 2)}`;
+    for (const campo of ["tipoDados", "tipoDadosCura"]) {
+      const tipo = /^d(\d+)$/i.exec(resultado[campo] || "");
+      if (tipo && Number(tipo[1]) <= 20) resultado[campo] = `d${Math.min(20, Number(tipo[1]) + passos * 2)}`;
+    }
     for (const campo of ["bonusPericia", "bonusAtributo"]) {
       if (resultado[campo] && resultado[campo].nome) resultado[campo].bonus = Number(resultado[campo].bonus || 0) + bonusTeste;
     }

@@ -31,10 +31,8 @@
 - [x] Quando o usuário for usar uma habilidade ele deve poder segurar ela para usar em conjunto com outros dados e gastar os pontos de sanidade automáticamente quando os dados são lançados.
 - [x] Quando segurar a classe por 1 segundo deve abrir um popup com a progressão da classe do usuário, a subclasse também vai ter o mesmo comportamento. Os jogadores devem só conseguir ver a progressão que já alcançaram, o mestre deve ver a progressão completa. (Ocultação apenas visual, sem autenticação.)
 - [x] Quando um usuário tocar nos textos das perícias e atributos deve aparecer uma caixa (Não um popup) com a descrição e com detalhes de como a perícia e atributo podem ser utilizados para fazer os testes e ser utilizada durante o jogo.
-
-## Novas Ideias
-- [ ] Fazer backgrounds temáticos com base na afinidade do personagem.
-- [ ] Concluir o salvamento automático das fichas neste repositório, com autenticação e resolução de conflitos.
+- [x] Backgrounds temáticos com base na afinidade do personagem.
+- [x] Concluir o salvamento automático das fichas neste repositório, com autenticação e resolução de conflitos.
 
   **O que já foi feito:**
   - A leitura de personagens, NPCs, equipamentos e habilidades foi alterada de `Alex3397/LancerLore` para `Alex3397/alex3397.github.io`, na branch `master`.
@@ -61,3 +59,5 @@
   - Publicar as alterações de código para disponibilizar a sincronização no site. Os dados existentes em `rpg/personagens`, `rpg/npcs`, `rpg/equipamentos` e `rpg/imagensPersonagens` já estão na branch pública `master`.
   - Não publicar as alterações locais de código nem novas versões das fichas sem uma decisão posterior.
   - Se houver conversão manual dos JSONs antigos, publicar e verificar primeiro os retratos corretos; o PNG atual de Thrain não corresponde ao retrato incorporado.
+
+## Novas Ideias

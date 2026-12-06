@@ -11,6 +11,7 @@
   "quantidadeDadosDano": 3,
   "quantidadeDadosCura": 0,
   "tipoDados": "d8",
+  "tipoDadosCura": "d8",
   "bonusArmadura": 0,
   "bonusDano": 5,
   "bonusCura": 0,

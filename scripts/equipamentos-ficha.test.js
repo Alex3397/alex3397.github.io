@@ -108,6 +108,11 @@ test("preserva dados antigos de dano e cura sem alterar o item original", () => 
     dano: "2d6", cura: "1d8", bonusAtaque: 2, bonusDano: 0, bonusCura: 0, temDano: true, temCura: true
   });
   assert.equal(equipamentos.dadosRolagem({ bonus: "0", dano: "d4", tipoEfeito: "cura" }, "Ritual").cura, "d4");
+  const comCuraSeparada = { bonus: "0", tipoEfeito: "cura", dano: "d6", cura: "d4" };
+  assert.deepEqual([equipamentos.dadosRolagem(comCuraSeparada, "Ritual").dano,
+    equipamentos.dadosRolagem(comCuraSeparada, "Ritual").cura], ["d6", "d4"]);
+  assert.equal(equipamentos.dadosRolagem({ ...comCuraSeparada, tipoEfeito: "somente-cura" }, "Ritual").dano, "");
+  assert.equal(equipamentos.dadosRolagem({ ...comCuraSeparada, tipoEfeito: "somente-dano" }, "Ritual").cura, "");
 });
 
 test("aceita formato público e calcula dados e bônus independentes", () => {
@@ -254,6 +259,41 @@ test("rola e soma todos os dados de dano, incluindo grupos de tipos diferentes",
     total: 12
   });
   assert.deepEqual(equipamentos.rolarDano("  "), { dados: [], total: 0 });
+});
+
+test("agrupa dados iguais no resumo sem alterar dados antigos ou esconder expressões inválidas", () => {
+  const ritual = { nome: "Ritual", bonus: "6", dano: "1d12 + 1d2 + 1d12 + 1d4 + 1d2 + 1d12" };
+  const arma = { nome: "Arma", dano: { dados: "1d8 + 1d6 + 1d8", bonus: 0 } };
+  assert.equal(Object.fromEntries(equipamentos.resumoEquipamento("rituais", ritual))["Dados de dano"], "2d2 + 1d4 + 3d12");
+  assert.equal(Object.fromEntries(equipamentos.resumoEquipamento("armas", arma))["Dados de dano"], "1d6 + 2d8");
+  assert.equal(ritual.dano, "1d12 + 1d2 + 1d12 + 1d4 + 1d2 + 1d12");
+  assert.equal(equipamentos.resumirDados("d6 + inválido"), "d6 + inválido");
+});
+
+test("ritual com dano e cura usa tipos e bônus independentes nos formatos público e legado", () => {
+  const ritual = { nome: "Ritual", isDano: true, isCura: true, quantidadeDadosDano: 3,
+    quantidadeDadosCura: 2, tipoDados: "d12", tipoDadosCura: "d4", bonusDano: 5, bonusCura: 7 };
+  assert.equal(equipamentos.valido({ ...equipamentos.vazio(), rituais: [ritual] }), true);
+  assert.deepEqual(equipamentos.dadosRolagem(ritual, "Ritual"), {
+    dano: "3d12", cura: "2d4", bonusAtaque: 0, bonusDano: 5, bonusCura: 7, temDano: true, temCura: true
+  });
+  assert.equal(Object.fromEntries(equipamentos.resumoEquipamento("rituais", ritual))["Dados de cura"], "2d4");
+  const legado = { nome: "Antigo", bonus: "6", tipoEfeito: "ambos", dano: "d12", cura: "2d4", bonusDano: 5, bonusCura: 7, custo: 2 };
+  assert.equal(equipamentos.valido({ ...equipamentos.vazio(), rituais: [legado] }), true);
+  assert.deepEqual(equipamentos.dadosRolagem(legado, "Ritual"), {
+    dano: "d12", cura: "2d4", bonusAtaque: 6, bonusDano: 5, bonusCura: 7, temDano: true, temCura: true
+  });
+  assert.equal(equipamentos.valido({ ...equipamentos.vazio(), rituais: [{ ...ritual, tipoDadosCura: 4 }] }), false);
+  assert.equal(equipamentos.valido({ ...equipamentos.vazio(), rituais: [{ ...legado, custo: -1 }] }), false);
+});
+
+test("aplica bônus de ritual apenas aos testes de perícia e atributo correspondentes", () => {
+  const ritual = { nome: "Ritual", bonusPericia: { nome: "Luta ou Bruxaria", bonus: 3 },
+    bonusAtributo: { nome: "Mente", bonus: 2 } };
+  assert.deepEqual(equipamentos.bonusTeste(ritual, [{ nome: "Bruxaria" }, { nome: "Mente" }, { nome: "Luta" }]),
+    [{ nome: "Ritual (Bruxaria)", valor: 3 }, { nome: "Ritual (Mente)", valor: 2 }]);
+  assert.deepEqual(equipamentos.bonusTeste(ritual, [{ nome: "Físico" }]), []);
+  assert.throws(() => equipamentos.bonusTeste({ bonusPericia: { nome: "Luta", bonus: -1 } }, []), equipamentos.ErroDadosDano);
 });
 
 test("rejeita expressões de dano inválidas antes de rolar", () => {
