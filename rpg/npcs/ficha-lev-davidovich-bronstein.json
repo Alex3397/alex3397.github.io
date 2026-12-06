@@ -130,7 +130,9 @@
           "Flexível",
           "Resistência a frio"
         ],
-        "penalidades": [],
+        "penalidades": [
+          "Quebradiço"
+        ],
         "peso": 2,
         "preco": 0
       }
