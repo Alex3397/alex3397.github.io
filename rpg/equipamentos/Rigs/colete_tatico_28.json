@@ -6,5 +6,7 @@
   "linhas": 3,
   "armaduraEmbutida": true,
   "reducaoDano": 6,
-  "imagem": "imagens/mochilas/rigs/Rig (28).png"
+  "imagem": "imagens/mochilas/rigs/Rig (28).png",
+  "largura": 2,
+  "altura": 2
 }
