@@ -39,7 +39,7 @@
     "vida-maxima": "740",
     "determinacao-atual": "760",
     "determinacao-maxima": "760",
-    "defesa": "30"
+    "defesa": "25"
   },
   "dataLados": {
     "acrobacia": 20,
@@ -534,101 +534,22 @@
       "equipado": true
     },
     "rig": {
-      "nome": "Crye Precision AVS plate carrier (Tagilla Edition)",
-      "descricao": "Classe própria: 3; placas padrão: Front - 6, Back - 4. Proteção própria: Thorax, Back. Classe máxima usada na ficha: 6.",
-      "peso": 1.98,
-      "colunas": 2,
+      "nome": "Stich Profi Stich Defense mod.2 plate carrier (Cleanup Crew)",
+      "descricao": "Classe própria: 3; placas padrão: None. Proteção própria: Stomach, Thorax, Back, Sides, Groin. Classe máxima usada na ficha: 3.",
+      "peso": 4,
+      "colunas": 5,
       "linhas": 3,
+      "imagem": "imagens/mochilas/rigs/Rig (28).png",
       "armaduraEmbutida": true,
-      "reducaoDano": 30,
-      "imagem": "imagens/mochilas/rigs/Rig (4).png",
-      "categoriaPeso": "pesada",
+      "reducaoDano": 25,
+      "categoriaPeso": "normal",
       "bonusPericias": 0,
       "penalidades": [
-        "Tarkov (informativo): ergonomia -2%"
+        "Tarkov (informativo): movimento -3%",
+        "Tarkov (informativo): giro -2%",
+        "Tarkov (informativo): ergonomia -1%"
       ],
-      "itens": [
-        {
-          "tipo": "item",
-          "item": {
-            "nome": "Analgésicos / Estimulante",
-            "descricao": "Ignoram penalidades de ferimento por algumas rodadas ou concedem Vida temporária.",
-            "categoria": "cura",
-            "empilhavel": true,
-            "peso": 0.1,
-            "largura": 1,
-            "altura": 1
-          },
-          "quantidade": 1,
-          "x": 0,
-          "y": 0,
-          "rotacao": false
-        },
-        {
-          "tipo": "item",
-          "item": {
-            "nome": "Ataduras",
-            "descricao": "Estancam sangramento e recuperam uma pequena quantidade de Vida.",
-            "categoria": "cura",
-            "empilhavel": true,
-            "peso": 0.2,
-            "largura": 1,
-            "altura": 1
-          },
-          "quantidade": 1,
-          "x": 1,
-          "y": 0,
-          "rotacao": false
-        },
-        {
-          "tipo": "item",
-          "item": {
-            "nome": "Caixa de Primeiros Socorros",
-            "descricao": "Cura moderada de Vida e estabilização de aliados caídos.",
-            "categoria": "cura",
-            "empilhavel": false,
-            "peso": 1.5,
-            "largura": 1,
-            "altura": 2
-          },
-          "quantidade": 1,
-          "x": 0,
-          "y": 1,
-          "rotacao": false
-        },
-        {
-          "tipo": "item",
-          "item": {
-            "nome": "Calmante / Sedativo Leve",
-            "descricao": "Recupera pontos de Determinação ou Sanidade ou reduz efeitos de pânico.",
-            "categoria": "cura",
-            "empilhavel": true,
-            "peso": 0.1,
-            "largura": 1,
-            "altura": 1
-          },
-          "quantidade": 1,
-          "x": 1,
-          "y": 1,
-          "rotacao": false
-        },
-        {
-          "tipo": "item",
-          "item": {
-            "nome": "Granada de Fumaça / Clarão",
-            "descricao": "Cria cobertura visual para fuga ou furtividade, ou desorienta inimigos.",
-            "categoria": "tatico",
-            "empilhavel": true,
-            "peso": 0.4,
-            "largura": 1,
-            "altura": 1
-          },
-          "quantidade": 1,
-          "x": 1,
-          "y": 2,
-          "rotacao": false
-        }
-      ],
+      "itens": [],
       "equipado": true
     },
     "recebimentosChao": [
@@ -673,7 +594,8 @@
       "565904f8-22d1-4b37-8c5d-022897e35343",
       "b9c253e4-d626-4958-9a29-1d6b1af5b6b5",
       "42819f7c-6f31-4c83-af62-211a57972f94",
-      "cb35a0bc-4610-4477-8bff-98b69723d969"
+      "cb35a0bc-4610-4477-8bff-98b69723d969",
+      "d0d9e756-0a49-424d-bf2e-53a308d8b2d8"
     ]
   },
   "retrato": "imagens/npcs/maya-v-lis-c-lum-6aded7d096a050222cd6b10e8982f6a81c32a7fba4c17e5fe0930865bdf4ea21.png",
