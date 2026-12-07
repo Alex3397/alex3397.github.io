@@ -1,5 +1,6 @@
 {
   "schemaVersion": 1,
+  "tipoFicha": "npc",
   "identificacao": {
     "nome": "Thrain \nForja-etérea",
     "nivel": "1",
@@ -38,7 +39,7 @@
     "vida-maxima": "40",
     "determinacao-atual": "26",
     "determinacao-maxima": "26",
-    "defesa": "5"
+    "defesa": "15"
   },
   "dataLados": {
     "acrobacia": 2,
@@ -67,37 +68,210 @@
   },
   "habilidades": [
     {
+      "detalhes": {
+        "nome": "Golpe de Bigorna",
+        "custo": 5,
+        "resistencia": {
+          "teste": "Físico",
+          "dificuldade": 12
+        },
+        "descricao": "Você desfere um ataque pesado com duas mãos. Se acertar, o alvo sofre dano extra e precisa passar em um teste de Físico para não ser derribado",
+        "isDano": true,
+        "isCura": false,
+        "quantidadeDadosDano": 2,
+        "quantidadeDadosCura": 0,
+        "tipoDados": "d10",
+        "bonusArmadura": 0,
+        "bonusDano": 5,
+        "bonusCura": 0,
+        "efeito": "Causa dano e pode derribar o alvo",
+        "duracao": "Instantâneo",
+        "bonusPericia": {
+          "nome": "Luta",
+          "bonus": 2
+        },
+        "bonusAtributo": {
+          "nome": "Físico",
+          "bonus": 2
+        }
+      },
       "nome": "Golpe de Bigorna",
-      "custo": "2",
-      "descricao": "Você desfere um ataque pesado com duas mãos. Se acertar, o alvo sofre dano extra e precisa passar em um teste de Físico para não ser derrubado."
+      "custo": "5 PD",
+      "descricao": "Você desfere um ataque pesado com duas mãos. Se acertar, o alvo sofre dano extra e precisa passar em um teste de Físico para não ser derribado"
     },
     {
+      "detalhes": {
+        "nome": "Pele Calejada",
+        "custo": 0,
+        "resistencia": {
+          "teste": "",
+          "dificuldade": 0
+        },
+        "descricao": "Passiva: Anos trabalhando perto de fornalhas e recebendo impactos endureceram seu corpo. Você reduz em 1 ponto todo dano físico sofrido",
+        "isDano": false,
+        "isCura": false,
+        "quantidadeDadosDano": 0,
+        "quantidadeDadosCura": 0,
+        "tipoDados": "",
+        "bonusArmadura": 1,
+        "bonusDano": 0,
+        "bonusCura": 0,
+        "efeito": "Reduz dano físico permanentemente",
+        "duracao": "Permanente",
+        "bonusPericia": {
+          "nome": "Vigor",
+          "bonus": 0
+        },
+        "bonusAtributo": {
+          "nome": "Físico",
+          "bonus": 1
+        }
+      },
       "nome": "Pele Calejada",
-      "custo": "passiva",
-      "descricao": "Anos trabalhando perto de fornalhas e recebendo impactos endureceram seu corpo. Você reduz em 1 ponto todo dano físico sofrido."
+      "custo": "0 PD",
+      "descricao": "Passiva: Anos trabalhando perto de fornalhas e recebendo impactos endureceram seu corpo. Você reduz em 1 ponto todo dano físico sofrido"
     },
     {
+      "detalhes": {
+        "nome": "Reparo Rápido",
+        "custo": 0,
+        "resistencia": {
+          "teste": "",
+          "dificuldade": 0
+        },
+        "descricao": "Passiva: Durante um descanso curto, você usa suas ferramentas para afiar armas ou reparar armadura de um aliado, concedendo bônus no próximo combate",
+        "isDano": false,
+        "isCura": false,
+        "quantidadeDadosDano": 0,
+        "quantidadeDadosCura": 0,
+        "tipoDados": "",
+        "bonusArmadura": 1,
+        "bonusDano": 0,
+        "bonusCura": 1,
+        "efeito": "Melhora armas e armaduras de aliados durante descanso",
+        "duracao": "Próximo combate",
+        "bonusPericia": {
+          "nome": "Metalurgia",
+          "bonus": 2
+        },
+        "bonusAtributo": {
+          "nome": "Mente",
+          "bonus": 1
+        }
+      },
       "nome": "Reparo Rápido",
-      "custo": "passiva",
-      "descricao": "Durante um descanso curto, você usa suas ferramentas para afiar armas ou reforçar a armadura de um aliado, concedendo bônus no próximo combate."
+      "custo": "0 PD",
+      "descricao": "Passiva: Durante um descanso curto, você usa suas ferramentas para afiar armas ou reparar armadura de um aliado, concedendo bônus no próximo combate"
     },
     {
+      "detalhes": {
+        "nome": "Postura Inabalável",
+        "custo": 0,
+        "resistencia": {
+          "teste": "",
+          "dificuldade": 0
+        },
+        "descricao": "Passiva: Você cruza os braços e firma os pés no chão, ganhando vantagem para resistir a empurrões, agarrões e efeitos de intimidação até o início do seu próximo turno",
+        "isDano": false,
+        "isCura": false,
+        "quantidadeDadosDano": 0,
+        "quantidadeDadosCura": 0,
+        "tipoDados": "",
+        "bonusArmadura": 2,
+        "bonusDano": 0,
+        "bonusCura": 0,
+        "efeito": "Resiste a empurrões, agarrões e intimidação",
+        "duracao": "Até próximo turno",
+        "bonusPericia": {
+          "nome": "Vigor",
+          "bonus": 1
+        },
+        "bonusAtributo": {
+          "nome": "Físico",
+          "bonus": 1
+        }
+      },
       "nome": "Postura Inabalável",
-      "custo": "passiva",
-      "descricao": "Você cruza os braços e firma os pés no chão, ganhando vantagem para resistir a empurrões, agarrões e efeitos de intimidação até o início do seu próximo turno."
+      "custo": "0 PD",
+      "descricao": "Passiva: Você cruza os braços e firma os pés no chão, ganhando vantagem para resistir a empurrões, agarrões e efeitos de intimidação até o início do seu próximo turno"
     }
   ],
   "equipamentos": {
     "armas": [],
     "rituais": [],
-    "armaduras": [],
+    "armaduras": [
+      {
+        "nome": "Proteção de pernas Leve",
+        "descricao": "Valores provisórios: o mestre pode ajustar este modelo.",
+        "categoria": "Armadura leve",
+        "slot": "pernas",
+        "categoriaPeso": "leve",
+        "bonusPericias": 3,
+        "equipada": false,
+        "reducaoDano": 4,
+        "caracteristicas": [],
+        "penalidades": [],
+        "peso": 2,
+        "largura": 2,
+        "altura": 3,
+        "imagem": "imagens/armadura/pernas/Leve.png"
+      },
+      {
+        "nome": "Capacete (1)",
+        "descricao": "Valores provisórios: o mestre pode ajustar este modelo.",
+        "categoria": "Armadura normal",
+        "slot": "cabeca",
+        "categoriaPeso": "normal",
+        "bonusPericias": 0,
+        "equipada": false,
+        "reducaoDano": 5,
+        "caracteristicas": [],
+        "penalidades": [],
+        "peso": 1.5,
+        "largura": 2,
+        "altura": 2,
+        "imagem": "imagens/armadura/capacetes/Capate (1).png"
+      }
+    ],
     "armaduraEquipada": null,
-    "defesaSemArmadura": ""
+    "defesaSemArmadura": "5",
+    "armadurasEquipadas": {
+      "cabeca": 1,
+      "tronco": null,
+      "pernas": 0
+    }
+  },
+  "inventario": {
+    "mochila": {
+      "nome": "Gunslinger",
+      "descricao": "Valores provisórios: o mestre pode ajustar este modelo.",
+      "peso": 1,
+      "colunas": 5,
+      "linhas": 5,
+      "imagem": "imagens/mochilas/costas/Gunslinger.png",
+      "equipado": true,
+      "itens": []
+    },
+    "rig": {
+      "nome": "Colete tático 7",
+      "descricao": "Valores provisórios: o mestre pode ajustar este modelo.",
+      "peso": 2,
+      "colunas": 2,
+      "linhas": 3,
+      "armaduraEmbutida": true,
+      "reducaoDano": 6,
+      "imagem": "imagens/mochilas/rigs/Rig (7).png",
+      "equipado": true,
+      "itens": []
+    },
+    "recebimentosChao": [
+      "829b31b4-4665-48a1-a008-9460a020fc6b"
+    ]
   },
   "retrato": "imagens/npcs/retrato-6c2bdd990e2bd5a70966458ca85c03b09bdbf4d642fc16cb017835567d5ce949.png",
   "fundo": null,
   "origemRepositorio": {
-    "pasta": "Personagens",
+    "pasta": "NPCs",
     "arquivo": "ficha-thrain-forja-eterea.json"
   }
 }

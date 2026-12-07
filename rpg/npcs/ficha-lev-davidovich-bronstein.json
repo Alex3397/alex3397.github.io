@@ -17,28 +17,28 @@
     "animais": "2",
     "aptidao": "2",
     "atletismo": "2",
-    "bruxaria": "20",
+    "bruxaria": "18",
     "carisma": "2",
     "crime": "2",
-    "disciplina": "16",
+    "disciplina": "14",
     "enganacao": "2",
     "furtividade": "2",
     "inspecionar": "2",
     "intimidar": "2",
     "intuicao": "2",
-    "luta": "10",
-    "medicina": "6",
+    "luta": "6",
+    "medicina": "4",
     "metalurgia": "2",
     "percepcao": "2",
     "pontaria": "2",
-    "sobrevivencia": "12",
-    "vigor": "12"
+    "sobrevivencia": "8",
+    "vigor": "8"
   },
   "recursos": {
-    "vida-atual": "96",
-    "vida-maxima": "96",
-    "determinacao-atual": "101",
-    "determinacao-maxima": "104",
+    "vida-atual": "72",
+    "vida-maxima": "72",
+    "determinacao-atual": "95",
+    "determinacao-maxima": "98",
     "defesa": "6"
   },
   "dataLados": {
@@ -46,22 +46,22 @@
     "animais": 2,
     "aptidao": 2,
     "atletismo": 2,
-    "bruxaria": 20,
+    "bruxaria": 18,
     "carisma": 2,
     "crime": 2,
-    "disciplina": 16,
+    "disciplina": 14,
     "enganacao": 2,
     "furtividade": 2,
     "inspecionar": 2,
     "intimidar": 2,
     "intuicao": 2,
-    "luta": 10,
-    "medicina": 6,
+    "luta": 6,
+    "medicina": 4,
     "metalurgia": 2,
     "percepcao": 2,
     "pontaria": 2,
-    "sobrevivencia": 12,
-    "vigor": 12,
+    "sobrevivencia": 8,
+    "vigor": 8,
     "fisico": 6,
     "mente": 8,
     "emocao": 6
@@ -215,7 +215,6 @@
         ],
         "porcentagemRouboVida": 0,
         "peso": 3
-
       }
     ],
     "rituais": [
@@ -286,6 +285,22 @@
           "x": 4,
           "y": 4,
           "rotacao": false
+        },
+        {
+          "tipo": "item",
+          "item": {
+            "nome": "Pé de Cabra / Alicate de Corte",
+            "descricao": "Força portas, grades e correntes e também serve como arma improvisada.",
+            "categoria": "ferramenta",
+            "empilhavel": false,
+            "peso": 2.2,
+            "largura": 1,
+            "altura": 3
+          },
+          "quantidade": 1,
+          "x": 1,
+          "y": 4,
+          "rotacao": true
         }
       ]
     },
@@ -304,10 +319,11 @@
       "itens": []
     },
     "recebimentosChao": [
-      "b884c882-229b-46ac-80b1-a77269a0c89f"
+      "b884c882-229b-46ac-80b1-a77269a0c89f",
+      "bc941a0c-21a7-4c8c-a0f7-c1df233173e4"
     ]
   },
-  "retrato": "imagens/npcs/retrato-5d6e7a302b58b524b1777bb9a2da7a3edcc279c1f28f7743a37d18ffca0d4554.png",
+  "retrato": "imagens/npcs/lev-davidovich-bronstein.png",
   "fundo": null,
   "origemRepositorio": {
     "pasta": "NPCs",
