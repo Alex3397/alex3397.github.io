@@ -30,16 +30,22 @@ test("remove equipamento pelo cartão, preservando a defesa e os rituais sortead
   }
   const grupos = new Elemento();
   const seletor = new Elemento("select");
+  const cabeca = new Elemento("select");
+  const pernas = new Elemento("select");
+  const resumo = new Elemento();
   const status = new Elemento();
   const raiz = new Elemento();
   raiz.querySelector = (nome) => ({
-    ".grupos-equipamentos": grupos, ".armadura-equipada": seletor, ".status-equipamentos": status
+    ".grupos-equipamentos": grupos, ".armadura-equipada": seletor, ".armadura-equipada-cabeca": cabeca,
+    ".armadura-equipada-pernas": pernas, ".resumo-armaduras": resumo, ".status-equipamentos": status
   })[nome];
   const defesa = new Elemento("input");
   defesa.value = "9";
   let confirmar = false;
   let alteracoes = 0;
   let sorteios = 0;
+  let semEspaco = false;
+  const transferencias = [];
   const contexto = vm.createContext({
     document: { createElement: (tipo) => new Elemento(tipo), createTextNode: () => new Elemento() },
     Option: class extends Elemento { constructor(texto, valor) { super("option"); this.textContent = texto; this.value = valor; } },
@@ -48,12 +54,26 @@ test("remove equipamento pelo cartão, preservando a defesa e os rituais sortead
     structuredClone
   });
   vm.runInContext(fs.readFileSync(path.join(__dirname, "equipamentos-ficha.js"), "utf8"), contexto);
-  const ui = contexto.criarInterfaceEquipamentos({ raiz, defesa, aoAlterar: () => alteracoes++, aoAtualizarDefesa() {} });
+  const ui = contexto.criarInterfaceEquipamentos({ raiz, defesa, aoAlterar: () => alteracoes++, aoAtualizarDefesa() {},
+    aoGuardar: (tipo, indice) => {
+      if (semEspaco) throw new Error("Não há espaço livre na mochila.");
+      transferencias.push([tipo, indice]);
+    } });
   ui.carregar({ armas: [], rituais: [], armaduras: [
     { nome: "Cota", reducaoDano: 3 }, { nome: "Manto", reducaoDano: 5 }
   ], armaduraEquipada: 1, defesaSemArmadura: "9" });
   const botoes = () => grupos.descendentes().filter((elemento) => elemento.className === "remover-equipamento");
   const cartoes = () => grupos.descendentes().filter((elemento) => elemento.className === "item-equipamento");
+  grupos.descendentes().find((elemento) => elemento.className === "guardar-equipamento").listeners.click();
+  assert.deepEqual(transferencias, [["armadura", 0]]);
+  semEspaco = true;
+  seletor.value = "";
+  seletor.listeners.change();
+  assert.equal(status.textContent, "Não há espaço livre na mochila.");
+  assert.equal(seletor.value, "1");
+  assert.equal(ui.coletar().armaduraEquipada, 1);
+  assert.equal(defesa.value, "5");
+  semEspaco = false;
   const ritual = cartoes()[1].style["--ritual-equipamento-1"];
   botoes()[0].listeners.click();
   assert.equal(ui.coletar().armaduras.length, 2);
@@ -88,6 +108,63 @@ test("aceita fichas anteriores e valida equipamentos e seleção", () => {
   assert.equal(equipamentos.valido({ ...dados, rituais: [{ nome: "Ritual", bonus: "2" }] }), true);
 });
 
+test("calcula peças modulares e migra a seleção antiga para o tronco sem alterar a ficha", () => {
+  const dados = {
+    ...equipamentos.vazio(),
+    armaduras: [
+      { nome: "Capacete", slot: "cabeca", categoriaPeso: "leve", bonusPericias: 2, reducaoDano: 3, peso: 1.5 },
+      { nome: "Armadura antiga", bonus: "8" },
+      { nome: "Grevas", slot: "pernas", categoriaPeso: "pesada", reducaoDano: 15, peso: 4 }
+    ],
+    armaduraEquipada: 1, defesaSemArmadura: "6"
+  };
+  const original = structuredClone(dados);
+  const selecao = equipamentos.selecaoArmadurasLegada(dados);
+  assert.deepEqual(selecao, { cabeca: null, tronco: 1, pernas: null });
+  assert.deepEqual(equipamentos.resumoArmaduras(dados, { ...selecao, cabeca: 0, pernas: 2 }), {
+    reducaoDano: 26, bonusPericias: 2, passosPenalidade: 1, pesoPecas: 6.5
+  });
+  assert.deepEqual(dados, original);
+});
+
+test("soma modificadores por peça e permite colete blindado apenas no tronco livre", () => {
+  const dados = { ...equipamentos.vazio(), armaduras: [
+    { nome: "Capacete", slot: "cabeca", categoriaPeso: "leve", bonusPericias: 2, reducaoDano: 3, peso: 1 },
+    { nome: "Cota", slot: "tronco", categoriaPeso: "pesada", reducaoDano: 25, peso: 4 },
+    { nome: "Grevas", slot: "pernas", categoriaPeso: "pesada", reducaoDano: 15, peso: 2 }
+  ] };
+  const colete = { equipado: true, armaduraEmbutida: true, reducaoDano: 8 };
+  assert.deepEqual(equipamentos.resumoArmaduras(dados, { cabeca: 0, tronco: null, pernas: 2 }, colete), {
+    reducaoDano: 26, bonusPericias: 2, passosPenalidade: 1, pesoPecas: 3
+  });
+  assert.throws(() => equipamentos.resumoArmaduras(dados, { cabeca: 0, tronco: 1, pernas: 2 }, colete), /tronco/);
+  assert.deepEqual(equipamentos.resumoArmaduras(dados, { cabeca: 0, tronco: 1, pernas: 2 }), {
+    reducaoDano: 43, bonusPericias: 2, passosPenalidade: 2, pesoPecas: 7
+  });
+  const pesadas = { ...dados, armaduras: dados.armaduras.map((item) => ({ ...item, categoriaPeso: "pesada" })) };
+  assert.equal(equipamentos.resumoArmaduras(pesadas, { cabeca: 0, tronco: 1, pernas: 2 }).passosPenalidade, 3);
+  const leves = { ...dados, armaduras: dados.armaduras.map((item, indice) => ({
+    ...item, categoriaPeso: "leve", bonusPericias: [2, 5, 3][indice]
+  })) };
+  assert.equal(equipamentos.resumoArmaduras(leves, { cabeca: 0, tronco: 1, pernas: 2 }).bonusPericias, 10);
+  assert.throws(() => equipamentos.resumoArmaduras(dados, { cabeca: 1, tronco: null, pernas: 2 }), /espaço/);
+  assert.throws(() => equipamentos.resumoArmaduras(dados, { cabeca: null, tronco: null }), /seleção/);
+});
+
+test("valida os novos atributos das peças sem rejeitar armaduras anteriores", () => {
+  const dados = equipamentos.vazio();
+  const peca = { nome: "Capacete", reducaoDano: 3, slot: "cabeca", categoriaPeso: "leve", bonusPericias: 2 };
+  assert.equal(equipamentos.valido({ ...dados, armaduras: [peca] }), true);
+  for (const [campo, valor] of [["slot", "braco"], ["categoriaPeso", "extra"], ["bonusPericias", -1], ["bonusPericias", 1.5]]) {
+    assert.equal(equipamentos.valido({ ...dados, armaduras: [{ ...peca, [campo]: valor }] }), false);
+  }
+  assert.equal(equipamentos.valido({ ...dados, armaduras: [{ nome: "Armadura antiga", bonus: "8" }] }), true);
+  const modulares = equipamentos.definirSelecao({ ...dados, armaduras: [peca] }, { cabeca: 0, tronco: null, pernas: null });
+  assert.equal(equipamentos.valido(modulares), true);
+  assert.equal(equipamentos.valido({ ...modulares, armadurasEquipadas: { cabeca: null, tronco: 0, pernas: null } }), false);
+  assert.equal(equipamentos.valido({ ...modulares, armaduraEquipada: 0 }), false);
+});
+
 test("a armadura equipada do NPC aponta para um item existente", () => {
   const ficha = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "rpg", "npcs", "ficha-lev-davidovich-bronstein.json"), "utf8"));
   assert.equal(equipamentos.valido(ficha.equipamentos), true);
@@ -103,6 +180,16 @@ test("preserva imagens de equipamentos e rejeita dados de imagem inseguros", () 
     for (const invalida of [null, 42, "https://example.com/imagem.png", "data:image/svg+xml;base64,AAAA", "data:text/html;base64,AAAA"]) {
       assert.equal(equipamentos.valido({ ...dados, [tipo]: [{ ...item, imagem: invalida }] }), false);
     }
+  }
+});
+
+test("aceita imagens locais do catálogo e rejeita caminhos fora das pastas permitidas", () => {
+  for (const imagem of ["imagens/armadura/pernas/Padrão.png", "imagens/mochilas/rigs/Rig (1).png"]) {
+    assert.equal(equipamentos.imagemValida(imagem), true);
+  }
+  for (const imagem of ["imagens/armadura/../npcs/retrato.png", "imagens/armadura/%2e%2e/foto.png",
+    "imagens/npcs/foto.png", "imagens/mochilas/foto.png?outro=1", "//example.com/foto.png"]) {
+    assert.equal(equipamentos.imagemValida(imagem), false);
   }
 });
 
@@ -271,6 +358,60 @@ test("catálogo trata pasta ausente como vazio, carrega JSON e expõe erros", as
   }), /HTTP 404/);
 });
 
+test("catálogos de inventário exigem e usam o validador específico", async () => {
+  const ok = (valor) => ({ ok: true, json: async () => valor });
+  const buscar = async (url) => {
+    if (url.endsWith("/equipamentos")) return ok([{ name: "Itens", type: "dir" }]);
+    if (url.endsWith("/Itens")) return ok([{ name: "item.json", type: "file" }]);
+    return ok({ nome: "Ataduras", peso: 0.2 });
+  };
+  await assert.rejects(equipamentos.carregarCatalogo("itens", buscar), /validador/);
+  const itens = await equipamentos.carregarCatalogo("itens", buscar, (item) => item.peso > 0);
+  assert.equal(itens[0].nome, "Ataduras");
+  assert.equal(equipamentos.origemCatalogo(itens[0]), "Itens/item.json");
+  await assert.rejects(equipamentos.carregarCatalogo("itens", buscar, () => false), /Item inválido.*Itens\/item.json/);
+});
+
+test("lê armaduras antigas na raiz e peças nas subpastas reconhecidas", async () => {
+  const ok = (valor) => ({ ok: true, json: async () => valor });
+  const respostas = {
+    "/equipamentos": [{ name: "Armaduras", type: "dir" }],
+    "/equipamentos/Armaduras": [{ name: "antiga.json", type: "file" }, { name: "Capacetes", type: "dir" }, { name: "Ignorada", type: "dir" }],
+    "/equipamentos/Armaduras/Capacetes": [{ name: "elmo.json", type: "file" }],
+    "/Armaduras/antiga.json": { nome: "Antiga", bonus: "1" },
+    "/Armaduras/Capacetes/elmo.json": { nome: "Elmo", reducaoDano: 5, slot: "cabeca" }
+  };
+  const buscar = async (url) => {
+    const chave = Object.keys(respostas).find((sufixo) => url.endsWith(sufixo));
+    assert.ok(chave, url);
+    return ok(respostas[chave]);
+  };
+  const itens = await equipamentos.carregarCatalogo("armaduras", buscar);
+  assert.deepEqual(itens.map((item) => equipamentos.origemCatalogo(item)), ["Armaduras/antiga.json", "Armaduras/Capacetes/elmo.json"]);
+});
+
+test("colete com armadura equipada impede outra armadura, mas os demais estados coexistem", () => {
+  const colete = { equipado: true, armaduraEmbutida: true };
+  assert.equal(equipamentos.compativeisColete(colete, 0), false);
+  assert.equal(equipamentos.compativeisColete(colete, null), true);
+  assert.equal(equipamentos.compativeisColete({ ...colete, equipado: false }, 0), true);
+  assert.equal(equipamentos.compativeisColete({ ...colete, armaduraEmbutida: false }, 0), true);
+  assert.equal(equipamentos.compativeisColete(null, 0), true);
+});
+
+test("colete com armadura preserva e restaura a defesa anterior sem perder alterações do modelo", () => {
+  const colete = { equipado: true, armaduraEmbutida: true, reducaoDano: 25 };
+  const equipada = equipamentos.transicaoColete(null, colete, null, "7", "");
+  assert.deepEqual(equipada, { defesa: "25", defesaSemArmadura: "7" });
+  const alterada = equipamentos.transicaoColete(colete, { ...colete, reducaoDano: 30 }, null, equipada.defesa, equipada.defesaSemArmadura);
+  assert.deepEqual(alterada, { defesa: "30", defesaSemArmadura: "7" });
+  assert.deepEqual(equipamentos.transicaoColete(colete, { ...colete, equipado: false }, null, alterada.defesa, alterada.defesaSemArmadura),
+    { defesa: "7", defesaSemArmadura: "7" });
+  assert.throws(() => equipamentos.transicaoColete(null, colete, 0, "10", ""), /Desequipe a armadura/);
+  assert.deepEqual(equipamentos.transicaoColete(null, { ...colete, armaduraEmbutida: false }, 0, "10", "7"),
+    { defesa: "10", defesaSemArmadura: "7" });
+});
+
 test("catálogo de rituais combina pastas e oferece habilidades compatíveis sem duplicar caminhos", async () => {
   const raiz = "https://api.github.com/repos/Alex3397/alex3397.github.io/contents/rpg/equipamentos";
   const ok = (valor) => ({ ok: true, json: async () => valor });
@@ -291,6 +432,8 @@ test("catálogo de rituais combina pastas e oferece habilidades compatíveis sem
   assert.deepEqual(itens.map(equipamentos.origemCatalogo), ["Rituais/cura.json", "Habilidades/cura.json"]);
   assert.equal(urls.filter((url) => url.endsWith("/Rituais/cura.json")).length, 1);
   assert.deepEqual(structuredClone(itens[1]), publico("Habilidade selecionável"));
+  const habilidades = await equipamentos.carregarCatalogo("habilidades", buscar, (item) => typeof item.nome === "string");
+  assert.deepEqual(habilidades.map((item) => item.nome), ["Habilidade selecionável", "Outro formato"]);
 
   const soHabilidades = async (url) => url === raiz
     ? ok([{ name: "Habilidades", type: "dir" }])

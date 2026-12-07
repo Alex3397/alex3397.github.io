@@ -1,7 +1,10 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
 const catalogo = require("./catalogo-mestre.js");
 const equipamentos = require("./equipamentos-ficha.js");
+const inventario = require("./inventario-ficha.js");
 
 test("modelos com nome aceitam os formatos e dimensões esperados", () => {
   for (const [tipo, modelo] of Object.entries(catalogo.modelos)) {
@@ -14,4 +17,88 @@ test("rejeita dimensões, armas e rigs inválidos", () => {
   assert.throws(() => catalogo.validar("Itens", { ...catalogo.modelos.Itens, nome: "Atadura", largura: 0 }, equipamentos), /dimensões/);
   assert.throws(() => catalogo.validar("Armas", { ...catalogo.modelos.Armas, nome: "Espada", dano: { dados: "abc" } }, equipamentos), /dados/);
   assert.throws(() => catalogo.validar("Rigs", { ...catalogo.modelos.Rigs, nome: "Rig", armaduraEmbutida: "sim" }, equipamentos), /armadura/);
+});
+
+test("separa os recursos por tipo e combina filtro com busca sem misturar seções", () => {
+  const recursos = [
+    { tipo: "Itens", item: { nome: "Espada de treino" }, caminho: "Itens/espada.json" },
+    { tipo: "Armas", item: { nome: "Espada" }, caminho: "Armas/espada.json" },
+    { tipo: "Habilidades", item: { nome: "Golpe" }, caminho: "Habilidades/golpe.json" }
+  ];
+  const grupos = catalogo.agrupar(recursos, "", "");
+  assert.deepEqual(grupos.map(({ grupo }) => grupo), ["Habilidades", "Armas", "Rituais", "Armaduras", "Mochilas", "Rigs", "Itens"]);
+  assert.deepEqual(grupos.find(({ grupo }) => grupo === "Armas").itens, [recursos[1]]);
+  assert.deepEqual(grupos.find(({ grupo }) => grupo === "Itens").itens, [recursos[0]]);
+  assert.deepEqual(catalogo.agrupar(recursos, "Itens", " ESPADA ").map(({ itens }) => itens), [[recursos[0]]]);
+  assert.deepEqual(catalogo.agrupar(recursos, "Armas", "golpe")[0].itens, []);
+});
+
+test("detalhes apresentam atributos específicos de armas, rituais e contêineres", () => {
+  const arma = catalogo.detalhes("Armas", { nome: "Espada", descricao: "Rápida", dano: { dados: "1d6", tipo: "corte", bonus: 2 },
+    pericia: "Luta", peso: 1, largura: 1, altura: 3 }, equipamentos);
+  assert.ok(arma.some(([nome, valor]) => nome === "Dados de dano" && valor === "1d6"));
+  assert.ok(arma.some(([nome, valor]) => nome === "Tipo de dano" && valor === "corte"));
+  const ritual = catalogo.detalhes("Rituais", { nome: "Cura", isCura: true, isDano: false,
+    quantidadeDadosCura: 2, tipoDados: "d8", bonusCura: 3 }, equipamentos);
+  assert.ok(ritual.some(([nome, valor]) => nome === "Dados de cura" && valor === "2d8"));
+  const colete = catalogo.detalhes("Rigs", { nome: "Colete", armaduraEmbutida: true, reducaoDano: 6, colunas: 2, linhas: 3 }, equipamentos);
+  assert.ok(colete.some(([nome, valor]) => nome === "Armadura embutida" && valor === "Sim"));
+  assert.ok(colete.some(([nome, valor]) => nome === "Capacidade" && valor === "2 × 3 células"));
+});
+
+test("catálogo de itens contém os recursos solicitados em formatos publicáveis e sem colisões", () => {
+  const pasta = path.join(__dirname, "..", "rpg", "equipamentos", "Itens");
+  const arquivos = fs.readdirSync(pasta).filter((arquivo) => arquivo.endsWith(".json"));
+  const itens = arquivos.map((arquivo) => {
+    const item = JSON.parse(fs.readFileSync(path.join(pasta, arquivo), "utf8"));
+    catalogo.validar("Itens", item, equipamentos);
+    const nome = item.nome.normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+    assert.equal(arquivo, `${nome}.json`);
+    return item;
+  });
+
+  const nomes = itens.map((item) => item.nome);
+  assert.equal(new Set(nomes).size, nomes.length);
+  for (const nome of ["Ataduras", "Caixa de Primeiros Socorros", "Kit Médico Avançado",
+    "Analgésicos / Estimulante", "Calmante / Sedativo Leve", "Ração de Emergência e Cantil",
+    "Munições (Caixa/Cartucho)", "Granada de Fumaça / Clarão", "Granada de Fragmentação / Incendiária",
+    "Pedra de Amolar / Kit de Manutenção", "Placa de Reforço Balístico / Couro", "Componentes de Ritual",
+    "Pergaminho / Grimório Selado", "Amuleto / Relíquia Protetora", "Giz Ritualístico / Sal Grosso",
+    "Diário de Campo / Lupa de Investigação", "Molho de Chaves / Gazua", "Lanterna Tática / Lampião",
+    "Corda com Gancho (15m)", "Pé de Cabra / Alicate de Corte", "Rádio Comunicador / Sinalizador",
+    "Binóculo / Luneta"]) assert.ok(nomes.includes(nome), nome);
+});
+
+test("cada imagem de armadura, mochila e colete tem um modelo publicável e selecionável", () => {
+  const rpg = path.join(__dirname, "..", "rpg");
+  const grupos = [
+    { tipo: "Armaduras", imagens: [["armadura", "capacetes"], ["armadura", "pernas"]] },
+    { tipo: "Mochilas", imagens: [["mochilas", "costas"]], container: "mochila" },
+    { tipo: "Rigs", imagens: [["mochilas", "rigs"]], container: "rig" }
+  ];
+  for (const grupo of grupos) {
+    const esperadas = grupo.imagens.flatMap((partes) => {
+      const diretorio = path.join(rpg, "imagens", ...partes);
+      return fs.readdirSync(diretorio).filter((nome) => nome.endsWith(".png"))
+        .map((nome) => ["imagens", ...partes, nome].join("/"));
+    });
+    const pasta = path.join(rpg, "equipamentos", grupo.tipo);
+    const subpastas = grupo.tipo === "Armaduras" ? ["Capacetes", "Pernas", "Coletes"] : [""];
+    const itens = subpastas.flatMap((subpasta) => fs.readdirSync(path.join(pasta, subpasta))
+      .filter((nome) => nome.endsWith(".json"))
+      .map((arquivo) => ({ arquivo, item: JSON.parse(fs.readFileSync(path.join(pasta, subpasta, arquivo), "utf8")) })));
+    for (const imagem of esperadas) {
+      const modelos = itens.filter(({ item }) => item.imagem === imagem);
+      assert.equal(modelos.length, 1, imagem);
+      const { item, arquivo } = modelos[0];
+      const nome = item.nome.normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+      assert.equal(arquivo, `${nome}.json`);
+      assert.match(item.descricao, /provisórios/);
+      assert.doesNotMatch(item.nome, /\?/);
+      catalogo.validar(grupo.tipo, item, equipamentos);
+      if (grupo.container) inventario.trocarModelo(null, item, grupo.container);
+    }
+  }
 });

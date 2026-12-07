@@ -50,7 +50,7 @@ function criarInterfaceHabilidades(lista, jogavel) {
   const dialogo = document.createElement("dialog");
   dialogo.className = "menu-ficha-dialog dialogo-habilidade";
   dialogo.setAttribute("aria-labelledby", "titulo-detalhes-habilidade");
-  dialogo.innerHTML = '<div class="menu-ficha-dialog-conteudo"><button type="button" class="menu-ficha-dialog-fechar" aria-label="Fechar">×</button><h2 id="titulo-detalhes-habilidade"></h2><div class="conteudo-habilidade"></div><p class="menu-ficha-dialog-status" role="status" aria-live="polite"></p></div>';
+  dialogo.innerHTML = '<div class="menu-ficha-dialog-conteudo"><button type="button" class="menu-ficha-dialog-fechar" aria-label="Fechar">×</button><h2 id="titulo-detalhes-habilidade"></h2><div class="conteudo-habilidade"></div><p class="menu-ficha-dialog-status" role="status" aria-live="polite" tabindex="0"></p></div>';
   document.body.append(dialogo);
   const titulo = dialogo.querySelector("h2");
   const conteudo = dialogo.querySelector(".conteudo-habilidade");

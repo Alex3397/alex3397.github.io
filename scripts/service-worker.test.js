@@ -21,7 +21,9 @@ function ambiente() {
   let falharExclusao = false;
   let imagemDisponivel = false;
   let imagemLocalAusente = false;
+  let semRede = false;
   let conteudoArquivo = () => ({ versao: arvore.sha });
+  let conteudoImagem = () => "retrato";
   const caches = {
     async open(nome) {
       if (!armazenados.has(nome)) {
@@ -29,6 +31,7 @@ function ambiente() {
         armazenados.set(nome, {
           async put(url, resposta) { dados.set(String(url), resposta.clone()); },
           async match(url) { return dados.get(String(url))?.clone(); },
+          async delete(url) { return dados.delete(String(url)); },
           async addAll(urls) {
             if (new Set(urls).size !== urls.length) throw new Error("URLs duplicadas");
             arquivosPrecache.push(...urls);
@@ -53,13 +56,14 @@ function ambiente() {
   };
   async function fetch(url) {
     requisicoes.push(String(url));
+    if (semRede) throw new TypeError("Rede indisponível");
     if (String(url).includes("/git/trees/")) return Response.json(arvore);
     if (String(url).includes("fonts.googleapis.com")) {
       return new Response("url(https://fonts.gstatic.com/a.woff2) url(https://fonts.gstatic.com/a.woff2)");
     }
     if (/\/(?:imagensPersonagens|imagens\/(?:personagens|npcs))\//.test(String(url))) {
       if (imagemLocalAusente && String(url).startsWith("https://site.test/")) return new Response("", { status: 404 });
-      return imagemDisponivel ? new Response("retrato") : new Response("", { status: 404 });
+      return imagemDisponivel ? new Response(conteudoImagem(String(url))) : new Response("", { status: 404 });
     }
     if (falharArquivo) return new Response("", { status: 503 });
     return Response.json(conteudoArquivo(String(url)));
@@ -72,10 +76,12 @@ function ambiente() {
     offline: (url) => contexto.respostaOffline({ url }),
     definirArvore: (valor) => { arvore = valor; },
     definirConteudo: (funcao) => { conteudoArquivo = funcao; },
+    definirImagem: (funcao) => { conteudoImagem = funcao; },
     falharArquivo: (valor) => { falharArquivo = valor; },
     falharExclusao: (valor) => { falharExclusao = valor; },
     imagemDisponivel: (valor) => { imagemDisponivel = valor; },
-    imagemLocalAusente: (valor) => { imagemLocalAusente = valor; }
+    imagemLocalAusente: (valor) => { imagemLocalAusente = valor; },
+    semRede: (valor) => { semRede = valor; }
   };
 }
 
@@ -112,7 +118,7 @@ test("instala mesmo quando o CSS repete URLs de fontes", async () => {
 
 test("busca imagens decorativas no cache antes da rede e baixa quando faltam", async () => {
   const a = ambiente();
-  const cache = await a.caches.open("site-v70");
+  const cache = await a.caches.open("site-v86");
   const url = "https://site.test/rpg/imagens/rituais/otimizados/ritual-01.webp";
   await cache.put(url, new Response("imagem salva"));
   async function buscar(endereco) {
@@ -175,7 +181,7 @@ test("guarda offline retratos referenciados pelo JSON mesmo com nomes diferentes
     ]
   });
   await a.atualizar();
-  const cache = await a.caches.open("site-v70");
+  const cache = await a.caches.open("fichas-dados-v-retrato");
   assert.equal(await (await cache.match(`https://site.test/${caminho}`)).text(), "retrato");
   assert.equal(await (await cache.match("https://site.test/rpg/imagens/npcs/retrato-abcd.png")).text(), "retrato");
 });
@@ -193,7 +199,7 @@ test("usa o retrato migrado quando uma ficha antiga ainda referencia a pasta ant
     ]
   });
   await a.atualizar();
-  const cache = await a.caches.open("site-v70");
+  const cache = await a.caches.open("fichas-dados-v-migrado");
   assert.equal(await (await cache.match("https://site.test/rpg/imagens/npcs/retrato-abcd.png")).text(), "retrato");
 });
 
@@ -211,8 +217,115 @@ test("busca o retrato legado no repositório se o servidor local já mudou de pa
     ]
   });
   await a.atualizar();
-  const cache = await a.caches.open("site-v70");
+  const cache = await a.caches.open("fichas-dados-v-antigo");
   assert.equal(await (await cache.match("https://site.test/rpg/imagens/npcs/retrato-abcd.png")).text(), "retrato");
+  assert.ok(a.requisicoes.includes("https://raw.githubusercontent.com/Alex3397/alex3397.github.io/v-antigo/rpg/imagensPersonagens/retrato-abcd.png"));
+});
+
+test("migra retratos do cache antigo antes de removê-lo ao ativar", async () => {
+  const a = ambiente();
+  const caminho = "rpg/imagensPersonagens/retrato-abcd.png";
+  const tree = [
+    { type: "blob", path: "rpg/npcs/ficha-heroi.json", sha: "ficha" },
+    { type: "blob", path: caminho, sha: "imagem" }
+  ];
+  const dados = await a.caches.open("fichas-dados-v-antigo");
+  await dados.put("https://raw.githubusercontent.com/Alex3397/alex3397.github.io/master/rpg/npcs/ficha-heroi.json",
+    Response.json({ retrato: "imagensPersonagens/retrato-abcd.png" }));
+  const meta = await a.caches.open("fichas-meta-v1");
+  await meta.put("https://site.test/snapshot-fichas", Response.json({ sha: "v-antigo", tree, cache: "fichas-dados-v-antigo" }));
+  const cacheAntigo = await a.caches.open("site-v82");
+  await cacheAntigo.put(`https://site.test/${caminho}`, new Response("retrato antigo"));
+  let ativacao;
+  a.eventos.activate({ waitUntil(promessa) { ativacao = promessa; } });
+  await ativacao;
+  assert.equal(await a.caches.has("site-v82"), false);
+  assert.equal(await (await dados.match("https://site.test/rpg/imagens/npcs/retrato-abcd.png")).text(), "retrato antigo");
+  a.semRede(true);
+  let resposta;
+  a.eventos.fetch({
+    request: { method: "GET", url: "https://site.test/rpg/imagens/npcs/retrato-abcd.png", headers: new Headers() },
+    respondWith(promessa) { resposta = promessa; }
+  });
+  assert.equal(await (await resposta).text(), "retrato antigo");
+});
+
+test("recupera ficha e retrato legado migrado pelo service worker sem rede", async () => {
+  for (const caminho of ["rpg/imagensPersonagens/retrato-abcd.png", "rpg/imagens/npcs/retrato-abcd.png"]) {
+    const a = ambiente();
+    a.imagemDisponivel(true);
+    a.imagemLocalAusente(caminho.includes("imagensPersonagens"));
+    a.definirConteudo(() => ({ retrato: "imagensPersonagens/retrato-abcd.png" }));
+    a.definirArvore({
+      sha: "v-retrato-offline",
+      tree: [
+        { type: "tree", path: "rpg/npcs" },
+        { type: "blob", path: "rpg/npcs/ficha-heroi.json", sha: "ficha" },
+        { type: "blob", path: caminho, sha: "imagem" }
+      ]
+    });
+    await a.atualizar();
+    a.semRede(true);
+    async function buscar(url) {
+      let resposta;
+      a.eventos.fetch({
+        request: { method: "GET", url, headers: new Headers() },
+        respondWith(promessa) { resposta = promessa; }
+      });
+      return resposta;
+    }
+    const ficha = await buscar("https://raw.githubusercontent.com/Alex3397/alex3397.github.io/master/rpg/npcs/ficha-heroi.json");
+    assert.equal(ficha.headers.get("X-LancerLore-Offline"), "1");
+    assert.equal((await ficha.json()).retrato, "imagensPersonagens/retrato-abcd.png");
+    const imagem = await buscar("https://site.test/rpg/imagens/npcs/retrato-abcd.png");
+    assert.equal(await imagem.text(), "retrato");
+  }
+});
+
+test("mantém o retrato anterior offline quando uma atualização parcial falha", async () => {
+  const a = ambiente();
+  a.imagemDisponivel(true);
+  const ficha = { type: "blob", path: "rpg/personagens/ficha-heroi.json", sha: "ficha" };
+  const imagem = (sha) => ({ type: "blob", path: "rpg/imagens/personagens/heroi.png", sha });
+  a.definirImagem(() => "retrato antigo");
+  a.definirArvore({ sha: "v-antiga", tree: [ficha, imagem("antiga")] });
+  await a.atualizar();
+  a.definirImagem(() => "retrato novo");
+  a.definirConteudo((url) => url.includes("ficha-outro.json")
+    ? { retrato: "imagensPersonagens/ausente.png" } : {});
+  a.definirArvore({ sha: "v-falha", tree: [ficha, imagem("nova"),
+    { type: "blob", path: "rpg/personagens/ficha-outro.json", sha: "nova-ficha" }] });
+  await assert.rejects(a.atualizar(), /Retrato ausente/);
+  a.semRede(true);
+  let resposta;
+  a.eventos.fetch({
+    request: { method: "GET", url: "https://site.test/rpg/imagens/personagens/heroi.png", headers: new Headers() },
+    respondWith(promessa) { resposta = promessa; }
+  });
+  assert.equal(await (await resposta).text(), "retrato antigo");
+});
+
+test("não substitui retrato perdido do snapshot por uma imagem de outra versão", async () => {
+  const a = ambiente();
+  a.imagemDisponivel(true);
+  const url = "https://site.test/rpg/imagens/personagens/heroi.png";
+  a.definirArvore({
+    sha: "v-retrato",
+    tree: [
+      { type: "blob", path: "rpg/personagens/ficha-heroi.json", sha: "ficha" },
+      { type: "blob", path: "rpg/imagens/personagens/heroi.png", sha: "imagem" }
+    ]
+  });
+  await a.atualizar();
+  await (await a.caches.open("fichas-dados-v-retrato")).delete(url);
+  await (await a.caches.open("site-v86")).put(url, new Response("imagem de outra versão"));
+  a.semRede(true);
+  let resposta;
+  a.eventos.fetch({
+    request: { method: "GET", url, headers: new Headers() },
+    respondWith(promessa) { resposta = promessa; }
+  });
+  await assert.rejects(resposta, /Rede indisponível/);
 });
 
 test("não troca o snapshot offline quando falta o retrato referenciado", async () => {
@@ -281,7 +394,7 @@ test("preserva o snapshot completo quando o download falha e identifica resposta
   const downloadsAntes = a.requisicoes.filter((item) => item.includes("/versao1/")).length;
   await a.atualizar();
   assert.equal(a.requisicoes.filter((item) => item.includes("/versao1/")).length, downloadsAntes);
-  assert.equal(a.requisicoes.filter((item) => item.includes("/imagens/personagens/heroi.png")).length, 2);
+  assert.equal(a.requisicoes.filter((item) => item.includes("/imagens/personagens/heroi.png")).length, 0);
 
   a.definirArvore({
     sha: "versao2",
@@ -306,15 +419,18 @@ test("reconstitui as listagens usadas pelos catálogos offline", async () => {
       ...pastas.flatMap((pasta) => [
         { type: "tree", path: `rpg/equipamentos/${pasta}` },
         { type: "blob", path: `rpg/equipamentos/${pasta}/item.json`, sha: pasta }
-      ])
+      ]),
+      { type: "tree", path: "rpg/equipamentos/Armaduras/Capacetes" },
+      { type: "blob", path: "rpg/equipamentos/Armaduras/Capacetes/elmo.json", sha: "elmo" }
     ]
   });
   a.definirConteudo(() => ({ nome: "Item", bonus: "1" }));
   await a.atualizar();
   for (const tipo of ["armas", "rituais", "armaduras"]) {
     const itens = await equipamentos.carregarCatalogo(tipo, (url) => a.offline(url));
-    assert.equal(itens.length, 1);
+    assert.equal(itens.length, tipo === "armaduras" ? 2 : 1);
     assert.equal(itens[0].nome, "Item");
+    if (tipo === "armaduras") assert.equal(equipamentos.origemCatalogo(itens[1]), "Armaduras/Capacetes/elmo.json");
   }
 });
 

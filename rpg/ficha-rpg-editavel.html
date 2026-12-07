@@ -7,7 +7,8 @@
   <link rel="icon" type="image/svg+xml" href="../favicons/rpg/favicon.svg">
   <title>Ficha de Personagem Editável | RPG</title>
   <link rel="stylesheet" href="../css/styles.css?v=18">
-  <link rel="stylesheet" href="../css/ficha-rpg.css?v=92">
+  <link rel="stylesheet" href="../css/ficha-rpg.css?v=93">
+  <link rel="stylesheet" href="../css/inventario-ficha.css?v=7">
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -130,11 +131,53 @@
         </section>
       </form>
       <details class="painel-equipamentos" inert>
-        <summary>Armas, rituais e armaduras</summary>
+        <summary>Armas, rituais, armaduras, mochila e colete tático</summary>
         <div class="conteudo-equipamentos">
-          <label class="escolha-armadura">Armadura equipada <select class="armadura-equipada"></select></label>
-          <p>A redução de dano da armadura equipada substitui a Defesa. Ao removê-la, a Defesa anterior é restaurada.</p>
+          <label class="escolha-armadura">Cabeça <select class="armadura-equipada-cabeca"></select></label>
+          <label class="escolha-armadura">Tronco <select class="armadura-equipada"></select></label>
+          <label class="escolha-armadura">Pernas <select class="armadura-equipada-pernas"></select></label>
+          <p class="resumo-armaduras" aria-live="polite"></p>
+          <p>A redução de dano das peças substitui a Defesa. Ao remover a última peça, a Defesa anterior é restaurada.</p>
           <div class="grupos-equipamentos"></div>
+          <section class="secao-equipamentos secao-mochila" aria-labelledby="titulo-mochila-equipamentos">
+            <h3 id="titulo-mochila-equipamentos">Mochila</h3>
+            <article class="item-equipamento">
+              <div class="cabecalho-equipamento">
+                <button type="button" class="imagem-equipamento abrir-imagem-mochila" aria-label="Configurar mochila">
+                  <img class="imagem-mochila-equipamentos" alt="" hidden>
+                  <span class="sem-imagem-mochila">Sem imagem</span>
+                </button>
+                <div class="identificacao-equipamento">
+                  <span class="categoria-equipamento">Mochila</span>
+                  <h4 class="nome-mochila-equipamentos">Nenhuma mochila configurada</h4>
+                  <p class="resumo-mochila-equipamentos"></p>
+                </div>
+              </div>
+              <div class="acoes-equipamento">
+                <button type="button" class="abrir-mochila-equipamentos">Configurar mochila</button>
+              </div>
+            </article>
+          </section>
+          <section class="secao-equipamentos secao-colete" aria-labelledby="titulo-colete-equipamentos">
+            <h3 id="titulo-colete-equipamentos">Colete tático</h3>
+            <article class="item-equipamento">
+              <div class="cabecalho-equipamento">
+                <button type="button" class="imagem-equipamento abrir-imagem-colete" aria-label="Configurar colete tático">
+                  <img class="imagem-colete-equipamentos" alt="" hidden>
+                  <span class="sem-imagem-colete">Sem imagem</span>
+                </button>
+                <div class="identificacao-equipamento">
+                  <span class="categoria-equipamento">Colete tático</span>
+                  <h4 class="nome-colete-equipamentos">Nenhum colete configurado</h4>
+                  <p class="resumo-colete-equipamentos"></p>
+                </div>
+              </div>
+              <div class="acoes-equipamento">
+                <button type="button" class="abrir-colete-equipamentos">Configurar colete tático</button>
+              </div>
+            </article>
+            <div class="acesso-rapido-colete" aria-label="Itens de acesso rápido do colete"></div>
+          </section>
           <p class="status-equipamentos" role="status" aria-live="polite" tabindex="0"></p>
         </div>
       </details>
@@ -167,7 +210,7 @@
       <p class="menu-ficha-dialog-descricao">A ficha selecionada substituirá a atual. Antes da alteração, uma cópia da ficha atual será guardada neste navegador.</p>
       <label class="menu-ficha-select-label" for="personagem-repositorio">Personagem</label>
       <select id="personagem-repositorio" disabled><option value="">Carregando personagens...</option></select>
-      <p class="menu-ficha-dialog-status" role="status" aria-live="polite"></p>
+      <p class="menu-ficha-dialog-status" role="status" aria-live="polite" tabindex="0"></p>
       <button class="menu-ficha-dialog-retry" type="button" hidden>Tentar novamente</button>
       <div class="menu-ficha-dialog-acoes">
         <button class="menu-ficha-dialog-cancelar" type="button">Cancelar</button>
@@ -184,12 +227,15 @@
   <script src="../scripts/fundo-ficha.js?v=1"></script>
   <script src="../scripts/metadados-ficha.js?v=3"></script>
   <script src="../scripts/simbolos-popups.js?v=12"></script>
-  <script src="../scripts/habilidades-ficha.js?v=14"></script>
-  <script src="../scripts/equipamentos-ficha.js?v=17"></script>
+  <script src="../scripts/habilidades-ficha.js?v=15"></script>
+  <script src="../scripts/equipamentos-ficha.js?v=22"></script>
+  <script src="../scripts/inventario-ficha.js?v=5"></script>
+  <script src="../scripts/interface-inventario.js?v=9"></script>
   <script src="../scripts/progressao-ficha.js?v=22"></script>
   <script src="../scripts/progressao-classes.js?v=6"></script>
   <script src="../scripts/repositorio-fichas.js?v=6"></script>
-  <script src="../scripts/sincronizacao-fichas.js?v=6"></script>
+  <script src="../scripts/sincronizacao-fichas.js?v=8"></script>
+  <script src="../scripts/chao-ficha.js?v=2"></script>
   <script src="../scripts/interface-sincronizacao.js?v=4"></script>
   <script>
     window.addEventListener("pageshow", () => simbolosPopups.sortearFundo(document.querySelector(".ficha-cv")));
@@ -490,6 +536,7 @@
           descricao: habilidade.querySelector(".descricao-poder textarea").value
         })),
         equipamentos: equipamentos.coletar(),
+        inventario: inventario.coletar(),
         retrato: retratoBase64,
         fundo: fundo.obter(),
         origemRepositorio
@@ -518,6 +565,10 @@
     function validarDadosFicha(dados) {
       if (!ehObjeto(dados) || dados.schemaVersion !== 1 || !ehObjeto(dados.identificacao)) return false;
       if (!equipamentosFicha.valido(dados.equipamentos)) return false;
+      if (!inventarioFicha.valido(dados.inventario)) return false;
+      if (dados.inventario?.rig?.equipado && dados.inventario.rig.armaduraEmbutida && !dados.equipamentos) return false;
+      if (!equipamentosFicha.compativeisColete(dados.inventario?.rig, dados.equipamentos?.armaduraEquipada)) return false;
+      try { inventarioFicha.carga(dados.inventario, dados.equipamentos); } catch { return false; }
       if (dados.origemRepositorio != null && !repositorioFichas.origemValida(dados.origemRepositorio)) return false;
 
       const identificacaoValida = ["nome", "nivel", "classe", "subclasse"].every((campo) => {
@@ -593,7 +644,8 @@
       });
 
       recriarHabilidades(dados.habilidades);
-      equipamentos.carregar(dados.equipamentos);
+      equipamentos.carregar(dados.equipamentos, dados.inventario?.rig);
+      inventario.carregar(dados.inventario);
       atualizarPreviewRetrato(dados.retrato);
       fundo.atualizar(dados.fundo);
       indicadoresEstado.atualizar();
@@ -701,6 +753,7 @@
       });
       recriarHabilidades(Array.from({ length: 4 }, () => ({ nome: "", custo: "", descricao: "" })));
       equipamentos.carregar(undefined);
+      inventario.carregar(undefined);
       atualizarPreviewRetrato(null);
       fundo.atualizar(null);
       ajustarNomePersonagem();
@@ -908,7 +961,18 @@
       raiz: document.querySelector(".painel-equipamentos"),
       defesa: formFicha.querySelector('[name="defesa"]'),
       aoAlterar: agendarSalvamentoFicha,
+      aoGuardar: (tipo, indice) => inventario.guardarEquipamento(tipo, indice),
       aoAtualizarDefesa: () => {}
+    });
+    const inventario = criarInterfaceInventario({
+      secao: document.querySelector(".secao-mochila"),
+      secaoColete: document.querySelector(".secao-colete"),
+      equipamentos,
+      defesa: formFicha.querySelector('[name="defesa"]'),
+      aplicarColete: equipamentos.aplicarColete,
+      aoAlterar: agendarSalvamentoFicha,
+      identidadeChao: () => modoEdicao ? chaoFicha.identidade(chaveEdicao, nomePersonagem.value) : null,
+      salvarAgora: salvarDadosFicha
     });
     const progressao = criarInterfaceProgressao({
       formulario: formFicha,

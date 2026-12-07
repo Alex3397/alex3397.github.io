@@ -1,0 +1,17 @@
+{
+  "nome": "Capacete (17)",
+  "descricao": "Valores provisórios: o mestre pode ajustar este modelo.",
+  "categoria": "Armadura normal",
+  "slot": "cabeca",
+  "categoriaPeso": "normal",
+  "bonusPericias": 0,
+  "equipada": false,
+  "reducaoDano": 5,
+  "caracteristicas": [],
+  "penalidades": [],
+  "peso": 1.5,
+  "largura": 2,
+  "altura": 2,
+  "preco": 0,
+  "imagem": "imagens/armadura/capacetes/Capacete (17).png"
+}

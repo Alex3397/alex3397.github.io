@@ -1,0 +1,9 @@
+{
+  "nome": "Kit Médico Avançado",
+  "descricao": "Tratamento completo para ferimentos graves e condições críticas.",
+  "categoria": "cura",
+  "empilhavel": false,
+  "peso": 3.5,
+  "largura": 2,
+  "altura": 2
+}

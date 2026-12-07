@@ -1,0 +1,142 @@
+const chaoFicha = ((sincronizacao, inventario) => {
+  const url = "https://api.github.com/repos/Alex3397/alex3397.github.io/contents/rpg/Ch%C3%A3o/itens.json";
+  const vazio = () => ({ versao: 1, itens: [] });
+  const identidadeValida = (valor) => valor && typeof valor === "object" && !Array.isArray(valor)
+    && typeof valor.id === "string" && valor.id.length > 0 && valor.id.length <= 200
+    && typeof valor.nome === "string" && valor.nome.trim().length > 0 && valor.nome.length <= 120;
+  const idValido = (id) => typeof id === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id);
+
+  function identidade(chave, nome, armazenamento = localStorage) {
+    if (typeof chave !== "string" || !chave || typeof nome !== "string" || !nome.trim()) return null;
+    const chaveDispositivo = "fichas-chao-identidade-dispositivo";
+    let dispositivo = armazenamento.getItem(chaveDispositivo);
+    if (dispositivo === null) {
+      dispositivo = crypto.randomUUID();
+      armazenamento.setItem(chaveDispositivo, dispositivo);
+    }
+    if (!idValido(dispositivo)) throw new Error("A identificação deste navegador para o chão é inválida.");
+    const resultado = { id: `${chave}:${dispositivo}`, nome: nome.trim() };
+    if (!identidadeValida(resultado)) throw new Error("A identificação do personagem para o chão é inválida.");
+    return resultado;
+  }
+
+  function valido(dados) {
+    if (!dados || ![1, 2].includes(dados.versao) || !Array.isArray(dados.itens)) return false;
+    const ids = new Set();
+    return dados.itens.every((entrada) => {
+      if (!entrada || !idValido(entrada.id) || ids.has(entrada.id)
+        || (dados.versao === 1 && entrada.tipo !== undefined)
+        || !inventario.itemChaoValido(entrada.tipo === undefined ? "item" : entrada.tipo, entrada.item)
+        || typeof entrada.retirado !== "boolean"
+        || !(entrada.reservado === null || identidadeValida(entrada.reservado))
+        || (entrada.retirado && !entrada.reservado)) return false;
+      ids.add(entrada.id);
+      return true;
+    });
+  }
+
+  function criar({ buscar = fetch, token = () => null, gerarId = () => crypto.randomUUID() } = {}) {
+    async function requisicao(metodo, corpo) {
+      const credencial = token();
+      if (metodo !== "GET" && !credencial) throw new Error("Conecte um token do GitHub com permissão de escrita.");
+      const headers = { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" };
+      if (credencial) headers.Authorization = `Bearer ${credencial}`;
+      if (corpo) headers["Content-Type"] = "application/json";
+      const resposta = await buscar(`${url}${metodo === "GET" ? "?ref=master" : ""}`, {
+        method: metodo, headers, cache: "no-store", redirect: "error", ...(corpo ? { body: JSON.stringify(corpo) } : {})
+      });
+      if (resposta.headers?.get("X-LancerLore-Offline") === "1") {
+        throw new Error("O chão está indisponível offline; conecte-se ao GitHub para consultar a versão atual.");
+      }
+      if (metodo === "GET" && resposta.status === 404) return null;
+      if (!resposta.ok) {
+        const erro = new Error(`O GitHub respondeu HTTP ${resposta.status} ao acessar os itens do chão.`);
+        erro.status = resposta.status;
+        throw erro;
+      }
+      return resposta.json();
+    }
+
+    async function ler() {
+      const remoto = await requisicao("GET");
+      if (!remoto) return { dados: vazio(), sha: null };
+      if (remoto.type !== "file" || !/^[a-f0-9]{40}$/i.test(remoto.sha)
+        || remoto.encoding !== "base64" || typeof remoto.content !== "string") {
+        throw new Error("O GitHub retornou dados inválidos para o chão.");
+      }
+      const bytes = sincronizacao.bytesBase64(remoto.content);
+      if (await sincronizacao.hashGit(bytes) !== remoto.sha) throw new Error("O conteúdo do chão não corresponde à versão informada.");
+      let dados;
+      try {
+        dados = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
+      } catch (erro) {
+        throw new Error(`Não foi possível ler os itens do chão: ${erro.message}`);
+      }
+      if (!valido(dados)) throw new Error("Os itens do chão estão em formato inválido; nenhuma alteração foi feita.");
+      return { dados, sha: remoto.sha };
+    }
+
+    async function alterar(transformar) {
+      if (!token()) throw new Error("Conecte um token do GitHub com permissão de escrita.");
+      for (let tentativa = 0; tentativa < 3; tentativa++) {
+        const atual = await ler();
+        const novo = transformar(structuredClone(atual.dados));
+        if (!valido(novo)) throw new Error("A alteração dos itens do chão é inválida.");
+        if (JSON.stringify(novo) === JSON.stringify(atual.dados)) return novo;
+        const bytes = new TextEncoder().encode(`${JSON.stringify(novo, null, 2)}\n`);
+        try {
+          const resultado = await requisicao("PUT", { message: "Atualizar itens do chão",
+            content: sincronizacao.base64(bytes), branch: "master", ...(atual.sha ? { sha: atual.sha } : {}) });
+          if (resultado.content?.sha !== await sincronizacao.hashGit(bytes)) throw new Error("O GitHub não confirmou os itens do chão.");
+          return novo;
+        } catch (erro) {
+          if (!([409, 422].includes(erro.status) || erro instanceof TypeError) || tentativa === 2) throw erro;
+        }
+      }
+      throw new Error("Não foi possível atualizar o chão devido a alterações simultâneas.");
+    }
+
+    async function adicionar(itens) {
+      if (!Array.isArray(itens) || !itens.length) {
+        throw new Error("Selecione itens válidos do catálogo.");
+      }
+      const novos = itens.map((recurso) => {
+        const tipo = recurso?.item && recurso?.tipo ? recurso.tipo : "item";
+        const item = tipo === "item" && !recurso?.item ? recurso : recurso.item;
+        if (!inventario.itemChaoValido(tipo, item)) throw new Error(`O recurso "${item?.nome || "sem nome"}" não pode ser enviado ao chão.`);
+        return { id: gerarId(), ...(tipo === "item" ? {} : { tipo }), item: structuredClone(item), reservado: null, retirado: false };
+      });
+      return alterar((dados) => {
+        if (novos.some((entrada) => entrada.tipo)) dados.versao = 2;
+        for (const entrada of novos) if (!dados.itens.some((item) => item.id === entrada.id)) dados.itens.push(entrada);
+        return dados;
+      });
+    }
+
+    async function reservar(id, personagem, cancelar = false) {
+      if (!idValido(id) || !identidadeValida(personagem)) throw new Error("Item ou personagem inválido.");
+      return alterar((dados) => {
+        const entrada = dados.itens.find((item) => item.id === id);
+        if (!entrada || entrada.retirado) throw new Error("O item não está mais disponível no chão.");
+        if (entrada.reservado && entrada.reservado.id !== personagem.id) throw new Error("Outro personagem já marcou este item.");
+        entrada.reservado = cancelar ? null : { id: personagem.id, nome: personagem.nome };
+        return dados;
+      });
+    }
+
+    async function retirar(id, personagem) {
+      if (!idValido(id) || !identidadeValida(personagem)) throw new Error("Item ou personagem inválido.");
+      return alterar((dados) => {
+        const entrada = dados.itens.find((item) => item.id === id);
+        if (!entrada || entrada.reservado?.id !== personagem.id) throw new Error("O item não está marcado para este personagem.");
+        entrada.retirado = true;
+        return dados;
+      });
+    }
+    return { ler, adicionar, reservar, retirar };
+  }
+  return { vazio, valido, criar, identidade };
+})(typeof module !== "undefined" && module.exports ? require("./sincronizacao-fichas.js") : sincronizacaoFichas,
+  typeof module !== "undefined" && module.exports ? require("./inventario-ficha.js") : inventarioFicha);
+
+if (typeof module !== "undefined" && module.exports) module.exports = chaoFicha;

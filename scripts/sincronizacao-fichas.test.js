@@ -58,10 +58,15 @@ function ambiente() {
       const sha = definirArquivo(caminho, Buffer.from(corpo.content, "base64"));
       return Response.json({ content: { sha } });
     }
-    if (/^rpg\/equipamentos\/(?:Itens|Armas|Armaduras|Rituais|Habilidades|Mochilas|Rigs)$/.test(caminho)) {
+    if (/^rpg\/equipamentos\/(?:Itens|Armas|Armaduras(?:\/(?:Capacetes|Pernas|Coletes))?|Rituais|Habilidades|Mochilas|Rigs)$/.test(caminho)) {
       const prefixo = `${caminho}/`;
-      return Response.json([...arquivos.keys()].filter((nome) => nome.startsWith(prefixo) && !nome.slice(prefixo.length).includes("/"))
-        .map((nome) => ({ type: "file", name: nome.slice(prefixo.length) })));
+      const entradas = new Map();
+      for (const nome of arquivos.keys()) {
+        if (!nome.startsWith(prefixo)) continue;
+        const partes = nome.slice(prefixo.length).split("/");
+        entradas.set(partes[0], { type: partes.length > 1 ? "dir" : "file", name: partes[0] });
+      }
+      return Response.json([...entradas.values()]);
     }
     const arquivo = arquivos.get(caminho);
     return arquivo ? Response.json({ type: "file", sha: arquivo.sha }) : new Response("", { status: 404 });
@@ -90,6 +95,100 @@ function ambiente() {
 const id = "local-11111111111111111111111111111111";
 const ficha = () => ({ identificacao: { nome: "Heroína", nivel: "1" }, retrato: "data:image/png;base64,AAAA", origemRepositorio: null });
 const destino = `rpg/personagens/ficha-heroina-${id.slice(6)}.json`;
+
+test("sincronização preserva peças modulares, colete, posições e recebimentos na ficha publicada", async () => {
+  const a = ambiente();
+  const dados = ficha();
+  dados.inventario = {
+    mochila: null,
+    rig: { nome: "Colete", descricao: "", peso: 1, colunas: 2, linhas: 3, equipado: true,
+      armaduraEmbutida: true, reducaoDano: 25,
+      itens: [{ tipo: "item", item: { nome: "Atadura", descricao: "Cura", categoria: "cura", empilhavel: true, largura: 1, altura: 1, peso: 0.2 },
+        quantidade: 1, x: 1, y: 2, rotacao: false }] },
+    recebimentosChao: ["11111111-1111-4111-8111-111111111111"]
+  };
+  dados.equipamentos = equipamentos.definirSelecao({ ...equipamentos.vazio(), armaduras: [
+    { nome: "Elmo", slot: "cabeca", reducaoDano: 3, categoriaPeso: "leve", bonusPericias: 2, peso: 1 }
+  ] }, { cabeca: 0, tronco: null, pernas: null });
+  await a.armazenamento.salvar(id, dados);
+  await a.motor.executar(id, true);
+  const publicado = JSON.parse(a.arquivos.get(destino).bytes.toString());
+  assert.deepEqual(publicado.inventario, dados.inventario);
+  assert.deepEqual(publicado.equipamentos, dados.equipamentos);
+  const colete = JSON.parse(a.arquivos.get("rpg/equipamentos/Rigs/colete.json").bytes.toString());
+  assert.equal(colete.reducaoDano, 25);
+  assert.equal("itens" in colete, false);
+  assert.equal("equipado" in colete, false);
+  assert.equal(JSON.parse(a.arquivos.get("rpg/equipamentos/Itens/atadura.json").bytes.toString()).nome, "Atadura");
+});
+
+test("sincroniza contêiner equipado e equipamentos guardados sem publicar posições ou contêiner desequipado", async () => {
+  const a = ambiente();
+  const dados = ficha();
+  dados.equipamentos = { ...equipamentos.vazio(), armas: [{ nome: "Espada", bonus: "1", dano: "1d6" }] };
+  dados.inventario = {
+    mochila: { nome: "Bolsa", descricao: "Viagem", peso: 1, colunas: 2, linhas: 2, equipado: true,
+      itens: [{ tipo: "arma", item: { nome: "Adaga", bonus: "0", dano: "1d4", peso: 1, largura: 1, altura: 1 },
+        quantidade: 1, x: 1, y: 1, rotacao: false }] },
+    rig: { nome: "Colete guardado", descricao: "", peso: 1, colunas: 2, linhas: 2, equipado: false,
+      armaduraEmbutida: false, reducaoDano: 0, itens: [] }
+  };
+  await a.armazenamento.salvar(id, dados);
+  await a.motor.executar(id, true);
+  for (const caminho of ["Armas/espada.json", "Armas/adaga.json", "Mochilas/bolsa.json"]) {
+    assert.ok(a.arquivos.has(`rpg/equipamentos/${caminho}`), caminho);
+  }
+  assert.equal(a.arquivos.has("rpg/equipamentos/Rigs/colete_guardado.json"), false);
+  const mochila = JSON.parse(a.arquivos.get("rpg/equipamentos/Mochilas/bolsa.json").bytes.toString());
+  assert.equal("itens" in mochila, false);
+  assert.equal("equipado" in mochila, false);
+});
+
+test("item legado incompleto impede publicação antes de qualquer escrita", async () => {
+  const a = ambiente();
+  const dados = ficha();
+  dados.inventario = {
+    mochila: { nome: "Bolsa", descricao: "", peso: 1, colunas: 2, linhas: 2, equipado: true,
+      itens: [{ tipo: "item", item: { nome: "Atadura", categoria: "cura", largura: 1, altura: 1, peso: 1 },
+        quantidade: 1, x: 0, y: 0, rotacao: false }] },
+    rig: null
+  };
+  await a.armazenamento.salvar(id, dados);
+  await assert.rejects(a.motor.executar(id, true), /item "Atadura".*revise seus campos/);
+  assert.equal(a.requisicoes.filter((r) => r.opcoes.method === "PUT").length, 0);
+});
+
+test("sincroniza também contêineres recolhidos e guardados na mochila", async () => {
+  const a = ambiente();
+  const dados = ficha();
+  dados.inventario = {
+    mochila: { nome: "Mochila equipada", descricao: "", peso: 1, colunas: 4, linhas: 2, equipado: true,
+      itens: [
+        { tipo: "mochila", item: { nome: "Bolsa recolhida", descricao: "", peso: 1, colunas: 4, linhas: 4, largura: 2, altura: 2 },
+          quantidade: 1, x: 0, y: 0, rotacao: false },
+        { tipo: "rig", item: { nome: "Colete recolhido", descricao: "", peso: 2, colunas: 2, linhas: 3, largura: 2, altura: 2,
+          armaduraEmbutida: true, reducaoDano: 6 }, quantidade: 1, x: 2, y: 0, rotacao: false }
+      ] },
+    rig: null
+  };
+  await a.armazenamento.salvar(id, dados);
+  await a.motor.executar(id, true);
+  assert.equal(JSON.parse(a.arquivos.get("rpg/equipamentos/Mochilas/bolsa_recolhida.json").bytes).colunas, 4);
+  assert.equal(JSON.parse(a.arquivos.get("rpg/equipamentos/Rigs/colete_recolhido.json").bytes).reducaoDano, 6);
+  assert.deepEqual(JSON.parse(a.arquivos.get(destino).bytes).inventario, dados.inventario);
+});
+
+test("não cria colisão ao guardar um exemplar do mesmo modelo de mochila equipada", () => {
+  const modelo = { nome: "Bolsa", descricao: "", peso: 1, colunas: 4, linhas: 4 };
+  const dados = { inventario: {
+    mochila: { ...modelo, equipado: true, itens: [
+      { tipo: "mochila", item: { linhas: 4, colunas: 4, nome: "Bolsa", peso: 1, descricao: "", largura: 2, altura: 2 },
+        quantidade: 1, x: 0, y: 0, rotacao: false }
+    ] }, rig: null
+  } };
+  const catalogo = sincronizacao.prepararCatalogo(dados, equipamentos);
+  assert.equal(catalogo.itens.filter((entrada) => entrada.pasta === "Mochilas").length, 1);
+});
 
 test("publicação do mestre confirma substituição e preserva alterações simultâneas", async () => {
   const a = ambiente();
@@ -235,7 +334,7 @@ test("publica catálogo de ficha sincronizada antes desta atualização sem regr
   const caminho = "rpg/equipamentos/Armas/espada.json";
   a.arquivos.delete(caminho);
   const meta = await a.armazenamento.ler(`sincronizacao:${id}`);
-  delete meta.catalogo;
+  meta.catalogo = 1;
   await a.armazenamento.salvar(`sincronizacao:${id}`, meta);
   const escritasFicha = a.requisicoes.filter((r) => r.opcoes.method === "PUT" && r.url.includes("/personagens/")).length;
   await a.motor.executar(id);
@@ -247,14 +346,18 @@ test("converte equipamentos antigos preservando a ficha original e avisa sobre d
   const a = ambiente();
   const dados = { ...ficha(), retrato: null, equipamentos: { ...equipamentos.vazio(),
     armas: [{ nome: "Lâmina", bonus: "3", dano: "1d6 + 1d8" }],
-    armaduras: [{ nome: "Manto", bonus: "5", dano: "1d4" }],
+    armaduras: [{ nome: "Manto", bonus: "5", dano: "1d4", slot: "cabeca", categoriaPeso: "leve",
+      bonusPericias: 2, imagem: "data:image/png;base64,AAAA", largura: 2, altura: 3 }],
     rituais: [{ nome: "Ritual", bonus: "6", dano: "1d20 + 2d14 + 2d20", cura: "2d8", tipoEfeito: "ambos" }]
   } };
   await a.armazenamento.salvar(id, dados);
   await a.motor.executar(id, true);
   const arma = JSON.parse(a.arquivos.get("rpg/equipamentos/Armas/lamina.json").bytes);
   assert.equal(arma.dano.dados, "1d6 + 1d8");
-  assert.equal(JSON.parse(a.arquivos.get("rpg/equipamentos/Armaduras/manto.json").bytes).reducaoDano, 5);
+  const armadura = JSON.parse(a.arquivos.get("rpg/equipamentos/Armaduras/Capacetes/manto.json").bytes);
+  assert.equal(armadura.reducaoDano, 5);
+  assert.deepEqual([armadura.slot, armadura.categoriaPeso, armadura.bonusPericias, armadura.imagem, armadura.largura, armadura.altura],
+    ["cabeca", "leve", 2, "data:image/png;base64,AAAA", 2, 3]);
   const ritual = JSON.parse(a.arquivos.get("rpg/equipamentos/Rituais/ritual.json").bytes);
   assert.deepEqual([ritual.isDano, ritual.quantidadeDadosDano, ritual.tipoDados], [true, 3, "d20"]);
   assert.deepEqual([ritual.isCura, ritual.quantidadeDadosCura, ritual.tipoDadosCura], [true, 2, "d8"]);
@@ -275,6 +378,21 @@ test("detecta nomes duplicados e colisões ambíguas antes de publicar", async (
   a.definirArquivo("rpg/equipamentos/Armas/espada_.json", "{}");
   await assert.rejects(a.motor.executar(id, true), /Mais de um arquivo corresponde/);
   assert.equal(a.requisicoes.filter((r) => r.opcoes.method === "PUT").length, 0);
+});
+
+test("atualiza armadura existente na subpasta e detecta colisões com a raiz", async () => {
+  const a = ambiente();
+  const caminho = "rpg/equipamentos/Armaduras/Capacetes/elmo.json";
+  await a.armazenamento.salvar(id, { ...ficha(), retrato: null, equipamentos: { ...equipamentos.vazio(),
+    armaduras: [{ nome: "Elmo", slot: "cabeca", reducaoDano: 5 }] } });
+  a.definirArquivo(caminho, "{}");
+  await a.motor.executar(id, true);
+  assert.equal(JSON.parse(a.arquivos.get(caminho).bytes).reducaoDano, 5);
+  assert.equal(a.arquivos.has("rpg/equipamentos/Armaduras/elmo.json"), false);
+  a.definirArquivo("rpg/equipamentos/Armaduras/elmo.json", "{}");
+  const total = a.requisicoes.filter((r) => r.opcoes.method === "PUT").length;
+  await assert.rejects(a.motor.executar(id, true), /Mais de um arquivo corresponde/);
+  assert.equal(a.requisicoes.filter((r) => r.opcoes.method === "PUT").length, total);
 });
 
 test("não sobrescreve uma alteração simultânea no catálogo e permite tentar novamente", async () => {

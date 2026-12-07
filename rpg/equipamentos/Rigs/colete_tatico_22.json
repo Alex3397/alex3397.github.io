@@ -1,0 +1,10 @@
+{
+  "nome": "Colete tático 22",
+  "descricao": "Valores provisórios: o mestre pode ajustar este modelo.",
+  "peso": 2,
+  "colunas": 2,
+  "linhas": 3,
+  "armaduraEmbutida": true,
+  "reducaoDano": 6,
+  "imagem": "imagens/mochilas/rigs/Rig (22).png"
+}

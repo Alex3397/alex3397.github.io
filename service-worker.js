@@ -1,5 +1,5 @@
 // Atualize a versão ao alterar os recursos locais para não modificar o cache da instalação ativa.
-const VERSAO = "site-v70";
+const VERSAO = "site-v86";
 const META = "fichas-meta-v1";
 const PREFIXO = "fichas-dados-";
 const ARVORE = "https://api.github.com/repos/Alex3397/alex3397.github.io/git/trees/master?recursive=1";
@@ -8,7 +8,7 @@ const BRUTO = "https://raw.githubusercontent.com/Alex3397/alex3397.github.io/mas
 const chaveMeta = new URL("snapshot-fichas", self.registration.scope).href;
 const arquivos = [
   "", "index.html", "projetos.html", "manifest.webmanifest",
-  "css/styles.css", "css/ficha-rpg.css", "css/menu-ficha.css", "css/catalogo-mestre.css",
+  "css/styles.css", "css/ficha-rpg.css", "css/menu-ficha.css", "css/catalogo-mestre.css", "css/inventario-ficha.css",
   "corpo.svg", "moldura.svg", "cv.svg", "arabesco.svg", "cabecalho.svg",
   "images/foto.jpg", "favicons/site/favicon.png", "favicons/site/favicon.svg",
   "favicons/rpg/favicon.png", "favicons/rpg/favicon.svg", "favicons/rpg/icone-192.png", "favicons/rpg/icone-512.png",
@@ -18,7 +18,7 @@ const arquivos = [
   "rpg/menu-ficha.html", "rpg/ficha-rpg-editavel.html", "rpg/ficha-rpg-jogavel.html", "rpg/catalogo-mestre.html",
   "rpg/imagens/rituais/fundo-moldura.webp", "rpg/imagens/rituais/molduras/moldura.svg", "rpg/imagens/rituais/papel-rasgado.svg", "rpg/imagens/rituais/aura-chamas.svg", "rpg/imagens/rituais/aura-raios.svg",
   ...["moldura-simbolos", "tela-cheia", "armazenamento-fichas", "retrato-ficha", "fundo-ficha", "metadados-ficha", "simbolos-popups", "habilidades-ficha",
-    "equipamentos-ficha", "progressao-ficha", "progressao-classes", "visualizacao-progressao", "ajuda-caracteristicas", "repositorio-fichas", "sincronizacao-fichas", "interface-sincronizacao", "menu-ficha", "catalogo-mestre", "dado-3d", "rolagem-dados", "offline"]
+    "equipamentos-ficha", "inventario-ficha", "interface-inventario", "progressao-ficha", "progressao-classes", "visualizacao-progressao", "ajuda-caracteristicas", "repositorio-fichas", "sincronizacao-fichas", "chao-ficha", "interface-sincronizacao", "menu-ficha", "catalogo-mestre", "dado-3d", "rolagem-dados", "offline"]
     .map((nome) => `scripts/${nome}.js`),
   "rpg/imagens/rituais/otimizados/circulos-popup.webp", "rpg/imagens/rituais/otimizados/letras-popup.webp",
   "rpg/imagens/rituais/otimizados/letras-fundo-1.svg", "rpg/imagens/rituais/otimizados/letras-fundo-2.svg",
@@ -55,8 +55,24 @@ self.addEventListener("install", (evento) => {
 
 self.addEventListener("activate", (evento) => {
   evento.waitUntil((async () => {
+    const dados = await snapshot();
+    const nomes = await caches.keys();
+    if (dados && await caches.has(dados.cache)) {
+      const destino = await caches.open(dados.cache);
+      for (const nome of nomes.filter((item) => item.startsWith("site-") && item !== VERSAO)) {
+        const antigo = await caches.open(nome);
+        for (const item of dados.tree) {
+          if (item.type !== "blob" || !/^rpg\/(?:imagensPersonagens|imagens\/(?:personagens|npcs))\/[a-z0-9-]+\.png$/i.test(item.path)) continue;
+          const url = new URL(item.path, self.registration.scope).href;
+          const alias = new URL(item.path.replace(/^rpg\/imagensPersonagens\//i, "rpg/imagens/npcs/"), self.registration.scope).href;
+          const imagem = await antigo.match(url);
+          if (imagem && !await destino.match(url)) await destino.put(url, imagem.clone());
+          if (imagem && alias !== url && !await destino.match(alias)) await destino.put(alias, imagem);
+        }
+      }
+    }
     await self.clients.claim();
-    for (const nome of await caches.keys()) {
+    for (const nome of nomes) {
       if (nome.startsWith("site-") && nome !== VERSAO) await caches.delete(nome);
     }
   })());
@@ -72,8 +88,7 @@ function urlBruta(caminho, referencia = "master") {
   return BRUTO.replace(/master\/$/, `${referencia}/`) + caminho.split("/").map(encodeURIComponent).join("/");
 }
 
-async function atualizarRetratos(itens, anteriores = [], cacheDados) {
-  const cacheSite = await caches.open(VERSAO);
+async function atualizarRetratos(itens, anteriores = [], cacheDados, cacheAnterior, referencia) {
   const shasAntigos = new Map(anteriores.map((item) => [item.path, item.sha]));
   const shasAtuais = new Map(itens.filter((item) => item.type === "blob").map((item) => [item.path, item.sha]));
   const personagens = itens.filter((item) => item.type === "blob" && /^rpg\/(personagens|npcs)\/ficha-[a-z0-9-]+\.json$/i.test(item.path));
@@ -93,20 +108,21 @@ async function atualizarRetratos(itens, anteriores = [], cacheDados) {
     }
   }
   for (const [caminho, obrigatorio] of caminhos) {
-    if (!shasAtuais.has(caminho) && obrigatorio) throw new Error(`Retrato ausente no repositório: ${caminho}`);
+    if (!shasAtuais.has(caminho)) {
+      if (obrigatorio) throw new Error(`Retrato ausente no repositório: ${caminho}`);
+      continue;
+    }
     const url = new URL(caminho, self.registration.scope).href;
     const alias = caminho.replace(/^rpg\/imagensPersonagens\//i, "rpg/imagens/npcs/");
     const urlAlias = new URL(alias, self.registration.scope).href;
-    if (shasAtuais.has(caminho) && shasAtuais.get(caminho) === shasAntigos.get(caminho) && await cacheSite.match(url)) continue;
-    let imagem = await fetch(url);
-    if (imagem.status === 404 && alias !== caminho && shasAtuais.has(caminho)) {
-      imagem = await fetch(urlBruta(caminho));
-    }
+    let imagem = cacheAnterior && shasAtuais.get(caminho) === shasAntigos.get(caminho)
+      ? await cacheAnterior.match(url) : null;
+    if (!imagem) imagem = await fetch(urlBruta(caminho, referencia));
     if (imagem.ok) {
-      await cacheSite.put(url, imagem.clone());
-      if (alias !== caminho) await cacheSite.put(urlAlias, imagem);
+      await cacheDados.put(url, imagem.clone());
+      if (alias !== caminho) await cacheDados.put(urlAlias, imagem);
     }
-    else if (obrigatorio || imagem.status !== 404) throw new Error(`Retrato ${caminho}: HTTP ${imagem.status}`);
+    else throw new Error(`Retrato ${caminho}: HTTP ${imagem.status}`);
   }
 }
 
@@ -119,7 +135,13 @@ async function atualizar(notificar) {
   if (!itens.length) throw new Error("Os dados de RPG ainda não foram publicados neste repositório");
   const anterior = await snapshot();
   if (anterior && anterior.sha === arvore.sha && await caches.has(anterior.cache)) {
-    await atualizarRetratos(arvore.tree, anterior.tree, await caches.open(anterior.cache));
+    const cache = await caches.open(anterior.cache);
+    await atualizarRetratos(arvore.tree, anterior.tree, cache, cache, arvore.sha);
+    if (!anterior.retratosNoSnapshot) {
+      const meta = await caches.open(META);
+      await meta.put(chaveMeta, new Response(JSON.stringify({ ...anterior, retratosNoSnapshot: true }),
+        { headers: { "Content-Type": "application/json" } }));
+    }
     return;
   }
   const nomeCache = `${PREFIXO}${arvore.sha}`;
@@ -148,9 +170,9 @@ async function atualizar(notificar) {
       }
     }));
     if (erroDownload) throw erroDownload;
-    await atualizarRetratos(arvore.tree, anterior?.tree, cache);
+    await atualizarRetratos(arvore.tree, anterior?.tree, cache, antigo, arvore.sha);
     const meta = await caches.open(META);
-    await meta.put(chaveMeta, new Response(JSON.stringify({ sha: arvore.sha, tree: arvore.tree, cache: nomeCache }),
+    await meta.put(chaveMeta, new Response(JSON.stringify({ sha: arvore.sha, tree: arvore.tree, cache: nomeCache, retratosNoSnapshot: true }),
       { headers: { "Content-Type": "application/json" } }));
   } catch (erro) {
     if (!anterior || anterior.cache !== nomeCache) await caches.delete(nomeCache);
@@ -248,6 +270,7 @@ self.addEventListener("fetch", (evento) => {
       const diretoriosRetratos = ["imagensPersonagens", "imagens/personagens", "imagens/npcs"];
       const diretorioRetrato = diretoriosRetratos.find((diretorio) =>
         url.pathname.startsWith(new URL(`rpg/${diretorio}/`, self.registration.scope).pathname));
+      let exigirRetratoSnapshot = false;
       if (diretorioRetrato) {
         const prefixo = new URL(`rpg/${diretorioRetrato}/`, self.registration.scope).pathname;
         const nome = url.pathname.slice(prefixo.length);
@@ -257,7 +280,9 @@ self.addEventListener("fetch", (evento) => {
           const antigo = diretorioRetrato === "imagens/npcs" ? `rpg/imagensPersonagens/${nome}` : caminhoImagem;
           const sincronizado = dados?.tree.some((item) => item.type === "blob" && (item.path === caminhoImagem || item.path === antigo));
           if (sincronizado) {
-            const salva = await cache.match(chave);
+            const cacheDados = await caches.open(dados.cache);
+            exigirRetratoSnapshot = Boolean(dados.retratosNoSnapshot);
+            const salva = await cacheDados.match(chave) || (!exigirRetratoSnapshot && await cache.match(chave));
             if (salva) return salva;
           }
         }
@@ -267,7 +292,7 @@ self.addEventListener("fetch", (evento) => {
         if (resposta.ok) await cache.put(chave, resposta.clone());
         return resposta;
       } catch (erro) {
-        const salva = await cache.match(chave);
+        const salva = !exigirRetratoSnapshot && await cache.match(chave);
         if (salva) return salva;
         throw erro;
       }

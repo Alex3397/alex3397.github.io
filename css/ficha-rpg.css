@@ -520,10 +520,6 @@
   color: #c6c2b9;
 }
 
-.menu-ficha-dialog-status:empty {
-  display: none;
-}
-
 .menu-ficha-select-label {
   margin-top: 8px;
   color: #dfc06c;
@@ -566,9 +562,15 @@
 }
 
 .menu-ficha-dialog-status {
-  min-height: 1.5em;
+  height: 3.5em;
+  overflow: auto;
+  overflow-wrap: anywhere;
   margin: 0;
   font-size: 14px;
+}
+
+.menu-ficha-dialog-status:empty {
+  visibility: hidden;
 }
 
 .menu-ficha-dialog-retry,
@@ -1379,7 +1381,7 @@
 }
 
 .com-retrato .envoltoria-retrato::after {
-  inset: 0 -6% 0 0;
+  inset: 0 -12% 0 0;
   background: linear-gradient(200deg, rgb(var(--cor-aura-secundaria, 83, 0, 18)) 15%, rgb(var(--tema-principal, 83, 0, 18)) 85%);
   -webkit-mask: url("../rpg/imagens/rituais/aura-raios.svg?v=4") center / 100% 100% no-repeat;
   mask: url("../rpg/imagens/rituais/aura-raios.svg?v=4") center / 100% 100% no-repeat;

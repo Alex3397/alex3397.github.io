@@ -1,0 +1,9 @@
+{
+  "nome": "Lanterna Tática / Lampião",
+  "descricao": "Ilumina ambientes escuros, anulando penalidades de visão.",
+  "categoria": "ferramenta",
+  "empilhavel": false,
+  "peso": 0.7,
+  "largura": 1,
+  "altura": 2
+}

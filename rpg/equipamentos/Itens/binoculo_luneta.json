@@ -1,0 +1,9 @@
+{
+  "nome": "Binóculo / Luneta",
+  "descricao": "Reconhecimento de área à distância sem se expor.",
+  "categoria": "ferramenta",
+  "empilhavel": false,
+  "peso": 0.8,
+  "largura": 1,
+  "altura": 2
+}

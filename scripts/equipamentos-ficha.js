@@ -2,17 +2,105 @@ const equipamentosFicha = (() => {
   class ErroDadosDano extends Error {}
   const camposComuns = ["nome", "bonus", "efeito", "dano", "rodadas", "resistencia"];
   const campos = { armas: camposComuns, rituais: camposComuns, armaduras: camposComuns };
-  const diretorios = { armas: "Armas", rituais: "Rituais", armaduras: "Armaduras" };
+  const diretorios = { armas: "Armas", rituais: "Rituais", habilidades: "Habilidades", armaduras: "Armaduras", itens: "Itens", mochilas: "Mochilas", rigs: "Rigs" };
   const api = "https://api.github.com/repos/Alex3397/alex3397.github.io/contents/rpg/equipamentos";
   const arquivosBrutos = "https://raw.githubusercontent.com/Alex3397/alex3397.github.io/master/rpg/equipamentos";
   const origensCatalogo = new WeakMap();
+  const slotsArmadura = ["cabeca", "tronco", "pernas"];
 
   function imagemValida(imagem) {
-    return imagem === undefined || /^data:image\/(?:png|jpeg|webp|gif);base64,[a-z0-9+/=\r\n]+$/i.test(imagem);
+    if (imagem === undefined) return true;
+    if (typeof imagem !== "string") return false;
+    if (/^data:image\/(?:png|jpeg|webp|gif);base64,[a-z0-9+/=\r\n]+$/i.test(imagem)) return true;
+    return /^imagens\/(?:armadura|mochilas|armas|itens)\/(?:[\p{L}\p{N} _().-]+\/)*[\p{L}\p{N} _().-]+\.(?:png|jpe?g|webp|gif)$/iu.test(imagem)
+      && !imagem.split("/").some((parte) => parte === "." || parte === "..");
   }
 
   function vazio() {
     return { armas: [], rituais: [], armaduras: [], armaduraEquipada: null, defesaSemArmadura: "" };
+  }
+
+  function compativeisColete(colete, armaduraEquipada) {
+    return !(colete?.equipado && colete.armaduraEmbutida && armaduraEquipada != null);
+  }
+
+  function transicaoColete(anterior, novo, armaduraEquipada, defesa, defesaSemArmadura) {
+    if (!compativeisColete(novo, armaduraEquipada)) {
+      throw new Error("Desequipe a armadura antes de equipar este colete tático.");
+    }
+    const protegia = Boolean(anterior?.equipado && anterior.armaduraEmbutida);
+    const protege = Boolean(novo?.equipado && novo.armaduraEmbutida);
+    const base = !protegia && protege ? defesa : defesaSemArmadura;
+    return { defesaSemArmadura: base, defesa: protege ? String(novo.reducaoDano) : protegia ? base : defesa };
+  }
+
+  function slotArmadura(item) {
+    return item.slot === undefined ? "tronco" : item.slot;
+  }
+
+  function selecaoArmadurasLegada(dados) {
+    if (!valido(dados) || dados === undefined) throw new Error("Os equipamentos da ficha são inválidos.");
+    return dados.armadurasEquipadas
+      ? { ...dados.armadurasEquipadas }
+      : { cabeca: null, tronco: dados.armaduraEquipada, pernas: null };
+  }
+
+  function definirSelecao(dados, selecao) {
+    return { ...dados, armaduraEquipada: selecao.tronco, armadurasEquipadas: { ...selecao } };
+  }
+
+  function removerArmadura(dados, indice) {
+    const selecao = selecaoArmadurasLegada(dados);
+    for (const slot of slotsArmadura) {
+      if (selecao[slot] === indice) selecao[slot] = null;
+      else if (selecao[slot] !== null && selecao[slot] > indice) selecao[slot]--;
+    }
+    return definirSelecao({ ...dados, armaduras: dados.armaduras.filter((_, i) => i !== indice) }, selecao);
+  }
+
+  function temProtecao(selecao, colete) {
+    return slotsArmadura.some((slot) => selecao[slot] !== null)
+      || Boolean(colete?.equipado && colete.armaduraEmbutida);
+  }
+
+  function resumoArmaduras(dados, selecao, colete = null) {
+    if (!valido(dados) || dados === undefined || !selecao || typeof selecao !== "object"
+      || Array.isArray(selecao) || Object.keys(selecao).length !== slotsArmadura.length) {
+      throw new Error("A seleção de armaduras é inválida.");
+    }
+    let reducaoDano = 0;
+    let bonusPericias = 0;
+    let passosPenalidade = 0;
+    let pesoPecas = 0;
+    for (const slot of slotsArmadura) {
+      const indice = selecao[slot];
+      if (indice === null) continue;
+      if (!Number.isInteger(indice) || indice < 0 || !dados.armaduras[indice]
+        || slotArmadura(dados.armaduras[indice]) !== slot) {
+        throw new Error("A peça selecionada não corresponde ao espaço de armadura.");
+      }
+      const item = dados.armaduras[indice];
+      const rd = item.reducaoDano === undefined ? Number(item.bonus) : item.reducaoDano;
+      const peso = item.peso === undefined ? 1 : item.peso;
+      if (!Number.isSafeInteger(rd) || rd < 0 || typeof peso !== "number" || !Number.isFinite(peso) || peso < 0) {
+        throw new Error("A redução de dano ou o peso da peça é inválido.");
+      }
+      reducaoDano += rd;
+      pesoPecas += peso;
+      if (item.categoriaPeso === "leve") bonusPericias += item.bonusPericias || 0;
+      if (item.categoriaPeso === "pesada") passosPenalidade += 1;
+    }
+    if (colete?.equipado && colete.armaduraEmbutida) {
+      if (selecao.tronco !== null) throw new Error("O colete blindado ocupa o espaço de tronco.");
+      if (!Number.isSafeInteger(colete.reducaoDano) || colete.reducaoDano < 0) {
+        throw new Error("A redução de dano do colete é inválida.");
+      }
+      reducaoDano += colete.reducaoDano;
+    }
+    if (!Number.isSafeInteger(reducaoDano) || !Number.isSafeInteger(bonusPericias) || !Number.isFinite(pesoPecas)) {
+      throw new Error("Os atributos das armaduras excedem o limite suportado.");
+    }
+    return { reducaoDano, bonusPericias, passosPenalidade, pesoPecas };
   }
 
   function novoFormato(tipo, item) {
@@ -50,6 +138,9 @@ const equipamentosFicha = (() => {
     if (!Object.entries(campos).every(([tipo, nomes]) => Array.isArray(dados[tipo])
       && dados[tipo].every((item) => item && typeof item === "object" && !Array.isArray(item)
         && typeof item.nome === "string" && imagemValida(item.imagem)
+        && (tipo !== "armaduras" || ((item.slot === undefined || slotsArmadura.includes(item.slot))
+          && (item.categoriaPeso === undefined || ["leve", "normal", "pesada"].includes(item.categoriaPeso))
+          && numero(item.bonusPericias, true)))
         && (!(novoFormato(tipo, item) || tipo === "rituais") || formatoPublico(tipo, item))
         && (item.bonus !== undefined
           || (tipo === "armas" && item.dano && typeof item.dano === "object")
@@ -66,8 +157,15 @@ const equipamentosFicha = (() => {
           .every((nome) => item[nome] === undefined || typeof item[nome] === "string")))) return false;
     if (typeof dados.defesaSemArmadura !== "string"
       || (dados.defesaSemArmadura !== "" && !Number.isFinite(Number(dados.defesaSemArmadura)))) return false;
-    return dados.armaduraEquipada === null || (Number.isInteger(dados.armaduraEquipada)
-      && dados.armaduraEquipada >= 0 && dados.armaduraEquipada < dados.armaduras.length);
+    if (!(dados.armaduraEquipada === null || (Number.isInteger(dados.armaduraEquipada)
+      && dados.armaduraEquipada >= 0 && dados.armaduraEquipada < dados.armaduras.length))) return false;
+    if (dados.armadurasEquipadas === undefined) return true;
+    const selecao = dados.armadurasEquipadas;
+    return Boolean(selecao && typeof selecao === "object" && !Array.isArray(selecao)
+      && Object.keys(selecao).length === slotsArmadura.length && selecao.tronco === dados.armaduraEquipada
+      && slotsArmadura.every((slot) => selecao[slot] === null || (Number.isInteger(selecao[slot])
+        && selecao[slot] >= 0 && dados.armaduras[selecao[slot]]
+        && slotArmadura(dados.armaduras[selecao[slot]]) === slot)));
   }
 
   function interpretarDano(expressao) {
@@ -248,8 +346,9 @@ const equipamentosFicha = (() => {
     return linhas;
   }
 
-  async function carregarCatalogo(tipo, buscar = fetch) {
+  async function carregarCatalogo(tipo, buscar = fetch, validarItem) {
     if (!diretorios[tipo]) throw new Error("Tipo de catálogo desconhecido.");
+    if (!campos[tipo] && typeof validarItem !== "function") throw new Error("O catálogo precisa de um validador.");
     async function json(url) {
       const resposta = await buscar(url, { headers: { Accept: "application/vnd.github+json" } });
       if (!resposta.ok) throw new Error(`GitHub respondeu HTTP ${resposta.status}.`);
@@ -265,32 +364,43 @@ const equipamentosFicha = (() => {
       const entradaPasta = raiz.find((entrada) => entrada.name === pasta);
       if (!entradaPasta) continue;
       if (entradaPasta.type !== "dir") throw new Error(`${pasta} não é uma pasta do catálogo.`);
-      const arquivos = await json(`${api}/${pasta}`);
-      if (!Array.isArray(arquivos)) throw new Error(`Resposta inválida da pasta ${pasta}.`);
-      for (const arquivo of arquivos) {
-        if (arquivo.type !== "file" || typeof arquivo.name !== "string" || !/\.json$/i.test(arquivo.name)) continue;
-        const caminho = `${pasta}/${arquivo.name}`;
-        if (caminhos.has(caminho)) continue;
-        caminhos.add(caminho);
-        let item;
-        try {
-          item = await json(`${arquivosBrutos}/${pasta}/${encodeURIComponent(arquivo.name)}`);
-        } catch (erro) {
-          throw new Error(`Erro ao ler ${caminho}: ${erro.message}`);
+      async function lerPasta(caminhoPasta) {
+        const arquivos = await json(`${api}/${caminhoPasta.split("/").map(encodeURIComponent).join("/")}`);
+        if (!Array.isArray(arquivos)) throw new Error(`Resposta inválida da pasta ${caminhoPasta}.`);
+        for (const arquivo of arquivos) {
+          if (pasta === "Armaduras" && caminhoPasta === pasta && arquivo.type === "dir"
+              && ["Capacetes", "Pernas", "Coletes"].includes(arquivo.name)) {
+            await lerPasta(`${pasta}/${arquivo.name}`);
+            continue;
+          }
+          if (arquivo.type !== "file" || typeof arquivo.name !== "string" || !/\.json$/i.test(arquivo.name)) continue;
+          if (arquivo.name.includes("/") || arquivo.name.includes("\\")) throw new Error(`Nome inválido em ${caminhoPasta}.`);
+          const caminho = `${caminhoPasta}/${arquivo.name}`;
+          if (caminhos.has(caminho)) continue;
+          caminhos.add(caminho);
+          let item;
+          try {
+            item = await json(`${arquivosBrutos}/${caminho.split("/").map(encodeURIComponent).join("/")}`);
+          } catch (erro) {
+            throw new Error(`Erro ao ler ${caminho}: ${erro.message}`);
+          }
+          if (tipo === "rituais" && pasta === "Habilidades" && item && typeof item === "object" && !Array.isArray(item)
+            && !novoFormato("rituais", item)) continue;
+          if (!item || !(validarItem ? validarItem(item) : valido({ ...vazio(), [tipo]: [item] }))) {
+            throw new Error(`Item inválido no catálogo: ${caminho}.`);
+          }
+          origensCatalogo.set(item, caminho);
+          itens.push(item);
         }
-        if (pasta === "Habilidades" && item && typeof item === "object" && !Array.isArray(item)
-          && !novoFormato("rituais", item)) continue;
-        if (!item || !valido({ ...vazio(), [tipo]: [item] })) {
-          throw new Error(`Item inválido no catálogo: ${caminho}.`);
-        }
-        origensCatalogo.set(item, caminho);
-        itens.push(item);
       }
+      await lerPasta(pasta);
     }
     return itens;
   }
 
-  return { campos, vazio, valido, interpretarDano, resumirDados, rolarDano, unificarDados, dadosCombinadosLegados, dadosRolagem,
+  return { campos, vazio, valido, compativeisColete, transicaoColete, slotArmadura, selecaoArmadurasLegada,
+    definirSelecao, removerArmadura, temProtecao, resumoArmaduras,
+    interpretarDano, resumirDados, rolarDano, unificarDados, dadosCombinadosLegados, dadosRolagem,
     carregarCatalogo, origemCatalogo: (item) => origensCatalogo.get(item), novoFormato, imagemValida, detalhesInformativos, resumoEquipamento, efeitosRitualLegado, bonusTeste, ErroDadosDano };
 })();
 
@@ -383,7 +493,7 @@ function criarCampoDadosDano(item, aoAlterar, rotulo = "Dados de dano ou cura") 
     return campo;
 }
 
-function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa }) {
+function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa, aoGuardar }) {
   const nomes = { armas: "Armas", rituais: "Rituais", armaduras: "Armaduras" };
   const singular = { armas: "Arma", rituais: "Ritual", armaduras: "Armadura" };
   const rotulos = {
@@ -394,23 +504,32 @@ function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa
   const leiturasImagem = new WeakMap();
   const rituaisDosItens = new WeakMap();
   const status = raiz.querySelector(".status-equipamentos");
-  const seletorArmadura = raiz.querySelector(".armadura-equipada");
+  const seletoresArmadura = {
+    cabeca: raiz.querySelector(".armadura-equipada-cabeca"),
+    tronco: raiz.querySelector(".armadura-equipada"),
+    pernas: raiz.querySelector(".armadura-equipada-pernas")
+  };
+  const resumoArmaduras = raiz.querySelector(".resumo-armaduras");
   let dados = equipamentosFicha.vazio();
+  let colete = null;
+  const selecaoAtual = () => dados.armadurasEquipadas || { cabeca: null, tronco: dados.armaduraEquipada, pernas: null };
 
   // Ao acrescentar campos ao formato público, atualize modelo, camposNovos e a validação de equipamentosFicha.
   const modelos = {
     armas: () => ({ nome: "", descricao: "", categoria: "", pericia: "", alcance: "",
-      dano: { dados: "", tipo: "", bonus: 0 }, propriedades: [], porcentagemRouboVida: 0, peso: 0, preco: 0 }),
+      dano: { dados: "", tipo: "", bonus: 0 }, propriedades: [], porcentagemRouboVida: 0, peso: 0, largura: 1, altura: 1, preco: 0 }),
     rituais: () => ({ nome: "", custo: 0, resistencia: null, descricao: "", isDano: false, isCura: false,
       quantidadeDadosDano: 0, quantidadeDadosCura: 0, tipoDados: "", tipoDadosCura: "", bonusArmadura: 0, bonusDano: 0,
       bonusCura: 0, efeito: "", duracao: "", bonusPericia: { nome: "", bonus: 0 }, bonusAtributo: { nome: "", bonus: 0 } }),
-    armaduras: () => ({ nome: "", descricao: "", categoria: "", reducaoDano: 0, caracteristicas: [], penalidades: [], peso: 0, preco: 0 })
+    armaduras: () => ({ nome: "", descricao: "", categoria: "", slot: "tronco", categoriaPeso: "normal", bonusPericias: 0,
+      reducaoDano: 0, caracteristicas: [], penalidades: [], peso: 0, largura: 1, altura: 1, preco: 0 })
   };
   const camposNovos = {
     armas: [["nome", "Nome"], ["descricao", "Descrição", "texto"], ["categoria", "Categoria"], ["pericia", "Perícia"],
       ["alcance", "Alcance"], ["dano.dados", "Dados de dano", "dados"], ["dano.tipo", "Tipo de dano"],
       ["dano.bonus", "Bônus de dano", "numero"], ["propriedades", "Propriedades (uma por linha)", "lista"],
-      ["porcentagemRouboVida", "Roubo de vida (%)", "numero"], ["peso", "Peso", "numero"]],
+      ["porcentagemRouboVida", "Roubo de vida (%)", "numero"], ["peso", "Peso", "numero"],
+      ["largura", "Largura (células)", "dimensao"], ["altura", "Altura (células)", "dimensao"]],
     rituais: [["nome", "Nome"], ["descricao", "Descrição", "texto"], ["custo", "Custo", "numero"],
       ["resistencia.teste", "Teste de resistência"], ["resistencia.dificuldade", "Dificuldade da resistência", "numeroOpcional"],
       ["isDano", "Causa dano", "booleano"], ["isCura", "Causa cura", "booleano"],
@@ -422,26 +541,34 @@ function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa
       ["bonusAtributo.bonus", "Bônus de atributo", "numero"], ["efeito", "Efeito", "texto"], ["duracao", "Duração"]],
     armaduras: [["nome", "Nome"], ["descricao", "Descrição", "texto"], ["categoria", "Categoria"],
       ["reducaoDano", "Redução de dano / Defesa", "numero"], ["caracteristicas", "Características (uma por linha)", "lista"],
-      ["penalidades", "Penalidades (uma por linha)", "lista"], ["peso", "Peso", "numero"]]
+      ["penalidades", "Penalidades (uma por linha)", "lista"], ["peso", "Peso", "numero"],
+      ["largura", "Largura (células)", "dimensao"], ["altura", "Altura (células)", "dimensao"]]
   };
   const novoFormato = equipamentosFicha.novoFormato;
 
   function atualizarDefesa() {
-    const equipada = dados.armaduraEquipada !== null;
+    const selecao = selecaoAtual();
+    const equipada = equipamentosFicha.temProtecao(selecao, colete);
     if (defesa.tagName === "INPUT") defesa.readOnly = equipada;
-    if (equipada) {
-      const armadura = dados.armaduras[dados.armaduraEquipada];
-      defesa.value = armadura.reducaoDano === undefined ? armadura.bonus : armadura.reducaoDano;
+    if (equipamentosFicha.valido(dados)) {
+      const resumo = equipamentosFicha.resumoArmaduras(dados, selecao, colete);
+      if (equipada) defesa.value = resumo.reducaoDano;
+      resumoArmaduras.textContent = `RD total: ${resumo.reducaoDano} · Bônus: +${resumo.bonusPericias} Furt/Atl/Acr/Vig · Penalidade: -${resumo.passosPenalidade} passo(s)`;
+    } else {
+      resumoArmaduras.textContent = "Corrija os dados inválidos da armadura para atualizar o resumo.";
     }
     aoAtualizarDefesa();
   }
 
   function atualizarSeletor() {
-    seletorArmadura.replaceChildren(new Option("Nenhuma armadura", ""));
-    dados.armaduras.forEach((item, indice) => {
-      seletorArmadura.add(new Option(item.nome || `Armadura ${indice + 1}`, String(indice)));
+    const selecao = selecaoAtual();
+    Object.entries(seletoresArmadura).forEach(([slot, seletor]) => {
+      seletor.replaceChildren(new Option("Nenhuma armadura", ""));
+      dados.armaduras.forEach((item, indice) => {
+        if (equipamentosFicha.slotArmadura(item) === slot) seletor.add(new Option(item.nome || `Armadura ${indice + 1}`, String(indice)));
+      });
+      seletor.value = selecao[slot] === null ? "" : String(selecao[slot]);
     });
-    seletorArmadura.value = dados.armaduraEquipada === null ? "" : String(dados.armaduraEquipada);
   }
 
   function criarItem(tipo, item, indice) {
@@ -471,11 +598,13 @@ function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa
     resumoValores.className = "resumo-equipamento";
     const abrir = document.createElement("button");
     const remover = document.createElement("button");
+    let guardar;
     function atualizarResumo() {
       titulo.textContent = item.nome || `${singular[tipo]} ${indice + 1}`;
       abrir.textContent = `Detalhes de ${titulo.textContent}`;
       abrir.setAttribute("aria-label", abrir.textContent);
       remover.setAttribute("aria-label", `Remover ${titulo.textContent} da ficha`);
+      if (guardar) guardar.setAttribute("aria-label", `Guardar ${titulo.textContent} na mochila`);
       resumoValores.replaceChildren(...equipamentosFicha.resumoEquipamento(tipo, item).map(([nome, valor]) => {
         const entrada = document.createElement("div");
         const rotulo = document.createElement("dt");
@@ -540,6 +669,22 @@ function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa
     const acoes = document.createElement("div");
     acoes.className = "acoes-equipamento";
     acoes.append(abrir, remover);
+    if (tipo !== "rituais") {
+      guardar = document.createElement("button");
+      guardar.type = "button";
+      guardar.className = "guardar-equipamento";
+      guardar.textContent = "Guardar na mochila";
+      guardar.setAttribute("aria-label", `Guardar ${item.nome || singular[tipo]} na mochila`);
+      guardar.addEventListener("click", () => {
+        try {
+          aoGuardar(tipo === "armas" ? "arma" : "armadura", indice);
+          status.textContent = "";
+        } catch (erro) {
+          status.textContent = erro.message;
+        }
+      });
+      acoes.append(guardar);
+    }
     bloco.append(acoes, detalhes);
 
     const labelImagem = document.createElement("label");
@@ -602,10 +747,44 @@ function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa
       const marcar = document.createElement("input");
       marcar.type = "checkbox";
       marcar.className = "marcar-armadura-equipada";
-      marcar.checked = dados.armaduraEquipada === indice;
-      marcar.addEventListener("change", () => selecionarArmadura(marcar.checked ? indice : null));
+      marcar.checked = Object.values(selecaoAtual()).includes(indice);
+      const erroArmadura = document.createElement("p");
+      erroArmadura.setAttribute("role", "status");
+      marcar.addEventListener("change", () => {
+        if (!selecionarArmadura(equipamentosFicha.slotArmadura(item), marcar.checked ? indice : null)) erroArmadura.textContent = status.textContent;
+      });
       label.append(marcar, document.createTextNode("Equipada"));
-      camposItem.append(label);
+      camposItem.append(label, erroArmadura);
+      const labelSlot = document.createElement("label");
+      labelSlot.textContent = "Espaço da armadura";
+      const campoSlot = document.createElement("select");
+      [["cabeca", "Cabeça"], ["tronco", "Tronco"], ["pernas", "Pernas"]].forEach(([valor, texto]) => campoSlot.add(new Option(texto, valor)));
+      campoSlot.value = equipamentosFicha.slotArmadura(item);
+      campoSlot.addEventListener("change", () => {
+        if (Object.values(selecaoAtual()).includes(indice)) {
+          campoSlot.value = equipamentosFicha.slotArmadura(item);
+          erroArmadura.textContent = "Desequipe a peça antes de mudar seu espaço.";
+          return;
+        }
+        item.slot = campoSlot.value;
+        erroArmadura.textContent = "";
+        atualizarSeletor();
+        aoAlterar();
+      });
+      labelSlot.append(campoSlot);
+      const labelCategoria = document.createElement("label");
+      labelCategoria.textContent = "Categoria de peso";
+      const campoCategoria = document.createElement("select");
+      [["normal", "Normal"], ["leve", "Leve"], ["pesada", "Pesada"]].forEach(([valor, texto]) => campoCategoria.add(new Option(texto, valor)));
+      campoCategoria.value = item.categoriaPeso || "normal";
+      campoCategoria.addEventListener("change", () => {
+        item.categoriaPeso = campoCategoria.value;
+        atualizarDefesa();
+        aoAlterar();
+      });
+      labelCategoria.append(campoCategoria);
+      camposItem.append(labelSlot, labelCategoria);
+      criarCamposNovos([["bonusPericias", "Bônus de perícias (peça leve)", "numero"]]);
     }
 
     if (tipo === "rituais" && !novoFormato(tipo, item)) {
@@ -665,28 +844,28 @@ function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa
           entrada.type = "checkbox";
           entrada.checked = Boolean(obter());
         } else {
-          if (formato === "numero" || formato === "numeroOpcional") {
+          if (formato === "numero" || formato === "numeroOpcional" || formato === "dimensao") {
             entrada.type = "number";
-            entrada.min = "0";
+            entrada.min = formato === "dimensao" ? "1" : "0";
             if (caminho.startsWith("quantidadeDados") || caminho === "porcentagemRouboVida") entrada.max = "100";
             entrada.step = ["peso", "preco"].includes(caminho) ? "any" : "1";
-            entrada.required = formato === "numero";
+            entrada.required = formato !== "numeroOpcional";
           }
           entrada.value = formato === "lista" && Array.isArray(obter()) ? obter().join("\n")
-            : (obter() === undefined || obter() === null ? (formato === "numero" ? 0 : "") : obter());
+            : (obter() === undefined || obter() === null ? (formato === "dimensao" || caminho === "peso" ? 1 : formato === "numero" ? 0 : "") : obter());
         }
         entrada.addEventListener("input", () => {
           let valor = entrada.value;
           if (formato === "booleano") valor = entrada.checked;
           else if (formato === "lista") valor = entrada.value.split("\n").map((linha) => linha.trim()).filter(Boolean);
-          else if (formato === "numero" || formato === "numeroOpcional") valor = entrada.value === "" ? null : Number(entrada.value);
+          else if (formato === "numero" || formato === "numeroOpcional" || formato === "dimensao") valor = entrada.value === "" ? null : Number(entrada.value);
           if (formato === "numeroOpcional" && valor === null) {
             if (partes.length === 1) delete item[partes[0]];
             else if (item[partes[0]] && typeof item[partes[0]] === "object") delete item[partes[0]][partes[1]];
           } else definir(valor);
           atualizarResumo();
           if (tipo === "armaduras" && caminho === "nome") atualizarSeletor();
-          if (tipo === "armaduras" && caminho === "reducaoDano" && dados.armaduraEquipada === indice) atualizarDefesa();
+          if (tipo === "armaduras" && ["reducaoDano", "bonusPericias"].includes(caminho)) atualizarDefesa();
           aoAlterar();
         });
         label.append(entrada);
@@ -737,7 +916,7 @@ function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa
         item[campo] = entrada.value;
         atualizarResumo();
         if (tipo === "armaduras" && campo === "nome") atualizarSeletor();
-        if (tipo === "armaduras" && campo === "bonus" && dados.armaduraEquipada === indice) atualizarDefesa();
+        if (tipo === "armaduras" && campo === "bonus") atualizarDefesa();
         status.textContent = campo === "bonus" && !entrada.validity.valid ? "Informe um bônus inteiro não negativo." : "";
         aoAlterar();
       });
@@ -756,6 +935,10 @@ function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa
       }, tipo === "rituais" ? "Dados de cura" : "Dados adicionais legados (somados ao dano)"));
     }
 
+    if (!novoFormato(tipo, item) && tipo !== "rituais") {
+      criarCamposNovos([["peso", "Peso", "numero"], ["largura", "Largura (células)", "dimensao"], ["altura", "Altura (células)", "dimensao"]]);
+    }
+
     if (tipo === "rituais" && !novoFormato(tipo, item)) {
       criarCamposNovos([
         ["descricao", "Descrição", "texto"], ["custo", "Custo", "numeroOpcional"],
@@ -772,13 +955,11 @@ function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa
     remover.textContent = "Remover da ficha";
     remover.addEventListener("click", () => {
       if (!confirm(`Remover ${titulo.textContent} da ficha?`)) return;
-      if (tipo === "armaduras" && dados.armaduraEquipada === indice) {
-        defesa.value = dados.defesaSemArmadura;
-        dados.armaduraEquipada = null;
-      } else if (tipo === "armaduras" && dados.armaduraEquipada > indice) {
-        dados.armaduraEquipada -= 1;
-      }
-      dados[tipo].splice(indice, 1);
+      if (tipo === "armaduras") {
+        const estavaEquipada = Object.values(selecaoAtual()).includes(indice);
+        dados = equipamentosFicha.removerArmadura(dados, indice);
+        if (estavaEquipada && !equipamentosFicha.temProtecao(selecaoAtual(), colete)) defesa.value = dados.defesaSemArmadura;
+      } else dados[tipo].splice(indice, 1);
       renderizar();
       atualizarDefesa();
       aoAlterar();
@@ -851,23 +1032,49 @@ function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa
     raiz.querySelector(".grupos-equipamentos").append(secao);
   });
 
-  function selecionarArmadura(indice) {
-    if (dados.armaduraEquipada === null && indice !== null) dados.defesaSemArmadura = defesa.value;
-    dados.armaduraEquipada = indice;
-    if (dados.armaduraEquipada === null) defesa.value = dados.defesaSemArmadura;
-    seletorArmadura.value = indice === null ? "" : String(indice);
+  function selecionarArmadura(slot, indice) {
+    if (slot === "tronco" && !equipamentosFicha.compativeisColete(colete, indice)) {
+      status.textContent = "Desequipe o colete tático com armadura antes de equipar outra peça no tronco.";
+      atualizarSeletor();
+      listas.armaduras.querySelectorAll(".marcar-armadura-equipada").forEach((marcar, posicao) => {
+        marcar.checked = Object.values(selecaoAtual()).includes(posicao);
+      });
+      return false;
+    }
+    const anterior = selecaoAtual()[slot];
+    if (anterior !== null && anterior !== indice) {
+      try {
+        aoGuardar("armadura", anterior);
+      } catch (erro) {
+        status.textContent = erro.message;
+        atualizarSeletor();
+        listas.armaduras.querySelectorAll(".marcar-armadura-equipada").forEach((marcar, posicao) => {
+          marcar.checked = Object.values(selecaoAtual()).includes(posicao);
+        });
+        return false;
+      }
+      if (indice !== null && indice > anterior) indice -= 1;
+    }
+    status.textContent = "";
+    const selecao = { ...selecaoAtual() };
+    if (!equipamentosFicha.temProtecao(selecao, colete) && indice !== null) dados.defesaSemArmadura = defesa.value;
+    selecao[slot] = indice;
+    dados = equipamentosFicha.definirSelecao(dados, selecao);
+    if (!equipamentosFicha.temProtecao(selecao, colete)) defesa.value = dados.defesaSemArmadura;
+    atualizarSeletor();
     listas.armaduras.querySelectorAll(".marcar-armadura-equipada").forEach((marcar, posicao) => {
-      marcar.checked = posicao === indice;
+      marcar.checked = Object.values(selecao).includes(posicao);
     });
     atualizarDefesa();
     aoAlterar();
+    return true;
   }
 
-  seletorArmadura.addEventListener("change", () => {
-    selecionarArmadura(seletorArmadura.value === "" ? null : Number(seletorArmadura.value));
-  });
+  Object.entries(seletoresArmadura).forEach(([slot, seletor]) => seletor.addEventListener("change", () => {
+    selecionarArmadura(slot, seletor.value === "" ? null : Number(seletor.value));
+  }));
 
-  function carregar(novos) {
+  function carregar(novos, coleteSalvo = null) {
     if (!equipamentosFicha.valido(novos)) throw new Error("Os equipamentos da ficha são inválidos.");
     dados = novos === undefined ? equipamentosFicha.vazio() : {
       ...novos,
@@ -875,8 +1082,22 @@ function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa
       rituais: novos.rituais.map(equipamentosFicha.unificarDados),
       armaduras: novos.armaduras.map(equipamentosFicha.unificarDados)
     };
+    colete = coleteSalvo;
     status.textContent = "";
     renderizar();
+    atualizarDefesa();
+  }
+
+  function aplicarColete(novo) {
+    const selecao = selecaoAtual();
+    if (!equipamentosFicha.compativeisColete(novo, selecao.tronco)) {
+      throw new Error("Desequipe a armadura do tronco antes de equipar este colete tático.");
+    }
+    const tinhaProtecao = equipamentosFicha.temProtecao(selecao, colete);
+    const temProtecao = equipamentosFicha.temProtecao(selecao, novo);
+    if (!tinhaProtecao && temProtecao) dados.defesaSemArmadura = defesa.value;
+    if (tinhaProtecao && !temProtecao) defesa.value = dados.defesaSemArmadura;
+    colete = novo;
     atualizarDefesa();
   }
 
@@ -902,9 +1123,12 @@ function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa
   renderizar();
   return {
     carregar,
+    aplicarColete,
     podeSalvar,
     coletar: () => structuredClone(dados),
-    armaduraEquipada: () => dados.armaduraEquipada === null ? null : { ...dados.armaduras[dados.armaduraEquipada] },
+    resumoArmaduras: () => equipamentosFicha.resumoArmaduras(dados, selecaoAtual(), colete),
+    armaduraEquipada: () => dados.armaduraEquipada !== null ? { ...dados.armaduras[dados.armaduraEquipada] }
+      : colete?.equipado && colete.armaduraEmbutida ? { ...colete } : null,
     listarAtaque: () => [
       ...dados.armas.map((item) => ({ ...item, tipo: "Arma" })),
       ...dados.rituais.map((item) => ({ ...item, tipo: "Ritual" }))

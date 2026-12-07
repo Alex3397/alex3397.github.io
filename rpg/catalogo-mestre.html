@@ -5,15 +5,57 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Catálogo do mestre</title>
   <link rel="icon" type="image/svg+xml" href="../favicons/rpg/favicon.svg">
-  <link rel="stylesheet" href="../css/catalogo-mestre.css">
+  <link rel="stylesheet" href="../css/ficha-rpg.css?v=93">
+  <link rel="stylesheet" href="../css/catalogo-mestre.css?v=5">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=New+Rocker&display=swap" rel="stylesheet">
 </head>
 <body>
   <main>
     <a href="menu-ficha.html">← Voltar ao menu das fichas</a>
-    <h1>Catálogo do mestre</h1>
-    <p>Crie um recurso editando o modelo JSON e publique-o no repositório. Os catálogos são públicos.</p>
-    <p>Itens, mochilas e rigs ainda não estão integrados ao inventário da ficha.</p>
-    <form id="form-catalogo">
+    <header class="cabecalho-catalogo">
+      <p class="etiqueta-catalogo">Acervo do mestre</p>
+      <h1>Catálogo do mestre</h1>
+      <p>Explore equipamentos, habilidades e rituais. Veja os detalhes e escolha os objetos que deseja deixar no chão.</p>
+    </header>
+    <label for="token">Token do GitHub</label>
+    <input id="token" type="password" autocomplete="off" placeholder="Token com permissão de escrita no repositório">
+    <p>O token fica apenas nesta sessão do navegador e nunca é incluído no JSON publicado.</p>
+    <section aria-labelledby="titulo-catalogo">
+      <h2 id="titulo-catalogo">Catálogo de recursos</h2>
+      <p>São exibidos os recursos publicados no GitHub, separados por tipo.</p>
+      <div class="filtros-catalogo">
+        <label for="filtro-catalogo">Tipo
+          <select id="filtro-catalogo">
+            <option value="">Todos</option>
+            <option value="Habilidades">Habilidades</option>
+            <option value="Armas">Armas</option>
+            <option value="Rituais">Rituais</option>
+            <option value="Armaduras">Armaduras</option>
+            <option value="Mochilas">Mochilas</option>
+            <option value="Rigs">Coletes táticos</option>
+            <option value="Itens">Itens</option>
+          </select>
+        </label>
+        <label for="buscar-catalogo">Buscar
+          <input id="buscar-catalogo" type="search" placeholder="Nome do recurso">
+        </label>
+      </div>
+      <button id="atualizar-catalogo" type="button">Atualizar catálogo</button>
+      <p id="status-catalogo" role="status" aria-live="polite"></p>
+      <div id="cartoes-catalogo" class="cartoes-catalogo"></div>
+    </section>
+    <section aria-labelledby="titulo-chao">
+      <h2 id="titulo-chao">Itens no chão</h2>
+      <p>Selecione objetos físicos nos cartões ou nos detalhes para deixar uma unidade de cada no chão. Nomes e marcações são públicos.</p>
+      <p id="quantidade-chao">Nenhum item selecionado.</p>
+      <button id="publicar-chao" type="button">Publicar itens no chão</button>
+      <p id="status-chao" role="status" aria-live="polite"></p>
+    </section>
+    <details class="editor-catalogo">
+      <summary>Criar ou atualizar recurso</summary>
+      <form id="form-catalogo">
       <label for="tipo">Tipo de recurso</label>
       <select id="tipo">
         <option value="Itens">Item</option>
@@ -22,19 +64,29 @@
         <option value="Rituais">Ritual</option>
         <option value="Habilidades">Habilidade</option>
         <option value="Mochilas">Mochila</option>
-        <option value="Rigs">Rig</option>
+        <option value="Rigs">Colete tático</option>
       </select>
       <label for="dados">Dados do recurso (JSON)</label>
       <textarea id="dados" rows="20" spellcheck="false" required></textarea>
-      <label for="token">Token do GitHub</label>
-      <input id="token" type="password" autocomplete="off" placeholder="Token com permissão de escrita no repositório">
-      <p>O token fica apenas nesta sessão do navegador e nunca é incluído no JSON publicado.</p>
       <button id="publicar" type="submit">Publicar no GitHub</button>
       <p id="status" role="status" aria-live="polite"></p>
-    </form>
+      </form>
+    </details>
   </main>
-  <script src="../scripts/equipamentos-ficha.js?v=10" defer></script>
-  <script src="../scripts/sincronizacao-fichas.js?v=15" defer></script>
-  <script src="../scripts/catalogo-mestre.js" defer></script>
+  <dialog id="detalhes-catalogo" class="menu-ficha-dialog dialogo-detalhes-catalogo" aria-labelledby="titulo-detalhes-catalogo">
+    <div class="menu-ficha-dialog-conteudo">
+      <button id="fechar-detalhes-catalogo" class="menu-ficha-dialog-fechar" type="button" aria-label="Fechar detalhes">×</button>
+      <h2 id="titulo-detalhes-catalogo"></h2>
+      <img id="imagem-detalhes-catalogo" hidden alt="">
+      <div id="conteudo-detalhes-catalogo"></div>
+      <p id="aviso-detalhes-chao"></p>
+      <button id="selecionar-detalhes-chao" type="button">Selecionar para o chão</button>
+    </div>
+  </dialog>
+  <script src="../scripts/equipamentos-ficha.js?v=12" defer></script>
+  <script src="../scripts/inventario-ficha.js?v=8" defer></script>
+  <script src="../scripts/sincronizacao-fichas.js?v=17" defer></script>
+  <script src="../scripts/chao-ficha.js?v=2" defer></script>
+  <script src="../scripts/catalogo-mestre.js?v=6" defer></script>
 </body>
 </html>

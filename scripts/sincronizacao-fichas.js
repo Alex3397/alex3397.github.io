@@ -35,7 +35,8 @@ const sincronizacaoFichas = (() => {
     return hash("SHA-1", conjunto);
   }
 
-  function prepararCatalogo(dados, equipamentos) {
+  function prepararCatalogo(dados, equipamentos, inventario = typeof inventarioFicha !== "undefined"
+    ? inventarioFicha : typeof module !== "undefined" && module.exports ? require("./inventario-ficha.js") : null) {
     const itens = [];
     const perdas = [];
     const adicionar = (pasta, item) => {
@@ -76,8 +77,38 @@ const sincronizacaoFichas = (() => {
         return { quantidade: 0, tipo: "" };
       }
     };
+    const guardados = { armas: [], armaduras: [] };
+    if (dados.inventario !== undefined) {
+      if (!inventario || !inventario.valido(dados.inventario)) throw new Error("O inventário da ficha é inválido.");
+      for (const [tipo, pasta] of [["mochila", "Mochilas"], ["rig", "Rigs"]]) {
+        const container = dados.inventario[tipo];
+        if (!container?.equipado) continue;
+        const modelo = { nome: container.nome, descricao: container.descricao, peso: container.peso,
+          colunas: container.colunas, linhas: container.linhas,
+          largura: container.largura === undefined ? 2 : container.largura,
+          altura: container.altura === undefined ? 2 : container.altura,
+          ...(container.imagem === undefined ? {} : { imagem: container.imagem }),
+          ...(tipo === "rig" ? { armaduraEmbutida: container.armaduraEmbutida, reducaoDano: container.reducaoDano } : {}) };
+        inventario.trocarModelo(null, modelo, tipo);
+        adicionar(pasta, modelo);
+        for (const entrada of container.itens) {
+          if (entrada.tipo === "item") {
+            if (!inventario.itemCatalogoValido(entrada.item)) {
+              throw new Error(`O item "${entrada.item.nome}" não pode ser publicado no catálogo; revise seus campos.`);
+            }
+            adicionar("Itens", structuredClone(entrada.item));
+          } else if (entrada.tipo === "arma" || entrada.tipo === "armadura") {
+            guardados[entrada.tipo === "arma" ? "armas" : "armaduras"].push(entrada.item);
+          } else {
+            const modeloGuardado = structuredClone(entrada.item);
+            inventario.trocarModelo(null, modeloGuardado, entrada.tipo);
+            adicionar(entrada.tipo === "mochila" ? "Mochilas" : "Rigs", modeloGuardado);
+          }
+        }
+      }
+    }
     for (const [tipo, pasta] of [["armas", "Armas"], ["rituais", "Rituais"], ["armaduras", "Armaduras"]]) {
-      for (const original of dados.equipamentos?.[tipo] || []) {
+      for (const original of [...(dados.equipamentos?.[tipo] || []), ...(guardados[tipo] || [])]) {
         if (!original.nome.trim()) continue;
         let item;
         const formatoAtual = tipo === "rituais" ? original.isDano !== undefined || original.isCura !== undefined
@@ -128,6 +159,9 @@ const sincronizacaoFichas = (() => {
               bonusPericia: original.bonusPericia || { nome: "", bonus: 0 },
               bonusAtributo: original.bonusAtributo || { nome: "", bonus: 0 } };
           }
+          for (const campo of ["imagem", "largura", "altura", ...(tipo === "armaduras" ? ["slot", "categoriaPeso", "bonusPericias"] : [])]) {
+            if (original[campo] !== undefined) item[campo] = structuredClone(original[campo]);
+          }
         }
         if (!equipamentos.valido({ ...equipamentos.vazio(), [tipo]: [item] })) {
           throw new Error(`O equipamento "${original.nome}" não pode ser publicado no catálogo; revise seus campos.`);
@@ -160,10 +194,12 @@ const sincronizacaoFichas = (() => {
       adicionar("Habilidades", item);
     }
     const unicos = new Map();
+    const canonico = (valor) => Array.isArray(valor) ? valor.map(canonico)
+      : valor && typeof valor === "object" ? Object.fromEntries(Object.keys(valor).sort().map((chave) => [chave, canonico(valor[chave])])) : valor;
     for (const entrada of itens) {
       const chave = `${entrada.pasta}/${entrada.nome}`;
       const anterior = unicos.get(chave);
-      if (anterior && JSON.stringify(anterior.item) !== JSON.stringify(entrada.item)) {
+      if (anterior && JSON.stringify(canonico(anterior.item)) !== JSON.stringify(canonico(entrada.item))) {
         throw new Error(`Há itens diferentes com o mesmo nome no catálogo: "${entrada.item.nome}".`);
       }
       unicos.set(chave, entrada);
@@ -237,7 +273,16 @@ const sincronizacaoFichas = (() => {
         const arquivos = await requisicao(`/contents/rpg/equipamentos/${pasta}?ref=master`, { permitirAusente: true });
         if (arquivos !== null && !Array.isArray(arquivos)) throw new Error(`A pasta ${pasta} do catálogo é inválida.`);
         if (arquivos && arquivos.length >= 1000) throw new Error(`A pasta ${pasta} atingiu o limite de listagem do GitHub.`);
-        pastas.set(pasta, arquivos || []);
+        const encontrados = (arquivos || []).map((arquivo) => ({ ...arquivo, subpasta: "" }));
+        if (pasta === "Armaduras") {
+          for (const subpasta of ["Capacetes", "Pernas", "Coletes"]) {
+            if (!(arquivos || []).some((arquivo) => arquivo.type === "dir" && arquivo.name === subpasta)) continue;
+            const filhos = await requisicao(`/contents/rpg/equipamentos/Armaduras/${subpasta}?ref=master`);
+            if (!Array.isArray(filhos) || filhos.length >= 1000) throw new Error(`A pasta Armaduras/${subpasta} do catálogo é inválida ou atingiu o limite do GitHub.`);
+            encontrados.push(...filhos.map((arquivo) => ({ ...arquivo, subpasta: `${subpasta}/` })));
+          }
+        }
+        pastas.set(pasta, encontrados);
       }
       const normalizar = (nome) => nomeArquivo(nome.replace(/\.json$/i, ""));
       const publicacoes = [];
@@ -246,7 +291,9 @@ const sincronizacaoFichas = (() => {
           && typeof arquivo.name === "string" && /\.json$/i.test(arquivo.name) && normalizar(arquivo.name) === entrada.nome);
         if (encontrados.length > 1) throw new Error(`Mais de um arquivo corresponde a "${entrada.item.nome}" no catálogo ${entrada.pasta}.`);
         if (encontrados[0]?.name.includes("/")) throw new Error(`Nome de arquivo inválido no catálogo ${entrada.pasta}.`);
-        const arquivo = `rpg/equipamentos/${entrada.pasta}/${encontrados[0]?.name || `${entrada.nome}.json`}`;
+        const subpasta = encontrados.length ? encontrados[0].subpasta : (entrada.pasta === "Armaduras"
+          ? { cabeca: "Capacetes/", pernas: "Pernas/" }[entrada.item.slot] || "" : "");
+        const arquivo = `rpg/equipamentos/${entrada.pasta}/${subpasta}${encontrados[0]?.name || `${entrada.nome}.json`}`;
         const info = await metadadosArquivo(arquivo);
         if (info && (info.type !== "file" || !/^[a-f0-9]{40}$/i.test(info.sha))) {
           throw new Error(`Metadados inválidos para ${arquivo}.`);
@@ -454,7 +501,7 @@ const sincronizacaoFichas = (() => {
           && meta.fingerprint === hashLocal && meta.retratos === 1;
         const avisoPerdas = (perdas) => perdas?.length
           ? ` Itens antigos convertidos com possível perda de dados no catálogo: ${perdas.join(", ")}. Os dados originais continuam na ficha.` : "";
-        if (fichaIgual && meta.catalogo === 1 && !iniciar) {
+        if (fichaIgual && meta.catalogo === 2 && !iniciar) {
           avisar(`Ficha sincronizada com o GitHub.${avisoPerdas(meta.perdasCatalogo)}`);
           return;
         }
@@ -480,7 +527,7 @@ const sincronizacaoFichas = (() => {
         }
         if (!sha || !/^[a-f0-9]{40}$/i.test(sha)) throw new Error("O GitHub não confirmou a versão salva. Verifique a ficha remota antes de tentar novamente.");
         await armazenamento.salvar(chaveMeta(id), { ...meta, sha, fingerprint: hashLocal, confirmada: true,
-          catalogo: 1, retratos: 1, perdasCatalogo: catalogo.perdas });
+          catalogo: 2, retratos: 1, perdasCatalogo: catalogo.perdas });
         const atual = await armazenamento.ler(id);
         if (atual && await fingerprint(atual) !== hashLocal) {
           avisar("Uma versão foi enviada; alterações mais recentes continuam pendentes.");
@@ -503,7 +550,7 @@ const sincronizacaoFichas = (() => {
     return { executar, desativar, publicarItemCatalogo };
   }
 
-  return { criar, prepararCatalogo };
+  return { criar, prepararCatalogo, base64, bytesBase64, hashGit };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = sincronizacaoFichas;

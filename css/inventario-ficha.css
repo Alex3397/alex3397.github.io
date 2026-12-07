@@ -1,0 +1,160 @@
+.secao-mochila,
+.secao-colete {
+  display: grid;
+  gap: 8px;
+}
+
+.secao-mochila .item-equipamento {
+  display: grid;
+  gap: 8px;
+}
+
+.painel-equipamentos .abrir-imagem-mochila,
+.painel-equipamentos .abrir-imagem-colete {
+  padding: 0;
+  cursor: pointer;
+}
+
+.dialogo-inventario .menu-ficha-dialog-conteudo {
+  display: grid;
+  gap: 10px;
+}
+
+.dialogo-inventario button,
+.dialogo-inventario input,
+.dialogo-inventario textarea,
+.dialogo-inventario select {
+  font: inherit;
+}
+
+.dialogo-inventario button:not(.menu-ficha-dialog-fechar):not(.celula-inventario):not(.item-na-grade) {
+  padding: 6px 9px;
+  border: 1px solid #b89a56;
+  border-radius: 4px;
+  color: #fff3cf;
+  background: #332422;
+  cursor: pointer;
+}
+
+.campos-mochila,
+.acoes-catalogo-inventario {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px;
+  margin: 8px 0;
+}
+
+.campos-mochila label {
+  display: grid;
+  gap: 4px;
+}
+
+.campos-mochila label[hidden],
+.controle-rotacao-inventario[hidden] {
+  display: none;
+}
+
+.acesso-rapido-colete {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.campos-mochila input,
+.campos-mochila textarea,
+.acoes-catalogo-inventario select,
+.quantidade-dividir-inventario {
+  max-width: 100%;
+  padding: 5px;
+  border: 1px solid #927b50;
+  color: #fff;
+  background: #17111a;
+}
+
+.mochila-peso,
+.mochila-colunas,
+.mochila-linhas,
+.quantidade-inventario,
+.quantidade-dividir-inventario {
+  width: 5em;
+}
+
+.status-inventario,
+.status-chao-inventario {
+  color: #ffe294;
+  height: 3em;
+  margin: 0;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+
+.status-inventario:empty,
+.status-chao-inventario:empty {
+  visibility: hidden;
+}
+
+.resumo-carga.penalidade-ativa {
+  border-left: 3px solid #e6b958;
+  padding-left: 8px;
+  color: #ffe294;
+}
+
+.grade-inventario {
+  display: grid;
+  grid-template-columns: repeat(var(--colunas-inventario), 48px);
+  grid-template-rows: repeat(var(--linhas-inventario), 48px);
+  width: max-content;
+  max-width: 100%;
+  overflow: auto;
+  background: #120d14;
+}
+
+.celula-inventario {
+  border: 1px solid #725f43;
+  background: #251e27;
+  cursor: pointer;
+}
+
+.item-na-grade {
+  z-index: 1;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #e2bc60;
+  color: #fff3cf;
+  background: #543526;
+  font-size: 11px !important;
+  overflow-wrap: anywhere;
+  cursor: grab;
+}
+
+.item-na-grade[aria-pressed="true"] {
+  outline: 2px solid #fff3a2;
+  outline-offset: -3px;
+}
+
+.item-na-grade img {
+  display: block;
+  width: 100%;
+  max-height: 65%;
+  object-fit: contain;
+}
+
+.celula-inventario.posicao-valida,
+.celula-inventario.posicao-invalida {
+  z-index: 2;
+  opacity: 0.75;
+  pointer-events: none;
+}
+
+.celula-inventario.posicao-valida { background: #3aaf62; }
+.celula-inventario.posicao-invalida { background: #d34646; }
+
+.acoes-item-inventario {
+  margin-top: 12px;
+}
+
+.acoes-item-inventario h3,
+.acoes-item-inventario p {
+  margin: 5px 0;
+}

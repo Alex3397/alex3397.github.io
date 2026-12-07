@@ -1,0 +1,294 @@
+const inventarioFicha = ((equipamentos) => {
+  const categoriasRig = new Set(["municao", "cura", "tatico"]);
+  const periciasPeso = new Set(["fisico", "acrobacia", "atletismo", "furtividade", "luta", "vigor", "pontaria"]);
+  const periciasVolume = new Set(["acrobacia", "atletismo", "furtividade", "luta"]);
+  const periciasArmadura = new Set(["acrobacia", "atletismo", "furtividade", "vigor"]);
+  const inteiroPositivo = (valor) => Number.isSafeInteger(valor) && valor > 0;
+  const pesoValido = (valor) => typeof valor === "number" && Number.isFinite(valor) && valor >= 0;
+  const categoriasItem = new Set(["consumivel", "municao", "ritualistico", "ferramenta", "cura", "tatico"]);
+
+  function vazio() {
+    return { mochila: null, rig: null };
+  }
+
+  function dimensoes(item) {
+    const largura = item.largura === undefined ? 1 : item.largura;
+    const altura = item.altura === undefined ? 1 : item.altura;
+    const peso = item.peso === undefined ? 1 : item.peso;
+    if (!inteiroPositivo(largura) || !inteiroPositivo(altura) || !pesoValido(peso)) {
+      throw new Error("O item deve ter dimensões inteiras positivas e peso não negativo.");
+    }
+    return { ...item, largura, altura, peso };
+  }
+
+  function itemCatalogoValido(item) {
+    return Boolean(item && typeof item === "object" && !Array.isArray(item)
+      && typeof item.nome === "string" && item.nome.trim() && typeof item.descricao === "string"
+      && categoriasItem.has(item.categoria) && typeof item.empilhavel === "boolean"
+      && inteiroPositivo(item.largura) && inteiroPositivo(item.altura) && pesoValido(item.peso)
+      && equipamentos.imagemValida(item.imagem));
+  }
+
+  function itemChaoValido(tipo, item) {
+    if (tipo === "item") return itemCatalogoValido(item);
+    if (!item || typeof item !== "object" || Array.isArray(item)) return false;
+    try {
+      if (tipo === "arma" || tipo === "armadura") {
+        const grupo = tipo === "arma" ? "armas" : "armaduras";
+        dimensoes(item);
+        return Boolean(item.nome?.trim() && equipamentos.valido({ ...equipamentos.vazio(), [grupo]: [item] }));
+      }
+      if (tipo === "mochila" || tipo === "rig") {
+        if (item.itens !== undefined || item.equipado !== undefined) return false;
+        dimensoes({ ...item, largura: item.largura === undefined ? 2 : item.largura,
+          altura: item.altura === undefined ? 2 : item.altura });
+        trocarModelo(null, item, tipo);
+        return true;
+      }
+    } catch (erro) {
+      if (!(erro instanceof Error)) throw erro;
+    }
+    return false;
+  }
+
+  function tamanho(entrada) {
+    const { largura, altura } = entrada.item;
+    return entrada.rotacao ? { largura: altura, altura: largura } : { largura, altura };
+  }
+
+  function cabe(container, entrada, ignorar = -1) {
+    if (!Number.isSafeInteger(entrada.x) || entrada.x < 0 || !Number.isSafeInteger(entrada.y) || entrada.y < 0) return false;
+    const dimensao = tamanho(entrada);
+    if (entrada.x + dimensao.largura > container.colunas || entrada.y + dimensao.altura > container.linhas) return false;
+    return container.itens.every((outro, indice) => {
+      if (indice === ignorar) return true;
+      const limite = tamanho(outro);
+      return entrada.x >= outro.x + limite.largura || outro.x >= entrada.x + dimensao.largura
+        || entrada.y >= outro.y + limite.altura || outro.y >= entrada.y + dimensao.altura;
+    });
+  }
+
+  function primeiraPosicao(container, entrada, rotacoes = [entrada.rotacao]) {
+    for (const rotacao of rotacoes) {
+      for (let y = 0; y < container.linhas; y++) {
+        for (let x = 0; x < container.colunas; x++) {
+          if (cabe(container, { ...entrada, x, y, rotacao })) return { x, y, rotacao };
+        }
+      }
+    }
+    throw new Error("Não há espaço livre no contêiner.");
+  }
+
+  function permitido(tipoContainer, entrada) {
+    return tipoContainer !== "rig" || (entrada.tipo === "item" && categoriasRig.has(entrada.item.categoria));
+  }
+
+  function validarContainer(container, tipo) {
+    if (container === null) return true;
+    if (!container || typeof container !== "object" || Array.isArray(container)
+        || typeof container.nome !== "string" || !container.nome.trim()
+        || typeof container.descricao !== "string" || !pesoValido(container.peso)
+        || !inteiroPositivo(container.colunas) || container.colunas > 20
+        || !inteiroPositivo(container.linhas) || container.linhas > 20
+        || typeof container.equipado !== "boolean" || !Array.isArray(container.itens)
+        || !equipamentos.imagemValida(container.imagem)
+        || (tipo === "rig" && (typeof container.armaduraEmbutida !== "boolean"
+          || !Number.isSafeInteger(container.reducaoDano) || container.reducaoDano < 0))) return false;
+    for (let i = 0; i < container.itens.length; i++) {
+      const entrada = container.itens[i];
+      if (!entrada || typeof entrada !== "object" || !["item", "arma", "armadura", "mochila", "rig"].includes(entrada.tipo)
+          || !entrada.item || typeof entrada.item !== "object" || Array.isArray(entrada.item)
+          || typeof entrada.item.nome !== "string" || !entrada.item.nome.trim()
+          || (entrada.item.descricao !== undefined && typeof entrada.item.descricao !== "string")
+          || (entrada.item.empilhavel !== undefined && typeof entrada.item.empilhavel !== "boolean")
+          || !equipamentos.imagemValida(entrada.item.imagem)
+          || typeof entrada.rotacao !== "boolean" || !inteiroPositivo(entrada.quantidade)
+          || (entrada.quantidade > 1 && entrada.item.empilhavel !== true)
+          || !permitido(tipo, entrada)
+          || (["mochila", "rig"].includes(entrada.tipo) && !itemChaoValido(entrada.tipo, entrada.item))) return false;
+      try {
+        const normalizado = dimensoes(entrada.item);
+        if (normalizado.largura !== entrada.item.largura || normalizado.altura !== entrada.item.altura
+            || normalizado.peso !== entrada.item.peso || !cabe(container, entrada, i)) return false;
+      } catch (erro) {
+        if (!(erro instanceof Error)) throw erro;
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function valido(dados) {
+    return dados === undefined || Boolean(dados && typeof dados === "object" && !Array.isArray(dados)
+      && validarContainer(dados.mochila, "mochila") && validarContainer(dados.rig, "rig")
+      && (dados.recebimentosChao === undefined || (Array.isArray(dados.recebimentosChao)
+        && dados.recebimentosChao.every((id) => typeof id === "string"
+          && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id))
+        && new Set(dados.recebimentosChao).size === dados.recebimentosChao.length)));
+  }
+
+  function receberDoChao(dados, entrada) {
+    const tipo = entrada?.tipo === undefined ? "item" : entrada.tipo;
+    if (!dados || !valido(dados) || !entrada || typeof entrada.id !== "string"
+      || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(entrada.id)
+      || !itemChaoValido(tipo, entrada.item)) throw new Error("Os dados do item do chão são inválidos.");
+    if ((dados.recebimentosChao || []).includes(entrada.id)) throw new Error("Este item já foi recebido nesta ficha.");
+    if (!dados.mochila?.equipado) throw new Error("Equipe uma mochila para pegar itens do chão.");
+    const modelo = structuredClone(entrada.item);
+    if (tipo === "mochila" || tipo === "rig") {
+      if (modelo.largura === undefined) modelo.largura = 2;
+      if (modelo.altura === undefined) modelo.altura = 2;
+    }
+    const item = { tipo, item: dimensoes(modelo), quantidade: 1, x: 0, y: 0, rotacao: false };
+    Object.assign(item, primeiraPosicao(dados.mochila, item, [false, true]));
+    return { ...dados, mochila: adicionar(dados.mochila, "mochila", item),
+      recebimentosChao: [...(dados.recebimentosChao || []), entrada.id] };
+  }
+
+  function adicionar(container, tipoContainer, entrada) {
+    if (!["mochila", "rig"].includes(tipoContainer) || !entrada || !entrada.item || typeof entrada.item !== "object"
+        || Array.isArray(entrada.item) || !validarContainer(container, tipoContainer) || container === null) {
+      throw new Error("O item ou o contêiner é inválido.");
+    }
+    const candidato = { ...entrada, item: dimensoes(entrada.item) };
+    if (!permitido(tipoContainer, candidato)) throw new Error("O colete tático aceita apenas itens de munição, cura ou utilidade tática.");
+    if (!cabe(container, candidato)) throw new Error("Não há espaço livre nessa posição.");
+    const novo = { ...container, itens: [...container.itens, candidato] };
+    if (!validarContainer(novo, tipoContainer)) throw new Error("O item ou o contêiner é inválido.");
+    return novo;
+  }
+
+  function mover(container, indice, x, y, rotacao, tipoContainer) {
+    if (!["mochila", "rig"].includes(tipoContainer) || !validarContainer(container, tipoContainer) || container === null) {
+      throw new Error("O contêiner é inválido.");
+    }
+    if (!Number.isInteger(indice) || !container.itens[indice]) throw new Error("Item não encontrado.");
+    const entrada = { ...container.itens[indice], x, y, rotacao };
+    if (!cabe(container, entrada, indice)) throw new Error("Não há espaço livre nessa posição.");
+    const itens = container.itens.map((item, posicao) => posicao === indice ? entrada : item);
+    const novo = { ...container, itens };
+    if (!validarContainer(novo, tipoContainer)) throw new Error("A posição do item é inválida.");
+    return novo;
+  }
+
+  function trocarModelo(container, modelo, tipo) {
+    if (!["mochila", "rig"].includes(tipo) || !validarContainer(container, tipo)
+        || !modelo || typeof modelo !== "object" || Array.isArray(modelo)) {
+      throw new Error("O contêiner ou o modelo é inválido.");
+    }
+    const novo = { ...modelo, equipado: container ? container.equipado : false, itens: container ? container.itens : [] };
+    if (!validarContainer(novo, tipo)) throw new Error("Os itens não cabem nas posições atuais ou o modelo é inválido.");
+    return novo;
+  }
+
+  function guardarEquipamento(dados, equipamentosAtivos, defesa, tipo, indice) {
+    if (!valido(dados) || !equipamentos.valido(equipamentosAtivos)) throw new Error("Ficha inválida.");
+    if (!dados.mochila || !dados.mochila.equipado) throw new Error("Equipe uma mochila para guardar equipamentos.");
+    const lista = tipo === "arma" ? "armas" : tipo === "armadura" ? "armaduras" : null;
+    if (!lista || !Number.isInteger(indice) || !equipamentosAtivos[lista][indice]) throw new Error("Equipamento não encontrado.");
+    const item = dimensoes(equipamentosAtivos[lista][indice]);
+    const entrada = { tipo, item, quantidade: 1, x: 0, y: 0, rotacao: false };
+    const posicao = primeiraPosicao(dados.mochila, entrada, [false, true]);
+    const mochila = adicionar(dados.mochila, "mochila", { ...entrada, ...posicao });
+    const ativos = tipo === "armadura" ? equipamentos.removerArmadura(equipamentosAtivos, indice)
+      : { ...equipamentosAtivos, [lista]: equipamentosAtivos[lista].filter((_, i) => i !== indice) };
+    let novaDefesa = defesa;
+    if (tipo === "armadura" && Object.values(equipamentos.selecaoArmadurasLegada(equipamentosAtivos)).includes(indice)) {
+      const selecao = equipamentos.selecaoArmadurasLegada(ativos);
+      novaDefesa = equipamentos.temProtecao(selecao, dados.rig)
+        ? String(equipamentos.resumoArmaduras(ativos, selecao, dados.rig).reducaoDano)
+        : ativos.defesaSemArmadura;
+    }
+    const inventario = { ...dados, mochila };
+    carga(inventario, ativos);
+    return { inventario, equipamentos: ativos, defesa: novaDefesa };
+  }
+
+  function equiparDaMochila(dados, equipamentosAtivos, defesa, indice) {
+    if (!valido(dados) || !equipamentos.valido(equipamentosAtivos)) throw new Error("Ficha inválida.");
+    if (!dados.mochila || !dados.mochila.equipado) throw new Error("Equipe uma mochila para acessar seus equipamentos.");
+    const entrada = dados.mochila.itens[indice];
+    if (!Number.isInteger(indice) || !entrada || !["arma", "armadura"].includes(entrada.tipo)) throw new Error("Equipamento não encontrado.");
+    const lista = entrada.tipo === "arma" ? "armas" : "armaduras";
+    const selecao = equipamentos.selecaoArmadurasLegada(equipamentosAtivos);
+    if (entrada.tipo === "armadura") {
+      const slot = equipamentos.slotArmadura(entrada.item);
+      if (selecao[slot] !== null) throw new Error("Desequipe a armadura atual desse espaço antes de equipar outra.");
+      if (slot === "tronco" && !equipamentos.compativeisColete(dados.rig, 0)) {
+        throw new Error("Desequipe o colete com armadura antes de equipar outra armadura no tronco.");
+      }
+    }
+    let ativos = { ...equipamentosAtivos, [lista]: [...equipamentosAtivos[lista], entrada.item] };
+    let novaDefesa = defesa;
+    if (entrada.tipo === "armadura") {
+      if (!equipamentos.temProtecao(selecao, dados.rig)) ativos.defesaSemArmadura = defesa;
+      selecao[equipamentos.slotArmadura(entrada.item)] = ativos.armaduras.length - 1;
+      ativos = equipamentos.definirSelecao(ativos, selecao);
+      if (!equipamentos.valido(ativos)) throw new Error("Os dados do equipamento são inválidos.");
+      novaDefesa = String(equipamentos.resumoArmaduras(ativos, selecao, dados.rig).reducaoDano);
+    }
+    if (!equipamentos.valido(ativos)) throw new Error("Os dados do equipamento são inválidos.");
+    const inventario = { ...dados, mochila: { ...dados.mochila, itens: dados.mochila.itens.filter((_, i) => i !== indice) } };
+    carga(inventario, ativos);
+    return { inventario, equipamentos: ativos, defesa: novaDefesa };
+  }
+
+  function somaDecimal(valores) {
+    const partes = valores.map(([numero, quantidade]) => {
+      const [coeficiente, expoente = "0"] = numero.toString().toLowerCase().split("e");
+      const [inteiro, fracao = ""] = coeficiente.split(".");
+      return { unidades: BigInt(inteiro + fracao) * BigInt(quantidade), escala: fracao.length - Number(expoente) };
+    });
+    const escala = Math.max(0, ...partes.map((parte) => parte.escala));
+    const total = partes.reduce((soma, parte) => soma + parte.unidades * (10n ** BigInt(escala - parte.escala)), 0n);
+    return { peso: Number(`${total}e-${escala}`), passos: Number(total / (10n * 10n ** BigInt(escala))) };
+  }
+
+  function carga(dados, equipamentosAtivos) {
+    if (!valido(dados)) throw new Error("Inventário inválido.");
+    if (dados === undefined) dados = vazio();
+    const valores = [];
+    for (const container of [dados.mochila, dados.rig]) {
+      if (!container || !container.equipado) continue;
+      valores.push([container.peso, 1]);
+      container.itens.forEach((entrada) => valores.push([entrada.item.peso, entrada.quantidade]));
+    }
+    if (equipamentosAtivos !== undefined) {
+      const selecao = equipamentos.selecaoArmadurasLegada(equipamentosAtivos);
+      equipamentos.resumoArmaduras(equipamentosAtivos, selecao, dados.rig);
+      Object.values(selecao).filter((indice) => indice !== null).forEach((indice) => {
+        const item = dimensoes(equipamentosAtivos.armaduras[indice]);
+        valores.push([item.peso, 1]);
+      });
+    }
+    const calculo = somaDecimal(valores);
+    if (!Number.isFinite(calculo.peso) || !Number.isSafeInteger(calculo.passos)) throw new Error("Peso total fora do limite suportado.");
+    const ocupadas = dados.mochila && dados.mochila.equipado
+      ? dados.mochila.itens.reduce((soma, entrada) => soma + entrada.item.largura * entrada.item.altura, 0) : 0;
+    if (!Number.isSafeInteger(ocupadas)) throw new Error("Volume total fora do limite suportado.");
+    return { peso: calculo.peso, passosPeso: calculo.passos, passosVolume: Math.floor(ocupadas / 5), ocupadas };
+  }
+
+  function dadoComPenalidade(lados, nome, dados, equipamentosAtivos) {
+    if (!Number.isInteger(lados) || lados < 2 || lados > 20 || lados % 2 !== 0) throw new Error("Dado inválido.");
+    if (typeof nome !== "string") throw new Error("Atributo ou perícia inválida.");
+    const { passosPeso, passosVolume } = carga(dados, equipamentosAtivos);
+    const chave = nome.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    const resumo = equipamentosAtivos === undefined ? null
+      : equipamentos.resumoArmaduras(equipamentosAtivos, equipamentos.selecaoArmadurasLegada(equipamentosAtivos), dados?.rig);
+    const passos = (periciasPeso.has(chave) ? passosPeso : 0) + (periciasVolume.has(chave) ? passosVolume : 0)
+      + (periciasArmadura.has(chave) && resumo ? resumo.passosPenalidade : 0);
+    return Math.max(2, lados - 2 * passos);
+  }
+
+  function bonusArmadura(nome, equipamentosAtivos, rig) {
+    const chave = nome.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    return periciasArmadura.has(chave)
+      ? equipamentos.resumoArmaduras(equipamentosAtivos, equipamentos.selecaoArmadurasLegada(equipamentosAtivos), rig).bonusPericias : 0;
+  }
+
+  return { vazio, dimensoes, itemCatalogoValido, itemChaoValido, cabe, primeiraPosicao, permitido, valido, adicionar, mover, trocarModelo,
+    guardarEquipamento, equiparDaMochila, receberDoChao, carga, dadoComPenalidade, bonusArmadura };
+})(typeof module !== "undefined" && module.exports ? require("./equipamentos-ficha.js") : equipamentosFicha);
+
+if (typeof module !== "undefined" && module.exports) module.exports = inventarioFicha;

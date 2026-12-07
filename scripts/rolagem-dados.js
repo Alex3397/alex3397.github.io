@@ -417,6 +417,18 @@
       return false;
     }
 
+    try {
+      const carga = inventario.coletar();
+      const armaduras = equipamentos.coletar();
+      dados.forEach((dado) => {
+        dado.lados = inventarioFicha.dadoComPenalidade(dado.lados, dado.nome, carga, armaduras);
+        dado.bonusArmadura = inventarioFicha.bonusArmadura(dado.nome, armaduras, carga.rig);
+      });
+    } catch (erro) {
+      mostrarErro(`Não foi possível aplicar a carga do inventário: ${erro.message}`);
+      return false;
+    }
+
     if (!progressaoFicha.nivelValido(nivelPersonagem.value)) {
       const mensagem = document.createElement("p");
       mensagem.textContent = "O nível deve ser um número inteiro maior ou igual a 1 para jogar os dados.";
@@ -489,6 +501,9 @@
         const dado = dados.find((entrada) => nomes.includes(habilidadesFicha.normalizarNome(entrada.nome)));
         return bonus && dado ? [{ nome: `${poder.nome} (${dado.nome})`, valor: Number(bonus.bonus || 0) }] : [];
       }));
+      dados.filter((dado) => dado.bonusArmadura).forEach((dado) => {
+        parcelasBonus.push({ nome: `Armadura (${dado.nome})`, valor: dado.bonusArmadura });
+      });
       const total = criarTotal("Resultado do teste", "total-teste");
       const maiorPasso = Math.max(...dados.map((dado) => dado.lados));
       atualizarTeste = (bonusRitual = []) => {
