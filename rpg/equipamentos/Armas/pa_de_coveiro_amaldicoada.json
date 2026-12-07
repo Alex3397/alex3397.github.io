@@ -1,0 +1,20 @@
+{
+  "nome": "Pá de Coveiro Amaldiçoada",
+  "descricao": "Uma pá de ferro pesada com a lâmina afiada, usada tanto para abrir covas quanto para esmagar crânios.",
+  "categoria": "Amaldiçoada",
+  "pericia": "Luta + Bruxaria",
+  "alcance": "Corpo a corpo.",
+  "propriedades": [
+    "Duas mãos",
+    "Pesada"
+  ],
+  "propriedadesPossiveis": [],
+  "porcentagemRouboVida": 0,
+  "peso": 3,
+  "preco": 0,
+  "dano": {
+    "dados": "1d12",
+    "tipo": "Morte",
+    "bonus": 6
+  }
+}
