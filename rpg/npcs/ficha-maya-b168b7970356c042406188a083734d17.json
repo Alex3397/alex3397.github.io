@@ -337,7 +337,7 @@
       "colunas": 5,
       "linhas": 5,
       "imagem": "imagens/mochilas/costas/Sling.png",
-      "equipado": true,
+      "equipado": false,
       "itens": []
     },
     "rig": null
