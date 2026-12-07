@@ -305,6 +305,21 @@
           "retrato": "imagens/npcs/retrato-bd1df1b4ce2f1e5fb500f862ca16c39e68830936086009785d1075a8a0747cb8.png"
         }
       ]
+    },
+    {
+      "id": "4d16950f-b6a7-4c05-9440-2a14ab79e1b5",
+      "tipo": "mochila",
+      "item": {
+        "nome": "COMM 3 BVS",
+        "descricao": "Valores provisórios: o mestre pode ajustar este modelo.",
+        "peso": 1,
+        "colunas": 5,
+        "linhas": 5,
+        "imagem": "imagens/mochilas/costas/COMM 3 BVS.png"
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
     }
   ]
 }
