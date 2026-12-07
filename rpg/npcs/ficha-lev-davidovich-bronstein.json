@@ -301,6 +301,102 @@
           "x": 1,
           "y": 4,
           "rotacao": true
+        },
+        {
+          "tipo": "item",
+          "item": {
+            "nome": "Componentes de Ritual",
+            "descricao": "Ingredientes consumíveis que reduzem o custo de Sanidade ou potencializam rituais.",
+            "categoria": "ritualistico",
+            "empilhavel": true,
+            "peso": 0.3,
+            "largura": 1,
+            "altura": 1
+          },
+          "quantidade": 1,
+          "x": 2,
+          "y": 0,
+          "rotacao": false
+        },
+        {
+          "tipo": "item",
+          "item": {
+            "nome": "Placa de Reforço Balístico / Couro",
+            "descricao": "Repara pontos de proteção da armadura durante uma pausa.",
+            "categoria": "tatico",
+            "empilhavel": false,
+            "peso": 2.5,
+            "largura": 2,
+            "altura": 2
+          },
+          "quantidade": 1,
+          "x": 3,
+          "y": 0,
+          "rotacao": false
+        },
+        {
+          "tipo": "item",
+          "item": {
+            "nome": "Pergaminho / Grimório Selado",
+            "descricao": "Permite conjurar um ritual específico sem tê-lo aprendido ou serve como pista.",
+            "categoria": "ritualistico",
+            "empilhavel": false,
+            "peso": 1,
+            "largura": 1,
+            "altura": 2
+          },
+          "quantidade": 1,
+          "x": 2,
+          "y": 1,
+          "rotacao": false
+        },
+        {
+          "tipo": "item",
+          "item": {
+            "nome": "Pedra de Amolar / Kit de Manutenção",
+            "descricao": "Repara armas danificadas ou garante bônus temporário de dano.",
+            "categoria": "ferramenta",
+            "empilhavel": false,
+            "peso": 0.8,
+            "largura": 1,
+            "altura": 2
+          },
+          "quantidade": 1,
+          "x": 0,
+          "y": 2,
+          "rotacao": false
+        },
+        {
+          "tipo": "item",
+          "item": {
+            "nome": "Rádio Comunicador / Sinalizador",
+            "descricao": "Comunicação à distância com o grupo ou pedido de resgate.",
+            "categoria": "tatico",
+            "empilhavel": false,
+            "peso": 0.5,
+            "largura": 1,
+            "altura": 2
+          },
+          "quantidade": 1,
+          "x": 1,
+          "y": 2,
+          "rotacao": false
+        },
+        {
+          "tipo": "item",
+          "item": {
+            "nome": "Ração de Emergência e Cantil",
+            "descricao": "Necessários para descansos longos e recuperação entre cenas.",
+            "categoria": "consumivel",
+            "empilhavel": false,
+            "peso": 1.2,
+            "largura": 1,
+            "altura": 2
+          },
+          "quantidade": 1,
+          "x": 3,
+          "y": 2,
+          "rotacao": false
         }
       ]
     },
@@ -320,7 +416,13 @@
     },
     "recebimentosChao": [
       "b884c882-229b-46ac-80b1-a77269a0c89f",
-      "bc941a0c-21a7-4c8c-a0f7-c1df233173e4"
+      "bc941a0c-21a7-4c8c-a0f7-c1df233173e4",
+      "08c1311f-e309-4c24-afc6-baf483530a39",
+      "6d9d40f6-db8b-4d10-9a4c-a162f3ee0332",
+      "6411f51c-96e5-4c80-8811-63218c5f3e3e",
+      "55332512-f34c-4cf3-89ed-25ee43b4461d",
+      "b982eea6-c508-4720-a78c-e6d298304a4d",
+      "8fb1fd4e-c265-49f2-b1d9-cd6471aefb19"
     ]
   },
   "retrato": "imagens/npcs/lev-davidovich-bronstein.png",
