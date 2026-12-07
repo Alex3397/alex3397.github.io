@@ -338,25 +338,7 @@
       "linhas": 5,
       "imagem": "imagens/mochilas/costas/Sling.png",
       "equipado": false,
-      "itens": [
-        {
-          "tipo": "mochila",
-          "item": {
-            "nome": "Camelbak Tri Zip",
-            "descricao": "Valores provisórios: o mestre pode ajustar este modelo.",
-            "peso": 2.2,
-            "colunas": 5,
-            "linhas": 6,
-            "imagem": "imagens/mochilas/costas/Camelbak Tri Zip.png",
-            "largura": 2,
-            "altura": 2
-          },
-          "quantidade": 1,
-          "x": 0,
-          "y": 0,
-          "rotacao": false
-        }
-      ]
+      "itens": []
     },
     "rig": {
       "nome": "Crye Precision AVS plate carrier (Tagilla Edition)",
