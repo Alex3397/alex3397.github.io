@@ -14,78 +14,186 @@
   },
   "pericias": {
     "acrobacia": "2",
-    "animais": "8",
+    "animais": "4",
     "aptidao": "2",
     "atletismo": "2",
     "bruxaria": "12",
     "carisma": "2",
     "crime": "2",
-    "disciplina": "14",
+    "disciplina": "12",
     "enganacao": "2",
     "furtividade": "2",
-    "inspecionar": "8",
+    "inspecionar": "6",
     "intimidar": "2",
     "intuicao": "2",
     "luta": "2",
-    "medicina": "8",
+    "medicina": "6",
     "metalurgia": "2",
     "percepcao": "2",
     "pontaria": "2",
-    "sobrevivencia": "8",
-    "vigor": "8"
+    "sobrevivencia": "6",
+    "vigor": "6"
   },
   "recursos": {
-    "vida-atual": "50",
-    "vida-maxima": "50",
-    "determinacao-atual": "64",
-    "determinacao-maxima": "64",
+    "vida-atual": "42",
+    "vida-maxima": "42",
+    "determinacao-atual": "60",
+    "determinacao-maxima": "60",
     "defesa": "25"
   },
   "dataLados": {
     "acrobacia": 2,
-    "animais": 8,
+    "animais": 4,
     "aptidao": 2,
     "atletismo": 2,
     "bruxaria": 12,
     "carisma": 2,
     "crime": 2,
-    "disciplina": 14,
+    "disciplina": 12,
     "enganacao": 2,
     "furtividade": 2,
-    "inspecionar": 8,
+    "inspecionar": 6,
     "intimidar": 2,
     "intuicao": 2,
     "luta": 2,
-    "medicina": 8,
+    "medicina": 6,
     "metalurgia": 2,
     "percepcao": 2,
     "pontaria": 2,
-    "sobrevivencia": 8,
-    "vigor": 8,
+    "sobrevivencia": 6,
+    "vigor": 6,
     "fisico": 6,
     "mente": 6,
     "emocao": 6
   },
   "habilidades": [
     {
+      "detalhes": {
+        "nome": "Infusão de Ervas",
+        "custo": 2,
+        "resistencia": {
+          "teste": "",
+          "dificuldade": 0
+        },
+        "descricao": "Prepara uma decoção com ervas para curar ferimentos ou remover condições negativas",
+        "isDano": false,
+        "isCura": true,
+        "quantidadeDadosDano": 0,
+        "quantidadeDadosCura": 2,
+        "tipoDados": "d6",
+        "bonusArmadura": 0,
+        "bonusDano": 0,
+        "bonusCura": 3,
+        "efeito": "Cura aliados ou remove condições negativas",
+        "duracao": "Instantâneo",
+        "bonusPericia": {
+          "nome": "Medicina",
+          "bonus": 1
+        },
+        "bonusAtributo": {
+          "nome": "Mente",
+          "bonus": 1
+        }
+      },
       "nome": "Infusão de Ervas",
-      "custo": "2 pd",
-      "descricao": "Prepara uma decocção com ervas para curar ferimentos ou remover condições negativas."
+      "custo": "2 PD",
+      "descricao": "Prepara uma decoção com ervas para curar ferimentos ou remover condições negativas"
     },
     {
+      "detalhes": {
+        "nome": "Sombrinha Escarlate",
+        "custo": 1,
+        "resistencia": {
+          "teste": "",
+          "dificuldade": 0
+        },
+        "descricao": "Abre seu guarda-chuva como um escudo reduzindo dano ou protegendo contra efeitos climáticos e maldições",
+        "isDano": false,
+        "isCura": false,
+        "quantidadeDadosDano": 0,
+        "quantidadeDadosCura": 0,
+        "tipoDados": "d6",
+        "bonusArmadura": 3,
+        "bonusDano": 0,
+        "bonusCura": 0,
+        "efeito": "Reduz dano ou protege contra efeitos negativos",
+        "duracao": "1 rodada",
+        "bonusPericia": {
+          "nome": "Disciplina",
+          "bonus": 1
+        },
+        "bonusAtributo": {
+          "nome": "Físico",
+          "bonus": 1
+        }
+      },
       "nome": "Sombrinha Escarlate",
       "custo": "1 PD",
-      "descricao": "Abre seu guarda-chuva como um escudo reduzindo dano ou protegendo contra efeitos climáticos ou maldições."
+      "descricao": "Abre seu guarda-chuva como um escudo reduzindo dano ou protegendo contra efeitos climáticos e maldições"
     },
     {
+      "detalhes": {
+        "nome": "Esporos Soníferos",
+        "custo": 2,
+        "resistencia": {
+          "teste": "Vigor",
+          "dificuldade": 12
+        },
+        "descricao": "Solta esporos de fungos em uma área à curta distância, os próximos ficam tontos, envenenados e adormecem. Falham nos testes de resistência",
+        "isDano": true,
+        "isCura": false,
+        "quantidadeDadosDano": 2,
+        "quantidadeDadosCura": 0,
+        "tipoDados": "d8",
+        "bonusArmadura": 0,
+        "bonusDano": 2,
+        "bonusCura": 0,
+        "efeito": "Envenena e adormedece inimigos próximos",
+        "duracao": "Até 3 rodadas",
+        "bonusPericia": {
+          "nome": "Bruxaria",
+          "bonus": 2
+        },
+        "bonusAtributo": {
+          "nome": "Mente",
+          "bonus": 2
+        }
+      },
       "nome": "Esporos Soníferos",
       "custo": "2 PD",
-      "descricao": "Sopra esporos de fungos em uma área á curta distância, os alvos próximos ficam tontos, envenenados e adormecem se falharem nos testes de resistência."
+      "descricao": "Solta esporos de fungos em uma área à curta distância, os próximos ficam tontos, envenenados e adormecem. Falham nos testes de resistência"
     },
     {
-      "nome": "Círculo de Raízes",
+      "detalhes": {
+        "nome": "Circulo de Raízes",
+        "custo": 3,
+        "resistencia": {
+          "teste": "Vigor",
+          "dificuldade": 12
+        },
+        "descricao": "Desenha um sigilo no solo fazendo as raízes e vinhas brotarem. Prende e estrangula inimigos enquanto o ritual estiver ativo",
+        "isDano": true,
+        "isCura": false,
+        "quantidadeDadosDano": 3,
+        "quantidadeDadosCura": 0,
+        "tipoDados": "d8",
+        "bonusArmadura": 0,
+        "bonusDano": 4,
+        "bonusCura": 0,
+        "efeito": "Prende e causa dano contínuo a inimigos",
+        "duracao": "Enquanto o ritual estiver ativo",
+        "bonusPericia": {
+          "nome": "Bruxaria",
+          "bonus": 2
+        },
+        "bonusAtributo": {
+          "nome": "Mente",
+          "bonus": 2
+        }
+      },
+      "nome": "Circulo de Raízes",
       "custo": "3 PD",
-      "descricao": "Desenha um sigilo no solo fazendo as raízes e vinhas brotarem e crescerem agressivamente, prende e estrangula inimigos enquanto o ritual estiver ativo."
+      "descricao": "Desenha um sigilo no solo fazendo as raízes e vinhas brotarem. Prende e estrangula inimigos enquanto o ritual estiver ativo"
     }
   ],
   "equipamentos": {
@@ -112,6 +220,10 @@
     ],
     "armaduraEquipada": 0,
     "defesaSemArmadura": "2"
+  },
+  "inventario": {
+    "mochila": null,
+    "rig": null
   },
   "retrato": "imagens/npcs/retrato-bd1df1b4ce2f1e5fb500f862ca16c39e68830936086009785d1075a8a0747cb8.png",
   "fundo": null,
