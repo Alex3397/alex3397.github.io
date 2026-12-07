@@ -464,6 +464,253 @@
           "retrato": "imagens/npcs/retrato-bd1df1b4ce2f1e5fb500f862ca16c39e68830936086009785d1075a8a0747cb8.png"
         }
       ]
+    },
+    {
+      "id": "1c07f5ff-d93e-48f2-b9ff-10cc6a1da535",
+      "item": {
+        "nome": "Rádio Comunicador / Sinalizador",
+        "descricao": "Comunicação à distância com o grupo ou pedido de resgate.",
+        "categoria": "tatico",
+        "empilhavel": false,
+        "peso": 0.5,
+        "largura": 1,
+        "altura": 2
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "dcd8eb36-7a08-404c-8750-38cab20e7388",
+      "item": {
+        "nome": "Ração de Emergência e Cantil",
+        "descricao": "Necessários para descansos longos e recuperação entre cenas.",
+        "categoria": "consumivel",
+        "empilhavel": false,
+        "peso": 1.2,
+        "largura": 1,
+        "altura": 2
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "9a4843fe-a5eb-4ef6-8603-221487dcaa1c",
+      "item": {
+        "nome": "Lanterna Tática / Lampião",
+        "descricao": "Ilumina ambientes escuros, anulando penalidades de visão.",
+        "categoria": "ferramenta",
+        "empilhavel": false,
+        "peso": 0.7,
+        "largura": 1,
+        "altura": 2
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "fdb593d6-ca64-4cd5-8140-6ec08629f50e",
+      "item": {
+        "nome": "Molho de Chaves / Gazua",
+        "descricao": "Abre fechaduras trancadas sem fazer barulho.",
+        "categoria": "ferramenta",
+        "empilhavel": false,
+        "peso": 0.2,
+        "largura": 1,
+        "altura": 1
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "a5d9b86d-ef44-4e23-ae17-2a3bcb76202d",
+      "item": {
+        "nome": "Kit Médico Avançado",
+        "descricao": "Tratamento completo para ferimentos graves e condições críticas.",
+        "categoria": "cura",
+        "empilhavel": false,
+        "peso": 3.5,
+        "largura": 2,
+        "altura": 2
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "712d0164-5220-4a82-a302-5b950a65df0f",
+      "item": {
+        "nome": "Giz Ritualístico / Sal Grosso",
+        "descricao": "Usado para traçar círculos de proteção ou barreiras contra entidades.",
+        "categoria": "ritualistico",
+        "empilhavel": true,
+        "peso": 0.5,
+        "largura": 1,
+        "altura": 1
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "2f0f72c3-e236-4e37-af7d-87fcbbb38935",
+      "item": {
+        "nome": "Diário de Campo / Lupa de Investigação",
+        "descricao": "Concede vantagem ou bônus em testes de investigação e análise de pistas.",
+        "categoria": "ferramenta",
+        "empilhavel": false,
+        "peso": 0.6,
+        "largura": 1,
+        "altura": 2
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "8952082a-ae22-4e69-aef6-b090776af4e4",
+      "item": {
+        "nome": "Componentes de Ritual",
+        "descricao": "Ingredientes consumíveis que reduzem o custo de Sanidade ou potencializam rituais.",
+        "categoria": "ritualistico",
+        "empilhavel": true,
+        "peso": 0.3,
+        "largura": 1,
+        "altura": 1
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "ec116d8f-efa8-4329-849e-7942842dc80b",
+      "item": {
+        "nome": "Caixa de Primeiros Socorros",
+        "descricao": "Cura moderada de Vida e estabilização de aliados caídos.",
+        "categoria": "cura",
+        "empilhavel": false,
+        "peso": 1.5,
+        "largura": 1,
+        "altura": 2
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "5c313c4e-fbe0-472e-b223-606782387bd6",
+      "item": {
+        "nome": "Calmante / Sedativo Leve",
+        "descricao": "Recupera pontos de Determinação ou Sanidade ou reduz efeitos de pânico.",
+        "categoria": "cura",
+        "empilhavel": true,
+        "peso": 0.1,
+        "largura": 1,
+        "altura": 1
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "8e6f1765-8996-408c-a4e3-7e233460ce73",
+      "item": {
+        "nome": "Binóculo / Luneta",
+        "descricao": "Reconhecimento de área à distância sem se expor.",
+        "categoria": "ferramenta",
+        "empilhavel": false,
+        "peso": 0.8,
+        "largura": 1,
+        "altura": 2
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "620588e1-7a39-41a5-8c3d-71ba2c834489",
+      "item": {
+        "nome": "Ataduras",
+        "descricao": "Estancam sangramento e recuperam uma pequena quantidade de Vida.",
+        "categoria": "cura",
+        "empilhavel": true,
+        "peso": 0.2,
+        "largura": 1,
+        "altura": 1
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "81949ade-5a8b-4338-aa97-320b7c1ddbe8",
+      "item": {
+        "nome": "Analgésicos / Estimulante",
+        "descricao": "Ignoram penalidades de ferimento por algumas rodadas ou concedem Vida temporária.",
+        "categoria": "cura",
+        "empilhavel": true,
+        "peso": 0.1,
+        "largura": 1,
+        "altura": 1
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "b4796954-fe13-4e90-acd4-b16998788ed8",
+      "item": {
+        "nome": "Amuleto / Relíquia Protetora",
+        "descricao": "Concede resistência contra efeitos paranormais ou perda de Sanidade.",
+        "categoria": "ritualistico",
+        "empilhavel": false,
+        "peso": 0.2,
+        "largura": 1,
+        "altura": 1
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "395eb0a5-309a-4a58-86f6-fde5c0c4a395",
+      "tipo": "mochila",
+      "item": {
+        "nome": "LBT-1476A 3Day",
+        "descricao": "Valores provisórios: o mestre pode ajustar este modelo.",
+        "peso": 1.2,
+        "colunas": 5,
+        "linhas": 5,
+        "imagem": "imagens/mochilas/costas/LBT-1476A 3Day.png"
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "a3fc1a59-b9e8-4cf3-bb5d-9b033163ec73",
+      "tipo": "rig",
+      "item": {
+        "nome": "Crye Precision AVS plate carrier (Tagilla Edition)",
+        "descricao": "Classe própria: 3; placas padrão: Front - 6, Back - 4. Proteção própria: Thorax, Back. Classe máxima usada na ficha: 6.",
+        "peso": 1.98,
+        "colunas": 2,
+        "linhas": 3,
+        "armaduraEmbutida": true,
+        "reducaoDano": 30,
+        "imagem": "imagens/mochilas/rigs/Rig (4).png",
+        "categoriaPeso": "pesada",
+        "bonusPericias": 0,
+        "penalidades": [
+          "Tarkov (informativo): ergonomia -2%"
+        ]
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
     }
   ]
 }
