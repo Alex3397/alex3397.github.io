@@ -1,0 +1,27 @@
+{
+  "nome": "Destilar Lembrança",
+  "descricao": " Você extrai o eco emocional de uma memória feliz ou traumática e o sela em um pequeno frasco brilhante. Você pode manter até 2 frascos ativos. Um aliado que beber ou quebrar o frasco recupera 1d8 + Emoção pontos de Sanidade/Mente ou recebe +2 em seu próximo teste de resistência mental.",
+  "isDano": false,
+  "isCura": true,
+  "quantidadeDadosDano": 0,
+  "quantidadeDadosCura": 1,
+  "tipoDados": "d8",
+  "bonusArmadura": 0,
+  "bonusDano": 0,
+  "bonusCura": 4,
+  "efeito": "Recupera Sanidade/Mente ou concede +2 no próximo teste de resistência mental (máx. 2 frascos ativos).",
+  "duracao": "Cena",
+  "resistencia": {
+    "teste": "Não existe.",
+    "dificuldade": 0
+  },
+  "bonusPericia": {
+    "nome": "Disciplina",
+    "bonus": 2
+  },
+  "bonusAtributo": {
+    "nome": "Mente",
+    "bonus": 2
+  },
+  "custo": 2
+}
