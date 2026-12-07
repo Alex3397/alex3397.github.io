@@ -4,5 +4,7 @@
   "peso": 1,
   "colunas": 5,
   "linhas": 5,
+  "largura": 2,
+  "altura": 2,
   "imagem": "imagens/mochilas/costas/Gunslinger.png"
 }

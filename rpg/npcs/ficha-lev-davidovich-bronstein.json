@@ -39,7 +39,7 @@
     "vida-maxima": "96",
     "determinacao-atual": "101",
     "determinacao-maxima": "104",
-    "defesa": "15"
+    "defesa": "6"
   },
   "dataLados": {
     "acrobacia": 2,
@@ -68,24 +68,132 @@
   },
   "habilidades": [
     {
+      "detalhes": {
+        "nome": "Semente Mórbida",
+        "custo": 1,
+        "resistencia": {
+          "teste": "",
+          "dificuldade": 0
+        },
+        "descricao": "Gaste 1 PD para drenar a energia vital de um corpo morto ou ser ferido em alcance curto. Você recupera uma quantidade de PV igual ao dado rolado em um teste de Bruxaria ao maior dado relacionado à Sobrevivência",
+        "isDano": false,
+        "isCura": true,
+        "quantidadeDadosDano": 0,
+        "quantidadeDadosCura": 1,
+        "tipoDados": "d6",
+        "bonusArmadura": 0,
+        "bonusDano": 0,
+        "bonusCura": 2,
+        "efeito": "Drena vida e cura o usuário",
+        "duracao": "Instantâneo",
+        "bonusPericia": {
+          "nome": "Bruxaria",
+          "bonus": 2
+        },
+        "bonusAtributo": {
+          "nome": "Mente",
+          "bonus": 1
+        }
+      },
       "nome": "Semente Mórbida",
       "custo": "1 PD",
-      "descricao": "Gaste 1 PD para drenar a energia vital de um corpo morto ou ser ferido em alcance curto. Você recupera uma quantidade de PV igual ao maior dado rolado em um teste de Bruxaria ou Sobrevivência."
+      "descricao": "Gaste 1 PD para drenar a energia vital de um corpo morto ou ser ferido em alcance curto. Você recupera uma quantidade de PV igual ao dado rolado em um teste de Bruxaria ao maior dado relacionado à Sobrevivência"
     },
     {
+      "detalhes": {
+        "nome": "Toque da Podridão",
+        "custo": 2,
+        "resistencia": {
+          "teste": "Vigor",
+          "dificuldade": 12
+        },
+        "descricao": "Ao acertar um ataque corpo a corpo (Luta) ou toque mágico (Bruxaria), gaste 2 PD para causar +8 de dano de Morte e reduzir em um passeo os dados de Físico do alvo até o fim da cena",
+        "isDano": true,
+        "isCura": false,
+        "quantidadeDadosDano": 2,
+        "quantidadeDadosCura": 0,
+        "tipoDados": "d8",
+        "bonusArmadura": 0,
+        "bonusDano": 8,
+        "bonusCura": 0,
+        "efeito": "Envenena e reduz força do alvo",
+        "duracao": "Até fim da cena",
+        "bonusPericia": {
+          "nome": "Luta ou Bruxaria",
+          "bonus": 3
+        },
+        "bonusAtributo": {
+          "nome": "Mente",
+          "bonus": 2
+        }
+      },
       "nome": "Toque da Podridão",
       "custo": "2 PD",
-      "descricao": "Ao acertar um ataque corpo a corpo (Luta) ou toque mágico (Bruxaria), gaste 2 PD para causar +8 de dano de Morte e reduzir em um passo os dados de Físico do alvo até o fim da cena."
+      "descricao": "Ao acertar um ataque corpo a corpo (Luta) ou toque mágico (Bruxaria), gaste 2 PD para causar +8 de dano de Morte e reduzir em um passeo os dados de Físico do alvo até o fim da cena"
     },
     {
-      "nome": "Famélicos da terra",
+      "detalhes": {
+        "nome": "Famélicos da Terra",
+        "custo": 3,
+        "resistencia": {
+          "teste": "",
+          "dificuldade": 0
+        },
+        "descricao": "Gaste 3 PD e uma ação para reanimar um cadáver ou restos orgânicos próximos. O servo possui 20 PV, age no seu turno e usa (d) e (10) para atacar ou bloquear inimigos",
+        "isDano": true,
+        "isCura": false,
+        "quantidadeDadosDano": 2,
+        "quantidadeDadosCura": 0,
+        "tipoDados": "d10",
+        "bonusArmadura": 0,
+        "bonusDano": 3,
+        "bonusCura": 0,
+        "efeito": "Anima mortos-vivos para lutar ao seu lado",
+        "duracao": "Enquanto o ritual estiver ativo",
+        "bonusPericia": {
+          "nome": "Bruxaria",
+          "bonus": 2
+        },
+        "bonusAtributo": {
+          "nome": "Mente",
+          "bonus": 2
+        }
+      },
+      "nome": "Famélicos da Terra",
       "custo": "3 PD",
-      "descricao": "Gaste 3 PD e uma ação para reanimar um cadáver ou restos orgânicos próximos. O servo possui 20 PV, age no seu turno e usa seus valores de Luta (6) e Vigor (10) para atacar ou bloquear inimigos."
+      "descricao": "Gaste 3 PD e uma ação para reanimar um cadáver ou restos orgânicos próximos. O servo possui 20 PV, age no seu turno e usa (d) e (10) para atacar ou bloquear inimigos"
     },
     {
+      "detalhes": {
+        "nome": "Espiral da Colheita",
+        "custo": 4,
+        "resistencia": {
+          "teste": "Disciplina",
+          "dificuldade": 12
+        },
+        "descricao": "Gaste 4 PD para marcar um alvo com o símbolo da Espiral. No início do próximo turno, o alvo sofre dano igual à metade de todo o dano que recebeu durante a rodada",
+        "isDano": true,
+        "isCura": false,
+        "quantidadeDadosDano": 2,
+        "quantidadeDadosCura": 0,
+        "tipoDados": "d12",
+        "bonusArmadura": 0,
+        "bonusDano": 5,
+        "bonusCura": 0,
+        "efeito": "Marca alvo para sofrer dano refletido",
+        "duracao": "Próximo turno",
+        "bonusPericia": {
+          "nome": "Bruxaria",
+          "bonus": 3
+        },
+        "bonusAtributo": {
+          "nome": "Mente",
+          "bonus": 3
+        }
+      },
       "nome": "Espiral da Colheita",
       "custo": "4 PD",
-      "descricao": "Gaste 4 PD para marcar um alvo com o símbolo da Espiral. No início do seu próximo turno, o alvo sofre dano de Morte igual à metade de todo o dano que recebeu durante a rodada."
+      "descricao": "Gaste 4 PD para marcar um alvo com o símbolo da Espiral. No início do próximo turno, o alvo sofre dano igual à metade de todo o dano que recebeu durante a rodada"
     }
   ],
   "equipamentos": {
@@ -120,23 +228,85 @@
         "resistencia": "Teste para escapar, dificuldade 16. Escapar nega o dano."
       }
     ],
-    "armaduras": [
-      {
-        "nome": "Casaco de Couro Batido",
-        "descricao": "Um sobretudo de couro grosso, sujo de terra e sangue seco, com pequenas placas de metal costuradas por dentro para proteção.",
-        "categoria": "Leve",
-        "reducaoDano": 15,
-        "caracteristicas": [
-          "Flexível",
-          "Resistência a frio"
-        ],
-        "penalidades": [],
-        "peso": 2,
-        "preco": 0
-      }
-    ],
-    "armaduraEquipada": 0,
-    "defesaSemArmadura": "2"
+    "armaduras": [],
+    "armaduraEquipada": null,
+    "defesaSemArmadura": "2",
+    "armadurasEquipadas": {
+      "cabeca": null,
+      "tronco": null,
+      "pernas": null
+    }
+  },
+  "inventario": {
+    "mochila": {
+      "nome": "Gunslinger",
+      "descricao": "Valores provisórios: o mestre pode ajustar este modelo.",
+      "peso": 1,
+      "colunas": 5,
+      "linhas": 5,
+      "imagem": "imagens/mochilas/costas/Gunslinger.png",
+      "equipado": true,
+      "itens": [
+        {
+          "tipo": "rig",
+          "item": {
+            "nome": "Colete tático 28",
+            "descricao": "Valores provisórios: o mestre pode ajustar este modelo.",
+            "peso": 2,
+            "colunas": 2,
+            "linhas": 3,
+            "armaduraEmbutida": true,
+            "reducaoDano": 6,
+            "imagem": "imagens/mochilas/rigs/Rig (28).png",
+            "largura": 2,
+            "altura": 2
+          },
+          "quantidade": 1,
+          "x": 0,
+          "y": 0,
+          "rotacao": true
+        },
+        {
+          "tipo": "armadura",
+          "item": {
+            "nome": "Casaco de Couro Batido",
+            "descricao": "Um sobretudo de couro grosso, sujo de terra e sangue seco, com pequenas placas de metal costuradas por dentro para proteção.",
+            "categoria": "Leve",
+            "reducaoDano": 15,
+            "caracteristicas": [
+              "Flexível",
+              "Resistência a frio"
+            ],
+            "penalidades": [],
+            "peso": 2,
+            "preco": 0,
+            "largura": 1,
+            "altura": 1
+          },
+          "quantidade": 1,
+          "x": 4,
+          "y": 4,
+          "rotacao": false
+        }
+      ]
+    },
+    "rig": {
+      "nome": "Colete tático 28",
+      "descricao": "Valores provisórios: o mestre pode ajustar este modelo.",
+      "peso": 2,
+      "colunas": 2,
+      "linhas": 3,
+      "armaduraEmbutida": true,
+      "reducaoDano": 6,
+      "imagem": "imagens/mochilas/rigs/Rig (28).png",
+      "largura": 2,
+      "altura": 2,
+      "equipado": true,
+      "itens": []
+    },
+    "recebimentosChao": [
+      "b884c882-229b-46ac-80b1-a77269a0c89f"
+    ]
   },
   "retrato": "imagens/npcs/retrato-5d6e7a302b58b524b1777bb9a2da7a3edcc279c1f28f7743a37d18ffca0d4554.png",
   "fundo": null,

@@ -4,7 +4,9 @@
   "peso": 2,
   "colunas": 2,
   "linhas": 3,
+  "largura": 2,
+  "altura": 2,
+  "imagem": "imagens/mochilas/rigs/Rig (28).png",
   "armaduraEmbutida": true,
-  "reducaoDano": 6,
-  "imagem": "imagens/mochilas/rigs/Rig (28).png"
+  "reducaoDano": 6
 }
