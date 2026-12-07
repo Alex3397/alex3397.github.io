@@ -549,7 +549,72 @@
         "Tarkov (informativo): giro -2%",
         "Tarkov (informativo): ergonomia -1%"
       ],
-      "itens": [],
+      "itens": [
+        {
+          "tipo": "item",
+          "item": {
+            "nome": "Granada de Fragmentação / Incendiária",
+            "descricao": "Causa dano explosivo em área.",
+            "categoria": "tatico",
+            "empilhavel": true,
+            "peso": 0.5,
+            "largura": 1,
+            "altura": 1
+          },
+          "quantidade": 1,
+          "x": 0,
+          "y": 0,
+          "rotacao": false
+        },
+        {
+          "tipo": "item",
+          "item": {
+            "nome": "Kit Médico Avançado",
+            "descricao": "Tratamento completo para ferimentos graves e condições críticas.",
+            "categoria": "cura",
+            "empilhavel": false,
+            "peso": 3.5,
+            "largura": 2,
+            "altura": 2
+          },
+          "quantidade": 1,
+          "x": 1,
+          "y": 0,
+          "rotacao": false
+        },
+        {
+          "tipo": "item",
+          "item": {
+            "nome": "Rádio Comunicador / Sinalizador",
+            "descricao": "Comunicação à distância com o grupo ou pedido de resgate.",
+            "categoria": "tatico",
+            "empilhavel": false,
+            "peso": 0.5,
+            "largura": 1,
+            "altura": 2
+          },
+          "quantidade": 1,
+          "x": 3,
+          "y": 0,
+          "rotacao": false
+        },
+        {
+          "tipo": "item",
+          "item": {
+            "nome": "Munições (Caixa/Cartucho)",
+            "descricao": "Recarrega armas de fogo.",
+            "categoria": "municao",
+            "empilhavel": true,
+            "peso": 0.5,
+            "largura": 1,
+            "altura": 1
+          },
+          "quantidade": 1,
+          "x": 4,
+          "y": 0,
+          "rotacao": false
+        }
+      ],
       "equipado": true
     },
     "recebimentosChao": [
@@ -595,7 +660,11 @@
       "b9c253e4-d626-4958-9a29-1d6b1af5b6b5",
       "42819f7c-6f31-4c83-af62-211a57972f94",
       "cb35a0bc-4610-4477-8bff-98b69723d969",
-      "d0d9e756-0a49-424d-bf2e-53a308d8b2d8"
+      "d0d9e756-0a49-424d-bf2e-53a308d8b2d8",
+      "734444ec-d909-43d7-8af2-18c9fe032a82",
+      "24c9d96e-7893-4c9b-b75a-6c93a616a7f9",
+      "ba6f7a3d-7987-499c-a154-6ccae20cceac",
+      "58080638-0fee-493a-9566-99dfdb613a44"
     ]
   },
   "retrato": "imagens/npcs/maya-v-lis-c-lum-6aded7d096a050222cd6b10e8982f6a81c32a7fba4c17e5fe0930865bdf4ea21.png",
