@@ -6885,6 +6885,1041 @@
           "retrato": "imagens/npcs/maya-v-lis-c-lum-6aded7d096a050222cd6b10e8982f6a81c32a7fba4c17e5fe0930865bdf4ea21.png"
         }
       ]
+    },
+    {
+      "id": "963cb92b-68e3-42e1-80f0-e955d217a40f",
+      "tipo": "mochila",
+      "item": {
+        "nome": "Ranch Blackjack",
+        "descricao": "Valores provisórios: o mestre pode ajustar este modelo.",
+        "peso": 3.4,
+        "colunas": 6,
+        "linhas": 7,
+        "imagem": "imagens/mochilas/costas/Ranch Blackjack.png",
+        "itens": [
+          {
+            "tipo": "item",
+            "item": {
+              "nome": "Placa de Reforço Balístico / Couro",
+              "descricao": "Repara pontos de proteção da armadura durante uma pausa.",
+              "categoria": "tatico",
+              "empilhavel": false,
+              "peso": 2.5,
+              "largura": 2,
+              "altura": 2
+            },
+            "quantidade": 1,
+            "x": 0,
+            "y": 0,
+            "rotacao": false
+          },
+          {
+            "tipo": "item",
+            "item": {
+              "nome": "Ração de Emergência e Cantil",
+              "descricao": "Necessários para descansos longos e recuperação entre cenas.",
+              "categoria": "consumivel",
+              "empilhavel": false,
+              "peso": 1.2,
+              "largura": 1,
+              "altura": 2
+            },
+            "quantidade": 1,
+            "x": 0,
+            "y": 6,
+            "rotacao": true
+          },
+          {
+            "tipo": "item",
+            "item": {
+              "nome": "Placa de Reforço Balístico / Couro",
+              "descricao": "Repara pontos de proteção da armadura durante uma pausa.",
+              "categoria": "tatico",
+              "empilhavel": false,
+              "peso": 2.5,
+              "largura": 2,
+              "altura": 2
+            },
+            "quantidade": 1,
+            "x": 2,
+            "y": 0,
+            "rotacao": false
+          },
+          {
+            "tipo": "rig",
+            "item": {
+              "nome": "Crye Precision AVS plate carrier (Tagilla Edition)",
+              "descricao": "Classe própria: 3; placas padrão: Front - 6, Back - 4. Proteção própria: Thorax, Back. Classe máxima usada na ficha: 6.",
+              "peso": 1.98,
+              "colunas": 2,
+              "linhas": 3,
+              "armaduraEmbutida": true,
+              "reducaoDano": 30,
+              "imagem": "imagens/mochilas/rigs/Rig (4).png",
+              "categoriaPeso": "pesada",
+              "bonusPericias": 0,
+              "penalidades": [
+                "Tarkov (informativo): ergonomia -2%"
+              ],
+              "itens": [
+                {
+                  "tipo": "item",
+                  "item": {
+                    "nome": "Analgésicos / Estimulante",
+                    "descricao": "Ignoram penalidades de ferimento por algumas rodadas ou concedem Vida temporária.",
+                    "categoria": "cura",
+                    "empilhavel": true,
+                    "peso": 0.1,
+                    "largura": 1,
+                    "altura": 1
+                  },
+                  "quantidade": 1,
+                  "x": 0,
+                  "y": 0,
+                  "rotacao": false
+                },
+                {
+                  "tipo": "item",
+                  "item": {
+                    "nome": "Ataduras",
+                    "descricao": "Estancam sangramento e recuperam uma pequena quantidade de Vida.",
+                    "categoria": "cura",
+                    "empilhavel": true,
+                    "peso": 0.2,
+                    "largura": 1,
+                    "altura": 1
+                  },
+                  "quantidade": 1,
+                  "x": 1,
+                  "y": 0,
+                  "rotacao": false
+                },
+                {
+                  "tipo": "item",
+                  "item": {
+                    "nome": "Caixa de Primeiros Socorros",
+                    "descricao": "Cura moderada de Vida e estabilização de aliados caídos.",
+                    "categoria": "cura",
+                    "empilhavel": false,
+                    "peso": 1.5,
+                    "largura": 1,
+                    "altura": 2
+                  },
+                  "quantidade": 1,
+                  "x": 0,
+                  "y": 1,
+                  "rotacao": false
+                },
+                {
+                  "tipo": "item",
+                  "item": {
+                    "nome": "Calmante / Sedativo Leve",
+                    "descricao": "Recupera pontos de Determinação ou Sanidade ou reduz efeitos de pânico.",
+                    "categoria": "cura",
+                    "empilhavel": true,
+                    "peso": 0.1,
+                    "largura": 1,
+                    "altura": 1
+                  },
+                  "quantidade": 1,
+                  "x": 1,
+                  "y": 1,
+                  "rotacao": false
+                },
+                {
+                  "tipo": "item",
+                  "item": {
+                    "nome": "Granada de Fumaça / Clarão",
+                    "descricao": "Cria cobertura visual para fuga ou furtividade, ou desorienta inimigos.",
+                    "categoria": "tatico",
+                    "empilhavel": true,
+                    "peso": 0.4,
+                    "largura": 1,
+                    "altura": 1
+                  },
+                  "quantidade": 1,
+                  "x": 1,
+                  "y": 2,
+                  "rotacao": false
+                }
+              ],
+              "largura": 2,
+              "altura": 2
+            },
+            "quantidade": 1,
+            "x": 0,
+            "y": 2,
+            "rotacao": false
+          },
+          {
+            "tipo": "mochila",
+            "item": {
+              "nome": "Ranch Blackjack",
+              "descricao": "Valores provisórios: o mestre pode ajustar este modelo.",
+              "peso": 3.4,
+              "colunas": 6,
+              "linhas": 7,
+              "imagem": "imagens/mochilas/costas/Ranch Blackjack.png",
+              "itens": [],
+              "largura": 2,
+              "altura": 2
+            },
+            "quantidade": 1,
+            "x": 2,
+            "y": 2,
+            "rotacao": false
+          },
+          {
+            "tipo": "mochila",
+            "item": {
+              "nome": "Ranch Blackjack",
+              "descricao": "Valores provisórios: o mestre pode ajustar este modelo.",
+              "peso": 3.4,
+              "colunas": 6,
+              "linhas": 7,
+              "imagem": "imagens/mochilas/costas/Ranch Blackjack.png",
+              "itens": [
+                {
+                  "tipo": "item",
+                  "item": {
+                    "nome": "Placa de Reforço Balístico / Couro",
+                    "descricao": "Repara pontos de proteção da armadura durante uma pausa.",
+                    "categoria": "tatico",
+                    "empilhavel": false,
+                    "peso": 2.5,
+                    "largura": 2,
+                    "altura": 2
+                  },
+                  "quantidade": 1,
+                  "x": 0,
+                  "y": 0,
+                  "rotacao": false
+                },
+                {
+                  "tipo": "item",
+                  "item": {
+                    "nome": "Kit Médico Avançado",
+                    "descricao": "Tratamento completo para ferimentos graves e condições críticas.",
+                    "categoria": "cura",
+                    "empilhavel": false,
+                    "peso": 3.5,
+                    "largura": 2,
+                    "altura": 2
+                  },
+                  "quantidade": 1,
+                  "x": 2,
+                  "y": 0,
+                  "rotacao": false
+                },
+                {
+                  "tipo": "item",
+                  "item": {
+                    "nome": "Calmante / Sedativo Leve",
+                    "descricao": "Recupera pontos de Determinação ou Sanidade ou reduz efeitos de pânico.",
+                    "categoria": "cura",
+                    "empilhavel": true,
+                    "peso": 0.1,
+                    "largura": 1,
+                    "altura": 1
+                  },
+                  "quantidade": 1,
+                  "x": 4,
+                  "y": 0,
+                  "rotacao": false
+                },
+                {
+                  "tipo": "item",
+                  "item": {
+                    "nome": "Corda com Gancho (15m)",
+                    "descricao": "Essencial para escaladas, travessias e resgates.",
+                    "categoria": "ferramenta",
+                    "empilhavel": false,
+                    "peso": 3,
+                    "largura": 2,
+                    "altura": 2
+                  },
+                  "quantidade": 1,
+                  "x": 4,
+                  "y": 1,
+                  "rotacao": false
+                },
+                {
+                  "tipo": "item",
+                  "item": {
+                    "nome": "Analgésicos / Estimulante",
+                    "descricao": "Ignoram penalidades de ferimento por algumas rodadas ou concedem Vida temporária.",
+                    "categoria": "cura",
+                    "empilhavel": true,
+                    "peso": 0.1,
+                    "largura": 1,
+                    "altura": 1
+                  },
+                  "quantidade": 1,
+                  "x": 5,
+                  "y": 0,
+                  "rotacao": false
+                },
+                {
+                  "tipo": "item",
+                  "item": {
+                    "nome": "Ataduras",
+                    "descricao": "Estancam sangramento e recuperam uma pequena quantidade de Vida.",
+                    "categoria": "cura",
+                    "empilhavel": true,
+                    "peso": 0.2,
+                    "largura": 1,
+                    "altura": 1
+                  },
+                  "quantidade": 1,
+                  "x": 3,
+                  "y": 6,
+                  "rotacao": false
+                },
+                {
+                  "tipo": "item",
+                  "item": {
+                    "nome": "Analgésicos / Estimulante",
+                    "descricao": "Ignoram penalidades de ferimento por algumas rodadas ou concedem Vida temporária.",
+                    "categoria": "cura",
+                    "empilhavel": true,
+                    "peso": 0.1,
+                    "largura": 1,
+                    "altura": 1
+                  },
+                  "quantidade": 1,
+                  "x": 1,
+                  "y": 2,
+                  "rotacao": false
+                },
+                {
+                  "tipo": "item",
+                  "item": {
+                    "nome": "Ataduras",
+                    "descricao": "Estancam sangramento e recuperam uma pequena quantidade de Vida.",
+                    "categoria": "cura",
+                    "empilhavel": true,
+                    "peso": 0.2,
+                    "largura": 1,
+                    "altura": 1
+                  },
+                  "quantidade": 1,
+                  "x": 2,
+                  "y": 2,
+                  "rotacao": false
+                },
+                {
+                  "tipo": "item",
+                  "item": {
+                    "nome": "Binóculo / Luneta",
+                    "descricao": "Reconhecimento de área à distância sem se expor.",
+                    "categoria": "ferramenta",
+                    "empilhavel": false,
+                    "peso": 0.8,
+                    "largura": 1,
+                    "altura": 2
+                  },
+                  "quantidade": 1,
+                  "x": 3,
+                  "y": 4,
+                  "rotacao": false
+                },
+                {
+                  "tipo": "item",
+                  "item": {
+                    "nome": "Caixa de Primeiros Socorros",
+                    "descricao": "Cura moderada de Vida e estabilização de aliados caídos.",
+                    "categoria": "cura",
+                    "empilhavel": false,
+                    "peso": 1.5,
+                    "largura": 1,
+                    "altura": 2
+                  },
+                  "quantidade": 1,
+                  "x": 0,
+                  "y": 4,
+                  "rotacao": false
+                },
+                {
+                  "tipo": "item",
+                  "item": {
+                    "nome": "Calmante / Sedativo Leve",
+                    "descricao": "Recupera pontos de Determinação ou Sanidade ou reduz efeitos de pânico.",
+                    "categoria": "cura",
+                    "empilhavel": true,
+                    "peso": 0.1,
+                    "largura": 1,
+                    "altura": 1
+                  },
+                  "quantidade": 1,
+                  "x": 1,
+                  "y": 3,
+                  "rotacao": false
+                },
+                {
+                  "tipo": "item",
+                  "item": {
+                    "nome": "Granada de Fragmentação / Incendiária",
+                    "descricao": "Causa dano explosivo em área.",
+                    "categoria": "tatico",
+                    "empilhavel": true,
+                    "peso": 0.5,
+                    "largura": 1,
+                    "altura": 1
+                  },
+                  "quantidade": 1,
+                  "x": 2,
+                  "y": 3,
+                  "rotacao": false
+                },
+                {
+                  "tipo": "item",
+                  "item": {
+                    "nome": "Diário de Campo / Lupa de Investigação",
+                    "descricao": "Concede vantagem ou bônus em testes de investigação e análise de pistas.",
+                    "categoria": "ferramenta",
+                    "empilhavel": false,
+                    "peso": 0.6,
+                    "largura": 1,
+                    "altura": 2
+                  },
+                  "quantidade": 1,
+                  "x": 4,
+                  "y": 3,
+                  "rotacao": false
+                },
+                {
+                  "tipo": "item",
+                  "item": {
+                    "nome": "Granada de Fumaça / Clarão",
+                    "descricao": "Cria cobertura visual para fuga ou furtividade, ou desorienta inimigos.",
+                    "categoria": "tatico",
+                    "empilhavel": true,
+                    "peso": 0.4,
+                    "largura": 1,
+                    "altura": 1
+                  },
+                  "quantidade": 1,
+                  "x": 5,
+                  "y": 3,
+                  "rotacao": false
+                },
+                {
+                  "tipo": "item",
+                  "item": {
+                    "nome": "Kit Médico Avançado",
+                    "descricao": "Tratamento completo para ferimentos graves e condições críticas.",
+                    "categoria": "cura",
+                    "empilhavel": false,
+                    "peso": 3.5,
+                    "largura": 2,
+                    "altura": 2
+                  },
+                  "quantidade": 1,
+                  "x": 1,
+                  "y": 4,
+                  "rotacao": false
+                },
+                {
+                  "tipo": "item",
+                  "item": {
+                    "nome": "Lanterna Tática / Lampião",
+                    "descricao": "Ilumina ambientes escuros, anulando penalidades de visão.",
+                    "categoria": "ferramenta",
+                    "empilhavel": false,
+                    "peso": 0.7,
+                    "largura": 1,
+                    "altura": 2
+                  },
+                  "quantidade": 1,
+                  "x": 0,
+                  "y": 2,
+                  "rotacao": false
+                },
+                {
+                  "tipo": "item",
+                  "item": {
+                    "nome": "Molho de Chaves / Gazua",
+                    "descricao": "Abre fechaduras trancadas sem fazer barulho.",
+                    "categoria": "ferramenta",
+                    "empilhavel": false,
+                    "peso": 0.2,
+                    "largura": 1,
+                    "altura": 1
+                  },
+                  "quantidade": 1,
+                  "x": 5,
+                  "y": 4,
+                  "rotacao": false
+                },
+                {
+                  "tipo": "item",
+                  "item": {
+                    "nome": "Pé de Cabra / Alicate de Corte",
+                    "descricao": "Força portas, grades e correntes e também serve como arma improvisada.",
+                    "categoria": "ferramenta",
+                    "empilhavel": false,
+                    "peso": 2.2,
+                    "largura": 1,
+                    "altura": 3
+                  },
+                  "quantidade": 1,
+                  "x": 0,
+                  "y": 6,
+                  "rotacao": true
+                },
+                {
+                  "tipo": "item",
+                  "item": {
+                    "nome": "Pedra de Amolar / Kit de Manutenção",
+                    "descricao": "Repara armas danificadas ou garante bônus temporário de dano.",
+                    "categoria": "ferramenta",
+                    "empilhavel": false,
+                    "peso": 0.8,
+                    "largura": 1,
+                    "altura": 2
+                  },
+                  "quantidade": 1,
+                  "x": 4,
+                  "y": 5,
+                  "rotacao": false
+                },
+                {
+                  "tipo": "item",
+                  "item": {
+                    "nome": "Pergaminho / Grimório Selado",
+                    "descricao": "Permite conjurar um ritual específico sem tê-lo aprendido ou serve como pista.",
+                    "categoria": "ritualistico",
+                    "empilhavel": false,
+                    "peso": 1,
+                    "largura": 1,
+                    "altura": 2
+                  },
+                  "quantidade": 1,
+                  "x": 5,
+                  "y": 5,
+                  "rotacao": false
+                },
+                {
+                  "tipo": "item",
+                  "item": {
+                    "nome": "Rádio Comunicador / Sinalizador",
+                    "descricao": "Comunicação à distância com o grupo ou pedido de resgate.",
+                    "categoria": "tatico",
+                    "empilhavel": false,
+                    "peso": 0.5,
+                    "largura": 1,
+                    "altura": 2
+                  },
+                  "quantidade": 1,
+                  "x": 3,
+                  "y": 2,
+                  "rotacao": false
+                }
+              ],
+              "largura": 2,
+              "altura": 2
+            },
+            "quantidade": 1,
+            "x": 4,
+            "y": 2,
+            "rotacao": false
+          },
+          {
+            "tipo": "mochila",
+            "item": {
+              "nome": "5.11 Tactical Rush",
+              "descricao": "Valores provisórios: o mestre pode ajustar este modelo.",
+              "peso": 2.6,
+              "colunas": 5,
+              "linhas": 9,
+              "imagem": "imagens/mochilas/costas/5.11 Tactical Rush.png",
+              "itens": [
+                {
+                  "tipo": "item",
+                  "item": {
+                    "nome": "Molho de Chaves / Gazua",
+                    "descricao": "Abre fechaduras trancadas sem fazer barulho.",
+                    "categoria": "ferramenta",
+                    "empilhavel": false,
+                    "peso": 0.2,
+                    "largura": 1,
+                    "altura": 1
+                  },
+                  "quantidade": 1,
+                  "x": 0,
+                  "y": 0,
+                  "rotacao": false
+                },
+                {
+                  "tipo": "item",
+                  "item": {
+                    "nome": "Pé de Cabra / Alicate de Corte",
+                    "descricao": "Força portas, grades e correntes e também serve como arma improvisada.",
+                    "categoria": "ferramenta",
+                    "empilhavel": false,
+                    "peso": 2.2,
+                    "largura": 1,
+                    "altura": 3
+                  },
+                  "quantidade": 1,
+                  "x": 1,
+                  "y": 0,
+                  "rotacao": false
+                },
+                {
+                  "tipo": "item",
+                  "item": {
+                    "nome": "Pedra de Amolar / Kit de Manutenção",
+                    "descricao": "Repara armas danificadas ou garante bônus temporário de dano.",
+                    "categoria": "ferramenta",
+                    "empilhavel": false,
+                    "peso": 0.8,
+                    "largura": 1,
+                    "altura": 2
+                  },
+                  "quantidade": 1,
+                  "x": 2,
+                  "y": 0,
+                  "rotacao": false
+                },
+                {
+                  "tipo": "item",
+                  "item": {
+                    "nome": "Pergaminho / Grimório Selado",
+                    "descricao": "Permite conjurar um ritual específico sem tê-lo aprendido ou serve como pista.",
+                    "categoria": "ritualistico",
+                    "empilhavel": false,
+                    "peso": 1,
+                    "largura": 1,
+                    "altura": 2
+                  },
+                  "quantidade": 1,
+                  "x": 3,
+                  "y": 0,
+                  "rotacao": false
+                },
+                {
+                  "tipo": "item",
+                  "item": {
+                    "nome": "Ração de Emergência e Cantil",
+                    "descricao": "Necessários para descansos longos e recuperação entre cenas.",
+                    "categoria": "consumivel",
+                    "empilhavel": false,
+                    "peso": 1.2,
+                    "largura": 1,
+                    "altura": 2
+                  },
+                  "quantidade": 1,
+                  "x": 4,
+                  "y": 0,
+                  "rotacao": false
+                },
+                {
+                  "tipo": "item",
+                  "item": {
+                    "nome": "Giz Ritualístico / Sal Grosso",
+                    "descricao": "Usado para traçar círculos de proteção ou barreiras contra entidades.",
+                    "categoria": "ritualistico",
+                    "empilhavel": true,
+                    "peso": 0.5,
+                    "largura": 1,
+                    "altura": 1
+                  },
+                  "quantidade": 1,
+                  "x": 0,
+                  "y": 1,
+                  "rotacao": false
+                },
+                {
+                  "tipo": "item",
+                  "item": {
+                    "nome": "Diário de Campo / Lupa de Investigação",
+                    "descricao": "Concede vantagem ou bônus em testes de investigação e análise de pistas.",
+                    "categoria": "ferramenta",
+                    "empilhavel": false,
+                    "peso": 0.6,
+                    "largura": 1,
+                    "altura": 2
+                  },
+                  "quantidade": 1,
+                  "x": 0,
+                  "y": 2,
+                  "rotacao": false
+                },
+                {
+                  "tipo": "item",
+                  "item": {
+                    "nome": "Lanterna Tática / Lampião",
+                    "descricao": "Ilumina ambientes escuros, anulando penalidades de visão.",
+                    "categoria": "ferramenta",
+                    "empilhavel": false,
+                    "peso": 0.7,
+                    "largura": 1,
+                    "altura": 2
+                  },
+                  "quantidade": 1,
+                  "x": 2,
+                  "y": 2,
+                  "rotacao": false
+                },
+                {
+                  "tipo": "item",
+                  "item": {
+                    "nome": "Corda com Gancho (15m)",
+                    "descricao": "Essencial para escaladas, travessias e resgates.",
+                    "categoria": "ferramenta",
+                    "empilhavel": false,
+                    "peso": 3,
+                    "largura": 2,
+                    "altura": 2
+                  },
+                  "quantidade": 1,
+                  "x": 3,
+                  "y": 2,
+                  "rotacao": false
+                },
+                {
+                  "tipo": "item",
+                  "item": {
+                    "nome": "Componentes de Ritual",
+                    "descricao": "Ingredientes consumíveis que reduzem o custo de Sanidade ou potencializam rituais.",
+                    "categoria": "ritualistico",
+                    "empilhavel": true,
+                    "peso": 0.3,
+                    "largura": 1,
+                    "altura": 1
+                  },
+                  "quantidade": 1,
+                  "x": 1,
+                  "y": 3,
+                  "rotacao": false
+                },
+                {
+                  "tipo": "item",
+                  "item": {
+                    "nome": "Binóculo / Luneta",
+                    "descricao": "Reconhecimento de área à distância sem se expor.",
+                    "categoria": "ferramenta",
+                    "empilhavel": false,
+                    "peso": 0.8,
+                    "largura": 1,
+                    "altura": 2
+                  },
+                  "quantidade": 1,
+                  "x": 0,
+                  "y": 4,
+                  "rotacao": false
+                },
+                {
+                  "tipo": "item",
+                  "item": {
+                    "nome": "Amuleto / Relíquia Protetora",
+                    "descricao": "Concede resistência contra efeitos paranormais ou perda de Sanidade.",
+                    "categoria": "ritualistico",
+                    "empilhavel": false,
+                    "peso": 0.2,
+                    "largura": 1,
+                    "altura": 1
+                  },
+                  "quantidade": 1,
+                  "x": 1,
+                  "y": 4,
+                  "rotacao": false
+                },
+                {
+                  "tipo": "item",
+                  "item": {
+                    "nome": "Ração de Emergência e Cantil",
+                    "descricao": "Necessários para descansos longos e recuperação entre cenas.",
+                    "categoria": "consumivel",
+                    "empilhavel": false,
+                    "peso": 1.2,
+                    "largura": 1,
+                    "altura": 2
+                  },
+                  "quantidade": 1,
+                  "x": 2,
+                  "y": 4,
+                  "rotacao": false
+                },
+                {
+                  "tipo": "item",
+                  "item": {
+                    "nome": "Pergaminho / Grimório Selado",
+                    "descricao": "Permite conjurar um ritual específico sem tê-lo aprendido ou serve como pista.",
+                    "categoria": "ritualistico",
+                    "empilhavel": false,
+                    "peso": 1,
+                    "largura": 1,
+                    "altura": 2
+                  },
+                  "quantidade": 1,
+                  "x": 3,
+                  "y": 4,
+                  "rotacao": false
+                },
+                {
+                  "tipo": "item",
+                  "item": {
+                    "nome": "Pedra de Amolar / Kit de Manutenção",
+                    "descricao": "Repara armas danificadas ou garante bônus temporário de dano.",
+                    "categoria": "ferramenta",
+                    "empilhavel": false,
+                    "peso": 0.8,
+                    "largura": 1,
+                    "altura": 2
+                  },
+                  "quantidade": 1,
+                  "x": 4,
+                  "y": 4,
+                  "rotacao": false
+                },
+                {
+                  "tipo": "item",
+                  "item": {
+                    "nome": "Pé de Cabra / Alicate de Corte",
+                    "descricao": "Força portas, grades e correntes e também serve como arma improvisada.",
+                    "categoria": "ferramenta",
+                    "empilhavel": false,
+                    "peso": 2.2,
+                    "largura": 1,
+                    "altura": 3
+                  },
+                  "quantidade": 1,
+                  "x": 1,
+                  "y": 5,
+                  "rotacao": false
+                },
+                {
+                  "tipo": "item",
+                  "item": {
+                    "nome": "Lanterna Tática / Lampião",
+                    "descricao": "Ilumina ambientes escuros, anulando penalidades de visão.",
+                    "categoria": "ferramenta",
+                    "empilhavel": false,
+                    "peso": 0.7,
+                    "largura": 1,
+                    "altura": 2
+                  },
+                  "quantidade": 1,
+                  "x": 0,
+                  "y": 6,
+                  "rotacao": false
+                },
+                {
+                  "tipo": "item",
+                  "item": {
+                    "nome": "Molho de Chaves / Gazua",
+                    "descricao": "Abre fechaduras trancadas sem fazer barulho.",
+                    "categoria": "ferramenta",
+                    "empilhavel": false,
+                    "peso": 0.2,
+                    "largura": 1,
+                    "altura": 1
+                  },
+                  "quantidade": 1,
+                  "x": 2,
+                  "y": 6,
+                  "rotacao": false
+                },
+                {
+                  "tipo": "item",
+                  "item": {
+                    "nome": "Giz Ritualístico / Sal Grosso",
+                    "descricao": "Usado para traçar círculos de proteção ou barreiras contra entidades.",
+                    "categoria": "ritualistico",
+                    "empilhavel": true,
+                    "peso": 0.5,
+                    "largura": 1,
+                    "altura": 1
+                  },
+                  "quantidade": 1,
+                  "x": 3,
+                  "y": 6,
+                  "rotacao": false
+                },
+                {
+                  "tipo": "item",
+                  "item": {
+                    "nome": "Diário de Campo / Lupa de Investigação",
+                    "descricao": "Concede vantagem ou bônus em testes de investigação e análise de pistas.",
+                    "categoria": "ferramenta",
+                    "empilhavel": false,
+                    "peso": 0.6,
+                    "largura": 1,
+                    "altura": 2
+                  },
+                  "quantidade": 1,
+                  "x": 4,
+                  "y": 6,
+                  "rotacao": false
+                },
+                {
+                  "tipo": "item",
+                  "item": {
+                    "nome": "Componentes de Ritual",
+                    "descricao": "Ingredientes consumíveis que reduzem o custo de Sanidade ou potencializam rituais.",
+                    "categoria": "ritualistico",
+                    "empilhavel": true,
+                    "peso": 0.3,
+                    "largura": 1,
+                    "altura": 1
+                  },
+                  "quantidade": 1,
+                  "x": 2,
+                  "y": 7,
+                  "rotacao": false
+                },
+                {
+                  "tipo": "item",
+                  "item": {
+                    "nome": "Binóculo / Luneta",
+                    "descricao": "Reconhecimento de área à distância sem se expor.",
+                    "categoria": "ferramenta",
+                    "empilhavel": false,
+                    "peso": 0.8,
+                    "largura": 1,
+                    "altura": 2
+                  },
+                  "quantidade": 1,
+                  "x": 3,
+                  "y": 7,
+                  "rotacao": false
+                },
+                {
+                  "tipo": "item",
+                  "item": {
+                    "nome": "Amuleto / Relíquia Protetora",
+                    "descricao": "Concede resistência contra efeitos paranormais ou perda de Sanidade.",
+                    "categoria": "ritualistico",
+                    "empilhavel": false,
+                    "peso": 0.2,
+                    "largura": 1,
+                    "altura": 1
+                  },
+                  "quantidade": 1,
+                  "x": 0,
+                  "y": 8,
+                  "rotacao": false
+                },
+                {
+                  "tipo": "item",
+                  "item": {
+                    "nome": "Amuleto / Relíquia Protetora",
+                    "descricao": "Concede resistência contra efeitos paranormais ou perda de Sanidade.",
+                    "categoria": "ritualistico",
+                    "empilhavel": false,
+                    "peso": 0.2,
+                    "largura": 1,
+                    "altura": 1
+                  },
+                  "quantidade": 1,
+                  "x": 1,
+                  "y": 8,
+                  "rotacao": false
+                },
+                {
+                  "tipo": "item",
+                  "item": {
+                    "nome": "Componentes de Ritual",
+                    "descricao": "Ingredientes consumíveis que reduzem o custo de Sanidade ou potencializam rituais.",
+                    "categoria": "ritualistico",
+                    "empilhavel": true,
+                    "peso": 0.3,
+                    "largura": 1,
+                    "altura": 1
+                  },
+                  "quantidade": 1,
+                  "x": 2,
+                  "y": 8,
+                  "rotacao": false
+                },
+                {
+                  "tipo": "item",
+                  "item": {
+                    "nome": "Giz Ritualístico / Sal Grosso",
+                    "descricao": "Usado para traçar círculos de proteção ou barreiras contra entidades.",
+                    "categoria": "ritualistico",
+                    "empilhavel": true,
+                    "peso": 0.5,
+                    "largura": 1,
+                    "altura": 1
+                  },
+                  "quantidade": 1,
+                  "x": 4,
+                  "y": 8,
+                  "rotacao": false
+                }
+              ],
+              "largura": 2,
+              "altura": 2
+            },
+            "quantidade": 1,
+            "x": 0,
+            "y": 4,
+            "rotacao": false
+          },
+          {
+            "tipo": "mochila",
+            "item": {
+              "nome": "Ranch Blackjack",
+              "descricao": "Valores provisórios: o mestre pode ajustar este modelo.",
+              "peso": 3.4,
+              "colunas": 6,
+              "linhas": 7,
+              "imagem": "imagens/mochilas/costas/Ranch Blackjack.png",
+              "itens": [],
+              "largura": 2,
+              "altura": 2
+            },
+            "quantidade": 1,
+            "x": 4,
+            "y": 0,
+            "rotacao": false
+          },
+          {
+            "tipo": "mochila",
+            "item": {
+              "nome": "Ranch Blackjack",
+              "descricao": "Valores provisórios: o mestre pode ajustar este modelo.",
+              "peso": 3.4,
+              "colunas": 6,
+              "linhas": 7,
+              "imagem": "imagens/mochilas/costas/Ranch Blackjack.png",
+              "itens": [],
+              "largura": 2,
+              "altura": 2
+            },
+            "quantidade": 1,
+            "x": 2,
+            "y": 4,
+            "rotacao": false
+          },
+          {
+            "tipo": "mochila",
+            "item": {
+              "nome": "Ranch Blackjack",
+              "descricao": "Valores provisórios: o mestre pode ajustar este modelo.",
+              "peso": 3.4,
+              "colunas": 6,
+              "linhas": 7,
+              "imagem": "imagens/mochilas/costas/Ranch Blackjack.png",
+              "itens": [],
+              "largura": 2,
+              "altura": 2
+            },
+            "quantidade": 1,
+            "x": 4,
+            "y": 4,
+            "rotacao": false
+          }
+        ],
+        "largura": 2,
+        "altura": 2
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
     }
   ]
 }
