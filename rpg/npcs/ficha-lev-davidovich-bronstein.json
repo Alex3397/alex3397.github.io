@@ -31,12 +31,12 @@
     "metalurgia": "2",
     "percepcao": "2",
     "pontaria": "2",
-    "sobrevivencia": "10",
-    "vigor": "10"
+    "sobrevivencia": "8",
+    "vigor": "8"
   },
   "recursos": {
-    "vida-atual": "84",
-    "vida-maxima": "84",
+    "vida-atual": "72",
+    "vida-maxima": "72",
     "determinacao-atual": "95",
     "determinacao-maxima": "98",
     "defesa": "6"
@@ -60,8 +60,8 @@
     "metalurgia": 2,
     "percepcao": 2,
     "pontaria": 2,
-    "sobrevivencia": 10,
-    "vigor": 10,
+    "sobrevivencia": 8,
+    "vigor": 8,
     "fisico": 6,
     "mente": 8,
     "emocao": 6
