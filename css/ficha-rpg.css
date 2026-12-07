@@ -389,8 +389,8 @@
 
   .rituais-fundo-ficha::before {
     background: rgb(var(--tema-classe, 255, 255, 255));
-    -webkit-mask: var(--ritual-ficha-1, url("../rpg/imagens/rituais/otimizados/ritual-01.webp")) 48% center / min(38%, 55vh) auto no-repeat;
-    mask: var(--ritual-ficha-1, url("../rpg/imagens/rituais/otimizados/ritual-01.webp")) 48% center / min(38%, 55vh) auto no-repeat;
+    -webkit-mask: var(--ritual-ficha-1, url("../rpg/imagens/rituais/otimizados/ritual-01.webp")) 62% center / min(38%, 55vh) auto no-repeat;
+    mask: var(--ritual-ficha-1, url("../rpg/imagens/rituais/otimizados/ritual-01.webp")) 62% center / min(38%, 55vh) auto no-repeat;
   }
 
   .rituais-fundo-ficha::after {
@@ -1562,6 +1562,7 @@
   background: none;
   outline: none;
 
+  max-width: 20px !important;
   margin-left: 10px;
 
   color: #ffffff;
