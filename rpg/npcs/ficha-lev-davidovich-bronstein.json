@@ -39,7 +39,7 @@
     "vida-maxima": "96",
     "determinacao-atual": "101",
     "determinacao-maxima": "104",
-    "defesa": "15"
+    "defesa": "2"
   },
   "dataLados": {
     "acrobacia": 2,
@@ -228,23 +228,14 @@
         "resistencia": "Teste para escapar, dificuldade 16. Escapar nega o dano."
       }
     ],
-    "armaduras": [
-      {
-        "nome": "Casaco de Couro Batido",
-        "descricao": "Um sobretudo de couro grosso, sujo de terra e sangue seco, com pequenas placas de metal costuradas por dentro para proteção.",
-        "categoria": "Leve",
-        "reducaoDano": 15,
-        "caracteristicas": [
-          "Flexível",
-          "Resistência a frio"
-        ],
-        "penalidades": [],
-        "peso": 2,
-        "preco": 0
-      }
-    ],
-    "armaduraEquipada": 0,
-    "defesaSemArmadura": "2"
+    "armaduras": [],
+    "armaduraEquipada": null,
+    "defesaSemArmadura": "2",
+    "armadurasEquipadas": {
+      "cabeca": null,
+      "tronco": null,
+      "pernas": null
+    }
   },
   "inventario": {
     "mochila": {
@@ -274,6 +265,28 @@
           "x": 0,
           "y": 0,
           "rotacao": true
+        },
+        {
+          "tipo": "armadura",
+          "item": {
+            "nome": "Casaco de Couro Batido",
+            "descricao": "Um sobretudo de couro grosso, sujo de terra e sangue seco, com pequenas placas de metal costuradas por dentro para proteção.",
+            "categoria": "Leve",
+            "reducaoDano": 15,
+            "caracteristicas": [
+              "Flexível",
+              "Resistência a frio"
+            ],
+            "penalidades": [],
+            "peso": 2,
+            "preco": 0,
+            "largura": 1,
+            "altura": 1
+          },
+          "quantidade": 1,
+          "x": 2,
+          "y": 0,
+          "rotacao": false
         }
       ]
     },
