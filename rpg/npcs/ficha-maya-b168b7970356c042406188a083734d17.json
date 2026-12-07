@@ -430,8 +430,8 @@
             "altura": 1
           },
           "quantidade": 1,
-          "x": 0,
-          "y": 2,
+          "x": 3,
+          "y": 6,
           "rotacao": false
         },
         {
@@ -495,7 +495,7 @@
           },
           "quantidade": 1,
           "x": 0,
-          "y": 3,
+          "y": 4,
           "rotacao": false
         },
         {
@@ -590,8 +590,8 @@
             "altura": 2
           },
           "quantidade": 1,
-          "x": 3,
-          "y": 4,
+          "x": 0,
+          "y": 2,
           "rotacao": false
         },
         {
