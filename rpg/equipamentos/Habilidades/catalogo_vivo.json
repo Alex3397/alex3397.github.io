@@ -1,7 +1,7 @@
 {
   "quantidadeDadosDano": 0,
   "nome": "Catálogo Vivo",
-  "descricao": "Sua mente funciona como um arquivo de histórias e fórmulas antigas. Você recebe +2 em testes de Medicina, Bruxaria e Inspecionar sempre que tentar identificar substâncias, venenos, doenças ou a origem histórica de um item místico.",
+  "descricao": "Concede +2 em Medicina, Bruxaria e Inspecionar para identificar substâncias, venenos, doenças ou a origem de itens místicos.",
   "quantidadeDadosCura": 0,
   "efeito": "Bônus passivo para identificar substâncias, venenos, doenças ou a origem histórica de itens místicos.",
   "bonusPericia": {
