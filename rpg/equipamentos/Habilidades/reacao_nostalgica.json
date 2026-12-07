@@ -1,0 +1,27 @@
+{
+  "efeito": "Inimigo sofre -2 no ataque contra você ou aliado próximo; se errar, fica Desorientado por 1 turno.",
+  "nome": "Reação Nostálgica",
+  "descricao": "Quando um inimigo ataca você ou um aliado próximo, você estoura uma ampola de vapor aromático que traz à tona uma lembrança confusa na mente do agressor. O inimigo sofre -2 na rolagem de ataque e, se errar, fica Desorientado até o fim do turno dele.",
+  "quantidadeDadosDano": 0,
+  "quantidadeDadosCura": 0,
+  "duracao": "1 turno",
+  "bonusArmadura": 0,
+  "bonusDano": 0,
+  "bonusCura": 0,
+  "tipoDados": "0",
+  "resistencia": {
+    "teste": "Mente",
+    "dificuldade": 14
+  },
+  "bonusAtributo": {
+    "nome": "Emoção",
+    "bonus": 4
+  },
+  "bonusPericia": {
+    "nome": "Enganação",
+    "bonus": 4
+  },
+  "isDano": false,
+  "isCura": false,
+  "custo": 3
+}
