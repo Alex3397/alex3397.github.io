@@ -1,7 +1,7 @@
 {
   "isCura": true,
   "nome": "Bálsamo de Ecos",
-  "descricao": "Misturando ervas secas com poeira de cristal, você cria uma pasta curativa rápida. Como uma ação padrão, você aplica o bálsamo em si mesma ou em um aliado adjacente, curando 1d10 + Mente pontos de Vida e removendo condições leves como Sangrando ou Enjoado.\n",
+  "descricao": "Ação padrão. Aplica em você ou aliado adjacente para curar 1d10 + Mente de Vida e remover Sangrando ou Enjoado.",
   "quantidadeDadosDano": 0,
   "tipoDados": "d10",
   "quantidadeDadosCura": 1,
