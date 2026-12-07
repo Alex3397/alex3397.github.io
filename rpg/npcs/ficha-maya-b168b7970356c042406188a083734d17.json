@@ -337,56 +337,7 @@
       "colunas": 6,
       "linhas": 7,
       "imagem": "imagens/mochilas/costas/Ranch Blackjack.png",
-      "itens": [
-        {
-          "tipo": "item",
-          "item": {
-            "nome": "Placa de Reforço Balístico / Couro",
-            "descricao": "Repara pontos de proteção da armadura durante uma pausa.",
-            "categoria": "tatico",
-            "empilhavel": false,
-            "peso": 2.5,
-            "largura": 2,
-            "altura": 2
-          },
-          "quantidade": 1,
-          "x": 0,
-          "y": 0,
-          "rotacao": false
-        },
-        {
-          "tipo": "item",
-          "item": {
-            "nome": "Ração de Emergência e Cantil",
-            "descricao": "Necessários para descansos longos e recuperação entre cenas.",
-            "categoria": "consumivel",
-            "empilhavel": false,
-            "peso": 1.2,
-            "largura": 1,
-            "altura": 2
-          },
-          "quantidade": 1,
-          "x": 2,
-          "y": 0,
-          "rotacao": false
-        },
-        {
-          "tipo": "item",
-          "item": {
-            "nome": "Placa de Reforço Balístico / Couro",
-            "descricao": "Repara pontos de proteção da armadura durante uma pausa.",
-            "categoria": "tatico",
-            "empilhavel": false,
-            "peso": 2.5,
-            "largura": 2,
-            "altura": 2
-          },
-          "quantidade": 1,
-          "x": 3,
-          "y": 0,
-          "rotacao": false
-        }
-      ],
+      "itens": [],
       "equipado": true
     },
     "rig": {
@@ -646,7 +597,18 @@
       "d98b1534-4b35-4918-b1b5-ebec6fb9a924",
       "408745fd-5786-42b8-bb68-f7225343f4c9",
       "29913c51-34f8-43be-95e8-ca01c70d3325",
-      "537dbd6f-d510-405c-b2ae-19ee588a0f17"
+      "537dbd6f-d510-405c-b2ae-19ee588a0f17",
+      "439e08bc-64e3-46dc-a5b0-004f93e8de38",
+      "b54e609a-2f3b-4d9b-9852-f0caa677f439",
+      "4863b8ac-4e82-4935-9535-0010afede08c",
+      "b16cf950-8514-4f6f-8840-c1746c80e547",
+      "cf3af167-9076-47c3-bf0f-2a82da4c45c2",
+      "0ff13367-dd02-4587-ace4-32ab4b7a4c91",
+      "43dc6630-b64e-46c8-95df-048da5bda563",
+      "3534cfe4-3bb1-4af1-8af3-726cf71f4457",
+      "3d497001-bdb0-44e8-92d7-71294b140dc2",
+      "ab894e70-a38b-484d-8472-6a4bdcc03369",
+      "2bc4b795-b3c9-494f-8d6b-430708683e84"
     ]
   },
   "retrato": "imagens/npcs/maya-v-lis-c-lum-6aded7d096a050222cd6b10e8982f6a81c32a7fba4c17e5fe0930865bdf4ea21.png",
