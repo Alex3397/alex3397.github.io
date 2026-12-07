@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "tipoFicha": "npc",
   "identificacao": {
-    "nome": "Maya Vælis cælum",
+    "nome": "Maya",
     "nivel": "100",
     "classe": "Rememorista",
     "subclasse": "Alquimista"
@@ -70,7 +70,7 @@
     {
       "detalhes": {
         "nome": "Destilar Lembrança",
-        "descricao": " Você extrai o eco emocional de uma memória feliz ou traumática e o sela em um pequeno frasco brilhante. Você pode manter até 2 frascos ativos. Um aliado que beber ou quebrar o frasco recupera 1d8 + Emoção pontos de Sanidade/Mente ou recebe +2 em seu próximo teste de resistência mental.",
+        "descricao": "Sela uma emoção em até 2 frascos ativos. Beber ou quebrar recupera 1d8 + Emoção de Sanidade/Mente ou dá +2 no próximo teste mental.",
         "isDano": false,
         "isCura": true,
         "quantidadeDadosDano": 0,
@@ -96,13 +96,13 @@
       },
       "nome": "Destilar Lembrança",
       "custo": "2 pd",
-      "descricao": " Você extrai o eco emocional de uma memória feliz ou traumática e o sela em um pequeno frasco brilhante. Você pode manter até 2 frascos ativos. Um aliado que beber ou quebrar o frasco recupera 1d8 + Emoção pontos de Sanidade/Mente ou recebe +2 em seu próximo teste de resistência mental."
+      "descricao": "Sela uma emoção em até 2 frascos ativos. Beber ou quebrar recupera 1d8 + Emoção de Sanidade/Mente ou dá +2 no próximo teste mental."
     },
     {
       "detalhes": {
         "isCura": true,
         "nome": "Bálsamo de Ecos",
-        "descricao": "Misturando ervas secas com poeira de cristal, você cria uma pasta curativa rápida. Como uma ação padrão, você aplica o bálsamo em si mesma ou em um aliado adjacente, curando 1d10 + Mente pontos de Vida e removendo condições leves como Sangrando ou Enjoado.\n",
+        "descricao": "Ação padrão. Aplica em você ou aliado adjacente para curar 1d10 + Mente de Vida e remover Sangrando ou Enjoado.",
         "quantidadeDadosDano": 0,
         "tipoDados": "d10",
         "quantidadeDadosCura": 1,
@@ -127,13 +127,13 @@
       },
       "nome": "Bálsamo de Ecos",
       "custo": "2 pd",
-      "descricao": "Misturando ervas secas com poeira de cristal, você cria uma pasta curativa rápida. Como uma ação padrão, você aplica o bálsamo em si mesma ou em um aliado adjacente, curando 1d10 + Mente pontos de Vida e removendo condições leves como Sangrando ou Enjoado.\n"
+      "descricao": "Ação padrão. Aplica em você ou aliado adjacente para curar 1d10 + Mente de Vida e remover Sangrando ou Enjoado."
     },
     {
       "detalhes": {
         "efeito": "Inimigo sofre -2 no ataque contra você ou aliado próximo; se errar, fica Desorientado por 1 turno.",
         "nome": "Reação Nostálgica",
-        "descricao": "Quando um inimigo ataca você ou um aliado próximo, você estoura uma ampola de vapor aromático que traz à tona uma lembrança confusa na mente do agressor. O inimigo sofre -2 na rolagem de ataque e, se errar, fica Desorientado até o fim do turno dele.",
+        "descricao": "Reação a um ataque próximo. Estoura uma ampola que impõe -2 no ataque do inimigo; se ele errar, fica Desorientado até o fim do turno.",
         "quantidadeDadosDano": 0,
         "quantidadeDadosCura": 0,
         "duracao": "1 turno",
@@ -158,13 +158,13 @@
       },
       "nome": "Reação Nostálgica",
       "custo": "3 pd",
-      "descricao": "Quando um inimigo ataca você ou um aliado próximo, você estoura uma ampola de vapor aromático que traz à tona uma lembrança confusa na mente do agressor. O inimigo sofre -2 na rolagem de ataque e, se errar, fica Desorientado até o fim do turno dele."
+      "descricao": "Reação a um ataque próximo. Estoura uma ampola que impõe -2 no ataque do inimigo; se ele errar, fica Desorientado até o fim do turno."
     },
     {
       "detalhes": {
         "quantidadeDadosDano": 0,
         "nome": "Catálogo Vivo",
-        "descricao": "Sua mente funciona como um arquivo de histórias e fórmulas antigas. Você recebe +2 em testes de Medicina, Bruxaria e Inspecionar sempre que tentar identificar substâncias, venenos, doenças ou a origem histórica de um item místico.",
+        "descricao": "Concede +2 em Medicina, Bruxaria e Inspecionar para identificar substâncias, venenos, doenças ou a origem de itens místicos.",
         "quantidadeDadosCura": 0,
         "efeito": "Bônus passivo para identificar substâncias, venenos, doenças ou a origem histórica de itens místicos.",
         "bonusPericia": {
@@ -189,7 +189,7 @@
       },
       "nome": "Catálogo Vivo",
       "custo": "passiva",
-      "descricao": "Sua mente funciona como um arquivo de histórias e fórmulas antigas. Você recebe +2 em testes de Medicina, Bruxaria e Inspecionar sempre que tentar identificar substâncias, venenos, doenças ou a origem histórica de um item místico."
+      "descricao": "Concede +2 em Medicina, Bruxaria e Inspecionar para identificar substâncias, venenos, doenças ou a origem de itens místicos."
     }
   ],
   "equipamentos": {
@@ -342,7 +342,7 @@
     },
     "rig": null
   },
-  "retrato": "imagens/npcs/maya-v-lis-c-lum-6aded7d096a050222cd6b10e8982f6a81c32a7fba4c17e5fe0930865bdf4ea21.png",
+  "retrato": "imagens/npcs/maya-6aded7d096a050222cd6b10e8982f6a81c32a7fba4c17e5fe0930865bdf4ea21.png",
   "fundo": null,
   "origemRepositorio": {
     "pasta": "NPCs",
