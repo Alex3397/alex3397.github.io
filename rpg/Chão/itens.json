@@ -1,5 +1,5 @@
 {
-  "versao": 2,
+  "versao": 3,
   "itens": [
     {
       "id": "d78c2094-23f6-4e6b-891d-27b60d054db3",
@@ -14,11 +14,19 @@
         "reducaoDano": 6,
         "imagem": "imagens/mochilas/rigs/Rig (7).png"
       },
-      "reservado": {
-        "id": "remoto:npc:ficha-lev-davidovich-bronstein.json:343e5250-3345-406b-90f3-d18870bbb0bf",
-        "nome": "Lev Davidovich \nBronstein"
-      },
-      "retirado": false
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": [
+        {
+          "id": "remoto:npc:ficha-lev-davidovich-bronstein.json:343e5250-3345-406b-90f3-d18870bbb0bf",
+          "nome": "Lev Davidovich \nBronstein"
+        },
+        {
+          "id": "remoto:npc:ficha-thrain-forja-eterea.json:343e5250-3345-406b-90f3-d18870bbb0bf",
+          "nome": "Thrain \nForja-etérea",
+          "retrato": "imagens/npcs/retrato-6c2bdd990e2bd5a70966458ca85c03b09bdbf4d642fc16cb017835567d5ce949.png"
+        }
+      ]
     },
     {
       "id": "0fa44909-b830-4c9d-8ff6-31a268aec59b",
@@ -31,11 +39,14 @@
         "largura": 1,
         "altura": 1
       },
-      "reservado": {
-        "id": "remoto:npc:ficha-lev-davidovich-bronstein.json:343e5250-3345-406b-90f3-d18870bbb0bf",
-        "nome": "Lev Davidovich \nBronstein"
-      },
-      "retirado": false
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": [
+        {
+          "id": "remoto:npc:ficha-lev-davidovich-bronstein.json:343e5250-3345-406b-90f3-d18870bbb0bf",
+          "nome": "Lev Davidovich \nBronstein"
+        }
+      ]
     },
     {
       "id": "63cbfcff-a6ea-4249-89a6-83b490cb2c00",
@@ -48,11 +59,14 @@
         "largura": 1,
         "altura": 1
       },
-      "reservado": {
-        "id": "remoto:npc:ficha-lev-davidovich-bronstein.json:343e5250-3345-406b-90f3-d18870bbb0bf",
-        "nome": "Lev Davidovich \nBronstein"
-      },
-      "retirado": false
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": [
+        {
+          "id": "remoto:npc:ficha-lev-davidovich-bronstein.json:343e5250-3345-406b-90f3-d18870bbb0bf",
+          "nome": "Lev Davidovich \nBronstein"
+        }
+      ]
     },
     {
       "id": "71a96def-e3b7-49f6-bc18-fdd901629a7b",
@@ -65,11 +79,14 @@
         "largura": 1,
         "altura": 1
       },
-      "reservado": {
-        "id": "remoto:npc:ficha-lev-davidovich-bronstein.json:343e5250-3345-406b-90f3-d18870bbb0bf",
-        "nome": "Lev Davidovich \nBronstein"
-      },
-      "retirado": false
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": [
+        {
+          "id": "remoto:npc:ficha-lev-davidovich-bronstein.json:343e5250-3345-406b-90f3-d18870bbb0bf",
+          "nome": "Lev Davidovich \nBronstein"
+        }
+      ]
     },
     {
       "id": "80155621-1d00-4624-9756-0f6c54252d5c",
@@ -82,11 +99,14 @@
         "largura": 1,
         "altura": 2
       },
-      "reservado": {
-        "id": "remoto:npc:ficha-lev-davidovich-bronstein.json:343e5250-3345-406b-90f3-d18870bbb0bf",
-        "nome": "Lev Davidovich \nBronstein"
-      },
-      "retirado": false
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": [
+        {
+          "id": "remoto:npc:ficha-lev-davidovich-bronstein.json:343e5250-3345-406b-90f3-d18870bbb0bf",
+          "nome": "Lev Davidovich \nBronstein"
+        }
+      ]
     },
     {
       "id": "f00eda4e-3b8e-4070-afb8-dd2dcc77f216",
@@ -99,11 +119,14 @@
         "largura": 1,
         "altura": 2
       },
-      "reservado": {
-        "id": "remoto:npc:ficha-lev-davidovich-bronstein.json:343e5250-3345-406b-90f3-d18870bbb0bf",
-        "nome": "Lev Davidovich \nBronstein"
-      },
-      "retirado": false
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": [
+        {
+          "id": "remoto:npc:ficha-lev-davidovich-bronstein.json:343e5250-3345-406b-90f3-d18870bbb0bf",
+          "nome": "Lev Davidovich \nBronstein"
+        }
+      ]
     },
     {
       "id": "58af4b9a-34c5-4ec3-86c7-4e404d91f95c",
@@ -116,11 +139,14 @@
         "largura": 1,
         "altura": 1
       },
-      "reservado": {
-        "id": "remoto:npc:ficha-lev-davidovich-bronstein.json:343e5250-3345-406b-90f3-d18870bbb0bf",
-        "nome": "Lev Davidovich \nBronstein"
-      },
-      "retirado": false
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": [
+        {
+          "id": "remoto:npc:ficha-lev-davidovich-bronstein.json:343e5250-3345-406b-90f3-d18870bbb0bf",
+          "nome": "Lev Davidovich \nBronstein"
+        }
+      ]
     },
     {
       "id": "08c1311f-e309-4c24-afc6-baf483530a39",
@@ -133,11 +159,14 @@
         "largura": 1,
         "altura": 1
       },
-      "reservado": {
-        "id": "remoto:npc:ficha-lev-davidovich-bronstein.json:343e5250-3345-406b-90f3-d18870bbb0bf",
-        "nome": "Lev Davidovich \nBronstein"
-      },
-      "retirado": false
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": [
+        {
+          "id": "remoto:npc:ficha-lev-davidovich-bronstein.json:343e5250-3345-406b-90f3-d18870bbb0bf",
+          "nome": "Lev Davidovich \nBronstein"
+        }
+      ]
     },
     {
       "id": "829b31b4-4665-48a1-a008-9460a020fc6b",
@@ -150,11 +179,14 @@
         "linhas": 5,
         "imagem": "imagens/mochilas/costas/Gunslinger.png"
       },
-      "reservado": {
-        "id": "remoto:npc:ficha-lev-davidovich-bronstein.json:343e5250-3345-406b-90f3-d18870bbb0bf",
-        "nome": "Lev Davidovich \nBronstein"
-      },
-      "retirado": false
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": [
+        {
+          "id": "remoto:npc:ficha-lev-davidovich-bronstein.json:343e5250-3345-406b-90f3-d18870bbb0bf",
+          "nome": "Lev Davidovich \nBronstein"
+        }
+      ]
     },
     {
       "id": "6d9d40f6-db8b-4d10-9a4c-a162f3ee0332",
@@ -167,11 +199,14 @@
         "largura": 2,
         "altura": 2
       },
-      "reservado": {
-        "id": "remoto:npc:ficha-lev-davidovich-bronstein.json:343e5250-3345-406b-90f3-d18870bbb0bf",
-        "nome": "Lev Davidovich \nBronstein"
-      },
-      "retirado": false
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": [
+        {
+          "id": "remoto:npc:ficha-lev-davidovich-bronstein.json:343e5250-3345-406b-90f3-d18870bbb0bf",
+          "nome": "Lev Davidovich \nBronstein"
+        }
+      ]
     },
     {
       "id": "6411f51c-96e5-4c80-8811-63218c5f3e3e",
@@ -184,11 +219,14 @@
         "largura": 1,
         "altura": 2
       },
-      "reservado": {
-        "id": "remoto:npc:ficha-lev-davidovich-bronstein.json:343e5250-3345-406b-90f3-d18870bbb0bf",
-        "nome": "Lev Davidovich \nBronstein"
-      },
-      "retirado": false
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": [
+        {
+          "id": "remoto:npc:ficha-lev-davidovich-bronstein.json:343e5250-3345-406b-90f3-d18870bbb0bf",
+          "nome": "Lev Davidovich \nBronstein"
+        }
+      ]
     },
     {
       "id": "55332512-f34c-4cf3-89ed-25ee43b4461d",
@@ -201,11 +239,14 @@
         "largura": 1,
         "altura": 2
       },
-      "reservado": {
-        "id": "remoto:npc:ficha-lev-davidovich-bronstein.json:343e5250-3345-406b-90f3-d18870bbb0bf",
-        "nome": "Lev Davidovich \nBronstein"
-      },
-      "retirado": false
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": [
+        {
+          "id": "remoto:npc:ficha-lev-davidovich-bronstein.json:343e5250-3345-406b-90f3-d18870bbb0bf",
+          "nome": "Lev Davidovich \nBronstein"
+        }
+      ]
     },
     {
       "id": "b982eea6-c508-4720-a78c-e6d298304a4d",
@@ -218,11 +259,14 @@
         "largura": 1,
         "altura": 2
       },
-      "reservado": {
-        "id": "remoto:npc:ficha-lev-davidovich-bronstein.json:343e5250-3345-406b-90f3-d18870bbb0bf",
-        "nome": "Lev Davidovich \nBronstein"
-      },
-      "retirado": false
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": [
+        {
+          "id": "remoto:npc:ficha-lev-davidovich-bronstein.json:343e5250-3345-406b-90f3-d18870bbb0bf",
+          "nome": "Lev Davidovich \nBronstein"
+        }
+      ]
     },
     {
       "id": "8fb1fd4e-c265-49f2-b1d9-cd6471aefb19",
@@ -235,11 +279,14 @@
         "largura": 1,
         "altura": 2
       },
-      "reservado": {
-        "id": "remoto:npc:ficha-lev-davidovich-bronstein.json:343e5250-3345-406b-90f3-d18870bbb0bf",
-        "nome": "Lev Davidovich \nBronstein"
-      },
-      "retirado": false
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": [
+        {
+          "id": "remoto:npc:ficha-lev-davidovich-bronstein.json:343e5250-3345-406b-90f3-d18870bbb0bf",
+          "nome": "Lev Davidovich \nBronstein"
+        }
+      ]
     },
     {
       "id": "bc941a0c-21a7-4c8c-a0f7-c1df233173e4",
@@ -252,11 +299,14 @@
         "largura": 1,
         "altura": 3
       },
-      "reservado": {
-        "id": "remoto:npc:ficha-lev-davidovich-bronstein.json:343e5250-3345-406b-90f3-d18870bbb0bf",
-        "nome": "Lev Davidovich \nBronstein"
-      },
-      "retirado": false
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": [
+        {
+          "id": "remoto:npc:ficha-lev-davidovich-bronstein.json:343e5250-3345-406b-90f3-d18870bbb0bf",
+          "nome": "Lev Davidovich \nBronstein"
+        }
+      ]
     },
     {
       "id": "b884c882-229b-46ac-80b1-a77269a0c89f",
@@ -275,7 +325,13 @@
         "id": "remoto:npc:ficha-lev-davidovich-bronstein.json:343e5250-3345-406b-90f3-d18870bbb0bf",
         "nome": "Lev Davidovich \nBronstein"
       },
-      "retirado": true
+      "retirado": true,
+      "marcacoes": [
+        {
+          "id": "remoto:npc:ficha-lev-davidovich-bronstein.json:343e5250-3345-406b-90f3-d18870bbb0bf",
+          "nome": "Lev Davidovich \nBronstein"
+        }
+      ]
     },
     {
       "id": "523850a7-0696-43f4-afe8-e8b41f7a4e78",
@@ -290,11 +346,14 @@
         "reducaoDano": 8,
         "imagem": "imagens/mochilas/rigs/Rig (29).png"
       },
-      "reservado": {
-        "id": "remoto:npc:ficha-lev-davidovich-bronstein.json:343e5250-3345-406b-90f3-d18870bbb0bf",
-        "nome": "Lev Davidovich \nBronstein"
-      },
-      "retirado": false
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": [
+        {
+          "id": "remoto:npc:ficha-lev-davidovich-bronstein.json:343e5250-3345-406b-90f3-d18870bbb0bf",
+          "nome": "Lev Davidovich \nBronstein"
+        }
+      ]
     }
   ]
 }
