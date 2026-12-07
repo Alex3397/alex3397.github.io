@@ -1,0 +1,25 @@
+{
+  "nome": "Sussurro no Vidro",
+  "custo": 1,
+  "resistencia": null,
+  "descricao": "• \n\t• Você sopra dentro de um frasco vazio e o encosta em uma superfície, objeto ou pessoa. O vidro captura e reproduz os últimos sons ou emoções que aconteceram naquele local nas últimas 24 horas na forma de imagens distorcidas dentro do cristal.",
+  "isDano": false,
+  "isCura": false,
+  "quantidadeDadosDano": 0,
+  "quantidadeDadosCura": 0,
+  "tipoDados": "",
+  "bonusArmadura": 0,
+  "bonusDano": 0,
+  "bonusCura": 0,
+  "efeito": "Reproduz dentro de um frasco os últimos sons e emoções de um local ou objeto nas últimas 24 horas.",
+  "duracao": "Instantâneo",
+  "bonusPericia": {
+    "nome": "Inspecionar",
+    "bonus": 2
+  },
+  "bonusAtributo": {
+    "nome": "Mente",
+    "bonus": 4
+  },
+  "tipoDadosCura": ""
+}
