@@ -2065,6 +2065,33 @@
           "retrato": "imagens/npcs/maya-v-lis-c-lum-6aded7d096a050222cd6b10e8982f6a81c32a7fba4c17e5fe0930865bdf4ea21.png"
         }
       ]
+    },
+    {
+      "id": "2f3a5e6f-9da8-425c-8399-b95f371e2c4e",
+      "tipo": "rig",
+      "item": {
+        "nome": "Stich Profi Stich Defense mod.2 plate carrier (Cleanup Crew)",
+        "descricao": "Classe própria: 3; placas padrão: None. Proteção própria: Stomach, Thorax, Back, Sides, Groin. Classe máxima usada na ficha: 3.",
+        "peso": 3.66,
+        "colunas": 2,
+        "linhas": 3,
+        "imagem": "imagens/mochilas/rigs/Rig (28).png",
+        "armaduraEmbutida": true,
+        "reducaoDano": 15,
+        "categoriaPeso": "normal",
+        "bonusPericias": 0,
+        "penalidades": [
+          "Tarkov (informativo): movimento -3%",
+          "Tarkov (informativo): giro -2%",
+          "Tarkov (informativo): ergonomia -1%"
+        ],
+        "itens": [],
+        "largura": 2,
+        "altura": 2
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
     }
   ]
 }
