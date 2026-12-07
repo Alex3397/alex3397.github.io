@@ -298,9 +298,9 @@
             "altura": 3
           },
           "quantidade": 1,
-          "x": 2,
-          "y": 0,
-          "rotacao": false
+          "x": 1,
+          "y": 4,
+          "rotacao": true
         }
       ]
     },
