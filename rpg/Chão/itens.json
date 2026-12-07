@@ -1047,6 +1047,24 @@
       "reservado": null,
       "retirado": false,
       "marcacoes": []
+    },
+    {
+      "id": "896d9f8c-7723-4e69-ba52-b6a8724cef8e",
+      "tipo": "mochila",
+      "item": {
+        "nome": "Ranch Blackjack",
+        "descricao": "Valores provisórios: o mestre pode ajustar este modelo.",
+        "peso": 3.4,
+        "colunas": 6,
+        "linhas": 7,
+        "imagem": "imagens/mochilas/costas/Ranch Blackjack.png",
+        "itens": [],
+        "largura": 2,
+        "altura": 2
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
     }
   ]
 }
