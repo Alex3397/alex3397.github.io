@@ -331,12 +331,12 @@
   },
   "inventario": {
     "mochila": {
-      "nome": "5.11 Tactical Rush",
+      "nome": "Ranch Blackjack",
       "descricao": "Valores provisórios: o mestre pode ajustar este modelo.",
-      "peso": 2.6,
-      "colunas": 5,
-      "linhas": 9,
-      "imagem": "imagens/mochilas/costas/5.11 Tactical Rush.png",
+      "peso": 3.4,
+      "colunas": 6,
+      "linhas": 7,
+      "imagem": "imagens/mochilas/costas/Ranch Blackjack.png",
       "itens": [],
       "equipado": true
     },
@@ -365,7 +365,8 @@
       "377205be-114f-4a6a-832b-b4be454fbf80",
       "389b7dd0-8786-4d8a-9a52-e0028371fe49",
       "b91a283c-9726-439d-8f9f-dca655da3b3e",
-      "98ed4c47-90a7-4b39-a09c-151e3d64b3ef"
+      "98ed4c47-90a7-4b39-a09c-151e3d64b3ef",
+      "7b765d9f-f5ca-4526-ba97-161e300b3349"
     ]
   },
   "retrato": "imagens/npcs/maya-v-lis-c-lum-6aded7d096a050222cd6b10e8982f6a81c32a7fba4c17e5fe0930865bdf4ea21.png",
