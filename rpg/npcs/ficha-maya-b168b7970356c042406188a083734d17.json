@@ -330,16 +330,7 @@
     }
   },
   "inventario": {
-    "mochila": {
-      "nome": "Ranch Blackjack",
-      "descricao": "Valores provisórios: o mestre pode ajustar este modelo.",
-      "peso": 3.4,
-      "colunas": 6,
-      "linhas": 7,
-      "imagem": "imagens/mochilas/costas/Ranch Blackjack.png",
-      "itens": [],
-      "equipado": true
-    },
+    "mochila": null,
     "rig": {
       "nome": "Crye Precision AVS plate carrier (Tagilla Edition)",
       "descricao": "Classe própria: 3; placas padrão: Front - 6, Back - 4. Proteção própria: Thorax, Back. Classe máxima usada na ficha: 6.",
