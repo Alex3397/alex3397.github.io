@@ -2288,6 +2288,112 @@
       "reservado": null,
       "retirado": false,
       "marcacoes": []
+    },
+    {
+      "id": "439e08bc-64e3-46dc-a5b0-004f93e8de38",
+      "tipo": "rig",
+      "item": {
+        "nome": "Crye Precision AVS plate carrier (Tagilla Edition)",
+        "descricao": "Classe própria: 3; placas padrão: Front - 6, Back - 4. Proteção própria: Thorax, Back. Classe máxima usada na ficha: 6.",
+        "peso": 1.98,
+        "colunas": 2,
+        "linhas": 3,
+        "armaduraEmbutida": true,
+        "reducaoDano": 30,
+        "imagem": "imagens/mochilas/rigs/Rig (4).png",
+        "categoriaPeso": "pesada",
+        "bonusPericias": 0,
+        "penalidades": [
+          "Tarkov (informativo): ergonomia -2%"
+        ],
+        "itens": [
+          {
+            "tipo": "item",
+            "item": {
+              "nome": "Analgésicos / Estimulante",
+              "descricao": "Ignoram penalidades de ferimento por algumas rodadas ou concedem Vida temporária.",
+              "categoria": "cura",
+              "empilhavel": true,
+              "peso": 0.1,
+              "largura": 1,
+              "altura": 1
+            },
+            "quantidade": 1,
+            "x": 0,
+            "y": 0,
+            "rotacao": false
+          },
+          {
+            "tipo": "item",
+            "item": {
+              "nome": "Ataduras",
+              "descricao": "Estancam sangramento e recuperam uma pequena quantidade de Vida.",
+              "categoria": "cura",
+              "empilhavel": true,
+              "peso": 0.2,
+              "largura": 1,
+              "altura": 1
+            },
+            "quantidade": 1,
+            "x": 1,
+            "y": 0,
+            "rotacao": false
+          },
+          {
+            "tipo": "item",
+            "item": {
+              "nome": "Caixa de Primeiros Socorros",
+              "descricao": "Cura moderada de Vida e estabilização de aliados caídos.",
+              "categoria": "cura",
+              "empilhavel": false,
+              "peso": 1.5,
+              "largura": 1,
+              "altura": 2
+            },
+            "quantidade": 1,
+            "x": 0,
+            "y": 1,
+            "rotacao": false
+          },
+          {
+            "tipo": "item",
+            "item": {
+              "nome": "Calmante / Sedativo Leve",
+              "descricao": "Recupera pontos de Determinação ou Sanidade ou reduz efeitos de pânico.",
+              "categoria": "cura",
+              "empilhavel": true,
+              "peso": 0.1,
+              "largura": 1,
+              "altura": 1
+            },
+            "quantidade": 1,
+            "x": 1,
+            "y": 1,
+            "rotacao": false
+          },
+          {
+            "tipo": "item",
+            "item": {
+              "nome": "Granada de Fumaça / Clarão",
+              "descricao": "Cria cobertura visual para fuga ou furtividade, ou desorienta inimigos.",
+              "categoria": "tatico",
+              "empilhavel": true,
+              "peso": 0.4,
+              "largura": 1,
+              "altura": 1
+            },
+            "quantidade": 1,
+            "x": 1,
+            "y": 2,
+            "rotacao": false
+          }
+        ],
+        "largura": 2,
+        "altura": 2
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
     }
   ]
 }
