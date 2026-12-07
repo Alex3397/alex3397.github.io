@@ -170,8 +170,12 @@
         "largura": 1,
         "altura": 1
       },
-      "reservado": null,
-      "retirado": false,
+      "reservado": {
+        "id": "remoto:npc:ficha-lev-davidovich-bronstein.json:343e5250-3345-406b-90f3-d18870bbb0bf",
+        "nome": "Lev Davidovich \nBronstein",
+        "retrato": "imagens/npcs/retrato-5d6e7a302b58b524b1777bb9a2da7a3edcc279c1f28f7743a37d18ffca0d4554.png"
+      },
+      "retirado": true,
       "marcacoes": [
         {
           "id": "remoto:npc:ficha-lev-davidovich-bronstein.json:343e5250-3345-406b-90f3-d18870bbb0bf",
@@ -216,8 +220,12 @@
         "largura": 2,
         "altura": 2
       },
-      "reservado": null,
-      "retirado": false,
+      "reservado": {
+        "id": "remoto:npc:ficha-lev-davidovich-bronstein.json:343e5250-3345-406b-90f3-d18870bbb0bf",
+        "nome": "Lev Davidovich \nBronstein",
+        "retrato": "imagens/npcs/retrato-5d6e7a302b58b524b1777bb9a2da7a3edcc279c1f28f7743a37d18ffca0d4554.png"
+      },
+      "retirado": true,
       "marcacoes": [
         {
           "id": "remoto:npc:ficha-lev-davidovich-bronstein.json:343e5250-3345-406b-90f3-d18870bbb0bf",
@@ -237,8 +245,12 @@
         "largura": 1,
         "altura": 2
       },
-      "reservado": null,
-      "retirado": false,
+      "reservado": {
+        "id": "remoto:npc:ficha-lev-davidovich-bronstein.json:343e5250-3345-406b-90f3-d18870bbb0bf",
+        "nome": "Lev Davidovich \nBronstein",
+        "retrato": "imagens/npcs/retrato-5d6e7a302b58b524b1777bb9a2da7a3edcc279c1f28f7743a37d18ffca0d4554.png"
+      },
+      "retirado": true,
       "marcacoes": [
         {
           "id": "remoto:npc:ficha-lev-davidovich-bronstein.json:343e5250-3345-406b-90f3-d18870bbb0bf",
@@ -258,8 +270,12 @@
         "largura": 1,
         "altura": 2
       },
-      "reservado": null,
-      "retirado": false,
+      "reservado": {
+        "id": "remoto:npc:ficha-lev-davidovich-bronstein.json:343e5250-3345-406b-90f3-d18870bbb0bf",
+        "nome": "Lev Davidovich \nBronstein",
+        "retrato": "imagens/npcs/retrato-5d6e7a302b58b524b1777bb9a2da7a3edcc279c1f28f7743a37d18ffca0d4554.png"
+      },
+      "retirado": true,
       "marcacoes": [
         {
           "id": "remoto:npc:ficha-lev-davidovich-bronstein.json:343e5250-3345-406b-90f3-d18870bbb0bf",
@@ -279,8 +295,12 @@
         "largura": 1,
         "altura": 2
       },
-      "reservado": null,
-      "retirado": false,
+      "reservado": {
+        "id": "remoto:npc:ficha-lev-davidovich-bronstein.json:343e5250-3345-406b-90f3-d18870bbb0bf",
+        "nome": "Lev Davidovich \nBronstein",
+        "retrato": "imagens/npcs/retrato-5d6e7a302b58b524b1777bb9a2da7a3edcc279c1f28f7743a37d18ffca0d4554.png"
+      },
+      "retirado": true,
       "marcacoes": [
         {
           "id": "remoto:npc:ficha-lev-davidovich-bronstein.json:343e5250-3345-406b-90f3-d18870bbb0bf",
@@ -300,8 +320,12 @@
         "largura": 1,
         "altura": 2
       },
-      "reservado": null,
-      "retirado": false,
+      "reservado": {
+        "id": "remoto:npc:ficha-lev-davidovich-bronstein.json:343e5250-3345-406b-90f3-d18870bbb0bf",
+        "nome": "Lev Davidovich \nBronstein",
+        "retrato": "imagens/npcs/retrato-5d6e7a302b58b524b1777bb9a2da7a3edcc279c1f28f7743a37d18ffca0d4554.png"
+      },
+      "retirado": true,
       "marcacoes": [
         {
           "id": "remoto:npc:ficha-lev-davidovich-bronstein.json:343e5250-3345-406b-90f3-d18870bbb0bf",
