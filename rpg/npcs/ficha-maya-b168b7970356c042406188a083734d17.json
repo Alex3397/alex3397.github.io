@@ -39,7 +39,7 @@
     "vida-maxima": "740",
     "determinacao-atual": "760",
     "determinacao-maxima": "760",
-    "defesa": "15"
+    "defesa": "30"
   },
   "dataLados": {
     "acrobacia": 20,
@@ -341,23 +341,21 @@
       "equipado": true
     },
     "rig": {
-      "nome": "Stich Profi Stich Defense mod.2 plate carrier (Cleanup Crew)",
-      "descricao": "Classe própria: 3; placas padrão: None. Proteção própria: Stomach, Thorax, Back, Sides, Groin. Classe máxima usada na ficha: 3.",
-      "peso": 3.66,
+      "nome": "Crye Precision AVS plate carrier (Tagilla Edition)",
+      "descricao": "Classe própria: 3; placas padrão: Front - 6, Back - 4. Proteção própria: Thorax, Back. Classe máxima usada na ficha: 6.",
+      "peso": 1.98,
       "colunas": 2,
       "linhas": 3,
-      "imagem": "imagens/mochilas/rigs/Rig (28).png",
       "armaduraEmbutida": true,
-      "reducaoDano": 15,
-      "categoriaPeso": "normal",
+      "reducaoDano": 30,
+      "imagem": "imagens/mochilas/rigs/Rig (4).png",
+      "categoriaPeso": "pesada",
       "bonusPericias": 0,
       "penalidades": [
-        "Tarkov (informativo): movimento -3%",
-        "Tarkov (informativo): giro -2%",
-        "Tarkov (informativo): ergonomia -1%"
+        "Tarkov (informativo): ergonomia -2%"
       ],
-      "equipado": true,
-      "itens": []
+      "itens": [],
+      "equipado": true
     },
     "recebimentosChao": [
       "a3fc1a59-b9e8-4cf3-bb5d-9b033163ec73",
@@ -379,7 +377,8 @@
       "27b9cc62-4109-46d0-82a9-31d5d331d776",
       "896d9f8c-7723-4e69-ba52-b6a8724cef8e",
       "9d4d27e9-8ba6-4fea-bf64-563944058be8",
-      "7d9ddfc9-4a19-43b2-ab02-6e544fa356d5"
+      "7d9ddfc9-4a19-43b2-ab02-6e544fa356d5",
+      "01277a7b-925d-45d4-87f1-84e59beb8736"
     ]
   },
   "retrato": "imagens/npcs/maya-v-lis-c-lum-6aded7d096a050222cd6b10e8982f6a81c32a7fba4c17e5fe0930865bdf4ea21.png",
