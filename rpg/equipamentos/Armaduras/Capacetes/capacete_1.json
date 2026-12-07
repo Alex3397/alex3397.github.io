@@ -1,0 +1,16 @@
+{
+  "nome": "Capacete (1)",
+  "descricao": "Valores provisórios: o mestre pode ajustar este modelo.",
+  "categoria": "Armadura normal",
+  "equipada": false,
+  "reducaoDano": 5,
+  "caracteristicas": [],
+  "penalidades": [],
+  "peso": 1.5,
+  "slot": "cabeca",
+  "categoriaPeso": "normal",
+  "bonusPericias": 0,
+  "largura": 2,
+  "altura": 2,
+  "imagem": "imagens/armadura/capacetes/Capate (1).png"
+}
