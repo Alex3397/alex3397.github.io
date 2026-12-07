@@ -277,7 +277,20 @@
         }
       ]
     },
-    "rig": null,
+    "rig": {
+      "nome": "Colete tático 28",
+      "descricao": "Valores provisórios: o mestre pode ajustar este modelo.",
+      "peso": 2,
+      "colunas": 2,
+      "linhas": 3,
+      "armaduraEmbutida": true,
+      "reducaoDano": 6,
+      "imagem": "imagens/mochilas/rigs/Rig (28).png",
+      "largura": 2,
+      "altura": 2,
+      "equipado": false,
+      "itens": []
+    },
     "recebimentosChao": [
       "b884c882-229b-46ac-80b1-a77269a0c89f"
     ]
