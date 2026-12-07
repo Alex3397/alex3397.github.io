@@ -102,7 +102,7 @@ const chaoFicha = ((sincronizacao, inventario) => {
         const novo = transformar(structuredClone(atual.dados));
         if (!valido(novo)) throw new Error("A alteração dos itens do chão é inválida.");
         if (JSON.stringify(novo) === JSON.stringify(atual.dados)) return novo;
-        const bytes = new TextEncoder().encode(`${JSON.stringify(novo, null, 2)}\n`);
+        const bytes = new TextEncoder().encode(`${JSON.stringify(sincronizacao.semPreco(novo), null, 2)}\n`);
         try {
           const resultado = await requisicao("PUT", { message: "Atualizar itens do chão",
             content: sincronizacao.base64(bytes), branch: "master", ...(atual.sha ? { sha: atual.sha } : {}) });
@@ -123,7 +123,7 @@ const chaoFicha = ((sincronizacao, inventario) => {
         const tipo = recurso?.item && recurso?.tipo ? recurso.tipo : "item";
         const item = tipo === "item" && !recurso?.item ? recurso : recurso.item;
         if (!inventario.itemChaoValido(tipo, item)) throw new Error(`O recurso "${item?.nome || "sem nome"}" não pode ser enviado ao chão.`);
-        return { id: gerarId(), ...(tipo === "item" ? {} : { tipo }), item: structuredClone(item), reservado: null, retirado: false };
+        return { id: gerarId(), ...(tipo === "item" ? {} : { tipo }), item: sincronizacao.semPreco(item), reservado: null, retirado: false };
       });
       return alterar((dados) => {
         if (dados.versao === 1 && novos.some((entrada) => entrada.tipo)) dados.versao = 2;
@@ -151,6 +151,32 @@ const chaoFicha = ((sincronizacao, inventario) => {
           entrada.reservado = null;
         } else {
           entrada.marcacoes[indice] = structuredClone(personagem);
+        }
+        return dados;
+      });
+    }
+
+    async function reservarLote(personagem, escolhas) {
+      if (!identidadeValida(personagem) || !Array.isArray(escolhas) || !escolhas.length
+          || !escolhas.every((escolha) => escolha && idValido(escolha.id) && typeof escolha.marcar === "boolean")
+          || new Set(escolhas.map((escolha) => escolha.id)).size !== escolhas.length) {
+        throw new Error("Personagem ou seleção de itens inválida.");
+      }
+      return alterar((dados) => {
+        migrarMarcacoes(dados);
+        for (const escolha of escolhas) {
+          const entrada = dados.itens.find((item) => item.id === escolha.id);
+          if (!entrada || entrada.retirado) throw new Error("Um item selecionado não está mais disponível. Atualize o chão e revise as escolhas.");
+          const indice = entrada.marcacoes.findIndex((pessoa) => pessoa.id === personagem.id);
+          if (escolha.marcar && indice < 0) {
+            entrada.marcacoes.push(structuredClone(personagem));
+            entrada.reservado = null;
+          } else if (escolha.marcar) {
+            entrada.marcacoes[indice] = structuredClone(personagem);
+          } else if (indice >= 0) {
+            entrada.marcacoes.splice(indice, 1);
+            if (entrada.reservado?.id === personagem.id) entrada.reservado = null;
+          }
         }
         return dados;
       });
@@ -184,7 +210,17 @@ const chaoFicha = ((sincronizacao, inventario) => {
         return dados;
       });
     }
-    return { ler, adicionar, reservar, decidir, retirar };
+    async function removerDisponiveis(ids) {
+      if (!Array.isArray(ids) || !ids.length || !ids.every(idValido) || new Set(ids).size !== ids.length) {
+        throw new Error("Selecione itens válidos do chão para remover.");
+      }
+      const selecionados = new Set(ids);
+      return alterar((dados) => {
+        dados.itens = dados.itens.filter((entrada) => entrada.retirado || !selecionados.has(entrada.id));
+        return dados;
+      });
+    }
+    return { ler, adicionar, reservar, reservarLote, decidir, retirar, removerDisponiveis };
   }
   return { vazio, valido, criar, identidade, marcacoes };
 })(typeof module !== "undefined" && module.exports ? require("./sincronizacao-fichas.js") : sincronizacaoFichas,

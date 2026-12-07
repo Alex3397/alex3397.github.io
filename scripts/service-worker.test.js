@@ -3,12 +3,12 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const vm = require("node:vm");
 const path = require("node:path");
-const equipamentos = require("./equipamentos-ficha.js");
 
 function ambiente() {
   const armazenados = new Map();
   const eventos = {};
   const requisicoes = [];
+  const opcoesRequisicoes = [];
   const arquivosPrecache = [];
   let arvore = {
     sha: "versao1",
@@ -54,8 +54,9 @@ function ambiente() {
     skipWaiting: async () => {},
     addEventListener(tipo, funcao) { eventos[tipo] = funcao; }
   };
-  async function fetch(url) {
+  async function fetch(url, opcoes) {
     requisicoes.push(String(url));
+    opcoesRequisicoes.push(opcoes);
     if (semRede) throw new TypeError("Rede indisponível");
     if (String(url).includes("/git/trees/")) return Response.json(arvore);
     if (String(url).includes("fonts.googleapis.com")) {
@@ -71,7 +72,7 @@ function ambiente() {
   const contexto = vm.createContext({ self, caches, fetch, URL, Response, Headers, console });
   vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "service-worker.js"), "utf8"), contexto);
   return {
-    caches, eventos, requisicoes, arquivosPrecache,
+    caches, eventos, requisicoes, opcoesRequisicoes, arquivosPrecache,
     atualizar: () => contexto.atualizar(() => {}),
     offline: (url) => contexto.respostaOffline({ url }),
     definirArvore: (valor) => { arvore = valor; },
@@ -84,6 +85,37 @@ function ambiente() {
     semRede: (valor) => { semRede = valor; }
   };
 }
+
+test("sincronização offline usa token somente na árvore da API e não o armazena", async () => {
+  const a = ambiente();
+  const mensagens = [];
+  const porta = { postMessage: (mensagem) => mensagens.push(mensagem), close() {} };
+  let tarefa;
+  a.eventos.message({ data: { tipo: "sincronizar", token: "token-de-teste" }, ports: [porta], waitUntil: (p) => { tarefa = p; } });
+  await tarefa;
+  const indice = a.requisicoes.findIndex((url) => url.includes("/git/trees/"));
+  assert.equal(a.opcoesRequisicoes[indice].headers.Authorization, "Bearer token-de-teste");
+  assert.equal(a.opcoesRequisicoes[indice].redirect, "error");
+  assert.ok(a.opcoesRequisicoes.filter((_, i) => i !== indice).every((opcoes) => !opcoes?.headers?.Authorization));
+  assert.ok(mensagens.some((mensagem) => mensagem.tipo === "pronto"));
+  const meta = await a.caches.open("fichas-meta-v1");
+  const snapshot = await (await meta.match("https://site.test/snapshot-fichas")).text();
+  assert.doesNotMatch(snapshot, /token-de-teste/);
+});
+
+test("requisições offline simultâneas com e sem token são serializadas sem misturar credenciais", async () => {
+  const a = ambiente();
+  const tarefas = [];
+  const porta = () => ({ postMessage() {}, close() {} });
+  for (const token of [undefined, "token-de-teste"]) {
+    a.eventos.message({ data: { tipo: "sincronizar", token }, ports: [porta()], waitUntil: (p) => tarefas.push(p) });
+  }
+  await Promise.all(tarefas);
+  const arvores = a.requisicoes.flatMap((url, i) => url.includes("/git/trees/") ? [a.opcoesRequisicoes[i]] : []);
+  assert.equal(arvores.length, 2);
+  assert.equal(arvores[0].headers, undefined);
+  assert.equal(arvores[1].headers.Authorization, "Bearer token-de-teste");
+});
 
 test("instala mesmo quando o CSS repete URLs de fontes", async () => {
   const ambienteTeste = ambiente();
@@ -118,7 +150,7 @@ test("instala mesmo quando o CSS repete URLs de fontes", async () => {
 
 test("busca imagens decorativas no cache antes da rede e baixa quando faltam", async () => {
   const a = ambiente();
-  const cache = await a.caches.open("site-v89");
+  const cache = await a.caches.open("site-v93");
   const url = "https://site.test/rpg/imagens/rituais/otimizados/ritual-01.webp";
   await cache.put(url, new Response("imagem salva"));
   async function buscar(endereco) {
@@ -318,7 +350,7 @@ test("não substitui retrato perdido do snapshot por uma imagem de outra versão
   });
   await a.atualizar();
   await (await a.caches.open("fichas-dados-v-retrato")).delete(url);
-  await (await a.caches.open("site-v89")).put(url, new Response("imagem de outra versão"));
+  await (await a.caches.open("site-v93")).put(url, new Response("imagem de outra versão"));
   a.semRede(true);
   let resposta;
   a.eventos.fetch({
@@ -409,7 +441,7 @@ test("preserva o snapshot completo quando o download falha e identifica resposta
   assert.equal(await a.caches.has("fichas-dados-versao2"), false);
 });
 
-test("reconstitui as listagens usadas pelos catálogos offline", async () => {
+test("sincronização não baixa equipamentos antecipadamente e mantém listagens offline", async () => {
   const a = ambiente();
   const pastas = ["Armas", "Rituais", "Armaduras", "Habilidades"];
   a.definirArvore({
@@ -426,12 +458,29 @@ test("reconstitui as listagens usadas pelos catálogos offline", async () => {
   });
   a.definirConteudo(() => ({ nome: "Item", bonus: "1" }));
   await a.atualizar();
-  for (const tipo of ["armas", "rituais", "armaduras"]) {
-    const itens = await equipamentos.carregarCatalogo(tipo, (url) => a.offline(url));
-    assert.equal(itens.length, tipo === "armaduras" ? 2 : 1);
-    assert.equal(itens[0].nome, "Item");
-    if (tipo === "armaduras") assert.equal(equipamentos.origemCatalogo(itens[1]), "Armaduras/Capacetes/elmo.json");
-  }
+  assert.equal(a.requisicoes.filter((url) => url.includes("/equipamentos/")).length, 0);
+  const lista = await a.offline("https://api.github.com/repos/Alex3397/alex3397.github.io/contents/rpg/equipamentos/Armas");
+  assert.equal((await lista.json())[0].name, "item.json");
+  assert.equal(await a.offline("https://raw.githubusercontent.com/Alex3397/alex3397.github.io/master/rpg/equipamentos/Armas/item.json"), null);
+});
+
+test("preserva equipamentos antigos apenas quando sua versão não mudou", async () => {
+  const a = ambiente();
+  const arvore = (sha, itemSha) => ({ sha, tree: [
+    { type: "tree", path: "rpg/equipamentos" },
+    { type: "tree", path: "rpg/equipamentos/Armas" },
+    { type: "blob", path: "rpg/equipamentos/Armas/item.json", sha: itemSha }
+  ] });
+  const url = "https://raw.githubusercontent.com/Alex3397/alex3397.github.io/master/rpg/equipamentos/Armas/item.json";
+  a.definirArvore(arvore("v1", "item1"));
+  await a.atualizar();
+  await (await a.caches.open("fichas-dados-v1")).put(url, Response.json({ nome: "Antigo" }));
+  a.definirArvore(arvore("v2", "item1"));
+  await a.atualizar();
+  assert.equal((await (await a.offline(url)).json()).nome, "Antigo");
+  a.definirArvore(arvore("v3", "item2"));
+  await a.atualizar();
+  assert.equal(await a.offline(url), null);
 });
 
 test("mantém o snapshot novo quando a limpeza do anterior falha", async (t) => {

@@ -7,7 +7,7 @@
   <link rel="icon" type="image/svg+xml" href="../favicons/rpg/favicon.svg">
   <title>Ficha de Personagem Jogável | RPG</title>
   <link rel="stylesheet" href="../css/styles.css?v=18">
-  <link rel="stylesheet" href="../css/ficha-rpg.css?v=94">
+  <link rel="stylesheet" href="../css/ficha-rpg.css?v=96">
   <link rel="stylesheet" href="../css/inventario-ficha.css?v=8">
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -281,17 +281,17 @@
   <script src="../scripts/retrato-ficha.js?v=2"></script>
   <script src="../scripts/fundo-ficha.js?v=1"></script>
   <script src="../scripts/metadados-ficha.js?v=3"></script>
-  <script src="../scripts/simbolos-popups.js?v=12"></script>
+  <script src="../scripts/simbolos-popups.js?v=13"></script>
   <script src="../scripts/habilidades-ficha.js?v=15"></script>
-  <script src="../scripts/equipamentos-ficha.js?v=22"></script>
-  <script src="../scripts/inventario-ficha.js?v=9"></script>
-  <script src="../scripts/interface-inventario.js?v=10"></script>
-  <script src="../scripts/progressao-ficha.js?v=22"></script>
+  <script src="../scripts/equipamentos-ficha.js?v=25"></script>
+  <script src="../scripts/inventario-ficha.js?v=10"></script>
+  <script src="../scripts/interface-inventario.js?v=12"></script>
+  <script src="../scripts/progressao-ficha.js?v=24"></script>
   <script src="../scripts/progressao-classes.js?v=6"></script>
   <script src="../scripts/repositorio-fichas.js?v=6"></script>
-  <script src="../scripts/sincronizacao-fichas.js?v=8"></script>
-  <script src="../scripts/chao-ficha.js?v=3"></script>
-  <script src="../scripts/interface-sincronizacao.js?v=4"></script>
+  <script src="../scripts/sincronizacao-fichas.js?v=20"></script>
+  <script src="../scripts/chao-ficha.js?v=5"></script>
+  <script src="../scripts/interface-sincronizacao.js?v=5"></script>
   <script>
     window.addEventListener("pageshow", () => simbolosPopups.sortearFundo(document.querySelector(".ficha-cv")));
     // Os nomes também definem as chaves persistidas; mudanças exigem compatibilidade com fichas antigas e a ficha editável.
@@ -437,22 +437,30 @@
     }
 
     function ajustarNomePersonagem() {
+      const nome = nomePersonagem.textContent;
+      nomePersonagem.replaceChildren(...nome.split(/(\s+)/).filter(Boolean).map((parte) => {
+        if (/^\s+$/.test(parte)) return document.createTextNode(parte);
+        const palavra = document.createElement("span");
+        palavra.className = "palavra-nome-personagem";
+        palavra.textContent = parte;
+        return palavra;
+      }));
       nomePersonagem.style.removeProperty("font-size");
       const estilo = getComputedStyle(nomePersonagem);
       const tamanhoBase = parseFloat(estilo.fontSize);
-      if (!layoutCelular.matches) {
-        const texto = (nomePersonagem.textContent || "Nome").toLocaleUpperCase("pt-BR");
+      {
+        const texto = (nome || "Nome").toLocaleUpperCase("pt-BR");
         const espacamento = parseFloat(estilo.letterSpacing) || 0;
         const espacoInterno = parseFloat(estilo.paddingLeft) + parseFloat(estilo.paddingRight);
         const larguraDisponivel = Math.max(1, nomePersonagem.clientWidth - espacoInterno - 8);
 
         medidorTexto.font = `${estilo.fontStyle} ${estilo.fontWeight} ${tamanhoBase}px ${estilo.fontFamily}`;
-        const linhaMaisLarga = texto.split(/\r?\n/).reduce((maior, linha) => {
+        const linhaMaisLarga = texto.split(/\s+/).reduce((maior, linha) => {
           return medidorTexto.measureText(linha).width > medidorTexto.measureText(maior).width ? linha : maior;
         }, "");
         const larguraTexto = medidorTexto.measureText(linhaMaisLarga).width + Math.max(0, linhaMaisLarga.length - 1) * espacamento;
         const escala = Math.min(1, larguraDisponivel / Math.max(1, larguraTexto));
-        nomePersonagem.style.fontSize = `${Math.max(Math.min(36, tamanhoBase), tamanhoBase * escala)}px`;
+        nomePersonagem.style.fontSize = `${Math.max(Math.min(18, tamanhoBase), tamanhoBase * escala)}px`;
       }
     }
 
@@ -986,7 +994,7 @@
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, "-")
         .replace(/^-|-$/g, "") || "personagem";
-      const arquivo = new Blob([JSON.stringify(exportacao.dados, null, 2)], { type: "application/json" });
+      const arquivo = new Blob([JSON.stringify(sincronizacaoFichas.semPreco(exportacao.dados), null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(arquivo);
       const link = document.createElement("a");
       link.href = url;
@@ -1330,6 +1338,6 @@
   <script src="../scripts/visualizacao-progressao.js?v=3"></script>
   <script src="../scripts/ajuda-caracteristicas.js?v=2"></script>
   <script src="../scripts/rolagem-dados.js?v=30"></script>
-  <script src="../scripts/offline.js?v=3"></script>
+  <script src="../scripts/offline.js?v=4"></script>
 </body>
 </html>

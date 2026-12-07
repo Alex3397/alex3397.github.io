@@ -141,7 +141,7 @@ const progressaoFicha = (() => {
     const numeroNivel = Number(nivel);
     const gastos = (grupo) => Object.values(grupo).reduce((total, valor) => total + (Number(valor) - 2) / 2, 0);
     const totalAtributos = Math.min(27, 4 + Math.floor(numeroNivel / 3));
-    const totalPericias = Math.min(180, 5 + 3 * (numeroNivel - 1));
+    const totalPericias = Math.min(180, 5 + 2 * (numeroNivel - 1));
     const gastoAtributos = gastos(atributos);
     const gastoPericias = gastos(pericias);
     const periciasAcimaDoLimite = numeroNivel === 1
@@ -542,7 +542,7 @@ function criarInterfaceProgressao({ formulario, chave, atualizarDado, agendarSal
       comunicarErro(erro.message);
       return;
     }
-    const url = URL.createObjectURL(new Blob([JSON.stringify(exportacao.dados, null, 2)], { type: "application/json" }));
+    const url = URL.createObjectURL(new Blob([JSON.stringify(sincronizacaoFichas.semPreco(exportacao.dados), null, 2)], { type: "application/json" }));
     const link = document.createElement("a");
     link.href = url;
     link.download = "ficha-antes-da-progressao.json";

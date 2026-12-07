@@ -96,6 +96,46 @@ const id = "local-11111111111111111111111111111111";
 const ficha = () => ({ identificacao: { nome: "Heroína", nivel: "1" }, retrato: "data:image/png;base64,AAAA", origemRepositorio: null });
 const destino = `rpg/personagens/ficha-heroina-${id.slice(6)}.json`;
 
+test("publica imagem de catálogo por conteúdo e reutiliza arquivo existente", async () => {
+  const a = ambiente();
+  const bytes = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]);
+  const caminho = await a.motor.publicarImagemCatalogo(bytes, "image/png");
+  assert.match(caminho, /^imagens\/itens\/catalogo\/recurso-[a-f0-9]{64}\.png$/);
+  assert.deepEqual([...a.arquivos.get(`rpg/${caminho}`).bytes], [...bytes]);
+  assert.equal(await a.motor.publicarImagemCatalogo(bytes, "image/png"), caminho);
+  assert.equal(a.requisicoes.filter((req) => req.opcoes.method === "PUT").length, 1);
+  await assert.rejects(a.motor.publicarImagemCatalogo(bytes, "image/svg+xml"), /imagem/);
+});
+
+test("criação de recurso não substitui nem reaproveita um arquivo existente", async () => {
+  const a = ambiente();
+  const item = { nome: "Atadura", descricao: "Cura" };
+  await a.motor.publicarItemCatalogo("Itens", item, () => true, { somenteCriar: true });
+  await assert.rejects(a.motor.publicarItemCatalogo("Itens", item, () => true, { somenteCriar: true }), /Já existe/);
+});
+
+test("publicações removem preços legados sem alterar os outros dados ou a cópia local", async () => {
+  const a = ambiente();
+  const dados = ficha();
+  dados.equipamentos = { ...equipamentos.vazio(), armas: [
+    { nome: "Espada", descricao: "Antiga", dano: { dados: "1d6", tipo: "", bonus: 0 }, peso: 2, preco: "antigo" }
+  ] };
+  assert.equal(equipamentos.valido(dados.equipamentos), true);
+  await a.armazenamento.salvar(id, dados);
+  await a.motor.executar(id, true);
+  assert.equal(JSON.parse(a.arquivos.get(destino).bytes.toString()).equipamentos.armas[0].preco, undefined);
+  const publicada = JSON.parse(a.arquivos.get("rpg/equipamentos/Armas/espada.json").bytes.toString());
+  assert.equal(publicada.preco, undefined);
+  assert.equal(publicada.descricao, "Antiga");
+  assert.equal((await a.armazenamento.ler(id)).equipamentos.armas[0].preco, "antigo");
+
+  const caminho = "rpg/equipamentos/Itens/atadura.json";
+  const anterior = { nome: "Atadura", descricao: "Cura", preco: 10 };
+  a.definirArquivo(caminho, Buffer.from(JSON.stringify(anterior)));
+  await a.motor.atualizarItemCatalogo("Itens", "Itens/atadura.json", anterior, { ...anterior, descricao: "Nova" }, () => true);
+  assert.deepEqual(JSON.parse(a.arquivos.get(caminho).bytes.toString()), { nome: "Atadura", descricao: "Nova" });
+});
+
 test("sincronização preserva peças modulares, colete, posições e recebimentos na ficha publicada", async () => {
   const a = ambiente();
   const dados = ficha();

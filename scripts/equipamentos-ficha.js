@@ -119,7 +119,7 @@ const equipamentosFicha = (() => {
     const lista = (valor) => valor === undefined || (Array.isArray(valor) && valor.every((entrada) => typeof entrada === "string"));
     function formatoPublico(tipo, item) {
       if (!["categoria", "pericia", "alcance", "duracao", "tipoDados", "tipoDadosCura"].every((campo) => texto(item[campo]))) return false;
-      if (!["peso", "preco", "porcentagemRouboVida"].every((campo) => numero(item[campo]))) return false;
+      if (!["peso", "porcentagemRouboVida"].every((campo) => numero(item[campo]))) return false;
       if (!["reducaoDano", "custo", "quantidadeDadosDano", "quantidadeDadosCura", "bonusArmadura", "bonusDano", "bonusCura"]
         .every((campo) => numero(item[campo], true))) return false;
       if (!["propriedades", "caracteristicas", "penalidades"].every((campo) => lista(item[campo]))) return false;
@@ -346,9 +346,38 @@ const equipamentosFicha = (() => {
     return linhas;
   }
 
-  async function carregarCatalogo(tipo, buscar = fetch, validarItem) {
+  async function carregarCatalogo(tipo, buscar = fetch, validarItem, {
+    atualizar = false,
+    armazenamento = typeof armazenamentoFichas === "undefined" ? null : armazenamentoFichas
+  } = {}) {
     if (!diretorios[tipo]) throw new Error("Tipo de catálogo desconhecido.");
     if (!campos[tipo] && typeof validarItem !== "function") throw new Error("O catálogo precisa de um validador.");
+    const carregar = () => carregarCatalogoDesbloqueado(tipo, buscar, validarItem, atualizar, armazenamento);
+    if (armazenamento && typeof navigator !== "undefined" && navigator.locks?.request) {
+      return navigator.locks.request(`catalogo-fichas:${tipo}`, carregar);
+    }
+    return carregar();
+  }
+
+  async function carregarCatalogoDesbloqueado(tipo, buscar, validarItem, atualizar, armazenamento) {
+    const chaveCache = `catalogo-local-v1:${tipo}`;
+    const cache = armazenamento && !atualizar ? await armazenamento.ler(chaveCache) : null;
+    if (cache) {
+      if (cache.versao !== 1 || !Array.isArray(cache.itens)) throw new Error("O catálogo local está inválido; atualize esta categoria.");
+      return cache.itens.map((entrada) => {
+        if (!entrada || typeof entrada !== "object") throw new Error("Um item do catálogo local está inválido; atualize esta categoria.");
+        const { caminho, item } = entrada;
+        const pastas = tipo === "rituais" ? ["Rituais", "Habilidades"] : [diretorios[tipo]];
+        if (typeof caminho !== "string" || !pastas.some((pasta) => caminho.startsWith(`${pasta}/`))
+            || caminho.split("/").some((parte) => !parte || parte === "." || parte === ".." || parte.includes("\\"))
+            || !/\.json$/i.test(caminho)
+            || !item || !(validarItem ? validarItem(item) : valido({ ...vazio(), [tipo]: [item] }))) {
+          throw new Error("Um item do catálogo local está inválido; atualize esta categoria.");
+        }
+        origensCatalogo.set(item, caminho);
+        return item;
+      });
+    }
     async function json(url) {
       const resposta = await buscar(url, { headers: { Accept: "application/vnd.github+json" } });
       if (!resposta.ok) throw new Error(`GitHub respondeu HTTP ${resposta.status}.`);
@@ -395,13 +424,24 @@ const equipamentosFicha = (() => {
       }
       await lerPasta(pasta);
     }
+    if (armazenamento) await armazenamento.salvar(chaveCache, {
+      versao: 1, itens: itens.map((item) => ({ caminho: origensCatalogo.get(item), item }))
+    });
     return itens;
+  }
+
+  async function invalidarCacheCatalogo(tipo) {
+    if (typeof armazenamentoFichas === "undefined") return;
+    const limpar = () => armazenamentoFichas.salvar(`catalogo-local-v1:${tipo}`, null);
+    if (typeof navigator !== "undefined" && navigator.locks?.request) {
+      await navigator.locks.request(`catalogo-fichas:${tipo}`, limpar);
+    } else await limpar();
   }
 
   return { campos, vazio, valido, compativeisColete, transicaoColete, slotArmadura, selecaoArmadurasLegada,
     definirSelecao, removerArmadura, temProtecao, resumoArmaduras,
     interpretarDano, resumirDados, rolarDano, unificarDados, dadosCombinadosLegados, dadosRolagem,
-    carregarCatalogo, origemCatalogo: (item) => origensCatalogo.get(item), novoFormato, imagemValida, detalhesInformativos, resumoEquipamento, efeitosRitualLegado, bonusTeste, ErroDadosDano };
+    carregarCatalogo, invalidarCacheCatalogo, origemCatalogo: (item) => origensCatalogo.get(item), novoFormato, imagemValida, detalhesInformativos, resumoEquipamento, efeitosRitualLegado, bonusTeste, ErroDadosDano };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = equipamentosFicha;
@@ -517,12 +557,12 @@ function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa
   // Ao acrescentar campos ao formato público, atualize modelo, camposNovos e a validação de equipamentosFicha.
   const modelos = {
     armas: () => ({ nome: "", descricao: "", categoria: "", pericia: "", alcance: "",
-      dano: { dados: "", tipo: "", bonus: 0 }, propriedades: [], porcentagemRouboVida: 0, peso: 0, largura: 1, altura: 1, preco: 0 }),
+      dano: { dados: "", tipo: "", bonus: 0 }, propriedades: [], porcentagemRouboVida: 0, peso: 0, largura: 1, altura: 1 }),
     rituais: () => ({ nome: "", custo: 0, resistencia: null, descricao: "", isDano: false, isCura: false,
       quantidadeDadosDano: 0, quantidadeDadosCura: 0, tipoDados: "", tipoDadosCura: "", bonusArmadura: 0, bonusDano: 0,
       bonusCura: 0, efeito: "", duracao: "", bonusPericia: { nome: "", bonus: 0 }, bonusAtributo: { nome: "", bonus: 0 } }),
     armaduras: () => ({ nome: "", descricao: "", categoria: "", slot: "tronco", categoriaPeso: "normal", bonusPericias: 0,
-      reducaoDano: 0, caracteristicas: [], penalidades: [], peso: 0, largura: 1, altura: 1, preco: 0 })
+      reducaoDano: 0, caracteristicas: [], penalidades: [], peso: 0, largura: 1, altura: 1 })
   };
   const camposNovos = {
     armas: [["nome", "Nome"], ["descricao", "Descrição", "texto"], ["categoria", "Categoria"], ["pericia", "Perícia"],
@@ -848,7 +888,7 @@ function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa
             entrada.type = "number";
             entrada.min = formato === "dimensao" ? "1" : "0";
             if (caminho.startsWith("quantidadeDados") || caminho === "porcentagemRouboVida") entrada.max = "100";
-            entrada.step = ["peso", "preco"].includes(caminho) ? "any" : "1";
+            entrada.step = caminho === "peso" ? "any" : "1";
             entrada.required = formato !== "numeroOpcional";
           }
           entrada.value = formato === "lista" && Array.isArray(obter()) ? obter().join("\n")
@@ -967,10 +1007,40 @@ function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa
     return bloco;
   }
 
+  function renderizarColete() {
+    listas.armaduras.querySelector(".armadura-colete")?.remove();
+    if (colete?.equipado && colete.armaduraEmbutida) {
+      const bloco = document.createElement("article");
+      bloco.className = "item-equipamento armadura-colete";
+      const cabecalho = document.createElement("div");
+      cabecalho.className = "cabecalho-equipamento";
+      const moldura = document.createElement("div");
+      moldura.className = "imagem-equipamento";
+      if (colete.imagem) {
+        const imagem = document.createElement("img");
+        imagem.src = colete.imagem;
+        imagem.alt = "";
+        imagem.addEventListener("error", () => { moldura.textContent = "Imagem indisponível"; });
+        moldura.append(imagem);
+      } else moldura.textContent = "Sem imagem";
+      const conteudo = document.createElement("div");
+      conteudo.className = "identificacao-equipamento";
+      const titulo = document.createElement("h4");
+      titulo.textContent = colete.nome;
+      const descricao = document.createElement("p");
+      descricao.textContent = `Colete tático equipado · Redução de dano: ${colete.reducaoDano}`;
+      conteudo.append(titulo, descricao);
+      cabecalho.append(moldura, conteudo);
+      bloco.append(cabecalho);
+      listas.armaduras.append(bloco);
+    }
+  }
+
   function renderizar() {
     Object.keys(nomes).forEach((tipo) => {
       listas[tipo].replaceChildren(...dados[tipo].map((item, indice) => criarItem(tipo, item, indice)));
     });
+    renderizarColete();
     atualizarSeletor();
   }
 
@@ -1098,6 +1168,7 @@ function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa
     if (!tinhaProtecao && temProtecao) dados.defesaSemArmadura = defesa.value;
     if (tinhaProtecao && !temProtecao) defesa.value = dados.defesaSemArmadura;
     colete = novo;
+    renderizarColete();
     atualizarDefesa();
   }
 

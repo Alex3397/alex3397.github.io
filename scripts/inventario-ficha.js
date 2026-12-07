@@ -147,6 +147,23 @@ const inventarioFicha = ((equipamentos) => {
       recebimentosChao: [...(dados.recebimentosChao || []), entrada.id] };
   }
 
+  function equiparDoChao(dados, entrada, equipamentosAtivos) {
+    if (!dados || !valido(dados) || !equipamentos.valido(equipamentosAtivos)
+        || !entrada || !["mochila", "rig"].includes(entrada.tipo)
+        || typeof entrada.id !== "string"
+        || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(entrada.id)
+        || !itemChaoValido(entrada.tipo, entrada.item)) throw new Error("Os dados do contêiner do chão são inválidos.");
+    if ((dados.recebimentosChao || []).includes(entrada.id)) throw new Error("Este item já foi recebido nesta ficha.");
+    if (dados[entrada.tipo]) throw new Error("Já existe um contêiner configurado; preserve-o antes de equipar outro.");
+    const container = { ...structuredClone(entrada.item), equipado: true, itens: [] };
+    if (entrada.tipo === "rig" && !equipamentos.compativeisColete(container, equipamentos.selecaoArmadurasLegada(equipamentosAtivos).tronco)) {
+      throw new Error("Desequipe a armadura do tronco antes de equipar este colete tático.");
+    }
+    const resultado = { ...dados, [entrada.tipo]: container, recebimentosChao: [...(dados.recebimentosChao || []), entrada.id] };
+    carga(resultado, equipamentosAtivos);
+    return resultado;
+  }
+
   function adicionar(container, tipoContainer, entrada) {
     if (!["mochila", "rig"].includes(tipoContainer) || !entrada || !entrada.item || typeof entrada.item !== "object"
         || Array.isArray(entrada.item) || !validarContainer(container, tipoContainer) || container === null) {
@@ -300,7 +317,7 @@ const inventarioFicha = ((equipamentos) => {
   }
 
   return { vazio, dimensoes, itemCatalogoValido, itemChaoValido, cabe, primeiraPosicao, permitido, valido, adicionar, mover, trocarModelo, resumoContainer,
-    guardarEquipamento, equiparDaMochila, receberDoChao, carga, dadoComPenalidade, bonusArmadura };
+    guardarEquipamento, equiparDaMochila, receberDoChao, equiparDoChao, carga, dadoComPenalidade, bonusArmadura };
 })(typeof module !== "undefined" && module.exports ? require("./equipamentos-ficha.js") : equipamentosFicha);
 
 if (typeof module !== "undefined" && module.exports) module.exports = inventarioFicha;

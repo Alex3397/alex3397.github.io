@@ -253,6 +253,13 @@ main > section, .editor-catalogo, .configuracao-catalogo {
   gap: 10px;
 }
 
+#campos-criacao-catalogo {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+#campos-criacao-catalogo label,
 #conteudo-detalhes-catalogo label {
   display: grid;
   align-content: start;
@@ -260,11 +267,14 @@ main > section, .editor-catalogo, .configuracao-catalogo {
   overflow-wrap: anywhere;
 }
 
+#campos-criacao-catalogo .campo-amplo-catalogo,
+#campos-criacao-catalogo fieldset,
 #conteudo-detalhes-catalogo .campo-amplo-catalogo,
 #conteudo-detalhes-catalogo fieldset {
   grid-column: 1 / -1;
 }
 
+#campos-criacao-catalogo fieldset,
 #conteudo-detalhes-catalogo fieldset {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -274,15 +284,94 @@ main > section, .editor-catalogo, .configuracao-catalogo {
   border: 1px solid #a48d59;
 }
 
+#campos-criacao-catalogo textarea,
 #conteudo-detalhes-catalogo textarea {
   min-height: 76px;
   font: inherit;
 }
 
+#campos-criacao-catalogo input[type="checkbox"],
 #conteudo-detalhes-catalogo input[type="checkbox"] {
   width: 20px;
   height: 20px;
   accent-color: #dfc06c;
+}
+
+.cartao-criacao-catalogo {
+  display: grid;
+  place-items: center;
+  gap: 8px;
+  width: min(220px, 100%);
+  min-height: 160px;
+  border: 1px solid #a48d59;
+  color: #dfc06c;
+  background: rgba(16, 10, 23, 0.6);
+}
+
+.cartao-criacao-catalogo span {
+  font: 64px/1 Arial, sans-serif;
+}
+
+.cartao-chao-mestre .imagem-equipamento {
+  width: 100%;
+  height: 150px;
+}
+
+.cartao-chao-mestre .imagem-equipamento img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.dialogo-detalhes-catalogo {
+  scrollbar-width: thin;
+  scrollbar-color: #b69a59 #211923;
+}
+
+.dialogo-detalhes-catalogo::-webkit-scrollbar {
+  width: 10px;
+}
+
+.dialogo-detalhes-catalogo::-webkit-scrollbar-track {
+  background: #211923;
+}
+
+.dialogo-detalhes-catalogo::-webkit-scrollbar-thumb {
+  border: 2px solid #211923;
+  border-radius: 8px;
+  background: #b69a59;
+}
+
+.dialogo-detalhes-catalogo .letras-popup {
+  display: none;
+}
+
+.dialogo-detalhes-catalogo .ritual-popup {
+  display: none;
+}
+
+.dialogo-detalhes-catalogo .menu-ficha-dialog-conteudo::after {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  content: "";
+  pointer-events: none;
+  background-color: var(--cor-simbolo-popup, #dfc06c);
+  opacity: 0.24;
+  -webkit-mask: var(--imagem-ritual-popup) top center / min(90%, 440px) auto repeat-y;
+  mask: var(--imagem-ritual-popup) top center / min(90%, 440px) auto repeat-y;
+}
+
+.dialogo-detalhes-catalogo .menu-ficha-dialog-conteudo::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  content: "";
+  pointer-events: none;
+  background-color: var(--cor-simbolo-popup, #dfc06c);
+  opacity: 0.3;
+  -webkit-mask: url("../rpg/imagens/rituais/otimizados/letras-popup.webp") top center / 100% auto repeat-y;
+  mask: url("../rpg/imagens/rituais/otimizados/letras-popup.webp") top center / 100% auto repeat-y;
 }
 
 .dialogo-detalhes-catalogo p {

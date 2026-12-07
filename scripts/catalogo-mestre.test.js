@@ -6,6 +6,24 @@ const catalogo = require("./catalogo-mestre.js");
 const equipamentos = require("./equipamentos-ficha.js");
 const inventario = require("./inventario-ficha.js");
 
+test("consultas autenticam apenas a API do catálogo, sem enviar token a outros destinos", async () => {
+  const requisicoes = [];
+  const buscar = async (url, opcoes) => { requisicoes.push({ url, opcoes }); };
+  const autenticado = catalogo.buscarCatalogo(buscar, "token-de-teste");
+  await autenticado("https://api.github.com/repos/Alex3397/alex3397.github.io/contents/rpg/equipamentos", { headers: { Accept: "application/json" } });
+  await autenticado("https://api.github.com/repos/Alex3397/alex3397.github.io/contents/rpg/equipamentos/Armas", {});
+  await autenticado("https://raw.githubusercontent.com/Alex3397/alex3397.github.io/master/rpg/equipamentos/arma.json", {});
+  await autenticado("https://api.github.com/repos/Alex3397/alex3397.github.io/contents/rpg/equipamentos-malicioso", {});
+  await autenticado("https://api.github.com.exemplo.invalid/repos/Alex3397/alex3397.github.io/contents/rpg/equipamentos", {});
+  await catalogo.buscarCatalogo(buscar, null)("https://api.github.com/repos/Alex3397/alex3397.github.io/contents/rpg/equipamentos", {});
+  for (const requisicao of requisicoes.slice(0, 2)) {
+    assert.equal(requisicao.opcoes.headers.Authorization, "Bearer token-de-teste");
+    assert.equal(requisicao.opcoes.redirect, "error");
+  }
+  assert.equal(requisicoes[0].opcoes.headers.Accept, "application/json");
+  for (const requisicao of requisicoes.slice(2)) assert.equal(requisicao.opcoes.headers?.Authorization, undefined);
+});
+
 test("modelos com nome aceitam os formatos e dimensões esperados", () => {
   for (const [tipo, modelo] of Object.entries(catalogo.modelos)) {
     const item = { ...structuredClone(modelo), nome: "Exemplo" };

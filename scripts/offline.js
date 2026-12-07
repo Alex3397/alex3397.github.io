@@ -31,8 +31,13 @@
   const raiz = new URL("../", script.src);
   let registro;
   let porta;
+  let pendente = false;
   function sincronizar() {
-    if (!navigator.onLine || !registro.active || porta) return;
+    if (!navigator.onLine || !registro?.active) return;
+    if (porta) {
+      pendente = true;
+      return;
+    }
     dispensado = false;
     const canal = new MessageChannel();
     porta = canal.port1;
@@ -46,11 +51,25 @@
       if (data.tipo === "pronto" || data.tipo === "erro") {
         porta.close();
         porta = null;
+        if (pendente) {
+          pendente = false;
+          sincronizar();
+        }
       }
     };
-    registro.active.postMessage({ tipo: "sincronizar" }, [canal.port2]);
+    let token;
+    try {
+      token = sessionStorage.getItem("fichas-github-token-sessao");
+    } catch (erro) {
+      porta.close();
+      porta = null;
+      mostrar(`Não foi possível acessar a sessão do GitHub: ${erro.message}`);
+      return;
+    }
+    registro.active.postMessage({ tipo: "sincronizar", ...(token ? { token } : {}) }, [canal.port2]);
   }
 
+  window.addEventListener("fichas-token-atualizado", sincronizar);
   navigator.serviceWorker.register(new URL("service-worker.js", raiz), { scope: raiz.pathname })
     .then((instalacao) => {
       if (instalacao.installing) {

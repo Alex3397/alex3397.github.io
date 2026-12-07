@@ -1,5 +1,5 @@
 // Atualize a versão ao alterar os recursos locais para não modificar o cache da instalação ativa.
-const VERSAO = "site-v89";
+const VERSAO = "site-v93";
 const META = "fichas-meta-v1";
 const PREFIXO = "fichas-dados-";
 const ARVORE = "https://api.github.com/repos/Alex3397/alex3397.github.io/git/trees/master?recursive=1";
@@ -35,7 +35,6 @@ const fontes = [
 ];
 
 let sincronizacao;
-const portas = new Set();
 
 self.addEventListener("install", (evento) => {
   evento.waitUntil((async () => {
@@ -126,13 +125,15 @@ async function atualizarRetratos(itens, anteriores = [], cacheDados, cacheAnteri
   }
 }
 
-async function atualizar(notificar) {
-  const resposta = await fetch(ARVORE, { cache: "no-store" });
+async function atualizar(notificar, token = null) {
+  const resposta = await fetch(ARVORE, { cache: "no-store", ...(token
+    ? { headers: { Authorization: `Bearer ${token}` }, redirect: "error" } : {}) });
   if (!resposta.ok) throw new Error(`GitHub respondeu HTTP ${resposta.status}`);
   const arvore = await resposta.json();
   if (arvore.truncated || !Array.isArray(arvore.tree) || !arvore.sha) throw new Error("O GitHub retornou uma lista incompleta");
-  const itens = arvore.tree.filter((item) => item.type === "blob" && /^rpg\/(personagens|npcs|equipamentos)\//.test(item.path));
-  if (!itens.length) throw new Error("Os dados de RPG ainda não foram publicados neste repositório");
+  const itens = arvore.tree.filter((item) => item.type === "blob" && /^rpg\/(personagens|npcs)\//.test(item.path));
+  const equipamentos = arvore.tree.filter((item) => item.type === "blob" && /^rpg\/equipamentos\//.test(item.path));
+  if (!itens.length && !equipamentos.length) throw new Error("Os dados de RPG ainda não foram publicados neste repositório");
   const anterior = await snapshot();
   if (anterior && anterior.sha === arvore.sha && await caches.has(anterior.cache)) {
     const cache = await caches.open(anterior.cache);
@@ -170,6 +171,14 @@ async function atualizar(notificar) {
       }
     }));
     if (erroDownload) throw erroDownload;
+    if (antigo) {
+      for (const item of equipamentos) {
+        if (shasAntigos.get(item.path) !== item.sha) continue;
+        const url = urlBruta(item.path);
+        const arquivo = await antigo.match(url);
+        if (arquivo) await cache.put(url, arquivo);
+      }
+    }
     await atualizarRetratos(arvore.tree, anterior?.tree, cache, antigo, arvore.sha);
     const meta = await caches.open(META);
     await meta.put(chaveMeta, new Response(JSON.stringify({ sha: arvore.sha, tree: arvore.tree, cache: nomeCache, retratosNoSnapshot: true }),
@@ -190,16 +199,22 @@ async function atualizar(notificar) {
 self.addEventListener("message", (evento) => {
   if (evento.data?.tipo !== "sincronizar" || !evento.ports[0]) return;
   const porta = evento.ports[0];
-  portas.add(porta);
-  if (!sincronizacao) {
-    sincronizacao = atualizar((dados) => {
-      for (const destino of portas) destino.postMessage(dados);
-    }).finally(() => { sincronizacao = null; });
-  }
-  evento.waitUntil(sincronizacao.then(
+  const anterior = sincronizacao || Promise.resolve();
+  const iniciar = () => {
+    if (evento.data.token !== undefined && (typeof evento.data.token !== "string" || !evento.data.token.trim())) {
+      throw new Error("O token informado para a atualização offline é inválido");
+    }
+    return atualizar((dados) => porta.postMessage(dados), evento.data.token);
+  };
+  const tarefa = anterior.then(iniciar, iniciar);
+  sincronizacao = tarefa;
+  evento.waitUntil(tarefa.then(
     () => porta.postMessage({ tipo: "pronto" }),
     (erro) => porta.postMessage({ tipo: "erro", mensagem: erro.message })
-  ).finally(() => { portas.delete(porta); porta.close(); }));
+  ).finally(() => {
+    if (sincronizacao === tarefa) sincronizacao = null;
+    porta.close();
+  }));
 });
 
 async function respostaOffline(request) {

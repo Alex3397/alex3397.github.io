@@ -85,8 +85,7 @@ Armas usam uma estrutura própria. O dano agrupa a rolagem, o tipo de dano e o b
     "Vampírica"
   ],
   "porcentagemRouboVida": 25,
-  "peso": 1,
-  "preco": 10
+  "peso": 1
 }
 ```
 
@@ -137,8 +136,7 @@ Armaduras também usam uma estrutura própria. `slot` pode ser `cabeca`, `tronco
     "Restrição de movimento",
     "Consome energia"
   ],
-  "peso": 4,
-  "preco": 25
+  "peso": 4
 }
 ```
 

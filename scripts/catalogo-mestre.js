@@ -10,9 +10,9 @@ const catalogoMestre = (() => {
     Itens: { nome: "", descricao: "", categoria: "consumivel", empilhavel: false, ...fisico },
     Armas: { nome: "", descricao: "", categoria: "", pericia: "", alcance: "",
       dano: { dados: "", tipo: "", bonus: 0 }, propriedades: [], propriedadesPossiveis: [],
-      porcentagemRouboVida: 0, ...fisico, preco: 0 },
+      porcentagemRouboVida: 0, ...fisico },
     Armaduras: { nome: "", descricao: "", categoria: "", slot: "tronco", categoriaPeso: "normal", bonusPericias: 0, equipada: false, reducaoDano: 0,
-      caracteristicas: [], penalidades: [], ...fisico, preco: 0 },
+      caracteristicas: [], penalidades: [], ...fisico },
     Rituais: ritual,
     Habilidades: ritual,
     Mochilas: { nome: "", descricao: "", peso: 1, colunas: 4, linhas: 4 },
@@ -55,7 +55,6 @@ const catalogoMestre = (() => {
     if (item.empilhavel !== undefined) incluir("Empilhável", item.empilhavel ? "Sim" : "Não");
     if (item.armaduraEmbutida !== undefined) incluir("Armadura embutida", item.armaduraEmbutida ? "Sim" : "Não");
     if (!grupo && item.reducaoDano !== undefined) incluir("Redução de dano", item.reducaoDano);
-    incluir("Preço", item.preco);
     return linhas;
   }
 
@@ -95,7 +94,17 @@ const catalogoMestre = (() => {
     if (tipo === "Armas") equipamentos.interpretarDano(item.dano.dados);
     return item;
   }
-  return { modelos, validar, grupos, agrupar, detalhes, tiposChao };
+  function buscarCatalogo(buscar, token) {
+    return (endereco, opcoes = {}) => {
+      const url = new URL(endereco);
+      const apiCatalogo = url.origin === "https://api.github.com"
+        && (url.pathname === "/repos/Alex3397/alex3397.github.io/contents/rpg/equipamentos"
+          || url.pathname.startsWith("/repos/Alex3397/alex3397.github.io/contents/rpg/equipamentos/"));
+      if (!token || !apiCatalogo) return buscar(endereco, opcoes);
+      return buscar(endereco, { ...opcoes, headers: { ...opcoes.headers, Authorization: `Bearer ${token}` }, redirect: "error" });
+    };
+  }
+  return { modelos, validar, grupos, agrupar, detalhes, tiposChao, buscarCatalogo };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = catalogoMestre;
@@ -103,66 +112,20 @@ if (typeof module !== "undefined" && module.exports) module.exports = catalogoMe
 if (typeof document !== "undefined") {
   const formulario = document.querySelector("#form-catalogo");
   const tipo = document.querySelector("#tipo");
-  const dados = document.querySelector("#dados");
+  const camposCriacao = document.querySelector("#campos-criacao-catalogo");
+  const dialogoCriacao = document.querySelector("#criacao-catalogo");
+  const fecharCriacao = document.querySelector("#fechar-criacao-catalogo");
+  const tokenCriacao = document.querySelector("#token-criacao");
   const campoToken = document.querySelector("#token");
+  const conectarToken = document.querySelector("#conectar-token");
+  const statusToken = document.querySelector("#status-token");
   const status = document.querySelector("#status");
   const publicar = document.querySelector("#publicar");
   const chaveToken = "fichas-github-token-sessao";
-  const rascunhos = new Map();
-  let tipoAnterior = tipo.value;
-
-  function exibirModelo() {
-    dados.value = rascunhos.get(tipo.value) || JSON.stringify(catalogoMestre.modelos[tipo.value], null, 2);
-  }
-  exibirModelo();
-  tipo.addEventListener("change", () => {
-    rascunhos.set(tipoAnterior, dados.value);
-    tipoAnterior = tipo.value;
-    exibirModelo();
-    status.textContent = "";
-  });
-
-  formulario.addEventListener("submit", async (evento) => {
-    evento.preventDefault();
-    publicar.disabled = true;
-    tipo.disabled = true;
-    dados.readOnly = true;
-    campoToken.readOnly = true;
-    try {
-      let item;
-      try {
-        item = JSON.parse(dados.value);
-      } catch (erro) {
-        if (!(erro instanceof SyntaxError)) throw erro;
-        throw new Error(`JSON inválido: ${erro.message}`);
-      }
-      catalogoMestre.validar(tipo.value, item, equipamentosFicha);
-      const credencial = campoToken.value.trim() || sessionStorage.getItem(chaveToken);
-      if (!credencial) throw new Error("Informe um token do GitHub com permissão de escrita.");
-      if (!confirm(`Publicar "${item.nome}" em ${tipo.value} no repositório público?`)) {
-        status.textContent = "Publicação cancelada.";
-        return;
-      }
-      sessionStorage.setItem(chaveToken, credencial);
-      campoToken.value = "";
-      status.textContent = "Publicando...";
-      const motor = sincronizacaoFichas.criar({ token: () => credencial, locks: navigator.locks });
-      await motor.publicarItemCatalogo(tipo.value, item, (arquivo) =>
-        confirm(`Já existe um arquivo correspondente em ${arquivo}. Substituir a versão atual?`));
-      status.textContent = "Recurso publicado no GitHub.";
-    } catch (erro) {
-      status.textContent = `Não foi possível publicar: ${erro.message}`;
-    } finally {
-      publicar.disabled = false;
-      tipo.disabled = false;
-      dados.readOnly = false;
-      campoToken.readOnly = false;
-    }
-  });
-
   const publicarChao = document.querySelector("#publicar-chao");
   const statusChao = document.querySelector("#status-chao");
   const atualizarDisputas = document.querySelector("#atualizar-disputas");
+  const limparChao = document.querySelector("#limpar-chao");
   const listaDisputas = document.querySelector("#disputas-chao");
   const statusDisputas = document.querySelector("#status-disputas");
   const atualizarCatalogo = document.querySelector("#atualizar-catalogo");
@@ -184,12 +147,17 @@ if (typeof document !== "undefined") {
   const avisoDetalhes = document.querySelector("#aviso-detalhes-chao");
   const selecionados = new Map();
   const marcadores = new Map();
-  const secoesRecolhidas = new Set();
+  const secoesRecolhidas = new Set(catalogoMestre.grupos.map(([grupo]) => grupo));
+  const gruposCarregados = new Set();
+  const carregamentos = new Map();
   let recursos = [];
   let falhasPorTipo = new Map();
   let recursoDetalhes;
   let camposDetalhes = [];
+  let camposNovo = [];
   let salvandoDetalhes = false;
+  let itensDisponiveis = [];
+  let geracaoChao = 0;
   const validoGenerico = (item) => Boolean(item && typeof item === "object" && !Array.isArray(item)
     && typeof item.nome === "string" && item.nome.trim() && equipamentosFicha.imagemValida(item.imagem));
 
@@ -202,12 +170,12 @@ if (typeof document !== "undefined") {
   }
 
   const rotulos = {
-    nome: "Nome", descricao: "Descrição", imagem: "Caminho da imagem", peso: "Peso (kg)",
+    nome: "Nome", descricao: "Descrição", imagem: "Selecionar imagem", peso: "Peso (kg)",
     largura: "Largura (células)", altura: "Altura (células)", colunas: "Colunas", linhas: "Linhas",
     categoria: "Categoria", categoriaPeso: "Categoria de peso", slot: "Espaço da armadura",
     bonusPericias: "Bônus de perícias", reducaoDano: "Redução de dano", armaduraEmbutida: "Armadura embutida",
     empilhavel: "Empilhável", equipada: "Equipada", pericia: "Perícia", alcance: "Alcance",
-    dano: "Dano", dados: "Dados", tipo: "Tipo", bonus: "Bônus", preco: "Preço",
+    dano: "Dano", dados: "Dados", tipo: "Tipo", bonus: "Bônus",
     propriedades: "Propriedades", propriedadesPossiveis: "Propriedades possíveis", caracteristicas: "Características",
     penalidades: "Penalidades", porcentagemRouboVida: "Roubo de vida (%)", custo: "Custo",
     resistencia: "Resistência", teste: "Teste", dificuldade: "Dificuldade", efeito: "Efeito",
@@ -218,16 +186,7 @@ if (typeof document !== "undefined") {
     bonusPericia: "Bônus de perícia", bonusAtributo: "Bônus de atributo"
   };
 
-  function renderizarDetalhes() {
-    const { grupo, item, caminho } = recursoDetalhes;
-    tituloDetalhes.textContent = `Detalhes e edição — ${catalogoMestre.grupos.find(([nome]) => nome === grupo)[2]}`;
-    imagemDetalhes.hidden = !item.imagem;
-    imagemDetalhes.alt = item.nome;
-    if (item.imagem) imagemDetalhes.src = item.imagem;
-    else imagemDetalhes.removeAttribute("src");
-    conteudoDetalhes.replaceChildren();
-    camposDetalhes = [];
-    function adicionarCampos(objeto, destino, caminhoCampo = []) {
+  function adicionarCampos(objeto, destino, grupo, campos, caminhoCampo = []) {
       const entradas = Object.entries(objeto);
       if (!caminhoCampo.length && !Object.hasOwn(objeto, "imagem")) entradas.push(["imagem", ""]);
       for (const [chave, valor] of entradas) {
@@ -238,14 +197,15 @@ if (typeof document !== "undefined") {
           const legenda = document.createElement("legend");
           legenda.textContent = nome;
           grupoCampos.append(legenda);
-          adicionarCampos(valor, grupoCampos, caminhoAtual);
+          adicionarCampos(valor, grupoCampos, grupo, campos, caminhoAtual);
           destino.append(grupoCampos);
           continue;
         }
         const label = document.createElement("label");
         label.append(document.createTextNode(nome));
-        const complexo = Array.isArray(valor) || valor === null;
-        const amplo = complexo || ["descricao", "imagem", "efeito", "duracao"].includes(chave);
+        const listaTexto = Array.isArray(valor) && valor.every((entrada) => typeof entrada === "string");
+        const complexo = (Array.isArray(valor) && !listaTexto) || valor === null;
+        const amplo = complexo || listaTexto || ["descricao", "imagem", "efeito", "duracao"].includes(chave);
         const opcoes = chave === "slot" ? [["cabeca", "Cabeça"], ["tronco", "Tronco"], ["pernas", "Pernas"]]
           : chave === "categoriaPeso" ? [["leve", "Leve"], ["normal", "Normal"], ["pesada", "Pesada"]]
           : chave === "categoria" && grupo === "Itens"
@@ -270,19 +230,16 @@ if (typeof document !== "undefined") {
             campo.required = true;
           }
         }
-        if (typeof valor === "boolean") campo.checked = valor;
-        else campo.value = complexo ? JSON.stringify(valor, null, 2) : String(valor);
         if (chave === "imagem" && caminhoCampo.length === 0) {
-          campo.addEventListener("change", () => {
-            const caminhoImagem = campo.value.trim();
-            if (!caminhoImagem) {
-              imagemDetalhes.hidden = true;
-              imagemDetalhes.removeAttribute("src");
-            } else if (equipamentosFicha.imagemValida(caminhoImagem)) {
-              imagemDetalhes.hidden = false;
-              imagemDetalhes.src = caminhoImagem;
-            }
-          });
+          campo.type = "file";
+          campo.accept = "image/png,image/jpeg,image/webp,image/gif";
+        } else if (typeof valor === "boolean") campo.checked = valor;
+        else if (listaTexto) campo.value = valor.join("\n");
+        else campo.value = complexo ? JSON.stringify(valor, null, 2) : String(valor);
+        if (listaTexto) {
+          const ajuda = document.createElement("small");
+          ajuda.textContent = "Uma entrada por linha";
+          label.append(ajuda);
         }
         if (complexo) {
           const ajuda = document.createElement("small");
@@ -290,11 +247,127 @@ if (typeof document !== "undefined") {
           label.append(ajuda);
         }
         label.append(campo);
-        camposDetalhes.push({ caminho: caminhoAtual, campo, valor });
+        campos.push({ caminho: caminhoAtual, campo, valor, listaTexto });
         destino.append(label);
       }
+  }
+
+  function coletarCampos(original, campos) {
+    const resultado = sincronizacaoFichas.semPreco(original);
+    let imagem = null;
+    for (const { caminho, campo, valor, listaTexto } of campos) {
+      if (caminho.length === 1 && caminho[0] === "imagem") {
+        imagem = campo.files[0] || null;
+        continue;
+      }
+      let novoValor;
+      if (typeof valor === "boolean") novoValor = campo.checked;
+      else if (typeof valor === "number") {
+        if (!campo.value.trim() || !Number.isFinite(campo.valueAsNumber)) throw new Error(`Informe um número válido em ${caminho.join(".")}.`);
+        novoValor = campo.valueAsNumber;
+      } else if (listaTexto) novoValor = campo.value.split(/\r?\n/).map((linha) => linha.trim()).filter(Boolean);
+      else if (Array.isArray(valor) || valor === null) {
+        try { novoValor = JSON.parse(campo.value); }
+        catch (erro) {
+          if (!(erro instanceof SyntaxError)) throw erro;
+          throw new Error(`JSON inválido em ${caminho.join(".")}: ${erro.message}`);
+        }
+        if (Array.isArray(valor) && !Array.isArray(novoValor)) throw new Error(`${caminho.join(".")} deve ser uma lista.`);
+      } else novoValor = campo.value;
+      let destino = resultado;
+      for (const parte of caminho.slice(0, -1)) destino = destino[parte];
+      destino[caminho[caminho.length - 1]] = novoValor;
     }
-    adicionarCampos(item, conteudoDetalhes);
+    return { resultado, imagem };
+  }
+
+  async function publicarImagem(motor, arquivo) {
+    if (!arquivo) return null;
+    if (!["image/png", "image/jpeg", "image/webp", "image/gif"].includes(arquivo.type) || arquivo.size > 3 * 1024 * 1024 || !arquivo.size) {
+      throw new Error("Escolha uma imagem PNG, JPEG, WebP ou GIF de até 3 MB.");
+    }
+    const url = URL.createObjectURL(arquivo);
+    try {
+      await new Promise((resolve, reject) => {
+        const imagem = new Image();
+        imagem.onload = resolve;
+        imagem.onerror = () => reject(new Error("O arquivo selecionado não é uma imagem válida."));
+        imagem.src = url;
+      });
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+    return motor.publicarImagemCatalogo(new Uint8Array(await arquivo.arrayBuffer()), arquivo.type);
+  }
+
+  function renderizarCriacao() {
+    camposCriacao.replaceChildren();
+    camposNovo = [];
+    adicionarCampos(catalogoMestre.modelos[tipo.value], camposCriacao, tipo.value, camposNovo);
+    status.textContent = "";
+  }
+  renderizarCriacao();
+  tipo.addEventListener("change", renderizarCriacao);
+  document.querySelector("#abrir-criacao-catalogo").addEventListener("click", () => {
+    simbolosPopups.sortear(dialogoCriacao);
+    dialogoCriacao.showModal();
+  });
+  fecharCriacao.addEventListener("click", () => { if (!publicar.disabled) dialogoCriacao.close(); });
+  dialogoCriacao.addEventListener("close", () => { tokenCriacao.value = ""; });
+  dialogoCriacao.addEventListener("cancel", (evento) => { if (publicar.disabled) evento.preventDefault(); });
+  formulario.addEventListener("submit", async (evento) => {
+    evento.preventDefault();
+    publicar.disabled = true;
+    fecharCriacao.disabled = true;
+    tipo.disabled = true;
+    camposCriacao.inert = true;
+    let imagemPublicada = false;
+    try {
+      const { resultado: item, imagem } = coletarCampos(catalogoMestre.modelos[tipo.value], camposNovo);
+      catalogoMestre.validar(tipo.value, item, equipamentosFicha);
+      const credencial = tokenCriacao.value.trim() || campoToken.value.trim() || sessionStorage.getItem(chaveToken);
+      if (!credencial) throw new Error("Informe um token do GitHub com permissão de escrita na configuração de publicação.");
+      if (!confirm(`Criar "${item.nome}" em ${tipo.value} no repositório público?`)) {
+        status.textContent = "Publicação cancelada.";
+        return;
+      }
+      sessionStorage.setItem(chaveToken, credencial);
+      campoToken.value = "";
+      tokenCriacao.value = "";
+      status.textContent = "Publicando...";
+      const motor = sincronizacaoFichas.criar({ token: () => credencial, locks: navigator.locks });
+      if (imagem) {
+        item.imagem = await publicarImagem(motor, imagem);
+        imagemPublicada = true;
+      }
+      await motor.publicarItemCatalogo(tipo.value, item, () => false, { somenteCriar: true });
+      status.textContent = "Recurso publicado no GitHub.";
+      if (tipo.value === "Habilidades") {
+        await equipamentosFicha.invalidarCacheCatalogo("rituais");
+        if (gruposCarregados.has("Rituais")) await carregarGrupo("Rituais", true);
+      }
+      secoesRecolhidas.delete(tipo.value);
+      await carregarGrupo(tipo.value, true);
+    } catch (erro) {
+      status.textContent = `Não foi possível criar o recurso: ${erro.message}${imagemPublicada ? " A imagem pode ter sido publicada separadamente." : ""}`;
+    } finally {
+      publicar.disabled = false;
+      fecharCriacao.disabled = false;
+      tipo.disabled = false;
+      camposCriacao.inert = false;
+    }
+  });
+
+  function renderizarDetalhes() {
+    const { grupo, item, caminho } = recursoDetalhes;
+    tituloDetalhes.textContent = `Detalhes e edição — ${catalogoMestre.grupos.find(([nome]) => nome === grupo)[2]}`;
+    imagemDetalhes.hidden = !item.imagem;
+    imagemDetalhes.alt = item.nome;
+    if (item.imagem) imagemDetalhes.src = item.imagem;
+    else imagemDetalhes.removeAttribute("src");
+    conteudoDetalhes.replaceChildren();
+    camposDetalhes = [];
+    adicionarCampos(sincronizacaoFichas.semPreco(item), conteudoDetalhes, grupo, camposDetalhes);
     const tipo = catalogoMestre.tiposChao[grupo];
     const valido = tipo && inventarioFicha.itemChaoValido(tipo, item);
     selecionarDetalhes.hidden = !valido;
@@ -338,28 +411,11 @@ if (typeof document !== "undefined") {
     publicarChao.disabled = true;
     conteudoDetalhes.inert = true;
     tokenDetalhes.readOnly = true;
+    let imagemPublicada = false;
+    let recursoPublicado = false;
     try {
       const { grupo, item, caminho } = recursoDetalhes;
-      const atualizado = structuredClone(item);
-      for (const { caminho: partes, campo, valor } of camposDetalhes) {
-        let novoValor;
-        if (typeof valor === "boolean") novoValor = campo.checked;
-        else if (typeof valor === "number") {
-          if (!campo.value.trim() || !Number.isFinite(campo.valueAsNumber)) throw new Error(`Informe um número válido em ${partes.join(".")}.`);
-          novoValor = campo.valueAsNumber;
-        } else if (Array.isArray(valor) || valor === null) {
-          try { novoValor = JSON.parse(campo.value); }
-          catch (erro) {
-            if (!(erro instanceof SyntaxError)) throw erro;
-            throw new Error(`JSON inválido em ${partes.join(".")}: ${erro.message}`);
-          }
-          if (Array.isArray(valor) && !Array.isArray(novoValor)) throw new Error(`${partes.join(".")} deve ser uma lista JSON.`);
-        } else novoValor = campo.value;
-        let destino = atualizado;
-        for (const parte of partes.slice(0, -1)) destino = destino[parte];
-        if (partes.length === 1 && partes[0] === "imagem" && !novoValor.trim()) delete destino.imagem;
-        else destino[partes[partes.length - 1]] = novoValor;
-      }
+      const { resultado: atualizado, imagem } = coletarCampos(item, camposDetalhes);
       catalogoMestre.validar(grupo, atualizado, equipamentosFicha);
       const credencial = tokenDetalhes.value.trim() || campoToken.value.trim() || sessionStorage.getItem(chaveToken);
       if (!credencial) throw new Error("Informe um token do GitHub para salvar as alterações.");
@@ -368,8 +424,17 @@ if (typeof document !== "undefined") {
       tokenDetalhes.value = "";
       statusDetalhes.textContent = "Verificando e publicando...";
       const motor = sincronizacaoFichas.criar({ token: () => credencial, locks: navigator.locks });
+      if (imagem) {
+        if (!confirm("Publicar a imagem selecionada no repositório público?")) throw new Error("Publicação da imagem cancelada.");
+        atualizado.imagem = await publicarImagem(motor, imagem);
+        imagemPublicada = true;
+      }
       await motor.atualizarItemCatalogo(grupo, caminho, item, atualizado, (arquivo) =>
         confirm(`Substituir ${arquivo} no repositório público?`));
+      recursoPublicado = true;
+      const tipoCache = catalogoMestre.grupos.find(([nome]) => nome === grupo)[1];
+      await equipamentosFicha.invalidarCacheCatalogo(tipoCache);
+      if (grupo === "Habilidades") await equipamentosFicha.invalidarCacheCatalogo("rituais");
       const recurso = recursos.find((entrada) => entrada.tipo === grupo && entrada.caminho === caminho);
       if (recurso) recurso.item = atualizado;
       recursoDetalhes.item = atualizado;
@@ -382,7 +447,9 @@ if (typeof document !== "undefined") {
       renderizarDetalhes();
       statusDetalhes.textContent = "Alterações salvas no GitHub.";
     } catch (erro) {
-      statusDetalhes.textContent = `Não foi possível salvar: ${erro.message}`;
+      statusDetalhes.textContent = recursoPublicado
+        ? `O recurso foi salvo no GitHub, mas não foi possível atualizar o catálogo local: ${erro.message}`
+        : `Não foi possível salvar: ${erro.message}${imagemPublicada ? " A imagem pode ter sido publicada separadamente." : ""}`;
     } finally {
       salvandoDetalhes = false;
       salvarDetalhes.disabled = false;
@@ -437,7 +504,6 @@ if (typeof document !== "undefined") {
     if (item.peso !== undefined) atributos.push(`${item.peso} kg`);
     if (item.largura !== undefined && item.altura !== undefined) atributos.push(`${item.largura} × ${item.altura} células`);
     if (item.colunas !== undefined && item.linhas !== undefined) atributos.push(`${item.colunas} × ${item.linhas} células`);
-    if (item.preco !== undefined) atributos.push(`Preço: ${item.preco}`);
     if (atributos.length) {
       const detalhes = document.createElement("p");
       detalhes.className = "atributos-catalogo";
@@ -490,16 +556,28 @@ if (typeof document !== "undefined") {
         if (secoesRecolhidas.has(grupo)) secoesRecolhidas.delete(grupo);
         else secoesRecolhidas.add(grupo);
         atualizarSecao();
+        if (!secoesRecolhidas.has(grupo) && !gruposCarregados.has(grupo)) {
+          lista.textContent = "Carregando categoria...";
+          carregarGrupo(grupo);
+        }
       });
       alternar.append(nome, indicador);
       tituloSecao.append(alternar);
       atualizarSecao();
       secao.append(tituloSecao, lista);
-      if (falhasPorTipo.has(grupo)) {
+      if (carregamentos.has(grupo)) {
+        const carregando = document.createElement("p");
+        carregando.textContent = "Carregando categoria...";
+        lista.append(carregando);
+      } else if (falhasPorTipo.has(grupo)) {
         const erro = document.createElement("p");
         erro.className = "aviso-catalogo";
         erro.textContent = `Não foi possível carregar esta seção: ${falhasPorTipo.get(grupo)}`;
         lista.append(erro);
+      } else if (!gruposCarregados.has(grupo)) {
+        const vazio = document.createElement("p");
+        vazio.textContent = "Abra a categoria para carregar os itens.";
+        lista.append(vazio);
       } else if (!itens.length) {
         const vazio = document.createElement("p");
         vazio.className = "vazio-catalogo";
@@ -512,46 +590,73 @@ if (typeof document !== "undefined") {
     quantidadeChao.textContent = `${selecionados.size} item(ns) selecionado(s) para o chão.`;
   }
 
-  async function carregarCatalogo() {
-    atualizarCatalogo.disabled = true;
-    publicarChao.disabled = true;
-    statusCatalogo.textContent = "Carregando catálogo...";
-    const entradas = catalogoMestre.grupos;
-    const resultados = await Promise.allSettled(entradas.map(async ([grupo, tipoCatalogo]) => {
+  async function carregarGrupo(grupo, atualizar = false) {
+    const existente = carregamentos.get(grupo);
+    if (existente) {
+      try { await existente; } catch (erro) {
+        if (!atualizar) return;
+      }
+      if (!atualizar) return;
+    }
+    const tipoCatalogo = catalogoMestre.grupos.find(([nome]) => nome === grupo)[1];
+    const tarefa = (async () => {
       const validar = grupo === "Itens" ? inventarioFicha.itemCatalogoValido
         : ["Habilidades", "Mochilas", "Rigs"].includes(grupo) ? validoGenerico : undefined;
-      const itens = await equipamentosFicha.carregarCatalogo(tipoCatalogo, fetch, validar);
-      return itens.filter((item) => grupo !== "Rituais" || equipamentosFicha.origemCatalogo(item).startsWith("Rituais/"))
+      const buscar = catalogoMestre.buscarCatalogo(fetch, campoToken.value.trim() || sessionStorage.getItem(chaveToken));
+      const itens = await equipamentosFicha.carregarCatalogo(tipoCatalogo, buscar, validar, { atualizar });
+      const novos = itens.filter((item) => grupo !== "Rituais" || equipamentosFicha.origemCatalogo(item).startsWith("Rituais/"))
         .map((item) => ({ tipo: grupo, item, caminho: equipamentosFicha.origemCatalogo(item) }));
-    }));
-    recursos = resultados.flatMap((resultado) => resultado.status === "fulfilled" ? resultado.value : []);
-    const falhas = resultados.flatMap((resultado, indice) => resultado.status === "rejected"
-      ? [`${entradas[indice][0]}: ${resultado.reason.message}`] : []);
-    falhasPorTipo = new Map(resultados.flatMap((resultado, indice) => resultado.status === "rejected"
-      ? [[entradas[indice][0], resultado.reason.message]] : []));
-    const disponiveis = new Map(recursos.map((recurso) => [recurso.caminho, recurso]));
-    let descartados = 0;
-    for (const caminho of selecionados.keys()) {
-      const recurso = disponiveis.get(caminho);
-      const tipo = recurso && catalogoMestre.tiposChao[recurso.tipo];
-      if (tipo && inventarioFicha.itemChaoValido(tipo, recurso.item)) selecionados.set(caminho, { tipo, item: recurso.item });
-      else {
-        selecionados.delete(caminho);
-        descartados++;
+      recursos = [...recursos.filter((recurso) => recurso.tipo !== grupo), ...novos];
+      gruposCarregados.add(grupo);
+      falhasPorTipo.delete(grupo);
+      const disponiveis = new Map(novos.map((recurso) => [recurso.caminho, recurso]));
+      let descartados = 0;
+      for (const [caminho, selecionado] of selecionados) {
+        if (selecionado.tipo !== catalogoMestre.tiposChao[grupo]) continue;
+        const recurso = disponiveis.get(caminho);
+        if (recurso && inventarioFicha.itemChaoValido(selecionado.tipo, recurso.item)) selecionados.set(caminho, { tipo: selecionado.tipo, item: recurso.item });
+        else { selecionados.delete(caminho); descartados++; }
+      }
+      statusCatalogo.textContent = `${recursos.length} recurso(s) carregado(s).${descartados ? ` ${descartados} seleção(ões) removida(s) por não estarem no catálogo atualizado.` : ""}`;
+    })();
+    carregamentos.set(grupo, tarefa);
+    try {
+      await tarefa;
+    } catch (erro) {
+      falhasPorTipo.set(grupo, erro.message);
+      statusCatalogo.textContent = `Não foi possível carregar ${grupo}: ${erro.message}`;
+    } finally {
+      carregamentos.delete(grupo);
+      renderizarCatalogo();
+    }
+  }
+  async function carregarCatalogo() {
+    atualizarCatalogo.disabled = true;
+    try {
+      const grupos = new Set([...gruposCarregados, ...falhasPorTipo.keys()]);
+      await Promise.all([...grupos].map((grupo) => carregarGrupo(grupo, true)));
+      if (!grupos.size) statusCatalogo.textContent = "Abra uma categoria para carregar seus itens.";
+    } finally {
+      atualizarCatalogo.disabled = false;
+    }
+  }
+  function filtrarCatalogo() {
+    const busca = buscaCatalogo.value.trim();
+    const grupo = filtroCatalogo.value;
+    if (busca || grupo) {
+      for (const [nome] of catalogoMestre.grupos) {
+        if (grupo && grupo !== nome) continue;
+        secoesRecolhidas.delete(nome);
+        if (!gruposCarregados.has(nome) && !carregamentos.has(nome)) carregarGrupo(nome);
       }
     }
     renderizarCatalogo();
-    statusCatalogo.textContent = falhas.length
-      ? `${recursos.length} recurso(s) carregado(s). Falha ao carregar ${falhas.join("; ")}`
-      : `${recursos.length} recurso(s) carregado(s).`;
-    if (descartados) statusCatalogo.textContent += ` ${descartados} seleção(ões) removida(s) por não estarem no catálogo atualizado.`;
-    atualizarCatalogo.disabled = false;
-    publicarChao.disabled = false;
   }
   atualizarCatalogo.addEventListener("click", carregarCatalogo);
-  filtroCatalogo.addEventListener("change", renderizarCatalogo);
-  buscaCatalogo.addEventListener("input", renderizarCatalogo);
-  carregarCatalogo();
+  filtroCatalogo.addEventListener("change", filtrarCatalogo);
+  buscaCatalogo.addEventListener("input", filtrarCatalogo);
+  statusCatalogo.textContent = "Abra uma categoria para carregar seus itens. Use Atualizar catálogo para buscar alterações.";
+  renderizarCatalogo();
 
   publicarChao.addEventListener("click", async () => {
     publicarChao.disabled = true;
@@ -583,18 +688,50 @@ if (typeof document !== "undefined") {
   });
 
   async function carregarDisputas() {
+    const geracao = ++geracaoChao;
     atualizarDisputas.disabled = true;
+    limparChao.disabled = true;
+    listaDisputas.inert = true;
     statusDisputas.textContent = "Carregando itens do chão...";
     try {
       const motor = chaoFicha.criar({ token: () => campoToken.value.trim() || sessionStorage.getItem(chaveToken) });
       const { dados } = await motor.ler();
+      if (geracao !== geracaoChao) return false;
       listaDisputas.replaceChildren();
-      const disputas = dados.itens.filter((entrada) => !entrada.retirado && chaoFicha.marcacoes(entrada).length > 1);
-      for (const entrada of disputas) {
+      const disponiveis = dados.itens.filter((entrada) => !entrada.retirado);
+      itensDisponiveis = disponiveis;
+      const disputas = disponiveis.filter((entrada) => chaoFicha.marcacoes(entrada).length > 1);
+      listaDisputas.className = "lista-catalogo";
+      for (const entrada of disponiveis) {
         const bloco = document.createElement("section");
+        bloco.className = "item-equipamento cartao-chao-mestre";
+        const figura = document.createElement("div");
+        figura.className = "imagem-equipamento";
+        if (entrada.item.imagem) {
+          const imagem = document.createElement("img");
+          imagem.src = entrada.item.imagem;
+          imagem.alt = entrada.item.nome;
+          imagem.addEventListener("error", () => { figura.textContent = "Imagem indisponível"; });
+          figura.append(imagem);
+        } else figura.textContent = "Sem imagem";
         const titulo = document.createElement("h4");
         titulo.textContent = entrada.item.nome;
-        bloco.append(titulo);
+        const pessoas = chaoFicha.marcacoes(entrada);
+        const marcacoes = document.createElement("p");
+        marcacoes.textContent = pessoas.length ? `Marcado por: ${pessoas.map((pessoa) => pessoa.nome).join(", ")}` : "Disponível";
+        bloco.append(figura, titulo, marcacoes);
+        const remover = document.createElement("button");
+        remover.type = "button";
+        remover.textContent = "Remover do chão";
+        remover.addEventListener("click", () => removerDoChao([entrada]));
+        bloco.append(remover);
+        if (pessoas.length < 2) {
+          listaDisputas.append(bloco);
+          continue;
+        }
+        const aviso = document.createElement("p");
+        aviso.textContent = entrada.reservado ? `Escolhido: ${entrada.reservado.nome}` : "Disputado: escolha quem recebe.";
+        bloco.append(aviso);
         for (const pessoa of chaoFicha.marcacoes(entrada)) {
           const botao = document.createElement("button");
           botao.type = "button";
@@ -602,7 +739,7 @@ if (typeof document !== "undefined") {
           botao.disabled = entrada.reservado?.id === pessoa.id;
           botao.addEventListener("click", async () => {
             listaDisputas.inert = true;
-            atualizarDisputas.disabled = true;
+            atualizarDisputas.disabled = limparChao.disabled = true;
             try {
               const credencial = campoToken.value.trim() || sessionStorage.getItem(chaveToken);
               if (!credencial) throw new Error("Informe um token do GitHub para decidir a disputa.");
@@ -610,25 +747,80 @@ if (typeof document !== "undefined") {
               sessionStorage.setItem(chaveToken, credencial);
               campoToken.value = "";
               await motor.decidir(entrada.id, pessoa.id);
-              await carregarDisputas();
-              statusDisputas.textContent = `Escolha publicada para ${pessoa.nome}.`;
+              if (await carregarDisputas()) statusDisputas.textContent = `Escolha publicada para ${pessoa.nome}.`;
             } catch (erro) {
+              if (geracao !== geracaoChao) return false;
               statusDisputas.textContent = `Não foi possível decidir a disputa: ${erro.message}`;
             } finally {
               listaDisputas.inert = false;
               atualizarDisputas.disabled = false;
+              limparChao.disabled = !itensDisponiveis.length;
             }
           });
           bloco.append(botao);
         }
         listaDisputas.append(bloco);
       }
-      statusDisputas.textContent = disputas.length ? `${disputas.length} item(ns) disputado(s).` : "Não há itens disputados.";
+      statusDisputas.textContent = `${disponiveis.length} item(ns) no chão · ${disputas.length} disputa(s).`;
+      return true;
     } catch (erro) {
+      itensDisponiveis = [];
       statusDisputas.textContent = `Não foi possível carregar as disputas: ${erro.message}`;
+      return false;
     } finally {
-      atualizarDisputas.disabled = false;
+      if (geracao === geracaoChao) {
+        atualizarDisputas.disabled = false;
+        limparChao.disabled = !itensDisponiveis.length;
+        listaDisputas.inert = false;
+      }
     }
   }
+  async function removerDoChao(entradas) {
+    const credencial = campoToken.value.trim() || sessionStorage.getItem(chaveToken);
+    if (!credencial) {
+      statusDisputas.textContent = "Informe um token do GitHub para remover itens do chão.";
+      return;
+    }
+    const descricao = entradas.length === 1 ? `"${entradas[0].item.nome}"` : `${entradas.length} itens disponíveis`;
+    if (!confirm(`Remover ${descricao} do chão? As marcações desses itens também serão removidas.`)) return;
+    listaDisputas.inert = true;
+    atualizarDisputas.disabled = limparChao.disabled = true;
+    try {
+      sessionStorage.setItem(chaveToken, credencial);
+      campoToken.value = "";
+      const resultado = await chaoFicha.criar({ token: () => credencial }).removerDisponiveis(entradas.map((entrada) => entrada.id));
+      const recolhidos = resultado.itens.filter((entrada) => entrada.retirado && entradas.some((item) => item.id === entrada.id)).length;
+      if (await carregarDisputas()) {
+        statusDisputas.textContent = recolhidos
+          ? `Itens disponíveis removidos. ${recolhidos} item(ns) já recolhido(s) foram preservados para recuperação.`
+          : "Itens removidos do chão.";
+      }
+    } catch (erro) {
+      statusDisputas.textContent = `Não foi possível remover itens do chão: ${erro.message}`;
+    } finally {
+      listaDisputas.inert = false;
+      atualizarDisputas.disabled = false;
+      limparChao.disabled = !itensDisponiveis.length;
+    }
+  }
+  limparChao.addEventListener("click", () => removerDoChao(itensDisponiveis.slice()));
   atualizarDisputas.addEventListener("click", carregarDisputas);
+  conectarToken.addEventListener("click", async () => {
+    const credencial = campoToken.value.trim();
+    if (!credencial) {
+      statusToken.textContent = "Informe um token do GitHub para usar nas consultas.";
+      return;
+    }
+    try {
+      sessionStorage.setItem(chaveToken, credencial);
+    } catch (erro) {
+      statusToken.textContent = `Não foi possível guardar o token nesta sessão: ${erro.message}`;
+      return;
+    }
+    campoToken.value = "";
+    statusToken.textContent = "Token guardado nesta sessão. Atualizando consultas; confira os resultados abaixo.";
+    window.dispatchEvent(new Event("fichas-token-atualizado"));
+    await Promise.all([carregarCatalogo(), carregarDisputas()]);
+  });
+  carregarDisputas();
 }

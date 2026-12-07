@@ -840,9 +840,8 @@
   position: relative;
   z-index: 1;
   flex: 1;
-  min-height: 0;
-  max-height: 800px;
-  overflow-y: auto;
+  min-height: min-content;
+  overflow: visible;
   display: grid;
   grid-template-columns: minmax(190px, 0.72fr) minmax(370px, 1.1fr) minmax(390px, 1.28fr);
   align-items: stretch;
@@ -1216,7 +1215,6 @@
 }
 
 .ficha-jogavel .cartao-ficha {
-  max-height: max(800px, calc(100dvh - 80px));
   -webkit-user-select: none;
   user-select: none;
 }
@@ -3628,7 +3626,7 @@
   }
 
   .cartao-ficha {
-    grid-template-rows: minmax(0, 1fr);
+    grid-template-rows: minmax(min-content, 1fr);
   }
 
   .coluna-dados,
@@ -3879,6 +3877,12 @@
   transform-origin: left top;
 }
 
+.ficha-jogavel .palavra-nome-personagem {
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: top;
+}
+
 .ficha-jogavel .nome-personagem:empty::before {
   content: "Nome";
 }
@@ -3978,10 +3982,6 @@
     --espaco-linha-ficha: clamp(3px, calc(var(--altura-base-ficha) * 0.005), 5px);
   }
 
-  .ficha-pagina:not(.ficha-jogavel) .cartao-ficha {
-    max-height: calc(100dvh - 26px);
-  }
-
   .ficha-pagina:not(.ficha-jogavel) .pericia {
     padding-block: clamp(1px, calc(var(--altura-base-ficha) * 0.0015), 2px);
   }
@@ -4049,11 +4049,6 @@
 }
 
 @media (orientation: landscape) and (min-width: 701px) and (max-height: 600px), (any-pointer: coarse) and (orientation: landscape) and (min-width: 701px) and (max-width: 1280px) {
-  .ficha-pagina:not(.ficha-jogavel) .cartao-ficha {
-    max-height: calc(100dvh - 57px);
-    overflow-y: auto;
-  }
-
   .ficha-pagina .cartao-ficha:has(.moldura-retrato:not(.com-retrato)) {
     grid-template-columns: minmax(0, 0.55fr) minmax(0, 1.3fr) minmax(0, 1.25fr);
   }
@@ -4299,28 +4294,23 @@
   }
 
   .ficha-pagina > .ficha-moldura {
-    height: calc(100vh - 10px);
-    height: calc(100dvh - 10px);
-    min-height: 0;
+    min-height: calc(100dvh - 10px);
   }
 
   .ficha-pagina.ficha-jogavel > .ficha-moldura {
-    height: calc(100vh - 16px);
-    height: calc(100dvh - 16px);
-    min-height: 0;
+    min-height: calc(100dvh - 16px);
   }
 
   .ficha-pagina .ficha-cv {
-    min-height: 0;
-    overflow-y: auto;
+    overflow: visible;
   }
 
   .ficha-pagina .cartao-ficha {
-    flex: 1 1 0;
-    grid-template-rows: minmax(0, 1fr);
-    min-height: 0;
+    flex: 1 0 auto;
+    grid-template-rows: minmax(min-content, 1fr);
+    min-height: min-content;
     max-height: none;
-    overflow-y: auto;
+    overflow: visible;
   }
 
   .ficha-pagina .nome-personagem {
@@ -4625,14 +4615,11 @@
 
   .ficha-pagina > .ficha-moldura,
   .ficha-pagina.ficha-jogavel > .ficha-moldura {
-    height: calc(100vh - 16px);
-    height: calc(100dvh - 16px);
-    min-height: 0;
+    min-height: calc(100dvh - 16px);
   }
 
   .ficha-pagina .ficha-cv {
-    min-height: 0;
-    overflow-y: auto;
+    overflow: visible;
   }
 
   .ficha-pagina:not(.ficha-jogavel) .cartao-ficha {
@@ -4654,10 +4641,10 @@
   }
 
   .ficha-jogavel .cartao-ficha {
-    flex: 1 1 0;
-    min-height: 0;
+    flex: 1 0 auto;
+    min-height: min-content;
     max-height: none;
-    overflow-y: auto;
+    overflow: visible;
   }
 
   .ficha-jogavel .grade-pericias,

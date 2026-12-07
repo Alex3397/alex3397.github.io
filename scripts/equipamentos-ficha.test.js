@@ -26,6 +26,7 @@ test("remove equipamento pelo cartão, preservando a defesa e os rituais sortead
     removeAttribute(nome) { delete this.attributes[nome]; }
     addEventListener(tipo, funcao) { this.listeners[tipo] = funcao; }
     querySelectorAll() { return []; }
+    querySelector() { return null; }
     descendentes() { return this.children.flatMap((filho) => [filho, ...filho.descendentes()]); }
   }
   const grupos = new Elemento();
@@ -333,6 +334,30 @@ test("valida formato público mesmo com bônus legado extra", () => {
     assert.equal(equipamentos.valido({ ...equipamentos.vazio(), [tipo]: [item] }), false, `${tipo}: ${JSON.stringify(item)}`);
   }
   assert.equal(equipamentos.valido({ ...equipamentos.vazio(), armas: [{ nome: "Antiga", bonus: "1", dano: "d6", peso: "desconhecido" }] }), true);
+});
+
+test("catálogo usa banco local após primeira consulta e atualiza somente quando solicitado", async () => {
+  const dados = new Map();
+  const armazenamento = { ler: async (chave) => structuredClone(dados.get(chave)),
+    salvar: async (chave, valor) => dados.set(chave, structuredClone(valor)) };
+  let chamadas = 0;
+  const buscar = async (url) => {
+    chamadas++;
+    if (url.endsWith("/equipamentos")) return Response.json([{ name: "Armas", type: "dir" }]);
+    if (url.endsWith("/Armas")) return Response.json([{ name: "espada.json", type: "file" }]);
+    return Response.json({ nome: "Espada", dano: { dados: "1d6", bonus: 0 } });
+  };
+  const primeira = await equipamentos.carregarCatalogo("armas", buscar, undefined, { armazenamento });
+  assert.equal(primeira.length, 1);
+  assert.equal(chamadas, 3);
+  const segunda = await equipamentos.carregarCatalogo("armas", buscar, undefined, { armazenamento });
+  assert.equal(chamadas, 3);
+  assert.equal(equipamentos.origemCatalogo(segunda[0]), "Armas/espada.json");
+  await equipamentos.carregarCatalogo("armas", buscar, undefined, { armazenamento, atualizar: true });
+  assert.equal(chamadas, 6);
+  await assert.rejects(equipamentos.carregarCatalogo("armas", async () => { throw new Error("offline"); }, undefined,
+    { armazenamento, atualizar: true }), /offline/);
+  assert.equal((await equipamentos.carregarCatalogo("armas", buscar, undefined, { armazenamento })).length, 1);
 });
 
 test("catálogo trata pasta ausente como vazio, carrega JSON e expõe erros", async () => {

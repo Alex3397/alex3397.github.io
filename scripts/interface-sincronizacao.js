@@ -8,6 +8,7 @@ function compararDadosSincronizacao(local, remoto) {
     if (objetoA && objetoB && Array.isArray(a) === Array.isArray(b)) {
       const chaves = new Set([...Object.keys(a), ...Object.keys(b)]);
       for (const chave of chaves) {
+        if (!Array.isArray(a) && chave === "preco") continue;
         const proximo = Array.isArray(a) ? `${caminho}[${chave}]`
           : /^[a-zA-Z_$][\w$]*$/.test(chave) ? `${caminho}.${chave}` : `${caminho}[${JSON.stringify(chave)}]`;
         comparar(Object.prototype.hasOwnProperty.call(a, chave) ? a[chave] : ausente,
@@ -15,8 +16,8 @@ function compararDadosSincronizacao(local, remoto) {
       }
       return;
     }
-    const formatar = (valor) => valor === ausente ? "(campo ausente)" : JSON.stringify(valor, (_chave, item) =>
-      typeof item === "string" && /^data:image\//i.test(item) ? "[imagem incorporada]" : item, 2);
+    const formatar = (valor) => valor === ausente ? "(campo ausente)" : JSON.stringify(valor, (chave, item) =>
+      chave === "preco" ? undefined : typeof item === "string" && /^data:image\//i.test(item) ? "[imagem incorporada]" : item, 2);
     diferencas.push({ caminho, local: formatar(a), remoto: formatar(b) });
   }
   comparar(local, remoto, "$");
@@ -123,8 +124,8 @@ function criarInterfaceSincronizacao({ acoes, chave, disponivel, salvar, validar
     dialogoConflito.querySelector(".resumo-conflito-remoto").textContent = remoto
       ? `No GitHub (${origem.arquivo}): ${resumo(remoto)}` : `No GitHub (${origem.arquivo}): arquivo removido`;
     dialogoConflito.querySelector('[data-escolha="importar"]').hidden = !remoto;
-    const texto = (dados) => JSON.stringify(dados, (_chave, valor) =>
-      typeof valor === "string" && /^data:image\//i.test(valor) ? "[imagem incorporada]" : valor, 2);
+    const texto = (dados) => JSON.stringify(dados, (chave, valor) =>
+      chave === "preco" ? undefined : typeof valor === "string" && /^data:image\//i.test(valor) ? "[imagem incorporada]" : valor, 2);
     dialogoConflito.querySelector(".dados-conflito-local").textContent = texto(local);
     dialogoConflito.querySelector(".dados-conflito-remoto").textContent = texto(remoto);
     const aviso = dialogoConflito.querySelector(".aviso-diferencas-conflito");

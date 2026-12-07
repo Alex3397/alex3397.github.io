@@ -5,6 +5,13 @@ const sincronizacaoFichas = (() => {
   const nomeArquivo = (nome) => nome.normalize("NFD").replace(/[\u0300-\u036f]/g, "")
     .toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
 
+  function semPreco(valor) {
+    if (Array.isArray(valor)) return valor.map(semPreco);
+    if (!valor || typeof valor !== "object") return valor;
+    return Object.fromEntries(Object.entries(valor)
+      .filter(([chave]) => chave !== "preco").map(([chave, conteudo]) => [chave, semPreco(conteudo)]));
+  }
+
   function base64(bytes) {
     let texto = "";
     for (let i = 0; i < bytes.length; i += 0x8000) {
@@ -43,7 +50,7 @@ const sincronizacaoFichas = (() => {
       if (!item.nome.trim()) return;
       const nome = nomeArquivo(item.nome);
       if (!nome) throw new Error(`O nome "${item.nome}" não pode ser usado no catálogo.`);
-      itens.push({ pasta, nome, item });
+      itens.push({ pasta, nome, item: semPreco(item) });
     };
     const numero = (valor, campo, nome) => {
       if (valor === undefined || valor === null || valor === "") return 0;
@@ -116,9 +123,9 @@ const sincronizacaoFichas = (() => {
         if (formatoAtual) {
           const modelos = {
             armas: { nome: "", descricao: "", categoria: "", pericia: "", alcance: "",
-              propriedades: [], propriedadesPossiveis: [], porcentagemRouboVida: 0, peso: 0, preco: 0 },
+              propriedades: [], propriedadesPossiveis: [], porcentagemRouboVida: 0, peso: 0 },
             armaduras: { nome: "", descricao: "", categoria: "", equipada: false, reducaoDano: 0,
-              caracteristicas: [], penalidades: [], peso: 0, preco: 0 },
+              caracteristicas: [], penalidades: [], peso: 0 },
             rituais: { nome: "", custo: 0, resistencia: { teste: "", dificuldade: 0 }, descricao: "",
               isDano: false, isCura: false, quantidadeDadosDano: 0, quantidadeDadosCura: 0,
               tipoDados: "", bonusArmadura: 0, bonusDano: 0, bonusCura: 0, efeito: "", duracao: "",
@@ -135,13 +142,13 @@ const sincronizacaoFichas = (() => {
               propriedades: listaLegada(original.propriedades, original.nome),
               propriedadesPossiveis: listaLegada(original.propriedadesPossiveis, original.nome),
               porcentagemRouboVida: numeroLegado(original.porcentagemRouboVida, original.nome),
-              peso: numeroLegado(original.peso, original.nome), preco: numeroLegado(original.preco, original.nome) };
+              peso: numeroLegado(original.peso, original.nome) };
           } else if (tipo === "armaduras") {
             item = { nome: original.nome, descricao: original.descricao || "", categoria: original.categoria || "",
               equipada: false, reducaoDano: numero(original.bonus, "Defesa", original.nome),
               caracteristicas: listaLegada(original.caracteristicas, original.nome),
               penalidades: listaLegada(original.penalidades, original.nome),
-              peso: numeroLegado(original.peso, original.nome), preco: numeroLegado(original.preco, original.nome) };
+              peso: numeroLegado(original.peso, original.nome) };
           } else {
             const efeitos = equipamentos.efeitosRitualLegado(original);
             const dano = dadosRitual(efeitos.dano, original.nome);
@@ -266,7 +273,7 @@ const sincronizacaoFichas = (() => {
       });
     }
 
-    async function publicarCatalogo(itens, confirmarSubstituicao) {
+    async function publicarCatalogo(itens, confirmarSubstituicao, somenteCriar = false) {
       const pastas = new Map();
       for (const { pasta } of itens) {
         if (pastas.has(pasta)) continue;
@@ -298,7 +305,8 @@ const sincronizacaoFichas = (() => {
         if (info && (info.type !== "file" || !/^[a-f0-9]{40}$/i.test(info.sha))) {
           throw new Error(`Metadados inválidos para ${arquivo}.`);
         }
-        const bytes = new TextEncoder().encode(`${JSON.stringify(entrada.item, null, 2)}\n`);
+        if (info && somenteCriar) throw new Error(`Já existe um recurso com este nome em ${arquivo}. Edite-o pelo catálogo.`);
+        const bytes = new TextEncoder().encode(`${JSON.stringify(semPreco(entrada.item), null, 2)}\n`);
         if (!info || info.sha !== await hashGit(bytes)) publicacoes.push({ arquivo, bytes, sha: info?.sha });
       }
       for (const publicacao of publicacoes) {
@@ -313,7 +321,7 @@ const sincronizacaoFichas = (() => {
 
     }
 
-    async function publicarItemCatalogo(pastaItem, item, confirmarSubstituicao) {
+    async function publicarItemCatalogo(pastaItem, item, confirmarSubstituicao, { somenteCriar = false } = {}) {
       if (!["Itens", "Armas", "Armaduras", "Rituais", "Habilidades", "Mochilas", "Rigs"].includes(pastaItem)
           || !item || typeof item.nome !== "string" || !item.nome.trim()) {
         throw new Error("O item ou a pasta do catálogo é inválido.");
@@ -325,7 +333,29 @@ const sincronizacaoFichas = (() => {
         throw new Error("Este navegador não oferece proteção contra gravações simultâneas. Use um navegador atualizado.");
       }
       return locks.request("sincronizacao-fichas-github", () =>
-        publicarCatalogo([{ pasta: pastaItem, nome, item }], confirmarSubstituicao));
+        publicarCatalogo([{ pasta: pastaItem, nome, item }], confirmarSubstituicao, somenteCriar));
+    }
+
+    async function publicarImagemCatalogo(bytes, tipo) {
+      const extensoes = { "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp", "image/gif": "gif" };
+      if (!(bytes instanceof Uint8Array) || !bytes.length || bytes.length > 3 * 1024 * 1024 || !extensoes[tipo]) {
+        throw new Error("Escolha uma imagem PNG, JPEG, WebP ou GIF de até 3 MB.");
+      }
+      if (!locks || typeof locks.request !== "function") {
+        throw new Error("Este navegador não oferece proteção contra gravações simultâneas. Use um navegador atualizado.");
+      }
+      return locks.request("sincronizacao-fichas-github", async () => {
+        const caminho = `imagens/itens/catalogo/recurso-${await hash("SHA-256", bytes)}.${extensoes[tipo]}`;
+        const arquivo = `rpg/${caminho}`;
+        const info = await metadadosArquivo(arquivo);
+        const sha = await hashGit(bytes);
+        if (info && (info.type !== "file" || info.sha !== sha)) throw new Error("A imagem existente no destino não corresponde ao arquivo selecionado.");
+        if (!info) {
+          const resultado = await gravar(arquivo, bytes);
+          if (resultado.content?.sha !== sha) throw new Error("O GitHub não confirmou a imagem do catálogo.");
+        }
+        return caminho;
+      });
     }
 
     async function atualizarItemCatalogo(pastaItem, origem, anterior, item, confirmarSubstituicao) {
@@ -360,7 +390,7 @@ const sincronizacaoFichas = (() => {
         if (JSON.stringify(canonico(remoto)) !== JSON.stringify(canonico(anterior))) {
           throw new Error("O recurso mudou no GitHub desde o carregamento. Atualize o catálogo antes de editar.");
         }
-        const bytes = new TextEncoder().encode(`${JSON.stringify(item, null, 2)}\n`);
+        const bytes = new TextEncoder().encode(`${JSON.stringify(semPreco(item), null, 2)}\n`);
         if (await hashGit(bytes) === info.sha) return;
         if (!await confirmarSubstituicao(arquivo)) throw new Error("Publicação cancelada; o arquivo existente foi preservado.");
         const resultado = await gravar(arquivo, bytes, info.sha);
@@ -556,7 +586,7 @@ const sincronizacaoFichas = (() => {
         let sha = remoto?.sha;
         if (!fichaIgual) {
           const publicacao = { ...dados, retrato, origemRepositorio: meta.origem };
-          const conteudo = new TextEncoder().encode(`${JSON.stringify(publicacao, null, 2)}\n`);
+          const conteudo = new TextEncoder().encode(`${JSON.stringify(semPreco(publicacao), null, 2)}\n`);
           let resultado;
           try {
             resultado = await gravar(arquivo, conteudo, remoto?.sha);
@@ -587,10 +617,10 @@ const sincronizacaoFichas = (() => {
       });
     }
 
-    return { executar, desativar, publicarItemCatalogo, atualizarItemCatalogo };
+    return { executar, desativar, publicarItemCatalogo, atualizarItemCatalogo, publicarImagemCatalogo };
   }
 
-  return { criar, prepararCatalogo, base64, bytesBase64, hashGit };
+  return { criar, prepararCatalogo, semPreco, base64, bytesBase64, hashGit };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = sincronizacaoFichas;

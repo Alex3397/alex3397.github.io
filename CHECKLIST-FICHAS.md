@@ -8,10 +8,17 @@ Antes de começar, exporte cópias das fichas. Para testar escrita no GitHub, us
 
 ### Catálogo
 
+- [ ] Em “Configurar acesso ao GitHub”, informar um token no campo do site e usar o botão de consultas; conferir que catálogo, chão e atualização offline funcionam. Sem token, as consultas continuam públicas. Não compartilhe o token.
 - [x] Abrir o catálogo no computador e no celular; conferir a moldura, o fundo transparente e as imagens completas em formatos horizontais e verticais. Verificar se cada tipo aparece na seção correta e se habilidades sem imagem não mostram “Sem imagem”.
 - [ ] Buscar por nome e filtrar por tipo; verificar que os resultados correspondem ao filtro.
+- [ ] Abrir uma categoria e recarregar a página: somente a categoria aberta deve ser consultada e, na segunda abertura, os dados devem vir do banco local. Buscar por nome deve consultar também as categorias ainda não abertas.
+- [ ] Alterar um recurso no GitHub e usar “Atualizar catálogo”; verificar que as categorias já consultadas são atualizadas. Sem rede, verificar que categorias previamente carregadas continuam disponíveis e as demais mostram erro.
 - [ ] Tocar/clicar na imagem, descrição e área vazia de um cartão para abrir os detalhes; fechar pelo botão e pela tecla Esc. Conferir os dados exibidos.
 - [ ] Recolher e expandir categorias; buscar e filtrar sem perder o estado. Editar dados de um recurso de teste, publicar com confirmação e verificar o arquivo original no GitHub. Simular alteração concorrente e conferir que não é substituída.
+- [ ] Criar um recurso pelo cartão com “+”, preenchendo os campos do tipo e escolhendo uma imagem local. Verificar no GitHub o novo recurso e sua imagem; tentar criar outro com o mesmo nome sem substituir o existente.
+- [ ] No pop-up de detalhes, selecionar uma imagem local e salvar; verificar a imagem publicada e o recurso atualizado. Cancelar e simular uma falha de publicação.
+- [ ] Conferir que o fundo dos pop-ups se repete até o fim e que a barra de rolagem tem o estilo do catálogo, no computador e no celular.
+- [ ] Abrir um recurso antigo com preço, verificar que o campo não aparece e salvar; conferir que o JSON atualizado não contém preço.
 - [ ] Marcar e desmarcar um objeto pelo cartão e pelos detalhes; conferir o contador. A marcação não deve abrir o pop-up.
 - [ ] Conferir que habilidades e rituais podem ser consultados, mas não podem ser enviados ao chão.
 - [ ] Conferir que capacetes e pernas aparecem mesmo nas subpastas; rigs continuam em sua seção. Verificar os atributos provisórios dos modelos.
@@ -24,13 +31,18 @@ Antes de começar, exporte cópias das fichas. Para testar escrita no GitHub, us
 - [ ] Equipar peças de cabeça, tronco e pernas; conferir RD, bônus e penalidades. Guardar e equipar novamente uma arma e uma peça de armadura.
 - [ ] Testar colete com armadura embutida: ele deve ocupar o tronco, mas permitir cabeça e pernas. Conferir que apenas itens permitidos entram no colete.
 - [ ] Conferir peso, penalidades de volume e seus efeitos nas rolagens; desequipar só a mochila e verificar que o colete continua funcionando.
+- [ ] Equipar um colete com armadura embutida e conferir que ele também aparece na seção de armaduras, sem duplicar a redução de dano.
 - [ ] Exportar, fechar e reabrir a ficha; importar a cópia e conferir contêineres, imagens, peças, quantidades e posições. Abrir também uma ficha antiga e verificar sua compatibilidade.
 
 ### Chão e sincronização real
 
 - [ ] No catálogo, selecionar e publicar objetos de teste no chão; confirmar no repositório que foram gravados.
 - [ ] Com duas fichas ou dispositivos, marcar o mesmo objeto, conferir as miniaturas e o aviso de disputa; confirmar que ninguém o recolhe antes da decisão do mestre e que somente o escolhido consegue recolhê-lo.
+- [ ] Marcar itens em momentos diferentes e conferir que o contador reinicia em 15 segundos; verificar o envio automático, o botão de envio imediato e o envio ao marcar todos os itens disponíveis.
+- [ ] Fechar a mochila durante a contagem e verificar que o envio continua; simular falha e conferir que as alterações podem ser reenviadas ou descartadas. Confirmar o aviso ao sair da página com marcações pendentes.
 - [ ] Consultar o chão na mochila e no colete; recolher um item permitido pelo botão e outro arrastando-o para uma posição livre. Conferir o ícone alternativo quando não houver retrato publicado.
+- [ ] Conferir os nomes dos itens sem imagem e a lista completa do chão no catálogo do mestre. Equipar diretamente mochila e colete do chão quando o respectivo contêiner ainda não estiver configurado; testar conflito no tronco e recuperação após falha local.
+- [ ] Remover um item disponível e depois todos os itens exibidos no chão do mestre; testar cancelamento, falta de token e itens marcados. Comprovantes de itens já recolhidos devem permanecer para recuperação.
 - [ ] Recolher item, arma e armadura com uma mochila equipada; confirmar posições e equipar a arma e a armadura. Recolher também mochila e colete: eles devem ocupar 2×2 células por padrão e não se equipar automaticamente.
 - [ ] Tentar recolher sem espaço e confirmar que o objeto continua disponível para recuperação. Reabrir a ficha e verificar que não é recebido duas vezes.
 - [ ] Sincronizar uma ficha de teste com arma, armadura, mochila, colete e itens guardados; conferir os JSONs nas pastas corretas e os dados da ficha no repositório. Alterar a arma e verificar sua atualização.
@@ -38,7 +50,7 @@ Antes de começar, exporte cópias das fichas. Para testar escrita no GitHub, us
 
 ### Offline e avisos
 
-- [ ] Com o site conectado, aguardar a preparação offline; desconectar e abrir as três fichas com retratos antigos, conferindo cada imagem. Reconectar e confirmar a atualização.
+- [ ] Com o site conectado, aguardar a preparação offline; desconectar e abrir as três fichas com retratos antigos, conferindo cada imagem. Reconectar e confirmar a atualização. Os catálogos ficam disponíveis offline somente após a respectiva categoria ter sido carregada neste navegador.
 - [ ] Verificar erros e diálogos longos no computador e no celular: o aviso deve permanecer legível, com rolagem quando necessário, sem deformar o cartão.
 - [ ] Fechar o aviso de preparação offline durante o progresso e verificar que ele não reaparece até uma nova sincronização ou erro.
 
@@ -51,6 +63,10 @@ Antes de começar, exporte cópias das fichas. Para testar escrita no GitHub, us
 - [x] Adicionar ao menu a área do mestre e um editor JSON para publicar itens, armas, armaduras, rituais, habilidades, mochilas e rigs, com confirmação de substituição.
 
 ## Avisos e sincronização
+
+- [ ] Verificar a quebra do nome em telas de tamanhos próximos e após carregamento das fontes, sem alterar o texto salvo.
+- [ ] Conferir nomes longos e progressão aberta em tamanhos variados: não deve haver barra dentro da moldura; o conteúdo excedente deve continuar acessível pela rolagem da página.
+- [ ] Conferir a regra retroativa de duas perícias por nível: fichas com pontos excedentes devem solicitar redistribuição, sem alterar os valores automaticamente.
 
 - [ ] Revisar todos os demais erros e diálogos para garantir que não desloquem nem deformem elementos e continuem legíveis. **Avisos dos diálogos e do chão agora têm espaço fixo, rolagem e foco por teclado; mensagens longas verificadas em largura móvel e desktop. Erro de espaço insuficiente no painel de equipamentos também verificado em largura móvel.**
 - [ ] Confirmar a recuperação offline completa dos retratos antigos após a migração de caminhos. **Retratos são isolados por versão e o cache anterior é migrado na ativação; testes cobrem falha parcial e os caminhos antigo e migrado. As três fichas remotas com retrato legado foram encontradas na nova cópia offline; recuperação sem rede foi verificada anteriormente em uma delas.**

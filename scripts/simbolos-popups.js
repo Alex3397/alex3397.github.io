@@ -62,6 +62,7 @@ const simbolosPopups = (() => {
       ritual.src = `../rpg/imagens/rituais/colecao/ritual-${numero}.svg`;
     };
     ritual.src = `../rpg/imagens/rituais/otimizados/ritual-${numero}.webp`;
+    elemento.style.setProperty("--imagem-ritual-popup", `url("../rpg/imagens/rituais/otimizados/ritual-${numero}.webp")`);
     elemento.style.setProperty("--matiz-simbolo-popup", `${matizes[cor]}deg`);
     elemento.style.setProperty("--cor-simbolo-popup", cores[cor]);
   }

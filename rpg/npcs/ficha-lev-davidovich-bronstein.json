@@ -214,8 +214,8 @@
           "Pesada"
         ],
         "porcentagemRouboVida": 0,
-        "peso": 3,
-        "preco": 0
+        "peso": 3
+
       }
     ],
     "rituais": [
@@ -279,7 +279,6 @@
             ],
             "penalidades": [],
             "peso": 2,
-            "preco": 0,
             "largura": 1,
             "altura": 1
           },

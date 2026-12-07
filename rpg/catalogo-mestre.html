@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Catálogo do mestre</title>
   <link rel="icon" type="image/svg+xml" href="../favicons/rpg/favicon.svg">
-  <link rel="stylesheet" href="../css/ficha-rpg.css?v=94">
-  <link rel="stylesheet" href="../css/catalogo-mestre.css?v=7">
+  <link rel="stylesheet" href="../css/ficha-rpg.css?v=96">
+  <link rel="stylesheet" href="../css/catalogo-mestre.css?v=10">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=New+Rocker&display=swap" rel="stylesheet">
@@ -20,11 +20,31 @@
       <p>Explore equipamentos, habilidades e rituais. Veja os detalhes e escolha os objetos que deseja deixar no chão.</p>
     </header>
     <details class="configuracao-catalogo">
-      <summary>Configurar publicação no GitHub</summary>
+      <summary>Configurar acesso ao GitHub</summary>
       <label for="token">Token do GitHub</label>
       <input id="token" type="password" autocomplete="off" placeholder="Token com permissão de escrita no repositório">
-      <p>O token fica apenas nesta sessão do navegador e nunca é incluído no JSON publicado.</p>
+      <button id="conectar-token" type="button">Usar token nas consultas</button>
+      <p id="status-token" role="status" aria-live="polite"></p>
+      <p>O token fica apenas nesta sessão do navegador e nunca é incluído no JSON publicado. Ele é usado nas consultas do catálogo e do chão e na atualização offline; sem token, as consultas são públicas.</p>
     </details>
+    <section class="criacao-catalogo" aria-labelledby="titulo-criacao">
+      <h2 id="titulo-criacao">Criar recurso</h2>
+      <button id="abrir-criacao-catalogo" class="cartao-criacao-catalogo" type="button" aria-label="Criar recurso">
+        <span aria-hidden="true">+</span> Criar recurso
+      </button>
+    </section>
+    <section aria-labelledby="titulo-chao">
+      <h2 id="titulo-chao">Itens no chão</h2>
+      <p>Selecione objetos físicos nos cartões ou nos detalhes para deixar uma unidade de cada no chão. Nomes e marcações são públicos.</p>
+      <p>A remoção afeta apenas itens disponíveis; comprovantes de itens já recolhidos são preservados para recuperação.</p>
+      <p id="quantidade-chao">Nenhum item selecionado.</p>
+      <button id="publicar-chao" type="button">Publicar itens no chão</button>
+      <p id="status-chao" role="status" aria-live="polite"></p>
+      <button id="atualizar-disputas" type="button">Atualizar itens do chão</button>
+      <button id="limpar-chao" type="button" disabled>Remover todos os itens disponíveis</button>
+      <div id="disputas-chao"></div>
+      <p id="status-disputas" role="status" aria-live="polite"></p>
+    </section>
     <section aria-labelledby="titulo-catalogo">
       <div class="vitrine-catalogo">
         <div class="filtros-catalogo" role="group" aria-label="Filtros do catálogo">
@@ -49,7 +69,7 @@
           <div class="barra-vitrine">
             <div>
               <h2 id="titulo-catalogo">Catálogo de recursos</h2>
-              <p>Explore os recursos publicados, separados por tipo.</p>
+              <p>Abra uma categoria para carregá-la. Os dados ficam salvos neste navegador e podem estar desatualizados; use Atualizar catálogo para consultar o GitHub novamente.</p>
             </div>
           </div>
           <p id="status-catalogo" role="status" aria-live="polite"></p>
@@ -57,20 +77,11 @@
         </div>
       </div>
     </section>
-    <section aria-labelledby="titulo-chao">
-      <h2 id="titulo-chao">Itens no chão</h2>
-      <p>Selecione objetos físicos nos cartões ou nos detalhes para deixar uma unidade de cada no chão. Nomes e marcações são públicos.</p>
-      <p id="quantidade-chao">Nenhum item selecionado.</p>
-      <button id="publicar-chao" type="button">Publicar itens no chão</button>
-      <p id="status-chao" role="status" aria-live="polite"></p>
-      <h3>Disputas por itens</h3>
-      <p>Quando mais de um personagem marcar o mesmo item, escolha quem poderá recolhê-lo.</p>
-      <button id="atualizar-disputas" type="button">Atualizar disputas</button>
-      <div id="disputas-chao"></div>
-      <p id="status-disputas" role="status" aria-live="polite"></p>
-    </section>
-    <details class="editor-catalogo">
-      <summary>Criar ou atualizar recurso</summary>
+  </main>
+  <dialog id="criacao-catalogo" class="menu-ficha-dialog dialogo-detalhes-catalogo" aria-labelledby="titulo-dialogo-criacao">
+    <div class="menu-ficha-dialog-conteudo">
+      <button id="fechar-criacao-catalogo" class="menu-ficha-dialog-fechar" type="button" aria-label="Fechar criação">×</button>
+      <h2 id="titulo-dialogo-criacao">Criar recurso</h2>
       <form id="form-catalogo">
       <label for="tipo">Tipo de recurso</label>
       <select id="tipo">
@@ -82,13 +93,14 @@
         <option value="Mochilas">Mochila</option>
         <option value="Rigs">Colete tático</option>
       </select>
-      <label for="dados">Dados do recurso (JSON)</label>
-      <textarea id="dados" rows="20" spellcheck="false" required></textarea>
+      <div id="campos-criacao-catalogo"></div>
+      <label for="token-criacao">Token do GitHub (se ainda não configurado)</label>
+      <input id="token-criacao" type="password" autocomplete="off">
       <button id="publicar" type="submit">Publicar no GitHub</button>
       <p id="status" role="status" aria-live="polite"></p>
       </form>
-    </details>
-  </main>
+    </div>
+  </dialog>
   <dialog id="detalhes-catalogo" class="menu-ficha-dialog dialogo-detalhes-catalogo" aria-labelledby="titulo-detalhes-catalogo">
     <div class="menu-ficha-dialog-conteudo">
       <button id="fechar-detalhes-catalogo" class="menu-ficha-dialog-fechar" type="button" aria-label="Fechar detalhes">×</button>
@@ -107,11 +119,13 @@
     </div>
   </dialog>
   <script src="../scripts/moldura-simbolos.js" defer></script>
-  <script src="../scripts/simbolos-popups.js?v=12" defer></script>
-  <script src="../scripts/equipamentos-ficha.js?v=12" defer></script>
-  <script src="../scripts/inventario-ficha.js?v=9" defer></script>
-  <script src="../scripts/sincronizacao-fichas.js?v=18" defer></script>
-  <script src="../scripts/chao-ficha.js?v=3" defer></script>
-  <script src="../scripts/catalogo-mestre.js?v=8" defer></script>
+  <script src="../scripts/armazenamento-fichas.js?v=5" defer></script>
+  <script src="../scripts/simbolos-popups.js?v=13" defer></script>
+  <script src="../scripts/equipamentos-ficha.js?v=25" defer></script>
+  <script src="../scripts/inventario-ficha.js?v=10" defer></script>
+  <script src="../scripts/sincronizacao-fichas.js?v=20" defer></script>
+  <script src="../scripts/chao-ficha.js?v=5" defer></script>
+  <script src="../scripts/catalogo-mestre.js?v=12" defer></script>
+  <script src="../scripts/offline.js?v=4" defer></script>
 </body>
 </html>

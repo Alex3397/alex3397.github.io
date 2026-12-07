@@ -229,9 +229,9 @@ test("identifica críticos dos dados de dano separadamente e respeita a faixa de
 test("calcula pontos iniciais, marcos e limites de progressão", () => {
   assert.deepEqual(progressao.analisar(1, atributos, pericias).atributos, { total: 4, gastos: 0, restantes: 4 });
   assert.equal(progressao.analisar(1, atributos, pericias).pericias.restantes, 5);
-  assert.equal(progressao.analisar(2, atributos, pericias).pericias.total, 8);
+  assert.equal(progressao.analisar(2, atributos, pericias).pericias.total, 7);
   assert.equal(progressao.analisar(3, atributos, pericias).atributos.total, 5);
-  assert.equal(progressao.analisar(50, atributos, pericias).pericias.total, 152);
+  assert.equal(progressao.analisar(50, atributos, pericias).pericias.total, 103);
   assert.equal(progressao.analisar(50, atributos, pericias).atributos.total, 20);
   assert.equal(progressao.analisar(61, atributos, pericias).atributos.total, 24);
   assert.equal(progressao.analisar(69, atributos, pericias).atributos.total, 27);

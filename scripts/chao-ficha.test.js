@@ -3,6 +3,7 @@ const assert = require("node:assert/strict");
 const chao = require("./chao-ficha.js");
 const sincronizacao = require("./sincronizacao-fichas.js");
 const inventario = require("./inventario-ficha.js");
+const equipamentos = require("./equipamentos-ficha.js");
 
 const item = { nome: "Atadura", descricao: "Cura", categoria: "cura", empilhavel: true, peso: 0.2, largura: 1, altura: 1 };
 const id = "11111111-1111-4111-8111-111111111111";
@@ -60,6 +61,75 @@ test("publica, reserva e retira de forma idempotente mesmo se a resposta da grav
   const entrada = (await motor.ler()).dados.itens[0];
   assert.equal(entrada.retirado, true);
   assert.equal(entrada.reservado.nome, "Ana");
+});
+
+test("remove itens disponíveis individualmente e em lote sem apagar comprovantes", async () => {
+  const api = servidor();
+  const ids = [id, "22222222-2222-4222-8222-222222222222", "33333333-3333-4333-8333-333333333333"];
+  const motor = chao.criar({ buscar: api.buscar, token: () => "teste", gerarId: () => ids.shift() });
+  await motor.adicionar([{ ...item, preco: 10 }, item, item]);
+  assert.equal((await motor.ler()).dados.itens[0].item.preco, undefined);
+  const segundo = "22222222-2222-4222-8222-222222222222";
+  const terceiro = "33333333-3333-4333-8333-333333333333";
+  await motor.reservar(segundo, ana);
+  await motor.retirar(segundo, ana);
+  await motor.removerDisponiveis([id]);
+  api.perderResposta();
+  await motor.removerDisponiveis([segundo, terceiro]);
+  const itens = (await motor.ler()).dados.itens;
+  assert.equal(itens.length, 1);
+  assert.equal(itens[0].id, segundo);
+  assert.equal(itens[0].retirado, true);
+  await assert.rejects(motor.removerDisponiveis([]), /válidos/);
+});
+
+test("publica marcações em lote numa única gravação e permite repetição após resposta perdida", async () => {
+  const api = servidor();
+  const segundo = "22222222-2222-4222-8222-222222222222";
+  const ids = [id, segundo];
+  const motor = chao.criar({ buscar: api.buscar, token: () => "teste", gerarId: () => ids.shift() });
+  await motor.adicionar([item, item]);
+  await motor.reservar(segundo, bia);
+  api.perderResposta();
+  const resultado = await motor.reservarLote(ana, [{ id, marcar: true }, { id: segundo, marcar: true }]);
+  assert.deepEqual(resultado.itens.map((entrada) => entrada.marcacoes.map((pessoa) => pessoa.id)), [[ana.id], [bia.id, ana.id]]);
+  await motor.reservarLote(ana, [{ id, marcar: false }, { id: segundo, marcar: false }]);
+  await motor.reservarLote(ana, [{ id, marcar: false }, { id: segundo, marcar: false }]);
+  assert.deepEqual((await motor.ler()).dados.itens.map((entrada) => entrada.marcacoes.map((pessoa) => pessoa.id)), [[], [bia.id]]);
+});
+
+test("lote é atômico se um item tiver sido removido ou recolhido", async () => {
+  const api = servidor();
+  const segundo = "22222222-2222-4222-8222-222222222222";
+  const ids = [id, segundo];
+  const motor = chao.criar({ buscar: api.buscar, token: () => "teste", gerarId: () => ids.shift() });
+  await motor.adicionar([item, item]);
+  await motor.removerDisponiveis([segundo]);
+  await assert.rejects(motor.reservarLote(ana, [{ id, marcar: true }, { id: segundo, marcar: true }]), /não está mais disponível/);
+  assert.equal(chao.marcacoes((await motor.ler()).dados.itens[0]).length, 0);
+});
+
+test("limpeza concorrente preserva itens novos e item recolhido antes da gravação", async () => {
+  const api = servidor();
+  const ids = [id, "22222222-2222-4222-8222-222222222222", "33333333-3333-4333-8333-333333333333"];
+  const motor = chao.criar({ buscar: api.buscar, token: () => "teste", gerarId: () => ids.shift() });
+  await motor.adicionar([item, item]);
+  await motor.reservar(id, ana);
+  let concorrencia = true;
+  const buscar = async (url, opcoes) => {
+    if (opcoes.method === "PUT" && concorrencia) {
+      concorrencia = false;
+      await motor.retirar(id, ana);
+      await motor.adicionar([{ ...item, nome: "Novo" }]);
+    }
+    return api.buscar(url, opcoes);
+  };
+  const limpeza = chao.criar({ buscar, token: () => "teste" });
+  await limpeza.removerDisponiveis([id, "22222222-2222-4222-8222-222222222222"]);
+  const itens = (await motor.ler()).dados.itens;
+  assert.deepEqual(itens.map((entrada) => [entrada.id, entrada.retirado]), [
+    [id, true], ["33333333-3333-4333-8333-333333333333", false]
+  ]);
 });
 
 test("recusa dados inválidos e impede retirar ou desmarcar a marcação de outro personagem", async () => {
@@ -204,4 +274,20 @@ test("recolhe itens permitidos no colete e respeita a posição escolhida", () =
   assert.deepEqual([recebido.rig.itens[0].x, recebido.rig.itens[0].y], [1, 1]);
   assert.throws(() => inventario.receberDoChao(dados, { id, item: { ...item, categoria: "ferramenta" } }, "rig"), /aceita apenas/);
   assert.throws(() => inventario.receberDoChao(dados, { id, item }, "rig", { x: 2, y: 0, rotacao: false }), /espaço/);
+});
+
+test("equipa contêiner do chão sem sobrescrever outro e respeita armadura do tronco", () => {
+  const mochila = { id, tipo: "mochila", item: { nome: "Bolsa", descricao: "", peso: 1, colunas: 2, linhas: 2 } };
+  const vazio = { mochila: null, rig: null };
+  const recebido = inventario.equiparDoChao(vazio, mochila, equipamentos.vazio());
+  assert.equal(recebido.mochila.equipado, true);
+  assert.deepEqual(recebido.mochila.itens, []);
+  assert.deepEqual(recebido.recebimentosChao, [id]);
+  assert.throws(() => inventario.equiparDoChao(recebido, mochila, equipamentos.vazio()), /já foi recebido/);
+  assert.throws(() => inventario.equiparDoChao({ ...vazio, mochila: { ...recebido.mochila, equipado: false } }, mochila, equipamentos.vazio()), /já existe/i);
+  const rig = { id, tipo: "rig", item: { nome: "Colete", descricao: "", peso: 1, colunas: 2, linhas: 2, armaduraEmbutida: true, reducaoDano: 3 } };
+  const ativos = { ...equipamentos.vazio(), armaduras: [{ nome: "Cota", reducaoDano: 3 }], armaduraEquipada: 0 };
+  assert.throws(() => inventario.equiparDoChao(vazio, rig, ativos), /armadura do tronco/);
+  assert.equal(inventario.equiparDoChao(vazio, rig, equipamentos.vazio()).rig.equipado, true);
+  assert.equal(vazio.rig, null);
 });

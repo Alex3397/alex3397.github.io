@@ -84,8 +84,11 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
       </div>
       <section class="secao-chao-inventario" aria-label="Itens no chão">
         <h3>Itens no chão</h3>
-        <p>As marcações são públicas e publicadas imediatamente no GitHub.</p>
+        <p>As marcações são públicas. Suas alterações serão enviadas após 15 segundos sem mudanças.</p>
         <button type="button" class="atualizar-chao">Atualizar chão</button>
+        <button type="button" class="enviar-marcacoes" disabled>Enviar marcações agora</button>
+        <button type="button" class="descartar-marcacoes" disabled>Descartar alterações pendentes</button>
+        <p class="contagem-marcacoes" aria-live="polite"></p>
         <ul class="lista-chao"></ul>
         <p class="status-chao-inventario" role="status" aria-live="polite" tabindex="0"></p>
       </section>
@@ -117,6 +120,131 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
   let versaoChao = 0;
   let temporizadorChao = null;
   let ultimaConsultaChao = 0;
+  const marcacoesPendentes = new Map();
+  let personagemMarcacoes = null;
+  let prazoMarcacoes = 0;
+  let temporizadorMarcacoes = null;
+
+  function atualizarContagem() {
+    const pendentes = marcacoesPendentes.size;
+    obter(".enviar-marcacoes").disabled = !pendentes || ocupacaoChao;
+    obter(".descartar-marcacoes").disabled = !pendentes || ocupacaoChao;
+    obter(".contagem-marcacoes").textContent = !pendentes ? ""
+      : prazoMarcacoes ? `${pendentes} alteração(ões) pendente(s) · envio em ${Math.max(0, Math.ceil((prazoMarcacoes - Date.now()) / 1000))} s.`
+        : `${pendentes} alteração(ões) pendente(s); use o botão para tentar enviar.`;
+  }
+
+  function pararContagem() {
+    clearInterval(temporizadorMarcacoes);
+    temporizadorMarcacoes = null;
+    prazoMarcacoes = 0;
+    atualizarContagem();
+  }
+
+  function selecionarNoChao(entrada, marcar) {
+    if (ocupacaoChao) return;
+    try {
+      const personagem = identidadeChao();
+      if (!personagem || !personagem.nome.trim()) throw new Error("Salve e nomeie o personagem antes de interagir com o chão.");
+      if (personagemMarcacoes && personagemMarcacoes !== personagem.id) {
+        throw new Error("O personagem mudou; descarte as alterações pendentes antes de continuar.");
+      }
+      const original = chaoFicha.marcacoes(entrada).some((pessoa) => pessoa.id === personagem.id);
+      if (original === marcar) marcacoesPendentes.delete(entrada.id);
+      else marcacoesPendentes.set(entrada.id, marcar);
+      personagemMarcacoes = marcacoesPendentes.size ? personagem.id : null;
+      pararContagem();
+      renderizarChao();
+      if (!marcacoesPendentes.size) return;
+      prazoMarcacoes = Date.now() + 15000;
+      atualizarContagem();
+      const disponiveis = itensChao.filter((item) => !item.retirado);
+      if (marcar && disponiveis.length && disponiveis.every((item) =>
+        marcacoesPendentes.has(item.id) ? marcacoesPendentes.get(item.id)
+          : chaoFicha.marcacoes(item).some((pessoa) => pessoa.id === personagem.id))) {
+        enviarMarcacoes();
+        return;
+      }
+      temporizadorMarcacoes = setInterval(() => {
+        atualizarContagem();
+        if (Date.now() >= prazoMarcacoes) enviarMarcacoes();
+      }, 250);
+    } catch (erro) {
+      obter(".status-chao-inventario").textContent = erro.message;
+    }
+  }
+
+  async function prepararRetrato(personagem) {
+    let aviso = "";
+    if (!personagem.retrato && origemChao()) {
+      try {
+        const origem = origemChao();
+        const ficha = await repositorioFichas.ler(origem.pasta, origem.arquivo, () => {}, { exigirAtual: true });
+        const retrato = retratoFicha.caminhoAtual(ficha.retrato);
+        if (/^imagens\/(?:personagens|npcs)\/[a-z0-9]+(?:-[a-z0-9]+)*\.png$/i.test(retrato)) personagem.retrato = retrato;
+      } catch (erro) {
+        aviso = ` Não foi possível consultar o retrato publicado; foi usado um ícone: ${erro.message}`;
+      }
+    }
+    if (personagem.retrato) {
+      try {
+        const url = `https://raw.githubusercontent.com/Alex3397/alex3397.github.io/master/rpg/${personagem.retrato.split("/").map(encodeURIComponent).join("/")}`;
+        const resposta = await fetch(url, { method: "HEAD", cache: "no-store" });
+        if (!resposta.ok || resposta.headers.get("X-LancerLore-Offline") === "1") {
+          delete personagem.retrato;
+          aviso = " Retrato público não encontrado; foi usado um ícone.";
+        }
+      } catch (erro) {
+        delete personagem.retrato;
+        aviso = ` Não foi possível verificar o retrato público; foi usado um ícone: ${erro.message}`;
+      }
+    }
+    return aviso;
+  }
+
+  async function enviarMarcacoes() {
+    if (ocupacaoChao || !marcacoesPendentes.size) return;
+    pararContagem();
+    ocupacaoChao = true;
+    versaoChao += 1;
+    atualizarContagem();
+    renderizarChao();
+    const mensagem = obter(".status-chao-inventario");
+    mensagem.textContent = "Enviando marcações...";
+    try {
+      const personagem = identidadeChao();
+      if (!personagem || !personagem.nome.trim()) throw new Error("Salve e nomeie o personagem antes de interagir com o chão.");
+      if (personagem.id !== personagemMarcacoes) throw new Error("O personagem mudou; descarte as alterações pendentes.");
+      const escolhas = [...marcacoesPendentes].map(([id, marcar]) => ({ id, marcar }));
+      const aviso = escolhas.some((escolha) => escolha.marcar) ? await prepararRetrato(personagem) : "";
+      const resultado = await motorChao.reservarLote(personagem, escolhas);
+      itensChao = resultado.itens;
+      marcacoesPendentes.clear();
+      personagemMarcacoes = null;
+      mensagem.textContent = `Marcações publicadas no GitHub.${aviso}`;
+    } catch (erro) {
+      mensagem.textContent = `Não foi possível enviar as marcações: ${erro.message} As alterações continuam pendentes.`;
+    } finally {
+      ocupacaoChao = false;
+      atualizarContagem();
+      renderizarChao();
+    }
+  }
+
+  obter(".enviar-marcacoes").addEventListener("click", enviarMarcacoes);
+  obter(".descartar-marcacoes").addEventListener("click", () => {
+    marcacoesPendentes.clear();
+    personagemMarcacoes = null;
+    pararContagem();
+    renderizarChao();
+    obter(".status-chao-inventario").textContent = "Alterações pendentes descartadas.";
+  });
+  window.addEventListener("beforeunload", (evento) => {
+    if (marcacoesPendentes.size || ocupacaoChao) {
+      evento.preventDefault();
+      evento.returnValue = "";
+    }
+  });
 
   function renderizarChao() {
     const lista = obter(".lista-chao");
@@ -132,10 +260,18 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
     itensChao.forEach((entrada) => {
       const linha = document.createElement("li");
       linha.className = "item-chao";
-      const pessoas = chaoFicha.marcacoes(entrada);
-      const minha = Boolean(personagem && pessoas.some((pessoa) => pessoa.id === personagem.id));
+      const confirmadas = chaoFicha.marcacoes(entrada);
+      const minhaConfirmada = Boolean(personagem && confirmadas.some((pessoa) => pessoa.id === personagem.id));
+      const pendente = marcacoesPendentes.get(entrada.id);
+      const minha = pendente === undefined ? minhaConfirmada : pendente;
+      const pessoas = pendente === undefined || !personagem ? confirmadas
+        : pendente ? [...confirmadas.filter((pessoa) => pessoa.id !== personagem.id), personagem]
+          : confirmadas.filter((pessoa) => pessoa.id !== personagem.id);
       const recebido = (dados.recebimentosChao || []).includes(entrada.id);
       linha.classList.toggle("item-chao-marcado", pessoas.length > 0);
+      if (pendente !== undefined) {
+        linha.dataset.pendente = "true";
+      }
       const figura = document.createElement("div");
       figura.className = "figura-item-chao";
       figura.setAttribute("aria-label", entrada.item.nome);
@@ -144,12 +280,18 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
         const imagem = document.createElement("img");
         imagem.src = entrada.item.imagem;
         imagem.alt = entrada.item.nome;
-        imagem.addEventListener("error", () => { figura.textContent = "Imagem indisponível"; });
+        imagem.addEventListener("error", () => { figura.textContent = `Imagem indisponível — ${entrada.item.nome}`; });
         figura.append(imagem);
       } else {
-        figura.textContent = "Sem imagem";
+        figura.textContent = `Sem imagem — ${entrada.item.nome}`;
       }
       linha.append(figura);
+      if (pendente !== undefined) {
+        const aviso = document.createElement("p");
+        aviso.className = "aviso-item-chao";
+        aviso.textContent = pendente ? "Marcação pendente de envio." : "Desmarcação pendente de envio.";
+        linha.append(aviso);
+      }
       if (pessoas.length) {
         const avatares = document.createElement("div");
         avatares.className = "marcacoes-item-chao";
@@ -182,20 +324,29 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
         marcar.type = "button";
         marcar.textContent = "Marcar para mim";
         marcar.disabled = ocupacaoChao;
-        marcar.addEventListener("click", () => agirNoChao(entrada, "marcar"));
+        marcar.addEventListener("click", () => selecionarNoChao(entrada, true));
         linha.append(marcar);
       } else if (minha && !entrada.retirado) {
         const desmarcar = document.createElement("button");
         desmarcar.type = "button";
         desmarcar.textContent = "Desmarcar";
         desmarcar.disabled = ocupacaoChao;
-        desmarcar.addEventListener("click", () => agirNoChao(entrada, "desmarcar"));
+        desmarcar.addEventListener("click", () => selecionarNoChao(entrada, false));
         const pegar = document.createElement("button");
         pegar.type = "button";
         pegar.textContent = tipoAtual === "rig" ? "Pegar no colete" : "Pegar na mochila";
-        pegar.disabled = ocupacaoChao || (pessoas.length > 1 && (!entrada.reservado || entrada.reservado.id !== personagem.id));
+        pegar.disabled = ocupacaoChao || !minhaConfirmada || pendente !== undefined
+          || (pessoas.length > 1 && (!entrada.reservado || entrada.reservado.id !== personagem.id));
         pegar.addEventListener("click", () => agirNoChao(entrada, "pegar"));
         linha.append(desmarcar, pegar);
+        if (["mochila", "rig"].includes(entrada.tipo) && !dados[entrada.tipo]) {
+          const equipar = document.createElement("button");
+          equipar.type = "button";
+          equipar.textContent = `Equipar ${entrada.tipo === "rig" ? "colete" : "mochila"}`;
+          equipar.disabled = pegar.disabled;
+          equipar.addEventListener("click", () => agirNoChao(entrada, "equipar"));
+          linha.append(equipar);
+        }
         if (!pegar.disabled) {
           figura.draggable = true;
           figura.addEventListener("dragstart", (evento) => {
@@ -212,6 +363,14 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
         recuperar.disabled = ocupacaoChao;
         recuperar.addEventListener("click", () => agirNoChao(entrada, "pegar"));
         linha.append(recuperar);
+        if (["mochila", "rig"].includes(entrada.tipo) && !dados[entrada.tipo]) {
+          const equipar = document.createElement("button");
+          equipar.type = "button";
+          equipar.textContent = "Recuperar e equipar";
+          equipar.disabled = ocupacaoChao;
+          equipar.addEventListener("click", () => agirNoChao(entrada, "equipar"));
+          linha.append(equipar);
+        }
       }
       lista.append(linha);
     });
@@ -247,43 +406,22 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
     try {
       const personagem = identidadeChao();
       if (!personagem || !personagem.nome.trim()) throw new Error("Salve e nomeie o personagem antes de interagir com o chão.");
-      let avisoRetrato = "";
-      if (acao === "marcar" && !personagem.retrato && origemChao()) {
-        try {
-          const origem = origemChao();
-          const ficha = await repositorioFichas.ler(origem.pasta, origem.arquivo, () => {}, { exigirAtual: true });
-          const retrato = retratoFicha.caminhoAtual(ficha.retrato);
-          if (/^imagens\/(?:personagens|npcs)\/[a-z0-9]+(?:-[a-z0-9]+)*\.png$/i.test(retrato)) personagem.retrato = retrato;
-        } catch (erro) {
-          avisoRetrato = ` Não foi possível consultar o retrato publicado; foi usado um ícone: ${erro.message}`;
-        }
-      }
-      if (acao === "marcar" && personagem.retrato) {
-        try {
-          const url = `https://raw.githubusercontent.com/Alex3397/alex3397.github.io/master/rpg/${personagem.retrato.split("/").map(encodeURIComponent).join("/")}`;
-          const resposta = await fetch(url, { method: "HEAD", cache: "no-store" });
-          if (!resposta.ok || resposta.headers.get("X-LancerLore-Offline") === "1") {
-            delete personagem.retrato;
-            avisoRetrato = " Retrato público não encontrado; foi usado um ícone.";
-          }
-        } catch (erro) {
-          delete personagem.retrato;
-          avisoRetrato = ` Não foi possível verificar o retrato público; foi usado um ícone: ${erro.message}`;
-        }
-      }
-      if (acao === "pegar") {
-        inventarioFicha.receberDoChao(dados, entrada, tipoAtual, posicaoEscolhida);
+      if (acao === "pegar" || acao === "equipar") {
+        if (acao === "equipar") inventarioFicha.equiparDoChao(dados, entrada, equipamentos.coletar());
+        else inventarioFicha.receberDoChao(dados, entrada, tipoAtual, posicaoEscolhida);
         const resultado = await motorChao.retirar(entrada.id, personagem);
         const retirada = resultado.itens.find((item) => item.id === entrada.id);
-        dados = inventarioFicha.receberDoChao(dados, retirada, tipoAtual, posicaoEscolhida);
+        const novos = acao === "equipar" ? inventarioFicha.equiparDoChao(dados, retirada, equipamentos.coletar())
+          : inventarioFicha.receberDoChao(dados, retirada, tipoAtual, posicaoEscolhida);
+        if (acao === "equipar" && retirada.tipo === "rig") aplicarColete(novos.rig);
+        dados = novos;
         versaoLeitura += 1;
         renderizar();
         aoAlterar();
         if (!await salvarAgora()) throw new Error("O item foi reservado no GitHub, mas a ficha não pôde ser salva. Tente salvar ou recuperar o item.");
-      } else {
-        await motorChao.reservar(entrada.id, personagem, acao === "desmarcar");
       }
-      mensagem.textContent = acao === "pegar" ? `Item guardado ${tipoAtual === "rig" ? "no colete" : "na mochila"}.` : `Marcação publicada no GitHub.${avisoRetrato}`;
+      mensagem.textContent = acao === "equipar" ? "Contêiner equipado." : acao === "pegar"
+        ? `Item guardado ${tipoAtual === "rig" ? "no colete" : "na mochila"}.` : "";
     } catch (erro) {
       mensagem.textContent = `Não foi possível concluir a operação: ${erro.message}`;
     } finally {
@@ -340,7 +478,7 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
     else imagemColete.removeAttribute("src");
     const resumoRig = colete && inventarioFicha.resumoContainer(colete, "rig");
     resumoColete.textContent = colete
-      ? `${resumoRig.peso.toLocaleString("pt-BR")} kg · Espaço: ${resumoRig.ocupadas}/${resumoRig.capacidade} células · ${colete.equipado ? "Equipado" : "Desequipado"}${colete.armaduraEmbutida ? ` · RD ${colete.reducaoDano}` : ""}`
+      ? `${resumoRig.peso.toLocaleString("pt-BR")} kg · Espaço: ${resumoRig.ocupadas}/${resumoRig.capacidade} células · ${colete.equipado ? "Equipado" : "Desequipado"}${colete.armaduraEmbutida ? ` · Redução de Dano: ${colete.reducaoDano}` : ""}`
       : "Configure um colete tático para guardar itens.";
     atalhoColete.hidden = !colete?.equipado || !colete.imagem;
     if (!atalhoColete.hidden) atalhoColete.firstElementChild.src = colete.imagem;
