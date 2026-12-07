@@ -1,0 +1,28 @@
+{
+  "nome": "Mãos Sepulcrais",
+  "custo": 0,
+  "resistencia": {
+    "teste": "Teste para escapar, dificuldade 16. Escapar nega o dano.",
+    "dificuldade": 0
+  },
+  "descricao": "",
+  "isDano": true,
+  "isCura": false,
+  "quantidadeDadosDano": 3,
+  "quantidadeDadosCura": 0,
+  "tipoDados": "d12",
+  "tipoDadosCura": "",
+  "bonusArmadura": 0,
+  "bonusDano": 0,
+  "bonusCura": 0,
+  "efeito": "Mãos espectrais surgem do chão e agarram o alvo, causando dano de Morte e imobilizando o alvo enquanto o ritual estiver ativo.",
+  "duracao": "Lançamento Instantâneo,  dura 3 rodadas.",
+  "bonusPericia": {
+    "nome": "",
+    "bonus": 0
+  },
+  "bonusAtributo": {
+    "nome": "",
+    "bonus": 0
+  }
+}
