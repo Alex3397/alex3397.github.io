@@ -1,0 +1,119 @@
+{
+  "versao": 2,
+  "itens": [
+    {
+      "id": "d78c2094-23f6-4e6b-891d-27b60d054db3",
+      "tipo": "rig",
+      "item": {
+        "nome": "Colete tático 7",
+        "descricao": "Valores provisórios: o mestre pode ajustar este modelo.",
+        "peso": 2,
+        "colunas": 2,
+        "linhas": 3,
+        "armaduraEmbutida": true,
+        "reducaoDano": 6,
+        "imagem": "imagens/mochilas/rigs/Rig (7).png"
+      },
+      "reservado": null,
+      "retirado": false
+    },
+    {
+      "id": "0fa44909-b830-4c9d-8ff6-31a268aec59b",
+      "item": {
+        "nome": "Amuleto / Relíquia Protetora",
+        "descricao": "Concede resistência contra efeitos paranormais ou perda de Sanidade.",
+        "categoria": "ritualistico",
+        "empilhavel": false,
+        "peso": 0.2,
+        "largura": 1,
+        "altura": 1
+      },
+      "reservado": null,
+      "retirado": false
+    },
+    {
+      "id": "63cbfcff-a6ea-4249-89a6-83b490cb2c00",
+      "item": {
+        "nome": "Analgésicos / Estimulante",
+        "descricao": "Ignoram penalidades de ferimento por algumas rodadas ou concedem Vida temporária.",
+        "categoria": "cura",
+        "empilhavel": true,
+        "peso": 0.1,
+        "largura": 1,
+        "altura": 1
+      },
+      "reservado": null,
+      "retirado": false
+    },
+    {
+      "id": "71a96def-e3b7-49f6-bc18-fdd901629a7b",
+      "item": {
+        "nome": "Ataduras",
+        "descricao": "Estancam sangramento e recuperam uma pequena quantidade de Vida.",
+        "categoria": "cura",
+        "empilhavel": true,
+        "peso": 0.2,
+        "largura": 1,
+        "altura": 1
+      },
+      "reservado": null,
+      "retirado": false
+    },
+    {
+      "id": "80155621-1d00-4624-9756-0f6c54252d5c",
+      "item": {
+        "nome": "Binóculo / Luneta",
+        "descricao": "Reconhecimento de área à distância sem se expor.",
+        "categoria": "ferramenta",
+        "empilhavel": false,
+        "peso": 0.8,
+        "largura": 1,
+        "altura": 2
+      },
+      "reservado": null,
+      "retirado": false
+    },
+    {
+      "id": "f00eda4e-3b8e-4070-afb8-dd2dcc77f216",
+      "item": {
+        "nome": "Caixa de Primeiros Socorros",
+        "descricao": "Cura moderada de Vida e estabilização de aliados caídos.",
+        "categoria": "cura",
+        "empilhavel": false,
+        "peso": 1.5,
+        "largura": 1,
+        "altura": 2
+      },
+      "reservado": null,
+      "retirado": false
+    },
+    {
+      "id": "58af4b9a-34c5-4ec3-86c7-4e404d91f95c",
+      "item": {
+        "nome": "Calmante / Sedativo Leve",
+        "descricao": "Recupera pontos de Determinação ou Sanidade ou reduz efeitos de pânico.",
+        "categoria": "cura",
+        "empilhavel": true,
+        "peso": 0.1,
+        "largura": 1,
+        "altura": 1
+      },
+      "reservado": null,
+      "retirado": false
+    },
+    {
+      "id": "08c1311f-e309-4c24-afc6-baf483530a39",
+      "item": {
+        "nome": "Componentes de Ritual",
+        "descricao": "Ingredientes consumíveis que reduzem o custo de Sanidade ou potencializam rituais.",
+        "categoria": "ritualistico",
+        "empilhavel": true,
+        "peso": 0.3,
+        "largura": 1,
+        "altura": 1
+      },
+      "reservado": null,
+      "retirado": false
+    }
+  ]
+}
