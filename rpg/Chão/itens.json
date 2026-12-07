@@ -91,12 +91,7 @@
       },
       "reservado": null,
       "retirado": false,
-      "marcacoes": [
-        {
-          "id": "remoto:npc:ficha-lev-davidovich-bronstein.json:343e5250-3345-406b-90f3-d18870bbb0bf",
-          "nome": "Lev Davidovich \nBronstein"
-        }
-      ]
+      "marcacoes": []
     },
     {
       "id": "f00eda4e-3b8e-4070-afb8-dd2dcc77f216",
