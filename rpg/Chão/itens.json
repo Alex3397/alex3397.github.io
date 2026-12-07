@@ -1002,6 +1002,23 @@
           "retrato": "imagens/npcs/maya-v-lis-c-lum-6aded7d096a050222cd6b10e8982f6a81c32a7fba4c17e5fe0930865bdf4ea21.png"
         }
       ]
+    },
+    {
+      "id": "377205be-114f-4a6a-832b-b4be454fbf80",
+      "tipo": "mochila",
+      "item": {
+        "nome": "5.11 Tactical Rush",
+        "descricao": "Valores provisórios: o mestre pode ajustar este modelo.",
+        "peso": 2.6,
+        "colunas": 5,
+        "linhas": 9,
+        "imagem": "imagens/mochilas/costas/5.11 Tactical Rush.png",
+        "largura": 2,
+        "altura": 2
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
     }
   ]
 }
