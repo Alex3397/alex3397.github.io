@@ -362,9 +362,6 @@ function criarInterfaceProgressao({ formulario, chave, atualizarDado, agendarSal
   }
 
   function comunicarErro(mensagem) {
-    painel.hidden = false;
-    painel.open = true;
-    aviso.textContent = mensagem;
     mostrarStatus(mensagem, "erro");
   }
 

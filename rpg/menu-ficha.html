@@ -7,8 +7,8 @@
   <link rel="icon" type="image/svg+xml" href="../favicons/rpg/favicon.svg">
   <title>Escolher Ficha de RPG</title>
   <link rel="stylesheet" href="../css/styles.css?v=18">
-  <link rel="stylesheet" href="../css/ficha-rpg.css?v=74">
-  <link rel="stylesheet" href="../css/menu-ficha.css?v=11">
+  <link rel="stylesheet" href="../css/ficha-rpg.css?v=92">
+  <link rel="stylesheet" href="../css/menu-ficha.css?v=12">
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -46,6 +46,11 @@
           <span>Acesse as fichas dos NPCs para acompanhar a partida.</span>
           <span class="menu-ficha-acao">Abrir fichas de NPCs <span aria-hidden="true">→</span></span>
         </button>
+        <a class="menu-ficha-opcao" id="abrir-catalogo-mestre" href="catalogo-mestre.html" hidden>
+          <strong>Catálogo do mestre</strong>
+          <span>Crie e publique equipamentos, rituais e outros recursos.</span>
+          <span class="menu-ficha-acao">Abrir catálogo <span aria-hidden="true">→</span></span>
+        </a>
       </nav>
     </div>
   </main>
@@ -68,12 +73,12 @@
     </div>
   </dialog>
   <!-- A ordem importa: o menu usa armazenamento, símbolos e repositório inicializados pelos scripts anteriores. -->
-  <script src="../scripts/moldura-simbolos.js?v=4" defer></script>
+  <script src="../scripts/moldura-simbolos.js?v=5" defer></script>
   <script src="../scripts/tela-cheia.js?v=2" defer></script>
   <script src="../scripts/armazenamento-fichas.js?v=5" defer></script>
-  <script src="../scripts/simbolos-popups.js?v=10" defer></script>
+  <script src="../scripts/simbolos-popups.js?v=12" defer></script>
   <script src="../scripts/repositorio-fichas.js?v=6" defer></script>
-  <script src="../scripts/menu-ficha.js?v=9" defer></script>
-  <script src="../scripts/offline.js?v=1" defer></script>
+  <script src="../scripts/menu-ficha.js?v=10" defer></script>
+  <script src="../scripts/offline.js?v=2" defer></script>
 </body>
 </html>

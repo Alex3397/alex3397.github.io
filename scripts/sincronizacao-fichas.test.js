@@ -58,7 +58,7 @@ function ambiente() {
       const sha = definirArquivo(caminho, Buffer.from(corpo.content, "base64"));
       return Response.json({ content: { sha } });
     }
-    if (/^rpg\/equipamentos\/(?:Armas|Armaduras|Rituais|Habilidades)$/.test(caminho)) {
+    if (/^rpg\/equipamentos\/(?:Itens|Armas|Armaduras|Rituais|Habilidades|Mochilas|Rigs)$/.test(caminho)) {
       const prefixo = `${caminho}/`;
       return Response.json([...arquivos.keys()].filter((nome) => nome.startsWith(prefixo) && !nome.slice(prefixo.length).includes("/"))
         .map((nome) => ({ type: "file", name: nome.slice(prefixo.length) })));
@@ -91,6 +91,20 @@ const id = "local-11111111111111111111111111111111";
 const ficha = () => ({ identificacao: { nome: "Heroína", nivel: "1" }, retrato: "data:image/png;base64,AAAA", origemRepositorio: null });
 const destino = `rpg/personagens/ficha-heroina-${id.slice(6)}.json`;
 
+test("publicação do mestre confirma substituição e preserva alterações simultâneas", async () => {
+  const a = ambiente();
+  const caminho = "rpg/equipamentos/Itens/atadura.json";
+  await a.motor.publicarItemCatalogo("Itens", { nome: "Atadura", descricao: "Primeira versão" }, () => {
+    throw new Error("Não deve pedir confirmação para um arquivo novo");
+  });
+  const anterior = a.arquivos.get(caminho).sha;
+  await assert.rejects(a.motor.publicarItemCatalogo("Itens", { nome: "Atadura", descricao: "Outra versão" }, () => false), /cancelada/);
+  assert.equal(a.arquivos.get(caminho).sha, anterior);
+  a.antesDoPut(() => a.definirArquivo(caminho, Buffer.from("alteração simultânea")));
+  await assert.rejects(a.motor.publicarItemCatalogo("Itens", { nome: "Atadura", descricao: "Outra versão" }, () => true), /HTTP 409/);
+  assert.equal(a.arquivos.get(caminho).bytes.toString(), "alteração simultânea");
+});
+
 test("confirma publicação, envia retrato antes da ficha e não reenvia versão inalterada", async () => {
   const a = ambiente();
   await a.armazenamento.salvar(id, ficha());
@@ -101,10 +115,10 @@ test("confirma publicação, envia retrato antes da ficha e não reenvia versão
   await a.motor.executar(id, true);
   const puts = a.requisicoes.filter((r) => r.opcoes.method === "PUT");
   assert.equal(puts.length, 2);
-  assert.match(puts[0].url, /imagensPersonagens/);
+  assert.match(puts[0].url, /imagens\/personagens/);
   assert.match(puts[1].url, /personagens/);
   const remota = JSON.parse(a.arquivos.get(destino).bytes);
-  assert.match(remota.retrato, /^imagensPersonagens\/retrato-[a-f0-9]{64}\.png$/);
+  assert.match(remota.retrato, /^imagens\/personagens\/retrato-[a-f0-9]{64}\.png$/);
   assert.equal((await a.armazenamento.ler(id)).retrato, ficha().retrato);
   await a.motor.executar(id);
   assert.equal(a.requisicoes.filter((r) => r.opcoes.method === "PUT").length, 2);
@@ -113,7 +127,7 @@ test("confirma publicação, envia retrato antes da ficha e não reenvia versão
 
 test("publica NPC novo na pasta de NPCs após confirmação", async () => {
   const a = ambiente();
-  const npc = { ...ficha(), tipoFicha: "npc", retrato: null };
+  const npc = { ...ficha(), tipoFicha: "npc" };
   await a.armazenamento.salvar(id, npc);
   a.confirmar(false);
   await a.motor.executar(id, true);
@@ -121,8 +135,40 @@ test("publica NPC novo na pasta de NPCs após confirmação", async () => {
   a.confirmar(true);
   await a.motor.executar(id, true);
   const caminho = `rpg/npcs/ficha-heroina-${id.slice(6)}.json`;
-  assert.equal(JSON.parse(a.arquivos.get(caminho).bytes).tipoFicha, "npc");
+  const remoto = JSON.parse(a.arquivos.get(caminho).bytes);
+  assert.equal(remoto.tipoFicha, "npc");
+  assert.match(remoto.retrato, /^imagens\/npcs\/retrato-[a-f0-9]{64}\.png$/);
+  assert.ok(a.arquivos.has(`rpg/${remoto.retrato}`));
   assert.equal(a.arquivos.has(destino), false);
+});
+
+test("republica retrato antigo na pasta correta sem perder a referência local", async () => {
+  const a = ambiente();
+  const antigo = "imagensPersonagens/lev.png";
+  a.definirArquivo(`rpg/${antigo}`, Buffer.from([137, 80, 78, 71, 13, 10, 26, 10, 1]));
+  await a.armazenamento.salvar(id, { ...ficha(), tipoFicha: "npc", retrato: antigo });
+  await a.motor.executar(id, true);
+  const remoto = JSON.parse(a.arquivos.get(`rpg/npcs/ficha-heroina-${id.slice(6)}.json`).bytes);
+  assert.match(remoto.retrato, /^imagens\/npcs\/retrato-[a-f0-9]{64}\.png$/);
+  assert.ok(a.arquivos.has(`rpg/${remoto.retrato}`));
+  assert.equal((await a.armazenamento.ler(id)).retrato, antigo);
+});
+
+test("migra retrato incorporado mesmo quando a ficha já estava sincronizada", async () => {
+  const a = ambiente();
+  await a.armazenamento.salvar(id, ficha());
+  await a.motor.executar(id, true);
+  const anterior = JSON.parse(a.arquivos.get(destino).bytes);
+  anterior.retrato = "imagensPersonagens/retrato-antigo.png";
+  const sha = a.definirArquivo(destino, JSON.stringify(anterior));
+  const meta = await a.armazenamento.ler(`sincronizacao:${id}`);
+  delete meta.retratos;
+  meta.sha = sha;
+  await a.armazenamento.salvar(`sincronizacao:${id}`, meta);
+  await a.motor.executar(id);
+  const atual = JSON.parse(a.arquivos.get(destino).bytes);
+  assert.match(atual.retrato, /^imagens\/personagens\/retrato-[a-f0-9]{64}\.png$/);
+  assert.equal((await a.armazenamento.ler(id)).retrato, ficha().retrato);
 });
 
 test("publica e atualiza os quatro catálogos, preservando itens removidos e renomeados", async () => {

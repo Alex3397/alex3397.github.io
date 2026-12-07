@@ -11,7 +11,12 @@ const retratoFicha = (() => {
         return false;
       }
     }
-    return /^imagensPersonagens\/[a-z0-9]+(?:-[a-z0-9]+)*\.png$/.test(retrato);
+    return /^(?:imagensPersonagens|imagens\/(?:personagens|npcs))\/[a-z0-9]+(?:-[a-z0-9]+)*\.png$/i.test(retrato);
+  }
+
+  function caminhoAtual(retrato) {
+    return typeof retrato === "string" && /^imagensPersonagens\/[a-z0-9]+(?:-[a-z0-9]+)*\.png$/i.test(retrato)
+      ? retrato.replace(/^imagensPersonagens\//i, "imagens/npcs/") : retrato;
   }
 
   function paraExportacao(ficha) {
@@ -20,14 +25,14 @@ const retratoFicha = (() => {
     const nome = ficha.identificacao.nome.normalize("NFD").replace(/[\u0300-\u036f]/g, "")
       .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
     if (!nome) throw new Error("Informe o nome do personagem para exportar o retrato.");
-    const caminho = `imagensPersonagens/${nome}.png`;
+    const caminho = `imagens/${ficha.tipoFicha === "npc" ? "npcs" : "personagens"}/${nome}.png`;
     return {
       dados: { ...ficha, retrato: caminho },
       aviso: `Para transferir o retrato, coloque a imagem PNG correspondente em rpg/${caminho} e publique o site.`
     };
   }
 
-  return { valido, paraExportacao };
+  return { valido, paraExportacao, caminhoAtual };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = retratoFicha;

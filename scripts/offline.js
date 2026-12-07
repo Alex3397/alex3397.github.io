@@ -2,7 +2,7 @@
   const mensagem = document.createElement("p");
   mensagem.setAttribute("role", "status");
   mensagem.setAttribute("aria-live", "polite");
-  mensagem.style.cssText = "position:fixed;right:12px;bottom:12px;z-index:100;max-width:320px;padding:8px 12px;color:#fff;background:#211924;border:1px solid #dfc06c;border-radius:6px;font:14px sans-serif";
+  mensagem.style.cssText = "position:fixed;right:12px;bottom:12px;z-index:100;max-width:min(320px,calc(50vw - 18px));max-height:25vh;overflow:auto;overflow-wrap:anywhere;padding:8px 12px;color:#fff;background:#211924;border:1px solid #dfc06c;border-radius:6px;font:14px sans-serif";
   mensagem.hidden = true;
   document.body.append(mensagem);
 

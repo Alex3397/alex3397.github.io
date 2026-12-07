@@ -138,7 +138,7 @@
     "armaduraEquipada": 0,
     "defesaSemArmadura": "2"
   },
-  "retrato": "imagensPersonagens/retrato-5d6e7a302b58b524b1777bb9a2da7a3edcc279c1f28f7743a37d18ffca0d4554.png",
+  "retrato": "imagens/npcs/retrato-5d6e7a302b58b524b1777bb9a2da7a3edcc279c1f28f7743a37d18ffca0d4554.png",
   "fundo": null,
   "origemRepositorio": {
     "pasta": "NPCs",

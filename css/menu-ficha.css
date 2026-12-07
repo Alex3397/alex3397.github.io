@@ -14,7 +14,7 @@
   background-image:
     radial-gradient(ellipse at 20% 20%, rgba(130, 12, 31, 0.2), transparent 45%),
     radial-gradient(ellipse at 85% 80%, rgba(143, 97, 37, 0.14), transparent 45%),
-    url("../rpg/rituais/fundo-moldura.webp?v=5"),
+    url("../rpg/imagens/rituais/fundo-moldura.webp?v=5"),
     linear-gradient(135deg, #080509, #19090e 52%, #080509);
   background-position: center;
   background-size: auto, auto, 1000px 1000px, cover;

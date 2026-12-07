@@ -59,9 +59,9 @@ const simbolosPopups = (() => {
     ritual.onerror = () => {
       console.warn(`Não foi possível carregar o ritual otimizado ${numero}; tentando o original.`);
       ritual.onerror = () => console.error(`Não foi possível carregar o ritual ${numero}.`);
-      ritual.src = `../rpg/rituais/colecao/ritual-${numero}.svg`;
+      ritual.src = `../rpg/imagens/rituais/colecao/ritual-${numero}.svg`;
     };
-    ritual.src = `../rpg/rituais/otimizados/ritual-${numero}.webp`;
+    ritual.src = `../rpg/imagens/rituais/otimizados/ritual-${numero}.webp`;
     elemento.style.setProperty("--matiz-simbolo-popup", `${matizes[cor]}deg`);
     elemento.style.setProperty("--cor-simbolo-popup", cores[cor]);
   }
@@ -89,7 +89,7 @@ const simbolosPopups = (() => {
     }
     sorteados.forEach((indice, posicao) => {
       const numero = String(indice + 1).padStart(2, "0");
-      elemento.style.setProperty(`--ritual-ficha-${posicao + 1}`, `url("../rpg/rituais/otimizados/ritual-${numero}.webp")`);
+      elemento.style.setProperty(`--ritual-ficha-${posicao + 1}`, `url("../rpg/imagens/rituais/otimizados/ritual-${numero}.webp")`);
     });
   }
 

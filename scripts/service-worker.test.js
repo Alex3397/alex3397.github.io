@@ -20,6 +20,7 @@ function ambiente() {
   let falharArquivo = false;
   let falharExclusao = false;
   let imagemDisponivel = false;
+  let imagemLocalAusente = false;
   let conteudoArquivo = () => ({ versao: arvore.sha });
   const caches = {
     async open(nome) {
@@ -56,7 +57,8 @@ function ambiente() {
     if (String(url).includes("fonts.googleapis.com")) {
       return new Response("url(https://fonts.gstatic.com/a.woff2) url(https://fonts.gstatic.com/a.woff2)");
     }
-    if (String(url).includes("/imagensPersonagens/")) {
+    if (/\/(?:imagensPersonagens|imagens\/(?:personagens|npcs))\//.test(String(url))) {
+      if (imagemLocalAusente && String(url).startsWith("https://site.test/")) return new Response("", { status: 404 });
       return imagemDisponivel ? new Response("retrato") : new Response("", { status: 404 });
     }
     if (falharArquivo) return new Response("", { status: 503 });
@@ -72,7 +74,8 @@ function ambiente() {
     definirConteudo: (funcao) => { conteudoArquivo = funcao; },
     falharArquivo: (valor) => { falharArquivo = valor; },
     falharExclusao: (valor) => { falharExclusao = valor; },
-    imagemDisponivel: (valor) => { imagemDisponivel = valor; }
+    imagemDisponivel: (valor) => { imagemDisponivel = valor; },
+    imagemLocalAusente: (valor) => { imagemLocalAusente = valor; }
   };
 }
 
@@ -83,29 +86,34 @@ test("instala mesmo quando o CSS repete URLs de fontes", async () => {
   await instalacao;
   assert.ok(ambienteTeste.arquivosPrecache.includes("https://site.test/scripts/tela-cheia.js"));
   assert.ok(ambienteTeste.arquivosPrecache.includes("https://site.test/scripts/moldura-simbolos.js"));
-  assert.ok(ambienteTeste.arquivosPrecache.includes("https://site.test/rpg/rituais/fundo-moldura.webp"));
-  assert.ok(ambienteTeste.arquivosPrecache.includes("https://site.test/rpg/rituais/aura-chamas.svg"));
-  assert.ok(ambienteTeste.arquivosPrecache.includes("https://site.test/rpg/rituais/aura-raios.svg"));
+  assert.ok(ambienteTeste.arquivosPrecache.includes("https://site.test/rpg/imagens/rituais/fundo-moldura.webp"));
+  assert.ok(ambienteTeste.arquivosPrecache.includes("https://site.test/rpg/imagens/rituais/aura-chamas.svg"));
+  assert.ok(ambienteTeste.arquivosPrecache.includes("https://site.test/rpg/imagens/rituais/aura-raios.svg"));
   for (let i = 1; i <= 33; i++) {
-    assert.ok(ambienteTeste.arquivosPrecache.includes(`https://site.test/rpg/rituais/otimizados/ritual-${String(i).padStart(2, "0")}.webp`));
+    assert.ok(ambienteTeste.arquivosPrecache.includes(`https://site.test/rpg/imagens/rituais/otimizados/ritual-${String(i).padStart(2, "0")}.webp`));
   }
-  assert.ok(ambienteTeste.arquivosPrecache.includes("https://site.test/rpg/rituais/otimizados/circulos-popup.webp"));
-  assert.ok(ambienteTeste.arquivosPrecache.includes("https://site.test/rpg/rituais/otimizados/letras-popup.webp"));
-  assert.ok(ambienteTeste.arquivosPrecache.includes("https://site.test/rpg/rituais/otimizados/letras-fundo-1.svg"));
-  assert.ok(ambienteTeste.arquivosPrecache.includes("https://site.test/rpg/rituais/otimizados/letras-fundo-2.svg"));
-  assert.ok(ambienteTeste.arquivosPrecache.includes("https://site.test/rpg/rituais/otimizados/faixa-horizontal.svg"));
-  assert.ok(ambienteTeste.arquivosPrecache.includes("https://site.test/rpg/rituais/otimizados/faixa-vertical.svg"));
-  assert.ok(ambienteTeste.arquivosPrecache.includes("https://site.test/rpg/rituais/otimizados/faixa-dourada-horizontal.svg"));
-  assert.ok(ambienteTeste.arquivosPrecache.includes("https://site.test/rpg/rituais/otimizados/faixa-dourada-vertical.svg"));
+  assert.ok(ambienteTeste.arquivosPrecache.includes("https://site.test/rpg/imagens/rituais/otimizados/circulos-popup.webp"));
+  assert.ok(ambienteTeste.arquivosPrecache.includes("https://site.test/rpg/imagens/rituais/otimizados/letras-popup.webp"));
+  assert.ok(ambienteTeste.arquivosPrecache.includes("https://site.test/rpg/imagens/rituais/otimizados/letras-fundo-1.svg"));
+  assert.ok(ambienteTeste.arquivosPrecache.includes("https://site.test/rpg/imagens/rituais/otimizados/letras-fundo-2.svg"));
+  assert.ok(ambienteTeste.arquivosPrecache.includes("https://site.test/rpg/imagens/rituais/otimizados/faixa-horizontal.svg"));
+  assert.ok(ambienteTeste.arquivosPrecache.includes("https://site.test/rpg/imagens/rituais/otimizados/faixa-vertical.svg"));
+  assert.ok(ambienteTeste.arquivosPrecache.includes("https://site.test/rpg/imagens/rituais/otimizados/faixa-dourada-horizontal.svg"));
+  assert.ok(ambienteTeste.arquivosPrecache.includes("https://site.test/rpg/imagens/rituais/otimizados/faixa-dourada-vertical.svg"));
   for (const letra of "abcdefghijklmnopqrstuvwxyz") {
-    assert.ok(ambienteTeste.arquivosPrecache.includes(`https://site.test/rpg/rituais/alfabeto/simbolo-${letra}.svg`));
+    assert.ok(ambienteTeste.arquivosPrecache.includes(`https://site.test/rpg/imagens/rituais/alfabeto/simbolo-${letra}.svg`));
+  }
+  for (const url of ambienteTeste.arquivosPrecache) {
+    if (!url.startsWith("https://site.test/")) continue;
+    const caminho = decodeURIComponent(new URL(url).pathname).slice(1);
+    if (caminho) assert.ok(fs.existsSync(path.join(__dirname, "..", caminho)), `Recurso ausente: ${caminho}`);
   }
 });
 
 test("busca imagens decorativas no cache antes da rede e baixa quando faltam", async () => {
   const a = ambiente();
-  const cache = await a.caches.open("site-v66");
-  const url = "https://site.test/rpg/rituais/otimizados/ritual-01.webp";
+  const cache = await a.caches.open("site-v70");
+  const url = "https://site.test/rpg/imagens/rituais/otimizados/ritual-01.webp";
   await cache.put(url, new Response("imagem salva"));
   async function buscar(endereco) {
     let resposta;
@@ -117,7 +125,7 @@ test("busca imagens decorativas no cache antes da rede e baixa quando faltam", a
   }
   assert.equal(await (await buscar(`${url}?v=1`)).text(), "imagem salva");
   assert.equal(a.requisicoes.length, 0);
-  const outra = "https://site.test/rpg/rituais/alfabeto/simbolo-a.svg";
+  const outra = "https://site.test/rpg/imagens/rituais/alfabeto/simbolo-a.svg";
   assert.equal((await buscar(outra)).ok, true);
   assert.equal(a.requisicoes.length, 1);
   assert.ok(await cache.match(outra));
@@ -131,14 +139,14 @@ test("reutiliza retrato inalterado e baixa novamente quando seu conteúdo muda",
     tree: [
       { type: "tree", path: "rpg/personagens" },
       { type: "blob", path: "rpg/personagens/ficha-heroi.json", sha: "ficha" },
-      { type: "blob", path: "rpg/imagensPersonagens/heroi.png", sha: shaImagem }
+      { type: "blob", path: "rpg/imagens/personagens/heroi.png", sha: shaImagem }
     ]
   });
 
   a.definirArvore(arvore("v1", "imagem1"));
   await a.atualizar();
   let resposta;
-  const urlRetrato = "https://site.test/rpg/imagensPersonagens/heroi.png";
+  const urlRetrato = "https://site.test/rpg/imagens/personagens/heroi.png";
   a.eventos.fetch({
     request: { method: "GET", url: urlRetrato, headers: new Headers() },
     respondWith(promessa) { resposta = promessa; }
@@ -147,10 +155,10 @@ test("reutiliza retrato inalterado e baixa novamente quando seu conteúdo muda",
   await a.atualizar();
   a.definirArvore(arvore("v2", "imagem1"));
   await a.atualizar();
-  assert.equal(a.requisicoes.filter((url) => url.includes("/imagensPersonagens/heroi.png")).length, 1);
+  assert.equal(a.requisicoes.filter((url) => url.includes("/imagens/personagens/heroi.png")).length, 1);
   a.definirArvore(arvore("v3", "imagem2"));
   await a.atualizar();
-  assert.equal(a.requisicoes.filter((url) => url.includes("/imagensPersonagens/heroi.png")).length, 2);
+  assert.equal(a.requisicoes.filter((url) => url.includes("/imagens/personagens/heroi.png")).length, 2);
 });
 
 test("guarda offline retratos referenciados pelo JSON mesmo com nomes diferentes da ficha", async () => {
@@ -167,8 +175,44 @@ test("guarda offline retratos referenciados pelo JSON mesmo com nomes diferentes
     ]
   });
   await a.atualizar();
-  const cache = await a.caches.open("site-v66");
+  const cache = await a.caches.open("site-v70");
   assert.equal(await (await cache.match(`https://site.test/${caminho}`)).text(), "retrato");
+  assert.equal(await (await cache.match("https://site.test/rpg/imagens/npcs/retrato-abcd.png")).text(), "retrato");
+});
+
+test("usa o retrato migrado quando uma ficha antiga ainda referencia a pasta anterior", async () => {
+  const a = ambiente();
+  a.imagemDisponivel(true);
+  a.definirConteudo(() => ({ retrato: "imagensPersonagens/retrato-abcd.png" }));
+  a.definirArvore({
+    sha: "v-migrado",
+    tree: [
+      { type: "tree", path: "rpg/npcs" },
+      { type: "blob", path: "rpg/npcs/ficha-heroi.json", sha: "ficha" },
+      { type: "blob", path: "rpg/imagens/npcs/retrato-abcd.png", sha: "imagem" }
+    ]
+  });
+  await a.atualizar();
+  const cache = await a.caches.open("site-v70");
+  assert.equal(await (await cache.match("https://site.test/rpg/imagens/npcs/retrato-abcd.png")).text(), "retrato");
+});
+
+test("busca o retrato legado no repositório se o servidor local já mudou de pasta", async () => {
+  const a = ambiente();
+  a.imagemDisponivel(true);
+  a.imagemLocalAusente(true);
+  a.definirConteudo(() => ({ retrato: "imagensPersonagens/retrato-abcd.png" }));
+  a.definirArvore({
+    sha: "v-antigo",
+    tree: [
+      { type: "tree", path: "rpg/npcs" },
+      { type: "blob", path: "rpg/npcs/ficha-heroi.json", sha: "ficha" },
+      { type: "blob", path: "rpg/imagensPersonagens/retrato-abcd.png", sha: "imagem" }
+    ]
+  });
+  await a.atualizar();
+  const cache = await a.caches.open("site-v70");
+  assert.equal(await (await cache.match("https://site.test/rpg/imagens/npcs/retrato-abcd.png")).text(), "retrato");
 });
 
 test("não troca o snapshot offline quando falta o retrato referenciado", async () => {
@@ -237,7 +281,7 @@ test("preserva o snapshot completo quando o download falha e identifica resposta
   const downloadsAntes = a.requisicoes.filter((item) => item.includes("/versao1/")).length;
   await a.atualizar();
   assert.equal(a.requisicoes.filter((item) => item.includes("/versao1/")).length, downloadsAntes);
-  assert.equal(a.requisicoes.filter((item) => item.includes("/imagensPersonagens/heroi.png")).length, 2);
+  assert.equal(a.requisicoes.filter((item) => item.includes("/imagens/personagens/heroi.png")).length, 2);
 
   a.definirArvore({
     sha: "versao2",

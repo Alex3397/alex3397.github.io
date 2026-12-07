@@ -13,11 +13,9 @@
   const titulo = document.createElement("h2");
   titulo.tabIndex = 0;
   titulo.title = "Mantenha pressionado para mostrar ou ocultar todos os marcos";
-  const ajuda = document.createElement("p");
-  ajuda.textContent = "Segure o título por um segundo para alternar a visão completa do mestre.";
   const lista = document.createElement("div");
   lista.className = "conteudo-habilidade";
-  conteudo.append(fechar, titulo, ajuda, lista);
+  conteudo.append(fechar, titulo, lista);
   dialogo.append(conteudo);
   document.body.append(dialogo);
   let nome = "";

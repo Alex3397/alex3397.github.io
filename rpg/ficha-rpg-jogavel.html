@@ -7,7 +7,7 @@
   <link rel="icon" type="image/svg+xml" href="../favicons/rpg/favicon.svg">
   <title>Ficha de Personagem Jogável | RPG</title>
   <link rel="stylesheet" href="../css/styles.css?v=18">
-  <link rel="stylesheet" href="../css/ficha-rpg.css?v=90">
+  <link rel="stylesheet" href="../css/ficha-rpg.css?v=92">
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -19,8 +19,6 @@
     <div class="ficha-cv">
       <div class="rituais-fundo-ficha" aria-hidden="true"></div>
       <div class="sigilos-fundo-ficha" aria-hidden="true"></div>
-      <p class="status-personagem-jogavel" role="status" aria-live="polite" hidden></p>
-      <button class="botao-ficha botao-tentar-personagem" type="button" hidden>Tentar carregar novamente</button>
       <div class="aviso-nivel-repositorio" hidden>
         <p role="status" aria-live="polite"></p>
         <button class="botao-ficha verificar-nivel-repositorio" type="button" hidden>Tentar novamente</button>
@@ -147,7 +145,7 @@
           <label class="escolha-armadura">Armadura equipada <select class="armadura-equipada"></select></label>
           <p>A redução de dano da armadura equipada substitui a Defesa. Ao removê-la, a Defesa anterior é restaurada.</p>
           <div class="grupos-equipamentos"></div>
-          <p class="status-equipamentos" role="status" aria-live="polite"></p>
+          <p class="status-equipamentos" role="status" aria-live="polite" tabindex="0"></p>
         </div>
       </details>
       <div id="acoes-ficha" class="barra-acoes-ficha esconder" aria-label="Ações da ficha">
@@ -169,6 +167,12 @@
       </div>
     </div>
   </main>
+
+  <aside class="notificacao-ficha" hidden aria-label="Aviso da ficha">
+    <button class="fechar-notificacao-ficha" type="button" aria-label="Fechar aviso">×</button>
+    <p class="status-personagem-jogavel" role="status" aria-live="polite"></p>
+    <button class="botao-ficha botao-tentar-personagem" type="button" hidden>Tentar carregar novamente</button>
+  </aside>
 
   <dialog class="menu-ficha-dialog dialogo-importar-repositorio" aria-labelledby="titulo-importar-repositorio">
     <div class="menu-ficha-dialog-conteudo">
@@ -228,19 +232,19 @@
   </aside>
 
   <!-- Dependências compartilhadas devem carregar antes do script da página e manter a mesma ordem na ficha editável. -->
-  <script src="../scripts/moldura-simbolos.js?v=4"></script>
+  <script src="../scripts/moldura-simbolos.js?v=5"></script>
   <script src="../scripts/tela-cheia.js?v=2"></script>
   <script src="../scripts/armazenamento-fichas.js?v=5"></script>
-  <script src="../scripts/retrato-ficha.js?v=1"></script>
+  <script src="../scripts/retrato-ficha.js?v=2"></script>
   <script src="../scripts/fundo-ficha.js?v=1"></script>
   <script src="../scripts/metadados-ficha.js?v=3"></script>
-  <script src="../scripts/simbolos-popups.js?v=11"></script>
+  <script src="../scripts/simbolos-popups.js?v=12"></script>
   <script src="../scripts/habilidades-ficha.js?v=14"></script>
-  <script src="../scripts/equipamentos-ficha.js?v=16"></script>
-  <script src="../scripts/progressao-ficha.js?v=21"></script>
+  <script src="../scripts/equipamentos-ficha.js?v=17"></script>
+  <script src="../scripts/progressao-ficha.js?v=22"></script>
   <script src="../scripts/progressao-classes.js?v=6"></script>
   <script src="../scripts/repositorio-fichas.js?v=6"></script>
-  <script src="../scripts/sincronizacao-fichas.js?v=5"></script>
+  <script src="../scripts/sincronizacao-fichas.js?v=6"></script>
   <script src="../scripts/interface-sincronizacao.js?v=4"></script>
   <script>
     window.addEventListener("pageshow", () => simbolosPopups.sortearFundo(document.querySelector(".ficha-cv")));
@@ -486,6 +490,8 @@
     const molduraRetrato = document.querySelector(".moldura-retrato");
     const statusFicha = document.querySelector(".status-ficha");
     const statusJogavel = document.querySelector(".status-personagem-jogavel");
+    const notificacaoFicha = document.querySelector(".notificacao-ficha");
+    document.querySelector(".fechar-notificacao-ficha").addEventListener("click", () => { notificacaoFicha.hidden = true; });
     const botaoTentarPersonagem = document.querySelector(".botao-tentar-personagem");
     const avisoNivelRepositorio = document.querySelector(".aviso-nivel-repositorio");
     const tentarNivelRepositorio = document.querySelector(".verificar-nivel-repositorio");
@@ -788,7 +794,7 @@
     function atualizarPreviewRetrato(imagem) {
       retratoBase64 = imagem;
       if (imagem) {
-        previewRetrato.src = imagem;
+        previewRetrato.src = retratoFicha.caminhoAtual(imagem);
         previewRetrato.hidden = false;
         molduraRetrato.classList.add("com-retrato");
       } else {
@@ -850,7 +856,7 @@
       if (statusJogavel) {
         statusJogavel.textContent = mensagem;
         statusJogavel.dataset.tipo = tipo || "info";
-        statusJogavel.hidden = tipo !== "erro";
+        notificacaoFicha.hidden = tipo !== "erro";
       }
     }
 
@@ -1257,9 +1263,9 @@
     document.addEventListener("DOMContentLoaded", carregarPersonagemSelecionado);
   </script>
   <script src="../scripts/dado-3d.js?v=15"></script>
-  <script src="../scripts/visualizacao-progressao.js?v=2"></script>
+  <script src="../scripts/visualizacao-progressao.js?v=3"></script>
   <script src="../scripts/ajuda-caracteristicas.js?v=2"></script>
   <script src="../scripts/rolagem-dados.js?v=29"></script>
-  <script src="../scripts/offline.js?v=1"></script>
+  <script src="../scripts/offline.js?v=2"></script>
 </body>
 </html>

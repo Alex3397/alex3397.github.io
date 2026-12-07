@@ -43,15 +43,15 @@ test("redimensiona as faixas sem criar imagens individuais e adiciona os rituais
   }
   assert.equal(moldura.style["--tamanho-sigilo"], "20px");
   for (const orientacao of ["horizontal", "vertical"]) {
-    const imagem = fs.readFileSync(path.join(__dirname, "..", "rpg", "rituais", "otimizados", `faixa-${orientacao}.svg`), "utf8");
+    const imagem = fs.readFileSync(path.join(__dirname, "..", "rpg", "imagens", "rituais", "otimizados", `faixa-${orientacao}.svg`), "utf8");
     for (const letra of letras) assert.match(imagem, new RegExp(`<use href="#s-${letra}"`));
   }
   const rituais = moldura.children.slice(4);
   assert.deepEqual(rituais.map((ritual) => ritual.src), [1, 2, 3, 4].map((indice) =>
-    `../rpg/rituais/otimizados/ritual-0${indice}.webp`));
+    `../rpg/imagens/rituais/otimizados/ritual-0${indice}.webp`));
   assert.ok(rituais.every((ritual) => ritual.attributes["aria-hidden"] === "true"));
   for (let indice = 1; indice <= 4; indice++) {
-    assert.ok(fs.existsSync(path.join(__dirname, "..", "rpg", "rituais", "otimizados", `ritual-0${indice}.webp`)));
+    assert.ok(fs.existsSync(path.join(__dirname, "..", "rpg", "imagens", "rituais", "otimizados", `ritual-0${indice}.webp`)));
   }
 
   largura = 260;
@@ -93,7 +93,7 @@ test("atualiza as faixas ao redimensionar sem ResizeObserver", () => {
 
 test("as máscaras preservam apenas os sigilos dourados e suas posições originais", () => {
   for (const orientacao of ["horizontal", "vertical"]) {
-    const diretorio = path.join(__dirname, "..", "rpg", "rituais", "otimizados");
+    const diretorio = path.join(__dirname, "..", "rpg", "imagens", "rituais", "otimizados");
     const original = fs.readFileSync(path.join(diretorio, `faixa-${orientacao}.svg`), "utf8");
     const mascara = fs.readFileSync(path.join(diretorio, `faixa-dourada-${orientacao}.svg`), "utf8");
     const simbolosOriginais = [...original.matchAll(/<symbol id="s-([a-z])"[^>]*>[\s\S]*?<\/symbol>/g)];

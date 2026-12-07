@@ -94,7 +94,7 @@
     "armaduraEquipada": null,
     "defesaSemArmadura": ""
   },
-  "retrato": "imagensPersonagens/retrato-6c2bdd990e2bd5a70966458ca85c03b09bdbf4d642fc16cb017835567d5ce949.png",
+  "retrato": "imagens/npcs/retrato-6c2bdd990e2bd5a70966458ca85c03b09bdbf4d642fc16cb017835567d5ce949.png",
   "fundo": null,
   "origemRepositorio": {
     "pasta": "Personagens",

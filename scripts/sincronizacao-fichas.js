@@ -2,6 +2,8 @@ const sincronizacaoFichas = (() => {
   const api = "https://api.github.com/repos/Alex3397/alex3397.github.io";
   const pasta = { Personagens: "personagens", NPCs: "npcs" };
   const chaveMeta = (id) => `sincronizacao:${id}`;
+  const nomeArquivo = (nome) => nome.normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
 
   function base64(bytes) {
     let texto = "";
@@ -36,8 +38,6 @@ const sincronizacaoFichas = (() => {
   function prepararCatalogo(dados, equipamentos) {
     const itens = [];
     const perdas = [];
-    const nomeArquivo = (nome) => nome.normalize("NFD").replace(/[\u0300-\u036f]/g, "")
-      .toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
     const adicionar = (pasta, item) => {
       if (!item.nome.trim()) return;
       const nome = nomeArquivo(item.nome);
@@ -230,7 +230,7 @@ const sincronizacaoFichas = (() => {
       });
     }
 
-    async function publicarCatalogo(itens) {
+    async function publicarCatalogo(itens, confirmarSubstituicao) {
       const pastas = new Map();
       for (const { pasta } of itens) {
         if (pastas.has(pasta)) continue;
@@ -239,8 +239,7 @@ const sincronizacaoFichas = (() => {
         if (arquivos && arquivos.length >= 1000) throw new Error(`A pasta ${pasta} atingiu o limite de listagem do GitHub.`);
         pastas.set(pasta, arquivos || []);
       }
-      const normalizar = (nome) => nome.replace(/\.json$/i, "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
-        .toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+      const normalizar = (nome) => nomeArquivo(nome.replace(/\.json$/i, ""));
       const publicacoes = [];
       for (const entrada of itens) {
         const encontrados = pastas.get(entrada.pasta).filter((arquivo) => arquivo.type === "file"
@@ -256,14 +255,36 @@ const sincronizacaoFichas = (() => {
         if (!info || info.sha !== await hashGit(bytes)) publicacoes.push({ arquivo, bytes, sha: info?.sha });
       }
       for (const publicacao of publicacoes) {
+        if (publicacao.sha && confirmarSubstituicao && !await confirmarSubstituicao(publicacao.arquivo)) {
+          throw new Error("Publicação cancelada; o arquivo existente foi preservado.");
+        }
         const resultado = await gravar(publicacao.arquivo, publicacao.bytes, publicacao.sha);
         if (resultado.content?.sha !== await hashGit(publicacao.bytes)) {
           throw new Error(`O GitHub não confirmou o conteúdo de ${publicacao.arquivo}`);
         }
       }
+
     }
 
-    async function publicarRetrato(retrato) {
+    async function publicarItemCatalogo(pastaItem, item, confirmarSubstituicao) {
+      if (!["Itens", "Armas", "Armaduras", "Rituais", "Habilidades", "Mochilas", "Rigs"].includes(pastaItem)
+          || !item || typeof item.nome !== "string" || !item.nome.trim()) {
+        throw new Error("O item ou a pasta do catálogo é inválido.");
+      }
+      const nome = nomeArquivo(item.nome);
+      if (!nome) throw new Error("O nome não pode ser usado no catálogo.");
+      if (typeof confirmarSubstituicao !== "function") throw new Error("A confirmação de substituição é necessária.");
+      if (!locks || typeof locks.request !== "function") {
+        throw new Error("Este navegador não oferece proteção contra gravações simultâneas. Use um navegador atualizado.");
+      }
+      return locks.request("sincronizacao-fichas-github", () =>
+        publicarCatalogo([{ pasta: pastaItem, nome, item }], confirmarSubstituicao));
+    }
+
+    async function publicarRetrato(retrato, tipoFicha) {
+      if (typeof retrato === "string" && /^imagensPersonagens\/[a-z0-9]+(?:-[a-z0-9]+)*\.png$/i.test(retrato)) {
+        retrato = await baixarRetrato(retrato);
+      }
       if (!retrato || !/^data:/i.test(retrato)) return retrato;
       const png = await converterPng(retrato);
       if (!(png instanceof Uint8Array) || png.length < 8
@@ -271,21 +292,27 @@ const sincronizacaoFichas = (() => {
         throw new Error("Não foi possível converter o retrato em PNG.");
       }
       const nome = `retrato-${await hash("SHA-256", png)}.png`;
-      const arquivo = `rpg/imagensPersonagens/${nome}`;
+      const diretorio = `imagens/${tipoFicha === "npc" ? "npcs" : "personagens"}`;
+      const arquivo = `rpg/${diretorio}/${nome}`;
       const existente = await metadadosArquivo(arquivo);
       if (existente) {
         if (existente.type !== "file" || existente.sha !== await hashGit(png)) {
           throw new Error("Já existe uma imagem diferente no destino do retrato; a ficha não foi publicada.");
         }
       } else {
-        await gravar(arquivo, png);
+        const resultado = await gravar(arquivo, png);
+        if (resultado.content?.sha !== await hashGit(png)) {
+          throw new Error("O GitHub não confirmou o conteúdo do retrato; a ficha não foi publicada.");
+        }
       }
-      return `imagensPersonagens/${nome}`;
+      return `${diretorio}/${nome}`;
     }
 
     async function baixarRetrato(retrato) {
-      if (typeof retrato !== "string" || !/^imagensPersonagens\/[a-z0-9]+(?:-[a-z0-9]+)*\.png$/i.test(retrato)) return retrato;
-      const info = await metadadosArquivo(`rpg/${retrato}`);
+      if (typeof retrato !== "string" || !/^(?:imagensPersonagens|imagens\/(?:personagens|npcs))\/[a-z0-9]+(?:-[a-z0-9]+)*\.png$/i.test(retrato)) return retrato;
+      const migrado = retrato.replace(/^imagensPersonagens\//i, "imagens/npcs/");
+      let info = await metadadosArquivo(`rpg/${migrado}`);
+      if (!info && migrado !== retrato) info = await metadadosArquivo(`rpg/${retrato}`);
       if (!info || info.type !== "file" || !/^[a-f0-9]{40}$/i.test(info.sha)) {
         throw new Error("O retrato da ficha remota não foi encontrado; a ficha local não foi substituída.");
       }
@@ -364,7 +391,8 @@ const sincronizacaoFichas = (() => {
               }
               await armazenamento.substituirVersaoRemota(id, dados, copia, {
                 ativo: true, origem: meta.origem, sha: remoto.sha,
-                fingerprint: await fingerprint(copia), confirmada: true
+                fingerprint: await fingerprint(copia), confirmada: true,
+                retratos: /^imagensPersonagens\//i.test(remoto.dados.retrato || "") ? 0 : 1
               });
             });
             avisar("A ficha do GitHub foi importada. A versão local anterior foi guardada nos backups.");
@@ -375,7 +403,8 @@ const sincronizacaoFichas = (() => {
             const novoId = armazenamento.novoId();
             await armazenamento.escolherVersaoRemota(id, novoId, copia, {
               ativo: true, origem: meta.origem, sha: remoto.sha,
-              fingerprint: await fingerprint(copia), confirmada: true
+              fingerprint: await fingerprint(copia), confirmada: true,
+              retratos: /^imagensPersonagens\//i.test(remoto.dados.retrato || "") ? 0 : 1
             }, meta);
             avisar("A versão remota foi salva como outra ficha neste navegador. A versão local anterior foi preservada; abra a nova cópia pelo menu.");
             return;
@@ -421,7 +450,8 @@ const sincronizacaoFichas = (() => {
           meta = { ...meta, confirmada: true };
           await armazenamento.salvar(chaveMeta(id), meta);
         }
-        const fichaIgual = remoto && !escolhidoLocal && meta.sha === remoto.sha && meta.fingerprint === hashLocal;
+        const fichaIgual = remoto && !escolhidoLocal && meta.sha === remoto.sha
+          && meta.fingerprint === hashLocal && meta.retratos === 1;
         const avisoPerdas = (perdas) => perdas?.length
           ? ` Itens antigos convertidos com possível perda de dados no catálogo: ${perdas.join(", ")}. Os dados originais continuam na ficha.` : "";
         if (fichaIgual && meta.catalogo === 1 && !iniciar) {
@@ -430,7 +460,7 @@ const sincronizacaoFichas = (() => {
         }
         if (!equipamentos) throw new Error("O módulo de equipamentos não está disponível para sincronização.");
         const catalogo = prepararCatalogo(dados, equipamentos);
-        const retrato = fichaIgual ? null : await publicarRetrato(dados.retrato);
+        const retrato = fichaIgual ? null : await publicarRetrato(dados.retrato, dados.tipoFicha);
         try {
           await publicarCatalogo(catalogo.itens);
         } catch (erro) {
@@ -450,7 +480,7 @@ const sincronizacaoFichas = (() => {
         }
         if (!sha || !/^[a-f0-9]{40}$/i.test(sha)) throw new Error("O GitHub não confirmou a versão salva. Verifique a ficha remota antes de tentar novamente.");
         await armazenamento.salvar(chaveMeta(id), { ...meta, sha, fingerprint: hashLocal, confirmada: true,
-          catalogo: 1, perdasCatalogo: catalogo.perdas });
+          catalogo: 1, retratos: 1, perdasCatalogo: catalogo.perdas });
         const atual = await armazenamento.ler(id);
         if (atual && await fingerprint(atual) !== hashLocal) {
           avisar("Uma versão foi enviada; alterações mais recentes continuam pendentes.");
@@ -470,7 +500,7 @@ const sincronizacaoFichas = (() => {
       });
     }
 
-    return { executar, desativar };
+    return { executar, desativar, publicarItemCatalogo };
   }
 
   return { criar, prepararCatalogo };

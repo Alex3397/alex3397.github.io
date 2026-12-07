@@ -450,7 +450,7 @@ function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa
     if (!rituaisDosItens.has(item)) rituaisDosItens.set(item, simbolosPopups.sortearRituais(3));
     rituaisDosItens.get(item).forEach((indiceRitual, posicao) => {
       const numero = String(indiceRitual + 1).padStart(2, "0");
-      bloco.style.setProperty(`--ritual-equipamento-${posicao + 1}`, `url("../rpg/rituais/otimizados/ritual-${numero}.webp")`);
+      bloco.style.setProperty(`--ritual-equipamento-${posicao + 1}`, `url("../rpg/imagens/rituais/otimizados/ritual-${numero}.webp")`);
     });
     const cabecalho = document.createElement("div");
     cabecalho.className = "cabecalho-equipamento";
