@@ -338,25 +338,7 @@
       "linhas": 7,
       "imagem": "imagens/mochilas/costas/Ranch Blackjack.png",
       "equipado": true,
-      "itens": [
-        {
-          "tipo": "mochila",
-          "item": {
-            "nome": "5.11 Tactical Rush",
-            "descricao": "Valores provisórios: o mestre pode ajustar este modelo.",
-            "peso": 2.6,
-            "colunas": 5,
-            "linhas": 9,
-            "imagem": "imagens/mochilas/costas/5.11 Tactical Rush.png",
-            "largura": 2,
-            "altura": 2
-          },
-          "quantidade": 1,
-          "x": 0,
-          "y": 0,
-          "rotacao": false
-        }
-      ]
+      "itens": []
     },
     "rig": {
       "nome": "Crye Precision AVS plate carrier (Tagilla Edition)",
