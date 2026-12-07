@@ -1,0 +1,14 @@
+{
+  "nome": "Casaco de Couro Batido",
+  "descricao": "Um sobretudo de couro grosso, sujo de terra e sangue seco, com pequenas placas de metal costuradas por dentro para proteção.",
+  "categoria": "Leve",
+  "equipada": false,
+  "reducaoDano": 15,
+  "caracteristicas": [
+    "Flexível",
+    "Resistência a frio"
+  ],
+  "penalidades": [],
+  "peso": 2,
+  "preco": 0
+}
