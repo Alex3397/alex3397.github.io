@@ -2726,6 +2726,336 @@
       "reservado": null,
       "retirado": false,
       "marcacoes": []
+    },
+    {
+      "id": "381bcc3f-9bbc-4b21-8d53-23209abbf3a1",
+      "item": {
+        "nome": "Amuleto / Relíquia Protetora",
+        "descricao": "Concede resistência contra efeitos paranormais ou perda de Sanidade.",
+        "categoria": "ritualistico",
+        "empilhavel": false,
+        "peso": 0.2,
+        "largura": 1,
+        "altura": 1
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "564c3fa0-eb66-44b6-a25c-26a05426e57f",
+      "item": {
+        "nome": "Ataduras",
+        "descricao": "Estancam sangramento e recuperam uma pequena quantidade de Vida.",
+        "categoria": "cura",
+        "empilhavel": true,
+        "peso": 0.2,
+        "largura": 1,
+        "altura": 1
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "281bec91-9c60-40b1-8e26-7a3f252ae54a",
+      "item": {
+        "nome": "Analgésicos / Estimulante",
+        "descricao": "Ignoram penalidades de ferimento por algumas rodadas ou concedem Vida temporária.",
+        "categoria": "cura",
+        "empilhavel": true,
+        "peso": 0.1,
+        "largura": 1,
+        "altura": 1
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "8c697813-850a-4078-afc1-66e03d706219",
+      "item": {
+        "nome": "Binóculo / Luneta",
+        "descricao": "Reconhecimento de área à distância sem se expor.",
+        "categoria": "ferramenta",
+        "empilhavel": false,
+        "peso": 0.8,
+        "largura": 1,
+        "altura": 2
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "07f24c71-1439-4983-b198-ecc34e33c4d6",
+      "item": {
+        "nome": "Corda com Gancho (15m)",
+        "descricao": "Essencial para escaladas, travessias e resgates.",
+        "categoria": "ferramenta",
+        "empilhavel": false,
+        "peso": 3,
+        "largura": 2,
+        "altura": 2
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "08f7a66b-d405-4b13-a4f1-df19127d6104",
+      "item": {
+        "nome": "Componentes de Ritual",
+        "descricao": "Ingredientes consumíveis que reduzem o custo de Sanidade ou potencializam rituais.",
+        "categoria": "ritualistico",
+        "empilhavel": true,
+        "peso": 0.3,
+        "largura": 1,
+        "altura": 1
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "f7b7fcea-97e3-4850-bc81-42b008ab82e6",
+      "item": {
+        "nome": "Calmante / Sedativo Leve",
+        "descricao": "Recupera pontos de Determinação ou Sanidade ou reduz efeitos de pânico.",
+        "categoria": "cura",
+        "empilhavel": true,
+        "peso": 0.1,
+        "largura": 1,
+        "altura": 1
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "d0ade671-1558-41bf-97e9-581ea3b86868",
+      "item": {
+        "nome": "Caixa de Primeiros Socorros",
+        "descricao": "Cura moderada de Vida e estabilização de aliados caídos.",
+        "categoria": "cura",
+        "empilhavel": false,
+        "peso": 1.5,
+        "largura": 1,
+        "altura": 2
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "5af171c7-e6a2-4136-b940-f5f57b89e526",
+      "item": {
+        "nome": "Diário de Campo / Lupa de Investigação",
+        "descricao": "Concede vantagem ou bônus em testes de investigação e análise de pistas.",
+        "categoria": "ferramenta",
+        "empilhavel": false,
+        "peso": 0.6,
+        "largura": 1,
+        "altura": 2
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "ab3eee60-f0da-450f-b2d1-e8590a5222a5",
+      "item": {
+        "nome": "Giz Ritualístico / Sal Grosso",
+        "descricao": "Usado para traçar círculos de proteção ou barreiras contra entidades.",
+        "categoria": "ritualistico",
+        "empilhavel": true,
+        "peso": 0.5,
+        "largura": 1,
+        "altura": 1
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "a82bddb3-38e3-432f-a770-d1fc1571df8f",
+      "item": {
+        "nome": "Granada de Fragmentação / Incendiária",
+        "descricao": "Causa dano explosivo em área.",
+        "categoria": "tatico",
+        "empilhavel": true,
+        "peso": 0.5,
+        "largura": 1,
+        "altura": 1
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "a9b2736e-6657-4baa-9368-e0ac3ab0ff0d",
+      "item": {
+        "nome": "Granada de Fumaça / Clarão",
+        "descricao": "Cria cobertura visual para fuga ou furtividade, ou desorienta inimigos.",
+        "categoria": "tatico",
+        "empilhavel": true,
+        "peso": 0.4,
+        "largura": 1,
+        "altura": 1
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "ff84d19e-1464-4587-86eb-c5a5b725c3f5",
+      "item": {
+        "nome": "Munições (Caixa/Cartucho)",
+        "descricao": "Recarrega armas de fogo.",
+        "categoria": "municao",
+        "empilhavel": true,
+        "peso": 0.5,
+        "largura": 1,
+        "altura": 1
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "e6191e71-3510-4722-93ec-5e95b65bda7d",
+      "item": {
+        "nome": "Molho de Chaves / Gazua",
+        "descricao": "Abre fechaduras trancadas sem fazer barulho.",
+        "categoria": "ferramenta",
+        "empilhavel": false,
+        "peso": 0.2,
+        "largura": 1,
+        "altura": 1
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "b6ca70af-22a1-442c-8e66-295ad3007076",
+      "item": {
+        "nome": "Lanterna Tática / Lampião",
+        "descricao": "Ilumina ambientes escuros, anulando penalidades de visão.",
+        "categoria": "ferramenta",
+        "empilhavel": false,
+        "peso": 0.7,
+        "largura": 1,
+        "altura": 2
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "083eb338-4d25-4413-a63d-bf0e2d099127",
+      "item": {
+        "nome": "Kit Médico Avançado",
+        "descricao": "Tratamento completo para ferimentos graves e condições críticas.",
+        "categoria": "cura",
+        "empilhavel": false,
+        "peso": 3.5,
+        "largura": 2,
+        "altura": 2
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "3ab9bbd6-61e3-4484-9118-bcfad05118ee",
+      "item": {
+        "nome": "Pé de Cabra / Alicate de Corte",
+        "descricao": "Força portas, grades e correntes e também serve como arma improvisada.",
+        "categoria": "ferramenta",
+        "empilhavel": false,
+        "peso": 2.2,
+        "largura": 1,
+        "altura": 3
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "8f42288d-7d4e-4f32-b48e-8766788fea4b",
+      "item": {
+        "nome": "Pedra de Amolar / Kit de Manutenção",
+        "descricao": "Repara armas danificadas ou garante bônus temporário de dano.",
+        "categoria": "ferramenta",
+        "empilhavel": false,
+        "peso": 0.8,
+        "largura": 1,
+        "altura": 2
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "59647815-7c24-4b0c-b4a8-cafce4faa520",
+      "item": {
+        "nome": "Pergaminho / Grimório Selado",
+        "descricao": "Permite conjurar um ritual específico sem tê-lo aprendido ou serve como pista.",
+        "categoria": "ritualistico",
+        "empilhavel": false,
+        "peso": 1,
+        "largura": 1,
+        "altura": 2
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "c87fe3d2-08f1-4100-b000-d16f860bb20b",
+      "item": {
+        "nome": "Placa de Reforço Balístico / Couro",
+        "descricao": "Repara pontos de proteção da armadura durante uma pausa.",
+        "categoria": "tatico",
+        "empilhavel": false,
+        "peso": 2.5,
+        "largura": 2,
+        "altura": 2
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "772e0c5d-2341-4281-ae44-9ec0306cdf50",
+      "item": {
+        "nome": "Rádio Comunicador / Sinalizador",
+        "descricao": "Comunicação à distância com o grupo ou pedido de resgate.",
+        "categoria": "tatico",
+        "empilhavel": false,
+        "peso": 0.5,
+        "largura": 1,
+        "altura": 2
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "db3c587b-97e1-4df5-900a-99a54ce0227d",
+      "item": {
+        "nome": "Ração de Emergência e Cantil",
+        "descricao": "Necessários para descansos longos e recuperação entre cenas.",
+        "categoria": "consumivel",
+        "empilhavel": false,
+        "peso": 1.2,
+        "largura": 1,
+        "altura": 2
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
     }
   ]
 }
