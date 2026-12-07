@@ -39,7 +39,7 @@
     "vida-maxima": "96",
     "determinacao-atual": "101",
     "determinacao-maxima": "104",
-    "defesa": "2"
+    "defesa": "6"
   },
   "dataLados": {
     "acrobacia": 2,
@@ -301,7 +301,7 @@
       "imagem": "imagens/mochilas/rigs/Rig (28).png",
       "largura": 2,
       "altura": 2,
-      "equipado": false,
+      "equipado": true,
       "itens": []
     },
     "recebimentosChao": [
