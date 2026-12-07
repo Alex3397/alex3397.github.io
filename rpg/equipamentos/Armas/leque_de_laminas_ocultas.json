@@ -1,0 +1,18 @@
+{
+  "nome": "Leque de Lâminas Ocultas",
+  "descricao": " Parece apenas um acessório comum de viagem ou dança, concedendo +2 em testes de Crime ou Enganação para escondê-la. Também pode ser usada como foco para conjurar rituais.\n",
+  "categoria": "Leve",
+  "pericia": "Crime",
+  "alcance": "Corpo a corpo",
+  "propriedades": [],
+  "propriedadesPossiveis": [],
+  "porcentagemRouboVida": 0,
+  "peso": 0.5,
+  "dano": {
+    "dados": "1d6",
+    "tipo": "Cortante",
+    "bonus": 2
+  },
+  "largura": 1,
+  "altura": 2
+}
