@@ -935,13 +935,7 @@
       },
       "reservado": null,
       "retirado": false,
-      "marcacoes": [
-        {
-          "id": "local-b168b7970356c042406188a083734d17:343e5250-3345-406b-90f3-d18870bbb0bf",
-          "nome": "Maya Vælis cælum",
-          "retrato": "imagens/npcs/maya-v-lis-c-lum-6aded7d096a050222cd6b10e8982f6a81c32a7fba4c17e5fe0930865bdf4ea21.png"
-        }
-      ]
+      "marcacoes": []
     },
     {
       "id": "7d9ddfc9-4a19-43b2-ab02-6e544fa356d5",
