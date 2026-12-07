@@ -16,8 +16,10 @@ const chaoFicha = ((sincronizacao, inventario) => {
       armazenamento.setItem(chaveDispositivo, dispositivo);
     }
     if (!idValido(dispositivo)) throw new Error("A identificação deste navegador para o chão é inválida.");
-    const resultado = { id: `${chave}:${dispositivo}`, nome: nome.trim(),
-      ...(typeof retrato === "string" && /^imagens\/(?:personagens|npcs)\/[a-z0-9]+(?:-[a-z0-9]+)*\.png$/i.test(retrato) ? { retrato } : {}) };
+    const resultado = {
+      id: `${chave}:${dispositivo}`, nome: nome.trim(),
+      ...(typeof retrato === "string" && /^imagens\/(?:personagens|npcs)\/[a-z0-9]+(?:-[a-z0-9]+)*\.png$/i.test(retrato) ? { retrato } : {})
+    };
     if (!identidadeValida(resultado)) throw new Error("A identificação do personagem para o chão é inválida.");
     return resultado;
   }
@@ -104,8 +106,10 @@ const chaoFicha = ((sincronizacao, inventario) => {
         if (JSON.stringify(novo) === JSON.stringify(atual.dados)) return novo;
         const bytes = new TextEncoder().encode(`${JSON.stringify(sincronizacao.semPreco(novo), null, 2)}\n`);
         try {
-          const resultado = await requisicao("PUT", { message: "Atualizar itens do chão",
-            content: sincronizacao.base64(bytes), branch: "master", ...(atual.sha ? { sha: atual.sha } : {}) });
+          const resultado = await requisicao("PUT", {
+            message: "Atualizar itens do chão",
+            content: sincronizacao.base64(bytes), branch: "master", ...(atual.sha ? { sha: atual.sha } : {})
+          });
           if (resultado.content?.sha !== await sincronizacao.hashGit(bytes)) throw new Error("O GitHub não confirmou os itens do chão.");
           return novo;
         } catch (erro) {
@@ -158,8 +162,8 @@ const chaoFicha = ((sincronizacao, inventario) => {
 
     async function reservarLote(personagem, escolhas) {
       if (!identidadeValida(personagem) || !Array.isArray(escolhas) || !escolhas.length
-          || !escolhas.every((escolha) => escolha && idValido(escolha.id) && typeof escolha.marcar === "boolean")
-          || new Set(escolhas.map((escolha) => escolha.id)).size !== escolhas.length) {
+        || !escolhas.every((escolha) => escolha && idValido(escolha.id) && typeof escolha.marcar === "boolean")
+        || new Set(escolhas.map((escolha) => escolha.id)).size !== escolhas.length) {
         throw new Error("Personagem ou seleção de itens inválida.");
       }
       return alterar((dados) => {
@@ -213,7 +217,7 @@ const chaoFicha = ((sincronizacao, inventario) => {
 
     async function retirarLote(ids, personagem) {
       if (!identidadeValida(personagem) || !Array.isArray(ids) || !ids.length
-          || !ids.every(idValido) || new Set(ids).size !== ids.length) {
+        || !ids.every(idValido) || new Set(ids).size !== ids.length) {
         throw new Error("Personagem ou seleção de itens inválida.");
       }
       let recusados = [];
@@ -251,7 +255,46 @@ const chaoFicha = ((sincronizacao, inventario) => {
         return dados;
       });
     }
-    return { ler, adicionar, reservar, reservarLote, decidir, retirar, retirarLote, removerDisponiveis };
+
+    async function soltarItemJogador(recurso) {
+      const tipo = recurso?.tipo || "item";
+      const item = recurso?.item;
+      if (!inventario.itemChaoValido(tipo, item)) {
+        throw new Error(`O objeto "${item?.nome || "sem nome"}" não pode ser colocado no chão.`);
+      }
+      const novo = {
+        id: gerarId(),
+        ...(tipo === "item" ? {} : { tipo }),
+        item: sincronizacao.semPreco(item),
+        reservado: null,
+        retirado: false,
+        marcacoes: []
+      };
+      return alterar((dados) => {
+        migrarMarcacoes(dados);
+        dados.itens.push(novo);
+        return dados;
+      });
+    }
+
+    async function atualizarContainerChao(id, novosItens) {
+      if (!idValido(id) || !Array.isArray(novosItens)) throw new Error("Dados inválidos para atualizar contêiner no chão.");
+      return alterar((dados) => {
+        migrarMarcacoes(dados);
+        const entrada = dados.itens.find((item) => item.id === id);
+        if (!entrada || entrada.retirado || !["mochila", "rig"].includes(entrada.tipo)) {
+          throw new Error("Este contêiner não está mais disponível no chão.");
+        }
+        const atualizado = { ...entrada.item, itens: structuredClone(novosItens) };
+        if (!inventario.itemChaoValido(entrada.tipo, atualizado)) {
+          throw new Error("Os itens dentro do contêiner são inválidos.");
+        }
+        entrada.item = atualizado;
+        return dados;
+      });
+    }
+
+    return { ler, adicionar, reservar, reservarLote, decidir, retirar, retirarLote, removerDisponiveis, soltarItemJogador, atualizarContainerChao };
   }
   return { vazio, valido, criar, identidade, marcacoes };
 })(typeof module !== "undefined" && module.exports ? require("./sincronizacao-fichas.js") : sincronizacaoFichas,
