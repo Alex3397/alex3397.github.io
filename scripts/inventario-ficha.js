@@ -147,6 +147,11 @@ const inventarioFicha = ((equipamentos) => {
       recebimentosChao: [...(dados.recebimentosChao || []), entrada.id] };
   }
 
+  function visivelNoChao(dados, entrada, personagem) {
+    return !entrada.retirado || Boolean(personagem && entrada.reservado?.id === personagem.id
+      && !(dados.recebimentosChao || []).includes(entrada.id));
+  }
+
   function equiparDoChao(dados, entrada, equipamentosAtivos) {
     if (!dados || !valido(dados) || !equipamentos.valido(equipamentosAtivos)
         || !entrada || !["mochila", "rig"].includes(entrada.tipo)
@@ -317,7 +322,7 @@ const inventarioFicha = ((equipamentos) => {
   }
 
   return { vazio, dimensoes, itemCatalogoValido, itemChaoValido, cabe, primeiraPosicao, permitido, valido, adicionar, mover, trocarModelo, resumoContainer,
-    guardarEquipamento, equiparDaMochila, receberDoChao, equiparDoChao, carga, dadoComPenalidade, bonusArmadura };
+    guardarEquipamento, equiparDaMochila, receberDoChao, equiparDoChao, visivelNoChao, carga, dadoComPenalidade, bonusArmadura };
 })(typeof module !== "undefined" && module.exports ? require("./equipamentos-ficha.js") : equipamentosFicha);
 
 if (typeof module !== "undefined" && module.exports) module.exports = inventarioFicha;

@@ -19,6 +19,7 @@ Antes de começar, exporte cópias das fichas. Para testar escrita no GitHub, us
 - [x] No pop-up de detalhes, selecionar uma imagem local e salvar; verificar a imagem publicada e o recurso atualizado. Cancelar e simular uma falha de publicação.
 - [x] Conferir que o fundo dos pop-ups se repete até o fim e que a barra de rolagem tem o estilo do catálogo, no computador e no celular.
 - [ ] Abrir os detalhes de itens do chão pelo cartão do mestre, inclusive pelo teclado; conferir que os botões de disputa e remoção continuam independentes.
+- [ ] Comparar os detalhes somente leitura dos itens no chão com os detalhes do catálogo, incluindo descrição e imagem.
 - [x] Abrir um recurso antigo com preço, verificar que o campo não aparece e salvar; conferir que o JSON atualizado não contém preço.
 - [x] Marcar e desmarcar um objeto pelo cartão e pelos detalhes; conferir o contador. A marcação não deve abrir o pop-up.
 - [x] Conferir que habilidades e rituais podem ser consultados, mas não podem ser enviados ao chão.
@@ -32,25 +33,29 @@ Antes de começar, exporte cópias das fichas. Para testar escrita no GitHub, us
 - [x] Equipar peças de cabeça, tronco e pernas; conferir RD, bônus e penalidades. Guardar e equipar novamente uma arma e uma peça de armadura.
 - [x] Testar colete com armadura embutida: ele deve ocupar o tronco, mas permitir cabeça e pernas. Conferir que apenas itens permitidos entram no colete.
 - [ ] Conferir peso, penalidades de volume e seus efeitos nas rolagens; desequipar só a mochila e verificar que o colete continua funcionando.
+- [ ] Buscar armas, armaduras, rituais, itens, mochilas e coletes no catálogo; trocar a seleção e conferir a prévia antes de adicionar.
+- [ ] Conferir nos cartões os bônus de perícia e as penalidades das armaduras leves e pesadas.
 - [x] Equipar um colete com armadura embutida e conferir que ele também aparece na seção de armaduras, sem duplicar a redução de dano.
-- [ ] Exportar, fechar e reabrir a ficha; importar a cópia e conferir contêineres, imagens, peças, quantidades e posições. Abrir também uma ficha antiga e verificar sua compatibilidade.
+- [x] Exportar, fechar e reabrir a ficha; importar a cópia e conferir contêineres, imagens, peças, quantidades e posições. Abrir também uma ficha antiga e verificar sua compatibilidade.
 
 ### Chão e sincronização real
 
-- [ ] No catálogo, selecionar e publicar objetos de teste no chão; confirmar no repositório que foram gravados.
-- [ ] Com duas fichas ou dispositivos, marcar o mesmo objeto, conferir as miniaturas e o aviso de disputa; confirmar que ninguém o recolhe antes da decisão do mestre e que somente o escolhido consegue recolhê-lo.
-- [ ] Marcar itens em momentos diferentes e conferir que o contador reinicia em 15 segundos; verificar o envio automático, o botão de envio imediato e o envio ao marcar todos os itens disponíveis.
-- [ ] Fechar a mochila durante a contagem e verificar que o envio continua; simular falha e conferir que as alterações podem ser reenviadas ou descartadas. Confirmar o aviso ao sair da página com marcações pendentes.
-- [ ] Marcar vários itens e testar “Pegar tudo”, a retirada individual, reinício dos 15 segundos, envio imediato e cancelamento. Verificar que itens sem espaço, impróprios ao colete ou disputados permanecem no chão e são informados.
-- [ ] Simular falha de rede ou de salvamento ao recolher; reenviar ou recuperar os itens reservados sem duplicá-los. Testar também com marcações ainda pendentes.
-- [ ] Na escolha de habilidade do repositório, trocar a seleção rapidamente e verificar os detalhes, incluindo descrição e custo, antes de adicionar.
-- [ ] Consultar o chão na mochila e no colete; recolher um item permitido pelo botão e outro arrastando-o para uma posição livre. Conferir o ícone alternativo quando não houver retrato publicado.
-- [ ] Conferir os nomes dos itens sem imagem e a lista completa do chão no catálogo do mestre. Equipar diretamente mochila e colete do chão quando o respectivo contêiner ainda não estiver configurado; testar conflito no tronco e recuperação após falha local.
-- [ ] Remover um item disponível e depois todos os itens exibidos no chão do mestre; testar cancelamento, falta de token e itens marcados. Comprovantes de itens já recolhidos devem permanecer para recuperação.
-- [ ] Recolher item, arma e armadura com uma mochila equipada; confirmar posições e equipar a arma e a armadura. Recolher também mochila e colete: eles devem ocupar 2×2 células por padrão e não se equipar automaticamente.
-- [ ] Tentar recolher sem espaço e confirmar que o objeto continua disponível para recuperação. Reabrir a ficha e verificar que não é recebido duas vezes.
-- [ ] Sincronizar uma ficha de teste com arma, armadura, mochila, colete e itens guardados; conferir os JSONs nas pastas corretas e os dados da ficha no repositório. Alterar a arma e verificar sua atualização.
-- [ ] Em duas versões da mesma ficha, provocar um conflito e conferir as opções de comparação e preservação antes de escolher uma versão.
+- [x] No catálogo, selecionar e publicar objetos de teste no chão; confirmar no repositório que foram gravados.
+- [x] Com duas fichas ou dispositivos, marcar o mesmo objeto, conferir as miniaturas e o aviso de disputa; confirmar que ninguém o recolhe antes da decisão do mestre e que somente o escolhido consegue recolhê-lo.
+- [x] Marcar itens em momentos diferentes e conferir que o contador reinicia em 15 segundos; verificar o envio automático, o botão de envio imediato e o envio ao marcar todos os itens disponíveis.
+- [x] Fechar a mochila durante a contagem e verificar que o envio continua; simular falha e conferir que as alterações podem ser reenviadas ou descartadas. Confirmar o aviso ao sair da página com marcações pendentes.
+- [x] Marcar vários itens e testar “Pegar tudo”, a retirada individual, reinício dos 15 segundos, envio imediato e cancelamento. Verificar que itens sem espaço, impróprios ao colete ou disputados permanecem no chão e são informados.
+- [x] Simular falha de rede ou de salvamento ao recolher; reenviar ou recuperar os itens reservados sem duplicá-los. Testar também com marcações ainda pendentes.
+- [ ] Confirmar que itens recolhidos desaparecem da lista do chão da ficha, mas comprovantes ainda não recebidos continuam disponíveis para recuperação.
+- [ ] Trocar o retrato de uma ficha sincronizada e sincronizar novamente; conferir a imagem e o caminho atualizados no GitHub. Exportar backup e conferir o aviso separado da sincronização.
+- [x] Na escolha de habilidade do repositório, trocar a seleção rapidamente e verificar os detalhes, incluindo descrição e custo, antes de adicionar.
+- [x] Consultar o chão na mochila e no colete; recolher um item permitido pelo botão e outro arrastando-o para uma posição livre. Conferir o ícone alternativo quando não houver retrato publicado.
+- [x] Conferir os nomes dos itens sem imagem e a lista completa do chão no catálogo do mestre. Equipar diretamente mochila e colete do chão quando o respectivo contêiner ainda não estiver configurado; testar conflito no tronco e recuperação após falha local.
+- [x] Remover um item disponível e depois todos os itens exibidos no chão do mestre; testar cancelamento, falta de token e itens marcados. Comprovantes de itens já recolhidos devem permanecer para recuperação.
+- [x] Recolher item, arma e armadura com uma mochila equipada; confirmar posições e equipar a arma e a armadura. Recolher também mochila e colete: eles devem ocupar 2×2 células por padrão e não se equipar automaticamente.
+- [x] Tentar recolher sem espaço e confirmar que o objeto continua disponível para recuperação. Reabrir a ficha e verificar que não é recebido duas vezes.
+- [x] Sincronizar uma ficha de teste com arma, armadura, mochila, colete e itens guardados; conferir os JSONs nas pastas corretas e os dados da ficha no repositório. Alterar a arma e verificar sua atualização.
+- [x] Em duas versões da mesma ficha, provocar um conflito e conferir as opções de comparação e preservação antes de escolher uma versão.
 
 ### Offline e avisos
 

@@ -1,8 +1,8 @@
 {
   "nome": "Sling",
   "descricao": "Valores provisórios: o mestre pode ajustar este modelo.",
-  "peso": 1,
-  "colunas": 5,
-  "linhas": 5,
+  "peso": 0.5,
+  "colunas": 3,
+  "linhas": 2,
   "imagem": "imagens/mochilas/costas/Sling.png"
 }

@@ -40,6 +40,7 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
           <select class="mochilas-catalogo" aria-label="Mochila do catálogo" hidden></select>
           <button type="button" class="escolher-mochila" hidden>Usar modelo</button>
         </div>
+        <div class="previa-catalogo-ficha previa-modelo-catalogo" hidden></div>
         <div class="campos-mochila">
           <label>Nome <input class="mochila-nome" maxlength="120"></label>
           <label>Descrição <textarea class="mochila-descricao" rows="2"></textarea></label>
@@ -55,6 +56,12 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
       <div class="conteudo-mochila" hidden>
         <p class="mochila-descricao-exibida"></p>
         <p class="resumo-carga" aria-live="polite"></p>
+        <details class="explicacao-carga">
+          <summary>Como funcionam as penalidades?</summary>
+          <p>Peso equipado: a cada 10 kg completos, -1 passo no dado de Físico, Acrobacia, Atletismo, Furtividade, Luta, Vigor e Pontaria. Inclui os contêineres equipados, seu conteúdo e as armaduras equipadas.</p>
+          <p>Volume: a cada 5 células ocupadas na mochila equipada, -1 passo no dado de Acrobacia, Atletismo, Furtividade e Luta. O conteúdo do colete não conta para volume.</p>
+          <p>Cada passo reduz o dado em 2 lados, até o mínimo de d2. Penalidades de peso, volume e armadura se somam quando aplicáveis.</p>
+        </details>
         <button type="button" class="alternar-mochila"></button>
         <div class="acoes-catalogo-inventario">
           <button type="button" class="buscar-itens-inventario">Buscar itens no catálogo</button>
@@ -67,6 +74,7 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
           </label>
           <button type="button" class="adicionar-item-inventario" hidden>Adicionar item</button>
         </div>
+        <div class="previa-catalogo-ficha previa-item-catalogo" hidden></div>
         <p>Toque ou clique no item e escolha Girar. Para movê-lo, selecione uma célula livre. No computador também é possível arrastar.</p>
         <div class="grade-inventario" aria-label="Grade da mochila"></div>
         <div class="acoes-item-inventario" hidden>
@@ -410,7 +418,8 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
       obter(".status-chao-inventario").textContent = erroIdentidade;
     }
     lista.replaceChildren();
-    itensChao.forEach((entrada) => {
+    const visiveis = itensChao.filter((entrada) => inventarioFicha.visivelNoChao(dados, entrada, personagem));
+    visiveis.forEach((entrada) => {
       const linha = document.createElement("li");
       linha.className = "item-chao";
       const confirmadas = chaoFicha.marcacoes(entrada);
@@ -546,7 +555,7 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
       if (leitura !== versaoChao || !dialogo.open || tipoAtual !== tipo) return;
       itensChao = resultado.dados.itens;
       const erroIdentidade = renderizarChao();
-      obter(".status-chao-inventario").textContent = erroIdentidade || (itensChao.length ? "" : "Não há itens no chão.");
+      obter(".status-chao-inventario").textContent = erroIdentidade || (obter(".lista-chao").children.length ? "" : "Não há itens no chão.");
     } catch (erro) {
       if (leitura === versaoChao && dialogo.open) obter(".status-chao-inventario").textContent = `Não foi possível atualizar o chão: ${erro.message}`;
     }
@@ -665,7 +674,7 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
     const carga = inventarioFicha.carga(dados, equipamentos.coletar());
     const resumoAtual = inventarioFicha.resumoContainer(atual, tipoAtual);
     const resumoCarga = obter(".resumo-carga");
-    resumoCarga.textContent = `Espaço: ${resumoAtual.ocupadas}/${resumoAtual.capacidade} células · Peso do contêiner: ${resumoAtual.peso.toLocaleString("pt-BR")} kg · Peso equipado: ${carga.peso.toLocaleString("pt-BR")} kg · Penalidade: ${carga.passosPeso} passo(s) por peso e ${carga.passosVolume} por volume`;
+    resumoCarga.textContent = `Espaço: ${resumoAtual.ocupadas}/${resumoAtual.capacidade} células · Peso do contêiner e conteúdo: ${resumoAtual.peso.toLocaleString("pt-BR")} kg · Peso equipado: ${carga.peso.toLocaleString("pt-BR")} kg (${carga.passosPeso} passo(s)) · Volume da mochila: ${carga.ocupadas} células (${carga.passosVolume} passo(s))`;
     resumoCarga.classList.toggle("penalidade-ativa", carga.passosPeso > 0 || carga.passosVolume > 0);
     const nomeTipo = tipoAtual === "rig" ? "colete tático" : "mochila";
     obter(".alternar-mochila").textContent = `${atual.equipado ? "Desequipar" : "Equipar"} ${nomeTipo}`;
@@ -877,6 +886,7 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
     controleQuantidade.hidden = true;
     controleRotacao.hidden = true;
     obter(".mochilas-catalogo").hidden = obter(".escolher-mochila").hidden = true;
+    obter(".previa-modelo-catalogo").hidden = obter(".previa-item-catalogo").hidden = true;
     const nome = tipo === "rig" ? "Colete tático" : "Mochila";
     obter("#titulo-inventario").textContent = nome;
     obter(".fechar-inventario").setAttribute("aria-label", `Fechar ${nome.toLowerCase()}`);
@@ -974,12 +984,18 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
       mochilasCatalogo = resultado.sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR", { numeric: true, sensitivity: "base" }));
       seletor.replaceChildren(...mochilasCatalogo.map((item, indice) => new Option(item.nome, String(indice))));
       seletor.hidden = escolher.hidden = !mochilasCatalogo.length;
+      renderizarPreviaCatalogo(obter(".previa-modelo-catalogo"), tipo === "rig" ? "rigs" : "mochilas",
+        mochilasCatalogo[Number(seletor.value)]);
       status.textContent = mochilasCatalogo.length ? "Selecione um modelo." : "O catálogo está vazio.";
     } catch (erro) {
       if (leitura === versaoLeitura && tipo === tipoAtual) status.textContent = `Não foi possível carregar o catálogo: ${erro.message}`;
     } finally {
       botao.disabled = false;
     }
+  });
+  obter(".mochilas-catalogo").addEventListener("change", (evento) => {
+    renderizarPreviaCatalogo(obter(".previa-modelo-catalogo"), tipoAtual === "rig" ? "rigs" : "mochilas",
+      mochilasCatalogo[Number(evento.currentTarget.value)]);
   });
   obter(".escolher-mochila").addEventListener("click", () => {
     try {
@@ -1020,6 +1036,7 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
     const item = itensCatalogo[Number(catalogo.value)];
     controleQuantidade.hidden = catalogo.hidden || !item?.empilhavel;
     quantidade.value = "1";
+    renderizarPreviaCatalogo(obter(".previa-item-catalogo"), "itens", item);
   }
   catalogo.addEventListener("change", atualizarQuantidade);
   adicionar.addEventListener("click", () => {

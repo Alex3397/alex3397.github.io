@@ -1,8 +1,8 @@
 {
   "nome": "Mystery Ranch Terraframe",
   "descricao": "Valores provisórios: o mestre pode ajustar este modelo.",
-  "peso": 1,
-  "colunas": 5,
+  "peso": 2,
+  "colunas": 6,
   "linhas": 5,
   "imagem": "imagens/mochilas/costas/Mystery Ranch Terraframe.png"
 }

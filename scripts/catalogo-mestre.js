@@ -166,10 +166,14 @@ if (typeof document !== "undefined") {
       conteudo.append(imagem);
     }
     for (const [rotulo, valor] of catalogoMestre.detalhes(grupo, entrada.item, equipamentosFicha)) {
-      const linha = document.createElement("p");
-      const titulo = document.createElement("strong");
-      titulo.textContent = `${rotulo}: `;
-      linha.append(titulo, document.createTextNode(valor));
+      const linha = document.createElement("div");
+      linha.className = "campo-detalhes-chao";
+      if (rotulo === "Descrição") linha.classList.add("campo-amplo");
+      const titulo = document.createElement("span");
+      titulo.textContent = rotulo;
+      const conteudoValor = document.createElement("output");
+      conteudoValor.textContent = valor;
+      linha.append(titulo, conteudoValor);
       conteudo.append(linha);
     }
     simbolosPopups.sortear(detalhesChao);

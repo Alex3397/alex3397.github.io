@@ -216,6 +216,8 @@ test("resume valores de armas, rituais e armaduras sem confundir bônus legados"
     { "Perícia": "Luta", "Dados de dano": "2d6", "Bônus de dano": "3" });
   assert.deepEqual(resumo("armaduras", { reducaoDano: 2, penalidades: ["Furtividade", "Esquiva"] }),
     { "Redução de dano": "2", Penalidades: "Furtividade, Esquiva" });
+  assert.match(resumo("armaduras", { reducaoDano: 2, categoriaPeso: "leve", bonusPericias: 3 })["Bônus de perícias"], /\+3/);
+  assert.match(resumo("armaduras", { reducaoDano: 2, categoriaPeso: "pesada" })["Penalidade de armadura"], /-1 passo/);
   assert.deepEqual(resumo("rituais", { custo: 2, isDano: true, isCura: true, quantidadeDadosDano: 3,
     quantidadeDadosCura: 2, tipoDados: "d8", bonusDano: 5, bonusCura: 4, resistencia: { teste: "Vigor", dificuldade: 12 } }),
   { Custo: "2", "Dados de dano": "3d8", "Bônus de dano": "5", "Dados de cura": "2d8",

@@ -387,6 +387,32 @@ main > section, .editor-catalogo, .configuracao-catalogo {
   margin: 0 auto 12px;
 }
 
+.dados-detalhes-chao {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.dados-detalhes-chao .imagem-detalhes-chao,
+.dados-detalhes-chao .campo-amplo {
+  grid-column: 1 / -1;
+}
+
+.campo-detalhes-chao {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}
+
+.campo-detalhes-chao output {
+  display: block;
+  padding: 8px;
+  border: 1px solid #a48d59;
+  background: rgba(16, 10, 23, 0.6);
+  color: #f7f0df;
+}
+
 .cartao-chao-mestre {
   cursor: pointer;
 }

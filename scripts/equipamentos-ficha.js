@@ -324,6 +324,8 @@ const equipamentosFicha = (() => {
     } else if (tipo === "armaduras") {
       incluir("Redução de dano", item.reducaoDano === undefined ? item.bonus : item.reducaoDano);
       incluir("Penalidades", Array.isArray(item.penalidades) && item.penalidades.length ? item.penalidades.join(", ") : "Nenhuma");
+      if (item.categoriaPeso === "leve") incluir("Bônus de perícias", `+${item.bonusPericias || 0} (Furtividade, Atletismo, Acrobacia e Vigor)`);
+      if (item.categoriaPeso === "pesada") incluir("Penalidade de armadura", "-1 passo (Furtividade, Atletismo, Acrobacia e Vigor)");
     } else {
       incluir("Custo", item.custo);
         if (novoFormato(tipo, item)) {
@@ -342,6 +344,9 @@ const equipamentosFicha = (() => {
       const resistencia = item.resistencia;
       incluir("Teste de resistência", resistencia && typeof resistencia === "object" ? resistencia.teste : resistencia);
       incluir("Dificuldade", resistencia && typeof resistencia === "object" ? resistencia.dificuldade : undefined);
+    }
+    for (const [rotulo, valor] of detalhesInformativos(item)) {
+      if (["Bônus de armadura", "Bônus de perícia", "Bônus de atributo"].includes(rotulo)) incluir(rotulo, valor);
     }
     return linhas;
   }
@@ -445,6 +450,44 @@ const equipamentosFicha = (() => {
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = equipamentosFicha;
+
+function renderizarPreviaCatalogo(raiz, tipo, item) {
+  raiz.replaceChildren();
+  raiz.hidden = !item;
+  if (!item) return;
+  const nome = document.createElement("h4");
+  nome.textContent = item.nome || "Sem nome";
+  raiz.append(nome);
+  if (item.imagem) {
+    const imagem = document.createElement("img");
+    imagem.src = item.imagem;
+    imagem.alt = item.nome || "Imagem do item";
+    imagem.addEventListener("error", () => { imagem.remove(); });
+    raiz.append(imagem);
+  }
+  const detalhes = equipamentosFicha.detalhesInformativos(item);
+  if (["armas", "armaduras", "rituais"].includes(tipo)) {
+    for (const [rotulo, valor] of equipamentosFicha.resumoEquipamento(tipo, item)) {
+      if (!detalhes.some(([existente]) => existente === rotulo)) detalhes.push([rotulo, valor]);
+    }
+  }
+  for (const [campo, rotulo, sufixo] of [
+    ["categoria", "Categoria", ""], ["peso", "Peso", " kg"], ["largura", "Largura", " células"],
+    ["altura", "Altura", " células"], ["colunas", "Colunas", ""], ["linhas", "Linhas", ""],
+    ["reducaoDano", "Redução de dano", ""]
+  ]) {
+    if (item[campo] !== undefined && !detalhes.some(([nomeCampo]) => nomeCampo === rotulo)) {
+      detalhes.push([rotulo, `${item[campo]}${sufixo}`]);
+    }
+  }
+  for (const [rotulo, valor] of detalhes) {
+    const linha = document.createElement("p");
+    const titulo = document.createElement("strong");
+    titulo.textContent = `${rotulo}: `;
+    linha.append(titulo, document.createTextNode(valor));
+    raiz.append(linha);
+  }
+}
 
 function criarCampoDadosDano(item, aoAlterar, rotulo = "Dados de dano ou cura") {
     // Permite corrigir texto legado inválido em vez de descartá-lo ao abrir o editor visual.
@@ -1071,17 +1114,22 @@ function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa
     incluir.type = "button";
     incluir.textContent = "Adicionar do catálogo";
     incluir.hidden = true;
+    const previa = document.createElement("div");
+    previa.className = "previa-catalogo-ficha";
+    previa.hidden = true;
     let itensCatalogo = [];
     catalogo.addEventListener("click", async () => {
       catalogo.disabled = true;
       opcoes.hidden = true;
       incluir.hidden = true;
+      previa.hidden = true;
       status.textContent = `Carregando catálogo de ${nomes[tipo].toLowerCase()}...`;
       try {
         itensCatalogo = await equipamentosFicha.carregarCatalogo(tipo);
         opcoes.replaceChildren(...itensCatalogo.map((item, i) => new Option(
           tipo === "rituais" ? `${item.nome || "Sem nome"} (${equipamentosFicha.origemCatalogo(item)})` : item.nome || "Sem nome", String(i))));
         opcoes.hidden = incluir.hidden = !itensCatalogo.length;
+        renderizarPreviaCatalogo(previa, tipo, itensCatalogo[Number(opcoes.value)]);
         status.textContent = itensCatalogo.length
           ? tipo === "rituais" ? "Catálogo carregado. Itens de Habilidades também são listados; escolha os que usar como ritual."
             : `Catálogo de ${nomes[tipo].toLowerCase()} carregado.`
@@ -1092,13 +1140,14 @@ function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa
         catalogo.disabled = false;
       }
     });
+    opcoes.addEventListener("change", () => renderizarPreviaCatalogo(previa, tipo, itensCatalogo[Number(opcoes.value)]));
     incluir.addEventListener("click", () => {
       if (!itensCatalogo[Number(opcoes.value)]) return;
       dados[tipo].push(structuredClone(itensCatalogo[Number(opcoes.value)]));
       renderizar();
       aoAlterar();
     });
-    secao.append(titulo, lista, adicionar, catalogo, opcoes, incluir);
+    secao.append(titulo, lista, adicionar, catalogo, opcoes, previa, incluir);
     raiz.querySelector(".grupos-equipamentos").append(secao);
   });
 

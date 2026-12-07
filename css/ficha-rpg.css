@@ -2881,6 +2881,24 @@
   gap: 8px;
 }
 
+.previa-catalogo-ficha {
+  padding: 10px;
+  border: 1px solid #a48d59;
+  background: rgba(16, 10, 23, 0.6);
+  overflow-wrap: anywhere;
+}
+
+.previa-catalogo-ficha img {
+  display: block;
+  max-width: 100%;
+  max-height: 160px;
+  object-fit: contain;
+}
+
+.previa-catalogo-ficha p {
+  margin: 4px 0;
+}
+
 .campos-equipamento .campo-equipamento-amplo,
 .campos-equipamento .campo-dados-dano {
   grid-column: 1 / -1;

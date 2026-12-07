@@ -28,7 +28,7 @@ const retratoFicha = (() => {
     const caminho = `imagens/${ficha.tipoFicha === "npc" ? "npcs" : "personagens"}/${nome}.png`;
     return {
       dados: { ...ficha, retrato: caminho },
-      aviso: `Para transferir o retrato, coloque a imagem PNG correspondente em rpg/${caminho} e publique o site.`
+      aviso: `Este backup não envia arquivos ao GitHub. Para usar seu retrato com o backup, coloque a imagem PNG correspondente em rpg/${caminho} e publique o site. Ao sincronizar a ficha, o retrato local é enviado automaticamente.`
     };
   }
 

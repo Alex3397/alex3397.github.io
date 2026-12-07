@@ -1,8 +1,8 @@
 {
   "nome": "Partizans",
   "descricao": "Valores provisórios: o mestre pode ajustar este modelo.",
-  "peso": 1,
+  "peso": 0.7,
   "colunas": 5,
-  "linhas": 5,
+  "linhas": 4,
   "imagem": "imagens/mochilas/costas/Partizans.png"
 }

@@ -1,7 +1,7 @@
 {
   "nome": "Hazard Drawbridge",
   "descricao": "Valores provisórios: o mestre pode ajustar este modelo.",
-  "peso": 1,
+  "peso": 1.7,
   "colunas": 5,
   "linhas": 5,
   "imagem": "imagens/mochilas/costas/Hazard Drawbridge.png"

@@ -6,6 +6,16 @@ const equipamentos = require("./equipamentos-ficha.js");
 const modelo = (valores = {}) => ({ nome: "Mochila", descricao: "", peso: 1, colunas: 3, linhas: 3, equipado: true, itens: [], ...valores });
 const entrada = (item, valores = {}) => ({ tipo: "item", item, quantidade: 1, x: 0, y: 0, rotacao: false, ...valores });
 
+test("esconde retiradas recebidas ou de terceiros, preservando recuperação da própria retirada", () => {
+  const personagem = { id: "ana" };
+  const item = { id: "item", retirado: true, reservado: personagem };
+  assert.equal(inventario.visivelNoChao({}, { ...item, retirado: false }, null), true);
+  assert.equal(inventario.visivelNoChao({}, item, personagem), true);
+  assert.equal(inventario.visivelNoChao({ recebimentosChao: ["item"] }, item, personagem), false);
+  assert.equal(inventario.visivelNoChao({}, item, { id: "bia" }), false);
+  assert.equal(inventario.visivelNoChao({}, item, null), false);
+});
+
 test("posiciona e gira itens sem colisão e conserva o original após falha", () => {
   const inicial = modelo();
   const mochila = inventario.adicionar(inicial, "mochila", entrada({ nome: "Pistola", largura: 1, altura: 2 }));

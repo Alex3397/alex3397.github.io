@@ -1,8 +1,8 @@
 {
   "nome": "Tasmanian Tiger",
   "descricao": "Valores provisórios: o mestre pode ajustar este modelo.",
-  "peso": 1,
+  "peso": 3,
   "colunas": 5,
-  "linhas": 5,
+  "linhas": 7,
   "imagem": "imagens/mochilas/costas/Tasmanian Tiger.png"
 }

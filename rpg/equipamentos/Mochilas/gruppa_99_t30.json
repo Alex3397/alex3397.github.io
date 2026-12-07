@@ -1,8 +1,8 @@
 {
   "nome": "Gruppa 99 T30",
   "descricao": "Valores provisórios: o mestre pode ajustar este modelo.",
-  "peso": 1,
+  "peso": 1.4,
   "colunas": 5,
-  "linhas": 5,
+  "linhas": 6,
   "imagem": "imagens/mochilas/costas/Gruppa 99 T30.png"
 }

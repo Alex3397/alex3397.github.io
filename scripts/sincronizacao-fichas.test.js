@@ -77,7 +77,7 @@ function ambiente() {
     armazenamento, buscar, token: () => "token-de-teste",
     escolher: async (conflito) => { motivos.push(conflito.motivo); if (antesDaEscolha) await antesDaEscolha(); return escolha; },
     confirmarNova: async () => confirmar,
-    converterPng: async () => new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10, 1]),
+    converterPng: async (retrato) => new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10, ...Buffer.from(retrato)]),
     validar: (ficha) => Boolean(ficha && ficha.identificacao), equipamentos,
     avisar: (mensagem) => avisos.push(mensagem),
     locks: { request: async (_nome, funcao) => funcao() }
@@ -95,6 +95,21 @@ function ambiente() {
 const id = "local-11111111111111111111111111111111";
 const ficha = () => ({ identificacao: { nome: "Heroína", nivel: "1" }, retrato: "data:image/png;base64,AAAA", origemRepositorio: null });
 const destino = `rpg/personagens/ficha-heroina-${id.slice(6)}.json`;
+
+test("sincroniza novamente o retrato alterado e atualiza o caminho na ficha", async () => {
+  const a = ambiente();
+  const dados = ficha();
+  await a.armazenamento.salvar(id, dados);
+  await a.motor.executar(id, true);
+  const primeiro = JSON.parse(a.arquivos.get(destino).bytes.toString()).retrato;
+  assert.ok(a.arquivos.has(`rpg/${primeiro}`));
+  dados.retrato = "data:image/png;base64,BBBB";
+  await a.armazenamento.salvar(id, dados);
+  await a.motor.executar(id);
+  const segundo = JSON.parse(a.arquivos.get(destino).bytes.toString()).retrato;
+  assert.notEqual(segundo, primeiro);
+  assert.ok(a.arquivos.has(`rpg/${segundo}`));
+});
 
 test("publica imagem de catálogo por conteúdo e reutiliza arquivo existente", async () => {
   const a = ambiente();
