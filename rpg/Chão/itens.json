@@ -248,7 +248,10 @@
         "reducaoDano": 8,
         "imagem": "imagens/mochilas/rigs/Rig (29).png"
       },
-      "reservado": null,
+      "reservado": {
+        "id": "remoto:npc:ficha-lev-davidovich-bronstein.json:343e5250-3345-406b-90f3-d18870bbb0bf",
+        "nome": "Lev Davidovich \nBronstein"
+      },
       "retirado": false
     }
   ]
