@@ -1,0 +1,351 @@
+{
+  "schemaVersion": 1,
+  "tipoFicha": "npc",
+  "identificacao": {
+    "nome": "Maya",
+    "nivel": "100",
+    "classe": "Guardiã de Memórias",
+    "subclasse": "Alquimista de Essências"
+  },
+  "atributos": {
+    "fisico": "20",
+    "mente": "20",
+    "emocao": "20"
+  },
+  "pericias": {
+    "acrobacia": "20",
+    "animais": "20",
+    "aptidao": "20",
+    "atletismo": "20",
+    "bruxaria": "20",
+    "carisma": "20",
+    "crime": "20",
+    "disciplina": "20",
+    "enganacao": "20",
+    "furtividade": "20",
+    "inspecionar": "20",
+    "intimidar": "20",
+    "intuicao": "20",
+    "luta": "20",
+    "medicina": "20",
+    "metalurgia": "20",
+    "percepcao": "20",
+    "pontaria": "20",
+    "sobrevivencia": "20",
+    "vigor": "20"
+  },
+  "recursos": {
+    "vida-atual": "740",
+    "vida-maxima": "740",
+    "determinacao-atual": "760",
+    "determinacao-maxima": "760",
+    "defesa": ""
+  },
+  "dataLados": {
+    "acrobacia": 20,
+    "animais": 20,
+    "aptidao": 20,
+    "atletismo": 20,
+    "bruxaria": 20,
+    "carisma": 20,
+    "crime": 20,
+    "disciplina": 20,
+    "enganacao": 20,
+    "furtividade": 20,
+    "inspecionar": 20,
+    "intimidar": 20,
+    "intuicao": 20,
+    "luta": 20,
+    "medicina": 20,
+    "metalurgia": 20,
+    "percepcao": 20,
+    "pontaria": 20,
+    "sobrevivencia": 20,
+    "vigor": 20,
+    "fisico": 20,
+    "mente": 20,
+    "emocao": 20
+  },
+  "habilidades": [
+    {
+      "detalhes": {
+        "nome": "Destilar Lembrança",
+        "descricao": " Você extrai o eco emocional de uma memória feliz ou traumática e o sela em um pequeno frasco brilhante. Você pode manter até 2 frascos ativos. Um aliado que beber ou quebrar o frasco recupera 1d8 + Emoção pontos de Sanidade/Mente ou recebe +2 em seu próximo teste de resistência mental.",
+        "isDano": false,
+        "isCura": true,
+        "quantidadeDadosDano": 0,
+        "quantidadeDadosCura": 1,
+        "tipoDados": "d8",
+        "bonusArmadura": 0,
+        "bonusDano": 0,
+        "bonusCura": 4,
+        "efeito": "Recupera Sanidade/Mente ou concede +2 no próximo teste de resistência mental (máx. 2 frascos ativos).",
+        "duracao": "Cena",
+        "resistencia": {
+          "teste": "Não existe.",
+          "dificuldade": 0
+        },
+        "bonusPericia": {
+          "nome": "Disciplina",
+          "bonus": 2
+        },
+        "bonusAtributo": {
+          "nome": "Mente",
+          "bonus": 2
+        }
+      },
+      "nome": "Destilar Lembrança",
+      "custo": "2 pd",
+      "descricao": " Você extrai o eco emocional de uma memória feliz ou traumática e o sela em um pequeno frasco brilhante. Você pode manter até 2 frascos ativos. Um aliado que beber ou quebrar o frasco recupera 1d8 + Emoção pontos de Sanidade/Mente ou recebe +2 em seu próximo teste de resistência mental."
+    },
+    {
+      "detalhes": {
+        "isCura": true,
+        "nome": "Bálsamo de Ecos",
+        "descricao": "• \n\t• Misturando ervas secas com poeira de cristal, você cria uma pasta curativa rápida. Como uma ação padrão, você aplica o bálsamo em si mesma ou em um aliado adjacente, curando 1d10 + Mente pontos de Vida e removendo condições leves como Sangrando ou Enjoado.\n",
+        "quantidadeDadosDano": 0,
+        "tipoDados": "d10",
+        "quantidadeDadosCura": 1,
+        "bonusArmadura": 0,
+        "bonusDano": 0,
+        "bonusCura": 4,
+        "efeito": "Cura Vida adjacente e remove condições leves como Sangrando ou Enjoado.",
+        "duracao": "Instantânea",
+        "resistencia": {
+          "teste": "Não existe",
+          "dificuldade": 0
+        },
+        "bonusPericia": {
+          "nome": "Medicina",
+          "bonus": 4
+        },
+        "bonusAtributo": {
+          "nome": "Mente",
+          "bonus": 4
+        },
+        "isDano": false
+      },
+      "nome": "Bálsamo de Ecos",
+      "custo": "2 pd",
+      "descricao": "• \n\t• Misturando ervas secas com poeira de cristal, você cria uma pasta curativa rápida. Como uma ação padrão, você aplica o bálsamo em si mesma ou em um aliado adjacente, curando 1d10 + Mente pontos de Vida e removendo condições leves como Sangrando ou Enjoado.\n"
+    },
+    {
+      "detalhes": {
+        "efeito": "Inimigo sofre -2 no ataque contra você ou aliado próximo; se errar, fica Desorientado por 1 turno.",
+        "nome": "Reação Nostálgica",
+        "descricao": "Quando um inimigo ataca você ou um aliado próximo, você estoura uma ampola de vapor aromático que traz à tona uma lembrança confusa na mente do agressor. O inimigo sofre -2 na rolagem de ataque e, se errar, fica Desorientado até o fim do turno dele.",
+        "quantidadeDadosDano": 0,
+        "quantidadeDadosCura": 0,
+        "duracao": "1 turno",
+        "bonusArmadura": 0,
+        "bonusDano": 0,
+        "bonusCura": 0,
+        "tipoDados": "0",
+        "resistencia": {
+          "teste": "Mente",
+          "dificuldade": 14
+        },
+        "bonusAtributo": {
+          "nome": "Emoção",
+          "bonus": 4
+        },
+        "bonusPericia": {
+          "nome": "Enganação",
+          "bonus": 4
+        },
+        "isDano": false,
+        "isCura": false
+      },
+      "nome": "Reação Nostálgica",
+      "custo": "3 pd",
+      "descricao": "Quando um inimigo ataca você ou um aliado próximo, você estoura uma ampola de vapor aromático que traz à tona uma lembrança confusa na mente do agressor. O inimigo sofre -2 na rolagem de ataque e, se errar, fica Desorientado até o fim do turno dele."
+    },
+    {
+      "detalhes": {
+        "quantidadeDadosDano": 0,
+        "nome": "Catálogo Vivo",
+        "descricao": "Sua mente funciona como um arquivo de histórias e fórmulas antigas. Você recebe +2 em testes de Medicina, Bruxaria e Inspecionar sempre que tentar identificar substâncias, venenos, doenças ou a origem histórica de um item místico.",
+        "quantidadeDadosCura": 0,
+        "efeito": "Bônus passivo para identificar substâncias, venenos, doenças ou a origem histórica de itens místicos.",
+        "bonusPericia": {
+          "nome": "Medicina, Bruxaria, Inspecionar",
+          "bonus": 4
+        },
+        "bonusAtributo": {
+          "nome": "Mente",
+          "bonus": 4
+        },
+        "resistencia": {
+          "dificuldade": 0,
+          "teste": "Não existe"
+        },
+        "duracao": "1 turno",
+        "bonusCura": 0,
+        "bonusDano": 0,
+        "bonusArmadura": 0,
+        "tipoDados": "0",
+        "isDano": false,
+        "isCura": false
+      },
+      "nome": "Catálogo Vivo",
+      "custo": "passiva",
+      "descricao": "Sua mente funciona como um arquivo de histórias e fórmulas antigas. Você recebe +2 em testes de Medicina, Bruxaria e Inspecionar sempre que tentar identificar substâncias, venenos, doenças ou a origem histórica de um item místico."
+    }
+  ],
+  "equipamentos": {
+    "armas": [
+      {
+        "nome": "Leque de Lâminas Ocultas",
+        "descricao": " Parece apenas um acessório comum de viagem ou dança, concedendo +2 em testes de Crime ou Enganação para escondê-la. Também pode ser usada como foco para conjurar rituais.\n",
+        "categoria": "Leve",
+        "pericia": "Crime",
+        "alcance": "Corpo a corpo",
+        "dano": {
+          "dados": "1d6",
+          "tipo": "Cortante",
+          "bonus": 2
+        },
+        "propriedades": [],
+        "porcentagemRouboVida": 0,
+        "peso": 0.5,
+        "largura": 1,
+        "altura": 2
+      }
+    ],
+    "rituais": [
+      {
+        "nome": "Névoa da Melancolia",
+        "custo": 3,
+        "resistencia": {
+          "teste": "Disciplina",
+          "dificuldade": 14
+        },
+        "descricao": "Você evapora uma essência azulada que cria uma névoa densa e pesada de saudades e arrependimentos. Inimigos na área devem fazer um teste de Mente/Disciplina; se falharem, ficam Lentos (metade do deslocamento) e sofrem 1d6 + Emoção de dano mental por turno.",
+        "isDano": true,
+        "isCura": false,
+        "quantidadeDadosDano": 1,
+        "quantidadeDadosCura": 0,
+        "tipoDados": "d6",
+        "tipoDadosCura": "",
+        "bonusArmadura": 0,
+        "bonusDano": 0,
+        "bonusCura": 0,
+        "efeito": "Alcance curto. Inimigos na área ficam Lentos e sofrem dano mental por turno.",
+        "duracao": "2 rodadas",
+        "bonusPericia": {
+          "nome": "Bruxaria",
+          "bonus": 4
+        },
+        "bonusAtributo": {
+          "nome": "Emoção",
+          "bonus": 2
+        }
+      },
+      {
+        "nome": "Elixir da Coragem Emprestada",
+        "custo": 2,
+        "resistencia": null,
+        "descricao": "Você encanta um pequeno gole de líquido dourado com a memória de um antigo herói. Quem beber ganha +2 em testes de Luta, Pontaria e Intimidar e torna-se imune à condição Amedrontado até o fim da cena.",
+        "isDano": false,
+        "isCura": false,
+        "quantidadeDadosDano": 0,
+        "quantidadeDadosCura": 0,
+        "tipoDados": "",
+        "tipoDadosCura": "",
+        "bonusArmadura": 0,
+        "bonusDano": 0,
+        "bonusCura": 0,
+        "efeito": "Alcance toque. Alvo ganha +2 nas perícias listadas e imunidade à condição Amedrontado.",
+        "duracao": "Cena",
+        "bonusPericia": {
+          "nome": "Luta, Pontaria, Intimidar",
+          "bonus": 2
+        },
+        "bonusAtributo": {
+          "nome": "Físico",
+          "bonus": 4
+        }
+      },
+      {
+        "nome": "Sussurro no Vidro",
+        "custo": 1,
+        "resistencia": null,
+        "descricao": "• \n\t• Você sopra dentro de um frasco vazio e o encosta em uma superfície, objeto ou pessoa. O vidro captura e reproduz os últimos sons ou emoções que aconteceram naquele local nas últimas 24 horas na forma de imagens distorcidas dentro do cristal.",
+        "isDano": false,
+        "isCura": false,
+        "quantidadeDadosDano": 0,
+        "quantidadeDadosCura": 0,
+        "tipoDados": "",
+        "tipoDadosCura": "",
+        "bonusArmadura": 0,
+        "bonusDano": 0,
+        "bonusCura": 0,
+        "efeito": "Reproduz dentro de um frasco os últimos sons e emoções de um local ou objeto nas últimas 24 horas.",
+        "duracao": "Instantâneo",
+        "bonusPericia": {
+          "nome": "Inspecionar",
+          "bonus": 2
+        },
+        "bonusAtributo": {
+          "nome": "Mente",
+          "bonus": 4
+        }
+      },
+      {
+        "nome": "Explosão de Essência Pura",
+        "custo": 0,
+        "resistencia": {
+          "teste": "Disciplina ",
+          "dificuldade": 14
+        },
+        "descricao": "Você arremessa um frasco sobrecarregado com energia emocional instável. Ao atingir o alvo, o frasco detona em uma onda de luz prismática, causando 2d8 + Mente de dano energético/mágico e empurrando o alvo 3 metros para trás.",
+        "isDano": true,
+        "isCura": false,
+        "quantidadeDadosDano": 2,
+        "quantidadeDadosCura": 0,
+        "tipoDados": "d8",
+        "tipoDadosCura": "",
+        "bonusArmadura": 0,
+        "bonusDano": 4,
+        "bonusCura": 0,
+        "efeito": "Dano energético/mágico em área; empurra o alvo 3 metros para trás (metade do dano se passar no teste).",
+        "duracao": "Instantânea",
+        "bonusPericia": {
+          "nome": "Bruxaria",
+          "bonus": 4
+        },
+        "bonusAtributo": {
+          "nome": "Mente",
+          "bonus": 2
+        }
+      }
+    ],
+    "armaduras": [],
+    "armaduraEquipada": null,
+    "defesaSemArmadura": "",
+    "armadurasEquipadas": {
+      "cabeca": null,
+      "tronco": null,
+      "pernas": null
+    }
+  },
+  "inventario": {
+    "mochila": {
+      "nome": "Sling",
+      "descricao": "Valores provisórios: o mestre pode ajustar este modelo.",
+      "peso": 1,
+      "colunas": 5,
+      "linhas": 5,
+      "imagem": "imagens/mochilas/costas/Sling.png",
+      "equipado": true,
+      "itens": []
+    },
+    "rig": null
+  },
+  "retrato": "imagens/npcs/retrato-6aded7d096a050222cd6b10e8982f6a81c32a7fba4c17e5fe0930865bdf4ea21.png",
+  "fundo": null,
+  "origemRepositorio": {
+    "pasta": "NPCs",
+    "arquivo": "ficha-maya-b168b7970356c042406188a083734d17.json"
+  }
+}
