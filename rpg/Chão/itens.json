@@ -233,7 +233,7 @@
         "id": "remoto:npc:ficha-lev-davidovich-bronstein.json:343e5250-3345-406b-90f3-d18870bbb0bf",
         "nome": "Lev Davidovich \nBronstein"
       },
-      "retirado": false
+      "retirado": true
     },
     {
       "id": "523850a7-0696-43f4-afe8-e8b41f7a4e78",
