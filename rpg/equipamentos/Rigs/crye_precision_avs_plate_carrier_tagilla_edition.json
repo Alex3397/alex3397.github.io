@@ -4,9 +4,11 @@
   "peso": 1.98,
   "colunas": 2,
   "linhas": 3,
+  "largura": 2,
+  "altura": 2,
+  "imagem": "imagens/mochilas/rigs/Rig (4).png",
   "armaduraEmbutida": true,
   "reducaoDano": 30,
-  "imagem": "imagens/mochilas/rigs/Rig (4).png",
   "categoriaPeso": "pesada",
   "bonusPericias": 0,
   "penalidades": [
