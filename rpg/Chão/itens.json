@@ -2002,6 +2002,24 @@
           "retrato": "imagens/npcs/maya-v-lis-c-lum-6aded7d096a050222cd6b10e8982f6a81c32a7fba4c17e5fe0930865bdf4ea21.png"
         }
       ]
+    },
+    {
+      "id": "cf3af167-9076-47c3-bf0f-2a82da4c45c2",
+      "tipo": "mochila",
+      "item": {
+        "nome": "Ranch Blackjack",
+        "descricao": "Valores provisórios: o mestre pode ajustar este modelo.",
+        "peso": 3.4,
+        "colunas": 6,
+        "linhas": 7,
+        "imagem": "imagens/mochilas/costas/Ranch Blackjack.png",
+        "itens": [],
+        "largura": 2,
+        "altura": 2
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
     }
   ]
 }
