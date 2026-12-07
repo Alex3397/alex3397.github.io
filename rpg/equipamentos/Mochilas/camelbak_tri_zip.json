@@ -4,5 +4,7 @@
   "peso": 2.2,
   "colunas": 5,
   "linhas": 6,
-  "imagem": "imagens/mochilas/costas/Camelbak Tri Zip.png"
+  "imagem": "imagens/mochilas/costas/Camelbak Tri Zip.png",
+  "largura": 2,
+  "altura": 2
 }
