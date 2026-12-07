@@ -479,7 +479,7 @@
           },
           "quantidade": 1,
           "x": 3,
-          "y": 2,
+          "y": 4,
           "rotacao": false
         },
         {
@@ -656,6 +656,22 @@
           "quantidade": 1,
           "x": 5,
           "y": 5,
+          "rotacao": false
+        },
+        {
+          "tipo": "item",
+          "item": {
+            "nome": "Rádio Comunicador / Sinalizador",
+            "descricao": "Comunicação à distância com o grupo ou pedido de resgate.",
+            "categoria": "tatico",
+            "empilhavel": false,
+            "peso": 0.5,
+            "largura": 1,
+            "altura": 2
+          },
+          "quantidade": 1,
+          "x": 3,
+          "y": 2,
           "rotacao": false
         }
       ],
@@ -913,7 +929,8 @@
       "1c5c3728-bd5f-4392-a25c-5e2ef209917c",
       "c539e97d-05ad-4d21-9933-9224d2f0a86e",
       "ad2e2928-1976-4315-93d1-9c1c5a999cb4",
-      "1de72b89-1987-46c4-a9ea-380553d74cec"
+      "1de72b89-1987-46c4-a9ea-380553d74cec",
+      "64e30527-b9b5-4f0a-819e-e59d7716983f"
     ]
   },
   "retrato": "imagens/npcs/maya-v-lis-c-lum-6aded7d096a050222cd6b10e8982f6a81c32a7fba4c17e5fe0930865bdf4ea21.png",
