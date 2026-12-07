@@ -337,8 +337,26 @@
       "colunas": 6,
       "linhas": 7,
       "imagem": "imagens/mochilas/costas/Ranch Blackjack.png",
-      "equipado": false,
-      "itens": []
+      "equipado": true,
+      "itens": [
+        {
+          "tipo": "mochila",
+          "item": {
+            "nome": "5.11 Tactical Rush",
+            "descricao": "Valores provisórios: o mestre pode ajustar este modelo.",
+            "peso": 2.6,
+            "colunas": 5,
+            "linhas": 9,
+            "imagem": "imagens/mochilas/costas/5.11 Tactical Rush.png",
+            "largura": 2,
+            "altura": 2
+          },
+          "quantidade": 1,
+          "x": 0,
+          "y": 0,
+          "rotacao": false
+        }
+      ]
     },
     "rig": {
       "nome": "Crye Precision AVS plate carrier (Tagilla Edition)",
@@ -361,7 +379,8 @@
       "a3fc1a59-b9e8-4cf3-bb5d-9b033163ec73",
       "395eb0a5-309a-4a58-86f6-fde5c0c4a395",
       "a9c44347-bd7b-4cbd-98e0-a4bf43dd326d",
-      "431b8a40-8978-41fa-875a-b52435fac872"
+      "431b8a40-8978-41fa-875a-b52435fac872",
+      "377205be-114f-4a6a-832b-b4be454fbf80"
     ]
   },
   "retrato": "imagens/npcs/maya-v-lis-c-lum-6aded7d096a050222cd6b10e8982f6a81c32a7fba4c17e5fe0930865bdf4ea21.png",
