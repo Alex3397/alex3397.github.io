@@ -170,9 +170,9 @@ const progressaoClasses = (() => {
   const arquetipos = {
     guerreiro: "marcial", lutador: "marcial", atirador: "marcial",
     druida: "mistico", necromante: "mistico", coveiro: "mistico",
-    ocultista: "mistico", elementalista: "mistico",
+    ocultista: "mistico", elementalista: "mistico", "guardia de memorias": "mistico",
     boticaria: "suporte", boticario: "suporte", ferreiro: "suporte",
-    medico: "suporte", bardo: "suporte", engenheiro: "suporte"
+    medico: "suporte", bardo: "suporte", engenheiro: "suporte", "alquimista de essencias": "suporte"
   };
   const efeitos = {
     "circulo de raizes": { 40: "Inimigos presos rolam um dado a menos para escapar." },

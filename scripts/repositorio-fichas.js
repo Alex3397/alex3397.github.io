@@ -8,7 +8,7 @@ const repositorioFichas = (() => {
     && ["Personagens", "NPCs"].includes(origem.pasta) && arquivoValido(origem.arquivo);
 
   function nomeLegivel(nome) {
-    return nome.replace(/^ficha-/i, "").replace(/\.json$/i, "").replace(/[-_]+/g, " ")
+    return nome.replace(/^ficha-/i, "").replace(/-[a-f0-9]{32}(?=\.json$)/i, "").replace(/\.json$/i, "").replace(/[-_]+/g, " ")
       .replace(/\b[a-zà-ÿ]/gi, (letra) => letra.toLocaleUpperCase("pt-BR"));
   }
 

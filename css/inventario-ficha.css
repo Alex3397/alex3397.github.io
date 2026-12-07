@@ -51,7 +51,10 @@
 }
 
 .dialogo-inventario {
-  width: min(1400px, calc(100vw - 32px));
+  box-sizing: border-box;
+  width: min(1000px, calc(100vw - 48px));
+  max-height: min(800px, calc(100vh - 80px));
+  max-height: min(800px, calc(100dvh - 80px));
   scrollbar-width: thin;
   scrollbar-color: #b69a59 #211923;
 }
@@ -151,7 +154,7 @@
 }
 
 .grade-inventario {
-  --tamanho-celula-inventario: 144px;
+  --tamanho-celula-inventario: 96px;
   display: grid;
   grid-template-columns: repeat(var(--colunas-inventario), var(--tamanho-celula-inventario));
   grid-template-rows: repeat(var(--linhas-inventario), var(--tamanho-celula-inventario));
@@ -159,6 +162,12 @@
   max-width: 100%;
   overflow: auto;
   background: #120d14;
+}
+
+@media (max-width: 700px) {
+  .grade-inventario {
+    --tamanho-celula-inventario: 64px;
+  }
 }
 
 .celula-inventario {

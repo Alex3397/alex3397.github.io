@@ -401,19 +401,21 @@ const sincronizacaoFichas = (() => {
       });
     }
 
-    async function publicarRetrato(retrato, tipoFicha) {
-      if (typeof retrato === "string" && /^imagensPersonagens\/[a-z0-9]+(?:-[a-z0-9]+)*\.png$/i.test(retrato)) {
+    async function publicarRetrato(retrato, tipoFicha, nomePersonagem) {
+      if (typeof retrato === "string" && /^(?:imagensPersonagens|imagens\/(?:personagens|npcs))\/[a-z0-9]+(?:-[a-z0-9]+)*\.png$/i.test(retrato)) {
         retrato = await baixarRetrato(retrato);
       }
       if (!retrato || !/^data:/i.test(retrato)) return retrato;
+      const nome = nomeArquivo(nomePersonagem).replace(/_/g, "-").slice(0, 100).replace(/-+$/, "");
+      if (!nome) throw new Error("Informe um nome válido para publicar o retrato.");
       const png = await converterPng(retrato);
       if (!(png instanceof Uint8Array) || png.length < 8
           || ![137, 80, 78, 71, 13, 10, 26, 10].every((valor, indice) => png[indice] === valor)) {
         throw new Error("Não foi possível converter o retrato em PNG.");
       }
-      const nome = `retrato-${await hash("SHA-256", png)}.png`;
+      const nomeImagem = `${nome}-${await hash("SHA-256", png)}.png`;
       const diretorio = `imagens/${tipoFicha === "npc" ? "npcs" : "personagens"}`;
-      const arquivo = `rpg/${diretorio}/${nome}`;
+      const arquivo = `rpg/${diretorio}/${nomeImagem}`;
       const existente = await metadadosArquivo(arquivo);
       if (existente) {
         if (existente.type !== "file" || existente.sha !== await hashGit(png)) {
@@ -425,7 +427,7 @@ const sincronizacaoFichas = (() => {
           throw new Error("O GitHub não confirmou o conteúdo do retrato; a ficha não foi publicada.");
         }
       }
-      return `${diretorio}/${nome}`;
+      return `${diretorio}/${nomeImagem}`;
     }
 
     async function baixarRetrato(retrato) {
@@ -512,7 +514,7 @@ const sincronizacaoFichas = (() => {
               await armazenamento.substituirVersaoRemota(id, dados, copia, {
                 ativo: true, origem: meta.origem, sha: remoto.sha,
                 fingerprint: await fingerprint(copia), confirmada: true,
-                retratos: /^imagensPersonagens\//i.test(remoto.dados.retrato || "") ? 0 : 1
+                retratos: /^imagensPersonagens\//i.test(remoto.dados.retrato || "") ? 0 : 2
               });
             });
             avisar("A ficha do GitHub foi importada. A versão local anterior foi guardada nos backups.");
@@ -524,7 +526,7 @@ const sincronizacaoFichas = (() => {
             await armazenamento.escolherVersaoRemota(id, novoId, copia, {
               ativo: true, origem: meta.origem, sha: remoto.sha,
               fingerprint: await fingerprint(copia), confirmada: true,
-              retratos: /^imagensPersonagens\//i.test(remoto.dados.retrato || "") ? 0 : 1
+              retratos: /^imagensPersonagens\//i.test(remoto.dados.retrato || "") ? 0 : 2
             }, meta);
             avisar("A versão remota foi salva como outra ficha neste navegador. A versão local anterior foi preservada; abra a nova cópia pelo menu.");
             return;
@@ -571,7 +573,7 @@ const sincronizacaoFichas = (() => {
           await armazenamento.salvar(chaveMeta(id), meta);
         }
         const fichaIgual = remoto && !escolhidoLocal && meta.sha === remoto.sha
-          && meta.fingerprint === hashLocal && meta.retratos === 1;
+          && meta.fingerprint === hashLocal && meta.retratos === 2;
         const avisoPerdas = (perdas) => perdas?.length
           ? ` Itens antigos convertidos com possível perda de dados no catálogo: ${perdas.join(", ")}. Os dados originais continuam na ficha.` : "";
         if (fichaIgual && meta.catalogo === 2 && !iniciar) {
@@ -580,7 +582,7 @@ const sincronizacaoFichas = (() => {
         }
         if (!equipamentos) throw new Error("O módulo de equipamentos não está disponível para sincronização.");
         const catalogo = prepararCatalogo(dados, equipamentos);
-        const retrato = fichaIgual ? null : await publicarRetrato(dados.retrato, dados.tipoFicha);
+        const retrato = fichaIgual ? null : await publicarRetrato(dados.retrato, dados.tipoFicha, dados.identificacao.nome);
         try {
           await publicarCatalogo(catalogo.itens);
         } catch (erro) {
@@ -600,7 +602,7 @@ const sincronizacaoFichas = (() => {
         }
         if (!sha || !/^[a-f0-9]{40}$/i.test(sha)) throw new Error("O GitHub não confirmou a versão salva. Verifique a ficha remota antes de tentar novamente.");
         await armazenamento.salvar(chaveMeta(id), { ...meta, sha, fingerprint: hashLocal, confirmada: true,
-          catalogo: 2, retratos: 1, perdasCatalogo: catalogo.perdas });
+          catalogo: 2, retratos: 2, perdasCatalogo: catalogo.perdas });
         const atual = await armazenamento.ler(id);
         if (atual && await fingerprint(atual) !== hashLocal) {
           avisar("Uma versão foi enviada; alterações mais recentes continuam pendentes.");

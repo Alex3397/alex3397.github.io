@@ -2,6 +2,12 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const repositorio = require("./repositorio-fichas.js");
 
+test("oculta apenas o identificador gerado no nome exibido da ficha", () => {
+  assert.equal(repositorio.nomeLegivel("ficha-maya-b168b7970356c042406188a083734d17.json"), "Maya");
+  assert.equal(repositorio.nomeLegivel("ficha-thrain-forja-eterea.json"), "Thrain Forja Eterea");
+  assert.equal(repositorio.nomeLegivel("ficha-heroi-123.json"), "Heroi 123");
+});
+
 test("lista apenas arquivos de fichas do repositório", async (t) => {
   // Substitui fetch durante o teste e restaura o original para não afetar outros cenários.
   const fetchOriginal = global.fetch;

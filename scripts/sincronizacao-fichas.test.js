@@ -111,6 +111,42 @@ test("sincroniza novamente o retrato alterado e atualiza o caminho na ficha", as
   assert.ok(a.arquivos.has(`rpg/${segundo}`));
 });
 
+test("renomeia o retrato ao mudar o nome sem apagar a imagem anterior", async () => {
+  const a = ambiente();
+  const dados = ficha();
+  await a.armazenamento.salvar(id, dados);
+  await a.motor.executar(id, true);
+  const anterior = JSON.parse(a.arquivos.get(destino).bytes).retrato;
+  dados.identificacao.nome = "Nova Heroína";
+  await a.armazenamento.salvar(id, dados);
+  await a.motor.executar(id);
+  const atual = JSON.parse(a.arquivos.get(destino).bytes).retrato;
+  assert.match(atual, /^imagens\/personagens\/nova-heroina-[a-f0-9]{64}\.png$/);
+  assert.ok(a.arquivos.has(`rpg/${anterior}`));
+  assert.ok(a.arquivos.has(`rpg/${atual}`));
+});
+
+test("migra referência antiga sincronizada sem alterar nem apagar o retrato original", async () => {
+  const a = ambiente();
+  const antigo = "imagens/npcs/retrato-antigo.png";
+  a.definirArquivo(`rpg/${antigo}`, Buffer.from([137, 80, 78, 71, 13, 10, 26, 10, 1]));
+  const dados = { ...ficha(), tipoFicha: "npc", retrato: antigo };
+  await a.armazenamento.salvar(id, dados);
+  await a.motor.executar(id, true);
+  const caminho = `rpg/npcs/ficha-heroina-${id.slice(6)}.json`;
+  const anterior = JSON.parse(a.arquivos.get(caminho).bytes);
+  anterior.retrato = antigo;
+  const meta = await a.armazenamento.ler(`sincronizacao:${id}`);
+  meta.sha = a.definirArquivo(caminho, JSON.stringify(anterior));
+  meta.retratos = 1;
+  await a.armazenamento.salvar(`sincronizacao:${id}`, meta);
+  await a.motor.executar(id);
+  const atual = JSON.parse(a.arquivos.get(caminho).bytes);
+  assert.match(atual.retrato, /^imagens\/npcs\/heroina-[a-f0-9]{64}\.png$/);
+  assert.ok(a.arquivos.has(`rpg/${antigo}`));
+  assert.equal((await a.armazenamento.ler(id)).retrato, antigo);
+});
+
 test("publica imagem de catálogo por conteúdo e reutiliza arquivo existente", async () => {
   const a = ambiente();
   const bytes = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]);
@@ -306,7 +342,7 @@ test("confirma publicação, envia retrato antes da ficha e não reenvia versão
   assert.match(puts[0].url, /imagens\/personagens/);
   assert.match(puts[1].url, /personagens/);
   const remota = JSON.parse(a.arquivos.get(destino).bytes);
-  assert.match(remota.retrato, /^imagens\/personagens\/retrato-[a-f0-9]{64}\.png$/);
+  assert.match(remota.retrato, /^imagens\/personagens\/heroina-[a-f0-9]{64}\.png$/);
   assert.equal((await a.armazenamento.ler(id)).retrato, ficha().retrato);
   await a.motor.executar(id);
   assert.equal(a.requisicoes.filter((r) => r.opcoes.method === "PUT").length, 2);
@@ -325,7 +361,7 @@ test("publica NPC novo na pasta de NPCs após confirmação", async () => {
   const caminho = `rpg/npcs/ficha-heroina-${id.slice(6)}.json`;
   const remoto = JSON.parse(a.arquivos.get(caminho).bytes);
   assert.equal(remoto.tipoFicha, "npc");
-  assert.match(remoto.retrato, /^imagens\/npcs\/retrato-[a-f0-9]{64}\.png$/);
+  assert.match(remoto.retrato, /^imagens\/npcs\/heroina-[a-f0-9]{64}\.png$/);
   assert.ok(a.arquivos.has(`rpg/${remoto.retrato}`));
   assert.equal(a.arquivos.has(destino), false);
 });
@@ -337,7 +373,7 @@ test("republica retrato antigo na pasta correta sem perder a referência local",
   await a.armazenamento.salvar(id, { ...ficha(), tipoFicha: "npc", retrato: antigo });
   await a.motor.executar(id, true);
   const remoto = JSON.parse(a.arquivos.get(`rpg/npcs/ficha-heroina-${id.slice(6)}.json`).bytes);
-  assert.match(remoto.retrato, /^imagens\/npcs\/retrato-[a-f0-9]{64}\.png$/);
+  assert.match(remoto.retrato, /^imagens\/npcs\/heroina-[a-f0-9]{64}\.png$/);
   assert.ok(a.arquivos.has(`rpg/${remoto.retrato}`));
   assert.equal((await a.armazenamento.ler(id)).retrato, antigo);
 });
@@ -355,7 +391,7 @@ test("migra retrato incorporado mesmo quando a ficha já estava sincronizada", a
   await a.armazenamento.salvar(`sincronizacao:${id}`, meta);
   await a.motor.executar(id);
   const atual = JSON.parse(a.arquivos.get(destino).bytes);
-  assert.match(atual.retrato, /^imagens\/personagens\/retrato-[a-f0-9]{64}\.png$/);
+  assert.match(atual.retrato, /^imagens\/personagens\/heroina-[a-f0-9]{64}\.png$/);
   assert.equal((await a.armazenamento.ler(id)).retrato, ficha().retrato);
 });
 

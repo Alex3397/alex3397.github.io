@@ -78,8 +78,18 @@ test("identifica arquétipos e deixa nomes desconhecidos sem classificação", (
   assert.equal(progresso.arquetipo("Guerreiro"), "marcial");
   assert.equal(progresso.arquetipo("Druida"), "mistico");
   assert.equal(progresso.arquetipo("Apotecária"), "suporte");
+  assert.equal(progresso.arquetipo("Guardiã de Memórias"), "mistico");
+  assert.equal(progresso.arquetipo("Alquimista de Essências"), "suporte");
   assert.equal(progresso.arquetipo("Desconhecida"), null);
   assert.equal(progresso.arquetipo("constructor"), null);
+});
+
+test("aplica os arquétipos da Maya aos efeitos de resistência e cura", () => {
+  const habilidade = progresso.habilidade("Teste", "Guardiã de Memórias", "Alquimista de Essências", 10, {
+    isCura: true, bonusCura: 4, resistencia: { teste: "Mente", dificuldade: 12 }
+  });
+  assert.equal(habilidade.bonusCura, 8);
+  assert.equal(habilidade.resistencia.dificuldade, 17);
 });
 
 test("mantém as duas opções de perícia do Toque da Podridão na base local", () => {

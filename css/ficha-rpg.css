@@ -1375,20 +1375,20 @@
 }
 
 .com-retrato .envoltoria-retrato::before {
-  inset: 0 -24% 0 -8%;
+  inset: 0 -58% 0 -18%;
   background: linear-gradient(145deg, rgb(var(--tema-principal, 83, 0, 18)) 10%, rgb(var(--cor-aura-secundaria, 83, 0, 18)) 85%);
-  -webkit-mask: url("../rpg/imagens/rituais/aura-chamas.svg?v=2") center / 100% 100% no-repeat;
-  mask: url("../rpg/imagens/rituais/aura-chamas.svg?v=2") center / 100% 100% no-repeat;
-  opacity: calc(0.8 * var(--intensidade-aura, 0));
+  -webkit-mask: url("../rpg/imagens/rituais/aura-chamas.svg?v=3") center / 100% 100% no-repeat;
+  mask: url("../rpg/imagens/rituais/aura-chamas.svg?v=3") center / 100% 100% no-repeat;
+  opacity: calc(0.95 * var(--intensidade-aura, 0));
   animation: chamas-aura 4s ease-in-out infinite alternate;
 }
 
 .com-retrato .envoltoria-retrato::after {
-  inset: 0 -12% 0 0;
+  inset: 0 -45% 0 -12%;
   background: linear-gradient(200deg, rgb(var(--cor-aura-secundaria, 83, 0, 18)) 15%, rgb(var(--tema-principal, 83, 0, 18)) 85%);
-  -webkit-mask: url("../rpg/imagens/rituais/aura-raios.svg?v=4") center / 100% 100% no-repeat;
-  mask: url("../rpg/imagens/rituais/aura-raios.svg?v=4") center / 100% 100% no-repeat;
-  opacity: calc(0.9 * var(--intensidade-aura, 0));
+  -webkit-mask: url("../rpg/imagens/rituais/aura-raios.svg?v=5") center / 100% 100% no-repeat;
+  mask: url("../rpg/imagens/rituais/aura-raios.svg?v=5") center / 100% 100% no-repeat;
+  opacity: var(--intensidade-aura, 0);
   animation: chamas-aura 5s ease-in-out infinite alternate-reverse;
 }
 
@@ -1398,8 +1398,8 @@
 }
 
 .preview-retrato {
-  --aura-classe: rgba(var(--tema-principal), calc(0.7 * var(--intensidade-aura, 0)));
-  --aura-subclasse: rgba(var(--cor-aura-secundaria), calc(0.55 * var(--intensidade-aura, 0)));
+  --aura-classe: rgba(var(--tema-principal), calc(0.9 * var(--intensidade-aura, 0)));
+  --aura-subclasse: rgba(var(--cor-aura-secundaria), calc(0.75 * var(--intensidade-aura, 0)));
   --sombra-retrato: drop-shadow(0 0 4px rgba(0, 0, 0, 0.95)) drop-shadow(0 0 12px rgba(0, 0, 0, 0.85))
     drop-shadow(0 0 calc(4px + 9px * var(--intensidade-aura, 0)) var(--aura-classe, transparent))
     drop-shadow(0 0 calc(7px + 13px * var(--intensidade-aura, 0)) var(--aura-subclasse, transparent));
