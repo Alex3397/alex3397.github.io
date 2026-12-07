@@ -15,7 +15,10 @@ test("aplica a tabela universal em cada faixa sobre a base sem alterá-la", () =
   const esperado = [
     [1, 2, "d8", 3, 1, 12], [10, 2, "d8", 5, 1, 15], [20, 3, "d8", 5, 2, 15],
     [30, 3, "d10", 7, 2, 18], [40, 4, "d10", 9, 3, 18], [50, 5, "d12", 11, 3, 20],
-    [70, 5, "d12", 11, 3, 20]
+    [59, 5, "d12", 11, 3, 20], [60, 6, "d14", 13, 4, 22],
+    [70, 7, "d14", 15, 4, 24], [80, 8, "d16", 17, 5, 26],
+    [90, 9, "d16", 19, 5, 28], [100, 10, "d18", 21, 6, 30],
+    [120, 10, "d18", 21, 6, 30]
   ];
   for (const [nivel, quantidade, tipo, bonus, pericia, dificuldade] of esperado) {
     const resultado = progresso.habilidade("Personalizada", "", "", nivel, base);
@@ -57,6 +60,7 @@ test("não cria efeitos ausentes e preserva marcos narrativos na visualização"
   const circulo = progresso.obter("Druida", "Druida", "Boticária")[0];
   assert.match(circulo.marcos.find(([nivel]) => nivel === 40)[1], /inimigos presos/i);
   assert.doesNotMatch(circulo.marcos.find(([nivel]) => nivel === 50)[1], /6d10/);
+  assert.match(circulo.marcos.find(([nivel]) => nivel === 100)[1], /\+18 ao bônus fixo/);
 });
 
 test("reconhece Apotecária e variantes de Boticária na progressão", () => {

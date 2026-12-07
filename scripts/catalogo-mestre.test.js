@@ -35,6 +35,7 @@ test("rejeita dimensões, armas e rigs inválidos", () => {
   assert.throws(() => catalogo.validar("Itens", { ...catalogo.modelos.Itens, nome: "Atadura", largura: 0 }, equipamentos), /dimensões/);
   assert.throws(() => catalogo.validar("Armas", { ...catalogo.modelos.Armas, nome: "Espada", dano: { dados: "abc" } }, equipamentos), /dados/);
   assert.throws(() => catalogo.validar("Rigs", { ...catalogo.modelos.Rigs, nome: "Rig", armaduraEmbutida: "sim" }, equipamentos), /armadura/);
+  assert.throws(() => catalogo.validar("Rigs", { ...catalogo.modelos.Rigs, nome: "Rig", penalidades: [4] }, equipamentos), /armadura/);
   assert.throws(() => catalogo.validar("Mochilas", { ...catalogo.modelos.Mochilas, nome: "Bolsa", largura: 0 }, equipamentos), /dimensões externas/);
 });
 
@@ -60,9 +61,10 @@ test("detalhes apresentam atributos específicos de armas, rituais e contêinere
   const ritual = catalogo.detalhes("Rituais", { nome: "Cura", isCura: true, isDano: false,
     quantidadeDadosCura: 2, tipoDados: "d8", bonusCura: 3 }, equipamentos);
   assert.ok(ritual.some(([nome, valor]) => nome === "Dados de cura" && valor === "2d8"));
-  const colete = catalogo.detalhes("Rigs", { nome: "Colete", armaduraEmbutida: true, reducaoDano: 6, colunas: 2, linhas: 3 }, equipamentos);
+  const colete = catalogo.detalhes("Rigs", { nome: "Colete", armaduraEmbutida: true, reducaoDano: 6, colunas: 2, linhas: 3, penalidades: ["Tarkov (informativo): giro -2%"] }, equipamentos);
   assert.ok(colete.some(([nome, valor]) => nome === "Armadura embutida" && valor === "Sim"));
   assert.ok(colete.some(([nome, valor]) => nome === "Capacidade" && valor === "2 × 3 células"));
+  assert.ok(colete.some(([nome, valor]) => nome === "Penalidades" && valor.includes("giro -2%")));
 });
 
 test("catálogo de itens contém os recursos solicitados em formatos publicáveis e sem colisões", () => {
@@ -114,7 +116,12 @@ test("cada imagem de armadura, mochila e colete tem um modelo publicável e sele
       const nome = item.nome.normalize("NFD").replace(/[\u0300-\u036f]/g, "")
         .toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
       assert.equal(arquivo, `${nome}.json`);
-      assert.match(item.descricao, /provisórios/);
+      if (grupo.tipo === "Rigs" || imagem.includes("/capacetes/")) {
+        assert.match(item.descricao, /Classe/);
+        assert.equal(item.reducaoDano % 5, 0);
+      } else {
+        assert.match(item.descricao, /provisórios/);
+      }
       assert.doesNotMatch(item.nome, /\?/);
       catalogo.validar(grupo.tipo, item, equipamentos);
       if (grupo.container) inventario.trocarModelo(null, item, grupo.container);

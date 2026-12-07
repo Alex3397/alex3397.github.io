@@ -173,3 +173,16 @@ test("soma peso de peças equipadas e aplica os modificadores apenas às períci
   assert.equal(inventario.bonusArmadura("Atletismo", ativos, null), 2);
   assert.equal(inventario.bonusArmadura("Luta", ativos, null), 0);
 });
+
+test("aplica bônus e penalidade da armadura do rig somente quando equipada e blindada", () => {
+  const ativos = equipamentos.vazio();
+  const rig = modelo({ armaduraEmbutida: true, reducaoDano: 10, categoriaPeso: "pesada", bonusPericias: 0 });
+  const dados = { mochila: null, rig };
+  assert.equal(inventario.dadoComPenalidade(10, "Furtividade", dados, ativos), 8);
+  assert.equal(inventario.dadoComPenalidade(10, "Luta", dados, ativos), 10);
+  assert.equal(inventario.dadoComPenalidade(10, "Furtividade", { ...dados, rig: { ...rig, equipado: false } }, ativos), 10);
+  assert.equal(inventario.dadoComPenalidade(10, "Furtividade", { ...dados, rig: { ...rig, armaduraEmbutida: false } }, ativos), 10);
+  assert.equal(inventario.bonusArmadura("Atletismo", ativos, { ...rig, categoriaPeso: "leve", bonusPericias: 3 }), 3);
+  assert.equal(inventario.bonusArmadura("Luta", ativos, { ...rig, categoriaPeso: "leve", bonusPericias: 3 }), 0);
+  assert.equal(inventario.valido({ ...dados, rig: { ...rig, categoriaPeso: "inválida" } }), false);
+});

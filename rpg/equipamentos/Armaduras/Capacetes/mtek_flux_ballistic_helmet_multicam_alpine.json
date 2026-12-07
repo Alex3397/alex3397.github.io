@@ -1,0 +1,16 @@
+{
+  "nome": "MTEK FLUX Ballistic helmet (MultiCam Alpine)",
+  "descricao": "Classe máxima de Tarkov: 4. Proteção: Head top, Nape.",
+  "categoria": "Armadura normal",
+  "slot": "cabeca",
+  "categoriaPeso": "normal",
+  "bonusPericias": 0,
+  "equipada": false,
+  "reducaoDano": 20,
+  "caracteristicas": [],
+  "penalidades": [],
+  "peso": 1.0,
+  "largura": 2,
+  "altura": 2,
+  "imagem": "imagens/armadura/capacetes/Capacete.png"
+}

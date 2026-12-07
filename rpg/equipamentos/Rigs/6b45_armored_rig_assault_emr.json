@@ -1,0 +1,17 @@
+{
+  "nome": "6B45 armored rig (Assault, EMR)",
+  "descricao": "Classe própria: 3; placas padrão: Front - 6, Back - 6, Sides - 6. Proteção própria: Stomach, Thorax, Back, Sides, Throat, Neck. Classe máxima usada na ficha: 6.",
+  "peso": 4.3,
+  "colunas": 2,
+  "linhas": 4,
+  "armaduraEmbutida": true,
+  "reducaoDano": 30,
+  "imagem": "imagens/mochilas/rigs/Rig (21).png",
+  "categoriaPeso": "pesada",
+  "bonusPericias": 0,
+  "penalidades": [
+    "Tarkov (informativo): movimento -5%",
+    "Tarkov (informativo): giro -3%",
+    "Tarkov (informativo): ergonomia -3%"
+  ]
+}

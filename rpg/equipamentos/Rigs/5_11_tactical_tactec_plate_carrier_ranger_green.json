@@ -1,0 +1,15 @@
+{
+  "nome": "5.11 Tactical TacTec plate carrier (Ranger Green)",
+  "descricao": "Classe própria: 3; placas padrão: Front - 5, Back - 5. Proteção própria: Thorax, Back. Classe máxima usada na ficha: 5.",
+  "peso": 2.35,
+  "colunas": 2,
+  "linhas": 4,
+  "armaduraEmbutida": true,
+  "reducaoDano": 25,
+  "imagem": "imagens/mochilas/rigs/Rig (3).png",
+  "categoriaPeso": "pesada",
+  "bonusPericias": 0,
+  "penalidades": [
+    "Tarkov (informativo): movimento -1%"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "nome": "Champion's helmet",
+  "descricao": "Classe máxima de Tarkov: 4. Proteção: Head top, Nape, Face, Eyes, Jaws.",
+  "categoria": "Armadura normal",
+  "slot": "cabeca",
+  "categoriaPeso": "normal",
+  "bonusPericias": 0,
+  "equipada": false,
+  "reducaoDano": 20,
+  "caracteristicas": [],
+  "penalidades": [
+    "Tarkov (informativo): giro -2%",
+    "Tarkov (informativo): ergonomia -1%"
+  ],
+  "peso": 1.9,
+  "largura": 2,
+  "altura": 2,
+  "imagem": "imagens/armadura/capacetes/Capacete (4).png"
+}

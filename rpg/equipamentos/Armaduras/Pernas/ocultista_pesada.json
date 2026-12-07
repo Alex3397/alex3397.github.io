@@ -1,0 +1,16 @@
+{
+  "nome": "Ocultista Pesada",
+  "descricao": "Valores provisórios: o mestre pode ajustar este modelo.",
+  "categoria": "Armadura pesada",
+  "slot": "pernas",
+  "categoriaPeso": "pesada",
+  "bonusPericias": 0,
+  "equipada": false,
+  "reducaoDano": 15,
+  "caracteristicas": [],
+  "penalidades": [],
+  "peso": 5,
+  "largura": 2,
+  "altura": 3,
+  "imagem": "imagens/armadura/pernas/Ocultista Pesada.png"
+}

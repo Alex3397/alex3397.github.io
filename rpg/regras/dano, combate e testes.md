@@ -21,6 +21,7 @@ O dano total soma o dano base e os dados de dano da arma ou ritual, após aplica
 * **Dados de dano ou cura:** Role e some todos os dados cadastrados na arma ou ritual. Eles são rolados ao selecionar o equipamento e verificam crítico separadamente dos dados do ataque. Se formarem crítico, dobre a soma de todos os dados; adicione esse valor depois de aplicar um eventual crítico do ataque. Se o equipamento for selecionado novamente no mesmo ataque, mantenha esses resultados. Os dados da armadura são rolados separadamente ao clicar no ícone de Defesa.
 * **Bônus de Nível do personagem:** Ao final da soma dos dados extraídos, adicione o **bônus fixo de progressão de nível do personagem**.
   * A partir do nível 60, o bônus continua aumentando em 1 a cada 10 níveis (+6 no nível 60, +7 no 70 e assim por diante).
+  * No nível 100, esse bônus é +10. A progressão de habilidades de classe e subclasse é calculada separadamente, conforme sua própria tabela.
 
 ### Exemplo Prático
 * Um personagem ataca usando **Físico** (`3d8`) + **Luta** (`4d12`) com uma espada de **+4 de dano** estando no **nível 10**.

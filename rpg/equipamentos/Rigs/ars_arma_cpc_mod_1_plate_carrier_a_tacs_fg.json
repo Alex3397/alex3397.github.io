@@ -1,0 +1,15 @@
+{
+  "nome": "Ars Arma CPC MOD.1 plate carrier (A-TACS FG)",
+  "descricao": "Classe própria: 3; placas padrão: Front - 5, Back - 5, Sides - 5. Proteção própria: Thorax, Back, Sides. Classe máxima usada na ficha: 5.",
+  "peso": 2.75,
+  "colunas": 2,
+  "linhas": 3,
+  "armaduraEmbutida": true,
+  "reducaoDano": 25,
+  "imagem": "imagens/mochilas/rigs/Rig (23).png",
+  "categoriaPeso": "pesada",
+  "bonusPericias": 0,
+  "penalidades": [
+    "Tarkov (informativo): ergonomia -1%"
+  ]
+}

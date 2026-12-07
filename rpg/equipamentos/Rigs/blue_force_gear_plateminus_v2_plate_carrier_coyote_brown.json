@@ -1,0 +1,13 @@
+{
+  "nome": "Blue Force Gear PLATEminus V2 Plate Carrier (Coyote Brown)",
+  "descricao": "Classe própria: 2; placas padrão: None. Proteção própria: Thorax, Back, Sides. Classe máxima usada na ficha: 2.",
+  "peso": 2.45,
+  "colunas": 2,
+  "linhas": 3,
+  "armaduraEmbutida": true,
+  "reducaoDano": 10,
+  "imagem": "imagens/mochilas/rigs/Rig (26).png",
+  "categoriaPeso": "leve",
+  "bonusPericias": 0,
+  "penalidades": []
+}

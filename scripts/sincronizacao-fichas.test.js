@@ -157,7 +157,7 @@ test("sincronização preserva peças modulares, colete, posições e recebiment
   dados.inventario = {
     mochila: null,
     rig: { nome: "Colete", descricao: "", peso: 1, colunas: 2, linhas: 3, equipado: true,
-      armaduraEmbutida: true, reducaoDano: 25,
+      armaduraEmbutida: true, reducaoDano: 25, categoriaPeso: "pesada", bonusPericias: 0, penalidades: ["Tarkov (informativo): giro -2%"],
       itens: [{ tipo: "item", item: { nome: "Atadura", descricao: "Cura", categoria: "cura", empilhavel: true, largura: 1, altura: 1, peso: 0.2 },
         quantidade: 1, x: 1, y: 2, rotacao: false }] },
     recebimentosChao: ["11111111-1111-4111-8111-111111111111"]
@@ -172,6 +172,9 @@ test("sincronização preserva peças modulares, colete, posições e recebiment
   assert.deepEqual(publicado.equipamentos, dados.equipamentos);
   const colete = JSON.parse(a.arquivos.get("rpg/equipamentos/Rigs/colete.json").bytes.toString());
   assert.equal(colete.reducaoDano, 25);
+  assert.equal(colete.categoriaPeso, "pesada");
+  assert.equal(colete.bonusPericias, 0);
+  assert.deepEqual(colete.penalidades, dados.inventario.rig.penalidades);
   assert.equal("itens" in colete, false);
   assert.equal("equipado" in colete, false);
   assert.equal(JSON.parse(a.arquivos.get("rpg/equipamentos/Itens/atadura.json").bytes.toString()).nome, "Atadura");

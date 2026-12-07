@@ -49,6 +49,10 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
           <label>Linhas <input class="mochila-linhas" type="number" min="1" max="20" step="1"></label>
           <label class="controle-armadura-colete" hidden>Armadura embutida <input class="colete-armadura" type="checkbox"></label>
           <label class="controle-reducao-colete" hidden>Redução de dano <input class="colete-reducao" type="number" min="0" step="1"></label>
+          <label class="controle-categoria-colete" hidden>Categoria da armadura
+            <select class="colete-categoria"><option value="leve">Leve</option><option value="normal">Normal</option><option value="pesada">Pesada</option></select>
+          </label>
+          <label class="controle-bonus-colete" hidden>Bônus de perícias (armadura leve) <input class="colete-bonus" type="number" min="0" step="1"></label>
           <label>Imagem <input class="mochila-imagem" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label>
           <button type="button" class="salvar-modelo-mochila">Salvar modelo</button>
         </div>
@@ -620,8 +624,12 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
     obter(".mochila-linhas").value = mochila ? mochila.linhas : 4;
     obter(".controle-armadura-colete").hidden = tipoAtual !== "rig";
     obter(".controle-reducao-colete").hidden = tipoAtual !== "rig";
+    obter(".controle-categoria-colete").hidden = tipoAtual !== "rig";
+    obter(".controle-bonus-colete").hidden = tipoAtual !== "rig";
     obter(".colete-armadura").checked = mochila ? Boolean(mochila.armaduraEmbutida) : true;
     obter(".colete-reducao").value = mochila && tipoAtual === "rig" ? mochila.reducaoDano : 0;
+    obter(".colete-categoria").value = mochila?.categoriaPeso || "normal";
+    obter(".colete-bonus").value = mochila?.bonusPericias || 0;
     obter(".mochila-imagem").value = "";
     modelo.open = !mochila;
   }
@@ -629,6 +637,8 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
   function renderizar() {
     const mochila = dados.mochila;
     const colete = dados.rig;
+    const cargaEquipada = inventarioFicha.carga(dados, equipamentos.coletar());
+    const penalidadesCarga = `Peso: -${cargaEquipada.passosPeso} passo(s) · Volume: -${cargaEquipada.passosVolume} passo(s)`;
     nomeEquipamentos.textContent = mochila ? mochila.nome : "Nenhuma mochila configurada";
     imagemEquipamentos.hidden = !mochila?.imagem;
     semImagem.hidden = Boolean(mochila?.imagem);
@@ -636,7 +646,7 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
     else imagemEquipamentos.removeAttribute("src");
     const resumoMochila = mochila && inventarioFicha.resumoContainer(mochila, "mochila");
     resumoEquipamentos.textContent = mochila
-      ? `${resumoMochila.peso.toLocaleString("pt-BR")} kg · Espaço: ${resumoMochila.ocupadas}/${resumoMochila.capacidade} células · ${mochila.equipado ? "Equipada" : "Desequipada"}`
+      ? `${resumoMochila.peso.toLocaleString("pt-BR")} kg · Espaço: ${resumoMochila.ocupadas}/${resumoMochila.capacidade} células · ${mochila.equipado ? "Equipada" : "Desequipada"} · Penalidades totais equipadas: ${penalidadesCarga}`
       : "Configure uma mochila para guardar itens.";
     atalhoMochila.hidden = !mochila?.equipado || !mochila.imagem;
     if (!atalhoMochila.hidden) atalhoMochila.firstElementChild.src = mochila.imagem;
@@ -650,7 +660,7 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
     else imagemColete.removeAttribute("src");
     const resumoRig = colete && inventarioFicha.resumoContainer(colete, "rig");
     resumoColete.textContent = colete
-      ? `${resumoRig.peso.toLocaleString("pt-BR")} kg · Espaço: ${resumoRig.ocupadas}/${resumoRig.capacidade} células · ${colete.equipado ? "Equipado" : "Desequipado"}${colete.armaduraEmbutida ? ` · Redução de Dano: ${colete.reducaoDano}` : ""}`
+      ? `${resumoRig.peso.toLocaleString("pt-BR")} kg · Espaço: ${resumoRig.ocupadas}/${resumoRig.capacidade} células · ${colete.equipado ? "Equipado" : "Desequipado"}${colete.armaduraEmbutida ? ` · Redução de Dano: ${colete.reducaoDano} · Armadura ${colete.categoriaPeso || "normal"}${colete.categoriaPeso === "leve" ? ` · Bônus de perícias: +${colete.bonusPericias || 0}` : colete.categoriaPeso === "pesada" ? " · Penalidade: -1 passo" : ""}` : ""} · Penalidades totais equipadas: ${penalidadesCarga}`
       : "Configure um colete tático para guardar itens.";
     atalhoColete.hidden = !colete?.equipado || !colete.imagem;
     if (!atalhoColete.hidden) atalhoColete.firstElementChild.src = colete.imagem;
@@ -800,9 +810,11 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
 
   function posicao(evento) {
     const retangulo = grade.getBoundingClientRect();
+    const celula = grade.querySelector(".celula-inventario");
+    const dimensoes = celula.getBoundingClientRect();
     return {
-      x: Math.floor((evento.clientX - retangulo.left + grade.scrollLeft) / 48),
-      y: Math.floor((evento.clientY - retangulo.top + grade.scrollTop) / 48)
+      x: Math.floor((evento.clientX - retangulo.left + grade.scrollLeft) / dimensoes.width),
+      y: Math.floor((evento.clientY - retangulo.top + grade.scrollTop) / dimensoes.height)
     };
   }
 
@@ -935,6 +947,10 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
       status.textContent = "Informe uma redução de dano inteira e não negativa.";
       return;
     }
+    if (tipoAtual === "rig" && (obter(".colete-bonus").value === "" || !obter(".colete-bonus").validity.valid)) {
+      status.textContent = "Informe um bônus de perícias inteiro e não negativo.";
+      return;
+    }
     const leitura = ++versaoLeitura;
     const botao = obter(".salvar-modelo-mochila");
     botao.disabled = true;
@@ -942,10 +958,12 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
       const imagem = await lerImagem(obter(".mochila-imagem").files[0]);
       if (leitura !== versaoLeitura) return;
       const novo = {
+        ...(dados[tipoAtual] || {}),
         nome: campos[0].value.trim(), descricao: obter(".mochila-descricao").value,
         peso: Number(campos[1].value), colunas: Number(campos[2].value), linhas: Number(campos[3].value),
         ...(imagem ? { imagem } : {}),
-        ...(tipoAtual === "rig" ? { armaduraEmbutida: obter(".colete-armadura").checked, reducaoDano: Number(obter(".colete-reducao").value) } : {})
+        ...(tipoAtual === "rig" ? { armaduraEmbutida: obter(".colete-armadura").checked, reducaoDano: Number(obter(".colete-reducao").value),
+          categoriaPeso: obter(".colete-categoria").value, bonusPericias: Number(obter(".colete-bonus").value) } : {})
       };
       alterar(inventarioFicha.trocarModelo(dados[tipoAtual], novo, tipoAtual));
       modelo.open = false;

@@ -93,7 +93,11 @@ const inventarioFicha = ((equipamentos) => {
         || typeof container.equipado !== "boolean" || !Array.isArray(container.itens)
         || !equipamentos.imagemValida(container.imagem)
         || (tipo === "rig" && (typeof container.armaduraEmbutida !== "boolean"
-          || !Number.isSafeInteger(container.reducaoDano) || container.reducaoDano < 0))) return false;
+          || !Number.isSafeInteger(container.reducaoDano) || container.reducaoDano < 0
+          || (container.categoriaPeso !== undefined && !["leve", "normal", "pesada"].includes(container.categoriaPeso))
+          || (container.bonusPericias !== undefined && (!Number.isSafeInteger(container.bonusPericias) || container.bonusPericias < 0))
+          || (container.penalidades !== undefined && (!Array.isArray(container.penalidades)
+            || !container.penalidades.every((valor) => typeof valor === "string")))))) return false;
     for (let i = 0; i < container.itens.length; i++) {
       const entrada = container.itens[i];
       if (!entrada || typeof entrada !== "object" || !["item", "arma", "armadura", "mochila", "rig"].includes(entrada.tipo)

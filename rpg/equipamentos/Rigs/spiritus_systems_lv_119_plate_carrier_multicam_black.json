@@ -1,0 +1,17 @@
+{
+  "nome": "Spiritus Systems LV-119 Plate Carrier (MultiCam Black)",
+  "descricao": "Classe própria: 3; placas padrão: Front - 5, Back - 5. Proteção própria: Thorax, Back. Classe máxima usada na ficha: 5.",
+  "peso": 5.1,
+  "colunas": 2,
+  "linhas": 4,
+  "armaduraEmbutida": true,
+  "reducaoDano": 25,
+  "imagem": "imagens/mochilas/rigs/Rig (1).png",
+  "categoriaPeso": "pesada",
+  "bonusPericias": 0,
+  "penalidades": [
+    "Tarkov (informativo): movimento -2%",
+    "Tarkov (informativo): giro -2%",
+    "Tarkov (informativo): ergonomia -1%"
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "nome": "Stich Profi Stich Defense mod.2 plate carrier (MultiCam)",
+  "descricao": "Classe própria: 3; placas padrão: Front - 6, Back - 6. Proteção própria: Thorax, Back, Sides. Classe máxima usada na ficha: 6.",
+  "peso": 2.71,
+  "colunas": 2,
+  "linhas": 4,
+  "armaduraEmbutida": true,
+  "reducaoDano": 30,
+  "imagem": "imagens/mochilas/rigs/Rig (18).png",
+  "categoriaPeso": "pesada",
+  "bonusPericias": 0,
+  "penalidades": [
+    "Tarkov (informativo): movimento -6%",
+    "Tarkov (informativo): giro -3%",
+    "Tarkov (informativo): ergonomia -1%"
+  ]
+}

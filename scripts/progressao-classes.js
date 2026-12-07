@@ -204,7 +204,12 @@ const progressaoClasses = (() => {
     20: "+2 ao bônus fixo, +1 dado, +1 nos bônus de teste e +3 à dificuldade.",
     30: "+4 ao bônus fixo, +1 dado, um passo no tipo, +1 nos bônus de teste e +6 à dificuldade.",
     40: "+6 ao bônus fixo, +2 dados, um passo no tipo, +2 nos bônus de teste e +6 à dificuldade.",
-    50: "+8 ao bônus fixo, +3 dados, dois passos no tipo, +2 nos bônus de teste e +8 à dificuldade."
+    50: "+8 ao bônus fixo, +3 dados, dois passos no tipo, +2 nos bônus de teste e +8 à dificuldade.",
+    60: "+10 ao bônus fixo, +4 dados, três passos no tipo, +3 nos bônus de teste e +10 à dificuldade.",
+    70: "+12 ao bônus fixo, +5 dados, três passos no tipo, +3 nos bônus de teste e +12 à dificuldade.",
+    80: "+14 ao bônus fixo, +6 dados, quatro passos no tipo, +4 nos bônus de teste e +14 à dificuldade.",
+    90: "+16 ao bônus fixo, +7 dados, quatro passos no tipo, +4 nos bônus de teste e +16 à dificuldade.",
+    100: "+18 ao bônus fixo, +8 dados, cinco passos no tipo, +5 nos bônus de teste e +18 à dificuldade."
   };
   const efeitosArquetipo = {
     marcial: { 10: "Marcial: +2 de dano em ataques.", 30: "Marcial: custo de pelo menos 2 PD reduzido em 1 PD, mínimo 1.",
@@ -241,7 +246,7 @@ const progressaoClasses = (() => {
     const selecionados = focos(classe, subclasse);
     return entradas.map((entrada) => ({
       ...entrada,
-      marcos: [10, 20, 30, 40, 50].map((marco) => [
+      marcos: [10, 20, 30, 40, 50, 60, 70, 80, 90, 100].map((marco) => [
         marco,
         [descricoesMarcos[marco], ...selecionados.map((foco) => efeitosArquetipo[foco][marco]).filter(Boolean),
           (efeitos[normalizar(entrada.nome)] || {})[marco]].filter(Boolean).join(" ")
@@ -263,12 +268,12 @@ const progressaoClasses = (() => {
     if (!referencia && !detalhes) return null;
     const resultado = combinar(structuredClone(referencia ? referencia.base : {}), detalhes || {});
     resultado.nome = nome;
-    const grau = Math.min(5, Math.max(0, Math.floor(Number(nivel) / 10)));
-    const bonusFixo = [0, 2, 2, 4, 6, 8][grau];
-    const bonusTeste = [0, 0, 1, 1, 2, 2][grau];
-    const bonusDificuldade = [0, 3, 3, 6, 6, 8][grau];
-    const bonusDados = [0, 0, 1, 1, 2, 3][grau];
-    const passos = [0, 0, 0, 1, 1, 2][grau];
+    const grau = Math.min(10, Math.max(0, Math.floor(Number(nivel) / 10)));
+    const bonusFixo = [0, 2, 2, 4, 6, 8, 10, 12, 14, 16, 18][grau];
+    const bonusTeste = [0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5][grau];
+    const bonusDificuldade = [0, 3, 3, 6, 6, 8, 10, 12, 14, 16, 18][grau];
+    const bonusDados = [0, 0, 1, 1, 2, 3, 4, 5, 6, 7, 8][grau];
+    const passos = [0, 0, 0, 1, 1, 2, 3, 3, 4, 4, 5][grau];
     const temArmadura = Number(resultado.bonusArmadura) > 0;
     const temResistencia = resultado.resistencia && String(resultado.resistencia.teste || "").trim()
       && resultado.resistencia.dificuldade !== undefined && resultado.resistencia.dificuldade !== "";

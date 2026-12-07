@@ -1,6 +1,6 @@
 # Progressão de classe e subclasse
 
-Cada habilidade mantém seus valores base dos níveis 1–9. O grau é `G = piso(nível / 10)`; a partir do nível 50, usa-se o último marco. Os valores da tabela são acréscimos **sobre a base**, não somas cumulativas entre linhas. Só evoluem os campos existentes e os efeitos ativos: uma habilidade sem dano, cura ou dados não ganha esses efeitos. A sequência dos dados é d6 → d8 → d10 → d12 → d14 → d16 → d18 → d20, limitada a d20.
+Cada habilidade mantém seus valores base dos níveis 1–9. O grau é `G = piso(nível / 10)`; a partir do nível 100, usa-se o último marco. Os valores da tabela são acréscimos **sobre a base**, não somas cumulativas entre linhas. Só evoluem os campos existentes e os efeitos ativos: uma habilidade sem dano, cura ou dados não ganha esses efeitos. A sequência dos dados é d6 → d8 → d10 → d12 → d14 → d16 → d18 → d20, limitada a d20.
 
 | Nível | Grau | Bônus fixo de dano, cura ou armadura | Quantidade de dados | Tipo | Bônus de perícia e atributo | Dificuldade |
 |---|---:|---:|---:|---|---:|---:|
@@ -9,7 +9,12 @@ Cada habilidade mantém seus valores base dos níveis 1–9. O grau é `G = piso
 | 20–29 | 2 | +2 | +1 | Base | +1 | +3 |
 | 30–39 | 3 | +4 | +1 | +1 passo | +1 | +6 |
 | 40–49 | 4 | +6 | +2 | +1 passo | +2 | +6 |
-| 50+ | 5+ | +8 | +3 | +2 passos | +2 | +8 |
+| 50–59 | 5 | +8 | +3 | +2 passos | +2 | +8 |
+| 60–69 | 6 | +10 | +4 | +3 passos | +3 | +10 |
+| 70–79 | 7 | +12 | +5 | +3 passos | +3 | +12 |
+| 80–89 | 8 | +14 | +6 | +4 passos | +4 | +14 |
+| 90–99 | 9 | +16 | +7 | +4 passos | +4 | +16 |
+| 100+ | 10+ | +18 | +8 | +5 passos | +5 | +18 |
 
 O aumento de três dados no nível 50 facilita cumprir a exigência de três dados iguais na margem crítica.
 

@@ -96,6 +96,8 @@ const equipamentosFicha = (() => {
         throw new Error("A redução de dano do colete é inválida.");
       }
       reducaoDano += colete.reducaoDano;
+      if (colete.categoriaPeso === "leve") bonusPericias += colete.bonusPericias || 0;
+      if (colete.categoriaPeso === "pesada") passosPenalidade += 1;
     }
     if (!Number.isSafeInteger(reducaoDano) || !Number.isSafeInteger(bonusPericias) || !Number.isFinite(pesoPecas)) {
       throw new Error("Os atributos das armaduras excedem o limite suportado.");
@@ -365,7 +367,7 @@ const equipamentosFicha = (() => {
   }
 
   async function carregarCatalogoDesbloqueado(tipo, buscar, validarItem, atualizar, armazenamento) {
-    const chaveCache = `catalogo-local-v1:${tipo}`;
+    const chaveCache = `catalogo-local-v2:${tipo}`;
     const cache = armazenamento && !atualizar ? await armazenamento.ler(chaveCache) : null;
     if (cache) {
       if (cache.versao !== 1 || !Array.isArray(cache.itens)) throw new Error("O catálogo local está inválido; atualize esta categoria.");
@@ -437,7 +439,7 @@ const equipamentosFicha = (() => {
 
   async function invalidarCacheCatalogo(tipo) {
     if (typeof armazenamentoFichas === "undefined") return;
-    const limpar = () => armazenamentoFichas.salvar(`catalogo-local-v1:${tipo}`, null);
+    const limpar = () => armazenamentoFichas.salvar(`catalogo-local-v2:${tipo}`, null);
     if (typeof navigator !== "undefined" && navigator.locks?.request) {
       await navigator.locks.request(`catalogo-fichas:${tipo}`, limpar);
     } else await limpar();

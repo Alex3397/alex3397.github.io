@@ -25,8 +25,8 @@
 }
 
 .atalhos-inventario-retrato button {
-  width: 58px;
-  height: 58px;
+  width: 86px;
+  height: 86px;
   padding: 3px;
   border: 1px solid #dfc06c;
   border-radius: 4px;
@@ -46,10 +46,12 @@
 
 .dialogo-inventario .menu-ficha-dialog-conteudo {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
 }
 
 .dialogo-inventario {
+  width: min(1400px, calc(100vw - 32px));
   scrollbar-width: thin;
   scrollbar-color: #b69a59 #211923;
 }
@@ -149,9 +151,10 @@
 }
 
 .grade-inventario {
+  --tamanho-celula-inventario: 144px;
   display: grid;
-  grid-template-columns: repeat(var(--colunas-inventario), 48px);
-  grid-template-rows: repeat(var(--linhas-inventario), 48px);
+  grid-template-columns: repeat(var(--colunas-inventario), var(--tamanho-celula-inventario));
+  grid-template-rows: repeat(var(--linhas-inventario), var(--tamanho-celula-inventario));
   width: max-content;
   max-width: 100%;
   overflow: auto;
@@ -171,7 +174,7 @@
   border: 1px solid #e2bc60;
   color: #fff3cf;
   background: #543526;
-  font-size: 11px !important;
+  font-size: 14px !important;
   overflow-wrap: anywhere;
   cursor: grab;
 }

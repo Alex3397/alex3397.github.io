@@ -21,7 +21,7 @@ O bonus só pode ser adicionado uma vez por rolagem, é usado o maior valor dos 
 
 ---
 
-## 2. Progressão de Nível (Nível 1 ao 50+)
+## 2. Progressão de Nível (Nível 1 ao 100+)
 
 Como a ficha possui **23 características** (3 atributos + 20 perícias) e **9 passos de evolução** por característica (`2 → 20`), existem **207 passos totais** para maximizar um personagem por completo.
 
@@ -30,10 +30,10 @@ Como a ficha possui **23 características** (3 atributos + 20 perícias) e **9 p
 * **Perícias:** Todas começam em **2**. O jogador recebe **5 passos** iniciais para distribuir (limite máximo de **6** no nível 1).
 
 ### Evolução por Nível (Nível 2 em diante)
-* **Perícias:** Ganha **+3 passos de perícia** a cada nível.
+* **Perícias:** Ganha **+2 passos de perícia** a cada nível.
 * **Atributos:** A cada **3 níveis** (níveis 3, 6, 9, 12...), o jogador recebe **+1 passo de atributo** adicional.
 
-> **Nota de Balanceamento (Nível 50+):** Com esse ritmo, ao alcançar o **Nível 50**, o personagem terá acumulado **171 passos** (~82% da ficha maximizada), permitindo ter vários atributos e perícias principais no **20 (6d20)** e ainda mantendo espaço para evoluir até o **Nível 61**, onde atinge o teto máximo do sistema.
+> **Nota de Balanceamento:** No nível 50, o personagem terá recebido 123 passos de atributos e perícias. Com distribuição adequada, pode maximizar as 23 características no nível 89; passos excedentes não ultrapassam o limite de 20.
 
 ---
 
@@ -69,6 +69,11 @@ $$\text{Sanidade} = (3 \times \text{Mente}) + (3 \times \text{Emoção}) + (2 \t
 | **Níveis 30 – 39** | +3 | 6x / 5x / 5x | 6x / 6x / 5x | 320 PV | 340 PD | +3 | 3 (Os 3 maiores dados) | 2 resultados iguais |
 | **Níveis 40 – 49** | +4 | 7x / 6x / 6x | 7x / 7x / 6x | 380 PV | 400 PD | +4 | 4 (Os 4 maiores dados) | 2 resultados iguais |
 | **Níveis 50 – 59** | +5 | 8x / 7x / 7x | 8x / 8x / 7x | 440 PV | 460 PD | +5 | 5 (Os 5 maiores dados) | 3 resultados iguais |
+| **Níveis 60 – 69** | +6 | 9x / 8x / 8x | 9x / 9x / 8x | 500 PV | 520 PD | +6 | 5 | 3 resultados iguais |
+| **Níveis 70 – 79** | +7 | 10x / 9x / 9x | 10x / 10x / 9x | 560 PV | 580 PD | +7 | 5 | 3 resultados iguais |
+| **Níveis 80 – 89** | +8 | 11x / 10x / 10x | 11x / 11x / 10x | 620 PV | 640 PD | +8 | 5 | 3 resultados iguais |
+| **Níveis 90 – 99** | +9 | 12x / 11x / 11x | 12x / 12x / 11x | 680 PV | 700 PD | +9 | 5 | 3 resultados iguais |
+| **Nível 100** | +10 | 13x / 12x / 12x | 13x / 13x / 12x | 740 PV | 760 PD | +10 | 5 | 3 resultados iguais |
 
 A partir do nível 60, a soma dos maiores dados permanece limitada a 5.
 

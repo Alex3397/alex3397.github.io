@@ -23,7 +23,8 @@ Antes de começar, exporte cópias das fichas. Para testar escrita no GitHub, us
 - [x] Abrir um recurso antigo com preço, verificar que o campo não aparece e salvar; conferir que o JSON atualizado não contém preço.
 - [x] Marcar e desmarcar um objeto pelo cartão e pelos detalhes; conferir o contador. A marcação não deve abrir o pop-up.
 - [x] Conferir que habilidades e rituais podem ser consultados, mas não podem ser enviados ao chão.
-- [x] Conferir que capacetes e pernas aparecem mesmo nas subpastas; rigs continuam em sua seção. Verificar os atributos provisórios dos modelos.
+- [x] Conferir que capacetes e pernas aparecem mesmo nas subpastas; rigs continuam em sua seção.
+- [ ] Conferir nomes, imagens, peso e redução de dano dos capacetes e rigs atualizados; verificar que os percentuais de Tarkov são apenas informativos e que a capacidade da grade continua editável.
 
 ### Mochila, colete e armaduras
 
@@ -32,6 +33,9 @@ Antes de começar, exporte cópias das fichas. Para testar escrita no GitHub, us
 - [ ] Trocar a mochila por uma maior e depois tentar uma menor que não comporte os itens: a troca menor deve ser recusada.
 - [x] Equipar peças de cabeça, tronco e pernas; conferir RD, bônus e penalidades. Guardar e equipar novamente uma arma e uma peça de armadura.
 - [x] Testar colete com armadura embutida: ele deve ocupar o tronco, mas permitir cabeça e pernas. Conferir que apenas itens permitidos entram no colete.
+- [ ] Testar rigs blindados leves e pesados nas rolagens e conferir os bônus e penalidades nos cartões da mochila e do rig.
+- [ ] Conferir as imagens maiores e a grade ampliada no computador e no celular; arrastar itens com o pop-up rolado.
+- [ ] Conferir a progressão de classe e subclasse nos níveis 60, 70, 80, 90 e 100.
 - [ ] Conferir peso, penalidades de volume e seus efeitos nas rolagens; desequipar só a mochila e verificar que o colete continua funcionando.
 - [ ] Buscar armas, armaduras, rituais, itens, mochilas e coletes no catálogo; trocar a seleção e conferir a prévia antes de adicionar.
 - [ ] Conferir nos cartões os bônus de perícia e as penalidades das armaduras leves e pesadas.

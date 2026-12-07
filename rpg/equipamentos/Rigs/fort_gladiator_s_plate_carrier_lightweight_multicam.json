@@ -1,0 +1,17 @@
+{
+  "nome": "FORT Gladiator-S plate carrier (Lightweight, MultiCam)",
+  "descricao": "Classe própria: 3; placas padrão: Front - 5, Back - 5. Proteção própria: Stomach, Thorax, Back. Classe máxima usada na ficha: 5.",
+  "peso": 2.77,
+  "colunas": 2,
+  "linhas": 3,
+  "armaduraEmbutida": true,
+  "reducaoDano": 25,
+  "imagem": "imagens/mochilas/rigs/Rig (19).png",
+  "categoriaPeso": "pesada",
+  "bonusPericias": 0,
+  "penalidades": [
+    "Tarkov (informativo): movimento -0.5%",
+    "Tarkov (informativo): giro -0.5%",
+    "Tarkov (informativo): ergonomia -0.5%"
+  ]
+}

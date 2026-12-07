@@ -16,7 +16,8 @@ const catalogoMestre = (() => {
     Rituais: ritual,
     Habilidades: ritual,
     Mochilas: { nome: "", descricao: "", peso: 1, colunas: 4, linhas: 4 },
-    Rigs: { nome: "", descricao: "", peso: 1, colunas: 2, linhas: 3, armaduraEmbutida: false, reducaoDano: 0 }
+    Rigs: { nome: "", descricao: "", peso: 1, colunas: 2, linhas: 3, armaduraEmbutida: false, reducaoDano: 0,
+      categoriaPeso: "normal", bonusPericias: 0, penalidades: [] }
   };
   const grupos = [
     ["Habilidades", "habilidades", "Habilidades"],
@@ -49,6 +50,7 @@ const catalogoMestre = (() => {
     incluir("Categoria de peso", item.categoriaPeso);
     incluir("Bônus de perícias", item.bonusPericias);
     if (Array.isArray(item.caracteristicas) && item.caracteristicas.length) incluir("Características", item.caracteristicas.join(", "));
+    if (!grupo && Array.isArray(item.penalidades) && item.penalidades.length) incluir("Penalidades", item.penalidades.join(", "));
     if (item.peso !== undefined) incluir("Peso", `${item.peso} kg`);
     if (item.largura !== undefined && item.altura !== undefined) incluir("Dimensões", `${item.largura} × ${item.altura} células`);
     if (item.colunas !== undefined && item.linhas !== undefined) incluir("Capacidade", `${item.colunas} × ${item.linhas} células`);
@@ -83,7 +85,10 @@ const catalogoMestre = (() => {
       throw new Error("Informe peso não negativo, entre 1 e 20 linhas e colunas e dimensões externas inteiras positivas.");
     }
     if (tipo === "Rigs" && (typeof item.armaduraEmbutida !== "boolean"
-        || !Number.isSafeInteger(item.reducaoDano) || item.reducaoDano < 0)) {
+        || !Number.isSafeInteger(item.reducaoDano) || item.reducaoDano < 0
+        || (item.categoriaPeso !== undefined && !["leve", "normal", "pesada"].includes(item.categoriaPeso))
+        || (item.bonusPericias !== undefined && (!Number.isSafeInteger(item.bonusPericias) || item.bonusPericias < 0))
+        || (item.penalidades !== undefined && (!Array.isArray(item.penalidades) || !item.penalidades.every((valor) => typeof valor === "string"))))) {
       throw new Error("Informe se o colete tático tem armadura embutida e sua redução de dano.");
     }
     const grupo = { Armas: "armas", Armaduras: "armaduras", Rituais: "rituais", Habilidades: "rituais" }[tipo];

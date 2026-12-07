@@ -1,0 +1,15 @@
+{
+  "nome": "Crye Precision AVS plate carrier (Tagilla Edition)",
+  "descricao": "Classe própria: 3; placas padrão: Front - 6, Back - 4. Proteção própria: Thorax, Back. Classe máxima usada na ficha: 6.",
+  "peso": 1.98,
+  "colunas": 2,
+  "linhas": 3,
+  "armaduraEmbutida": true,
+  "reducaoDano": 30,
+  "imagem": "imagens/mochilas/rigs/Rig (4).png",
+  "categoriaPeso": "pesada",
+  "bonusPericias": 0,
+  "penalidades": [
+    "Tarkov (informativo): ergonomia -2%"
+  ]
+}

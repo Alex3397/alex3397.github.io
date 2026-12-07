@@ -1,0 +1,19 @@
+{
+  "nome": "Vulkan-5 LShZ-5 bulletproof helmet (Flame)",
+  "descricao": "Classe máxima de Tarkov: 5. Proteção: Head top, Nape, Ears.",
+  "categoria": "Armadura pesada",
+  "slot": "cabeca",
+  "categoriaPeso": "pesada",
+  "bonusPericias": 0,
+  "equipada": false,
+  "reducaoDano": 25,
+  "caracteristicas": [],
+  "penalidades": [
+    "Tarkov (informativo): giro -2%",
+    "Tarkov (informativo): ergonomia -3%"
+  ],
+  "peso": 4.5,
+  "largura": 2,
+  "altura": 2,
+  "imagem": "imagens/armadura/capacetes/Capacete (10).png"
+}

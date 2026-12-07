@@ -76,7 +76,7 @@
         const linha = document.createElement("p");
         linha.className = "detalhe-habilidade detalhe-habilidade-amplo";
         const rotulo = document.createElement("strong");
-        rotulo.textContent = `Nível ${marco}${marco === 50 ? "+" : ""}:`;
+        rotulo.textContent = `Nível ${marco}${marco === 100 ? "+" : ""}:`;
         const texto = document.createElement("span");
         texto.textContent = descricao;
         linha.append(rotulo, texto);

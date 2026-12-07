@@ -95,7 +95,10 @@ const sincronizacaoFichas = (() => {
           largura: container.largura === undefined ? 2 : container.largura,
           altura: container.altura === undefined ? 2 : container.altura,
           ...(container.imagem === undefined ? {} : { imagem: container.imagem }),
-          ...(tipo === "rig" ? { armaduraEmbutida: container.armaduraEmbutida, reducaoDano: container.reducaoDano } : {}) };
+          ...(tipo === "rig" ? { armaduraEmbutida: container.armaduraEmbutida, reducaoDano: container.reducaoDano,
+            ...(container.categoriaPeso === undefined ? {} : { categoriaPeso: container.categoriaPeso }),
+            ...(container.bonusPericias === undefined ? {} : { bonusPericias: container.bonusPericias }),
+            ...(container.penalidades === undefined ? {} : { penalidades: container.penalidades }) } : {}) };
         inventario.trocarModelo(null, modelo, tipo);
         adicionar(pasta, modelo);
         for (const entrada of container.itens) {

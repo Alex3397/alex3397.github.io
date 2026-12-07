@@ -1,0 +1,17 @@
+{
+  "nome": "Ferro Concepts FCPC V5 Plate Carrier (Black Division)",
+  "descricao": "Classe própria: Thorax - 3, Back - 3, Sides - 4; placas padrão: Front - 5, Back - 5. Proteção própria: Thorax, Back, Sides. Classe máxima usada na ficha: 5.",
+  "peso": 5.3,
+  "colunas": 2,
+  "linhas": 3,
+  "armaduraEmbutida": true,
+  "reducaoDano": 25,
+  "imagem": "imagens/mochilas/rigs/Rig (29).png",
+  "categoriaPeso": "pesada",
+  "bonusPericias": 0,
+  "penalidades": [
+    "Tarkov (informativo): movimento -4%",
+    "Tarkov (informativo): giro -3%",
+    "Tarkov (informativo): ergonomia -1%"
+  ]
+}
