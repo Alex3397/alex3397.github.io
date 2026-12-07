@@ -2030,6 +2030,31 @@
           "retrato": "imagens/npcs/maya-v-lis-c-lum-6aded7d096a050222cd6b10e8982f6a81c32a7fba4c17e5fe0930865bdf4ea21.png"
         }
       ]
+    },
+    {
+      "id": "01277a7b-925d-45d4-87f1-84e59beb8736",
+      "tipo": "rig",
+      "item": {
+        "nome": "Crye Precision AVS plate carrier (Tagilla Edition)",
+        "descricao": "Classe própria: 3; placas padrão: Front - 6, Back - 4. Proteção própria: Thorax, Back. Classe máxima usada na ficha: 6.",
+        "peso": 1.98,
+        "colunas": 2,
+        "linhas": 3,
+        "armaduraEmbutida": true,
+        "reducaoDano": 30,
+        "imagem": "imagens/mochilas/rigs/Rig (4).png",
+        "categoriaPeso": "pesada",
+        "bonusPericias": 0,
+        "penalidades": [
+          "Tarkov (informativo): ergonomia -2%"
+        ],
+        "itens": [],
+        "largura": 2,
+        "altura": 2
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
     }
   ]
 }
