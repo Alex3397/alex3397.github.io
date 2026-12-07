@@ -5,7 +5,7 @@
   "colunas": 2,
   "linhas": 3,
   "armaduraEmbutida": true,
-  "reducaoDano": 25,
+  "reducaoDano": 50,
   "imagem": "imagens/mochilas/rigs/Rig (14).png",
   "categoriaPeso": "pesada",
   "bonusPericias": 0,
