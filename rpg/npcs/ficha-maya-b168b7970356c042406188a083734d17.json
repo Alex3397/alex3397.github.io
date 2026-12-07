@@ -39,7 +39,7 @@
     "vida-maxima": "740",
     "determinacao-atual": "760",
     "determinacao-maxima": "760",
-    "defesa": ""
+    "defesa": "30"
   },
   "dataLados": {
     "acrobacia": 20,
@@ -340,7 +340,26 @@
       "equipado": true,
       "itens": []
     },
-    "rig": null
+    "rig": {
+      "nome": "Crye Precision AVS plate carrier (Tagilla Edition)",
+      "descricao": "Classe própria: 3; placas padrão: Front - 6, Back - 4. Proteção própria: Thorax, Back. Classe máxima usada na ficha: 6.",
+      "peso": 1.98,
+      "colunas": 2,
+      "linhas": 3,
+      "armaduraEmbutida": true,
+      "reducaoDano": 30,
+      "imagem": "imagens/mochilas/rigs/Rig (4).png",
+      "categoriaPeso": "pesada",
+      "bonusPericias": 0,
+      "penalidades": [
+        "Tarkov (informativo): ergonomia -2%"
+      ],
+      "equipado": true,
+      "itens": []
+    },
+    "recebimentosChao": [
+      "a3fc1a59-b9e8-4cf3-bb5d-9b033163ec73"
+    ]
   },
   "retrato": "imagens/npcs/maya-v-lis-c-lum-6aded7d096a050222cd6b10e8982f6a81c32a7fba4c17e5fe0930865bdf4ea21.png",
   "fundo": null,
