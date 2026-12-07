@@ -14,17 +14,22 @@
         "reducaoDano": 6,
         "imagem": "imagens/mochilas/rigs/Rig (7).png"
       },
-      "reservado": null,
+      "reservado": {
+        "id": "remoto:npc:ficha-thrain-forja-eterea.json:343e5250-3345-406b-90f3-d18870bbb0bf",
+        "nome": "Thrain \nForja-etérea",
+        "retrato": "imagens/npcs/retrato-6c2bdd990e2bd5a70966458ca85c03b09bdbf4d642fc16cb017835567d5ce949.png"
+      },
       "retirado": false,
       "marcacoes": [
-        {
-          "id": "remoto:npc:ficha-lev-davidovich-bronstein.json:343e5250-3345-406b-90f3-d18870bbb0bf",
-          "nome": "Lev Davidovich \nBronstein"
-        },
         {
           "id": "remoto:npc:ficha-thrain-forja-eterea.json:343e5250-3345-406b-90f3-d18870bbb0bf",
           "nome": "Thrain \nForja-etérea",
           "retrato": "imagens/npcs/retrato-6c2bdd990e2bd5a70966458ca85c03b09bdbf4d642fc16cb017835567d5ce949.png"
+        },
+        {
+          "id": "remoto:npc:ficha-lev-davidovich-bronstein.json:343e5250-3345-406b-90f3-d18870bbb0bf",
+          "nome": "Lev Davidovich \nBronstein",
+          "retrato": "imagens/npcs/retrato-5d6e7a302b58b524b1777bb9a2da7a3edcc279c1f28f7743a37d18ffca0d4554.png"
         }
       ]
     },
@@ -41,12 +46,7 @@
       },
       "reservado": null,
       "retirado": false,
-      "marcacoes": [
-        {
-          "id": "remoto:npc:ficha-lev-davidovich-bronstein.json:343e5250-3345-406b-90f3-d18870bbb0bf",
-          "nome": "Lev Davidovich \nBronstein"
-        }
-      ]
+      "marcacoes": []
     },
     {
       "id": "63cbfcff-a6ea-4249-89a6-83b490cb2c00",
@@ -61,12 +61,7 @@
       },
       "reservado": null,
       "retirado": false,
-      "marcacoes": [
-        {
-          "id": "remoto:npc:ficha-lev-davidovich-bronstein.json:343e5250-3345-406b-90f3-d18870bbb0bf",
-          "nome": "Lev Davidovich \nBronstein"
-        }
-      ]
+      "marcacoes": []
     },
     {
       "id": "71a96def-e3b7-49f6-bc18-fdd901629a7b",
@@ -81,12 +76,7 @@
       },
       "reservado": null,
       "retirado": false,
-      "marcacoes": [
-        {
-          "id": "remoto:npc:ficha-lev-davidovich-bronstein.json:343e5250-3345-406b-90f3-d18870bbb0bf",
-          "nome": "Lev Davidovich \nBronstein"
-        }
-      ]
+      "marcacoes": []
     },
     {
       "id": "80155621-1d00-4624-9756-0f6c54252d5c",
@@ -101,12 +91,7 @@
       },
       "reservado": null,
       "retirado": false,
-      "marcacoes": [
-        {
-          "id": "remoto:npc:ficha-lev-davidovich-bronstein.json:343e5250-3345-406b-90f3-d18870bbb0bf",
-          "nome": "Lev Davidovich \nBronstein"
-        }
-      ]
+      "marcacoes": []
     },
     {
       "id": "f00eda4e-3b8e-4070-afb8-dd2dcc77f216",
@@ -121,12 +106,7 @@
       },
       "reservado": null,
       "retirado": false,
-      "marcacoes": [
-        {
-          "id": "remoto:npc:ficha-lev-davidovich-bronstein.json:343e5250-3345-406b-90f3-d18870bbb0bf",
-          "nome": "Lev Davidovich \nBronstein"
-        }
-      ]
+      "marcacoes": []
     },
     {
       "id": "58af4b9a-34c5-4ec3-86c7-4e404d91f95c",
@@ -141,12 +121,7 @@
       },
       "reservado": null,
       "retirado": false,
-      "marcacoes": [
-        {
-          "id": "remoto:npc:ficha-lev-davidovich-bronstein.json:343e5250-3345-406b-90f3-d18870bbb0bf",
-          "nome": "Lev Davidovich \nBronstein"
-        }
-      ]
+      "marcacoes": []
     },
     {
       "id": "08c1311f-e309-4c24-afc6-baf483530a39",
@@ -161,12 +136,7 @@
       },
       "reservado": null,
       "retirado": false,
-      "marcacoes": [
-        {
-          "id": "remoto:npc:ficha-lev-davidovich-bronstein.json:343e5250-3345-406b-90f3-d18870bbb0bf",
-          "nome": "Lev Davidovich \nBronstein"
-        }
-      ]
+      "marcacoes": []
     },
     {
       "id": "829b31b4-4665-48a1-a008-9460a020fc6b",
@@ -182,10 +152,6 @@
       "reservado": null,
       "retirado": false,
       "marcacoes": [
-        {
-          "id": "remoto:npc:ficha-lev-davidovich-bronstein.json:343e5250-3345-406b-90f3-d18870bbb0bf",
-          "nome": "Lev Davidovich \nBronstein"
-        },
         {
           "id": "remoto:npc:ficha-thrain-forja-eterea.json:343e5250-3345-406b-90f3-d18870bbb0bf",
           "nome": "Thrain \nForja-etérea",
@@ -206,12 +172,7 @@
       },
       "reservado": null,
       "retirado": false,
-      "marcacoes": [
-        {
-          "id": "remoto:npc:ficha-lev-davidovich-bronstein.json:343e5250-3345-406b-90f3-d18870bbb0bf",
-          "nome": "Lev Davidovich \nBronstein"
-        }
-      ]
+      "marcacoes": []
     },
     {
       "id": "6411f51c-96e5-4c80-8811-63218c5f3e3e",
@@ -226,12 +187,7 @@
       },
       "reservado": null,
       "retirado": false,
-      "marcacoes": [
-        {
-          "id": "remoto:npc:ficha-lev-davidovich-bronstein.json:343e5250-3345-406b-90f3-d18870bbb0bf",
-          "nome": "Lev Davidovich \nBronstein"
-        }
-      ]
+      "marcacoes": []
     },
     {
       "id": "55332512-f34c-4cf3-89ed-25ee43b4461d",
@@ -246,12 +202,7 @@
       },
       "reservado": null,
       "retirado": false,
-      "marcacoes": [
-        {
-          "id": "remoto:npc:ficha-lev-davidovich-bronstein.json:343e5250-3345-406b-90f3-d18870bbb0bf",
-          "nome": "Lev Davidovich \nBronstein"
-        }
-      ]
+      "marcacoes": []
     },
     {
       "id": "b982eea6-c508-4720-a78c-e6d298304a4d",
@@ -266,12 +217,7 @@
       },
       "reservado": null,
       "retirado": false,
-      "marcacoes": [
-        {
-          "id": "remoto:npc:ficha-lev-davidovich-bronstein.json:343e5250-3345-406b-90f3-d18870bbb0bf",
-          "nome": "Lev Davidovich \nBronstein"
-        }
-      ]
+      "marcacoes": []
     },
     {
       "id": "8fb1fd4e-c265-49f2-b1d9-cd6471aefb19",
@@ -286,12 +232,7 @@
       },
       "reservado": null,
       "retirado": false,
-      "marcacoes": [
-        {
-          "id": "remoto:npc:ficha-lev-davidovich-bronstein.json:343e5250-3345-406b-90f3-d18870bbb0bf",
-          "nome": "Lev Davidovich \nBronstein"
-        }
-      ]
+      "marcacoes": []
     },
     {
       "id": "bc941a0c-21a7-4c8c-a0f7-c1df233173e4",
@@ -306,12 +247,7 @@
       },
       "reservado": null,
       "retirado": false,
-      "marcacoes": [
-        {
-          "id": "remoto:npc:ficha-lev-davidovich-bronstein.json:343e5250-3345-406b-90f3-d18870bbb0bf",
-          "nome": "Lev Davidovich \nBronstein"
-        }
-      ]
+      "marcacoes": []
     },
     {
       "id": "b884c882-229b-46ac-80b1-a77269a0c89f",
@@ -351,17 +287,22 @@
         "reducaoDano": 8,
         "imagem": "imagens/mochilas/rigs/Rig (29).png"
       },
-      "reservado": null,
+      "reservado": {
+        "id": "remoto:npc:ficha-briar-folha-rubra.json:343e5250-3345-406b-90f3-d18870bbb0bf",
+        "nome": "Briar \nfolha-Rubra",
+        "retrato": "imagens/npcs/retrato-bd1df1b4ce2f1e5fb500f862ca16c39e68830936086009785d1075a8a0747cb8.png"
+      },
       "retirado": false,
       "marcacoes": [
-        {
-          "id": "remoto:npc:ficha-lev-davidovich-bronstein.json:343e5250-3345-406b-90f3-d18870bbb0bf",
-          "nome": "Lev Davidovich \nBronstein"
-        },
         {
           "id": "remoto:npc:ficha-thrain-forja-eterea.json:343e5250-3345-406b-90f3-d18870bbb0bf",
           "nome": "Thrain \nForja-etérea",
           "retrato": "imagens/npcs/retrato-6c2bdd990e2bd5a70966458ca85c03b09bdbf4d642fc16cb017835567d5ce949.png"
+        },
+        {
+          "id": "remoto:npc:ficha-briar-folha-rubra.json:343e5250-3345-406b-90f3-d18870bbb0bf",
+          "nome": "Briar \nfolha-Rubra",
+          "retrato": "imagens/npcs/retrato-bd1df1b4ce2f1e5fb500f862ca16c39e68830936086009785d1075a8a0747cb8.png"
         }
       ]
     }
