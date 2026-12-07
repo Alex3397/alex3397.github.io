@@ -337,7 +337,7 @@
       "colunas": 6,
       "linhas": 7,
       "imagem": "imagens/mochilas/costas/Ranch Blackjack.png",
-      "equipado": true,
+      "equipado": false,
       "itens": []
     },
     "rig": {
