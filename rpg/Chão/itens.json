@@ -357,6 +357,11 @@
         {
           "id": "remoto:npc:ficha-lev-davidovich-bronstein.json:343e5250-3345-406b-90f3-d18870bbb0bf",
           "nome": "Lev Davidovich \nBronstein"
+        },
+        {
+          "id": "remoto:npc:ficha-thrain-forja-eterea.json:343e5250-3345-406b-90f3-d18870bbb0bf",
+          "nome": "Thrain \nForja-etérea",
+          "retrato": "imagens/npcs/retrato-6c2bdd990e2bd5a70966458ca85c03b09bdbf4d642fc16cb017835567d5ce949.png"
         }
       ]
     }
