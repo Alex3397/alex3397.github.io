@@ -317,8 +317,12 @@
         "linhas": 5,
         "imagem": "imagens/mochilas/costas/COMM 3 BVS.png"
       },
-      "reservado": null,
-      "retirado": false,
+      "reservado": {
+        "id": "remoto:npc:ficha-briar-folha-rubra.json:343e5250-3345-406b-90f3-d18870bbb0bf",
+        "nome": "Briar \nfolha-Rubra",
+        "retrato": "imagens/npcs/retrato-bd1df1b4ce2f1e5fb500f862ca16c39e68830936086009785d1075a8a0747cb8.png"
+      },
+      "retirado": true,
       "marcacoes": [
         {
           "id": "remoto:npc:ficha-briar-folha-rubra.json:343e5250-3345-406b-90f3-d18870bbb0bf",
