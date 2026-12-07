@@ -10,5 +10,7 @@
   ],
   "penalidades": [],
   "peso": 2,
-  "preco": 0
+  "preco": 0,
+  "largura": 1,
+  "altura": 1
 }
