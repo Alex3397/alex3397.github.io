@@ -215,7 +215,6 @@
         ],
         "porcentagemRouboVida": 0,
         "peso": 3
-
       }
     ],
     "rituais": [
@@ -286,6 +285,22 @@
           "x": 4,
           "y": 4,
           "rotacao": false
+        },
+        {
+          "tipo": "item",
+          "item": {
+            "nome": "Pé de Cabra / Alicate de Corte",
+            "descricao": "Força portas, grades e correntes e também serve como arma improvisada.",
+            "categoria": "ferramenta",
+            "empilhavel": false,
+            "peso": 2.2,
+            "largura": 1,
+            "altura": 3
+          },
+          "quantidade": 1,
+          "x": 2,
+          "y": 0,
+          "rotacao": false
         }
       ]
     },
@@ -304,7 +319,8 @@
       "itens": []
     },
     "recebimentosChao": [
-      "b884c882-229b-46ac-80b1-a77269a0c89f"
+      "b884c882-229b-46ac-80b1-a77269a0c89f",
+      "bc941a0c-21a7-4c8c-a0f7-c1df233173e4"
     ]
   },
   "retrato": "imagens/npcs/retrato-5d6e7a302b58b524b1777bb9a2da7a3edcc279c1f28f7743a37d18ffca0d4554.png",
