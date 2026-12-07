@@ -8,9 +8,10 @@ Antes de começar, exporte cópias das fichas. Para testar escrita no GitHub, us
 
 ### Catálogo
 
-- [ ] Abrir o catálogo no computador e no celular; conferir se cada tipo aparece na seção correta, com sua imagem, e se habilidades sem imagem não mostram “Sem imagem”.
+- [ ] Abrir o catálogo no computador e no celular; conferir a moldura, o fundo transparente e as imagens completas em formatos horizontais e verticais. Verificar se cada tipo aparece na seção correta e se habilidades sem imagem não mostram “Sem imagem”.
 - [ ] Buscar por nome e filtrar por tipo; verificar que os resultados correspondem ao filtro.
 - [ ] Tocar/clicar na imagem, descrição e área vazia de um cartão para abrir os detalhes; fechar pelo botão e pela tecla Esc. Conferir os dados exibidos.
+- [ ] Recolher e expandir categorias; buscar e filtrar sem perder o estado. Editar dados de um recurso de teste, publicar com confirmação e verificar o arquivo original no GitHub. Simular alteração concorrente e conferir que não é substituída.
 - [ ] Marcar e desmarcar um objeto pelo cartão e pelos detalhes; conferir o contador. A marcação não deve abrir o pop-up.
 - [ ] Conferir que habilidades e rituais podem ser consultados, mas não podem ser enviados ao chão.
 - [ ] Conferir que capacetes e pernas aparecem mesmo nas subpastas; rigs continuam em sua seção. Verificar os atributos provisórios dos modelos.

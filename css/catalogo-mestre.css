@@ -7,23 +7,21 @@ body {
   padding: clamp(12px, 3vw, 24px);
   color: #f3efe8;
   background:
+    linear-gradient(rgba(8, 7, 12, 0.78), rgba(8, 7, 12, 0.78)),
     radial-gradient(ellipse at 20% 20%, rgba(130, 12, 31, 0.2), transparent 45%),
     url("../rpg/imagens/rituais/fundo-moldura.webp?v=5") center / 1000px 1000px,
     #08070c;
   font: 16px/1.5 "New Rocker", Georgia, serif;
 }
 
-main {
-  max-width: 1200px;
+main.ficha-moldura {
+  position: relative;
+  max-width: 1500px;
   margin: auto;
-  padding: clamp(18px, 4vw, 36px);
-  border: 1px solid #dfc06c;
-  background:
-    linear-gradient(rgba(12, 5, 13, 0.8), rgba(12, 5, 13, 0.8)),
-    radial-gradient(ellipse at 20% 5%, rgba(185, 0, 40, 0.25), transparent 42%),
-    url("../rpg/imagens/rituais/fundo-moldura.webp?v=5") center top / 1000px 1000px repeat,
-    #0b0810;
-  box-shadow: inset 0 0 12px 4px #530012, 0 0 15px #080509;
+  padding: clamp(28px, 4vw, 48px);
+  padding-block: max(32px, var(--tamanho-ritual-moldura));
+  border-radius: 24px;
+  background-color: transparent;
 }
 
 a, h1, h2, .editor-catalogo summary {
@@ -36,11 +34,9 @@ h1 {
 }
 
 .cabecalho-catalogo {
-  margin: 20px 0;
-  padding: clamp(20px, 4vw, 36px);
-  border: 1px solid rgba(223, 192, 108, 0.35);
-  border-radius: 8px;
-  background: linear-gradient(110deg, rgba(71, 12, 31, 0.9), rgba(17, 10, 22, 0.75));
+  margin: 24px 0;
+  padding-bottom: 20px;
+  border-bottom: 1px solid rgba(223, 192, 108, 0.35);
 }
 
 .cabecalho-catalogo h1 {
@@ -59,55 +55,123 @@ h1 {
   text-transform: uppercase;
 }
 
-main > section, .editor-catalogo {
+main > section, .editor-catalogo, .configuracao-catalogo {
   margin-top: 28px;
 }
 
-.editor-catalogo summary {
+.editor-catalogo summary, .configuracao-catalogo summary {
   cursor: pointer;
   font-size: 1.15em;
   font-weight: bold;
+  color: #dfc06c;
 }
 
-.editor-catalogo form {
+.editor-catalogo form, .configuracao-catalogo label {
+  display: block;
   margin-top: 16px;
 }
 
-.filtros-catalogo {
+.editor-catalogo form {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+}
+
+.vitrine-catalogo {
+  display: grid;
+  gap: 20px;
+}
+
+.filtros-catalogo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
   gap: 12px;
-  margin-bottom: 12px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(223, 192, 108, 0.3);
+}
+
+.barra-vitrine h2 {
+  margin: 0;
 }
 
 .filtros-catalogo label {
   display: grid;
   gap: 6px;
+  flex: 1 1 200px;
+}
+
+.filtros-catalogo button {
+  width: auto;
+}
+
+.conteudo-vitrine {
+  min-width: 0;
+}
+
+.barra-vitrine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.barra-vitrine p {
+  margin: 4px 0 0;
 }
 
 .cartoes-catalogo {
   display: grid;
-  gap: 18px;
+  gap: 28px;
 }
 
 .secao-catalogo {
   margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
 }
 
 .secao-catalogo > h3 {
-  margin: 0 0 10px;
+  margin: 0 0 16px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(223, 192, 108, 0.3);
   color: #dfc06c;
   font-size: 20px;
 }
 
+.alternar-secao-catalogo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+}
+
+.alternar-secao-catalogo span:last-child {
+  font-family: Arial, sans-serif;
+}
+
 .lista-catalogo {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
   align-items: stretch;
   gap: 14px;
 }
 
+.lista-catalogo[hidden] {
+  display: none;
+}
+
 .cartao-catalogo {
+  padding: 10px;
+  border-color: transparent;
+  background: rgba(16, 10, 23, 0.45);
+  box-shadow: none;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
@@ -124,13 +188,19 @@ main > section, .editor-catalogo {
 }
 
 .cartao-catalogo .imagem-equipamento {
+  position: relative;
   flex: none;
   width: 100%;
-  aspect-ratio: 4 / 3;
-  background: #100a17;
+  aspect-ratio: 1;
+  border: 0;
+  background: rgba(16, 10, 23, 0.45);
 }
 
 .cartao-catalogo .imagem-equipamento img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   object-fit: contain;
 }
 
@@ -170,15 +240,49 @@ main > section, .editor-catalogo {
   content: "";
 }
 
-.dialogo-detalhes-catalogo .menu-ficha-dialog-fechar {
-  width: auto;
-}
-
 #imagem-detalhes-catalogo {
   max-width: 100%;
   max-height: 240px;
   justify-self: center;
   object-fit: contain;
+}
+
+#conteudo-detalhes-catalogo {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+#conteudo-detalhes-catalogo label {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}
+
+#conteudo-detalhes-catalogo .campo-amplo-catalogo,
+#conteudo-detalhes-catalogo fieldset {
+  grid-column: 1 / -1;
+}
+
+#conteudo-detalhes-catalogo fieldset {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid #a48d59;
+}
+
+#conteudo-detalhes-catalogo textarea {
+  min-height: 76px;
+  font: inherit;
+}
+
+#conteudo-detalhes-catalogo input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  accent-color: #dfc06c;
 }
 
 .dialogo-detalhes-catalogo p {
@@ -201,7 +305,12 @@ main > section, .editor-catalogo {
   display: flex;
   align-items: center;
   gap: 8px;
-  width: fit-content;
+  width: 100%;
+  margin-top: 12px;
+  padding: 8px 10px;
+  border: 1px solid #a48d59;
+  border-radius: 4px;
+  background: #332422;
   cursor: pointer;
 }
 
@@ -254,4 +363,20 @@ button:disabled {
 
 #status, #status-catalogo, #status-chao {
   overflow-wrap: anywhere;
+}
+
+@media (max-width: 700px) {
+  main.ficha-moldura {
+    padding: 32px 22px;
+    padding-block: max(32px, var(--tamanho-ritual-moldura));
+  }
+
+  .filtros-catalogo label {
+    flex-basis: 140px;
+  }
+
+  .lista-catalogo {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 140px), 1fr));
+    gap: 10px;
+  }
 }

@@ -204,6 +204,37 @@ test("publicação do mestre confirma substituição e preserva alterações sim
   assert.equal(a.arquivos.get(caminho).bytes.toString(), "alteração simultânea");
 });
 
+test("edição do catálogo preserva o caminho original mesmo ao alterar o nome", async () => {
+  const a = ambiente();
+  const caminho = "rpg/equipamentos/Armaduras/Capacetes/elmo.json";
+  const anterior = { nome: "Elmo", peso: 1 };
+  a.definirArquivo(caminho, Buffer.from(JSON.stringify(anterior)));
+  const atualizado = { nome: "Elmo novo", peso: 2 };
+  let confirmado;
+  await a.motor.atualizarItemCatalogo("Armaduras", "Armaduras/Capacetes/elmo.json", anterior, atualizado, (arquivo) => {
+    confirmado = arquivo;
+    return true;
+  });
+  assert.equal(confirmado, caminho);
+  assert.deepEqual(JSON.parse(a.arquivos.get(caminho).bytes.toString()), atualizado);
+  assert.equal(a.arquivos.size, 1);
+});
+
+test("edição do catálogo recusa versões antigas, cancelamento e gravação concorrente", async () => {
+  const a = ambiente();
+  const caminho = "rpg/equipamentos/Mochilas/bolsa.json";
+  const anterior = { nome: "Bolsa", peso: 1 };
+  const atualizado = { nome: "Bolsa", peso: 2 };
+  a.definirArquivo(caminho, Buffer.from(JSON.stringify({ nome: "Bolsa", peso: 3 })));
+  await assert.rejects(a.motor.atualizarItemCatalogo("Mochilas", "Mochilas/bolsa.json", anterior, atualizado, () => true), /mudou no GitHub/);
+  assert.equal(a.requisicoes.filter((r) => r.opcoes.method === "PUT").length, 0);
+  a.definirArquivo(caminho, Buffer.from(JSON.stringify(anterior)));
+  await assert.rejects(a.motor.atualizarItemCatalogo("Mochilas", "Mochilas/bolsa.json", anterior, atualizado, () => false), /cancelada/);
+  a.antesDoPut(() => a.definirArquivo(caminho, Buffer.from("alteração simultânea")));
+  await assert.rejects(a.motor.atualizarItemCatalogo("Mochilas", "Mochilas/bolsa.json", anterior, atualizado, () => true), /HTTP 409/);
+  assert.equal(a.arquivos.get(caminho).bytes.toString(), "alteração simultânea");
+});
+
 test("confirma publicação, envia retrato antes da ficha e não reenvia versão inalterada", async () => {
   const a = ambiente();
   await a.armazenamento.salvar(id, ficha());

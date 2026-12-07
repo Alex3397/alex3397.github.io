@@ -118,7 +118,7 @@ test("instala mesmo quando o CSS repete URLs de fontes", async () => {
 
 test("busca imagens decorativas no cache antes da rede e baixa quando faltam", async () => {
   const a = ambiente();
-  const cache = await a.caches.open("site-v86");
+  const cache = await a.caches.open("site-v88");
   const url = "https://site.test/rpg/imagens/rituais/otimizados/ritual-01.webp";
   await cache.put(url, new Response("imagem salva"));
   async function buscar(endereco) {
@@ -318,7 +318,7 @@ test("não substitui retrato perdido do snapshot por uma imagem de outra versão
   });
   await a.atualizar();
   await (await a.caches.open("fichas-dados-v-retrato")).delete(url);
-  await (await a.caches.open("site-v86")).put(url, new Response("imagem de outra versão"));
+  await (await a.caches.open("site-v88")).put(url, new Response("imagem de outra versão"));
   a.semRede(true);
   let resposta;
   a.eventos.fetch({

@@ -78,8 +78,10 @@ const catalogoMestre = (() => {
     }
     if (["Mochilas", "Rigs"].includes(tipo) && (!Number.isFinite(item.peso) || item.peso < 0
         || !Number.isSafeInteger(item.colunas) || item.colunas < 1 || item.colunas > 20
-        || !Number.isSafeInteger(item.linhas) || item.linhas < 1 || item.linhas > 20)) {
-      throw new Error("Informe peso não negativo e entre 1 e 20 linhas e colunas.");
+        || !Number.isSafeInteger(item.linhas) || item.linhas < 1 || item.linhas > 20
+        || ["largura", "altura"].some((campo) => item[campo] !== undefined
+          && (!Number.isSafeInteger(item[campo]) || item[campo] < 1)))) {
+      throw new Error("Informe peso não negativo, entre 1 e 20 linhas e colunas e dimensões externas inteiras positivas.");
     }
     if (tipo === "Rigs" && (typeof item.armaduraEmbutida !== "boolean"
         || !Number.isSafeInteger(item.reducaoDano) || item.reducaoDano < 0)) {
@@ -170,12 +172,21 @@ if (typeof document !== "undefined") {
   const tituloDetalhes = document.querySelector("#titulo-detalhes-catalogo");
   const imagemDetalhes = document.querySelector("#imagem-detalhes-catalogo");
   const conteudoDetalhes = document.querySelector("#conteudo-detalhes-catalogo");
+  const formDetalhes = document.querySelector("#form-detalhes-catalogo");
+  const salvarDetalhes = document.querySelector("#salvar-detalhes-catalogo");
+  const statusDetalhes = document.querySelector("#status-detalhes-catalogo");
+  const tokenDetalhes = document.querySelector("#token-detalhes");
+  const fecharDetalhes = document.querySelector("#fechar-detalhes-catalogo");
   const selecionarDetalhes = document.querySelector("#selecionar-detalhes-chao");
   const avisoDetalhes = document.querySelector("#aviso-detalhes-chao");
   const selecionados = new Map();
   const marcadores = new Map();
+  const secoesRecolhidas = new Set();
   let recursos = [];
   let falhasPorTipo = new Map();
+  let recursoDetalhes;
+  let camposDetalhes = [];
+  let salvandoDetalhes = false;
   const validoGenerico = (item) => Boolean(item && typeof item === "object" && !Array.isArray(item)
     && typeof item.nome === "string" && item.nome.trim() && equipamentosFicha.imagemValida(item.imagem));
 
@@ -187,20 +198,100 @@ if (typeof document !== "undefined") {
     quantidadeChao.textContent = `${selecionados.size} item(ns) selecionado(s) para o chão.`;
   }
 
-  function abrirDetalhes(grupo, item, caminho) {
-    tituloDetalhes.textContent = item.nome;
+  const rotulos = {
+    nome: "Nome", descricao: "Descrição", imagem: "Caminho da imagem", peso: "Peso (kg)",
+    largura: "Largura (células)", altura: "Altura (células)", colunas: "Colunas", linhas: "Linhas",
+    categoria: "Categoria", categoriaPeso: "Categoria de peso", slot: "Espaço da armadura",
+    bonusPericias: "Bônus de perícias", reducaoDano: "Redução de dano", armaduraEmbutida: "Armadura embutida",
+    empilhavel: "Empilhável", equipada: "Equipada", pericia: "Perícia", alcance: "Alcance",
+    dano: "Dano", dados: "Dados", tipo: "Tipo", bonus: "Bônus", preco: "Preço",
+    propriedades: "Propriedades", propriedadesPossiveis: "Propriedades possíveis", caracteristicas: "Características",
+    penalidades: "Penalidades", porcentagemRouboVida: "Roubo de vida (%)", custo: "Custo",
+    resistencia: "Resistência", teste: "Teste", dificuldade: "Dificuldade", efeito: "Efeito",
+    duracao: "Duração", rodadas: "Rodadas", isDano: "Causa dano", isCura: "Cura",
+    quantidadeDadosDano: "Quantidade de dados de dano", quantidadeDadosCura: "Quantidade de dados de cura",
+    tipoDados: "Tipo de dado de dano", tipoDadosCura: "Tipo de dado de cura",
+    bonusArmadura: "Bônus de armadura", bonusDano: "Bônus de dano", bonusCura: "Bônus de cura",
+    bonusPericia: "Bônus de perícia", bonusAtributo: "Bônus de atributo"
+  };
+
+  function renderizarDetalhes() {
+    const { grupo, item, caminho } = recursoDetalhes;
+    tituloDetalhes.textContent = `Detalhes e edição — ${catalogoMestre.grupos.find(([nome]) => nome === grupo)[2]}`;
     imagemDetalhes.hidden = !item.imagem;
     imagemDetalhes.alt = item.nome;
     if (item.imagem) imagemDetalhes.src = item.imagem;
     else imagemDetalhes.removeAttribute("src");
     conteudoDetalhes.replaceChildren();
-    for (const [nome, valor] of catalogoMestre.detalhes(grupo, item, equipamentosFicha)) {
-      const linha = document.createElement("p");
-      const rotulo = document.createElement("strong");
-      rotulo.textContent = `${nome}: `;
-      linha.append(rotulo, document.createTextNode(valor));
-      conteudoDetalhes.append(linha);
+    camposDetalhes = [];
+    function adicionarCampos(objeto, destino, caminhoCampo = []) {
+      const entradas = Object.entries(objeto);
+      if (!caminhoCampo.length && !Object.hasOwn(objeto, "imagem")) entradas.push(["imagem", ""]);
+      for (const [chave, valor] of entradas) {
+        const caminhoAtual = [...caminhoCampo, chave];
+        const nome = rotulos[chave] || chave;
+        if (valor && typeof valor === "object" && !Array.isArray(valor)) {
+          const grupoCampos = document.createElement("fieldset");
+          const legenda = document.createElement("legend");
+          legenda.textContent = nome;
+          grupoCampos.append(legenda);
+          adicionarCampos(valor, grupoCampos, caminhoAtual);
+          destino.append(grupoCampos);
+          continue;
+        }
+        const label = document.createElement("label");
+        label.append(document.createTextNode(nome));
+        const complexo = Array.isArray(valor) || valor === null;
+        const amplo = complexo || ["descricao", "imagem", "efeito", "duracao"].includes(chave);
+        const opcoes = chave === "slot" ? [["cabeca", "Cabeça"], ["tronco", "Tronco"], ["pernas", "Pernas"]]
+          : chave === "categoriaPeso" ? [["leve", "Leve"], ["normal", "Normal"], ["pesada", "Pesada"]]
+          : chave === "categoria" && grupo === "Itens"
+            ? ["consumivel", "municao", "ritualistico", "ferramenta", "cura", "tatico"].map((opcao) => [opcao, opcao])
+            : null;
+        const campo = document.createElement(opcoes && opcoes.some(([opcao]) => opcao === valor) ? "select"
+          : amplo && chave !== "imagem" ? "textarea" : "input");
+        if (campo.tagName === "SELECT") {
+          for (const [opcao, texto] of opcoes) {
+            const elemento = document.createElement("option");
+            elemento.value = opcao;
+            elemento.textContent = texto;
+            campo.append(elemento);
+          }
+        }
+        if (amplo) label.className = "campo-amplo-catalogo";
+        campo.name = caminhoAtual.join(".");
+        if (campo.tagName === "INPUT") {
+          campo.type = typeof valor === "number" ? "number" : typeof valor === "boolean" ? "checkbox" : "text";
+          if (campo.type === "number") {
+            campo.step = "any";
+            campo.required = true;
+          }
+        }
+        if (typeof valor === "boolean") campo.checked = valor;
+        else campo.value = complexo ? JSON.stringify(valor, null, 2) : String(valor);
+        if (chave === "imagem" && caminhoCampo.length === 0) {
+          campo.addEventListener("change", () => {
+            const caminhoImagem = campo.value.trim();
+            if (!caminhoImagem) {
+              imagemDetalhes.hidden = true;
+              imagemDetalhes.removeAttribute("src");
+            } else if (equipamentosFicha.imagemValida(caminhoImagem)) {
+              imagemDetalhes.hidden = false;
+              imagemDetalhes.src = caminhoImagem;
+            }
+          });
+        }
+        if (complexo) {
+          const ajuda = document.createElement("small");
+          ajuda.textContent = "Formato JSON";
+          label.append(ajuda);
+        }
+        label.append(campo);
+        camposDetalhes.push({ caminho: caminhoAtual, campo, valor });
+        destino.append(label);
+      }
     }
+    adicionarCampos(item, conteudoDetalhes);
     const tipo = catalogoMestre.tiposChao[grupo];
     const valido = tipo && inventarioFicha.itemChaoValido(tipo, item);
     selecionarDetalhes.hidden = !valido;
@@ -208,17 +299,97 @@ if (typeof document !== "undefined") {
       : !valido ? "Este recurso não possui dados válidos para ser enviado ao chão." : "";
     selecionarDetalhes.textContent = selecionados.has(caminho) ? "Remover da seleção" : "Selecionar para o chão";
     selecionarDetalhes.onclick = () => {
-      selecionar(grupo, item, caminho, !selecionados.has(caminho));
+      selecionar(grupo, recursoDetalhes.item, caminho, !selecionados.has(caminho));
       selecionarDetalhes.textContent = selecionados.has(caminho) ? "Remover da seleção" : "Selecionar para o chão";
     };
+  }
+
+  function abrirDetalhes(grupo, item, caminho) {
+    recursoDetalhes = { grupo, item, caminho };
+    statusDetalhes.textContent = "";
+    tokenDetalhes.value = "";
+    renderizarDetalhes();
+    simbolosPopups.sortear(dialogoDetalhes);
     dialogoDetalhes.showModal();
   }
   imagemDetalhes.addEventListener("error", () => { imagemDetalhes.hidden = true; });
-  document.querySelector("#fechar-detalhes-catalogo").addEventListener("click", () => dialogoDetalhes.close());
+  fecharDetalhes.addEventListener("click", () => dialogoDetalhes.close());
+  dialogoDetalhes.addEventListener("close", () => { tokenDetalhes.value = ""; });
+  dialogoDetalhes.addEventListener("cancel", (evento) => {
+    if (salvandoDetalhes) evento.preventDefault();
+  });
   dialogoDetalhes.addEventListener("keydown", (evento) => {
     if (evento.key === "Escape") {
       evento.preventDefault();
-      dialogoDetalhes.close();
+      if (!salvandoDetalhes) dialogoDetalhes.close();
+    }
+  });
+
+  formDetalhes.addEventListener("submit", async (evento) => {
+    evento.preventDefault();
+    salvandoDetalhes = true;
+    salvarDetalhes.disabled = true;
+    fecharDetalhes.disabled = true;
+    selecionarDetalhes.disabled = true;
+    atualizarCatalogo.disabled = true;
+    publicarChao.disabled = true;
+    conteudoDetalhes.inert = true;
+    tokenDetalhes.readOnly = true;
+    try {
+      const { grupo, item, caminho } = recursoDetalhes;
+      const atualizado = structuredClone(item);
+      for (const { caminho: partes, campo, valor } of camposDetalhes) {
+        let novoValor;
+        if (typeof valor === "boolean") novoValor = campo.checked;
+        else if (typeof valor === "number") {
+          if (!campo.value.trim() || !Number.isFinite(campo.valueAsNumber)) throw new Error(`Informe um número válido em ${partes.join(".")}.`);
+          novoValor = campo.valueAsNumber;
+        } else if (Array.isArray(valor) || valor === null) {
+          try { novoValor = JSON.parse(campo.value); }
+          catch (erro) {
+            if (!(erro instanceof SyntaxError)) throw erro;
+            throw new Error(`JSON inválido em ${partes.join(".")}: ${erro.message}`);
+          }
+          if (Array.isArray(valor) && !Array.isArray(novoValor)) throw new Error(`${partes.join(".")} deve ser uma lista JSON.`);
+        } else novoValor = campo.value;
+        let destino = atualizado;
+        for (const parte of partes.slice(0, -1)) destino = destino[parte];
+        if (partes.length === 1 && partes[0] === "imagem" && !novoValor.trim()) delete destino.imagem;
+        else destino[partes[partes.length - 1]] = novoValor;
+      }
+      catalogoMestre.validar(grupo, atualizado, equipamentosFicha);
+      const credencial = tokenDetalhes.value.trim() || campoToken.value.trim() || sessionStorage.getItem(chaveToken);
+      if (!credencial) throw new Error("Informe um token do GitHub para salvar as alterações.");
+      sessionStorage.setItem(chaveToken, credencial);
+      campoToken.value = "";
+      tokenDetalhes.value = "";
+      statusDetalhes.textContent = "Verificando e publicando...";
+      const motor = sincronizacaoFichas.criar({ token: () => credencial, locks: navigator.locks });
+      await motor.atualizarItemCatalogo(grupo, caminho, item, atualizado, (arquivo) =>
+        confirm(`Substituir ${arquivo} no repositório público?`));
+      const recurso = recursos.find((entrada) => entrada.tipo === grupo && entrada.caminho === caminho);
+      if (recurso) recurso.item = atualizado;
+      recursoDetalhes.item = atualizado;
+      if (selecionados.has(caminho)) {
+        const tipoChao = catalogoMestre.tiposChao[grupo];
+        if (tipoChao && inventarioFicha.itemChaoValido(tipoChao, atualizado)) selecionados.set(caminho, { tipo: tipoChao, item: atualizado });
+        else selecionados.delete(caminho);
+      }
+      renderizarCatalogo();
+      renderizarDetalhes();
+      statusDetalhes.textContent = "Alterações salvas no GitHub.";
+    } catch (erro) {
+      statusDetalhes.textContent = `Não foi possível salvar: ${erro.message}`;
+    } finally {
+      salvandoDetalhes = false;
+      salvarDetalhes.disabled = false;
+      fecharDetalhes.disabled = false;
+      selecionarDetalhes.disabled = false;
+      atualizarCatalogo.disabled = false;
+      publicarChao.disabled = false;
+      conteudoDetalhes.inert = false;
+      tokenDetalhes.readOnly = false;
+      if (dialogoDetalhes.open) salvarDetalhes.focus();
     }
   });
 
@@ -295,9 +466,31 @@ if (typeof document !== "undefined") {
       secao.setAttribute("aria-labelledby", `catalogo-${grupo}`);
       const tituloSecao = document.createElement("h3");
       tituloSecao.id = `catalogo-${grupo}`;
-      tituloSecao.textContent = nomeGrupo;
       const lista = document.createElement("div");
       lista.className = "lista-catalogo";
+      lista.id = `lista-catalogo-${grupo}`;
+      const alternar = document.createElement("button");
+      alternar.type = "button";
+      alternar.className = "alternar-secao-catalogo";
+      alternar.setAttribute("aria-controls", lista.id);
+      const nome = document.createElement("span");
+      nome.textContent = nomeGrupo;
+      const indicador = document.createElement("span");
+      indicador.setAttribute("aria-hidden", "true");
+      function atualizarSecao() {
+        const expandida = !secoesRecolhidas.has(grupo);
+        lista.hidden = !expandida;
+        alternar.setAttribute("aria-expanded", String(expandida));
+        indicador.textContent = expandida ? "−" : "+";
+      }
+      alternar.addEventListener("click", () => {
+        if (secoesRecolhidas.has(grupo)) secoesRecolhidas.delete(grupo);
+        else secoesRecolhidas.add(grupo);
+        atualizarSecao();
+      });
+      alternar.append(nome, indicador);
+      tituloSecao.append(alternar);
+      atualizarSecao();
       secao.append(tituloSecao, lista);
       if (falhasPorTipo.has(grupo)) {
         const erro = document.createElement("p");

@@ -328,6 +328,46 @@ const sincronizacaoFichas = (() => {
         publicarCatalogo([{ pasta: pastaItem, nome, item }], confirmarSubstituicao));
     }
 
+    async function atualizarItemCatalogo(pastaItem, origem, anterior, item, confirmarSubstituicao) {
+      const pastas = ["Itens", "Armas", "Armaduras", "Rituais", "Habilidades", "Mochilas", "Rigs"];
+      const partes = typeof origem === "string" ? origem.split("/") : [];
+      const subpastaValida = partes.length === 2 || (pastaItem === "Armaduras" && partes.length === 3
+        && ["Capacetes", "Pernas", "Coletes"].includes(partes[1]));
+      if (!pastas.includes(pastaItem) || partes[0] !== pastaItem || !subpastaValida
+          || !/^[^/\\]+\.json$/i.test(partes[partes.length - 1])
+          || !anterior || typeof anterior !== "object" || !item || typeof item !== "object"
+          || typeof confirmarSubstituicao !== "function") {
+        throw new Error("O recurso ou o caminho original do catálogo é inválido.");
+      }
+      if (!locks || typeof locks.request !== "function") {
+        throw new Error("Este navegador não oferece proteção contra gravações simultâneas. Use um navegador atualizado.");
+      }
+      return locks.request("sincronizacao-fichas-github", async () => {
+        const arquivo = `rpg/equipamentos/${origem}`;
+        const info = await metadadosArquivo(arquivo);
+        if (!info || info.type !== "file" || !/^[a-f0-9]{40}$/i.test(info.sha)) {
+          throw new Error("O arquivo original não foi encontrado ou seus metadados são inválidos. Atualize o catálogo.");
+        }
+        const blob = await requisicao(`/git/blobs/${info.sha}`);
+        if (blob.encoding !== "base64" || typeof blob.content !== "string") {
+          throw new Error("O conteúdo remoto do recurso é ilegível.");
+        }
+        const bytesRemotos = bytesBase64(blob.content);
+        if (await hashGit(bytesRemotos) !== info.sha) throw new Error("O conteúdo remoto não corresponde à versão informada pelo GitHub.");
+        const remoto = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytesRemotos));
+        const canonico = (valor) => Array.isArray(valor) ? valor.map(canonico)
+          : valor && typeof valor === "object" ? Object.fromEntries(Object.keys(valor).sort().map((chave) => [chave, canonico(valor[chave])])) : valor;
+        if (JSON.stringify(canonico(remoto)) !== JSON.stringify(canonico(anterior))) {
+          throw new Error("O recurso mudou no GitHub desde o carregamento. Atualize o catálogo antes de editar.");
+        }
+        const bytes = new TextEncoder().encode(`${JSON.stringify(item, null, 2)}\n`);
+        if (await hashGit(bytes) === info.sha) return;
+        if (!await confirmarSubstituicao(arquivo)) throw new Error("Publicação cancelada; o arquivo existente foi preservado.");
+        const resultado = await gravar(arquivo, bytes, info.sha);
+        if (resultado.content?.sha !== await hashGit(bytes)) throw new Error(`O GitHub não confirmou o conteúdo de ${arquivo}.`);
+      });
+    }
+
     async function publicarRetrato(retrato, tipoFicha) {
       if (typeof retrato === "string" && /^imagensPersonagens\/[a-z0-9]+(?:-[a-z0-9]+)*\.png$/i.test(retrato)) {
         retrato = await baixarRetrato(retrato);
@@ -547,7 +587,7 @@ const sincronizacaoFichas = (() => {
       });
     }
 
-    return { executar, desativar, publicarItemCatalogo };
+    return { executar, desativar, publicarItemCatalogo, atualizarItemCatalogo };
   }
 
   return { criar, prepararCatalogo, base64, bytesBase64, hashGit };
