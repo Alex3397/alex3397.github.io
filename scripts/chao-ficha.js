@@ -210,6 +210,37 @@ const chaoFicha = ((sincronizacao, inventario) => {
         return dados;
       });
     }
+
+    async function retirarLote(ids, personagem) {
+      if (!identidadeValida(personagem) || !Array.isArray(ids) || !ids.length
+          || !ids.every(idValido) || new Set(ids).size !== ids.length) {
+        throw new Error("Personagem ou seleção de itens inválida.");
+      }
+      let recusados = [];
+      const dados = await alterar((atual) => {
+        migrarMarcacoes(atual);
+        recusados = [];
+        for (const id of ids) {
+          const entrada = atual.itens.find((item) => item.id === id);
+          let motivo;
+          if (!entrada) motivo = "não está mais no chão";
+          else if (entrada.retirado && entrada.reservado?.id === personagem.id) continue;
+          else if (entrada.retirado) motivo = "já foi retirado";
+          else if (!entrada.marcacoes.some((pessoa) => pessoa.id === personagem.id)) motivo = "não está marcado para este personagem";
+          else if (entrada.marcacoes.length > 1 && !entrada.reservado) motivo = "aguarda decisão do mestre";
+          else if (entrada.reservado && entrada.reservado.id !== personagem.id) motivo = "foi destinado a outro personagem";
+          if (motivo) {
+            recusados.push({ id, motivo });
+            continue;
+          }
+          entrada.reservado = structuredClone(entrada.marcacoes.find((pessoa) => pessoa.id === personagem.id));
+          entrada.retirado = true;
+        }
+        return atual;
+      });
+      return { dados, recusados };
+    }
+
     async function removerDisponiveis(ids) {
       if (!Array.isArray(ids) || !ids.length || !ids.every(idValido) || new Set(ids).size !== ids.length) {
         throw new Error("Selecione itens válidos do chão para remover.");
@@ -220,7 +251,7 @@ const chaoFicha = ((sincronizacao, inventario) => {
         return dados;
       });
     }
-    return { ler, adicionar, reservar, reservarLote, decidir, retirar, removerDisponiveis };
+    return { ler, adicionar, reservar, reservarLote, decidir, retirar, retirarLote, removerDisponiveis };
   }
   return { vazio, valido, criar, identidade, marcacoes };
 })(typeof module !== "undefined" && module.exports ? require("./sincronizacao-fichas.js") : sincronizacaoFichas,

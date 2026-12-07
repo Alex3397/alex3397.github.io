@@ -49,6 +49,25 @@
   gap: 10px;
 }
 
+.dialogo-inventario {
+  scrollbar-width: thin;
+  scrollbar-color: #b69a59 #211923;
+}
+
+.dialogo-inventario::-webkit-scrollbar {
+  width: 10px;
+}
+
+.dialogo-inventario::-webkit-scrollbar-track {
+  background: #211923;
+}
+
+.dialogo-inventario::-webkit-scrollbar-thumb {
+  border: 2px solid #211923;
+  border-radius: 8px;
+  background: #b69a59;
+}
+
 .dialogo-inventario button,
 .dialogo-inventario input,
 .dialogo-inventario textarea,

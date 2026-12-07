@@ -379,6 +379,28 @@ main > section, .editor-catalogo, .configuracao-catalogo {
   overflow-wrap: anywhere;
 }
 
+.imagem-detalhes-chao {
+  display: block;
+  max-width: 100%;
+  max-height: 240px;
+  object-fit: contain;
+  margin: 0 auto 12px;
+}
+
+.cartao-chao-mestre {
+  cursor: pointer;
+}
+
+.abrir-detalhes-chao {
+  display: grid;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+}
+
 .atributos-catalogo, .vazio-catalogo {
   color: #d3c7b1;
   font-size: 0.9em;

@@ -109,6 +109,47 @@ test("lote é atômico se um item tiver sido removido ou recolhido", async () =>
   assert.equal(chao.marcacoes((await motor.ler()).dados.itens[0]).length, 0);
 });
 
+test("retira em lote os itens permitidos e preserva disputas e comprovantes em resposta perdida", async () => {
+  const api = servidor();
+  const segundo = "22222222-2222-4222-8222-222222222222";
+  const terceiro = "33333333-3333-4333-8333-333333333333";
+  const ids = [id, segundo, terceiro];
+  const motor = chao.criar({ buscar: api.buscar, token: () => "teste", gerarId: () => ids.shift() });
+  await motor.adicionar([item, item, item]);
+  await motor.reservarLote(ana, [id, segundo, terceiro].map((id) => ({ id, marcar: true })));
+  await motor.reservar(segundo, bia);
+  await motor.removerDisponiveis([terceiro]);
+  api.perderResposta();
+  const resultado = await motor.retirarLote([id, segundo, terceiro], ana);
+  assert.equal(resultado.dados.itens.find((entrada) => entrada.id === id).reservado.id, ana.id);
+  assert.equal(resultado.dados.itens.find((entrada) => entrada.id === id).retirado, true);
+  assert.equal(resultado.dados.itens.find((entrada) => entrada.id === segundo).retirado, false);
+  assert.deepEqual(resultado.recusados.map((entrada) => entrada.id), [segundo, terceiro]);
+  assert.match(resultado.recusados[0].motivo, /mestre/);
+  const repeticao = await motor.retirarLote([id], ana);
+  assert.equal(repeticao.dados.itens.filter((entrada) => entrada.retirado).length, 1);
+  assert.deepEqual(repeticao.recusados, []);
+  await assert.rejects(motor.retirarLote([id, id], ana), /inválida/);
+});
+
+test("retirada em lote reavalia disputas concorrentes antes de gravar", async () => {
+  const api = servidor();
+  const motor = chao.criar({ buscar: api.buscar, token: () => "teste", gerarId: () => id });
+  await motor.adicionar([item]);
+  await motor.reservar(id, ana);
+  let concorrer = true;
+  const jogador = chao.criar({ token: () => "teste", buscar: async (url, opcoes) => {
+    if (opcoes.method === "PUT" && concorrer) {
+      concorrer = false;
+      await motor.reservar(id, bia);
+    }
+    return api.buscar(url, opcoes);
+  } });
+  const resultado = await jogador.retirarLote([id], ana);
+  assert.match(resultado.recusados[0].motivo, /mestre/);
+  assert.equal((await motor.ler()).dados.itens[0].retirado, false);
+});
+
 test("limpeza concorrente preserva itens novos e item recolhido antes da gravação", async () => {
   const api = servidor();
   const ids = [id, "22222222-2222-4222-8222-222222222222", "33333333-3333-4333-8333-333333333333"];

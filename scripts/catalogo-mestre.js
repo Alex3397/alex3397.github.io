@@ -145,6 +145,36 @@ if (typeof document !== "undefined") {
   const fecharDetalhes = document.querySelector("#fechar-detalhes-catalogo");
   const selecionarDetalhes = document.querySelector("#selecionar-detalhes-chao");
   const avisoDetalhes = document.querySelector("#aviso-detalhes-chao");
+  const detalhesChao = document.createElement("dialog");
+  detalhesChao.className = "menu-ficha-dialog dialogo-detalhes-catalogo";
+  detalhesChao.setAttribute("aria-labelledby", "titulo-detalhes-chao");
+  detalhesChao.innerHTML = '<div class="menu-ficha-dialog-conteudo"><button type="button" class="menu-ficha-dialog-fechar" aria-label="Fechar detalhes">×</button><h2 id="titulo-detalhes-chao"></h2><div class="dados-detalhes-chao"></div></div>';
+  document.body.append(detalhesChao);
+  detalhesChao.querySelector("button").addEventListener("click", () => detalhesChao.close());
+
+  function abrirDetalhesChao(entrada) {
+    const grupo = { item: "Itens", arma: "Armas", armadura: "Armaduras", mochila: "Mochilas", rig: "Rigs" }[entrada.tipo || "item"];
+    detalhesChao.querySelector("h2").textContent = entrada.item.nome;
+    const conteudo = detalhesChao.querySelector(".dados-detalhes-chao");
+    conteudo.replaceChildren();
+    if (entrada.item.imagem) {
+      const imagem = document.createElement("img");
+      imagem.className = "imagem-detalhes-chao";
+      imagem.src = entrada.item.imagem;
+      imagem.alt = entrada.item.nome;
+      imagem.addEventListener("error", () => { imagem.hidden = true; });
+      conteudo.append(imagem);
+    }
+    for (const [rotulo, valor] of catalogoMestre.detalhes(grupo, entrada.item, equipamentosFicha)) {
+      const linha = document.createElement("p");
+      const titulo = document.createElement("strong");
+      titulo.textContent = `${rotulo}: `;
+      linha.append(titulo, document.createTextNode(valor));
+      conteudo.append(linha);
+    }
+    simbolosPopups.sortear(detalhesChao);
+    detalhesChao.showModal();
+  }
   const selecionados = new Map();
   const marcadores = new Map();
   const secoesRecolhidas = new Set(catalogoMestre.grupos.map(([grupo]) => grupo));
@@ -705,6 +735,14 @@ if (typeof document !== "undefined") {
       for (const entrada of disponiveis) {
         const bloco = document.createElement("section");
         bloco.className = "item-equipamento cartao-chao-mestre";
+        bloco.addEventListener("click", (evento) => {
+          if (!evento.target.closest("button")) abrirDetalhesChao(entrada);
+        });
+        const abrir = document.createElement("button");
+        abrir.type = "button";
+        abrir.className = "abrir-detalhes-chao";
+        abrir.setAttribute("aria-label", `Ver detalhes de ${entrada.item.nome}`);
+        abrir.addEventListener("click", () => abrirDetalhesChao(entrada));
         const figura = document.createElement("div");
         figura.className = "imagem-equipamento";
         if (entrada.item.imagem) {
@@ -719,7 +757,8 @@ if (typeof document !== "undefined") {
         const pessoas = chaoFicha.marcacoes(entrada);
         const marcacoes = document.createElement("p");
         marcacoes.textContent = pessoas.length ? `Marcado por: ${pessoas.map((pessoa) => pessoa.nome).join(", ")}` : "Disponível";
-        bloco.append(figura, titulo, marcacoes);
+        abrir.append(figura, titulo);
+        bloco.append(abrir, marcacoes);
         const remover = document.createElement("button");
         remover.type = "button";
         remover.textContent = "Remover do chão";

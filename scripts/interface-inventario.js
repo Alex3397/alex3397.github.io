@@ -89,6 +89,10 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
         <button type="button" class="enviar-marcacoes" disabled>Enviar marcações agora</button>
         <button type="button" class="descartar-marcacoes" disabled>Descartar alterações pendentes</button>
         <p class="contagem-marcacoes" aria-live="polite"></p>
+        <button type="button" class="pegar-tudo-chao">Pegar tudo que marquei</button>
+        <button type="button" class="enviar-retiradas" disabled>Pegar agora</button>
+        <button type="button" class="descartar-retiradas" disabled>Cancelar retiradas pendentes</button>
+        <p class="contagem-retiradas" aria-live="polite"></p>
         <ul class="lista-chao"></ul>
         <p class="status-chao-inventario" role="status" aria-live="polite" tabindex="0"></p>
       </section>
@@ -124,6 +128,153 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
   let personagemMarcacoes = null;
   let prazoMarcacoes = 0;
   let temporizadorMarcacoes = null;
+  const retiradasPendentes = new Map();
+  let personagemRetiradas = null;
+  let prazoRetiradas = 0;
+  let temporizadorRetiradas = null;
+
+  function atualizarContagemRetiradas() {
+    const total = retiradasPendentes.size;
+    obter(".enviar-retiradas").disabled = !total || ocupacaoChao;
+    obter(".descartar-retiradas").disabled = !total || ocupacaoChao;
+    obter(".pegar-tudo-chao").disabled = ocupacaoChao;
+    obter(".contagem-retiradas").textContent = !total ? ""
+      : prazoRetiradas ? `${total} retirada(s) pendente(s) · envio em ${Math.max(0, Math.ceil((prazoRetiradas - Date.now()) / 1000))} s.`
+        : `${total} retirada(s) pendente(s); use Pegar agora para tentar novamente.`;
+  }
+
+  function pararContagemRetiradas() {
+    clearInterval(temporizadorRetiradas);
+    temporizadorRetiradas = null;
+    prazoRetiradas = 0;
+    atualizarContagemRetiradas();
+  }
+
+  function enfileirarRetiradas(entradas) {
+    if (ocupacaoChao) return;
+    try {
+      const personagem = identidadeChao();
+      if (!personagem || !personagem.nome.trim()) throw new Error("Salve e nomeie o personagem antes de interagir com o chão.");
+      if (personagemRetiradas && personagemRetiradas !== personagem.id) throw new Error("O personagem mudou; cancele as retiradas pendentes.");
+      if (!entradas.length) throw new Error("Não há itens marcados para este personagem.");
+      for (const entrada of entradas) retiradasPendentes.set(entrada.id, tipoAtual);
+      personagemRetiradas = personagem.id;
+      pararContagemRetiradas();
+      prazoRetiradas = Date.now() + 15000;
+      atualizarContagemRetiradas();
+      renderizarChao();
+      temporizadorRetiradas = setInterval(() => {
+        atualizarContagemRetiradas();
+        if (Date.now() >= prazoRetiradas) enviarRetiradas();
+      }, 250);
+    } catch (erro) {
+      obter(".status-chao-inventario").textContent = erro.message;
+    }
+  }
+
+  async function enviarRetiradas() {
+    if (ocupacaoChao || !retiradasPendentes.size) return;
+    pararContagemRetiradas();
+    const mensagem = obter(".status-chao-inventario");
+    if (marcacoesPendentes.size) {
+      await enviarMarcacoes();
+      if (marcacoesPendentes.size) {
+        mensagem.textContent += " As retiradas continuam pendentes.";
+        return;
+      }
+    }
+    ocupacaoChao = true;
+    versaoChao += 1;
+    versaoLeitura += 1;
+    conteudo.inert = modelo.inert = true;
+    obter(".fechar-inventario").disabled = true;
+    atualizarContagem();
+    atualizarContagemRetiradas();
+    renderizarChao();
+    mensagem.textContent = "Recolhendo itens...";
+    try {
+      const personagem = identidadeChao();
+      if (!personagem || personagem.id !== personagemRetiradas) throw new Error("O personagem mudou; cancele as retiradas pendentes.");
+      let simulado = structuredClone(dados);
+      const candidatos = [];
+      const falhas = [];
+      let recolhidos = 0;
+      for (const [id, destino] of retiradasPendentes) {
+        const entrada = itensChao.find((item) => item.id === id);
+        const nome = entrada?.item.nome || id;
+        try {
+          if (!entrada) throw new Error("não está mais no chão");
+          const pessoas = chaoFicha.marcacoes(entrada);
+          if (entrada.retirado && entrada.reservado?.id !== personagem.id) throw new Error("já foi retirado");
+          if (!pessoas.some((pessoa) => pessoa.id === personagem.id)) throw new Error("não está marcado para este personagem");
+          if (!entrada.retirado && pessoas.length > 1 && !entrada.reservado) throw new Error("aguarda decisão do mestre");
+          if (entrada.reservado && entrada.reservado.id !== personagem.id) throw new Error("foi destinado a outro personagem");
+          simulado = inventarioFicha.receberDoChao(simulado, entrada, destino);
+          candidatos.push({ id, destino, nome });
+        } catch (erro) {
+          falhas.push(`${nome}: ${erro.message}`);
+        }
+      }
+      if (candidatos.length) {
+        const resultado = await motorChao.retirarLote(candidatos.map((entrada) => entrada.id), personagem);
+        itensChao = resultado.dados.itens;
+        const recusados = new Map(resultado.recusados.map(({ id, motivo }) => [id, motivo]));
+        let novos = dados;
+        for (const candidato of candidatos) {
+          if (recusados.has(candidato.id)) {
+            falhas.push(`${candidato.nome}: ${recusados.get(candidato.id)}`);
+            continue;
+          }
+          const retirada = itensChao.find((item) => item.id === candidato.id);
+          novos = inventarioFicha.receberDoChao(novos, retirada, candidato.destino);
+          recolhidos++;
+        }
+        dados = novos;
+        renderizar();
+        aoAlterar();
+        retiradasPendentes.clear();
+        personagemRetiradas = null;
+        if (!await salvarAgora()) throw new Error("Itens reservados no GitHub, mas a ficha não pôde ser salva. Salve a ficha ou recupere os itens no chão.");
+      } else {
+        retiradasPendentes.clear();
+        personagemRetiradas = null;
+      }
+      mensagem.textContent = `${recolhidos} item(ns) recolhido(s).${falhas.length ? ` Não recolhidos: ${falhas.join("; ")}.` : ""}`;
+    } catch (erro) {
+      mensagem.textContent = `Não foi possível concluir as retiradas: ${erro.message}${retiradasPendentes.size ? " As retiradas continuam pendentes." : ""}`;
+    } finally {
+      ocupacaoChao = false;
+      conteudo.inert = modelo.inert = false;
+      obter(".fechar-inventario").disabled = false;
+      atualizarContagem();
+      atualizarContagemRetiradas();
+      renderizarChao();
+    }
+  }
+
+  obter(".pegar-tudo-chao").addEventListener("click", () => {
+    try {
+      const personagem = identidadeChao();
+      if (!personagem) throw new Error("Salve e nomeie o personagem antes de interagir com o chão.");
+      enfileirarRetiradas(itensChao.filter((entrada) => {
+        const minha = marcacoesPendentes.has(entrada.id) ? marcacoesPendentes.get(entrada.id)
+          : chaoFicha.marcacoes(entrada).some((pessoa) => pessoa.id === personagem.id);
+        return minha && (!entrada.retirado || (entrada.reservado?.id === personagem.id
+          && !(dados.recebimentosChao || []).includes(entrada.id)));
+      }));
+    } catch (erro) {
+      obter(".status-chao-inventario").textContent = erro.message;
+    }
+  });
+  obter(".enviar-retiradas").addEventListener("click", enviarRetiradas);
+  obter(".descartar-retiradas").addEventListener("click", () => {
+    if (ocupacaoChao) return;
+    retiradasPendentes.clear();
+    personagemRetiradas = null;
+    pararContagemRetiradas();
+    renderizarChao();
+    obter(".status-chao-inventario").textContent = "Retiradas pendentes canceladas.";
+  });
 
   function atualizarContagem() {
     const pendentes = marcacoesPendentes.size;
@@ -208,6 +359,7 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
     ocupacaoChao = true;
     versaoChao += 1;
     atualizarContagem();
+    atualizarContagemRetiradas();
     renderizarChao();
     const mensagem = obter(".status-chao-inventario");
     mensagem.textContent = "Enviando marcações...";
@@ -227,6 +379,7 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
     } finally {
       ocupacaoChao = false;
       atualizarContagem();
+      atualizarContagemRetiradas();
       renderizarChao();
     }
   }
@@ -240,7 +393,7 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
     obter(".status-chao-inventario").textContent = "Alterações pendentes descartadas.";
   });
   window.addEventListener("beforeunload", (evento) => {
-    if (marcacoesPendentes.size || ocupacaoChao) {
+    if (marcacoesPendentes.size || retiradasPendentes.size || ocupacaoChao) {
       evento.preventDefault();
       evento.returnValue = "";
     }
@@ -271,6 +424,12 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
       linha.classList.toggle("item-chao-marcado", pessoas.length > 0);
       if (pendente !== undefined) {
         linha.dataset.pendente = "true";
+      }
+      if (retiradasPendentes.has(entrada.id)) {
+        const aviso = document.createElement("p");
+        aviso.className = "aviso-item-chao";
+        aviso.textContent = `Retirada pendente para ${retiradasPendentes.get(entrada.id) === "rig" ? "o colete" : "a mochila"}.`;
+        linha.append(aviso);
       }
       const figura = document.createElement("div");
       figura.className = "figura-item-chao";
@@ -335,19 +494,19 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
         const pegar = document.createElement("button");
         pegar.type = "button";
         pegar.textContent = tipoAtual === "rig" ? "Pegar no colete" : "Pegar na mochila";
-        pegar.disabled = ocupacaoChao || !minhaConfirmada || pendente !== undefined
+        pegar.disabled = ocupacaoChao || retiradasPendentes.has(entrada.id) || pendente === false
           || (pessoas.length > 1 && (!entrada.reservado || entrada.reservado.id !== personagem.id));
-        pegar.addEventListener("click", () => agirNoChao(entrada, "pegar"));
+        pegar.addEventListener("click", () => enfileirarRetiradas([entrada]));
         linha.append(desmarcar, pegar);
         if (["mochila", "rig"].includes(entrada.tipo) && !dados[entrada.tipo]) {
           const equipar = document.createElement("button");
           equipar.type = "button";
           equipar.textContent = `Equipar ${entrada.tipo === "rig" ? "colete" : "mochila"}`;
-          equipar.disabled = pegar.disabled;
+          equipar.disabled = pegar.disabled || !minhaConfirmada || pendente !== undefined;
           equipar.addEventListener("click", () => agirNoChao(entrada, "equipar"));
           linha.append(equipar);
         }
-        if (!pegar.disabled) {
+        if (!pegar.disabled && minhaConfirmada && pendente === undefined) {
           figura.draggable = true;
           figura.addEventListener("dragstart", (evento) => {
             arrastandoChao = entrada;
@@ -402,6 +561,8 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
     conteudo.inert = true;
     modelo.inert = true;
     obter(".fechar-inventario").disabled = true;
+    atualizarContagem();
+    atualizarContagemRetiradas();
     renderizarChao();
     try {
       const personagem = identidadeChao();
@@ -429,6 +590,8 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
       conteudo.inert = false;
       modelo.inert = false;
       obter(".fechar-inventario").disabled = false;
+      atualizarContagem();
+      atualizarContagemRetiradas();
       renderizarChao();
       if (dialogo.open) {
         const texto = mensagem.textContent;

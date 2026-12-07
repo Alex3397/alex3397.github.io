@@ -2512,7 +2512,8 @@
 }
 
 .dialogo-habilidade .conteudo-habilidade > select,
-.dialogo-habilidade .conteudo-habilidade > button {
+.dialogo-habilidade .conteudo-habilidade > button,
+.dialogo-habilidade .previa-habilidade-repositorio {
   grid-column: 1 / -1;
 }
 

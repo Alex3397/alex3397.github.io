@@ -132,6 +132,71 @@ test("busca direta deduplica nomes e expõe falhas em vez de tratar como arquivo
   await assert.rejects(habilidades.buscarDiretamente("Luz azul", async () => { throw new Error("rede indisponível"); }), /rede indisponível/);
 });
 
+test("mostra detalhes da habilidade selecionada e ignora resposta atrasada de seleção anterior", async () => {
+  class Elemento {
+    constructor() { this.children = []; this.listeners = {}; this.dataset = {}; this.value = ""; this.classList = { add() {} }; }
+    append(...filhos) { this.children.push(...filhos); }
+    prepend(...filhos) { this.children.unshift(...filhos); }
+    replaceChildren() { this.children = []; }
+    add(filho) { this.children.push(filho); }
+    addEventListener(tipo, funcao) { this.listeners[tipo] = funcao; }
+    setAttribute() {}
+    showModal() { this.open = true; }
+    close() { this.open = false; }
+    dispatchEvent() {}
+    querySelectorAll() { return []; }
+  }
+  const titulo = new Elemento();
+  const conteudo = new Elemento();
+  const status = new Elemento();
+  const dialogo = new Elemento();
+  dialogo.querySelector = (seletor) => ({ h2: titulo, ".conteudo-habilidade": conteudo,
+    ".menu-ficha-dialog-status": status, button: new Elemento() })[seletor];
+  const entradas = { nome: new Elemento(), custo: new Elemento(), descricao: new Elemento() };
+  const acoes = new Elemento();
+  const item = new Elemento();
+  item.querySelector = (seletor) => seletor.startsWith(".nome") ? entradas.nome
+    : seletor.startsWith(".custo") ? entradas.custo : seletor.startsWith(".descricao") ? entradas.descricao : acoes;
+  let liberar;
+  const lenta = new Promise((resolve) => { liberar = resolve; });
+  let primeiroDialogo = true;
+  const contexto = vm.createContext({
+    document: {
+      body: new Elemento(),
+      createElement(tipo) {
+        if (tipo === "dialog" && primeiroDialogo) { primeiroDialogo = false; return dialogo; }
+        return new Elemento();
+      }
+    },
+    Option: class extends Elemento { constructor(texto, valor) { super(); this.textContent = texto; this.value = valor; } },
+    Event: class { constructor(type) { this.type = type; } },
+    simbolosPopups: { sortear() {} },
+    fetch: async (url) => {
+      if (url.includes("api.github.com")) return Response.json([
+        { type: "file", name: "lenta.json" }, { type: "file", name: "rapida.json" }
+      ]);
+      if (url.endsWith("lenta.json")) { await lenta; return Response.json({ nome: "Lenta", descricao: "Antiga", custo: 1 }); }
+      return Response.json({ nome: "Rápida", descricao: "Atual", custo: 2 });
+    }
+  });
+  vm.runInContext(fs.readFileSync(path.join(__dirname, "habilidades-ficha.js"), "utf8"), contexto);
+  contexto.criarInterfaceHabilidades(new Elemento(), false).preparar(item);
+  acoes.children[0].listeners.click();
+  await new Promise((resolve) => setImmediate(resolve));
+  const [seletor, previa, botao] = conteudo.children;
+  seletor.value = "lenta.json";
+  const respostaLenta = seletor.listeners.change();
+  seletor.value = "rapida.json";
+  await seletor.listeners.change();
+  liberar();
+  await respostaLenta;
+  assert.equal(botao.disabled, false);
+  assert.ok(previa.children.some((linha) => linha.children[0].textContent === "Descrição:" && linha.children[1].textContent === "Atual"));
+  botao.listeners.click();
+  assert.equal(entradas.nome.value, "Rápida");
+  assert.equal(entradas.custo.value, "2 PD");
+});
+
 test("consulta detalhes para rolagem sem substituir os dados salvos da ficha", async () => {
   const elementos = { nome: { value: "Toque da Podridão" }, custo: {}, descricao: {} };
   const item = { querySelector: (seletor) => seletor.startsWith(".nome") ? elementos.nome

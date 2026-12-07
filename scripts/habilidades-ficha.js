@@ -141,8 +141,8 @@ function criarInterfaceHabilidades(lista, jogavel) {
     return { dados, aviso };
   }
 
-  function exibirDetalhes(dados) {
-    conteudo.replaceChildren();
+  function exibirDetalhes(dados, destino = conteudo) {
+    destino.replaceChildren();
     // Para exibir um novo campo do catálogo, acrescente sua chave e seu rótulo nesta lista.
     const nomes = {
       resumo: "Resumo da ficha", descricao: "Descrição", custo: "Custo", resistencia: "Resistência", isDano: "Causa dano",
@@ -173,7 +173,7 @@ function criarInterfaceHabilidades(lista, jogavel) {
       const conteudoValor = document.createElement("span");
       conteudoValor.textContent = texto;
       linha.append(label, conteudoValor);
-      conteudo.append(linha);
+      destino.append(linha);
     });
   }
 
@@ -246,31 +246,48 @@ function criarInterfaceHabilidades(lista, jogavel) {
       botao.type = "button";
       botao.className = "menu-ficha-dialog-confirmar";
       botao.textContent = "Adicionar";
-      botao.addEventListener("click", async () => {
-        if (!arquivos.some((arquivo) => arquivo.name === seletor.value)) {
-          status.textContent = "Selecione uma habilidade.";
+      botao.disabled = true;
+      const previa = document.createElement("div");
+      previa.className = "previa-habilidade-repositorio";
+      let geracaoSelecao = 0;
+      let selecionada = null;
+      seletor.addEventListener("change", async () => {
+        const geracao = ++geracaoSelecao;
+        const arquivo = seletor.value;
+        selecionada = null;
+        botao.disabled = true;
+        previa.replaceChildren();
+        if (!arquivos.some((entrada) => entrada.name === arquivo)) {
+          status.textContent = "";
           return;
         }
-        botao.disabled = true;
-        status.textContent = "Carregando habilidade...";
+        status.textContent = "Carregando detalhes da habilidade...";
         try {
-          const dados = await ler(seletor.value);
-          if (atual !== requisicao) return;
-          const entradas = campos(elemento);
-          entradas.nome.value = dados.nome;
-          entradas.custo.value = `${dados.custo} PD`;
-          entradas.descricao.value = dados.descricao;
-          detalhesPorElemento.set(elemento, dados);
-          preencherEditor(elemento, dados);
-          Object.values(entradas).forEach((entrada) => entrada.dispatchEvent(new Event("input", { bubbles: true })));
-          dialogo.close();
-        } catch (erro) {
-          if (atual === requisicao) status.textContent = `Não foi possível carregar a habilidade: ${erro.message}`;
-        } finally {
+          const dados = await ler(arquivo);
+          if (atual !== requisicao || geracao !== geracaoSelecao) return;
+          selecionada = dados;
+          exibirDetalhes(dados, previa);
+          status.textContent = "";
           botao.disabled = false;
+        } catch (erro) {
+          if (atual === requisicao && geracao === geracaoSelecao) status.textContent = `Não foi possível carregar a habilidade: ${erro.message}`;
         }
       });
-      conteudo.append(seletor, botao);
+      botao.addEventListener("click", () => {
+        if (!selecionada) {
+          status.textContent = "Selecione uma habilidade e aguarde os detalhes.";
+          return;
+        }
+        const entradas = campos(elemento);
+        entradas.nome.value = selecionada.nome;
+        entradas.custo.value = `${selecionada.custo} PD`;
+        entradas.descricao.value = selecionada.descricao;
+        detalhesPorElemento.set(elemento, selecionada);
+        preencherEditor(elemento, selecionada);
+        Object.values(entradas).forEach((entrada) => entrada.dispatchEvent(new Event("input", { bubbles: true })));
+        dialogo.close();
+      });
+      conteudo.append(seletor, previa, botao);
       status.textContent = "";
     } catch (erro) {
       if (atual === requisicao) status.textContent = `Não foi possível carregar o catálogo: ${erro.message}`;

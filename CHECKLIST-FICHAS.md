@@ -8,30 +8,31 @@ Antes de começar, exporte cópias das fichas. Para testar escrita no GitHub, us
 
 ### Catálogo
 
-- [ ] Em “Configurar acesso ao GitHub”, informar um token no campo do site e usar o botão de consultas; conferir que catálogo, chão e atualização offline funcionam. Sem token, as consultas continuam públicas. Não compartilhe o token.
+- [x] Em “Configurar acesso ao GitHub”, informar um token no campo do site e usar o botão de consultas; conferir que catálogo, chão e atualização offline funcionam. Sem token, as consultas continuam públicas. Não compartilhe o token.
 - [x] Abrir o catálogo no computador e no celular; conferir a moldura, o fundo transparente e as imagens completas em formatos horizontais e verticais. Verificar se cada tipo aparece na seção correta e se habilidades sem imagem não mostram “Sem imagem”.
-- [ ] Buscar por nome e filtrar por tipo; verificar que os resultados correspondem ao filtro.
-- [ ] Abrir uma categoria e recarregar a página: somente a categoria aberta deve ser consultada e, na segunda abertura, os dados devem vir do banco local. Buscar por nome deve consultar também as categorias ainda não abertas.
-- [ ] Alterar um recurso no GitHub e usar “Atualizar catálogo”; verificar que as categorias já consultadas são atualizadas. Sem rede, verificar que categorias previamente carregadas continuam disponíveis e as demais mostram erro.
-- [ ] Tocar/clicar na imagem, descrição e área vazia de um cartão para abrir os detalhes; fechar pelo botão e pela tecla Esc. Conferir os dados exibidos.
-- [ ] Recolher e expandir categorias; buscar e filtrar sem perder o estado. Editar dados de um recurso de teste, publicar com confirmação e verificar o arquivo original no GitHub. Simular alteração concorrente e conferir que não é substituída.
-- [ ] Criar um recurso pelo cartão com “+”, preenchendo os campos do tipo e escolhendo uma imagem local. Verificar no GitHub o novo recurso e sua imagem; tentar criar outro com o mesmo nome sem substituir o existente.
-- [ ] No pop-up de detalhes, selecionar uma imagem local e salvar; verificar a imagem publicada e o recurso atualizado. Cancelar e simular uma falha de publicação.
-- [ ] Conferir que o fundo dos pop-ups se repete até o fim e que a barra de rolagem tem o estilo do catálogo, no computador e no celular.
-- [ ] Abrir um recurso antigo com preço, verificar que o campo não aparece e salvar; conferir que o JSON atualizado não contém preço.
-- [ ] Marcar e desmarcar um objeto pelo cartão e pelos detalhes; conferir o contador. A marcação não deve abrir o pop-up.
-- [ ] Conferir que habilidades e rituais podem ser consultados, mas não podem ser enviados ao chão.
-- [ ] Conferir que capacetes e pernas aparecem mesmo nas subpastas; rigs continuam em sua seção. Verificar os atributos provisórios dos modelos.
+- [x] Buscar por nome e filtrar por tipo; verificar que os resultados correspondem ao filtro.
+- [x] Abrir uma categoria e recarregar a página: somente a categoria aberta deve ser consultada e, na segunda abertura, os dados devem vir do banco local. Buscar por nome deve consultar também as categorias ainda não abertas.
+- [x] Alterar um recurso no GitHub e usar “Atualizar catálogo”; verificar que as categorias já consultadas são atualizadas. Sem rede, verificar que categorias previamente carregadas continuam disponíveis e as demais mostram erro.
+- [x] Tocar/clicar na imagem, descrição e área vazia de um cartão para abrir os detalhes; fechar pelo botão e pela tecla Esc. Conferir os dados exibidos.
+- [x] Recolher e expandir categorias; buscar e filtrar sem perder o estado. Editar dados de um recurso de teste, publicar com confirmação e verificar o arquivo original no GitHub. Simular alteração concorrente e conferir que não é substituída.
+- [x] Criar um recurso pelo cartão com “+”, preenchendo os campos do tipo e escolhendo uma imagem local. Verificar no GitHub o novo recurso e sua imagem; tentar criar outro com o mesmo nome sem substituir o existente.
+- [x] No pop-up de detalhes, selecionar uma imagem local e salvar; verificar a imagem publicada e o recurso atualizado. Cancelar e simular uma falha de publicação.
+- [x] Conferir que o fundo dos pop-ups se repete até o fim e que a barra de rolagem tem o estilo do catálogo, no computador e no celular.
+- [ ] Abrir os detalhes de itens do chão pelo cartão do mestre, inclusive pelo teclado; conferir que os botões de disputa e remoção continuam independentes.
+- [x] Abrir um recurso antigo com preço, verificar que o campo não aparece e salvar; conferir que o JSON atualizado não contém preço.
+- [x] Marcar e desmarcar um objeto pelo cartão e pelos detalhes; conferir o contador. A marcação não deve abrir o pop-up.
+- [x] Conferir que habilidades e rituais podem ser consultados, mas não podem ser enviados ao chão.
+- [x] Conferir que capacetes e pernas aparecem mesmo nas subpastas; rigs continuam em sua seção. Verificar os atributos provisórios dos modelos.
 
 ### Mochila, colete e armaduras
 
-- [ ] No computador e em um dispositivo de toque, configurar e equipar mochila e colete; abrir cada um pela imagem e pelo botão.
-- [ ] Adicionar itens, mover por clique/toque e arraste, girar, dividir uma pilha, consumir e remover. Testar colisão e falta de espaço sem perda de itens.
+- [x] No computador e em um dispositivo de toque, configurar e equipar mochila e colete; abrir cada um pela imagem e pelo botão.
+- [x] Adicionar itens, mover por clique/toque e arraste, girar, dividir uma pilha, consumir e remover. Testar colisão e falta de espaço sem perda de itens.
 - [ ] Trocar a mochila por uma maior e depois tentar uma menor que não comporte os itens: a troca menor deve ser recusada.
-- [ ] Equipar peças de cabeça, tronco e pernas; conferir RD, bônus e penalidades. Guardar e equipar novamente uma arma e uma peça de armadura.
-- [ ] Testar colete com armadura embutida: ele deve ocupar o tronco, mas permitir cabeça e pernas. Conferir que apenas itens permitidos entram no colete.
+- [x] Equipar peças de cabeça, tronco e pernas; conferir RD, bônus e penalidades. Guardar e equipar novamente uma arma e uma peça de armadura.
+- [x] Testar colete com armadura embutida: ele deve ocupar o tronco, mas permitir cabeça e pernas. Conferir que apenas itens permitidos entram no colete.
 - [ ] Conferir peso, penalidades de volume e seus efeitos nas rolagens; desequipar só a mochila e verificar que o colete continua funcionando.
-- [ ] Equipar um colete com armadura embutida e conferir que ele também aparece na seção de armaduras, sem duplicar a redução de dano.
+- [x] Equipar um colete com armadura embutida e conferir que ele também aparece na seção de armaduras, sem duplicar a redução de dano.
 - [ ] Exportar, fechar e reabrir a ficha; importar a cópia e conferir contêineres, imagens, peças, quantidades e posições. Abrir também uma ficha antiga e verificar sua compatibilidade.
 
 ### Chão e sincronização real
@@ -40,6 +41,9 @@ Antes de começar, exporte cópias das fichas. Para testar escrita no GitHub, us
 - [ ] Com duas fichas ou dispositivos, marcar o mesmo objeto, conferir as miniaturas e o aviso de disputa; confirmar que ninguém o recolhe antes da decisão do mestre e que somente o escolhido consegue recolhê-lo.
 - [ ] Marcar itens em momentos diferentes e conferir que o contador reinicia em 15 segundos; verificar o envio automático, o botão de envio imediato e o envio ao marcar todos os itens disponíveis.
 - [ ] Fechar a mochila durante a contagem e verificar que o envio continua; simular falha e conferir que as alterações podem ser reenviadas ou descartadas. Confirmar o aviso ao sair da página com marcações pendentes.
+- [ ] Marcar vários itens e testar “Pegar tudo”, a retirada individual, reinício dos 15 segundos, envio imediato e cancelamento. Verificar que itens sem espaço, impróprios ao colete ou disputados permanecem no chão e são informados.
+- [ ] Simular falha de rede ou de salvamento ao recolher; reenviar ou recuperar os itens reservados sem duplicá-los. Testar também com marcações ainda pendentes.
+- [ ] Na escolha de habilidade do repositório, trocar a seleção rapidamente e verificar os detalhes, incluindo descrição e custo, antes de adicionar.
 - [ ] Consultar o chão na mochila e no colete; recolher um item permitido pelo botão e outro arrastando-o para uma posição livre. Conferir o ícone alternativo quando não houver retrato publicado.
 - [ ] Conferir os nomes dos itens sem imagem e a lista completa do chão no catálogo do mestre. Equipar diretamente mochila e colete do chão quando o respectivo contêiner ainda não estiver configurado; testar conflito no tronco e recuperação após falha local.
 - [ ] Remover um item disponível e depois todos os itens exibidos no chão do mestre; testar cancelamento, falta de token e itens marcados. Comprovantes de itens já recolhidos devem permanecer para recuperação.
