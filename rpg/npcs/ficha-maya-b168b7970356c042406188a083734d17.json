@@ -529,6 +529,230 @@
           "x": 1,
           "y": 4,
           "rotacao": false
+        },
+        {
+          "tipo": "item",
+          "item": {
+            "nome": "Ração de Emergência e Cantil",
+            "descricao": "Necessários para descansos longos e recuperação entre cenas.",
+            "categoria": "consumivel",
+            "empilhavel": false,
+            "peso": 1.2,
+            "largura": 1,
+            "altura": 2
+          },
+          "quantidade": 1,
+          "x": 2,
+          "y": 4,
+          "rotacao": false
+        },
+        {
+          "tipo": "item",
+          "item": {
+            "nome": "Pergaminho / Grimório Selado",
+            "descricao": "Permite conjurar um ritual específico sem tê-lo aprendido ou serve como pista.",
+            "categoria": "ritualistico",
+            "empilhavel": false,
+            "peso": 1,
+            "largura": 1,
+            "altura": 2
+          },
+          "quantidade": 1,
+          "x": 3,
+          "y": 4,
+          "rotacao": false
+        },
+        {
+          "tipo": "item",
+          "item": {
+            "nome": "Pedra de Amolar / Kit de Manutenção",
+            "descricao": "Repara armas danificadas ou garante bônus temporário de dano.",
+            "categoria": "ferramenta",
+            "empilhavel": false,
+            "peso": 0.8,
+            "largura": 1,
+            "altura": 2
+          },
+          "quantidade": 1,
+          "x": 4,
+          "y": 4,
+          "rotacao": false
+        },
+        {
+          "tipo": "item",
+          "item": {
+            "nome": "Pé de Cabra / Alicate de Corte",
+            "descricao": "Força portas, grades e correntes e também serve como arma improvisada.",
+            "categoria": "ferramenta",
+            "empilhavel": false,
+            "peso": 2.2,
+            "largura": 1,
+            "altura": 3
+          },
+          "quantidade": 1,
+          "x": 1,
+          "y": 5,
+          "rotacao": false
+        },
+        {
+          "tipo": "item",
+          "item": {
+            "nome": "Lanterna Tática / Lampião",
+            "descricao": "Ilumina ambientes escuros, anulando penalidades de visão.",
+            "categoria": "ferramenta",
+            "empilhavel": false,
+            "peso": 0.7,
+            "largura": 1,
+            "altura": 2
+          },
+          "quantidade": 1,
+          "x": 0,
+          "y": 6,
+          "rotacao": false
+        },
+        {
+          "tipo": "item",
+          "item": {
+            "nome": "Molho de Chaves / Gazua",
+            "descricao": "Abre fechaduras trancadas sem fazer barulho.",
+            "categoria": "ferramenta",
+            "empilhavel": false,
+            "peso": 0.2,
+            "largura": 1,
+            "altura": 1
+          },
+          "quantidade": 1,
+          "x": 2,
+          "y": 6,
+          "rotacao": false
+        },
+        {
+          "tipo": "item",
+          "item": {
+            "nome": "Giz Ritualístico / Sal Grosso",
+            "descricao": "Usado para traçar círculos de proteção ou barreiras contra entidades.",
+            "categoria": "ritualistico",
+            "empilhavel": true,
+            "peso": 0.5,
+            "largura": 1,
+            "altura": 1
+          },
+          "quantidade": 1,
+          "x": 3,
+          "y": 6,
+          "rotacao": false
+        },
+        {
+          "tipo": "item",
+          "item": {
+            "nome": "Diário de Campo / Lupa de Investigação",
+            "descricao": "Concede vantagem ou bônus em testes de investigação e análise de pistas.",
+            "categoria": "ferramenta",
+            "empilhavel": false,
+            "peso": 0.6,
+            "largura": 1,
+            "altura": 2
+          },
+          "quantidade": 1,
+          "x": 4,
+          "y": 6,
+          "rotacao": false
+        },
+        {
+          "tipo": "item",
+          "item": {
+            "nome": "Componentes de Ritual",
+            "descricao": "Ingredientes consumíveis que reduzem o custo de Sanidade ou potencializam rituais.",
+            "categoria": "ritualistico",
+            "empilhavel": true,
+            "peso": 0.3,
+            "largura": 1,
+            "altura": 1
+          },
+          "quantidade": 1,
+          "x": 2,
+          "y": 7,
+          "rotacao": false
+        },
+        {
+          "tipo": "item",
+          "item": {
+            "nome": "Binóculo / Luneta",
+            "descricao": "Reconhecimento de área à distância sem se expor.",
+            "categoria": "ferramenta",
+            "empilhavel": false,
+            "peso": 0.8,
+            "largura": 1,
+            "altura": 2
+          },
+          "quantidade": 1,
+          "x": 3,
+          "y": 7,
+          "rotacao": false
+        },
+        {
+          "tipo": "item",
+          "item": {
+            "nome": "Amuleto / Relíquia Protetora",
+            "descricao": "Concede resistência contra efeitos paranormais ou perda de Sanidade.",
+            "categoria": "ritualistico",
+            "empilhavel": false,
+            "peso": 0.2,
+            "largura": 1,
+            "altura": 1
+          },
+          "quantidade": 1,
+          "x": 0,
+          "y": 8,
+          "rotacao": false
+        },
+        {
+          "tipo": "item",
+          "item": {
+            "nome": "Amuleto / Relíquia Protetora",
+            "descricao": "Concede resistência contra efeitos paranormais ou perda de Sanidade.",
+            "categoria": "ritualistico",
+            "empilhavel": false,
+            "peso": 0.2,
+            "largura": 1,
+            "altura": 1
+          },
+          "quantidade": 1,
+          "x": 1,
+          "y": 8,
+          "rotacao": false
+        },
+        {
+          "tipo": "item",
+          "item": {
+            "nome": "Componentes de Ritual",
+            "descricao": "Ingredientes consumíveis que reduzem o custo de Sanidade ou potencializam rituais.",
+            "categoria": "ritualistico",
+            "empilhavel": true,
+            "peso": 0.3,
+            "largura": 1,
+            "altura": 1
+          },
+          "quantidade": 1,
+          "x": 2,
+          "y": 8,
+          "rotacao": false
+        },
+        {
+          "tipo": "item",
+          "item": {
+            "nome": "Giz Ritualístico / Sal Grosso",
+            "descricao": "Usado para traçar círculos de proteção ou barreiras contra entidades.",
+            "categoria": "ritualistico",
+            "empilhavel": true,
+            "peso": 0.5,
+            "largura": 1,
+            "altura": 1
+          },
+          "quantidade": 1,
+          "x": 4,
+          "y": 8,
+          "rotacao": false
         }
       ],
       "equipado": true
@@ -613,6 +837,86 @@
           "x": 4,
           "y": 0,
           "rotacao": false
+        },
+        {
+          "tipo": "item",
+          "item": {
+            "nome": "Rádio Comunicador / Sinalizador",
+            "descricao": "Comunicação à distância com o grupo ou pedido de resgate.",
+            "categoria": "tatico",
+            "empilhavel": false,
+            "peso": 0.5,
+            "largura": 1,
+            "altura": 2
+          },
+          "quantidade": 1,
+          "x": 0,
+          "y": 1,
+          "rotacao": false
+        },
+        {
+          "tipo": "item",
+          "item": {
+            "nome": "Munições (Caixa/Cartucho)",
+            "descricao": "Recarrega armas de fogo.",
+            "categoria": "municao",
+            "empilhavel": true,
+            "peso": 0.5,
+            "largura": 1,
+            "altura": 1
+          },
+          "quantidade": 1,
+          "x": 4,
+          "y": 1,
+          "rotacao": false
+        },
+        {
+          "tipo": "item",
+          "item": {
+            "nome": "Granada de Fumaça / Clarão",
+            "descricao": "Cria cobertura visual para fuga ou furtividade, ou desorienta inimigos.",
+            "categoria": "tatico",
+            "empilhavel": true,
+            "peso": 0.4,
+            "largura": 1,
+            "altura": 1
+          },
+          "quantidade": 1,
+          "x": 1,
+          "y": 2,
+          "rotacao": false
+        },
+        {
+          "tipo": "item",
+          "item": {
+            "nome": "Granada de Fragmentação / Incendiária",
+            "descricao": "Causa dano explosivo em área.",
+            "categoria": "tatico",
+            "empilhavel": true,
+            "peso": 0.5,
+            "largura": 1,
+            "altura": 1
+          },
+          "quantidade": 1,
+          "x": 2,
+          "y": 2,
+          "rotacao": false
+        },
+        {
+          "tipo": "item",
+          "item": {
+            "nome": "Caixa de Primeiros Socorros",
+            "descricao": "Cura moderada de Vida e estabilização de aliados caídos.",
+            "categoria": "cura",
+            "empilhavel": false,
+            "peso": 1.5,
+            "largura": 1,
+            "altura": 2
+          },
+          "quantidade": 1,
+          "x": 3,
+          "y": 2,
+          "rotacao": true
         }
       ],
       "equipado": true
@@ -664,7 +968,26 @@
       "734444ec-d909-43d7-8af2-18c9fe032a82",
       "24c9d96e-7893-4c9b-b75a-6c93a616a7f9",
       "ba6f7a3d-7987-499c-a154-6ccae20cceac",
-      "58080638-0fee-493a-9566-99dfdb613a44"
+      "58080638-0fee-493a-9566-99dfdb613a44",
+      "db3c587b-97e1-4df5-900a-99a54ce0227d",
+      "59647815-7c24-4b0c-b4a8-cafce4faa520",
+      "8f42288d-7d4e-4f32-b48e-8766788fea4b",
+      "3ab9bbd6-61e3-4484-9118-bcfad05118ee",
+      "772e0c5d-2341-4281-ae44-9ec0306cdf50",
+      "b6ca70af-22a1-442c-8e66-295ad3007076",
+      "e6191e71-3510-4722-93ec-5e95b65bda7d",
+      "ff84d19e-1464-4587-86eb-c5a5b725c3f5",
+      "a9b2736e-6657-4baa-9368-e0ac3ab0ff0d",
+      "a82bddb3-38e3-432f-a770-d1fc1571df8f",
+      "ab3eee60-f0da-450f-b2d1-e8590a5222a5",
+      "5af171c7-e6a2-4136-b940-f5f57b89e526",
+      "d0ade671-1558-41bf-97e9-581ea3b86868",
+      "08f7a66b-d405-4b13-a4f1-df19127d6104",
+      "8c697813-850a-4078-afc1-66e03d706219",
+      "381bcc3f-9bbc-4b21-8d53-23209abbf3a1",
+      "a697b01a-45e4-46f3-8e1c-1eac2665c742",
+      "e45ce748-fa9c-4298-9012-f2585b80649d",
+      "85f5d134-4ec2-457c-a99c-c08e95880f88"
     ]
   },
   "retrato": "imagens/npcs/maya-v-lis-c-lum-6aded7d096a050222cd6b10e8982f6a81c32a7fba4c17e5fe0930865bdf4ea21.png",
