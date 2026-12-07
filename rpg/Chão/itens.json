@@ -46,7 +46,13 @@
       },
       "reservado": null,
       "retirado": false,
-      "marcacoes": []
+      "marcacoes": [
+        {
+          "id": "remoto:npc:ficha-thrain-forja-eterea.json:343e5250-3345-406b-90f3-d18870bbb0bf",
+          "nome": "Thrain \nForja-etérea",
+          "retrato": "imagens/npcs/retrato-6c2bdd990e2bd5a70966458ca85c03b09bdbf4d642fc16cb017835567d5ce949.png"
+        }
+      ]
     },
     {
       "id": "63cbfcff-a6ea-4249-89a6-83b490cb2c00",
@@ -61,7 +67,13 @@
       },
       "reservado": null,
       "retirado": false,
-      "marcacoes": []
+      "marcacoes": [
+        {
+          "id": "remoto:npc:ficha-thrain-forja-eterea.json:343e5250-3345-406b-90f3-d18870bbb0bf",
+          "nome": "Thrain \nForja-etérea",
+          "retrato": "imagens/npcs/retrato-6c2bdd990e2bd5a70966458ca85c03b09bdbf4d642fc16cb017835567d5ce949.png"
+        }
+      ]
     },
     {
       "id": "71a96def-e3b7-49f6-bc18-fdd901629a7b",
@@ -76,7 +88,13 @@
       },
       "reservado": null,
       "retirado": false,
-      "marcacoes": []
+      "marcacoes": [
+        {
+          "id": "remoto:npc:ficha-thrain-forja-eterea.json:343e5250-3345-406b-90f3-d18870bbb0bf",
+          "nome": "Thrain \nForja-etérea",
+          "retrato": "imagens/npcs/retrato-6c2bdd990e2bd5a70966458ca85c03b09bdbf4d642fc16cb017835567d5ce949.png"
+        }
+      ]
     },
     {
       "id": "80155621-1d00-4624-9756-0f6c54252d5c",
@@ -91,7 +109,13 @@
       },
       "reservado": null,
       "retirado": false,
-      "marcacoes": []
+      "marcacoes": [
+        {
+          "id": "remoto:npc:ficha-thrain-forja-eterea.json:343e5250-3345-406b-90f3-d18870bbb0bf",
+          "nome": "Thrain \nForja-etérea",
+          "retrato": "imagens/npcs/retrato-6c2bdd990e2bd5a70966458ca85c03b09bdbf4d642fc16cb017835567d5ce949.png"
+        }
+      ]
     },
     {
       "id": "f00eda4e-3b8e-4070-afb8-dd2dcc77f216",
@@ -106,7 +130,13 @@
       },
       "reservado": null,
       "retirado": false,
-      "marcacoes": []
+      "marcacoes": [
+        {
+          "id": "remoto:npc:ficha-thrain-forja-eterea.json:343e5250-3345-406b-90f3-d18870bbb0bf",
+          "nome": "Thrain \nForja-etérea",
+          "retrato": "imagens/npcs/retrato-6c2bdd990e2bd5a70966458ca85c03b09bdbf4d642fc16cb017835567d5ce949.png"
+        }
+      ]
     },
     {
       "id": "58af4b9a-34c5-4ec3-86c7-4e404d91f95c",
@@ -121,7 +151,13 @@
       },
       "reservado": null,
       "retirado": false,
-      "marcacoes": []
+      "marcacoes": [
+        {
+          "id": "remoto:npc:ficha-thrain-forja-eterea.json:343e5250-3345-406b-90f3-d18870bbb0bf",
+          "nome": "Thrain \nForja-etérea",
+          "retrato": "imagens/npcs/retrato-6c2bdd990e2bd5a70966458ca85c03b09bdbf4d642fc16cb017835567d5ce949.png"
+        }
+      ]
     },
     {
       "id": "08c1311f-e309-4c24-afc6-baf483530a39",
