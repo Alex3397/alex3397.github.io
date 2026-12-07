@@ -3,10 +3,11 @@ const chaoFicha = ((sincronizacao, inventario) => {
   const vazio = () => ({ versao: 1, itens: [] });
   const identidadeValida = (valor) => valor && typeof valor === "object" && !Array.isArray(valor)
     && typeof valor.id === "string" && valor.id.length > 0 && valor.id.length <= 200
-    && typeof valor.nome === "string" && valor.nome.trim().length > 0 && valor.nome.length <= 120;
+    && typeof valor.nome === "string" && valor.nome.trim().length > 0 && valor.nome.length <= 120
+    && (valor.retrato === undefined || /^imagens\/(?:personagens|npcs)\/[a-z0-9]+(?:-[a-z0-9]+)*\.png$/i.test(valor.retrato));
   const idValido = (id) => typeof id === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id);
 
-  function identidade(chave, nome, armazenamento = localStorage) {
+  function identidade(chave, nome, armazenamento = localStorage, retrato) {
     if (typeof chave !== "string" || !chave || typeof nome !== "string" || !nome.trim()) return null;
     const chaveDispositivo = "fichas-chao-identidade-dispositivo";
     let dispositivo = armazenamento.getItem(chaveDispositivo);
@@ -15,13 +16,14 @@ const chaoFicha = ((sincronizacao, inventario) => {
       armazenamento.setItem(chaveDispositivo, dispositivo);
     }
     if (!idValido(dispositivo)) throw new Error("A identificação deste navegador para o chão é inválida.");
-    const resultado = { id: `${chave}:${dispositivo}`, nome: nome.trim() };
+    const resultado = { id: `${chave}:${dispositivo}`, nome: nome.trim(),
+      ...(typeof retrato === "string" && /^imagens\/(?:personagens|npcs)\/[a-z0-9]+(?:-[a-z0-9]+)*\.png$/i.test(retrato) ? { retrato } : {}) };
     if (!identidadeValida(resultado)) throw new Error("A identificação do personagem para o chão é inválida.");
     return resultado;
   }
 
   function valido(dados) {
-    if (!dados || ![1, 2].includes(dados.versao) || !Array.isArray(dados.itens)) return false;
+    if (!dados || ![1, 2, 3].includes(dados.versao) || !Array.isArray(dados.itens)) return false;
     const ids = new Set();
     return dados.itens.every((entrada) => {
       if (!entrada || !idValido(entrada.id) || ids.has(entrada.id)
@@ -30,9 +32,26 @@ const chaoFicha = ((sincronizacao, inventario) => {
         || typeof entrada.retirado !== "boolean"
         || !(entrada.reservado === null || identidadeValida(entrada.reservado))
         || (entrada.retirado && !entrada.reservado)) return false;
+      if (dados.versao === 3 && (!Array.isArray(entrada.marcacoes)
+        || !entrada.marcacoes.every(identidadeValida)
+        || new Set(entrada.marcacoes.map((pessoa) => pessoa.id)).size !== entrada.marcacoes.length
+        || (entrada.reservado && !entrada.marcacoes.some((pessoa) => pessoa.id === entrada.reservado.id)))) return false;
       ids.add(entrada.id);
       return true;
     });
+  }
+
+  function marcacoes(entrada) {
+    return entrada.marcacoes || (entrada.reservado ? [entrada.reservado] : []);
+  }
+
+  function migrarMarcacoes(dados) {
+    if (dados.versao === 3) return;
+    for (const entrada of dados.itens) {
+      entrada.marcacoes = entrada.reservado ? [entrada.reservado] : [];
+      if (!entrada.retirado) entrada.reservado = null;
+    }
+    dados.versao = 3;
   }
 
   function criar({ buscar = fetch, token = () => null, gerarId = () => crypto.randomUUID() } = {}) {
@@ -107,8 +126,11 @@ const chaoFicha = ((sincronizacao, inventario) => {
         return { id: gerarId(), ...(tipo === "item" ? {} : { tipo }), item: structuredClone(item), reservado: null, retirado: false };
       });
       return alterar((dados) => {
-        if (novos.some((entrada) => entrada.tipo)) dados.versao = 2;
-        for (const entrada of novos) if (!dados.itens.some((item) => item.id === entrada.id)) dados.itens.push(entrada);
+        if (dados.versao === 1 && novos.some((entrada) => entrada.tipo)) dados.versao = 2;
+        for (const entrada of novos) {
+          if (dados.versao === 3) entrada.marcacoes = [];
+          if (!dados.itens.some((item) => item.id === entrada.id)) dados.itens.push(entrada);
+        }
         return dados;
       });
     }
@@ -116,10 +138,33 @@ const chaoFicha = ((sincronizacao, inventario) => {
     async function reservar(id, personagem, cancelar = false) {
       if (!idValido(id) || !identidadeValida(personagem)) throw new Error("Item ou personagem inválido.");
       return alterar((dados) => {
+        migrarMarcacoes(dados);
         const entrada = dados.itens.find((item) => item.id === id);
         if (!entrada || entrada.retirado) throw new Error("O item não está mais disponível no chão.");
-        if (entrada.reservado && entrada.reservado.id !== personagem.id) throw new Error("Outro personagem já marcou este item.");
-        entrada.reservado = cancelar ? null : { id: personagem.id, nome: personagem.nome };
+        const indice = entrada.marcacoes.findIndex((pessoa) => pessoa.id === personagem.id);
+        if (cancelar) {
+          if (indice < 0) throw new Error("Este personagem não marcou o item.");
+          entrada.marcacoes.splice(indice, 1);
+          if (entrada.reservado?.id === personagem.id) entrada.reservado = null;
+        } else if (indice < 0) {
+          entrada.marcacoes.push(structuredClone(personagem));
+          entrada.reservado = null;
+        } else {
+          entrada.marcacoes[indice] = structuredClone(personagem);
+        }
+        return dados;
+      });
+    }
+
+    async function decidir(id, personagemId) {
+      if (!idValido(id) || typeof personagemId !== "string" || !personagemId) throw new Error("Item ou personagem inválido.");
+      return alterar((dados) => {
+        migrarMarcacoes(dados);
+        const entrada = dados.itens.find((item) => item.id === id);
+        if (!entrada || entrada.retirado) throw new Error("O item não está mais disponível no chão.");
+        const escolhido = entrada.marcacoes.find((pessoa) => pessoa.id === personagemId);
+        if (!escolhido) throw new Error("O personagem não está mais entre as marcações. Atualize o chão.");
+        entrada.reservado = structuredClone(escolhido);
         return dados;
       });
     }
@@ -127,15 +172,21 @@ const chaoFicha = ((sincronizacao, inventario) => {
     async function retirar(id, personagem) {
       if (!idValido(id) || !identidadeValida(personagem)) throw new Error("Item ou personagem inválido.");
       return alterar((dados) => {
+        migrarMarcacoes(dados);
         const entrada = dados.itens.find((item) => item.id === id);
-        if (!entrada || entrada.reservado?.id !== personagem.id) throw new Error("O item não está marcado para este personagem.");
+        if (!entrada || !entrada.marcacoes.some((pessoa) => pessoa.id === personagem.id)) throw new Error("O item não está marcado para este personagem.");
+        if (entrada.retirado && entrada.reservado?.id === personagem.id) return dados;
+        if (entrada.retirado) throw new Error("O item já foi retirado por outro personagem.");
+        if (entrada.marcacoes.length > 1 && !entrada.reservado) throw new Error("O mestre precisa decidir quem recebe o item disputado.");
+        if (entrada.reservado && entrada.reservado.id !== personagem.id) throw new Error("O mestre escolheu outro personagem para receber o item.");
+        entrada.reservado = structuredClone(entrada.marcacoes.find((pessoa) => pessoa.id === personagem.id));
         entrada.retirado = true;
         return dados;
       });
     }
-    return { ler, adicionar, reservar, retirar };
+    return { ler, adicionar, reservar, decidir, retirar };
   }
-  return { vazio, valido, criar, identidade };
+  return { vazio, valido, criar, identidade, marcacoes };
 })(typeof module !== "undefined" && module.exports ? require("./sincronizacao-fichas.js") : sincronizacaoFichas,
   typeof module !== "undefined" && module.exports ? require("./inventario-ficha.js") : inventarioFicha);
 

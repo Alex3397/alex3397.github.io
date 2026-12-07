@@ -68,6 +68,12 @@ test("combina carga de mochila e rig sem arredondar pesos abaixo do limite", () 
   assert.equal(inventario.carga({ mochila: { ...mochila, equipado: false }, rig }).peso, 0.099999999999);
 });
 
+test("resumo mostra o peso e espaço usados mesmo com o contêiner desequipado", () => {
+  const mochila = inventario.adicionar(modelo({ peso: 1, equipado: false }), "mochila",
+    entrada({ nome: "Kit", peso: 0.1, largura: 2, altura: 1, empilhavel: true }, { quantidade: 3 }));
+  assert.deepEqual(inventario.resumoContainer(mochila, "mochila"), { peso: 1.3, ocupadas: 2, capacidade: mochila.colunas * mochila.linhas });
+});
+
 test("guarda e equipa arma legada preservando propriedades e usando rotação quando necessário", () => {
   const dados = { mochila: modelo({ colunas: 2, linhas: 1 }), rig: null };
   const arma = { nome: "Espada", bonus: "2", dano: "1d6", altura: 2, imagem: "data:image/png;base64,AAAA" };

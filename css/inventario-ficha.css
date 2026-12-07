@@ -15,6 +15,35 @@
   cursor: pointer;
 }
 
+.atalhos-inventario-retrato {
+  position: absolute;
+  z-index: 4;
+  left: 8px;
+  bottom: 8px;
+  display: flex;
+  gap: 6px;
+}
+
+.atalhos-inventario-retrato button {
+  width: 58px;
+  height: 58px;
+  padding: 3px;
+  border: 1px solid #dfc06c;
+  border-radius: 4px;
+  background: rgba(16, 10, 23, 0.85);
+  cursor: pointer;
+}
+
+.atalhos-inventario-retrato button[hidden] {
+  display: none;
+}
+
+.atalhos-inventario-retrato img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
 .dialogo-inventario .menu-ficha-dialog-conteudo {
   display: grid;
   gap: 10px;
@@ -157,4 +186,74 @@
 .acoes-item-inventario h3,
 .acoes-item-inventario p {
   margin: 5px 0;
+}
+
+.lista-chao {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 10px;
+  padding: 0;
+  list-style: none;
+}
+
+.item-chao {
+  min-width: 0;
+  padding: 8px;
+  border: 2px solid #725f43;
+  border-radius: 5px;
+  background: #251e27;
+}
+
+.item-chao-marcado {
+  border-color: #dfc06c;
+}
+
+.figura-item-chao {
+  display: grid;
+  width: 100%;
+  aspect-ratio: 1;
+  place-items: center;
+  color: #dfc06c;
+  text-align: center;
+}
+
+.figura-item-chao[draggable="true"] {
+  cursor: grab;
+}
+
+.figura-item-chao img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+}
+
+.marcacoes-item-chao {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 6px 0;
+}
+
+.avatar-chao {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  overflow: hidden;
+  place-items: center;
+  border: 1px solid #dfc06c;
+  border-radius: 50%;
+  color: #dfc06c;
+  background: #100a17;
+}
+
+.avatar-chao img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.aviso-item-chao {
+  margin: 6px 0;
+  color: #ffe294;
 }

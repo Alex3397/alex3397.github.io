@@ -8,7 +8,7 @@
   <title>Ficha de Personagem Jogável | RPG</title>
   <link rel="stylesheet" href="../css/styles.css?v=18">
   <link rel="stylesheet" href="../css/ficha-rpg.css?v=94">
-  <link rel="stylesheet" href="../css/inventario-ficha.css?v=7">
+  <link rel="stylesheet" href="../css/inventario-ficha.css?v=8">
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -284,13 +284,13 @@
   <script src="../scripts/simbolos-popups.js?v=12"></script>
   <script src="../scripts/habilidades-ficha.js?v=15"></script>
   <script src="../scripts/equipamentos-ficha.js?v=22"></script>
-  <script src="../scripts/inventario-ficha.js?v=5"></script>
-  <script src="../scripts/interface-inventario.js?v=9"></script>
+  <script src="../scripts/inventario-ficha.js?v=9"></script>
+  <script src="../scripts/interface-inventario.js?v=10"></script>
   <script src="../scripts/progressao-ficha.js?v=22"></script>
   <script src="../scripts/progressao-classes.js?v=6"></script>
   <script src="../scripts/repositorio-fichas.js?v=6"></script>
   <script src="../scripts/sincronizacao-fichas.js?v=8"></script>
-  <script src="../scripts/chao-ficha.js?v=2"></script>
+  <script src="../scripts/chao-ficha.js?v=3"></script>
   <script src="../scripts/interface-sincronizacao.js?v=4"></script>
   <script>
     window.addEventListener("pageshow", () => simbolosPopups.sortearFundo(document.querySelector(".ficha-cv")));
@@ -1263,7 +1263,8 @@
       defesa: formFicha.querySelector('[name="defesa"]'),
       aplicarColete: equipamentos.aplicarColete,
       aoAlterar: agendarSalvamentoFicha,
-      identidadeChao: () => chaoFicha.identidade(chaveBanco, nomePersonagem.textContent),
+      identidadeChao: () => chaoFicha.identidade(chaveBanco, nomePersonagem.textContent, localStorage, retratoBase64),
+      origemChao: () => origemRepositorio,
       salvarAgora: salvarDadosFicha
     });
     const progressao = criarInterfaceProgressao({
@@ -1329,6 +1330,6 @@
   <script src="../scripts/visualizacao-progressao.js?v=3"></script>
   <script src="../scripts/ajuda-caracteristicas.js?v=2"></script>
   <script src="../scripts/rolagem-dados.js?v=30"></script>
-  <script src="../scripts/offline.js?v=2"></script>
+  <script src="../scripts/offline.js?v=3"></script>
 </body>
 </html>

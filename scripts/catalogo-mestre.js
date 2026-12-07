@@ -162,6 +162,9 @@ if (typeof document !== "undefined") {
 
   const publicarChao = document.querySelector("#publicar-chao");
   const statusChao = document.querySelector("#status-chao");
+  const atualizarDisputas = document.querySelector("#atualizar-disputas");
+  const listaDisputas = document.querySelector("#disputas-chao");
+  const statusDisputas = document.querySelector("#status-disputas");
   const atualizarCatalogo = document.querySelector("#atualizar-catalogo");
   const filtroCatalogo = document.querySelector("#filtro-catalogo");
   const buscaCatalogo = document.querySelector("#buscar-catalogo");
@@ -578,4 +581,54 @@ if (typeof document !== "undefined") {
       cartoesCatalogo.inert = false;
     }
   });
+
+  async function carregarDisputas() {
+    atualizarDisputas.disabled = true;
+    statusDisputas.textContent = "Carregando itens do chão...";
+    try {
+      const motor = chaoFicha.criar({ token: () => campoToken.value.trim() || sessionStorage.getItem(chaveToken) });
+      const { dados } = await motor.ler();
+      listaDisputas.replaceChildren();
+      const disputas = dados.itens.filter((entrada) => !entrada.retirado && chaoFicha.marcacoes(entrada).length > 1);
+      for (const entrada of disputas) {
+        const bloco = document.createElement("section");
+        const titulo = document.createElement("h4");
+        titulo.textContent = entrada.item.nome;
+        bloco.append(titulo);
+        for (const pessoa of chaoFicha.marcacoes(entrada)) {
+          const botao = document.createElement("button");
+          botao.type = "button";
+          botao.textContent = entrada.reservado?.id === pessoa.id ? `${pessoa.nome} — escolhido` : `Escolher ${pessoa.nome}`;
+          botao.disabled = entrada.reservado?.id === pessoa.id;
+          botao.addEventListener("click", async () => {
+            listaDisputas.inert = true;
+            atualizarDisputas.disabled = true;
+            try {
+              const credencial = campoToken.value.trim() || sessionStorage.getItem(chaveToken);
+              if (!credencial) throw new Error("Informe um token do GitHub para decidir a disputa.");
+              if (!confirm(`Escolher ${pessoa.nome} para receber ${entrada.item.nome}?`)) return;
+              sessionStorage.setItem(chaveToken, credencial);
+              campoToken.value = "";
+              await motor.decidir(entrada.id, pessoa.id);
+              await carregarDisputas();
+              statusDisputas.textContent = `Escolha publicada para ${pessoa.nome}.`;
+            } catch (erro) {
+              statusDisputas.textContent = `Não foi possível decidir a disputa: ${erro.message}`;
+            } finally {
+              listaDisputas.inert = false;
+              atualizarDisputas.disabled = false;
+            }
+          });
+          bloco.append(botao);
+        }
+        listaDisputas.append(bloco);
+      }
+      statusDisputas.textContent = disputas.length ? `${disputas.length} item(ns) disputado(s).` : "Não há itens disputados.";
+    } catch (erro) {
+      statusDisputas.textContent = `Não foi possível carregar as disputas: ${erro.message}`;
+    } finally {
+      atualizarDisputas.disabled = false;
+    }
+  }
+  atualizarDisputas.addEventListener("click", carregarDisputas);
 }

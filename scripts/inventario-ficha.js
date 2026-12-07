@@ -127,21 +127,23 @@ const inventarioFicha = ((equipamentos) => {
         && new Set(dados.recebimentosChao).size === dados.recebimentosChao.length)));
   }
 
-  function receberDoChao(dados, entrada) {
+  function receberDoChao(dados, entrada, tipoContainer = "mochila", posicao = null) {
     const tipo = entrada?.tipo === undefined ? "item" : entrada.tipo;
     if (!dados || !valido(dados) || !entrada || typeof entrada.id !== "string"
       || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(entrada.id)
       || !itemChaoValido(tipo, entrada.item)) throw new Error("Os dados do item do chão são inválidos.");
     if ((dados.recebimentosChao || []).includes(entrada.id)) throw new Error("Este item já foi recebido nesta ficha.");
-    if (!dados.mochila?.equipado) throw new Error("Equipe uma mochila para pegar itens do chão.");
+    if (!["mochila", "rig"].includes(tipoContainer)) throw new Error("Contêiner de destino inválido.");
+    const container = dados[tipoContainer];
+    if (!container?.equipado) throw new Error(`Equipe ${tipoContainer === "rig" ? "um colete tático" : "uma mochila"} para pegar itens do chão.`);
     const modelo = structuredClone(entrada.item);
     if (tipo === "mochila" || tipo === "rig") {
       if (modelo.largura === undefined) modelo.largura = 2;
       if (modelo.altura === undefined) modelo.altura = 2;
     }
     const item = { tipo, item: dimensoes(modelo), quantidade: 1, x: 0, y: 0, rotacao: false };
-    Object.assign(item, primeiraPosicao(dados.mochila, item, [false, true]));
-    return { ...dados, mochila: adicionar(dados.mochila, "mochila", item),
+    Object.assign(item, posicao || primeiraPosicao(container, item, [false, true]));
+    return { ...dados, [tipoContainer]: adicionar(container, tipoContainer, item),
       recebimentosChao: [...(dados.recebimentosChao || []), entrada.id] };
   }
 
@@ -244,6 +246,16 @@ const inventarioFicha = ((equipamentos) => {
     return { peso: Number(`${total}e-${escala}`), passos: Number(total / (10n * 10n ** BigInt(escala))) };
   }
 
+  function resumoContainer(container, tipo) {
+    if (!["mochila", "rig"].includes(tipo) || !container || !validarContainer(container, tipo)) {
+      throw new Error("O contêiner é inválido.");
+    }
+    const peso = somaDecimal([[container.peso, 1], ...container.itens.map((entrada) => [entrada.item.peso, entrada.quantidade])]).peso;
+    const ocupadas = container.itens.reduce((total, entrada) => total + entrada.item.largura * entrada.item.altura, 0);
+    if (!Number.isFinite(peso) || !Number.isSafeInteger(ocupadas)) throw new Error("A carga do contêiner excede o limite suportado.");
+    return { peso, ocupadas, capacidade: container.colunas * container.linhas };
+  }
+
   function carga(dados, equipamentosAtivos) {
     if (!valido(dados)) throw new Error("Inventário inválido.");
     if (dados === undefined) dados = vazio();
@@ -287,7 +299,7 @@ const inventarioFicha = ((equipamentos) => {
       ? equipamentos.resumoArmaduras(equipamentosAtivos, equipamentos.selecaoArmadurasLegada(equipamentosAtivos), rig).bonusPericias : 0;
   }
 
-  return { vazio, dimensoes, itemCatalogoValido, itemChaoValido, cabe, primeiraPosicao, permitido, valido, adicionar, mover, trocarModelo,
+  return { vazio, dimensoes, itemCatalogoValido, itemChaoValido, cabe, primeiraPosicao, permitido, valido, adicionar, mover, trocarModelo, resumoContainer,
     guardarEquipamento, equiparDaMochila, receberDoChao, carga, dadoComPenalidade, bonusArmadura };
 })(typeof module !== "undefined" && module.exports ? require("./equipamentos-ficha.js") : equipamentosFicha);
 

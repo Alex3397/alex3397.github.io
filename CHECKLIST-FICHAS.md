@@ -8,7 +8,7 @@ Antes de começar, exporte cópias das fichas. Para testar escrita no GitHub, us
 
 ### Catálogo
 
-- [ ] Abrir o catálogo no computador e no celular; conferir a moldura, o fundo transparente e as imagens completas em formatos horizontais e verticais. Verificar se cada tipo aparece na seção correta e se habilidades sem imagem não mostram “Sem imagem”.
+- [x] Abrir o catálogo no computador e no celular; conferir a moldura, o fundo transparente e as imagens completas em formatos horizontais e verticais. Verificar se cada tipo aparece na seção correta e se habilidades sem imagem não mostram “Sem imagem”.
 - [ ] Buscar por nome e filtrar por tipo; verificar que os resultados correspondem ao filtro.
 - [ ] Tocar/clicar na imagem, descrição e área vazia de um cartão para abrir os detalhes; fechar pelo botão e pela tecla Esc. Conferir os dados exibidos.
 - [ ] Recolher e expandir categorias; buscar e filtrar sem perder o estado. Editar dados de um recurso de teste, publicar com confirmação e verificar o arquivo original no GitHub. Simular alteração concorrente e conferir que não é substituída.
@@ -29,7 +29,8 @@ Antes de começar, exporte cópias das fichas. Para testar escrita no GitHub, us
 ### Chão e sincronização real
 
 - [ ] No catálogo, selecionar e publicar objetos de teste no chão; confirmar no repositório que foram gravados.
-- [ ] Com duas fichas ou dispositivos, marcar um objeto e verificar que o outro jogador vê a reserva e não consegue marcá-lo. Desmarcar e reservar novamente.
+- [ ] Com duas fichas ou dispositivos, marcar o mesmo objeto, conferir as miniaturas e o aviso de disputa; confirmar que ninguém o recolhe antes da decisão do mestre e que somente o escolhido consegue recolhê-lo.
+- [ ] Consultar o chão na mochila e no colete; recolher um item permitido pelo botão e outro arrastando-o para uma posição livre. Conferir o ícone alternativo quando não houver retrato publicado.
 - [ ] Recolher item, arma e armadura com uma mochila equipada; confirmar posições e equipar a arma e a armadura. Recolher também mochila e colete: eles devem ocupar 2×2 células por padrão e não se equipar automaticamente.
 - [ ] Tentar recolher sem espaço e confirmar que o objeto continua disponível para recuperação. Reabrir a ficha e verificar que não é recebido duas vezes.
 - [ ] Sincronizar uma ficha de teste com arma, armadura, mochila, colete e itens guardados; conferir os JSONs nas pastas corretas e os dados da ficha no repositório. Alterar a arma e verificar sua atualização.
@@ -39,6 +40,7 @@ Antes de começar, exporte cópias das fichas. Para testar escrita no GitHub, us
 
 - [ ] Com o site conectado, aguardar a preparação offline; desconectar e abrir as três fichas com retratos antigos, conferindo cada imagem. Reconectar e confirmar a atualização.
 - [ ] Verificar erros e diálogos longos no computador e no celular: o aviso deve permanecer legível, com rolagem quando necessário, sem deformar o cartão.
+- [ ] Fechar o aviso de preparação offline durante o progresso e verificar que ele não reaparece até uma nova sincronização ou erro.
 
 ## Concluído
 
@@ -69,7 +71,7 @@ Antes de começar, exporte cópias das fichas. Para testar escrita no GitHub, us
 - [x] Definir e testar as regras básicas de posicionamento, colisão, rotação e carga do inventário. **Mochila e colete conectados à ficha.**
 - [x] Adicionar espaço para configurar e abrir a mochila abaixo das armaduras.
 - [x] Adicionar espaço para configurar e abrir o colete tático abaixo da mochila.
-- [x] Remover os atalhos da mochila e do colete sobre o retrato; manter o acesso pelas imagens e botões na seção de equipamentos.
+- [x] Exibir atalhos com imagens dos contêineres equipados junto ao retrato, mantendo também o acesso na seção de equipamentos.
 - [x] Criar pop-ups com grades independentes, contador de espaço, peso, penalidades e alertas.
 - [x] Adicionar itens com nome, imagem, descrição, peso, quantidade e dimensões; aplicar `1x1` e `1 kg` apenas aos campos ausentes em equipamentos antigos. **Adição de item com imagem e quantidade verificada com catálogo simulado; compatibilidade legada coberta por testes.**
 - [x] Permitir posicionar, arrastar, girar e mover itens, com prévia de posições válidas e inválidas e suporte a toque. **Movimento por toque e arraste com prévias verificadas em navegador.**
@@ -87,7 +89,8 @@ Antes de começar, exporte cópias das fichas. Para testar escrita no GitHub, us
 
 - [ ] Permitir ao mestre selecionar itens no catálogo e sincronizá-los com o GitHub na pasta `Chão`. **Publicação simulada verificada; o chão também aceita armas, armaduras, mochilas e coletes. Publicação real pendente.**
 - [ ] Mostrar os itens do chão no pop-up da mochila e permitir aos jogadores marcar quais desejam pegar e colocá-los em suas mochilas. **Marcação, retirada, reabertura e recuperação após falha local verificadas no navegador com GitHub simulado; publicação real pendente.**
-- [ ] Permitir que todos vejam as escolhas dos jogadores antes da próxima sincronização com o GitHub. **Visualização entre duas fichas e conflito de reservas verificados com GitHub simulado; publicação real pendente.**
+- [ ] Permitir que todos vejam as escolhas dos jogadores. **A disputa exige decisão do mestre; validar no navegador e no GitHub real após todos recarregarem as páginas.**
+- [ ] Equipar mochila ou colete guardado, escolhendo os itens que ficam no novo contêiner e enviando o antigo vazio e os demais itens ao chão, com recuperação segura em caso de falha.
 
 ## Armadura modular
 

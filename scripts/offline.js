@@ -1,15 +1,25 @@
 (() => {
-  const mensagem = document.createElement("p");
+  const mensagem = document.createElement("div");
   mensagem.setAttribute("role", "status");
   mensagem.setAttribute("aria-live", "polite");
-  mensagem.style.cssText = "position:fixed;right:12px;bottom:12px;z-index:100;max-width:min(320px,calc(50vw - 18px));max-height:25vh;overflow:auto;overflow-wrap:anywhere;padding:8px 12px;color:#fff;background:#211924;border:1px solid #dfc06c;border-radius:6px;font:14px sans-serif";
+  mensagem.style.cssText = "position:fixed;right:12px;bottom:12px;z-index:100;max-width:min(320px,calc(100vw - 24px));max-height:25vh;overflow:auto;overflow-wrap:anywhere;padding:8px 12px;color:#fff;background:#211924;border:1px solid #dfc06c;border-radius:6px;font:14px sans-serif";
+  const textoMensagem = document.createElement("span");
+  const fechar = document.createElement("button");
+  let dispensado = false;
+  fechar.type = "button";
+  fechar.textContent = "×";
+  fechar.setAttribute("aria-label", "Fechar aviso offline");
+  fechar.style.cssText = "float:right;margin-left:8px;border:0;background:transparent;color:#fff;font:24px/1 Arial,sans-serif;cursor:pointer";
+  fechar.addEventListener("click", () => { dispensado = true; mensagem.hidden = true; });
+  mensagem.append(fechar, textoMensagem);
   mensagem.hidden = true;
   document.body.append(mensagem);
 
   function mostrar(texto, ocultar = false) {
-    mensagem.textContent = texto;
+    if (dispensado) return;
+    textoMensagem.textContent = texto;
     mensagem.hidden = false;
-    if (ocultar) setTimeout(() => { if (mensagem.textContent === texto) mensagem.hidden = true; }, 8000);
+    if (ocultar) setTimeout(() => { if (textoMensagem.textContent === texto) mensagem.hidden = true; }, 8000);
   }
 
   if (!("serviceWorker" in navigator) || !window.isSecureContext) {
@@ -23,12 +33,16 @@
   let porta;
   function sincronizar() {
     if (!navigator.onLine || !registro.active || porta) return;
+    dispensado = false;
     const canal = new MessageChannel();
     porta = canal.port1;
     porta.onmessage = ({ data }) => {
       if (data.tipo === "progresso") mostrar(`Preparando dados offline: ${data.atual}/${data.total}.`);
       if (data.tipo === "pronto") mostrar("Dados offline atualizados.", true);
-      if (data.tipo === "erro") mostrar(`Não foi possível atualizar os dados offline: ${data.mensagem}. A cópia anterior foi preservada.`);
+      if (data.tipo === "erro") {
+        dispensado = false;
+        mostrar(`Não foi possível atualizar os dados offline: ${data.mensagem}. A cópia anterior foi preservada.`);
+      }
       if (data.tipo === "pronto" || data.tipo === "erro") {
         porta.close();
         porta = null;

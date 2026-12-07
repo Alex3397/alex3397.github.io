@@ -1,4 +1,4 @@
-function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, aplicarColete, aoAlterar, identidadeChao, salvarAgora }) {
+function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, aplicarColete, aoAlterar, identidadeChao, origemChao, salvarAgora }) {
   const botaoEquipamentos = secao.querySelector(".abrir-mochila-equipamentos");
   const botaoImagemMochila = secao.querySelector(".abrir-imagem-mochila");
   const imagemEquipamentos = secao.querySelector(".imagem-mochila-equipamentos");
@@ -12,6 +12,19 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
   const nomeColete = secaoColete.querySelector(".nome-colete-equipamentos");
   const resumoColete = secaoColete.querySelector(".resumo-colete-equipamentos");
   const acessoRapido = secaoColete.querySelector(".acesso-rapido-colete");
+  const atalhosRetrato = document.createElement("div");
+  atalhosRetrato.className = "atalhos-inventario-retrato";
+  const atalhoMochila = document.createElement("button");
+  const atalhoColete = document.createElement("button");
+  for (const [botao, nome] of [[atalhoMochila, "mochila"], [atalhoColete, "colete tático"]]) {
+    botao.type = "button";
+    botao.setAttribute("aria-label", `Abrir ${nome}`);
+    const imagem = document.createElement("img");
+    imagem.alt = "";
+    botao.append(imagem);
+    atalhosRetrato.append(botao);
+  }
+  document.querySelector(".area-retrato").append(atalhosRetrato);
 
   const dialogo = document.createElement("dialog");
   dialogo.className = "menu-ficha-dialog dialogo-inventario";
@@ -96,6 +109,7 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
   let mochilasCatalogo = [];
   let selecionado = null;
   let arrastando = null;
+  let arrastandoChao = null;
   let versaoLeitura = 0;
   const motorChao = chaoFicha.criar({ token: () => sessionStorage.getItem("fichas-github-token-sessao") });
   let itensChao = [];
@@ -117,13 +131,53 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
     lista.replaceChildren();
     itensChao.forEach((entrada) => {
       const linha = document.createElement("li");
-      const texto = document.createElement("span");
-      const minha = personagem && entrada.reservado?.id === personagem.id;
+      linha.className = "item-chao";
+      const pessoas = chaoFicha.marcacoes(entrada);
+      const minha = Boolean(personagem && pessoas.some((pessoa) => pessoa.id === personagem.id));
       const recebido = (dados.recebimentosChao || []).includes(entrada.id);
-      texto.textContent = `${entrada.item.nome} — ${entrada.retirado
-        ? `retirado por ${entrada.reservado.nome}` : entrada.reservado ? `marcado por ${entrada.reservado.nome}` : "disponível"}`;
-      linha.append(texto);
-      if (!entrada.retirado && !entrada.reservado) {
+      linha.classList.toggle("item-chao-marcado", pessoas.length > 0);
+      const figura = document.createElement("div");
+      figura.className = "figura-item-chao";
+      figura.setAttribute("aria-label", entrada.item.nome);
+      figura.title = entrada.item.nome;
+      if (entrada.item.imagem) {
+        const imagem = document.createElement("img");
+        imagem.src = entrada.item.imagem;
+        imagem.alt = entrada.item.nome;
+        imagem.addEventListener("error", () => { figura.textContent = "Imagem indisponível"; });
+        figura.append(imagem);
+      } else {
+        figura.textContent = "Sem imagem";
+      }
+      linha.append(figura);
+      if (pessoas.length) {
+        const avatares = document.createElement("div");
+        avatares.className = "marcacoes-item-chao";
+        for (const pessoa of pessoas) {
+          const avatar = document.createElement("span");
+          avatar.className = "avatar-chao";
+          avatar.title = pessoa.nome;
+          avatar.setAttribute("aria-label", `Marcado por ${pessoa.nome}`);
+          if (pessoa.retrato) {
+            const imagem = document.createElement("img");
+            imagem.alt = "";
+            imagem.src = `https://raw.githubusercontent.com/Alex3397/alex3397.github.io/master/rpg/${pessoa.retrato.split("/").map(encodeURIComponent).join("/")}`;
+            imagem.addEventListener("error", () => { avatar.textContent = "●"; });
+            avatar.append(imagem);
+          } else avatar.textContent = "●";
+          avatares.append(avatar);
+        }
+        linha.append(avatares);
+      }
+      if (entrada.retirado || pessoas.length > 1) {
+        const aviso = document.createElement("p");
+        aviso.className = "aviso-item-chao";
+        aviso.textContent = entrada.retirado ? `Retirado por ${entrada.reservado.nome}`
+          : entrada.reservado ? `O mestre escolheu ${entrada.reservado.nome}.`
+            : "Item disputado: aguarde a decisão do mestre.";
+        linha.append(aviso);
+      }
+      if (!entrada.retirado && !minha) {
         const marcar = document.createElement("button");
         marcar.type = "button";
         marcar.textContent = "Marcar para mim";
@@ -138,14 +192,23 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
         desmarcar.addEventListener("click", () => agirNoChao(entrada, "desmarcar"));
         const pegar = document.createElement("button");
         pegar.type = "button";
-        pegar.textContent = "Pegar na mochila";
-        pegar.disabled = ocupacaoChao;
+        pegar.textContent = tipoAtual === "rig" ? "Pegar no colete" : "Pegar na mochila";
+        pegar.disabled = ocupacaoChao || (pessoas.length > 1 && (!entrada.reservado || entrada.reservado.id !== personagem.id));
         pegar.addEventListener("click", () => agirNoChao(entrada, "pegar"));
         linha.append(desmarcar, pegar);
-      } else if (minha && entrada.retirado && !recebido) {
+        if (!pegar.disabled) {
+          figura.draggable = true;
+          figura.addEventListener("dragstart", (evento) => {
+            arrastandoChao = entrada;
+            evento.dataTransfer.effectAllowed = "move";
+            evento.dataTransfer.setData("text/plain", entrada.id);
+          });
+          figura.addEventListener("dragend", () => { arrastandoChao = null; limparPrevia(); });
+        }
+      } else if (minha && entrada.retirado && entrada.reservado.id === personagem.id && !recebido) {
         const recuperar = document.createElement("button");
         recuperar.type = "button";
-        recuperar.textContent = "Recuperar item na mochila";
+        recuperar.textContent = tipoAtual === "rig" ? "Recuperar item no colete" : "Recuperar item na mochila";
         recuperar.disabled = ocupacaoChao;
         recuperar.addEventListener("click", () => agirNoChao(entrada, "pegar"));
         linha.append(recuperar);
@@ -156,12 +219,13 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
   }
 
   async function atualizarChao() {
-    if (ocupacaoChao || tipoAtual !== "mochila" || !dialogo.open) return;
+    if (ocupacaoChao || !dialogo.open) return;
     const leitura = ++versaoChao;
+    const tipo = tipoAtual;
     ultimaConsultaChao = Date.now();
     try {
       const resultado = await motorChao.ler();
-      if (leitura !== versaoChao || !dialogo.open || tipoAtual !== "mochila") return;
+      if (leitura !== versaoChao || !dialogo.open || tipoAtual !== tipo) return;
       itensChao = resultado.dados.itens;
       const erroIdentidade = renderizarChao();
       obter(".status-chao-inventario").textContent = erroIdentidade || (itensChao.length ? "" : "Não há itens no chão.");
@@ -170,20 +234,48 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
     }
   }
 
-  async function agirNoChao(entrada, acao) {
+  async function agirNoChao(entrada, acao, posicaoEscolhida = null) {
     if (ocupacaoChao) return;
     const mensagem = obter(".status-chao-inventario");
     ocupacaoChao = true;
     versaoChao += 1;
+    versaoLeitura += 1;
+    conteudo.inert = true;
+    modelo.inert = true;
+    obter(".fechar-inventario").disabled = true;
     renderizarChao();
     try {
       const personagem = identidadeChao();
       if (!personagem || !personagem.nome.trim()) throw new Error("Salve e nomeie o personagem antes de interagir com o chão.");
+      let avisoRetrato = "";
+      if (acao === "marcar" && !personagem.retrato && origemChao()) {
+        try {
+          const origem = origemChao();
+          const ficha = await repositorioFichas.ler(origem.pasta, origem.arquivo, () => {}, { exigirAtual: true });
+          const retrato = retratoFicha.caminhoAtual(ficha.retrato);
+          if (/^imagens\/(?:personagens|npcs)\/[a-z0-9]+(?:-[a-z0-9]+)*\.png$/i.test(retrato)) personagem.retrato = retrato;
+        } catch (erro) {
+          avisoRetrato = ` Não foi possível consultar o retrato publicado; foi usado um ícone: ${erro.message}`;
+        }
+      }
+      if (acao === "marcar" && personagem.retrato) {
+        try {
+          const url = `https://raw.githubusercontent.com/Alex3397/alex3397.github.io/master/rpg/${personagem.retrato.split("/").map(encodeURIComponent).join("/")}`;
+          const resposta = await fetch(url, { method: "HEAD", cache: "no-store" });
+          if (!resposta.ok || resposta.headers.get("X-LancerLore-Offline") === "1") {
+            delete personagem.retrato;
+            avisoRetrato = " Retrato público não encontrado; foi usado um ícone.";
+          }
+        } catch (erro) {
+          delete personagem.retrato;
+          avisoRetrato = ` Não foi possível verificar o retrato público; foi usado um ícone: ${erro.message}`;
+        }
+      }
       if (acao === "pegar") {
-        inventarioFicha.receberDoChao(dados, entrada);
+        inventarioFicha.receberDoChao(dados, entrada, tipoAtual, posicaoEscolhida);
         const resultado = await motorChao.retirar(entrada.id, personagem);
         const retirada = resultado.itens.find((item) => item.id === entrada.id);
-        dados = inventarioFicha.receberDoChao(dados, retirada);
+        dados = inventarioFicha.receberDoChao(dados, retirada, tipoAtual, posicaoEscolhida);
         versaoLeitura += 1;
         renderizar();
         aoAlterar();
@@ -191,13 +283,16 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
       } else {
         await motorChao.reservar(entrada.id, personagem, acao === "desmarcar");
       }
-      mensagem.textContent = acao === "pegar" ? "Item guardado na mochila." : "Marcação publicada no GitHub.";
+      mensagem.textContent = acao === "pegar" ? `Item guardado ${tipoAtual === "rig" ? "no colete" : "na mochila"}.` : `Marcação publicada no GitHub.${avisoRetrato}`;
     } catch (erro) {
       mensagem.textContent = `Não foi possível concluir a operação: ${erro.message}`;
     } finally {
       ocupacaoChao = false;
+      conteudo.inert = false;
+      modelo.inert = false;
+      obter(".fechar-inventario").disabled = false;
       renderizarChao();
-      if (dialogo.open && tipoAtual === "mochila") {
+      if (dialogo.open) {
         const texto = mensagem.textContent;
         await atualizarChao();
         if (texto) mensagem.textContent = texto;
@@ -229,9 +324,13 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
     semImagem.hidden = Boolean(mochila?.imagem);
     if (mochila?.imagem) imagemEquipamentos.src = mochila.imagem;
     else imagemEquipamentos.removeAttribute("src");
+    const resumoMochila = mochila && inventarioFicha.resumoContainer(mochila, "mochila");
     resumoEquipamentos.textContent = mochila
-      ? `${mochila.peso.toLocaleString("pt-BR")} kg · ${mochila.colunas} × ${mochila.linhas} células · ${mochila.equipado ? "Equipada" : "Desequipada"}`
+      ? `${resumoMochila.peso.toLocaleString("pt-BR")} kg · Espaço: ${resumoMochila.ocupadas}/${resumoMochila.capacidade} células · ${mochila.equipado ? "Equipada" : "Desequipada"}`
       : "Configure uma mochila para guardar itens.";
+    atalhoMochila.hidden = !mochila?.equipado || !mochila.imagem;
+    if (!atalhoMochila.hidden) atalhoMochila.firstElementChild.src = mochila.imagem;
+    else atalhoMochila.firstElementChild.removeAttribute("src");
     botaoEquipamentos.textContent = mochila ? `Abrir ${mochila.nome}` : "Configurar mochila";
     botaoImagemMochila.setAttribute("aria-label", botaoEquipamentos.textContent);
     nomeColete.textContent = colete ? colete.nome : "Nenhum colete configurado";
@@ -239,9 +338,13 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
     semImagemColete.hidden = Boolean(colete?.imagem);
     if (colete?.imagem) imagemColete.src = colete.imagem;
     else imagemColete.removeAttribute("src");
+    const resumoRig = colete && inventarioFicha.resumoContainer(colete, "rig");
     resumoColete.textContent = colete
-      ? `${colete.peso.toLocaleString("pt-BR")} kg · ${colete.colunas} × ${colete.linhas} células · ${colete.equipado ? "Equipado" : "Desequipado"}${colete.armaduraEmbutida ? ` · RD ${colete.reducaoDano}` : ""}`
+      ? `${resumoRig.peso.toLocaleString("pt-BR")} kg · Espaço: ${resumoRig.ocupadas}/${resumoRig.capacidade} células · ${colete.equipado ? "Equipado" : "Desequipado"}${colete.armaduraEmbutida ? ` · RD ${colete.reducaoDano}` : ""}`
       : "Configure um colete tático para guardar itens.";
+    atalhoColete.hidden = !colete?.equipado || !colete.imagem;
+    if (!atalhoColete.hidden) atalhoColete.firstElementChild.src = colete.imagem;
+    else atalhoColete.firstElementChild.removeAttribute("src");
     botaoEquipamentosColete.textContent = colete ? `Abrir ${colete.nome}` : "Configurar colete tático";
     botaoImagemColete.setAttribute("aria-label", botaoEquipamentosColete.textContent);
     acessoRapido.replaceChildren();
@@ -259,9 +362,9 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
     if (!atual) return;
     obter(".mochila-descricao-exibida").textContent = atual.descricao;
     const carga = inventarioFicha.carga(dados, equipamentos.coletar());
-    const espaco = atual.itens.reduce((total, entrada) => total + entrada.item.largura * entrada.item.altura, 0);
+    const resumoAtual = inventarioFicha.resumoContainer(atual, tipoAtual);
     const resumoCarga = obter(".resumo-carga");
-    resumoCarga.textContent = `Espaço: ${espaco}/${atual.colunas * atual.linhas} · Peso equipado: ${carga.peso.toLocaleString("pt-BR")} kg · Penalidade: ${carga.passosPeso} passo(s) por peso e ${carga.passosVolume} por volume`;
+    resumoCarga.textContent = `Espaço: ${resumoAtual.ocupadas}/${resumoAtual.capacidade} células · Peso do contêiner: ${resumoAtual.peso.toLocaleString("pt-BR")} kg · Peso equipado: ${carga.peso.toLocaleString("pt-BR")} kg · Penalidade: ${carga.passosPeso} passo(s) por peso e ${carga.passosVolume} por volume`;
     resumoCarga.classList.toggle("penalidade-ativa", carga.passosPeso > 0 || carga.passosVolume > 0);
     const nomeTipo = tipoAtual === "rig" ? "colete tático" : "mochila";
     obter(".alternar-mochila").textContent = `${atual.equipado ? "Desequipar" : "Equipar"} ${nomeTipo}`;
@@ -394,9 +497,26 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
   }
 
   grade.addEventListener("dragover", (evento) => {
-    if (arrastando === null) return;
+    if (arrastando === null && !arrastandoChao) return;
     evento.preventDefault();
     const { x, y } = posicao(evento);
+    if (arrastandoChao) {
+      let valida = true;
+      try { inventarioFicha.receberDoChao(dados, arrastandoChao, tipoAtual, { x, y, rotacao: false }); }
+      catch (erro) {
+        if (!(erro instanceof Error)) throw erro;
+        valida = false;
+      }
+      evento.dataTransfer.dropEffect = valida ? "move" : "none";
+      limparPrevia();
+      const largura = arrastandoChao.item.largura || (["mochila", "rig"].includes(arrastandoChao.tipo) ? 2 : 1);
+      const altura = arrastandoChao.item.altura || (["mochila", "rig"].includes(arrastandoChao.tipo) ? 2 : 1);
+      grade.querySelectorAll(".celula-inventario").forEach((celula) => {
+        const cx = Number(celula.dataset.x), cy = Number(celula.dataset.y);
+        if (cx >= x && cx < x + largura && cy >= y && cy < y + altura) celula.classList.add(valida ? "posicao-valida" : "posicao-invalida");
+      });
+      return;
+    }
     const entrada = { ...dados[tipoAtual].itens[arrastando], x, y };
     const valida = inventarioFicha.cabe(dados[tipoAtual], entrada, arrastando);
     evento.dataTransfer.dropEffect = valida ? "move" : "none";
@@ -409,8 +529,16 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
     });
   });
   grade.addEventListener("drop", (evento) => {
-    if (arrastando === null) return;
+    if (arrastando === null && !arrastandoChao) return;
     evento.preventDefault();
+    if (arrastandoChao) {
+      const entrada = arrastandoChao;
+      arrastandoChao = null;
+      limparPrevia();
+      const { x, y } = posicao(evento);
+      agirNoChao(entrada, "pegar", { x, y, rotacao: false });
+      return;
+    }
     selecionado = arrastando;
     arrastando = null;
     limparPrevia();
@@ -457,10 +585,9 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
     atualizarModelo();
     renderizar();
     status.textContent = "";
-    obter(".secao-chao-inventario").hidden = tipo !== "mochila";
     simbolosPopups.sortear(dialogo);
     dialogo.showModal();
-    if (tipo === "mochila") {
+    {
       atualizarChao();
       temporizadorChao = setInterval(() => {
         try {
@@ -476,7 +603,10 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
   botaoImagemMochila.addEventListener("click", () => abrirInventario("mochila"));
   botaoEquipamentosColete.addEventListener("click", () => abrirInventario("rig"));
   botaoImagemColete.addEventListener("click", () => abrirInventario("rig"));
-  obter(".fechar-inventario").addEventListener("click", () => dialogo.close());
+  atalhoMochila.addEventListener("click", () => abrirInventario("mochila"));
+  atalhoColete.addEventListener("click", () => abrirInventario("rig"));
+  obter(".fechar-inventario").addEventListener("click", () => { if (!ocupacaoChao) dialogo.close(); });
+  dialogo.addEventListener("cancel", (evento) => { if (ocupacaoChao) evento.preventDefault(); });
   dialogo.addEventListener("close", () => {
     versaoLeitura += 1;
     versaoChao += 1;
@@ -540,7 +670,7 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
         }
       });
       if (leitura !== versaoLeitura || tipo !== tipoAtual) return;
-      mochilasCatalogo = resultado;
+      mochilasCatalogo = resultado.sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR", { numeric: true, sensitivity: "base" }));
       seletor.replaceChildren(...mochilasCatalogo.map((item, indice) => new Option(item.nome, String(indice))));
       seletor.hidden = escolher.hidden = !mochilasCatalogo.length;
       status.textContent = mochilasCatalogo.length ? "Selecione um modelo." : "O catálogo está vazio.";
@@ -570,9 +700,9 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
     try {
       const resultado = await equipamentosFicha.carregarCatalogo("itens", fetch, inventarioFicha.itemCatalogoValido);
       if (leitura !== versaoLeitura || tipo !== tipoAtual) return;
-      itensCatalogo = tipo === "rig"
+      itensCatalogo = (tipo === "rig"
         ? resultado.filter((item) => inventarioFicha.permitido("rig", { tipo: "item", item }))
-        : resultado;
+        : resultado).sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR", { numeric: true, sensitivity: "base" }));
       catalogo.replaceChildren(...itensCatalogo.map((item, indice) => new Option(item.nome, String(indice))));
       catalogo.hidden = adicionar.hidden = !itensCatalogo.length;
       controleRotacao.hidden = !itensCatalogo.length;
