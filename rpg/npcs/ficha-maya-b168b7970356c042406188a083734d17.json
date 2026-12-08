@@ -666,22 +666,6 @@
           "x": 3,
           "y": 1,
           "rotacao": false
-        },
-        {
-          "tipo": "item",
-          "item": {
-            "nome": "Caixa de Primeiros Socorros",
-            "descricao": "Cura moderada de Vida e estabilização de aliados caídos.",
-            "categoria": "cura",
-            "empilhavel": false,
-            "peso": 1.5,
-            "largura": 1,
-            "altura": 2
-          },
-          "quantidade": 1,
-          "x": 3,
-          "y": 2,
-          "rotacao": true
         }
       ],
       "equipado": true
