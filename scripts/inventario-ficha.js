@@ -303,11 +303,27 @@ const inventarioFicha = ((equipamentos) => {
     return { peso: Number(`${total}e-${escala}`), passos: Number(total / (10n * 10n ** BigInt(escala))) };
   }
 
+  function conteudoCarga(itens, multiplicador = 1n) {
+    const pesos = [];
+    let volume = 0n;
+    for (const entrada of itens) {
+      const quantidade = multiplicador * BigInt(entrada.quantidade);
+      pesos.push([entrada.item.peso, quantidade]);
+      volume += multiplicador * BigInt(entrada.item.largura) * BigInt(entrada.item.altura);
+      if (["mochila", "rig"].includes(entrada.tipo) && Array.isArray(entrada.item.itens)) {
+        const interno = conteudoCarga(entrada.item.itens, quantidade);
+        pesos.push(...interno.pesos);
+        volume += interno.volume;
+      }
+    }
+    return { pesos, volume };
+  }
+
   function resumoContainer(container, tipo) {
     if (!["mochila", "rig"].includes(tipo) || !container || !validarContainer(container, tipo)) {
       throw new Error("O contêiner é inválido.");
     }
-    const peso = somaDecimal([[container.peso, 1], ...container.itens.map((entrada) => [entrada.item.peso, entrada.quantidade])]).peso;
+    const peso = somaDecimal([[container.peso, 1], ...conteudoCarga(container.itens).pesos]).peso;
     const ocupadas = container.itens.reduce((total, entrada) => total + entrada.item.largura * entrada.item.altura, 0);
     if (!Number.isFinite(peso) || !Number.isSafeInteger(ocupadas)) throw new Error("A carga do contêiner excede o limite suportado.");
     return { peso, ocupadas, capacidade: container.colunas * container.linhas };
@@ -320,7 +336,7 @@ const inventarioFicha = ((equipamentos) => {
     for (const container of [dados.mochila, dados.rig]) {
       if (!container || !container.equipado) continue;
       valores.push([container.peso, 1]);
-      container.itens.forEach((entrada) => valores.push([entrada.item.peso, entrada.quantidade]));
+      valores.push(...conteudoCarga(container.itens).pesos);
     }
     if (equipamentosAtivos !== undefined) {
       const selecao = equipamentos.selecaoArmadurasLegada(equipamentosAtivos);
@@ -332,9 +348,9 @@ const inventarioFicha = ((equipamentos) => {
     }
     const calculo = somaDecimal(valores);
     if (!Number.isFinite(calculo.peso) || !Number.isSafeInteger(calculo.passos)) throw new Error("Peso total fora do limite suportado.");
-    const ocupadas = dados.mochila && dados.mochila.equipado
-      ? dados.mochila.itens.reduce((soma, entrada) => soma + entrada.item.largura * entrada.item.altura, 0) : 0;
-    if (!Number.isSafeInteger(ocupadas)) throw new Error("Volume total fora do limite suportado.");
+    const volume = dados.mochila && dados.mochila.equipado ? conteudoCarga(dados.mochila.itens).volume : 0n;
+    if (volume > BigInt(Number.MAX_SAFE_INTEGER)) throw new Error("Volume total fora do limite suportado.");
+    const ocupadas = Number(volume);
     return { peso: calculo.peso, passosPeso: calculo.passos, passosVolume: Math.floor(ocupadas / 5), ocupadas };
   }
 

@@ -1,3 +1,78 @@
+const imagensSemFundo = new Map();
+
+function removerFundoBranco(origem) {
+  return new Promise((resolve) => {
+    const imagem = new Image();
+    imagem.crossOrigin = "anonymous";
+    imagem.onerror = () => resolve(null);
+    imagem.onload = () => {
+      try {
+        const escala = Math.min(1, 480 / Math.max(imagem.naturalWidth, imagem.naturalHeight));
+        const largura = Math.max(1, Math.round(imagem.naturalWidth * escala));
+        const altura = Math.max(1, Math.round(imagem.naturalHeight * escala));
+        const tela = document.createElement("canvas");
+        tela.width = largura;
+        tela.height = altura;
+        const contexto = tela.getContext("2d", { willReadFrequently: true });
+        contexto.drawImage(imagem, 0, 0, largura, altura);
+        const pixels = contexto.getImageData(0, 0, largura, altura);
+        const dados = pixels.data;
+        const branco = (posicao) => {
+          const i = posicao * 4;
+          return dados[i + 3] < 10 || (Math.min(dados[i], dados[i + 1], dados[i + 2]) >= 228
+            && Math.max(dados[i], dados[i + 1], dados[i + 2]) - Math.min(dados[i], dados[i + 1], dados[i + 2]) <= 22);
+        };
+        const visitado = new Uint8Array(largura * altura);
+        const pilha = [];
+        const empilhar = (x, y) => {
+          const posicao = y * largura + x;
+          if (!visitado[posicao] && branco(posicao)) {
+            visitado[posicao] = 1;
+            pilha.push(posicao);
+          }
+        };
+        for (let x = 0; x < largura; x++) { empilhar(x, 0); empilhar(x, altura - 1); }
+        for (let y = 0; y < altura; y++) { empilhar(0, y); empilhar(largura - 1, y); }
+        let removidos = 0;
+        while (pilha.length) {
+          const posicao = pilha.pop();
+          dados[posicao * 4 + 3] = 0;
+          removidos += 1;
+          const x = posicao % largura, y = (posicao - x) / largura;
+          if (x > 0) empilhar(x - 1, y);
+          if (x < largura - 1) empilhar(x + 1, y);
+          if (y > 0) empilhar(x, y - 1);
+          if (y < altura - 1) empilhar(x, y + 1);
+        }
+        if (!removidos) return resolve(null);
+        contexto.putImageData(pixels, 0, 0);
+        resolve(tela.toDataURL("image/png"));
+      } catch (erro) {
+        resolve(null);
+      }
+    };
+    imagem.src = origem;
+  });
+}
+
+function definirImagem(elemento, origem) {
+  if (!origem) {
+    delete elemento.dataset.origem;
+    elemento.removeAttribute("src");
+    return;
+  }
+  if (elemento.dataset.origem === origem) return;
+  elemento.dataset.origem = origem;
+  if (imagensSemFundo.has(origem)) {
+    elemento.src = imagensSemFundo.get(origem) || origem;
+    return;
+  }
+  elemento.src = origem;
+  removerFundoBranco(origem).then((resultado) => {
+    imagensSemFundo.set(origem, resultado);
+    if (resultado && elemento.dataset.origem === origem) elemento.src = resultado;
+  });
+}
 function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, aplicarColete, aoAlterar, identidadeChao, origemChao, salvarAgora }) {
   const botaoEquipamentos = secao.querySelector(".abrir-mochila-equipamentos");
   const botaoImagemMochila = secao.querySelector(".abrir-imagem-mochila");
@@ -57,6 +132,10 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
           <button type="button" class="salvar-modelo-mochila">Salvar modelo</button>
         </div>
       </details>
+      <div class="acesso-rapido-dialogo" hidden>
+        <h3>Acesso rápido</h3>
+        <div class="botoes-acesso-rapido-dialogo"></div>
+      </div>
       <div class="conteudo-mochila" hidden>
         <p class="mochila-descricao-exibida"></p>
         <p class="resumo-carga" aria-live="polite"></p>
@@ -64,11 +143,13 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
           <summary>Como funcionam as penalidades?</summary>
           <p>Peso equipado: a cada 10 kg completos, -1 passo no dado de Físico, Acrobacia, Atletismo, Furtividade, Luta, Vigor e Pontaria. Inclui os contêineres equipados, seu conteúdo e as armaduras equipadas.</p>
           <p>Volume: a cada 5 células ocupadas na mochila equipada, -1 passo no dado de Acrobacia, Atletismo, Furtividade e Luta. O conteúdo do colete não conta para volume.</p>
-          <p>Cada passo reduz o dado em 2 lados, até o mínimo de d2. Penalidades de peso, volume e armadura se somam quando aplicáveis.</p>
+          <p>Cada passo reduz o dado em 2 lados, até o mínimo de d2. Penalidades de peso, volume e armadura se somam quando aplicáveis. O volume de penalidade inclui os itens dentro de contêineres guardados; o espaço da grade conta apenas os itens diretamente guardados.</p>
         </details>
-        <button type="button" class="alternar-mochila"></button>
-        <button type="button" class="largar-container-chao">Colocar no chão</button>
-        <button type="button" class="remover-container">Remover da ficha</button>
+        <div class="acoes-container-inventario">
+          <button type="button" class="alternar-mochila"></button>
+          <button type="button" class="largar-container-chao">Colocar no chão</button>
+          <button type="button" class="remover-container">Remover da ficha</button>
+        </div>
         <div class="acoes-catalogo-inventario">
           <button type="button" class="buscar-itens-inventario">Buscar itens no catálogo</button>
           <select class="itens-catalogo" aria-label="Item do catálogo" hidden></select>
@@ -81,37 +162,40 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
           <button type="button" class="adicionar-item-inventario" hidden>Adicionar item</button>
         </div>
         <div class="previa-catalogo-ficha previa-item-catalogo" hidden></div>
-        <p>Toque ou clique no item e escolha Girar. Para movê-lo, selecione uma célula livre. No computador também é possível arrastar.</p>
-        <div class="grade-inventario" aria-label="Grade da mochila"></div>
-        <div class="acoes-item-inventario" hidden>
-          <h3 class="nome-item-inventario"></h3>
-          <p class="detalhes-item-inventario"></p>
-          <button type="button" class="girar-item-inventario">Girar</button>
-          <button type="button" class="usar-item-inventario">Usar</button>
-          <button type="button" class="equipar-item-inventario" hidden>Equipar</button>
-          <label class="controle-dividir-inventario">Quantidade a separar
-            <input type="number" class="quantidade-dividir-inventario" min="1" step="1" value="1">
-          </label>
-          <button type="button" class="dividir-item-inventario">Dividir pilha</button>
-          <button type="button" class="abrir-subcontainer-inventario" hidden>Abrir contêiner guardado</button>
-          <button type="button" class="largar-item-chao">Colocar no chão</button>
-          <button type="button" class="remover-item-inventario">Remover</button>
-        </div>
       </div>
-      <section class="secao-chao-inventario" aria-label="Itens no chão">
-        <h3>Itens no chão</h3>
-        <p>As marcações são públicas. Suas alterações serão enviadas após 15 segundos sem mudanças.</p>
-        <button type="button" class="atualizar-chao">Atualizar chão</button>
-        <button type="button" class="enviar-marcacoes" disabled>Enviar marcações agora</button>
-        <button type="button" class="descartar-marcacoes" disabled>Descartar alterações pendentes</button>
-        <p class="contagem-marcacoes" aria-live="polite"></p>
-        <button type="button" class="pegar-tudo-chao">Pegar tudo que marquei</button>
-        <button type="button" class="enviar-retiradas" disabled>Pegar agora</button>
-        <button type="button" class="descartar-retiradas" disabled>Cancelar retiradas pendentes</button>
-        <p class="contagem-retiradas" aria-live="polite"></p>
-        <ul class="lista-chao"></ul>
-        <p class="status-chao-inventario" role="status" aria-live="polite" tabindex="0"></p>
-      </section>
+      <div class="area-grade-chao">
+        <div class="coluna-grade-inventario" hidden>
+          <div class="grade-inventario" aria-label="Grade da mochila"></div>
+          <div class="acoes-item-inventario" hidden>
+            <h3 class="nome-item-inventario"></h3>
+            <p class="detalhes-item-inventario"></p>
+            <button type="button" class="girar-item-inventario">Girar</button>
+            <button type="button" class="usar-item-inventario">Usar</button>
+            <button type="button" class="equipar-item-inventario" hidden>Equipar</button>
+            <label class="controle-dividir-inventario">Quantidade a separar
+              <input type="number" class="quantidade-dividir-inventario" min="1" step="1" value="1">
+            </label>
+            <button type="button" class="dividir-item-inventario">Dividir pilha</button>
+            <button type="button" class="abrir-subcontainer-inventario" hidden>Abrir contêiner guardado</button>
+            <button type="button" class="largar-item-chao">Colocar no chão</button>
+            <button type="button" class="remover-item-inventario">Remover</button>
+          </div>
+        </div>
+        <section class="secao-chao-inventario" aria-label="Itens no chão">
+          <h3>Itens no chão</h3>
+          <p class="aviso-chao-inventario">As marcações são públicas. Suas alterações serão enviadas após 15 segundos sem mudanças.</p>
+          <button type="button" class="atualizar-chao">Atualizar chão</button>
+          <button type="button" class="enviar-marcacoes" disabled>Enviar marcações agora</button>
+          <button type="button" class="descartar-marcacoes" disabled>Descartar alterações pendentes</button>
+          <p class="contagem-marcacoes" aria-live="polite"></p>
+          <button type="button" class="pegar-tudo-chao">Pegar tudo que marquei</button>
+          <button type="button" class="enviar-retiradas" disabled>Pegar agora</button>
+          <button type="button" class="descartar-retiradas" disabled>Cancelar retiradas pendentes</button>
+          <p class="contagem-retiradas" aria-live="polite"></p>
+          <ul class="lista-chao"></ul>
+          <p class="status-chao-inventario" role="status" aria-live="polite" tabindex="0"></p>
+        </section>
+      </div>
       <p class="status-inventario" role="status" aria-live="polite" tabindex="0"></p>
       <dialog class="menu-ficha-dialog dialogo-detalhes-chao">
         <div class="menu-ficha-dialog-conteudo">
@@ -124,6 +208,7 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
   const obter = (seletor) => dialogo.querySelector(seletor);
   const modelo = obter(".modelo-mochila");
   const conteudo = obter(".conteudo-mochila");
+  const colunaGrade = obter(".coluna-grade-inventario");
   const grade = obter(".grade-inventario");
   const status = obter(".status-inventario");
   const acoes = obter(".acoes-item-inventario");
@@ -172,14 +257,14 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
     atualizarContagemRetiradas();
   }
 
-  function enfileirarRetiradas(entradas) {
+  function enfileirarRetiradas(entradas, destino = tipoAtual) {
     if (ocupacaoChao) return;
     try {
       const personagem = identidadeChao();
       if (!personagem || !personagem.nome.trim()) throw new Error("Salve e nomeie o personagem antes de interagir com o chão.");
       if (personagemRetiradas && personagemRetiradas !== personagem.id) throw new Error("O personagem mudou; cancele as retiradas pendentes.");
       if (!entradas.length) throw new Error("Não há itens marcados para este personagem.");
-      for (const entrada of entradas) retiradasPendentes.set(entrada.id, tipoAtual);
+      for (const entrada of entradas) retiradasPendentes.set(entrada.id, destino);
       personagemRetiradas = personagem.id;
       pararContagemRetiradas();
       prazoRetiradas = Date.now() + 15000;
@@ -208,7 +293,7 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
     ocupacaoChao = true;
     versaoChao += 1;
     versaoLeitura += 1;
-    conteudo.inert = modelo.inert = true;
+    conteudo.inert = modelo.inert = colunaGrade.inert = true;
     obter(".fechar-inventario").disabled = true;
     atualizarContagem();
     atualizarContagemRetiradas();
@@ -266,7 +351,7 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
       mensagem.textContent = `Não foi possível concluir as retiradas: ${erro.message}${retiradasPendentes.size ? " As retiradas continuam pendentes." : ""}`;
     } finally {
       ocupacaoChao = false;
-      conteudo.inert = modelo.inert = false;
+      conteudo.inert = modelo.inert = colunaGrade.inert = false;
       obter(".fechar-inventario").disabled = false;
       atualizarContagem();
       atualizarContagemRetiradas();
@@ -431,15 +516,58 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
         : entrada.tipo === "mochila" ? "mochilas"
           : entrada.tipo === "rig" ? "rigs" : "itens";
 
-    // Reutiliza a função já existente em equipamentos-ficha.js para exibir todos os atributos
-    renderizarPreviaCatalogo(corpo, tipoCatalogo, entrada.item);
+    corpo.replaceChildren();
+    const comparacao = document.createElement("div");
+    comparacao.className = "comparacao-equipamento-chao";
+    const painelChao = document.createElement("section");
+    const tituloChao = document.createElement("h3");
+    tituloChao.textContent = "No chão";
+    const detalhesChao = document.createElement("div");
+    renderizarPreviaCatalogo(detalhesChao, tipoCatalogo, entrada.item);
+    painelChao.append(tituloChao, detalhesChao);
+    comparacao.append(painelChao);
+
+    if (["arma", "armadura", "mochila", "rig"].includes(entrada.tipo)) {
+      const painelAtual = document.createElement("section");
+      const tituloAtual = document.createElement("h3");
+      tituloAtual.textContent = entrada.tipo === "arma" ? "Armas da ficha" : "Equipamento atual";
+      painelAtual.append(tituloAtual);
+      const ativos = equipamentos.coletar();
+      const atuais = [];
+      if (entrada.tipo === "arma") {
+        atuais.push(...ativos.armas.map((item) => ["armas", item]));
+      } else if (entrada.tipo === "armadura") {
+        const slot = equipamentosFicha.slotArmadura(entrada.item);
+        const indice = equipamentosFicha.selecaoArmadurasLegada(ativos)[slot];
+        if (indice !== null) atuais.push(["armaduras", ativos.armaduras[indice]]);
+        if (slot === "tronco" && dados.rig?.equipado && dados.rig.armaduraEmbutida) atuais.push(["rigs", dados.rig]);
+      } else {
+        if (dados[entrada.tipo]?.equipado) atuais.push([tipoCatalogo, dados[entrada.tipo]]);
+        if (entrada.tipo === "rig" && entrada.item.armaduraEmbutida) {
+          const indice = equipamentosFicha.selecaoArmadurasLegada(ativos).tronco;
+          if (indice !== null) atuais.push(["armaduras", ativos.armaduras[indice]]);
+        }
+      }
+      if (!atuais.length) {
+        const vazio = document.createElement("p");
+        vazio.textContent = "Nenhum equipamento correspondente na ficha.";
+        painelAtual.append(vazio);
+      }
+      for (const [tipo, item] of atuais) {
+        const detalhes = document.createElement("div");
+        renderizarPreviaCatalogo(detalhes, tipo, item);
+        painelAtual.append(detalhes);
+      }
+      comparacao.append(painelAtual);
+    }
+    corpo.append(comparacao);
     corpo.hidden = false;
 
     // Se for uma mochila ou colete no chão, exibe os itens dentro e permite transferir!
     if (["mochila", "rig"].includes(entrada.tipo)) {
       const titulo = document.createElement("h4");
       titulo.textContent = "Itens dentro deste contêiner no chão";
-      corpo.append(titulo);
+      painelChao.append(titulo);
 
       const itensInternos = Array.isArray(entrada.item.itens) ? entrada.item.itens : [];
       const listaInterna = document.createElement("ul");
@@ -447,7 +575,7 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
       if (!itensInternos.length) {
         const vazio = document.createElement("p");
         vazio.textContent = "Este contêiner está vazio.";
-        corpo.append(vazio);
+        painelChao.append(vazio);
       } else {
         itensInternos.forEach((subEntrada, idx) => {
           const li = document.createElement("li");
@@ -478,7 +606,7 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
           }
           listaInterna.append(li);
         });
-        corpo.append(listaInterna);
+        painelChao.append(listaInterna);
       }
 
       // Seção para depositar um item do jogador dentro da mochila/rig que está no chão
@@ -510,7 +638,7 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
             alert(erro.message);
           }
         });
-        corpo.append(subtituloEnvio, seletorEnvio, btnEnviar);
+        painelChao.append(subtituloEnvio, seletorEnvio, btnEnviar);
       }
     }
 
@@ -629,8 +757,7 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
           pegarMochila.textContent = "Colocar na mochila";
           pegarMochila.disabled = bloqueadoDisputa;
           pegarMochila.addEventListener("click", () => {
-            tipoAtual = "mochila";
-            enfileirarRetiradas([entrada]);
+            enfileirarRetiradas([entrada], "mochila");
           });
           linha.append(pegarMochila);
         }
@@ -642,8 +769,7 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
           pegarColete.textContent = "Colocar no colete";
           pegarColete.disabled = bloqueadoDisputa;
           pegarColete.addEventListener("click", () => {
-            tipoAtual = "rig";
-            enfileirarRetiradas([entrada]);
+            enfileirarRetiradas([entrada], "rig");
           });
           linha.append(pegarColete);
         }
@@ -687,16 +813,19 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
           linha.append(equiparArma);
         }
 
-        //if (!pegar.disabled && minhaConfirmada && pendente === undefined) {
-        //  figura.draggable = true;
-        //  figura.addEventListener("dragstart", (evento) => {
-        //    arrastandoChao = entrada;
-        //    evento.dataTransfer.effectAllowed = "move";
-        //    evento.dataTransfer.setData("text/plain", entrada.id);
-        //  });
-
-        //  figura.addEventListener("dragend", () => { arrastandoChao = null; limparPrevia(); });
-        //}
+        if (!bloqueadoDisputa && minhaConfirmada && dados[tipoAtual]) {
+          figura.classList.add("arrastavel-chao");
+          if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
+            figura.draggable = true;
+            figura.addEventListener("dragstart", (evento) => {
+              arrastandoChao = entrada;
+              evento.dataTransfer.effectAllowed = "move";
+              evento.dataTransfer.setData("text/plain", entrada.id);
+            });
+            figura.addEventListener("dragend", () => { arrastandoChao = null; limparPrevia(); });
+          }
+          habilitarArrasteToque(figura, entrada);
+        }
 
       } else if (minha && entrada.retirado && entrada.reservado.id === personagem.id && !recebido) {
         const recuperar = document.createElement("button");
@@ -743,8 +872,7 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
     ocupacaoChao = true;
     versaoChao += 1;
     versaoLeitura += 1;
-    conteudo.inert = true;
-    modelo.inert = true;
+    conteudo.inert = modelo.inert = colunaGrade.inert = true;
     obter(".fechar-inventario").disabled = true;
     atualizarContagem();
     atualizarContagemRetiradas();
@@ -836,8 +964,7 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
       mensagem.textContent = `Não foi possível concluir a operação: ${erro.message}`;
     } finally {
       ocupacaoChao = false;
-      conteudo.inert = false;
-      modelo.inert = false;
+      conteudo.inert = modelo.inert = colunaGrade.inert = false;
       obter(".fechar-inventario").disabled = false;
       atualizarContagem();
       atualizarContagemRetiradas();
@@ -871,6 +998,18 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
     modelo.open = !mochila;
   }
 
+  function marcarPenalidades() {
+    const ativos = equipamentos.coletar();
+    document.querySelectorAll(".dado-valor[data-nome]").forEach((dado) => {
+      const passos = (20 - inventarioFicha.dadoComPenalidade(20, dado.dataset.nome, dados, ativos)) / 2;
+      const caracteristica = dado.closest(".pericia, .atributo");
+      if (!caracteristica) return;
+      caracteristica.classList.toggle("penalidade-carga-destacada", passos > 0);
+      if (passos > 0) caracteristica.style.setProperty("--tom-penalidade", String(Math.max(0, 40 - (passos - 1) * 5)));
+      else caracteristica.style.removeProperty("--tom-penalidade");
+    });
+  }
+
   function renderizar() {
     const mochila = dados.mochila;
     const colete = dados.rig;
@@ -879,53 +1018,69 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
     nomeEquipamentos.textContent = mochila ? mochila.nome : "Nenhuma mochila configurada";
     imagemEquipamentos.hidden = !mochila?.imagem;
     semImagem.hidden = Boolean(mochila?.imagem);
-    if (mochila?.imagem) imagemEquipamentos.src = mochila.imagem;
-    else imagemEquipamentos.removeAttribute("src");
+    definirImagem(imagemEquipamentos, mochila?.imagem);
     const resumoMochila = mochila && inventarioFicha.resumoContainer(mochila, "mochila");
     resumoEquipamentos.textContent = mochila
       ? `${resumoMochila.peso.toLocaleString("pt-BR")} kg · Espaço: ${resumoMochila.ocupadas}/${resumoMochila.capacidade} células · ${mochila.equipado ? "Equipada" : "Desequipada"} · Penalidades totais equipadas: ${penalidadesCarga}`
       : "Configure uma mochila para guardar itens.";
     atalhoMochila.hidden = !mochila?.equipado || !mochila.imagem;
-    if (!atalhoMochila.hidden) atalhoMochila.firstElementChild.src = mochila.imagem;
-    else atalhoMochila.firstElementChild.removeAttribute("src");
+    definirImagem(atalhoMochila.firstElementChild, atalhoMochila.hidden ? null : mochila.imagem);
     botaoEquipamentos.textContent = mochila ? `Abrir ${mochila.nome}` : "Configurar mochila";
     botaoImagemMochila.setAttribute("aria-label", botaoEquipamentos.textContent);
     nomeColete.textContent = colete ? colete.nome : "Nenhum colete configurado";
     imagemColete.hidden = !colete?.imagem;
     semImagemColete.hidden = Boolean(colete?.imagem);
-    if (colete?.imagem) imagemColete.src = colete.imagem;
-    else imagemColete.removeAttribute("src");
+    definirImagem(imagemColete, colete?.imagem);
     const resumoRig = colete && inventarioFicha.resumoContainer(colete, "rig");
     resumoColete.textContent = colete
       ? `${resumoRig.peso.toLocaleString("pt-BR")} kg · Espaço: ${resumoRig.ocupadas}/${resumoRig.capacidade} células · ${colete.equipado ? "Equipado" : "Desequipado"}${colete.armaduraEmbutida ? ` · Redução de Dano: ${colete.reducaoDano} · Armadura ${colete.categoriaPeso || "normal"}${colete.categoriaPeso === "leve" ? ` · Bônus de perícias: +${colete.bonusPericias || 0}` : colete.categoriaPeso === "pesada" ? " · Penalidade: -1 passo" : ""}` : ""} · Penalidades totais equipadas: ${penalidadesCarga}`
       : "Configure um colete tático para guardar itens.";
     atalhoColete.hidden = !colete?.equipado || !colete.imagem;
-    if (!atalhoColete.hidden) atalhoColete.firstElementChild.src = colete.imagem;
-    else atalhoColete.firstElementChild.removeAttribute("src");
+    definirImagem(atalhoColete.firstElementChild, atalhoColete.hidden ? null : colete.imagem);
     botaoEquipamentosColete.textContent = colete ? `Abrir ${colete.nome}` : "Configurar colete tático";
     botaoImagemColete.setAttribute("aria-label", botaoEquipamentosColete.textContent);
     acessoRapido.replaceChildren();
+    const acessoDialogo = obter(".acesso-rapido-dialogo");
+    const botoesAcessoDialogo = obter(".botoes-acesso-rapido-dialogo");
+    botoesAcessoDialogo.replaceChildren();
     if (colete?.equipado) {
       colete.itens.forEach((entrada, indice) => {
-        const botao = document.createElement("button");
-        botao.type = "button";
-        botao.textContent = `Usar ${entrada.item.nome}${entrada.quantidade > 1 ? ` ×${entrada.quantidade}` : ""}`;
-        botao.addEventListener("click", () => usarItem("rig", indice));
-        acessoRapido.append(botao);
+        const rotulo = `Usar ${entrada.item.nome}${entrada.quantidade > 1 ? ` ×${entrada.quantidade}` : ""}`;
+        for (const destino of [acessoRapido, botoesAcessoDialogo]) {
+          const botao = document.createElement("button");
+          botao.type = "button";
+          botao.textContent = rotulo;
+          botao.addEventListener("click", () => usarItem("rig", indice));
+          destino.append(botao);
+        }
       });
     }
+    acessoDialogo.hidden = tipoAtual !== "rig" || !botoesAcessoDialogo.children.length;
+    marcarPenalidades();
     const atual = dados[tipoAtual];
-    conteudo.hidden = !atual;
+    conteudo.hidden = colunaGrade.hidden = !atual;
     if (!atual) return;
     obter(".mochila-descricao-exibida").textContent = atual.descricao;
     const carga = inventarioFicha.carga(dados, equipamentos.coletar());
     const resumoAtual = inventarioFicha.resumoContainer(atual, tipoAtual);
     const resumoCarga = obter(".resumo-carga");
-    resumoCarga.textContent = `Espaço: ${resumoAtual.ocupadas}/${resumoAtual.capacidade} células · Peso do contêiner e conteúdo: ${resumoAtual.peso.toLocaleString("pt-BR")} kg · Peso equipado: ${carga.peso.toLocaleString("pt-BR")} kg (${carga.passosPeso} passo(s)) · Volume da mochila: ${carga.ocupadas} células (${carga.passosVolume} passo(s))`;
+    resumoCarga.replaceChildren(...[
+      ["Espaço", `${resumoAtual.ocupadas}/${resumoAtual.capacidade} células`],
+      ["Peso do contêiner e conteúdo", `${resumoAtual.peso.toLocaleString("pt-BR")} kg`],
+      ["Peso equipado", `${carga.peso.toLocaleString("pt-BR")} kg (${carga.passosPeso} passo(s))`],
+      ["Volume da mochila", `${carga.ocupadas} células (${carga.passosVolume} passo(s))`]
+    ].map(([rotulo, valor]) => {
+      const chip = document.createElement("span");
+      chip.className = "chip-carga";
+      const nome = document.createElement("small");
+      nome.textContent = rotulo;
+      chip.append(nome, valor);
+      return chip;
+    }));
     resumoCarga.classList.toggle("penalidade-ativa", carga.passosPeso > 0 || carga.passosVolume > 0);
     const nomeTipo = tipoAtual === "rig" ? "colete tático" : "mochila";
     obter(".alternar-mochila").textContent = `${atual.equipado ? "Desequipar" : "Equipar"} ${nomeTipo}`;
-    grade.style.setProperty("--colunas-inventario", atual.colunas);
+    colunaGrade.style.setProperty("--colunas-inventario", atual.colunas);
     grade.style.setProperty("--linhas-inventario", atual.linhas);
     grade.replaceChildren();
     for (let y = 0; y < atual.linhas; y++) {
@@ -976,6 +1131,7 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
         evento.dataTransfer.setData("text/plain", String(indice));
       });
       botao.addEventListener("dragend", () => { arrastando = null; limparPrevia(); });
+      habilitarArrasteToqueItem(botao, indice);
       grade.append(botao);
     });
     const entrada = atual.itens[selecionado];
@@ -1055,25 +1211,166 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
     };
   }
 
+  function previaDoChao(entrada, x, y) {
+    let valida = true;
+    try { inventarioFicha.receberDoChao(dados, entrada, tipoAtual, { x, y, rotacao: false }); }
+    catch (erro) {
+      if (!(erro instanceof Error)) throw erro;
+      valida = false;
+    }
+    limparPrevia();
+    const conteinerChao = ["mochila", "rig"].includes(entrada.tipo);
+    const largura = entrada.item.largura || (conteinerChao ? 2 : 1);
+    const altura = entrada.item.altura || (conteinerChao ? 2 : 1);
+    grade.querySelectorAll(".celula-inventario").forEach((celula) => {
+      const cx = Number(celula.dataset.x), cy = Number(celula.dataset.y);
+      if (cx >= x && cx < x + largura && cy >= y && cy < y + altura) celula.classList.add(valida ? "posicao-valida" : "posicao-invalida");
+    });
+    return valida;
+  }
+
+  // Arrasto por toque: pressionar e segurar inicia o gesto sem impedir a rolagem normal da lista.
+  function habilitarArrasteToque(figura, entrada) {
+    let temporizador = null;
+    let inicio = null;
+    let fantasma = null;
+    let ativo = false;
+    const sobreGrade = (toque) => {
+      const area = grade.getBoundingClientRect();
+      return toque.clientX >= area.left && toque.clientX <= area.right && toque.clientY >= area.top && toque.clientY <= area.bottom
+        ? posicao(toque) : null;
+    };
+    const encerrar = () => {
+      clearTimeout(temporizador);
+      temporizador = null;
+      fantasma?.remove();
+      fantasma = null;
+      if (ativo) {
+        ativo = false;
+        arrastandoChao = null;
+        limparPrevia();
+      }
+    };
+    figura.addEventListener("touchstart", (evento) => {
+      if (evento.touches.length !== 1) return;
+      const toque = evento.touches[0];
+      inicio = { x: toque.clientX, y: toque.clientY };
+      clearTimeout(temporizador);
+      temporizador = setTimeout(() => {
+        ativo = true;
+        arrastandoChao = entrada;
+        fantasma = figura.cloneNode(true);
+        fantasma.classList.add("fantasma-arrasto-chao");
+        fantasma.style.left = `${inicio.x}px`;
+        fantasma.style.top = `${inicio.y}px`;
+        document.body.append(fantasma);
+        if (navigator.vibrate) navigator.vibrate(15);
+      }, 300);
+    }, { passive: true });
+    figura.addEventListener("touchmove", (evento) => {
+      const toque = evento.touches[0];
+      if (!ativo) {
+        if (inicio && Math.hypot(toque.clientX - inicio.x, toque.clientY - inicio.y) > 10) {
+          clearTimeout(temporizador);
+          temporizador = null;
+        }
+        return;
+      }
+      evento.preventDefault();
+      fantasma.style.left = `${toque.clientX}px`;
+      fantasma.style.top = `${toque.clientY}px`;
+      const alvo = sobreGrade(toque);
+      if (alvo) previaDoChao(entrada, alvo.x, alvo.y);
+      else limparPrevia();
+    }, { passive: false });
+    figura.addEventListener("touchend", (evento) => {
+      if (!ativo) {
+        encerrar();
+        return;
+      }
+      evento.preventDefault();
+      const alvo = sobreGrade(evento.changedTouches[0]);
+      encerrar();
+      if (alvo) agirNoChao(entrada, "pegar", { x: alvo.x, y: alvo.y, rotacao: false });
+    });
+    figura.addEventListener("touchcancel", encerrar);
+    figura.addEventListener("contextmenu", (evento) => evento.preventDefault());
+  }
+
+  // Arrasto por toque de um item da grade: solta na grade para mover ou na seção do chão para largar.
+  function habilitarArrasteToqueItem(botao, indice) {
+    let temporizador = null;
+    let inicio = null;
+    let fantasma = null;
+    let ativo = false;
+    const sobre = (elemento, toque) => {
+      const area = elemento.getBoundingClientRect();
+      return toque.clientX >= area.left && toque.clientX <= area.right && toque.clientY >= area.top && toque.clientY <= area.bottom;
+    };
+    const encerrar = () => {
+      clearTimeout(temporizador);
+      temporizador = null;
+      fantasma?.remove();
+      fantasma = null;
+      ativo = false;
+      limparPrevia();
+      secaoChao.classList.remove("alvo-arrasto-chao");
+    };
+    botao.addEventListener("touchstart", (evento) => {
+      if (evento.touches.length !== 1) return;
+      const toque = evento.touches[0];
+      inicio = { x: toque.clientX, y: toque.clientY };
+      clearTimeout(temporizador);
+      temporizador = setTimeout(() => {
+        ativo = true;
+        fantasma = botao.cloneNode(true);
+        fantasma.className = "fantasma-arrasto-chao item-na-grade";
+        fantasma.style.left = `${inicio.x}px`;
+        fantasma.style.top = `${inicio.y}px`;
+        document.body.append(fantasma);
+        if (navigator.vibrate) navigator.vibrate(15);
+      }, 300);
+    }, { passive: true });
+    botao.addEventListener("touchmove", (evento) => {
+      const toque = evento.touches[0];
+      if (!ativo) {
+        if (inicio && Math.hypot(toque.clientX - inicio.x, toque.clientY - inicio.y) > 10) {
+          clearTimeout(temporizador);
+          temporizador = null;
+        }
+        return;
+      }
+      evento.preventDefault();
+      fantasma.style.left = `${toque.clientX}px`;
+      fantasma.style.top = `${toque.clientY}px`;
+      secaoChao.classList.toggle("alvo-arrasto-chao", sobre(secaoChao, toque));
+    }, { passive: false });
+    botao.addEventListener("touchend", (evento) => {
+      if (!ativo) {
+        encerrar();
+        return;
+      }
+      evento.preventDefault();
+      const toque = evento.changedTouches[0];
+      const noChao = sobre(secaoChao, toque);
+      const naGrade = sobre(grade, toque) ? posicao(toque) : null;
+      encerrar();
+      if (noChao) largarItemNoChao(indice, false);
+      else if (naGrade) {
+        selecionado = indice;
+        moverSelecionado(naGrade.x, naGrade.y);
+      }
+    });
+    botao.addEventListener("touchcancel", encerrar);
+    botao.addEventListener("contextmenu", (evento) => evento.preventDefault());
+  }
+
   grade.addEventListener("dragover", (evento) => {
     if (arrastando === null && !arrastandoChao) return;
     evento.preventDefault();
     const { x, y } = posicao(evento);
     if (arrastandoChao) {
-      let valida = true;
-      try { inventarioFicha.receberDoChao(dados, arrastandoChao, tipoAtual, { x, y, rotacao: false }); }
-      catch (erro) {
-        if (!(erro instanceof Error)) throw erro;
-        valida = false;
-      }
-      evento.dataTransfer.dropEffect = valida ? "move" : "none";
-      limparPrevia();
-      const largura = arrastandoChao.item.largura || (["mochila", "rig"].includes(arrastandoChao.tipo) ? 2 : 1);
-      const altura = arrastandoChao.item.altura || (["mochila", "rig"].includes(arrastandoChao.tipo) ? 2 : 1);
-      grade.querySelectorAll(".celula-inventario").forEach((celula) => {
-        const cx = Number(celula.dataset.x), cy = Number(celula.dataset.y);
-        if (cx >= x && cx < x + largura && cy >= y && cy < y + altura) celula.classList.add(valida ? "posicao-valida" : "posicao-invalida");
-      });
+      evento.dataTransfer.dropEffect = previaDoChao(arrastandoChao, x, y) ? "move" : "none";
       return;
     }
     const entrada = { ...dados[tipoAtual].itens[arrastando], x, y };
@@ -1127,15 +1424,8 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
     });
   }
 
-  function abrirInventario(tipo) {
+  function aplicarTipo(tipo) {
     tipoAtual = tipo;
-    selecionado = null;
-    arrastando = null;
-    catalogo.hidden = adicionar.hidden = true;
-    controleQuantidade.hidden = true;
-    controleRotacao.hidden = true;
-    obter(".mochilas-catalogo").hidden = obter(".escolher-mochila").hidden = true;
-    obter(".previa-modelo-catalogo").hidden = obter(".previa-item-catalogo").hidden = true;
     const nome = tipo === "rig" ? "Colete tático" : "Mochila";
     obter("#titulo-inventario").textContent = nome;
     obter(".fechar-inventario").setAttribute("aria-label", `Fechar ${nome.toLowerCase()}`);
@@ -1144,6 +1434,17 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
     grade.setAttribute("aria-label", `Grade ${tipo === "rig" ? "do colete tático" : "da mochila"}`);
     atualizarModelo();
     renderizar();
+  }
+
+  function abrirInventario(tipo) {
+    selecionado = null;
+    arrastando = null;
+    catalogo.hidden = adicionar.hidden = true;
+    controleQuantidade.hidden = true;
+    controleRotacao.hidden = true;
+    obter(".mochilas-catalogo").hidden = obter(".escolher-mochila").hidden = true;
+    obter(".previa-modelo-catalogo").hidden = obter(".previa-item-catalogo").hidden = true;
+    aplicarTipo(tipo);
     status.textContent = "";
     simbolosPopups.sortear(dialogo);
     dialogo.showModal();
@@ -1398,19 +1699,18 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
   });
 
   // Largar item selecionado da mochila/colete no chão
-  obter(".largar-item-chao").addEventListener("click", async () => {
+  async function largarItemNoChao(indice, confirmar = true) {
     const container = dados[tipoAtual];
-    const entrada = container?.itens[selecionado];
+    const entrada = container?.itens[indice];
     if (!entrada || ocupacaoChao) return;
-    if (!confirm(`Colocar ${entrada.item.nome} no chão?`)) return;
+    if (confirmar && !confirm(`Colocar ${entrada.item.nome} no chão?`)) return;
     ocupacaoChao = true;
     try {
-      // Se for pilha > 1, solta 1 unidade por vez (ou adapte para soltar toda a pilha)
       const pacote = inventarioFicha.prepararParaChao(entrada.tipo, entrada.item, 1);
       const resultado = await motorChao.soltarItemJogador(pacote);
       itensChao = resultado.itens;
       const itensRestantes = container.itens.map((it, idx) =>
-        idx === selecionado ? { ...it, quantidade: it.quantidade - 1 } : it
+        idx === indice ? { ...it, quantidade: it.quantidade - 1 } : it
       ).filter((it) => it.quantidade > 0);
       if (!itensRestantes[selecionado]) selecionado = null;
       alterar({ ...container, itens: itensRestantes }, tipoAtual);
@@ -1422,6 +1722,29 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
     } finally {
       ocupacaoChao = false;
     }
+  }
+
+  obter(".largar-item-chao").addEventListener("click", () => largarItemNoChao(selecionado));
+  document.addEventListener("change", () => setTimeout(marcarPenalidades, 0));
+
+  const secaoChao = obter(".secao-chao-inventario");
+  secaoChao.addEventListener("dragover", (evento) => {
+    if (arrastando === null) return;
+    evento.preventDefault();
+    evento.dataTransfer.dropEffect = "move";
+    secaoChao.classList.add("alvo-arrasto-chao");
+  });
+  secaoChao.addEventListener("dragleave", (evento) => {
+    if (!secaoChao.contains(evento.relatedTarget)) secaoChao.classList.remove("alvo-arrasto-chao");
+  });
+  secaoChao.addEventListener("drop", (evento) => {
+    secaoChao.classList.remove("alvo-arrasto-chao");
+    if (arrastando === null) return;
+    evento.preventDefault();
+    const indice = arrastando;
+    arrastando = null;
+    limparPrevia();
+    largarItemNoChao(indice, false);
   });
 
   obter(".dividir-item-inventario").addEventListener("click", () => {

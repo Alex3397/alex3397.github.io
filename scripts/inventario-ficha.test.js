@@ -78,6 +78,22 @@ test("combina carga de mochila e rig sem arredondar pesos abaixo do limite", () 
   assert.equal(inventario.carga({ mochila: { ...mochila, equipado: false }, rig }).peso, 0.099999999999);
 });
 
+test("soma peso e volume dos itens em contêineres aninhados sem alterar o espaço da grade", () => {
+  const kit = entrada({ nome: "Kit", peso: 0.5, largura: 2, altura: 2, empilhavel: true }, { quantidade: 4 });
+  const pequena = { ...modelo({ nome: "Pequena", peso: 3, colunas: 2, linhas: 2, itens: [kit] }), largura: 1, altura: 1 };
+  delete pequena.equipado;
+  const media = { ...modelo({ nome: "Média", peso: 2, colunas: 2, linhas: 2,
+    itens: [entrada(pequena, { tipo: "mochila" })] }), largura: 2, altura: 2 };
+  delete media.equipado;
+  const mochila = modelo({ peso: 1, itens: [entrada(media, { tipo: "mochila" })] });
+  const dados = { mochila, rig: null };
+  assert.equal(inventario.valido(dados), true);
+  assert.deepEqual(inventario.resumoContainer(mochila, "mochila"), { peso: 8, ocupadas: 4, capacidade: 9 });
+  assert.deepEqual(inventario.carga(dados), { peso: 8, passosPeso: 0, passosVolume: 1, ocupadas: 9 });
+  assert.equal(inventario.dadoComPenalidade(10, "Furtividade", dados), 8);
+  assert.equal(inventario.carga({ mochila: { ...mochila, equipado: false }, rig: null }).peso, 0);
+});
+
 test("resumo mostra o peso e espaço usados mesmo com o contêiner desequipado", () => {
   const mochila = inventario.adicionar(modelo({ peso: 1, equipado: false }), "mochila",
     entrada({ nome: "Kit", peso: 0.1, largura: 2, altura: 1, empilhavel: true }, { quantidade: 3 }));

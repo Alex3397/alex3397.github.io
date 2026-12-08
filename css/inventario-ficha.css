@@ -153,8 +153,13 @@
   color: #ffe294;
 }
 
-.grade-inventario {
+.coluna-grade-inventario {
   --tamanho-celula-inventario: 96px;
+  width: calc(var(--colunas-inventario) * var(--tamanho-celula-inventario));
+  max-width: 100%;
+}
+
+.grade-inventario {
   display: grid;
   grid-template-columns: repeat(var(--colunas-inventario), var(--tamanho-celula-inventario));
   grid-template-rows: repeat(var(--linhas-inventario), var(--tamanho-celula-inventario));
@@ -165,7 +170,7 @@
 }
 
 @media (max-width: 700px) {
-  .grade-inventario {
+  .coluna-grade-inventario {
     --tamanho-celula-inventario: 64px;
   }
 }
@@ -212,6 +217,8 @@
 
 .acoes-item-inventario {
   margin-top: 12px;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .acoes-item-inventario h3,
@@ -287,4 +294,408 @@
 .aviso-item-chao {
   margin: 6px 0;
   color: #ffe294;
+}
+
+.dialogo-inventario > .menu-ficha-dialog-conteudo::before,
+.dialogo-inventario > .menu-ficha-dialog-conteudo::after,
+.dialogo-detalhes-chao > .menu-ficha-dialog-conteudo::before,
+.dialogo-detalhes-chao > .menu-ficha-dialog-conteudo::after {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  content: "";
+  pointer-events: none;
+  background-color: var(--cor-simbolo-popup, #dfc06c);
+}
+
+.dialogo-inventario > .menu-ficha-dialog-conteudo::after,
+.dialogo-detalhes-chao > .menu-ficha-dialog-conteudo::after {
+  opacity: 0.24;
+  -webkit-mask: var(--imagem-ritual-popup) top center / min(90%, 440px) auto repeat-y;
+  mask: var(--imagem-ritual-popup) top center / min(90%, 440px) auto repeat-y;
+}
+
+.dialogo-inventario > .menu-ficha-dialog-conteudo::before,
+.dialogo-detalhes-chao > .menu-ficha-dialog-conteudo::before {
+  opacity: 0.3;
+  -webkit-mask: url("../rpg/imagens/rituais/otimizados/letras-popup.webp") top center / 100% auto repeat-y;
+  mask: url("../rpg/imagens/rituais/otimizados/letras-popup.webp") top center / 100% auto repeat-y;
+}
+
+.dialogo-inventario > .decoracao-popup,
+.dialogo-detalhes-chao > .decoracao-popup {
+  display: none;
+}
+
+.dialogo-detalhes-chao {
+  width: min(950px, calc(100vw - 32px));
+}
+
+.comparacao-equipamento-chao {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 16px;
+}
+
+.comparacao-equipamento-chao section {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.comparacao-equipamento-chao img {
+  display: block;
+  max-width: 100%;
+  max-height: 300px;
+  object-fit: contain;
+}
+
+.comparacao-equipamento-chao select {
+  max-width: 100%;
+}
+
+.area-grade-chao {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.area-grade-chao[hidden],
+.coluna-grade-inventario[hidden] {
+  display: none;
+}
+
+@media (min-width: 900px) {
+  .area-grade-chao:has(.coluna-grade-inventario:not([hidden])) {
+    grid-template-columns: max-content minmax(260px, 1fr);
+  }
+
+  .area-grade-chao .secao-chao-inventario {
+    max-height: 640px;
+    overflow-y: auto;
+    padding-right: 6px;
+    scrollbar-width: thin;
+    scrollbar-color: #b69a59 #211923;
+  }
+
+  .area-grade-chao .lista-chao {
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  }
+}
+
+.coluna-grade-inventario {
+  min-width: 0;
+}
+
+.secao-chao-inventario {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid rgba(223, 192, 108, 0.45);
+  border-radius: 8px;
+  background: linear-gradient(160deg, rgba(38, 29, 43, 0.7), rgba(15, 12, 20, 0.7));
+}
+
+.secao-chao-inventario h3 {
+  margin: 0 0 6px;
+  color: #dfc06c;
+  font-family: "New Rocker", Georgia, serif;
+  font-weight: 400;
+}
+
+.fantasma-arrasto-chao {
+  position: fixed;
+  z-index: 10000;
+  width: 72px;
+  height: 72px;
+  transform: translate(-50%, -50%);
+  opacity: 0.85;
+  pointer-events: none;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.7));
+}
+
+.fantasma-arrasto-chao img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.figura-item-chao.arrastavel-chao {
+  cursor: grab;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
+.dialogo-inventario .modelo-mochila {
+  border: 1px solid rgba(223, 192, 108, 0.55);
+  border-radius: 10px;
+  background: linear-gradient(150deg, rgba(58, 38, 52, 0.62), rgba(18, 13, 24, 0.78));
+  box-shadow: inset 0 1px rgba(255, 241, 199, 0.1), 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+
+.dialogo-inventario .modelo-mochila > summary {
+  position: relative;
+  padding: 11px 14px 11px 38px;
+  border-radius: 10px;
+  color: #ffe294;
+  font-family: "New Rocker", Georgia, serif;
+  font-size: 1.1em;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  list-style: none;
+}
+
+.dialogo-inventario .modelo-mochila > summary::-webkit-details-marker {
+  display: none;
+}
+
+.dialogo-inventario .modelo-mochila > summary::before {
+  position: absolute;
+  left: 14px;
+  content: "▸";
+  transition: transform 0.15s ease;
+}
+
+.dialogo-inventario .modelo-mochila[open] > summary {
+  border-bottom: 1px solid rgba(223, 192, 108, 0.35);
+  border-radius: 10px 10px 0 0;
+  background: rgba(223, 192, 108, 0.08);
+}
+
+.dialogo-inventario .modelo-mochila[open] > summary::before {
+  transform: rotate(90deg);
+}
+
+.dialogo-inventario .modelo-mochila > :not(summary) {
+  margin-right: 14px;
+  margin-left: 14px;
+}
+
+.dialogo-inventario .campos-mochila {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  align-items: end;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.dialogo-inventario .campos-mochila label {
+  color: #dfc06c;
+  font-size: 0.82em;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.dialogo-inventario .campos-mochila label:has(textarea),
+.dialogo-inventario .campos-mochila label:has(input[type="file"]) {
+  grid-column: 1 / -1;
+}
+
+.dialogo-inventario .campos-mochila input,
+.dialogo-inventario .campos-mochila textarea,
+.dialogo-inventario .campos-mochila select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border: 1px solid rgba(223, 192, 108, 0.45);
+  border-radius: 6px;
+  color: #f3efe8;
+  background: rgba(10, 7, 14, 0.75);
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.dialogo-inventario .campos-mochila input:focus-visible,
+.dialogo-inventario .campos-mochila textarea:focus-visible,
+.dialogo-inventario .campos-mochila select:focus-visible {
+  outline: 2px solid #ffe294;
+  outline-offset: 1px;
+}
+
+.dialogo-inventario .campos-mochila input[type="checkbox"] {
+  width: 22px;
+  height: 22px;
+  accent-color: #dfc06c;
+}
+
+.dialogo-inventario .campos-mochila .salvar-modelo-mochila {
+  grid-column: 1 / -1;
+  justify-self: start;
+  border-color: #ffe294;
+  background: linear-gradient(180deg, #6a4a2c, #3d2a1e);
+  font-weight: 700;
+}
+
+/* Ajustes: grade colada ao chão, painel de carga, acesso rápido e imagens de contêineres */
+@media (min-width: 900px) {
+  .area-grade-chao {
+    gap: 4px;
+  }
+
+  .area-grade-chao:has(.coluna-grade-inventario:not([hidden])) {
+    grid-template-columns: minmax(0, max-content) minmax(260px, 1fr);
+  }
+}
+
+.resumo-carga,
+.resumo-carga.penalidade-ativa {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: #fff3cf;
+}
+
+.chip-carga {
+  display: grid;
+  gap: 2px;
+  min-width: 120px;
+  padding: 7px 12px;
+  border: 1px solid rgba(223, 192, 108, 0.5);
+  border-radius: 8px;
+  background: linear-gradient(160deg, rgba(60, 40, 36, 0.85), rgba(22, 15, 26, 0.85));
+  box-shadow: inset 0 0 12px rgba(223, 192, 108, 0.08);
+  font-weight: 700;
+}
+
+.chip-carga small {
+  color: #dfc06c;
+  font-size: 0.7em;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.resumo-carga.penalidade-ativa .chip-carga:nth-child(n + 3) {
+  border-color: #e6b958;
+  color: #ffe294;
+  box-shadow: 0 0 10px rgba(230, 185, 88, 0.3), inset 0 0 12px rgba(230, 185, 88, 0.12);
+}
+
+.explicacao-carga {
+  padding: 8px 12px;
+  border: 1px solid rgba(223, 192, 108, 0.35);
+  border-radius: 8px;
+  background: rgba(15, 11, 20, 0.6);
+}
+
+.explicacao-carga summary {
+  color: #dfc06c;
+  font-family: "New Rocker", Georgia, serif;
+  cursor: pointer;
+}
+
+.explicacao-carga p {
+  margin: 6px 0 0;
+  padding-left: 10px;
+  border-left: 2px solid rgba(223, 192, 108, 0.45);
+  font-size: 0.92em;
+}
+
+.acoes-container-inventario {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 4px 0;
+}
+
+.acoes-container-inventario button {
+  flex: 1 1 150px;
+}
+
+.acoes-container-inventario .remover-container {
+  border-color: #b5524f;
+  background: #3b1b1d;
+}
+
+.acesso-rapido-dialogo {
+  padding: 10px 12px;
+  border: 1px solid rgba(223, 192, 108, 0.45);
+  border-radius: 8px;
+  background: linear-gradient(160deg, rgba(38, 29, 43, 0.7), rgba(15, 12, 20, 0.7));
+}
+
+.acesso-rapido-dialogo[hidden] {
+  display: none;
+}
+
+.acesso-rapido-dialogo h3 {
+  margin: 0 0 6px;
+  color: #dfc06c;
+  font-family: "New Rocker", Georgia, serif;
+  font-weight: 400;
+}
+
+.botoes-acesso-rapido-dialogo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.secao-mochila .imagem-equipamento,
+.secao-colete .imagem-equipamento {
+  flex-basis: clamp(110px, 26vw, 170px);
+  width: clamp(110px, 26vw, 170px);
+  border-color: transparent;
+  background: transparent;
+}
+
+.secao-mochila .imagem-equipamento img,
+.secao-colete .imagem-equipamento img,
+.atalhos-inventario-retrato img {
+  object-fit: contain;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.7));
+}
+
+.atalhos-inventario-retrato {
+  z-index: 8;
+  bottom: 72px;
+  flex-direction: column;
+}
+
+.atalhos-inventario-retrato button {
+  width: 64px;
+  height: 64px;
+  border: 1px solid #dfc06c;
+  border-radius: 8px;
+  background: rgba(16, 10, 23, 0.8);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
+}
+
+.conteudo-mochila {
+  display: grid;
+  gap: 14px;
+}
+
+.mochila-descricao-exibida,
+.detalhes-item-inventario {
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid rgba(223, 192, 108, 0.45);
+  border-left: 4px solid #dfc06c;
+  border-radius: 8px;
+  color: #f3e4b8;
+  background: linear-gradient(160deg, rgba(60, 40, 36, 0.8), rgba(18, 12, 22, 0.8));
+  box-shadow: inset 0 0 14px rgba(223, 192, 108, 0.08);
+  font-style: italic;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.acoes-item-inventario .detalhes-item-inventario {
+  margin: 8px 0;
+}
+
+.mochila-descricao-exibida:empty {
+  display: none;
+}
+
+.conteudo-mochila .acoes-catalogo-inventario {
+  margin: 0;
+}
+
+.alvo-arrasto-chao {
+  border-color: #ffe294;
+  box-shadow: 0 0 0 2px rgba(255, 226, 148, 0.7), 0 0 18px rgba(255, 226, 148, 0.45);
 }
