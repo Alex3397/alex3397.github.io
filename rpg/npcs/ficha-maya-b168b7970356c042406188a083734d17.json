@@ -484,22 +484,6 @@
             "altura": 1
           },
           "quantidade": 1,
-          "x": 1,
-          "y": 1,
-          "rotacao": false
-        },
-        {
-          "tipo": "item",
-          "item": {
-            "nome": "Amuleto / Relíquia Protetora",
-            "descricao": "Concede resistência contra efeitos paranormais ou perda de Sanidade.",
-            "categoria": "ritualistico",
-            "empilhavel": false,
-            "peso": 0.2,
-            "largura": 1,
-            "altura": 1
-          },
-          "quantidade": 1,
           "x": 0,
           "y": 2,
           "rotacao": false
