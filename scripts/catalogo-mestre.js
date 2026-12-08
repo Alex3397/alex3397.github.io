@@ -151,6 +151,7 @@ if (typeof document !== "undefined") {
   const conteudoDetalhes = document.querySelector("#conteudo-detalhes-catalogo");
   const formDetalhes = document.querySelector("#form-detalhes-catalogo");
   const salvarDetalhes = document.querySelector("#salvar-detalhes-catalogo");
+  const removerDetalhes = document.querySelector("#remover-detalhes-catalogo");
   const statusDetalhes = document.querySelector("#status-detalhes-catalogo");
   const tokenDetalhes = document.querySelector("#token-detalhes");
   const fecharDetalhes = document.querySelector("#fechar-detalhes-catalogo");
@@ -432,54 +433,25 @@ if (typeof document !== "undefined") {
     campoQtdChao.hidden = !valido;
     inputQtdChao.value = String(selecionados.get(caminho)?.quantidade || 1);
 
+    const lerQuantidade = () => Math.max(1, Math.floor(Number(inputQtdChao.value) || 1));
+    campoQtdChao.hidden = !valido || !item.empilhavel;
+    if (!item.empilhavel) inputQtdChao.value = "1";
     inputQtdChao.oninput = () => {
-      if (selecionados.has(caminho)) {
-        const qtd = Math.max(1, Math.floor(Number(inputQtdChao.value) || 1));
-        selecionar(grupo, recursoDetalhes.item, caminho, true, qtd);
-      }
+      if (selecionados.has(caminho)) selecionar(grupo, recursoDetalhes.item, caminho, true, lerQuantidade());
     };
-
-    selecionarDetalhes.onclick = () => {
-      const qtd = Math.max(1, Math.floor(Number(inputQtdChao.value) || 1));
-      selecionar(grupo, recursoDetalhes.item, caminho, !selecionados.has(caminho), qtd);
-      selecionarDetalhes.textContent = selecionados.has(caminho) ? "Remover da seleção" : "Selecionar para o chão";
-    };
-
-    function atualizarVisibilidadeQtd() {
-      const empilhavel = chkEmpilhavel ? chkEmpilhavel.checked : Boolean(item.empilhavel);
-      campoQtdChao.hidden = !valido || !empilhavel;
-      if (!empilhavel) inputQtdChao.value = "1";
-    }
-
-    if (chkEmpilhavel) chkEmpilhavel.addEventListener("change", atualizarVisibilidadeQtd);
-    inputQtdChao.value = String(selecionados.get(caminho)?.quantidade || 1);
-    atualizarVisibilidadeQtd();
-
-    inputQtdChao.addEventListener("input", () => {
-      if (selecionados.has(caminho)) {
-        const qtd = Math.max(1, Math.floor(Number(inputQtdChao.value) || 1));
-        selecionar(grupo, recursoDetalhes.item, caminho, true, qtd);
-      }
-    });
-
-    selecionarDetalhes.onclick = () => {
-      const qtd = Math.max(1, Math.floor(Number(inputQtdChao.value) || 1));
-      selecionar(grupo, recursoDetalhes.item, caminho, !selecionados.has(caminho), qtd);
-      selecionarDetalhes.textContent = selecionados.has(caminho) ? "Remover da seleção" : "Selecionar para o chão";
-    };
-
     selecionarDetalhes.hidden = !valido;
     avisoDetalhes.textContent = !tipo ? "Habilidades e rituais não são objetos físicos."
       : !valido ? "Este recurso não possui dados válidos para ser enviado ao chão." : "";
     selecionarDetalhes.textContent = selecionados.has(caminho) ? "Remover da seleção" : "Selecionar para o chão";
     selecionarDetalhes.onclick = () => {
-      selecionar(grupo, recursoDetalhes.item, caminho, !selecionados.has(caminho));
+      selecionar(grupo, recursoDetalhes.item, caminho, !selecionados.has(caminho), lerQuantidade());
       selecionarDetalhes.textContent = selecionados.has(caminho) ? "Remover da seleção" : "Selecionar para o chão";
     };
   }
 
   function abrirDetalhes(grupo, item, caminho) {
     recursoDetalhes = { grupo, item, caminho };
+    salvarDetalhes.disabled = removerDetalhes.disabled = selecionarDetalhes.disabled = false;
     statusDetalhes.textContent = "";
     tokenDetalhes.value = "";
     renderizarDetalhes();
@@ -503,6 +475,7 @@ if (typeof document !== "undefined") {
     evento.preventDefault();
     salvandoDetalhes = true;
     salvarDetalhes.disabled = true;
+    removerDetalhes.disabled = true;
     fecharDetalhes.disabled = true;
     selecionarDetalhes.disabled = true;
     atualizarCatalogo.disabled = true;
@@ -566,6 +539,7 @@ if (typeof document !== "undefined") {
     } finally {
       salvandoDetalhes = false;
       salvarDetalhes.disabled = false;
+      removerDetalhes.disabled = false;
       fecharDetalhes.disabled = false;
       selecionarDetalhes.disabled = false;
       atualizarCatalogo.disabled = false;
@@ -573,6 +547,50 @@ if (typeof document !== "undefined") {
       conteudoDetalhes.inert = false;
       tokenDetalhes.readOnly = false;
       if (dialogoDetalhes.open) salvarDetalhes.focus();
+    }
+  });
+
+  removerDetalhes.addEventListener("click", async () => {
+    if (salvandoDetalhes) return;
+    salvandoDetalhes = true;
+    salvarDetalhes.disabled = removerDetalhes.disabled = fecharDetalhes.disabled = selecionarDetalhes.disabled = true;
+    atualizarCatalogo.disabled = publicarChao.disabled = true;
+    conteudoDetalhes.inert = true;
+    tokenDetalhes.readOnly = true;
+    let removido = false;
+    try {
+      const { grupo, item, caminho } = recursoDetalhes;
+      const credencial = tokenDetalhes.value.trim() || campoToken.value.trim() || sessionStorage.getItem(chaveToken);
+      if (!credencial) throw new Error("Informe um token do GitHub para remover o recurso.");
+      sessionStorage.setItem(chaveToken, credencial);
+      tokenDetalhes.value = campoToken.value = "";
+      statusDetalhes.textContent = "Verificando o recurso no GitHub...";
+      const motor = sincronizacaoFichas.criar({ token: () => credencial, locks: navigator.locks });
+      await motor.removerItemCatalogo(grupo, caminho, item, (arquivo) =>
+        confirm(`Remover ${arquivo} do repositório público? Esta ação não remove imagens, itens no chão nem itens em fichas existentes.`));
+      removido = true;
+      recursos = recursos.filter((recurso) => recurso.tipo !== grupo || recurso.caminho !== caminho);
+      selecionados.delete(caminho);
+      renderizarCatalogo();
+      await equipamentosFicha.invalidarCacheCatalogo(catalogoMestre.grupos.find(([nome]) => nome === grupo)[1]);
+      if (grupo === "Habilidades") await equipamentosFicha.invalidarCacheCatalogo("rituais");
+      statusCatalogo.textContent = "Recurso removido do GitHub.";
+      dialogoDetalhes.close();
+    } catch (erro) {
+      statusDetalhes.textContent = removido
+        ? `O recurso foi removido do GitHub, mas não foi possível limpar o catálogo local: ${erro.message}`
+        : `Não foi possível remover: ${erro.message}`;
+      if (removido) {
+        salvarDetalhes.disabled = removerDetalhes.disabled = true;
+      }
+    } finally {
+      salvandoDetalhes = false;
+      if (!removido) salvarDetalhes.disabled = removerDetalhes.disabled = false;
+      fecharDetalhes.disabled = false;
+      selecionarDetalhes.disabled = removido;
+      atualizarCatalogo.disabled = publicarChao.disabled = false;
+      conteudoDetalhes.inert = false;
+      tokenDetalhes.readOnly = false;
     }
   });
 

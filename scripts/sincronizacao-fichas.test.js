@@ -58,6 +58,12 @@ function ambiente() {
       const sha = definirArquivo(caminho, Buffer.from(corpo.content, "base64"));
       return Response.json({ content: { sha } });
     }
+    if (opcoes.method === "DELETE") {
+      const corpo = JSON.parse(opcoes.body);
+      if (arquivos.get(caminho)?.sha !== corpo.sha) return new Response("", { status: 409 });
+      arquivos.delete(caminho);
+      return Response.json({ content: null, commit: { sha: "a".repeat(40) } });
+    }
     if (/^rpg\/equipamentos\/(?:Itens|Armas|Armaduras(?:\/(?:Capacetes|Pernas|Coletes))?|Rituais|Habilidades|Mochilas|Rigs)$/.test(caminho)) {
       const prefixo = `${caminho}/`;
       const entradas = new Map();
@@ -327,6 +333,26 @@ test("edição do catálogo recusa versões antigas, cancelamento e gravação c
   a.antesDoPut(() => a.definirArquivo(caminho, Buffer.from("alteração simultânea")));
   await assert.rejects(a.motor.atualizarItemCatalogo("Mochilas", "Mochilas/bolsa.json", anterior, atualizado, () => true), /HTTP 409/);
   assert.equal(a.arquivos.get(caminho).bytes.toString(), "alteração simultânea");
+});
+
+test("remoção do catálogo exige confirmação e preserva alterações concorrentes", async () => {
+  const a = ambiente();
+  const caminho = "rpg/equipamentos/Armaduras/Capacetes/elmo.json";
+  const origem = "Armaduras/Capacetes/elmo.json";
+  const anterior = { nome: "Elmo", peso: 1 };
+  a.definirArquivo(caminho, Buffer.from(JSON.stringify(anterior)));
+  await assert.rejects(a.motor.removerItemCatalogo("Armaduras", origem, anterior, () => false), /cancelada/);
+  assert.ok(a.arquivos.has(caminho));
+  await assert.rejects(a.motor.removerItemCatalogo("Armaduras", origem, { ...anterior, peso: 2 }, () => true), /mudou no GitHub/);
+  await assert.rejects(a.motor.removerItemCatalogo("Armaduras", origem, anterior, () => {
+    a.definirArquivo(caminho, Buffer.from("alteração simultânea"));
+    return true;
+  }), /HTTP 409/);
+  assert.equal(a.arquivos.get(caminho).bytes.toString(), "alteração simultânea");
+  a.definirArquivo(caminho, Buffer.from(JSON.stringify(anterior)));
+  await a.motor.removerItemCatalogo("Armaduras", origem, anterior, (arquivo) => arquivo === caminho);
+  assert.equal(a.arquivos.has(caminho), false);
+  await assert.rejects(a.motor.removerItemCatalogo("Armaduras", "../ficha.json", anterior, () => true), /caminho/);
 });
 
 test("confirma publicação, envia retrato antes da ficha e não reenvia versão inalterada", async () => {

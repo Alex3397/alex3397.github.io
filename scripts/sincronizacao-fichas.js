@@ -361,21 +361,22 @@ const sincronizacaoFichas = (() => {
       });
     }
 
-    async function atualizarItemCatalogo(pastaItem, origem, anterior, item, confirmarSubstituicao) {
+    function validarOrigemCatalogo(pastaItem, origem, anterior, confirmar) {
       const pastas = ["Itens", "Armas", "Armaduras", "Rituais", "Habilidades", "Mochilas", "Rigs"];
       const partes = typeof origem === "string" ? origem.split("/") : [];
       const subpastaValida = partes.length === 2 || (pastaItem === "Armaduras" && partes.length === 3
         && ["Capacetes", "Pernas", "Coletes"].includes(partes[1]));
       if (!pastas.includes(pastaItem) || partes[0] !== pastaItem || !subpastaValida
           || !/^[^/\\]+\.json$/i.test(partes[partes.length - 1])
-          || !anterior || typeof anterior !== "object" || !item || typeof item !== "object"
-          || typeof confirmarSubstituicao !== "function") {
+          || !anterior || typeof anterior !== "object" || typeof confirmar !== "function") {
         throw new Error("O recurso ou o caminho original do catálogo é inválido.");
       }
       if (!locks || typeof locks.request !== "function") {
         throw new Error("Este navegador não oferece proteção contra gravações simultâneas. Use um navegador atualizado.");
       }
-      return locks.request("sincronizacao-fichas-github", async () => {
+    }
+
+    async function verificarItemCatalogo(origem, anterior) {
         const arquivo = `rpg/equipamentos/${origem}`;
         const info = await metadadosArquivo(arquivo);
         if (!info || info.type !== "file" || !/^[a-f0-9]{40}$/i.test(info.sha)) {
@@ -391,13 +392,37 @@ const sincronizacaoFichas = (() => {
         const canonico = (valor) => Array.isArray(valor) ? valor.map(canonico)
           : valor && typeof valor === "object" ? Object.fromEntries(Object.keys(valor).sort().map((chave) => [chave, canonico(valor[chave])])) : valor;
         if (JSON.stringify(canonico(remoto)) !== JSON.stringify(canonico(anterior))) {
-          throw new Error("O recurso mudou no GitHub desde o carregamento. Atualize o catálogo antes de editar.");
+          throw new Error("O recurso mudou no GitHub desde o carregamento. Atualize o catálogo antes de continuar.");
         }
+        return { arquivo, sha: info.sha };
+    }
+
+    async function atualizarItemCatalogo(pastaItem, origem, anterior, item, confirmarSubstituicao) {
+      validarOrigemCatalogo(pastaItem, origem, anterior, confirmarSubstituicao);
+      if (!item || typeof item !== "object") throw new Error("O recurso do catálogo é inválido.");
+      return locks.request("sincronizacao-fichas-github", async () => {
+        const { arquivo, sha } = await verificarItemCatalogo(origem, anterior);
         const bytes = new TextEncoder().encode(`${JSON.stringify(semPreco(item), null, 2)}\n`);
-        if (await hashGit(bytes) === info.sha) return;
+        if (await hashGit(bytes) === sha) return;
         if (!await confirmarSubstituicao(arquivo)) throw new Error("Publicação cancelada; o arquivo existente foi preservado.");
-        const resultado = await gravar(arquivo, bytes, info.sha);
+        const resultado = await gravar(arquivo, bytes, sha);
         if (resultado.content?.sha !== await hashGit(bytes)) throw new Error(`O GitHub não confirmou o conteúdo de ${arquivo}.`);
+      });
+    }
+
+    async function removerItemCatalogo(pastaItem, origem, anterior, confirmarRemocao) {
+      validarOrigemCatalogo(pastaItem, origem, anterior, confirmarRemocao);
+      return locks.request("sincronizacao-fichas-github", async () => {
+        const { arquivo, sha } = await verificarItemCatalogo(origem, anterior);
+        if (!await confirmarRemocao(arquivo)) throw new Error("Remoção cancelada; o arquivo foi preservado.");
+        const resultado = await requisicao(`/contents/${arquivo.split("/").map(encodeURIComponent).join("/")}`, {
+          method: "DELETE",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message: `Remover ${arquivo}`, sha, branch: "master" })
+        });
+        if (resultado.content !== null || !/^[a-f0-9]{40}$/i.test(resultado.commit?.sha || "")) {
+          throw new Error("O GitHub não confirmou a remoção. Atualize o catálogo antes de tentar novamente.");
+        }
       });
     }
 
@@ -622,7 +647,7 @@ const sincronizacaoFichas = (() => {
       });
     }
 
-    return { executar, desativar, publicarItemCatalogo, atualizarItemCatalogo, publicarImagemCatalogo };
+    return { executar, desativar, publicarItemCatalogo, atualizarItemCatalogo, removerItemCatalogo, publicarImagemCatalogo };
   }
 
   return { criar, prepararCatalogo, semPreco, base64, bytesBase64, hashGit };
