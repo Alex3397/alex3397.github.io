@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Localizações de RPG</title>
+  <link rel="icon" type="image/svg+xml" href="../favicons/rpg/favicon.svg">
+  <link rel="stylesheet" href="../css/localizacoes.css?v=2">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=New+Rocker&display=swap" rel="stylesheet">
+</head>
+<body>
+  <img id="imagem-cenario" class="imagem-cenario" alt="" hidden>
+  <main class="localizacoes">
+    <header class="cabecalho-localizacoes">
+      <a href="menu-ficha.html">← Voltar ao menu</a>
+      <h1>Localizações</h1>
+      <div class="acoes-localizacoes">
+        <button id="adicionar-cenario" type="button">+ Adicionar cenário</button>
+        <button id="atualizar-cenarios" type="button">Atualizar cenários</button>
+      </div>
+    </header>
+    <div class="aviso-localizacoes" id="aviso-localizacoes" role="status" aria-live="polite">Carregando cenários...</div>
+    <section class="controles-localizacoes" aria-label="Navegação dos cenários">
+      <button id="cenario-anterior" type="button" aria-label="Cenário anterior" disabled>‹</button>
+      <div class="informacoes-cenario" aria-live="polite">
+        <span id="contador-cenario"></span>
+        <h2 id="nome-cenario">Cenários</h2>
+      </div>
+      <button id="proximo-cenario" type="button" aria-label="Próximo cenário" disabled>›</button>
+    </section>
+  </main>
+  <dialog id="dialogo-cenario" aria-labelledby="titulo-adicionar-cenario">
+    <form id="form-cenario">
+      <h2 id="titulo-adicionar-cenario">Adicionar cenário</h2>
+      <label for="arquivo-cenario">Imagem do cenário</label>
+      <input id="arquivo-cenario" type="file" accept=".png,.jpg,.jpeg,.webp,.gif,.avif,image/png,image/jpeg,image/webp,image/gif,image/avif" required>
+      <label for="token-cenario">Token do GitHub</label>
+      <input id="token-cenario" type="password" autocomplete="off" placeholder="Use o token da sessão ou informe um novo">
+      <p>A imagem será pública. É necessário um token com permissão de escrita no repositório. PNG, JPEG, WebP, GIF ou AVIF de até 3 MB.</p>
+      <div class="acoes-localizacoes">
+        <button id="publicar-cenario" type="submit">Publicar cenário</button>
+        <button id="cancelar-cenario" type="button">Cancelar</button>
+      </div>
+      <p id="status-publicacao" role="status" aria-live="polite"></p>
+    </form>
+  </dialog>
+  <script src="../scripts/localizacoes.js?v=2" defer></script>
+</body>
+</html>

@@ -1,5 +1,5 @@
 // Atualize a versão ao alterar os recursos locais para não modificar o cache da instalação ativa.
-const VERSAO = "site-v108";
+const VERSAO = "site-v110";
 const META = "fichas-meta-v1";
 const PREFIXO = "fichas-dados-";
 const ARVORE = "https://api.github.com/repos/Alex3397/alex3397.github.io/git/trees/master?recursive=1";
@@ -8,17 +8,17 @@ const BRUTO = "https://raw.githubusercontent.com/Alex3397/alex3397.github.io/mas
 const chaveMeta = new URL("snapshot-fichas", self.registration.scope).href;
 const arquivos = [
   "", "index.html", "projetos.html", "manifest.webmanifest",
-  "css/styles.css", "css/ficha-rpg.css", "css/menu-ficha.css", "css/catalogo-mestre.css", "css/bestiario.css", "css/inventario-ficha.css",
+  "css/styles.css", "css/ficha-rpg.css", "css/menu-ficha.css", "css/catalogo-mestre.css", "css/bestiario.css", "css/localizacoes.css", "css/inventario-ficha.css",
   "corpo.svg", "moldura.svg", "cv.svg", "arabesco.svg", "cabecalho.svg",
   "images/foto.jpg", "favicons/site/favicon.png", "favicons/site/favicon.svg",
   "favicons/rpg/favicon.png", "favicons/rpg/favicon.svg", "favicons/rpg/icone-192.png", "favicons/rpg/icone-512.png",
   "pdfs/Brasil Ecommerce - Analise de Produtos e Pedidos.pdf", "pdfs/Open Finance - Analise Financeira.pdf",
   "certificados/Certificado Analise de dados com Python.pdf", "certificados/Certificado Excel para análise de dados.pdf",
   "certificados/Certificado Gestao de Tempo.pdf", "certificados/Certificado Power BI.pdf",
-  "rpg/menu-ficha.html", "rpg/ficha-rpg-editavel.html", "rpg/ficha-rpg-jogavel.html", "rpg/catalogo-mestre.html", "rpg/bestiario.html",
+  "rpg/menu-ficha.html", "rpg/ficha-rpg-editavel.html", "rpg/ficha-rpg-jogavel.html", "rpg/catalogo-mestre.html", "rpg/bestiario.html", "rpg/localizacoes.html",
   "rpg/imagens/rituais/fundo-moldura.webp", "rpg/imagens/rituais/molduras/moldura.svg", "rpg/imagens/rituais/papel-rasgado.svg", "rpg/imagens/rituais/aura-chamas.svg", "rpg/imagens/rituais/aura-raios.svg",
   ...["moldura-simbolos", "tela-cheia", "armazenamento-fichas", "retrato-ficha", "fundo-ficha", "metadados-ficha", "simbolos-popups", "habilidades-ficha",
-    "equipamentos-ficha", "inventario-ficha", "interface-inventario", "progressao-ficha", "progressao-classes", "visualizacao-progressao", "ajuda-caracteristicas", "repositorio-fichas", "sincronizacao-fichas", "chao-ficha", "interface-sincronizacao", "menu-ficha", "catalogo-mestre", "bestiario", "dado-3d", "rolagem-dados", "offline"]
+    "equipamentos-ficha", "inventario-ficha", "interface-inventario", "progressao-ficha", "progressao-classes", "visualizacao-progressao", "ajuda-caracteristicas", "repositorio-fichas", "sincronizacao-fichas", "chao-ficha", "interface-sincronizacao", "menu-ficha", "catalogo-mestre", "bestiario", "localizacoes", "dado-3d", "rolagem-dados", "offline"]
     .map((nome) => `scripts/${nome}.js`),
   "rpg/imagens/rituais/otimizados/circulos-popup.webp", "rpg/imagens/rituais/otimizados/letras-popup.webp",
   "rpg/imagens/rituais/otimizados/letras-fundo-1.svg", "rpg/imagens/rituais/otimizados/letras-fundo-2.svg",
