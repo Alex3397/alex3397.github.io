@@ -7932,24 +7932,6 @@
       ]
     },
     {
-      "id": "dd25b536-62e0-4599-b501-644e4e838f02",
-      "tipo": "mochila",
-      "item": {
-        "nome": "Ranch Blackjack",
-        "descricao": "Valores provisórios: o mestre pode ajustar este modelo.",
-        "peso": 3.4,
-        "colunas": 6,
-        "linhas": 7,
-        "imagem": "imagens/mochilas/costas/Ranch Blackjack.png",
-        "itens": [],
-        "largura": 2,
-        "altura": 2
-      },
-      "reservado": null,
-      "retirado": false,
-      "marcacoes": []
-    },
-    {
       "id": "e97bb4f6-5ab5-421b-ab01-cce65c0ce4fb",
       "item": {
         "nome": "Ração de Emergência e Cantil",
