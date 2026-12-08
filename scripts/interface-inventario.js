@@ -164,6 +164,20 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
         <div class="previa-catalogo-ficha previa-item-catalogo" hidden></div>
       </div>
       <div class="area-grade-chao">
+        <div class="controles-chao-inventario">
+          <h3>Itens no chão</h3>
+          <p class="aviso-chao-inventario">As marcações são públicas. Suas alterações serão enviadas após 15 segundos sem mudanças.</p>
+          <div class="acoes-chao-inventario">
+            <button type="button" class="atualizar-chao">Atualizar chão</button>
+            <button type="button" class="enviar-marcacoes" disabled>Enviar marcações agora</button>
+            <button type="button" class="descartar-marcacoes" disabled>Descartar alterações pendentes</button>
+            <p class="contagem-marcacoes" aria-live="polite"></p>
+            <button type="button" class="pegar-tudo-chao">Pegar tudo que marquei</button>
+            <button type="button" class="enviar-retiradas" disabled>Pegar agora</button>
+            <button type="button" class="descartar-retiradas" disabled>Cancelar retiradas pendentes</button>
+            <p class="contagem-retiradas" aria-live="polite"></p>
+          </div>
+        </div>
         <div class="coluna-grade-inventario" hidden>
           <div class="grade-inventario" aria-label="Grade da mochila"></div>
           <div class="acoes-item-inventario" hidden>
@@ -182,16 +196,6 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
           </div>
         </div>
         <section class="secao-chao-inventario" aria-label="Itens no chão">
-          <h3>Itens no chão</h3>
-          <p class="aviso-chao-inventario">As marcações são públicas. Suas alterações serão enviadas após 15 segundos sem mudanças.</p>
-          <button type="button" class="atualizar-chao">Atualizar chão</button>
-          <button type="button" class="enviar-marcacoes" disabled>Enviar marcações agora</button>
-          <button type="button" class="descartar-marcacoes" disabled>Descartar alterações pendentes</button>
-          <p class="contagem-marcacoes" aria-live="polite"></p>
-          <button type="button" class="pegar-tudo-chao">Pegar tudo que marquei</button>
-          <button type="button" class="enviar-retiradas" disabled>Pegar agora</button>
-          <button type="button" class="descartar-retiradas" disabled>Cancelar retiradas pendentes</button>
-          <p class="contagem-retiradas" aria-live="polite"></p>
           <ul class="lista-chao"></ul>
           <p class="status-chao-inventario" role="status" aria-live="polite" tabindex="0"></p>
         </section>
@@ -1314,7 +1318,7 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
       fantasma = null;
       ativo = false;
       limparPrevia();
-      secaoChao.classList.remove("alvo-arrasto-chao");
+      for (const alvo of alvosChao) alvo.classList.remove("alvo-arrasto-chao");
     };
     botao.addEventListener("touchstart", (evento) => {
       if (evento.touches.length !== 1) return;
@@ -1343,7 +1347,7 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
       evento.preventDefault();
       fantasma.style.left = `${toque.clientX}px`;
       fantasma.style.top = `${toque.clientY}px`;
-      secaoChao.classList.toggle("alvo-arrasto-chao", sobre(secaoChao, toque));
+      for (const alvo of alvosChao) alvo.classList.toggle("alvo-arrasto-chao", sobre(alvo, toque));
     }, { passive: false });
     botao.addEventListener("touchend", (evento) => {
       if (!ativo) {
@@ -1352,7 +1356,7 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
       }
       evento.preventDefault();
       const toque = evento.changedTouches[0];
-      const noChao = sobre(secaoChao, toque);
+      const noChao = alvosChao.some((alvo) => sobre(alvo, toque));
       const naGrade = sobre(grade, toque) ? posicao(toque) : null;
       encerrar();
       if (noChao) largarItemNoChao(indice, false);
@@ -1727,25 +1731,27 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
   obter(".largar-item-chao").addEventListener("click", () => largarItemNoChao(selecionado));
   document.addEventListener("change", () => setTimeout(marcarPenalidades, 0));
 
-  const secaoChao = obter(".secao-chao-inventario");
-  secaoChao.addEventListener("dragover", (evento) => {
-    if (arrastando === null) return;
-    evento.preventDefault();
-    evento.dataTransfer.dropEffect = "move";
-    secaoChao.classList.add("alvo-arrasto-chao");
-  });
-  secaoChao.addEventListener("dragleave", (evento) => {
-    if (!secaoChao.contains(evento.relatedTarget)) secaoChao.classList.remove("alvo-arrasto-chao");
-  });
-  secaoChao.addEventListener("drop", (evento) => {
-    secaoChao.classList.remove("alvo-arrasto-chao");
-    if (arrastando === null) return;
-    evento.preventDefault();
-    const indice = arrastando;
-    arrastando = null;
-    limparPrevia();
-    largarItemNoChao(indice, false);
-  });
+  const alvosChao = [obter(".secao-chao-inventario"), obter(".controles-chao-inventario")];
+  for (const alvo of alvosChao) {
+    alvo.addEventListener("dragover", (evento) => {
+      if (arrastando === null) return;
+      evento.preventDefault();
+      evento.dataTransfer.dropEffect = "move";
+      alvo.classList.add("alvo-arrasto-chao");
+    });
+    alvo.addEventListener("dragleave", (evento) => {
+      if (!alvo.contains(evento.relatedTarget)) alvo.classList.remove("alvo-arrasto-chao");
+    });
+    alvo.addEventListener("drop", (evento) => {
+      alvo.classList.remove("alvo-arrasto-chao");
+      if (arrastando === null) return;
+      evento.preventDefault();
+      const indice = arrastando;
+      arrastando = null;
+      limparPrevia();
+      largarItemNoChao(indice, false);
+    });
+  }
 
   obter(".dividir-item-inventario").addEventListener("click", () => {
     try {

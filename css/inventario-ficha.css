@@ -373,12 +373,41 @@
   grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
 }
 
+.controles-chao-inventario {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.controles-chao-inventario .aviso-chao-inventario {
+  flex: 1 1 320px;
+  margin: 0;
+}
+
+.acoes-chao-inventario {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.acoes-chao-inventario button {
+  min-width: 0;
+}
+
+.controles-chao-inventario :is(.contagem-marcacoes, .contagem-retiradas) {
+  flex-basis: 100%;
+  margin: 0;
+}
+
 .area-grade-chao[hidden],
 .coluna-grade-inventario[hidden] {
   display: none;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 901px) and (pointer: fine) {
   .area-grade-chao .secao-chao-inventario {
     max-height: 640px;
     overflow-y: auto;
@@ -396,7 +425,8 @@
   min-width: 0;
 }
 
-.secao-chao-inventario {
+.secao-chao-inventario,
+.controles-chao-inventario {
   min-width: 0;
   padding: 12px;
   border: 1px solid rgba(223, 192, 108, 0.45);
@@ -405,28 +435,60 @@
   overflow-wrap: anywhere;
 }
 
-.secao-chao-inventario button {
+.secao-chao-inventario button,
+.controles-chao-inventario button {
   max-width: 100%;
   white-space: normal;
   overflow-wrap: anywhere;
 }
 
-@media (max-width: 900px) {
-  .secao-chao-inventario {
+@media (max-width: 900px), (pointer: coarse) {
+  .secao-chao-inventario,
+  .controles-chao-inventario {
     padding: 6px;
     font-size: 12px;
+  }
+
+  .secao-chao-inventario {
+    min-height: 100px;
+    max-height: min(460px, 60vh);
+    max-height: min(460px, 60dvh);
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #b69a59 #211923;
+  }
+
+  .lista-chao {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 76px), min(100%, 100px)));
+    gap: 6px;
+    margin: 0;
   }
 
   .item-chao {
     padding: 4px;
   }
+
+  .figura-item-chao {
+    max-height: 64px;
+    overflow: hidden;
+  }
 }
 
-.secao-chao-inventario h3 {
-  margin: 0 0 6px;
+@media (max-width: 480px) {
+  .acoes-chao-inventario button {
+    flex: 1 1 calc(50% - 6px);
+  }
+}
+
+.controles-chao-inventario h3 {
+  margin: 0;
   color: #dfc06c;
   font-family: "New Rocker", Georgia, serif;
   font-weight: 400;
+}
+
+.controles-chao-inventario p:empty {
+  display: none;
 }
 
 .fantasma-arrasto-chao {
