@@ -294,7 +294,35 @@ const chaoFicha = ((sincronizacao, inventario) => {
       });
     }
 
-    return { ler, adicionar, reservar, reservarLote, decidir, retirar, retirarLote, removerDisponiveis, soltarItemJogador, atualizarContainerChao };
+    async function sincronizarItemCatalogo(tipoChao, itemAntigo, itemNovo) {
+      if (!["item", "arma", "armadura", "mochila", "rig"].includes(tipoChao)) return;
+      const nomeAntigo = itemAntigo?.nome?.trim().toLowerCase();
+      if (!nomeAntigo) return;
+
+      return alterar((dados) => {
+        migrarMarcacoes(dados);
+        for (const entrada of dados.itens) {
+          if (entrada.retirado) continue; // Não mexe em itens já retirados por jogadores
+          const tipoEntrada = entrada.tipo || "item";
+          if (tipoEntrada !== tipoChao) continue;
+          if (entrada.item?.nome?.trim().toLowerCase() !== nomeAntigo) continue;
+
+          const atualizado = sincronizacao.semPreco(structuredClone(itemNovo));
+
+          // Preserva itens guardados dentro de mochilas ou coletes que estejam no chão
+          if ((tipoChao === "mochila" || tipoChao === "rig") && Array.isArray(entrada.item.itens)) {
+            atualizado.itens = entrada.item.itens;
+          }
+
+          if (inventario.itemChaoValido(tipoChao, atualizado)) {
+            entrada.item = atualizado;
+          }
+        }
+        return dados;
+      });
+    }
+
+    return { ler, adicionar, reservar, reservarLote, decidir, retirar, retirarLote, removerDisponiveis, soltarItemJogador, atualizarContainerChao, sincronizarItemCatalogo };
   }
   return { vazio, valido, criar, identidade, marcacoes };
 })(typeof module !== "undefined" && module.exports ? require("./sincronizacao-fichas.js") : sincronizacaoFichas,

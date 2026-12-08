@@ -463,28 +463,43 @@ if (typeof document !== "undefined") {
       tokenDetalhes.value = "";
       statusDetalhes.textContent = "Verificando e publicando...";
       const motor = sincronizacaoFichas.criar({ token: () => credencial, locks: navigator.locks });
+
       if (imagem) {
         if (!confirm("Publicar a imagem selecionada no repositório público?")) throw new Error("Publicação da imagem cancelada.");
         atualizado.imagem = await publicarImagem(motor, imagem);
         imagemPublicada = true;
       }
+
       await motor.atualizarItemCatalogo(grupo, caminho, item, atualizado, (arquivo) =>
         confirm(`Substituir ${arquivo} no repositório público?`));
       recursoPublicado = true;
+      
       const tipoCache = catalogoMestre.grupos.find(([nome]) => nome === grupo)[1];
       await equipamentosFicha.invalidarCacheCatalogo(tipoCache);
+
       if (grupo === "Habilidades") await equipamentosFicha.invalidarCacheCatalogo("rituais");
+
       const recurso = recursos.find((entrada) => entrada.tipo === grupo && entrada.caminho === caminho);
       if (recurso) recurso.item = atualizado;
       recursoDetalhes.item = atualizado;
+
       if (selecionados.has(caminho)) {
         const tipoChao = catalogoMestre.tiposChao[grupo];
         if (tipoChao && inventarioFicha.itemChaoValido(tipoChao, atualizado)) selecionados.set(caminho, { tipo: tipoChao, item: atualizado });
         else selecionados.delete(caminho);
       }
+
       renderizarCatalogo();
       renderizarDetalhes();
-      statusDetalhes.textContent = "Alterações salvas no GitHub.";
+
+      const tipoChao = catalogoMestre.tiposChao[grupo];
+      if (tipoChao) {
+        statusDetalhes.textContent = "Alterações salvas. Sincronizando itens no chão...";
+        await chaoFicha.criar({ token: () => credencial }).sincronizarItemCatalogo(tipoChao, item, atualizado);
+        await carregarDisputas();
+      }
+
+      statusDetalhes.textContent = "Alterações salvas no GitHub e sincronizadas com o chão.";
     } catch (erro) {
       statusDetalhes.textContent = recursoPublicado
         ? `O recurso foi salvo no GitHub, mas não foi possível atualizar o catálogo local: ${erro.message}`

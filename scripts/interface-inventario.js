@@ -725,60 +725,56 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
     try {
       const personagem = identidadeChao();
       if (!personagem || !personagem.nome.trim()) throw new Error("Salve e nomeie o personagem antes de interagir com o chão.");
-      if (acao === "pegar" || acao === "equipar") {
-        if (acao === "equipar") {
-          const tipoConteiner = entrada.tipo;
-          const antigo = dados[tipoConteiner];
 
-          // Limpa eventual registro anterior desse mesmo ID em recebimentosChao (caso o item tenha sido devolvido ao chão antes)
-          const dadosLimpos = {
-            ...dados,
-            recebimentosChao: (dados.recebimentosChao || []).filter((id) => id !== entrada.id)
-          };
+      if (acao === "equipar") {
+        const tipoConteiner = entrada.tipo;
+        const antigo = dados[tipoConteiner];
 
-          // 1. Valida se o novo contêiner do chão é válido e compatível antes de mexer no repositório
-          inventarioFicha.equiparDoChao(dadosLimpos, entrada, equipamentos.coletar(), true);
+        const dadosLimpos = {
+          ...dados,
+          recebimentosChao: (dados.recebimentosChao || []).filter((id) => id !== entrada.id)
+        };
 
-          // 2. Retira a nova mochila/colete do chão no GitHub
-          const resultado = await motorChao.retirar(entrada.id, personagem);
-          const retirada = resultado.itens.find((item) => item.id === entrada.id);
-          itensChao = resultado.itens;
+        // 1. Valida compatibilidade antes de mexer no GitHub
+        inventarioFicha.equiparDoChao(dadosLimpos, entrada, equipamentos.coletar(), true);
 
-          // 3. Se já existe uma mochila/colete na ficha, envia para o chão E limpa do slot imediatamente
-          if (antigo) {
-            const pacoteAntigo = inventarioFicha.prepararParaChao(tipoConteiner, antigo);
-            const resChaoAntigo = await motorChao.soltarItemJogador(pacoteAntigo);
-            itensChao = resChaoAntigo.itens;
-          }
-
-          // 4. Atualiza a ficha com o novo contêiner e sincroniza os campos de "Configurar mochila/colete"
-          const novos = inventarioFicha.equiparDoChao(dadosLimpos, retirada, equipamentos.coletar(), true);
-          if (tipoConteiner === "rig") aplicarColete(novos.rig);
-          dados = novos;
-          versaoLeitura += 1;
-          renderizar();
-          aoAlterar();
-
-          if (!await salvarAgora()) {
-            throw new Error("A troca foi registrada no chão, mas a ficha não pôde ser salva. Atualize a página para evitar duplicação.");
-          }
-        }
-        else inventarioFicha.receberDoChao(dados, entrada, tipoAtual, posicaoEscolhida);
+        // 2. Retira o novo contêiner do chão no GitHub
         const resultado = await motorChao.retirar(entrada.id, personagem);
         const retirada = resultado.itens.find((item) => item.id === entrada.id);
-        const novos = acao === "equipar" ? inventarioFicha.equiparDoChao(dados, retirada, equipamentos.coletar())
-          : inventarioFicha.receberDoChao(dados, retirada, tipoAtual, posicaoEscolhida);
-        if (acao === "equipar" && retirada.tipo === "rig") aplicarColete(novos.rig);
+        itensChao = resultado.itens;
+
+        // 3. Se já havia uma mochila/colete equipado, coloca no chão
+        if (antigo) {
+          const pacoteAntigo = inventarioFicha.prepararParaChao(tipoConteiner, antigo);
+          const resChaoAntigo = await motorChao.soltarItemJogador(pacoteAntigo);
+          itensChao = resChaoAntigo.itens;
+        }
+
+        // 4. Equipa na ficha, atualiza os campos de "Configurar mochila/colete" e salva
+        const novos = inventarioFicha.equiparDoChao(dadosLimpos, retirada, equipamentos.coletar(), true);
+        if (tipoConteiner === "rig") aplicarColete(novos.rig);
         dados = novos;
+        versaoLeitura += 1;
+        atualizarModelo();
+        renderizar();
+        aoAlterar();
+
+      } else if (acao === "pegar") {
+        inventarioFicha.receberDoChao(dados, entrada, tipoAtual, posicaoEscolhida);
+        const resultado = await motorChao.retirar(entrada.id, personagem);
+        const retirada = resultado.itens.find((item) => item.id === entrada.id);
+        itensChao = resultado.itens;
+
+        dados = inventarioFicha.receberDoChao(dados, retirada, tipoAtual, posicaoEscolhida);
         versaoLeitura += 1;
         renderizar();
         aoAlterar();
+
         if (!await salvarAgora()) {
-          throw new Error("O novo contêiner foi retirado do chão, mas a ficha não pôde ser salva. Clique em Salvar ficha agora.");
+          throw new Error("O item foi reservado no GitHub, mas a ficha não pôde ser salva. Tente salvar ou recuperar o item.");
         }
+        mensagem.textContent = `Item guardado ${tipoAtual === "rig" ? "no colete" : "na mochila"}.`;
       }
-      mensagem.textContent = acao === "equipar" ? "Contêiner equipado." : acao === "pegar"
-        ? `Item guardado ${tipoAtual === "rig" ? "no colete" : "na mochila"}.` : "";
     } catch (erro) {
       mensagem.textContent = `Não foi possível concluir a operação: ${erro.message}`;
     } finally {
@@ -796,6 +792,7 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
       }
     }
   }
+  
   obter(".atualizar-chao").addEventListener("click", atualizarChao);
 
   function atualizarModelo() {
@@ -1398,6 +1395,7 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
       versaoLeitura += 1;
       dados = copia;
       selecionado = null;
+      atualizarModelo();
       renderizar();
     },
     coletar: () => structuredClone(dados)
