@@ -368,143 +368,14 @@
   },
   "inventario": {
     "mochila": {
-      "nome": "Hazard 4 Takedown",
+      "nome": "LBT-1476A 3Day",
       "descricao": "Valores provisórios: o mestre pode ajustar este modelo.",
-      "peso": 1.5,
-      "colunas": 3,
-      "linhas": 8,
-      "imagem": "imagens/mochilas/costas/Hazard 4 Takedown.png",
+      "peso": 1.2,
+      "colunas": 5,
+      "linhas": 5,
+      "imagem": "imagens/mochilas/costas/LBT-1476A 3Day.png",
       "equipado": true,
-      "itens": [
-        {
-          "tipo": "item",
-          "item": {
-            "nome": "Ataduras",
-            "descricao": "Estancam sangramento e recuperam uma pequena quantidade de Vida.",
-            "categoria": "cura",
-            "empilhavel": true,
-            "peso": 0.2,
-            "largura": 1,
-            "altura": 1
-          },
-          "quantidade": 5,
-          "x": 0,
-          "y": 0,
-          "rotacao": false
-        },
-        {
-          "tipo": "item",
-          "item": {
-            "nome": "Componentes de Ritual",
-            "descricao": "Ingredientes consumíveis que reduzem o custo de Sanidade ou potencializam rituais.",
-            "categoria": "ritualistico",
-            "empilhavel": true,
-            "peso": 0.3,
-            "largura": 1,
-            "altura": 1
-          },
-          "quantidade": 3,
-          "x": 1,
-          "y": 0,
-          "rotacao": false
-        },
-        {
-          "tipo": "item",
-          "item": {
-            "nome": "Amuleto / Relíquia Protetora",
-            "descricao": "Concede resistência contra efeitos paranormais ou perda de Sanidade.",
-            "categoria": "ritualistico",
-            "empilhavel": false,
-            "peso": 0.2,
-            "largura": 1,
-            "altura": 1
-          },
-          "quantidade": 1,
-          "x": 2,
-          "y": 0,
-          "rotacao": false
-        },
-        {
-          "tipo": "item",
-          "item": {
-            "nome": "Binóculo / Luneta",
-            "descricao": "Reconhecimento de área à distância sem se expor.",
-            "categoria": "ferramenta",
-            "empilhavel": false,
-            "peso": 0.8,
-            "largura": 1,
-            "altura": 2
-          },
-          "quantidade": 1,
-          "x": 0,
-          "y": 1,
-          "rotacao": false
-        },
-        {
-          "tipo": "item",
-          "item": {
-            "nome": "Amuleto / Relíquia Protetora",
-            "descricao": "Concede resistência contra efeitos paranormais ou perda de Sanidade.",
-            "categoria": "ritualistico",
-            "empilhavel": false,
-            "peso": 0.2,
-            "largura": 1,
-            "altura": 1
-          },
-          "quantidade": 1,
-          "x": 1,
-          "y": 1,
-          "rotacao": false
-        },
-        {
-          "tipo": "item",
-          "item": {
-            "nome": "Amuleto / Relíquia Protetora",
-            "descricao": "Concede resistência contra efeitos paranormais ou perda de Sanidade.",
-            "categoria": "ritualistico",
-            "empilhavel": false,
-            "peso": 0.2,
-            "largura": 1,
-            "altura": 1
-          },
-          "quantidade": 1,
-          "x": 2,
-          "y": 1,
-          "rotacao": false
-        },
-        {
-          "tipo": "item",
-          "item": {
-            "nome": "Amuleto / Relíquia Protetora",
-            "descricao": "Concede resistência contra efeitos paranormais ou perda de Sanidade.",
-            "categoria": "ritualistico",
-            "empilhavel": false,
-            "peso": 0.2,
-            "largura": 1,
-            "altura": 1
-          },
-          "quantidade": 1,
-          "x": 1,
-          "y": 2,
-          "rotacao": false
-        },
-        {
-          "tipo": "item",
-          "item": {
-            "nome": "Rádio Comunicador / Sinalizador",
-            "descricao": "Comunicação à distância com o grupo ou pedido de resgate.",
-            "categoria": "tatico",
-            "empilhavel": false,
-            "peso": 0.5,
-            "largura": 1,
-            "altura": 2
-          },
-          "quantidade": 1,
-          "x": 2,
-          "y": 2,
-          "rotacao": false
-        }
-      ]
+      "itens": []
     },
     "rig": {
       "nome": "Stich Profi Stich Defense mod.2 plate carrier (Cleanup Crew)",
@@ -811,7 +682,8 @@
       "6c49b8d6-4f6e-4df2-ae58-e0ac4a57a97d",
       "297e89a3-fcfc-47cd-b518-4d8ac9541d76",
       "92ee9e86-7765-4ed2-ba30-a27437ebe956",
-      "d82c1489-56a5-4058-abb6-50fd4024ddd3"
+      "d82c1489-56a5-4058-abb6-50fd4024ddd3",
+      "152612fe-1d9d-434c-bad4-a97895ac9493"
     ]
   },
   "retrato": "imagens/npcs/maya-v-lis-c-lum-6aded7d096a050222cd6b10e8982f6a81c32a7fba4c17e5fe0930865bdf4ea21.png",
