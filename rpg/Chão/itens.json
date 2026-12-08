@@ -9378,6 +9378,21 @@
       "reservado": null,
       "retirado": false,
       "marcacoes": []
+    },
+    {
+      "id": "6ecbf365-8618-4cd2-a8b3-951b58d2c3d7",
+      "tipo": "mochila",
+      "item": {
+        "nome": "Hazard 4 Takedown",
+        "descricao": "Valores provisórios: o mestre pode ajustar este modelo.",
+        "peso": 1.5,
+        "colunas": 3,
+        "linhas": 8,
+        "imagem": "imagens/mochilas/costas/Hazard 4 Takedown.png"
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
     }
   ]
 }
