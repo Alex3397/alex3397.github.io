@@ -8956,6 +8956,21 @@
           "retrato": "imagens/npcs/maya-v-lis-c-lum-6aded7d096a050222cd6b10e8982f6a81c32a7fba4c17e5fe0930865bdf4ea21.png"
         }
       ]
+    },
+    {
+      "id": "de476667-9f0e-4017-97f0-3225f10a07c9",
+      "item": {
+        "nome": "Amuleto / Relíquia Protetora",
+        "descricao": "Concede resistência contra efeitos paranormais ou perda de Sanidade.",
+        "categoria": "ritualistico",
+        "empilhavel": false,
+        "peso": 0.2,
+        "largura": 1,
+        "altura": 1
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
     }
   ]
 }
