@@ -367,7 +367,16 @@
     }
   },
   "inventario": {
-    "mochila": null,
+    "mochila": {
+      "nome": "Hazard 4 Takedown",
+      "descricao": "Valores provisórios: o mestre pode ajustar este modelo.",
+      "peso": 1.5,
+      "colunas": 3,
+      "linhas": 8,
+      "imagem": "imagens/mochilas/costas/Hazard 4 Takedown.png",
+      "equipado": true,
+      "itens": []
+    },
     "rig": {
       "nome": "Stich Profi Stich Defense mod.2 plate carrier (Cleanup Crew)",
       "descricao": "Classe própria: 3; placas padrão: None. Proteção própria: Stomach, Thorax, Back, Sides, Groin. Classe máxima usada na ficha: 3.",
@@ -643,7 +652,8 @@
       "6241d25a-18c9-4dcf-b1dc-35dee22021d6",
       "2685701d-402c-4f17-bb46-4452d7112dfb",
       "85f60419-45b7-46ac-9240-02914da32a6a",
-      "a1a864be-fb02-445c-a794-90c44a2df706"
+      "a1a864be-fb02-445c-a794-90c44a2df706",
+      "6ecbf365-8618-4cd2-a8b3-951b58d2c3d7"
     ]
   },
   "retrato": "imagens/npcs/maya-v-lis-c-lum-6aded7d096a050222cd6b10e8982f6a81c32a7fba4c17e5fe0930865bdf4ea21.png",
