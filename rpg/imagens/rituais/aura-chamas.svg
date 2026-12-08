@@ -11,11 +11,25 @@
       <stop offset=".85" stop-color="#fff"/>
       <stop offset="1" stop-color="#fff" stop-opacity="0"/>
     </linearGradient>
+    <path id="chama-base" d="M0 0c-23-18-26-44-13-64-1 14 5 22 11 25-1-21 9-39 24-49-6 20 2 31 5 43 7-10 9-21 6-31 16 18 18 37 10 53-7 13-25 21-43 23z"/>
     <mask id="suavizar-bordas" maskUnits="userSpaceOnUse" x="0" y="0" width="400" height="800">
       <rect width="400" height="800" fill="url(#bordas)"/>
     </mask>
   </defs>
   <g mask="url(#suavizar-bordas)">
+  <g fill="url(#chama)" opacity=".75">
+    <use href="#chama-base" transform="translate(46 715) scale(.75)"/>
+    <use href="#chama-base" transform="translate(354 715) scale(.75)"/>
+    <use href="#chama-base" transform="translate(44 555) scale(.7)"/>
+    <use href="#chama-base" transform="translate(356 555) scale(.7)"/>
+    <use href="#chama-base" transform="translate(49 395) scale(.7)"/>
+    <use href="#chama-base" transform="translate(351 395) scale(.7)"/>
+    <use href="#chama-base" transform="translate(65 250) scale(.65)"/>
+    <use href="#chama-base" transform="translate(335 250) scale(.65)"/>
+    <use href="#chama-base" transform="translate(95 145) scale(.55)"/>
+    <use href="#chama-base" transform="translate(305 145) scale(.55)"/>
+  </g>
+  <g transform="translate(200 0) scale(.92 1) translate(-200 0)">
   <g fill="url(#chama)">
     <path d="M88 687c-39-22-57-57-47-94 1 17 9 27 19 29-8-31-4-55 12-75-3 33 15 39 16 59 12-26 5-45-1-63 25 27 34 60 25 92-4 18-12 37-24 52z"/>
     <path d="M76 508c-34-17-52-43-47-72 3 14 10 20 18 22-8-31 1-59 20-80-4 25 8 35 13 48 7-22 1-39-3-50 22 22 34 46 27 79-4 22-16 43-28 53z"/>
@@ -33,6 +47,37 @@
     <path d="M269 168c23-18 26-44 13-64 1 14-5 22-11 25 1-21-9-39-24-49 6 20-2 31-5 43-7-10-9-21-6-31-16 18-18 37-10 53 7 13 25 21 43 23z"/>
     <path d="M191 127c-17-13-20-32-9-50-1 11 4 16 8 18 0-17 9-31 22-39-5 17 1 24 3 34 6-8 7-15 5-23 12 13 14 28 8 41-6 11-21 17-37 19z"/>
   </g>
+  <g fill="url(#chama)">
+    <use href="#chama-base" transform="translate(112 292) scale(1.05)"/>
+    <use href="#chama-base" transform="translate(288 292) scale(1.05)"/>
+    <use href="#chama-base" transform="translate(70 640) scale(1.15)"/>
+    <use href="#chama-base" transform="translate(330 640) scale(1.15)"/>
+    <use href="#chama-base" transform="translate(122 455) scale(1.1)"/>
+    <use href="#chama-base" transform="translate(278 455) scale(1.1)"/>
+    <use href="#chama-base" transform="translate(96 560) scale(.95)"/>
+    <use href="#chama-base" transform="translate(304 560) scale(.95)"/>
+    <use href="#chama-base" transform="translate(76 395) scale(.9)"/>
+    <use href="#chama-base" transform="translate(324 395) scale(.9)"/>
+    <use href="#chama-base" transform="translate(118 745) scale(1.2)"/>
+    <use href="#chama-base" transform="translate(282 745) scale(1.2)"/>
+    <use href="#chama-base" transform="translate(96 205) scale(.85)"/>
+    <use href="#chama-base" transform="translate(304 205) scale(.85)"/>
+    <use href="#chama-base" transform="translate(150 140) scale(.8)"/>
+    <use href="#chama-base" transform="translate(250 140) scale(.8)"/>
+    <use href="#chama-base" transform="translate(110 118) scale(.65)"/>
+    <use href="#chama-base" transform="translate(290 118) scale(.65)"/>
+    <use href="#chama-base" transform="translate(170 92) scale(.7)"/>
+    <use href="#chama-base" transform="translate(230 92) scale(.7)"/>
+    <use href="#chama-base" transform="translate(200 62) scale(.75)"/>
+    <use href="#chama-base" transform="translate(135 68) scale(.5)"/>
+    <use href="#chama-base" transform="translate(265 68) scale(.5)"/>
+    <use href="#chama-base" transform="translate(150 380) scale(.7)"/>
+    <use href="#chama-base" transform="translate(250 380) scale(.7)"/>
+    <use href="#chama-base" transform="translate(150 610) scale(.75)"/>
+    <use href="#chama-base" transform="translate(250 610) scale(.75)"/>
+    <use href="#chama-base" transform="translate(145 235) scale(.6)"/>
+    <use href="#chama-base" transform="translate(255 235) scale(.6)"/>
+  </g>
   <g fill="none" stroke="#fff" stroke-linecap="round" stroke-opacity=".55">
     <path stroke-width="3" d="M57 575c-9-16-6-30 2-42m19-54c-10-14-8-29-1-40m2-90c-8-11-6-23 0-33M345 593c10-17 7-30-1-42m-19-55c11-15 9-29 2-40m-7-103c8-11 6-24 0-34"/>
     <path stroke-width="2" d="M91 245c-7-10-5-19 0-27m218 17c7-10 5-19 0-27M28 553c-7-11-8-23-4-34m350 35c7-13 8-24 4-35"/>
@@ -42,5 +87,5 @@
     <path d="M35 355q-9-12 0-23 9 11 0 23zm330-3q-9-12 0-23 9 11 0 23zM74 214q-6-9 0-17 6 8 0 17zm251-13q-6-9 0-17 6 8 0 17zM17 570q-6-9 0-17 6 8 0 17zm366-5q-6-9 0-17 6 8 0 17z"/>
     <path d="M52 273q-7-12 0-22 7 10 0 22zm296 0q-7-12 0-22 7 10 0 22zM105 103q-6-10 0-19 6 9 0 19zm190 0q-6-10 0-19 6 9 0 19zM160 65q-5-9 0-17 5 8 0 17zm80 0q-5-9 0-17 5 8 0 17z"/>
   </g>
-  </g>
+  </g></g>
 </svg>

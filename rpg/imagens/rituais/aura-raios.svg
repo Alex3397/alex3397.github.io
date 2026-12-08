@@ -9,6 +9,8 @@
     <mask id="limites" maskContentUnits="objectBoundingBox">
       <rect width="1" height="1" fill="url(#suavizar-extremos)"/>
     </mask>
+    <clipPath id="lado-esq"><rect width="200" height="800"/></clipPath>
+    <clipPath id="lado-dir"><rect x="200" width="200" height="800"/></clipPath>
     <filter id="brilho" x="-30%" y="-10%" width="160%" height="120%">
       <feGaussianBlur stdDeviation="3"/>
     </filter>
@@ -31,6 +33,30 @@
         <path d="M178 208 164 181 173 166 157 143 165 125 152 98 162 80 152 50"/>
         <path d="M222 208 236 181 227 166 243 143 235 125 248 98 238 80 248 50"/>
       </g>
+      <g stroke-width="2.2">
+        <path d="M30 60 52 88 40 104 68 130 58 150 86 168"/>
+        <path d="M110 40 124 70 108 90 128 118 116 140"/>
+        <path d="M165 22 178 52 160 74 176 104"/>
+        <path d="M235 22 222 52 240 74 224 104"/>
+        <path d="M290 40 276 70 292 90 272 118 284 140"/>
+        <path d="M370 60 348 88 360 104 332 130 342 150 314 168"/>
+        <path d="M14 200 44 214 36 240 70 252 58 276 92 290"/>
+        <path d="M386 200 356 214 364 240 330 252 342 276 308 290"/>
+        <path d="M10 330 40 342 30 368 64 378 52 404 84 416"/>
+        <path d="M390 330 360 342 370 368 336 378 348 404 316 416"/>
+        <path d="M18 450 46 466 36 492 70 500 58 526 90 538"/>
+        <path d="M382 450 354 466 364 492 330 500 342 526 310 538"/>
+        <path d="M12 610 42 622 32 650 66 658 54 686 88 698"/>
+        <path d="M388 610 358 622 368 650 334 658 346 686 312 698"/>
+        <path d="M40 720 66 742 54 764 86 778"/>
+        <path d="M360 720 334 742 346 764 314 778"/>
+        <path d="M70 20 84 44 70 60 90 84"/>
+        <path d="M330 20 316 44 330 60 310 84"/>
+        <path d="M130 305 112 330 130 348 108 372"/>
+        <path d="M270 305 288 330 270 348 292 372"/>
+        <path d="M128 500 108 522 126 540 104 566"/>
+        <path d="M272 500 292 522 274 540 296 566"/>
+      </g>
       <g stroke-width="1.2" opacity=".8">
         <path d="M173 306c-28-18-38-44-62-58S65 227 55 201 43 157 19 143M186 298c-31-21-36-48-61-62S79 216 69 191 54 148 29 129"/>
         <path d="M169 402c-29-12-47-27-61-47s-34-25-51-41-22-29-39-35M176 387c-30-10-42-25-56-46s-35-23-51-40-23-30-43-37"/>
@@ -51,7 +77,13 @@
     </g>
   </defs>
   <g mask="url(#limites)">
-    <use href="#fluxos" filter="url(#brilho)" opacity=".8"/>
-    <use href="#fluxos"/>
+    <g transform="matrix(1.12 0 0 1 0 0)" clip-path="url(#lado-esq)">
+      <use href="#fluxos" filter="url(#brilho)" opacity=".8"/>
+      <use href="#fluxos"/>
+    </g>
+    <g transform="matrix(1.12 0 0 1 -48 0)" clip-path="url(#lado-dir)">
+      <use href="#fluxos" filter="url(#brilho)" opacity=".8"/>
+      <use href="#fluxos"/>
+    </g>
   </g>
 </svg>
