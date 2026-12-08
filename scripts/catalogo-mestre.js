@@ -208,7 +208,7 @@ if (typeof document !== "undefined") {
 
   function selecionar(grupo, item, caminho, marcado, quantidade = 1) {
     if (marcado) {
-      const qtd = item.empilhavel && Number.isSafeInteger(quantidade) && quantidade > 0 ? quantidade : 1;
+      const qtd = Number.isSafeInteger(quantidade) && quantidade > 0 ? quantidade : 1;
       selecionados.set(caminho, { tipo: catalogoMestre.tiposChao[grupo], item, quantidade: qtd });
     } else {
       selecionados.delete(caminho);
@@ -429,7 +429,21 @@ if (typeof document !== "undefined") {
       selecionarDetalhes.before(campoQtdChao);
     }
     const inputQtdChao = campoQtdChao.querySelector("input");
-    const chkEmpilhavel = conteudoDetalhes.querySelector('input[name="empilhavel"]');
+    campoQtdChao.hidden = !valido;
+    inputQtdChao.value = String(selecionados.get(caminho)?.quantidade || 1);
+
+    inputQtdChao.oninput = () => {
+      if (selecionados.has(caminho)) {
+        const qtd = Math.max(1, Math.floor(Number(inputQtdChao.value) || 1));
+        selecionar(grupo, recursoDetalhes.item, caminho, true, qtd);
+      }
+    };
+
+    selecionarDetalhes.onclick = () => {
+      const qtd = Math.max(1, Math.floor(Number(inputQtdChao.value) || 1));
+      selecionar(grupo, recursoDetalhes.item, caminho, !selecionados.has(caminho), qtd);
+      selecionarDetalhes.textContent = selecionados.has(caminho) ? "Remover da seleção" : "Selecionar para o chão";
+    };
 
     function atualizarVisibilidadeQtd() {
       const empilhavel = chkEmpilhavel ? chkEmpilhavel.checked : Boolean(item.empilhavel);
@@ -610,40 +624,47 @@ if (typeof document !== "undefined") {
       conteudo.append(detalhes);
     }
     if (catalogoMestre.tiposChao[grupo] && inventarioFicha.itemChaoValido(catalogoMestre.tiposChao[grupo], item)) {
+      const linhaChao = document.createElement("div");
+      linhaChao.className = "linha-selecionar-chao";
+      linhaChao.style.display = "flex";
+      linhaChao.style.alignItems = "center";
+      linhaChao.style.gap = "0.5rem";
+      linhaChao.style.position = "relative"; // <-- Traz a linha para cima de qualquer camada decorativa do cartão
+      linhaChao.style.zIndex = "2";          // <-- Garante que o input receba o clique normalmente
+
       const label = document.createElement("label");
       label.className = "selecionar-chao";
+      label.style.flex = "1";
       const marcar = document.createElement("input");
       marcar.type = "checkbox";
       marcar.checked = selecionados.has(caminho);
       marcadores.set(caminho, marcar);
       label.append(marcar, document.createTextNode(" Deixar no chão"));
 
-      let inputQtd = null;
-      if (item.empilhavel) {
-        inputQtd = document.createElement("input");
-        inputQtd.type = "number";
-        inputQtd.min = "1";
-        inputQtd.max = "999";
-        inputQtd.step = "1";
-        inputQtd.value = String(selecionados.get(caminho)?.quantidade || 1);
-        inputQtd.title = "Quantidade de unidades na pilha";
-        inputQtd.setAttribute("aria-label", `Quantidade de ${item.nome}`);
-        inputQtd.style.width = "4.5rem";
-        inputQtd.style.marginLeft = "0.5rem";
-        inputQtd.addEventListener("click", (e) => e.stopPropagation());
-        inputQtd.addEventListener("input", () => {
-          const qtd = Math.max(1, Math.floor(Number(inputQtd.value) || 1));
-          if (marcar.checked) selecionar(grupo, item, caminho, true, qtd);
-        });
-        label.append(inputQtd);
-      }
+      const inputQtd = document.createElement("input");
+      inputQtd.type = "number";
+      inputQtd.min = "1";
+      inputQtd.max = "999";
+      inputQtd.step = "1";
+      inputQtd.value = String(selecionados.get(caminho)?.quantidade || 1);
+      inputQtd.title = item.empilhavel ? "Quantidade na pilha" : "Quantidade de unidades separadas";
+      inputQtd.setAttribute("aria-label", `Quantidade de ${item.nome}`);
+      inputQtd.style.width = "4.5rem";
 
-      marcar.addEventListener("change", () => {
-        const qtd = inputQtd ? Math.max(1, Math.floor(Number(inputQtd.value) || 1)) : 1;
-        selecionar(grupo, item, caminho, marcar.checked, qtd);
+      const obterQtd = () => Math.max(1, Math.floor(Number(inputQtd.value) || 1));
+
+      inputQtd.addEventListener("input", () => {
+        if (marcar.checked) {
+          selecionar(grupo, item, caminho, true, obterQtd());
+        }
       });
 
-      conteudo.append(label);
+      marcar.addEventListener("change", () => {
+        selecionar(grupo, item, caminho, marcar.checked, obterQtd());
+      });
+
+      linhaChao.append(label, inputQtd);
+      conteudo.append(linhaChao);
     }
     cabecalho.append(conteudo);
     cartao.append(cabecalho);

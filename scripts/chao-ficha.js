@@ -125,20 +125,36 @@ const chaoFicha = ((sincronizacao, inventario) => {
       if (!Array.isArray(itens) || !itens.length) {
         throw new Error("Selecione itens válidos do catálogo.");
       }
-      const novos = itens.map((recurso) => {
+      const novos = [];
+      for (const recurso of itens) {
         const tipo = recurso?.item && recurso?.tipo ? recurso.tipo : "item";
         const item = tipo === "item" && !recurso?.item ? recurso : recurso.item;
-        if (!inventario.itemChaoValido(tipo, item)) throw new Error(`O recurso "${item?.nome || "sem nome"}" não pode ser enviado ao chão.`);
-        const qtd = item.empilhavel && Number.isSafeInteger(recurso?.quantidade) && recurso.quantidade > 1 ? recurso.quantidade : 1;
-        return {
-          id: gerarId(),
-          ...(tipo === "item" ? {} : { tipo }),
-          ...(qtd > 1 ? { quantidade: qtd } : {}),
-          item: sincronizacao.semPreco(item),
-          reservado: null,
-          retirado: false
-        };
-      });
+        if (!inventario.itemChaoValido(tipo, item)) {
+          throw new Error(`O recurso "${item?.nome || "sem nome"}" não pode ser enviado ao chão.`);
+        }
+        const qtd = Number.isSafeInteger(recurso?.quantidade) && recurso.quantidade > 1 ? recurso.quantidade : 1;
+
+        if (item.empilhavel) {
+          novos.push({
+            id: gerarId(),
+            ...(tipo === "item" ? {} : { tipo }),
+            ...(qtd > 1 ? { quantidade: qtd } : {}),
+            item: sincronizacao.semPreco(item),
+            reservado: null,
+            retirado: false
+          });
+        } else {
+          for (let i = 0; i < qtd; i++) {
+            novos.push({
+              id: gerarId(),
+              ...(tipo === "item" ? {} : { tipo }),
+              item: sincronizacao.semPreco(structuredClone(item)),
+              reservado: null,
+              retirado: false
+            });
+          }
+        }
+      }
       return alterar((dados) => {
         if (dados.versao === 1 && novos.some((entrada) => entrada.tipo)) dados.versao = 2;
         for (const entrada of novos) {
