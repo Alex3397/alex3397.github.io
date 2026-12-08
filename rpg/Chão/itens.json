@@ -8042,6 +8042,70 @@
           "retrato": "imagens/npcs/maya-v-lis-c-lum-6aded7d096a050222cd6b10e8982f6a81c32a7fba4c17e5fe0930865bdf4ea21.png"
         }
       ]
+    },
+    {
+      "id": "fcdb1ffb-b386-4d4d-890b-fe87d2d64f27",
+      "quantidade": 3,
+      "item": {
+        "nome": "Componentes de Ritual",
+        "descricao": "Ingredientes consumíveis que reduzem o custo de Sanidade ou potencializam rituais.",
+        "categoria": "ritualistico",
+        "empilhavel": true,
+        "peso": 0.3,
+        "largura": 1,
+        "altura": 1
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "7b9eeb0f-f372-4c7c-9be6-52dae4dc388b",
+      "quantidade": 5,
+      "item": {
+        "nome": "Calmante / Sedativo Leve",
+        "descricao": "Recupera pontos de Determinação ou Sanidade ou reduz efeitos de pânico.",
+        "categoria": "cura",
+        "empilhavel": true,
+        "peso": 0.1,
+        "largura": 1,
+        "altura": 1
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "7ff6d29b-0570-4760-88ce-e7c6a3cf4e6e",
+      "quantidade": 10,
+      "item": {
+        "nome": "Analgésicos / Estimulante",
+        "descricao": "Ignoram penalidades de ferimento por algumas rodadas ou concedem Vida temporária.",
+        "categoria": "cura",
+        "empilhavel": true,
+        "peso": 0.1,
+        "largura": 1,
+        "altura": 1
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "501fd0a5-33be-4ec6-a398-8f439ba886f7",
+      "quantidade": 5,
+      "item": {
+        "nome": "Ataduras",
+        "descricao": "Estancam sangramento e recuperam uma pequena quantidade de Vida.",
+        "categoria": "cura",
+        "empilhavel": true,
+        "peso": 0.2,
+        "largura": 1,
+        "altura": 1
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
     }
   ]
 }
