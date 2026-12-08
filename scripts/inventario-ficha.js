@@ -137,19 +137,27 @@ const inventarioFicha = ((equipamentos) => {
 
   function receberDoChao(dados, entrada, tipoContainer = "mochila", posicao = null) {
     const tipo = entrada?.tipo === undefined ? "item" : entrada.tipo;
+    
     if (!dados || !valido(dados) || !entrada || typeof entrada.id !== "string"
       || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(entrada.id)
       || !itemChaoValido(tipo, entrada.item)) throw new Error("Os dados do item do chão são inválidos.");
+
     if ((dados.recebimentosChao || []).includes(entrada.id)) throw new Error("Este item já foi recebido nesta ficha.");
+
     if (!["mochila", "rig"].includes(tipoContainer)) throw new Error("Contêiner de destino inválido.");
     const container = dados[tipoContainer];
+
     if (!container?.equipado) throw new Error(`Equipe ${tipoContainer === "rig" ? "um colete tático" : "uma mochila"} para pegar itens do chão.`);
     const modelo = structuredClone(entrada.item);
+
     if (tipo === "mochila" || tipo === "rig") {
       if (modelo.largura === undefined) modelo.largura = 2;
       if (modelo.altura === undefined) modelo.altura = 2;
     }
-    const item = { tipo, item: dimensoes(modelo), quantidade: 1, x: 0, y: 0, rotacao: false };
+
+    const quantidadeRecebida = Number.isSafeInteger(entrada.quantidade) && entrada.quantidade > 1 ? entrada.quantidade : 1;
+    const item = { tipo, item: dimensoes(modelo), quantidade: quantidadeRecebida, x: 0, y: 0, rotacao: false };
+    
     Object.assign(item, posicao || primeiraPosicao(container, item, [false, true]));
     return {
       ...dados, [tipoContainer]: adicionar(container, tipoContainer, item),

@@ -8,16 +8,22 @@ const catalogoMestre = (() => {
   };
   const modelos = {
     Itens: { nome: "", descricao: "", categoria: "consumivel", empilhavel: false, ...fisico },
-    Armas: { nome: "", descricao: "", categoria: "", pericia: "", alcance: "",
+    Armas: {
+      nome: "", descricao: "", categoria: "", pericia: "", alcance: "",
       dano: { dados: "", tipo: "", bonus: 0 }, propriedades: [], propriedadesPossiveis: [],
-      porcentagemRouboVida: 0, ...fisico },
-    Armaduras: { nome: "", descricao: "", categoria: "", slot: "tronco", categoriaPeso: "normal", bonusPericias: 0, equipada: false, reducaoDano: 0,
-      caracteristicas: [], penalidades: [], ...fisico },
+      porcentagemRouboVida: 0, ...fisico
+    },
+    Armaduras: {
+      nome: "", descricao: "", categoria: "", slot: "tronco", categoriaPeso: "normal", bonusPericias: 0, equipada: false, reducaoDano: 0,
+      caracteristicas: [], penalidades: [], ...fisico
+    },
     Rituais: ritual,
     Habilidades: ritual,
     Mochilas: { nome: "", descricao: "", peso: 1, colunas: 4, linhas: 4 },
-    Rigs: { nome: "", descricao: "", peso: 1, colunas: 2, linhas: 3, armaduraEmbutida: false, reducaoDano: 0,
-      categoriaPeso: "normal", bonusPericias: 0, penalidades: [] }
+    Rigs: {
+      nome: "", descricao: "", peso: 1, colunas: 2, linhas: 3, armaduraEmbutida: false, reducaoDano: 0,
+      categoriaPeso: "normal", bonusPericias: 0, penalidades: []
+    }
   };
   const grupos = [
     ["Habilidades", "habilidades", "Habilidades"],
@@ -62,38 +68,38 @@ const catalogoMestre = (() => {
 
   function validar(tipo, item, equipamentos) {
     if (!Object.hasOwn(modelos, tipo) || !item || typeof item !== "object" || Array.isArray(item)
-        || typeof item.nome !== "string" || !item.nome.trim() || typeof item.descricao !== "string") {
+      || typeof item.nome !== "string" || !item.nome.trim() || typeof item.descricao !== "string") {
       throw new Error("Informe nome e descrição válidos.");
     }
     if (!equipamentos.imagemValida(item.imagem)) throw new Error("A imagem deve ser um data URL válido ou um caminho de imagem do catálogo.");
     if (["Itens", "Armas", "Armaduras"].includes(tipo)) {
       if (!Number.isFinite(item.peso) || item.peso < 0
-          || !Number.isSafeInteger(item.largura) || item.largura < 1
-          || !Number.isSafeInteger(item.altura) || item.altura < 1) {
+        || !Number.isSafeInteger(item.largura) || item.largura < 1
+        || !Number.isSafeInteger(item.altura) || item.altura < 1) {
         throw new Error("Informe peso não negativo e dimensões inteiras positivas.");
       }
     }
     if (tipo === "Itens" && (!["consumivel", "municao", "ritualistico", "ferramenta", "cura", "tatico"].includes(item.categoria)
-        || typeof item.empilhavel !== "boolean")) {
+      || typeof item.empilhavel !== "boolean")) {
       throw new Error("Informe uma categoria de item válida e se ele é empilhável.");
     }
     if (["Mochilas", "Rigs"].includes(tipo) && (!Number.isFinite(item.peso) || item.peso < 0
-        || !Number.isSafeInteger(item.colunas) || item.colunas < 1 || item.colunas > 20
-        || !Number.isSafeInteger(item.linhas) || item.linhas < 1 || item.linhas > 20
-        || ["largura", "altura"].some((campo) => item[campo] !== undefined
-          && (!Number.isSafeInteger(item[campo]) || item[campo] < 1)))) {
+      || !Number.isSafeInteger(item.colunas) || item.colunas < 1 || item.colunas > 20
+      || !Number.isSafeInteger(item.linhas) || item.linhas < 1 || item.linhas > 20
+      || ["largura", "altura"].some((campo) => item[campo] !== undefined
+        && (!Number.isSafeInteger(item[campo]) || item[campo] < 1)))) {
       throw new Error("Informe peso não negativo, entre 1 e 20 linhas e colunas e dimensões externas inteiras positivas.");
     }
     if (tipo === "Rigs" && (typeof item.armaduraEmbutida !== "boolean"
-        || !Number.isSafeInteger(item.reducaoDano) || item.reducaoDano < 0
-        || (item.categoriaPeso !== undefined && !["leve", "normal", "pesada"].includes(item.categoriaPeso))
-        || (item.bonusPericias !== undefined && (!Number.isSafeInteger(item.bonusPericias) || item.bonusPericias < 0))
-        || (item.penalidades !== undefined && (!Array.isArray(item.penalidades) || !item.penalidades.every((valor) => typeof valor === "string"))))) {
+      || !Number.isSafeInteger(item.reducaoDano) || item.reducaoDano < 0
+      || (item.categoriaPeso !== undefined && !["leve", "normal", "pesada"].includes(item.categoriaPeso))
+      || (item.bonusPericias !== undefined && (!Number.isSafeInteger(item.bonusPericias) || item.bonusPericias < 0))
+      || (item.penalidades !== undefined && (!Array.isArray(item.penalidades) || !item.penalidades.every((valor) => typeof valor === "string"))))) {
       throw new Error("Informe se o colete tático tem armadura embutida e sua redução de dano.");
     }
     const grupo = { Armas: "armas", Armaduras: "armaduras", Rituais: "rituais", Habilidades: "rituais" }[tipo];
     if (grupo && (!equipamentos.novoFormato(grupo, item)
-        || !equipamentos.valido({ ...equipamentos.vazio(), [grupo]: [item] }))) {
+      || !equipamentos.valido({ ...equipamentos.vazio(), [grupo]: [item] }))) {
       throw new Error("Os dados não correspondem ao formato de equipamento esperado.");
     }
     if (tipo === "Armas") equipamentos.interpretarDano(item.dano.dados);
@@ -200,12 +206,17 @@ if (typeof document !== "undefined") {
   const validoGenerico = (item) => Boolean(item && typeof item === "object" && !Array.isArray(item)
     && typeof item.nome === "string" && item.nome.trim() && equipamentosFicha.imagemValida(item.imagem));
 
-  function selecionar(grupo, item, caminho, marcado) {
-    if (marcado) selecionados.set(caminho, { tipo: catalogoMestre.tiposChao[grupo], item });
-    else selecionados.delete(caminho);
+  function selecionar(grupo, item, caminho, marcado, quantidade = 1) {
+    if (marcado) {
+      const qtd = item.empilhavel && Number.isSafeInteger(quantidade) && quantidade > 0 ? quantidade : 1;
+      selecionados.set(caminho, { tipo: catalogoMestre.tiposChao[grupo], item, quantidade: qtd });
+    } else {
+      selecionados.delete(caminho);
+    }
     const marcador = marcadores.get(caminho);
     if (marcador) marcador.checked = marcado;
-    quantidadeChao.textContent = `${selecionados.size} item(ns) selecionado(s) para o chão.`;
+    const totalUnidades = [...selecionados.values()].reduce((acc, it) => acc + (it.quantidade || 1), 0);
+    quantidadeChao.textContent = `${selecionados.size} tipo(s) selecionado(s) (${totalUnidades} unidade(s) no total) para o chão.`;
   }
 
   const rotulos = {
@@ -226,69 +237,69 @@ if (typeof document !== "undefined") {
   };
 
   function adicionarCampos(objeto, destino, grupo, campos, caminhoCampo = []) {
-      const entradas = Object.entries(objeto);
-      if (!caminhoCampo.length && !Object.hasOwn(objeto, "imagem")) entradas.push(["imagem", ""]);
-      for (const [chave, valor] of entradas) {
-        const caminhoAtual = [...caminhoCampo, chave];
-        const nome = rotulos[chave] || chave;
-        if (valor && typeof valor === "object" && !Array.isArray(valor)) {
-          const grupoCampos = document.createElement("fieldset");
-          const legenda = document.createElement("legend");
-          legenda.textContent = nome;
-          grupoCampos.append(legenda);
-          adicionarCampos(valor, grupoCampos, grupo, campos, caminhoAtual);
-          destino.append(grupoCampos);
-          continue;
-        }
-        const label = document.createElement("label");
-        label.append(document.createTextNode(nome));
-        const listaTexto = Array.isArray(valor) && valor.every((entrada) => typeof entrada === "string");
-        const complexo = (Array.isArray(valor) && !listaTexto) || valor === null;
-        const amplo = complexo || listaTexto || ["descricao", "imagem", "efeito", "duracao"].includes(chave);
-        const opcoes = chave === "slot" ? [["cabeca", "Cabeça"], ["tronco", "Tronco"], ["pernas", "Pernas"]]
-          : chave === "categoriaPeso" ? [["leve", "Leve"], ["normal", "Normal"], ["pesada", "Pesada"]]
+    const entradas = Object.entries(objeto);
+    if (!caminhoCampo.length && !Object.hasOwn(objeto, "imagem")) entradas.push(["imagem", ""]);
+    for (const [chave, valor] of entradas) {
+      const caminhoAtual = [...caminhoCampo, chave];
+      const nome = rotulos[chave] || chave;
+      if (valor && typeof valor === "object" && !Array.isArray(valor)) {
+        const grupoCampos = document.createElement("fieldset");
+        const legenda = document.createElement("legend");
+        legenda.textContent = nome;
+        grupoCampos.append(legenda);
+        adicionarCampos(valor, grupoCampos, grupo, campos, caminhoAtual);
+        destino.append(grupoCampos);
+        continue;
+      }
+      const label = document.createElement("label");
+      label.append(document.createTextNode(nome));
+      const listaTexto = Array.isArray(valor) && valor.every((entrada) => typeof entrada === "string");
+      const complexo = (Array.isArray(valor) && !listaTexto) || valor === null;
+      const amplo = complexo || listaTexto || ["descricao", "imagem", "efeito", "duracao"].includes(chave);
+      const opcoes = chave === "slot" ? [["cabeca", "Cabeça"], ["tronco", "Tronco"], ["pernas", "Pernas"]]
+        : chave === "categoriaPeso" ? [["leve", "Leve"], ["normal", "Normal"], ["pesada", "Pesada"]]
           : chave === "categoria" && grupo === "Itens"
             ? ["consumivel", "municao", "ritualistico", "ferramenta", "cura", "tatico"].map((opcao) => [opcao, opcao])
             : null;
-        const campo = document.createElement(opcoes && opcoes.some(([opcao]) => opcao === valor) ? "select"
-          : amplo && chave !== "imagem" ? "textarea" : "input");
-        if (campo.tagName === "SELECT") {
-          for (const [opcao, texto] of opcoes) {
-            const elemento = document.createElement("option");
-            elemento.value = opcao;
-            elemento.textContent = texto;
-            campo.append(elemento);
-          }
+      const campo = document.createElement(opcoes && opcoes.some(([opcao]) => opcao === valor) ? "select"
+        : amplo && chave !== "imagem" ? "textarea" : "input");
+      if (campo.tagName === "SELECT") {
+        for (const [opcao, texto] of opcoes) {
+          const elemento = document.createElement("option");
+          elemento.value = opcao;
+          elemento.textContent = texto;
+          campo.append(elemento);
         }
-        if (amplo) label.className = "campo-amplo-catalogo";
-        campo.name = caminhoAtual.join(".");
-        if (campo.tagName === "INPUT") {
-          campo.type = typeof valor === "number" ? "number" : typeof valor === "boolean" ? "checkbox" : "text";
-          if (campo.type === "number") {
-            campo.step = "any";
-            campo.required = true;
-          }
-        }
-        if (chave === "imagem" && caminhoCampo.length === 0) {
-          campo.type = "file";
-          campo.accept = "image/png,image/jpeg,image/webp,image/gif";
-        } else if (typeof valor === "boolean") campo.checked = valor;
-        else if (listaTexto) campo.value = valor.join("\n");
-        else campo.value = complexo ? JSON.stringify(valor, null, 2) : String(valor);
-        if (listaTexto) {
-          const ajuda = document.createElement("small");
-          ajuda.textContent = "Uma entrada por linha";
-          label.append(ajuda);
-        }
-        if (complexo) {
-          const ajuda = document.createElement("small");
-          ajuda.textContent = "Formato JSON";
-          label.append(ajuda);
-        }
-        label.append(campo);
-        campos.push({ caminho: caminhoAtual, campo, valor, listaTexto });
-        destino.append(label);
       }
+      if (amplo) label.className = "campo-amplo-catalogo";
+      campo.name = caminhoAtual.join(".");
+      if (campo.tagName === "INPUT") {
+        campo.type = typeof valor === "number" ? "number" : typeof valor === "boolean" ? "checkbox" : "text";
+        if (campo.type === "number") {
+          campo.step = "any";
+          campo.required = true;
+        }
+      }
+      if (chave === "imagem" && caminhoCampo.length === 0) {
+        campo.type = "file";
+        campo.accept = "image/png,image/jpeg,image/webp,image/gif";
+      } else if (typeof valor === "boolean") campo.checked = valor;
+      else if (listaTexto) campo.value = valor.join("\n");
+      else campo.value = complexo ? JSON.stringify(valor, null, 2) : String(valor);
+      if (listaTexto) {
+        const ajuda = document.createElement("small");
+        ajuda.textContent = "Uma entrada por linha";
+        label.append(ajuda);
+      }
+      if (complexo) {
+        const ajuda = document.createElement("small");
+        ajuda.textContent = "Formato JSON";
+        label.append(ajuda);
+      }
+      label.append(campo);
+      campos.push({ caminho: caminhoAtual, campo, valor, listaTexto });
+      destino.append(label);
+    }
   }
 
   function coletarCampos(original, campos) {
@@ -409,6 +420,40 @@ if (typeof document !== "undefined") {
     adicionarCampos(sincronizacaoFichas.semPreco(item), conteudoDetalhes, grupo, camposDetalhes);
     const tipo = catalogoMestre.tiposChao[grupo];
     const valido = tipo && inventarioFicha.itemChaoValido(tipo, item);
+
+    let campoQtdChao = dialogoDetalhes.querySelector(".campo-qtd-chao-detalhes");
+    if (!campoQtdChao) {
+      campoQtdChao = document.createElement("label");
+      campoQtdChao.className = "campo-qtd-chao-detalhes";
+      campoQtdChao.innerHTML = 'Quantidade para o chão <input type="number" min="1" max="999" step="1" value="1">';
+      selecionarDetalhes.before(campoQtdChao);
+    }
+    const inputQtdChao = campoQtdChao.querySelector("input");
+    const chkEmpilhavel = conteudoDetalhes.querySelector('input[name="empilhavel"]');
+
+    function atualizarVisibilidadeQtd() {
+      const empilhavel = chkEmpilhavel ? chkEmpilhavel.checked : Boolean(item.empilhavel);
+      campoQtdChao.hidden = !valido || !empilhavel;
+      if (!empilhavel) inputQtdChao.value = "1";
+    }
+
+    if (chkEmpilhavel) chkEmpilhavel.addEventListener("change", atualizarVisibilidadeQtd);
+    inputQtdChao.value = String(selecionados.get(caminho)?.quantidade || 1);
+    atualizarVisibilidadeQtd();
+
+    inputQtdChao.addEventListener("input", () => {
+      if (selecionados.has(caminho)) {
+        const qtd = Math.max(1, Math.floor(Number(inputQtdChao.value) || 1));
+        selecionar(grupo, recursoDetalhes.item, caminho, true, qtd);
+      }
+    });
+
+    selecionarDetalhes.onclick = () => {
+      const qtd = Math.max(1, Math.floor(Number(inputQtdChao.value) || 1));
+      selecionar(grupo, recursoDetalhes.item, caminho, !selecionados.has(caminho), qtd);
+      selecionarDetalhes.textContent = selecionados.has(caminho) ? "Remover da seleção" : "Selecionar para o chão";
+    };
+
     selecionarDetalhes.hidden = !valido;
     avisoDetalhes.textContent = !tipo ? "Habilidades e rituais não são objetos físicos."
       : !valido ? "Este recurso não possui dados válidos para ser enviado ao chão." : "";
@@ -473,7 +518,7 @@ if (typeof document !== "undefined") {
       await motor.atualizarItemCatalogo(grupo, caminho, item, atualizado, (arquivo) =>
         confirm(`Substituir ${arquivo} no repositório público?`));
       recursoPublicado = true;
-      
+
       const tipoCache = catalogoMestre.grupos.find(([nome]) => nome === grupo)[1];
       await equipamentosFicha.invalidarCacheCatalogo(tipoCache);
 
@@ -570,9 +615,34 @@ if (typeof document !== "undefined") {
       const marcar = document.createElement("input");
       marcar.type = "checkbox";
       marcar.checked = selecionados.has(caminho);
-      marcar.addEventListener("change", () => selecionar(grupo, item, caminho, marcar.checked));
       marcadores.set(caminho, marcar);
       label.append(marcar, document.createTextNode(" Deixar no chão"));
+
+      let inputQtd = null;
+      if (item.empilhavel) {
+        inputQtd = document.createElement("input");
+        inputQtd.type = "number";
+        inputQtd.min = "1";
+        inputQtd.max = "999";
+        inputQtd.step = "1";
+        inputQtd.value = String(selecionados.get(caminho)?.quantidade || 1);
+        inputQtd.title = "Quantidade de unidades na pilha";
+        inputQtd.setAttribute("aria-label", `Quantidade de ${item.nome}`);
+        inputQtd.style.width = "4.5rem";
+        inputQtd.style.marginLeft = "0.5rem";
+        inputQtd.addEventListener("click", (e) => e.stopPropagation());
+        inputQtd.addEventListener("input", () => {
+          const qtd = Math.max(1, Math.floor(Number(inputQtd.value) || 1));
+          if (marcar.checked) selecionar(grupo, item, caminho, true, qtd);
+        });
+        label.append(inputQtd);
+      }
+
+      marcar.addEventListener("change", () => {
+        const qtd = inputQtd ? Math.max(1, Math.floor(Number(inputQtd.value) || 1)) : 1;
+        selecionar(grupo, item, caminho, marcar.checked, qtd);
+      });
+
       conteudo.append(label);
     }
     cabecalho.append(conteudo);
@@ -777,7 +847,7 @@ if (typeof document !== "undefined") {
           figura.append(imagem);
         } else figura.textContent = "Sem imagem";
         const titulo = document.createElement("h4");
-        titulo.textContent = entrada.item.nome;
+        titulo.textContent = `${entrada.item.nome}${entrada.quantidade > 1 ? ` ×${entrada.quantidade}` : ""}`;
         const pessoas = chaoFicha.marcacoes(entrada);
         const marcacoes = document.createElement("p");
         marcacoes.textContent = pessoas.length ? `Marcado por: ${pessoas.map((pessoa) => pessoa.nome).join(", ")}` : "Disponível";

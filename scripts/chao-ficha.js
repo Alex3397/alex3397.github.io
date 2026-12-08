@@ -31,6 +31,8 @@ const chaoFicha = ((sincronizacao, inventario) => {
       if (!entrada || !idValido(entrada.id) || ids.has(entrada.id)
         || (dados.versao === 1 && entrada.tipo !== undefined)
         || !inventario.itemChaoValido(entrada.tipo === undefined ? "item" : entrada.tipo, entrada.item)
+        || (entrada.quantidade !== undefined && (!Number.isSafeInteger(entrada.quantidade) || entrada.quantidade < 1
+          || (entrada.quantidade > 1 && entrada.item?.empilhavel !== true)))
         || typeof entrada.retirado !== "boolean"
         || !(entrada.reservado === null || identidadeValida(entrada.reservado))
         || (entrada.retirado && !entrada.reservado)) return false;
@@ -127,7 +129,15 @@ const chaoFicha = ((sincronizacao, inventario) => {
         const tipo = recurso?.item && recurso?.tipo ? recurso.tipo : "item";
         const item = tipo === "item" && !recurso?.item ? recurso : recurso.item;
         if (!inventario.itemChaoValido(tipo, item)) throw new Error(`O recurso "${item?.nome || "sem nome"}" não pode ser enviado ao chão.`);
-        return { id: gerarId(), ...(tipo === "item" ? {} : { tipo }), item: sincronizacao.semPreco(item), reservado: null, retirado: false };
+        const qtd = item.empilhavel && Number.isSafeInteger(recurso?.quantidade) && recurso.quantidade > 1 ? recurso.quantidade : 1;
+        return {
+          id: gerarId(),
+          ...(tipo === "item" ? {} : { tipo }),
+          ...(qtd > 1 ? { quantidade: qtd } : {}),
+          item: sincronizacao.semPreco(item),
+          reservado: null,
+          retirado: false
+        };
       });
       return alterar((dados) => {
         if (dados.versao === 1 && novos.some((entrada) => entrada.tipo)) dados.versao = 2;
