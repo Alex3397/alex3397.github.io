@@ -660,6 +660,33 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
           linha.append(equipar);
         }
 
+        // Botão de Equipar ou Trocar Armadura do chão
+        if (entrada.tipo === "armadura") {
+          const slot = equipamentosFicha.slotArmadura(entrada.item);
+          const selecao = equipamentosFicha.selecaoArmadurasLegada(equipamentos.coletar());
+          const jaPossui = selecao[slot] !== null;
+          const nomeSlot = { cabeca: "cabeça", tronco: "tronco", pernas: "pernas" }[slot] || slot;
+
+          const equiparArmadura = document.createElement("button");
+          equiparArmadura.type = "button";
+          equiparArmadura.textContent = jaPossui
+            ? `Trocar armadura (${nomeSlot} — larga atual no chão)`
+            : `Equipar armadura (${nomeSlot})`;
+          equiparArmadura.disabled = bloqueadoDisputa || !minhaConfirmada || pendente !== undefined;
+          equiparArmadura.addEventListener("click", () => agirNoChao(entrada, "equiparEquipamento"));
+          linha.append(equiparArmadura);
+        }
+
+        // Botão de Equipar Arma do chão
+        if (entrada.tipo === "arma") {
+          const equiparArma = document.createElement("button");
+          equiparArma.type = "button";
+          equiparArma.textContent = "Equipar arma";
+          equiparArma.disabled = bloqueadoDisputa || !minhaConfirmada || pendente !== undefined;
+          equiparArma.addEventListener("click", () => agirNoChao(entrada, "equiparEquipamento"));
+          linha.append(equiparArma);
+        }
+
         //if (!pegar.disabled && minhaConfirmada && pendente === undefined) {
         //  figura.draggable = true;
         //  figura.addEventListener("dragstart", (evento) => {
@@ -774,6 +801,36 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
           throw new Error("O item foi reservado no GitHub, mas a ficha não pôde ser salva. Tente salvar ou recuperar o item.");
         }
         mensagem.textContent = `Item guardado ${tipoAtual === "rig" ? "no colete" : "na mochila"}.`;
+      } else if (acao === "equiparEquipamento") {
+        const dadosLimpos = {
+          ...dados,
+          recebimentosChao: (dados.recebimentosChao || []).filter((id) => id !== entrada.id)
+        };
+
+        // 1. Valida compatibilidade (ex.: conflito de colete no tronco) antes de mexer no GitHub
+        const simulacao = inventarioFicha.equiparEquipamentoDoChao(
+          dadosLimpos, entrada, equipamentos.coletar(), defesa.value, true
+        );
+
+        // 2. Retira o novo equipamento do chão no GitHub
+        const resultado = await motorChao.retirar(entrada.id, personagem);
+        const retirada = resultado.itens.find((item) => item.id === entrada.id);
+        itensChao = resultado.itens;
+
+        // 3. Se havia uma armadura antiga no mesmo slot, coloca ela no chão
+        if (simulacao.pecaAntiga) {
+          const pacoteAntigo = inventarioFicha.prepararParaChao("armadura", simulacao.pecaAntiga);
+          const resChaoAntigo = await motorChao.soltarItemJogador(pacoteAntigo);
+          itensChao = resChaoAntigo.itens;
+        }
+
+        // 4. Aplica o equipamento, atualiza a defesa/RD e sincroniza a ficha
+        const aplicado = inventarioFicha.equiparEquipamentoDoChao(
+          dadosLimpos, retirada, equipamentos.coletar(), defesa.value, true
+        );
+        aplicarTransferencia(aplicado);
+        await salvarAgora();
+        mensagem.textContent = `${retirada.item.nome} equipado(a).`;
       }
     } catch (erro) {
       mensagem.textContent = `Não foi possível concluir a operação: ${erro.message}`;

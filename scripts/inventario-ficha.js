@@ -137,7 +137,7 @@ const inventarioFicha = ((equipamentos) => {
 
   function receberDoChao(dados, entrada, tipoContainer = "mochila", posicao = null) {
     const tipo = entrada?.tipo === undefined ? "item" : entrada.tipo;
-    
+
     if (!dados || !valido(dados) || !entrada || typeof entrada.id !== "string"
       || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(entrada.id)
       || !itemChaoValido(tipo, entrada.item)) throw new Error("Os dados do item do chão são inválidos.");
@@ -372,10 +372,69 @@ const inventarioFicha = ((equipamentos) => {
     return { ...dados, [tipo]: null };
   }
 
+  function equiparEquipamentoDoChao(dados, entrada, equipamentosAtivos, defesaAtual, permitirTroca = false) {
+    if (!dados || !valido(dados) || !equipamentos.valido(equipamentosAtivos)
+      || !entrada || !["arma", "armadura"].includes(entrada.tipo)
+      || typeof entrada.id !== "string"
+      || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(entrada.id)
+      || !itemChaoValido(entrada.tipo, entrada.item)) {
+      throw new Error("Os dados do equipamento do chão são inválidos.");
+    }
+    if ((dados.recebimentosChao || []).includes(entrada.id)) {
+      throw new Error("Este item já foi recebido nesta ficha.");
+    }
+
+    let ativos = structuredClone(equipamentosAtivos);
+    let novaDefesa = defesaAtual;
+    let pecaAntiga = null;
+
+    if (entrada.tipo === "armadura") {
+      const slot = equipamentos.slotArmadura(entrada.item);
+      if (slot === "tronco" && !equipamentos.compativeisColete(dados.rig, 0)) {
+        throw new Error("Desequipe o colete tático com armadura antes de equipar uma peça no tronco.");
+      }
+
+      const selecao = equipamentos.selecaoArmadurasLegada(ativos);
+      const indiceAntigo = selecao[slot];
+
+      if (indiceAntigo !== null) {
+        if (!permitirTroca) {
+          throw new Error("Já existe uma armadura equipada nesse espaço.");
+        }
+        pecaAntiga = structuredClone(ativos.armaduras[indiceAntigo]);
+        ativos = equipamentos.removerArmadura(ativos, indiceAntigo);
+      }
+
+      const selecaoAtualizada = equipamentos.selecaoArmadurasLegada(ativos);
+      if (!equipamentos.temProtecao(selecaoAtualizada, dados.rig)) {
+        ativos.defesaSemArmadura = defesaAtual;
+      }
+
+      ativos.armaduras.push(dimensoes(structuredClone(entrada.item)));
+      selecaoAtualizada[slot] = ativos.armaduras.length - 1;
+      ativos = equipamentos.definirSelecao(ativos, selecaoAtualizada);
+      novaDefesa = String(equipamentos.resumoArmaduras(ativos, selecaoAtualizada, dados.rig).reducaoDano);
+    } else {
+      ativos.armas.push(dimensoes(structuredClone(entrada.item)));
+    }
+
+    if (!equipamentos.valido(ativos)) {
+      throw new Error("Os dados do equipamento são inválidos.");
+    }
+
+    const inventario = {
+      ...dados,
+      recebimentosChao: [...(dados.recebimentosChao || []), entrada.id]
+    };
+    carga(inventario, ativos);
+
+    return { inventario, equipamentos: ativos, defesa: novaDefesa, pecaAntiga };
+  }
+
   return {
     vazio, dimensoes, itemCatalogoValido, itemChaoValido, cabe, primeiraPosicao, permitido, valido, adicionar, mover, trocarModelo, resumoContainer,
     guardarEquipamento, equiparDaMochila, receberDoChao, equiparDoChao, visivelNoChao, carga, dadoComPenalidade, bonusArmadura,
-    prepararParaChao, removerContainer
+    prepararParaChao, removerContainer, equiparEquipamentoDoChao,
   };
 })(typeof module !== "undefined" && module.exports ? require("./equipamentos-ficha.js") : equipamentosFicha);
 
