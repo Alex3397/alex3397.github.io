@@ -2,9 +2,6 @@
   "nome": "DevTac Ronin Respirator (Beast)",
   "descricao": "Classe máxima de Tarkov: 4. Proteção: Head top, Nape, Eyes, Jaws, Face, Ears.",
   "categoria": "Armadura normal",
-  "slot": "cabeca",
-  "categoriaPeso": "normal",
-  "bonusPericias": 0,
   "equipada": false,
   "reducaoDano": 20,
   "caracteristicas": [],
@@ -14,6 +11,9 @@
     "Tarkov (informativo): ergonomia -1%"
   ],
   "peso": 2.65,
+  "slot": "cabeca",
+  "categoriaPeso": "normal",
+  "bonusPericias": 0,
   "largura": 2,
   "altura": 2,
   "imagem": "imagens/armadura/capacetes/Capacete (8).png"
