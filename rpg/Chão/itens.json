@@ -8307,6 +8307,29 @@
           "retrato": "imagens/npcs/maya-v-lis-c-lum-6aded7d096a050222cd6b10e8982f6a81c32a7fba4c17e5fe0930865bdf4ea21.png"
         }
       ]
+    },
+    {
+      "id": "3f752443-ffba-4474-a2d7-1af8164d39d1",
+      "tipo": "armadura",
+      "item": {
+        "nome": "Ocultista Leve",
+        "descricao": "Valores provisórios: o mestre pode ajustar este modelo.",
+        "categoria": "Armadura leve",
+        "slot": "pernas",
+        "categoriaPeso": "leve",
+        "bonusPericias": 3,
+        "equipada": false,
+        "reducaoDano": 4,
+        "caracteristicas": [],
+        "penalidades": [],
+        "peso": 2,
+        "largura": 2,
+        "altura": 3,
+        "imagem": "imagens/armadura/pernas/Ocultista Leve.png"
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
     }
   ]
 }
