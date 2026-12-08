@@ -699,6 +699,31 @@
           "x": 0,
           "y": 0,
           "rotacao": false
+        },
+        {
+          "tipo": "armadura",
+          "item": {
+            "nome": "DevTac Ronin ballistic helmet (Raptor)",
+            "descricao": "Classe máxima de Tarkov: 3. Proteção: Nape, Head top, Ears, Eyes, Jaws.",
+            "categoria": "Armadura normal",
+            "slot": "cabeca",
+            "categoriaPeso": "normal",
+            "bonusPericias": 0,
+            "equipada": false,
+            "reducaoDano": 15,
+            "caracteristicas": [],
+            "penalidades": [
+              "Tarkov (informativo): ergonomia -1%"
+            ],
+            "peso": 1.382,
+            "largura": 2,
+            "altura": 2,
+            "imagem": "imagens/armadura/capacetes/Capacete (15).png"
+          },
+          "quantidade": 1,
+          "x": 3,
+          "y": 0,
+          "rotacao": false
         }
       ]
     },
@@ -1021,7 +1046,8 @@
       "23b686ca-e157-438c-8d8d-6d197776fb1c",
       "94c52010-04e5-4be9-b0ad-fb9f5f24a639",
       "ae97b4b3-f9a0-402f-b4ef-a4e9d852aad1",
-      "de476667-9f0e-4017-97f0-3225f10a07c9"
+      "de476667-9f0e-4017-97f0-3225f10a07c9",
+      "5660b7fd-4799-475f-bb66-ab977892d81e"
     ]
   },
   "retrato": "imagens/npcs/maya-v-lis-c-lum-6aded7d096a050222cd6b10e8982f6a81c32a7fba4c17e5fe0930865bdf4ea21.png",
