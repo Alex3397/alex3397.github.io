@@ -9209,6 +9209,80 @@
           "retrato": "imagens/npcs/maya-v-lis-c-lum-6aded7d096a050222cd6b10e8982f6a81c32a7fba4c17e5fe0930865bdf4ea21.png"
         }
       ]
+    },
+    {
+      "id": "8bbc3f14-19b0-4b7e-a4e6-0d8ae8a434db",
+      "tipo": "rig",
+      "item": {
+        "nome": "Stich Profi Stich Defense mod.2 plate carrier (Cleanup Crew)",
+        "descricao": "Classe própria: 3; placas padrão: None. Proteção própria: Stomach, Thorax, Back, Sides, Groin. Classe máxima usada na ficha: 3.",
+        "peso": 4,
+        "colunas": 5,
+        "linhas": 3,
+        "largura": 2,
+        "altura": 2,
+        "imagem": "imagens/mochilas/rigs/Rig (28).png",
+        "armaduraEmbutida": true,
+        "reducaoDano": 25,
+        "categoriaPeso": "normal",
+        "bonusPericias": 0,
+        "penalidades": [
+          "Tarkov (informativo): movimento -3%",
+          "Tarkov (informativo): giro -2%",
+          "Tarkov (informativo): ergonomia -1%"
+        ]
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "c5d4701a-3189-4765-bf2e-59cc7741b215",
+      "tipo": "armadura",
+      "item": {
+        "nome": "Ocultista Normal",
+        "descricao": "Valores provisórios: o mestre pode ajustar este modelo.",
+        "categoria": "Armadura normal",
+        "slot": "pernas",
+        "categoriaPeso": "normal",
+        "bonusPericias": 0,
+        "equipada": false,
+        "reducaoDano": 7,
+        "caracteristicas": [],
+        "penalidades": [],
+        "peso": 3,
+        "largura": 2,
+        "altura": 3,
+        "imagem": "imagens/armadura/pernas/Ocultista Normal.png"
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "3caae78f-937a-44b0-8496-1baba86f49d2",
+      "tipo": "armadura",
+      "item": {
+        "nome": "DevTac Ronin ballistic helmet (Raptor)",
+        "descricao": "Classe máxima de Tarkov: 3. Proteção: Nape, Head top, Ears, Eyes, Jaws.",
+        "categoria": "Armadura normal",
+        "slot": "cabeca",
+        "categoriaPeso": "normal",
+        "bonusPericias": 0,
+        "equipada": false,
+        "reducaoDano": 15,
+        "caracteristicas": [],
+        "penalidades": [
+          "Tarkov (informativo): ergonomia -1%"
+        ],
+        "peso": 1.382,
+        "largura": 2,
+        "altura": 2,
+        "imagem": "imagens/armadura/capacetes/Capacete (15).png"
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
     }
   ]
 }

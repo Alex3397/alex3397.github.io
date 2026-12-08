@@ -473,32 +473,6 @@
           "rotacao": false
         },
         {
-          "tipo": "rig",
-          "item": {
-            "nome": "Stich Profi Stich Defense mod.2 plate carrier (Cleanup Crew)",
-            "descricao": "Classe própria: 3; placas padrão: None. Proteção própria: Stomach, Thorax, Back, Sides, Groin. Classe máxima usada na ficha: 3.",
-            "peso": 4,
-            "colunas": 5,
-            "linhas": 3,
-            "largura": 2,
-            "altura": 2,
-            "imagem": "imagens/mochilas/rigs/Rig (28).png",
-            "armaduraEmbutida": true,
-            "reducaoDano": 25,
-            "categoriaPeso": "normal",
-            "bonusPericias": 0,
-            "penalidades": [
-              "Tarkov (informativo): movimento -3%",
-              "Tarkov (informativo): giro -2%",
-              "Tarkov (informativo): ergonomia -1%"
-            ]
-          },
-          "quantidade": 1,
-          "x": 0,
-          "y": 3,
-          "rotacao": false
-        },
-        {
           "tipo": "armadura",
           "item": {
             "nome": "Ocultista Normal",
