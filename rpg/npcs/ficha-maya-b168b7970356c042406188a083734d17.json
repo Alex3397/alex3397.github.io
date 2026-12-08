@@ -545,6 +545,185 @@
           "x": 3,
           "y": 0,
           "rotacao": false
+        },
+        {
+          "tipo": "mochila",
+          "item": {
+            "nome": "Hazard 4 Takedown",
+            "descricao": "Valores provisórios: o mestre pode ajustar este modelo.",
+            "peso": 1.5,
+            "colunas": 3,
+            "linhas": 8,
+            "imagem": "imagens/mochilas/costas/Hazard 4 Takedown.png",
+            "itens": [
+              {
+                "tipo": "item",
+                "item": {
+                  "nome": "Ataduras",
+                  "descricao": "Estancam sangramento e recuperam uma pequena quantidade de Vida.",
+                  "categoria": "cura",
+                  "empilhavel": true,
+                  "peso": 0.2,
+                  "largura": 1,
+                  "altura": 1
+                },
+                "quantidade": 5,
+                "x": 0,
+                "y": 0,
+                "rotacao": false
+              },
+              {
+                "tipo": "item",
+                "item": {
+                  "nome": "Componentes de Ritual",
+                  "descricao": "Ingredientes consumíveis que reduzem o custo de Sanidade ou potencializam rituais.",
+                  "categoria": "ritualistico",
+                  "empilhavel": true,
+                  "peso": 0.3,
+                  "largura": 1,
+                  "altura": 1
+                },
+                "quantidade": 3,
+                "x": 1,
+                "y": 0,
+                "rotacao": false
+              },
+              {
+                "tipo": "item",
+                "item": {
+                  "nome": "Amuleto / Relíquia Protetora",
+                  "descricao": "Concede resistência contra efeitos paranormais ou perda de Sanidade.",
+                  "categoria": "ritualistico",
+                  "empilhavel": false,
+                  "peso": 0.2,
+                  "largura": 1,
+                  "altura": 1
+                },
+                "quantidade": 1,
+                "x": 2,
+                "y": 0,
+                "rotacao": false
+              },
+              {
+                "tipo": "item",
+                "item": {
+                  "nome": "Binóculo / Luneta",
+                  "descricao": "Reconhecimento de área à distância sem se expor.",
+                  "categoria": "ferramenta",
+                  "empilhavel": false,
+                  "peso": 0.8,
+                  "largura": 1,
+                  "altura": 2
+                },
+                "quantidade": 1,
+                "x": 0,
+                "y": 1,
+                "rotacao": false
+              },
+              {
+                "tipo": "item",
+                "item": {
+                  "nome": "Amuleto / Relíquia Protetora",
+                  "descricao": "Concede resistência contra efeitos paranormais ou perda de Sanidade.",
+                  "categoria": "ritualistico",
+                  "empilhavel": false,
+                  "peso": 0.2,
+                  "largura": 1,
+                  "altura": 1
+                },
+                "quantidade": 1,
+                "x": 1,
+                "y": 1,
+                "rotacao": false
+              },
+              {
+                "tipo": "item",
+                "item": {
+                  "nome": "Amuleto / Relíquia Protetora",
+                  "descricao": "Concede resistência contra efeitos paranormais ou perda de Sanidade.",
+                  "categoria": "ritualistico",
+                  "empilhavel": false,
+                  "peso": 0.2,
+                  "largura": 1,
+                  "altura": 1
+                },
+                "quantidade": 1,
+                "x": 2,
+                "y": 1,
+                "rotacao": false
+              },
+              {
+                "tipo": "item",
+                "item": {
+                  "nome": "Amuleto / Relíquia Protetora",
+                  "descricao": "Concede resistência contra efeitos paranormais ou perda de Sanidade.",
+                  "categoria": "ritualistico",
+                  "empilhavel": false,
+                  "peso": 0.2,
+                  "largura": 1,
+                  "altura": 1
+                },
+                "quantidade": 1,
+                "x": 1,
+                "y": 2,
+                "rotacao": false
+              },
+              {
+                "tipo": "item",
+                "item": {
+                  "nome": "Rádio Comunicador / Sinalizador",
+                  "descricao": "Comunicação à distância com o grupo ou pedido de resgate.",
+                  "categoria": "tatico",
+                  "empilhavel": false,
+                  "peso": 0.5,
+                  "largura": 1,
+                  "altura": 2
+                },
+                "quantidade": 1,
+                "x": 2,
+                "y": 2,
+                "rotacao": false
+              },
+              {
+                "tipo": "item",
+                "item": {
+                  "nome": "Amuleto / Relíquia Protetora",
+                  "descricao": "Concede resistência contra efeitos paranormais ou perda de Sanidade.",
+                  "categoria": "ritualistico",
+                  "empilhavel": false,
+                  "peso": 0.2,
+                  "largura": 1,
+                  "altura": 1
+                },
+                "quantidade": 1,
+                "x": 0,
+                "y": 3,
+                "rotacao": false
+              }
+            ],
+            "largura": 2,
+            "altura": 2
+          },
+          "quantidade": 1,
+          "x": 1,
+          "y": 0,
+          "rotacao": false
+        },
+        {
+          "tipo": "item",
+          "item": {
+            "nome": "Amuleto / Relíquia Protetora",
+            "descricao": "Concede resistência contra efeitos paranormais ou perda de Sanidade.",
+            "categoria": "ritualistico",
+            "empilhavel": false,
+            "peso": 0.2,
+            "largura": 1,
+            "altura": 1
+          },
+          "quantidade": 1,
+          "x": 0,
+          "y": 0,
+          "rotacao": false
         }
       ]
     },
@@ -865,7 +1044,9 @@
       "c09ade3a-263c-4a49-a582-ba9dca3b3280",
       "d8e769de-cf57-4348-9bad-3e666d912d4f",
       "23b686ca-e157-438c-8d8d-6d197776fb1c",
-      "94c52010-04e5-4be9-b0ad-fb9f5f24a639"
+      "94c52010-04e5-4be9-b0ad-fb9f5f24a639",
+      "ae97b4b3-f9a0-402f-b4ef-a4e9d852aad1",
+      "de476667-9f0e-4017-97f0-3225f10a07c9"
     ]
   },
   "retrato": "imagens/npcs/maya-v-lis-c-lum-6aded7d096a050222cd6b10e8982f6a81c32a7fba4c17e5fe0930865bdf4ea21.png",
