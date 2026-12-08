@@ -375,7 +375,136 @@
       "linhas": 8,
       "imagem": "imagens/mochilas/costas/Hazard 4 Takedown.png",
       "equipado": true,
-      "itens": []
+      "itens": [
+        {
+          "tipo": "item",
+          "item": {
+            "nome": "Ataduras",
+            "descricao": "Estancam sangramento e recuperam uma pequena quantidade de Vida.",
+            "categoria": "cura",
+            "empilhavel": true,
+            "peso": 0.2,
+            "largura": 1,
+            "altura": 1
+          },
+          "quantidade": 5,
+          "x": 0,
+          "y": 0,
+          "rotacao": false
+        },
+        {
+          "tipo": "item",
+          "item": {
+            "nome": "Componentes de Ritual",
+            "descricao": "Ingredientes consumíveis que reduzem o custo de Sanidade ou potencializam rituais.",
+            "categoria": "ritualistico",
+            "empilhavel": true,
+            "peso": 0.3,
+            "largura": 1,
+            "altura": 1
+          },
+          "quantidade": 3,
+          "x": 1,
+          "y": 0,
+          "rotacao": false
+        },
+        {
+          "tipo": "item",
+          "item": {
+            "nome": "Amuleto / Relíquia Protetora",
+            "descricao": "Concede resistência contra efeitos paranormais ou perda de Sanidade.",
+            "categoria": "ritualistico",
+            "empilhavel": false,
+            "peso": 0.2,
+            "largura": 1,
+            "altura": 1
+          },
+          "quantidade": 1,
+          "x": 2,
+          "y": 0,
+          "rotacao": false
+        },
+        {
+          "tipo": "item",
+          "item": {
+            "nome": "Binóculo / Luneta",
+            "descricao": "Reconhecimento de área à distância sem se expor.",
+            "categoria": "ferramenta",
+            "empilhavel": false,
+            "peso": 0.8,
+            "largura": 1,
+            "altura": 2
+          },
+          "quantidade": 1,
+          "x": 0,
+          "y": 1,
+          "rotacao": false
+        },
+        {
+          "tipo": "item",
+          "item": {
+            "nome": "Amuleto / Relíquia Protetora",
+            "descricao": "Concede resistência contra efeitos paranormais ou perda de Sanidade.",
+            "categoria": "ritualistico",
+            "empilhavel": false,
+            "peso": 0.2,
+            "largura": 1,
+            "altura": 1
+          },
+          "quantidade": 1,
+          "x": 1,
+          "y": 1,
+          "rotacao": false
+        },
+        {
+          "tipo": "item",
+          "item": {
+            "nome": "Amuleto / Relíquia Protetora",
+            "descricao": "Concede resistência contra efeitos paranormais ou perda de Sanidade.",
+            "categoria": "ritualistico",
+            "empilhavel": false,
+            "peso": 0.2,
+            "largura": 1,
+            "altura": 1
+          },
+          "quantidade": 1,
+          "x": 2,
+          "y": 1,
+          "rotacao": false
+        },
+        {
+          "tipo": "item",
+          "item": {
+            "nome": "Amuleto / Relíquia Protetora",
+            "descricao": "Concede resistência contra efeitos paranormais ou perda de Sanidade.",
+            "categoria": "ritualistico",
+            "empilhavel": false,
+            "peso": 0.2,
+            "largura": 1,
+            "altura": 1
+          },
+          "quantidade": 1,
+          "x": 1,
+          "y": 2,
+          "rotacao": false
+        },
+        {
+          "tipo": "item",
+          "item": {
+            "nome": "Rádio Comunicador / Sinalizador",
+            "descricao": "Comunicação à distância com o grupo ou pedido de resgate.",
+            "categoria": "tatico",
+            "empilhavel": false,
+            "peso": 0.5,
+            "largura": 1,
+            "altura": 2
+          },
+          "quantidade": 1,
+          "x": 2,
+          "y": 2,
+          "rotacao": false
+        }
+      ]
     },
     "rig": {
       "nome": "Stich Profi Stich Defense mod.2 plate carrier (Cleanup Crew)",
@@ -521,6 +650,38 @@
           "x": 3,
           "y": 2,
           "rotacao": true
+        },
+        {
+          "tipo": "item",
+          "item": {
+            "nome": "Analgésicos / Estimulante",
+            "descricao": "Ignoram penalidades de ferimento por algumas rodadas ou concedem Vida temporária.",
+            "categoria": "cura",
+            "empilhavel": true,
+            "peso": 0.1,
+            "largura": 1,
+            "altura": 1
+          },
+          "quantidade": 10,
+          "x": 3,
+          "y": 0,
+          "rotacao": false
+        },
+        {
+          "tipo": "item",
+          "item": {
+            "nome": "Calmante / Sedativo Leve",
+            "descricao": "Recupera pontos de Determinação ou Sanidade ou reduz efeitos de pânico.",
+            "categoria": "cura",
+            "empilhavel": true,
+            "peso": 0.1,
+            "largura": 1,
+            "altura": 1
+          },
+          "quantidade": 5,
+          "x": 3,
+          "y": 1,
+          "rotacao": false
         }
       ],
       "equipado": true
@@ -637,7 +798,17 @@
       "2685701d-402c-4f17-bb46-4452d7112dfb",
       "85f60419-45b7-46ac-9240-02914da32a6a",
       "a1a864be-fb02-445c-a794-90c44a2df706",
-      "6ecbf365-8618-4cd2-a8b3-951b58d2c3d7"
+      "6ecbf365-8618-4cd2-a8b3-951b58d2c3d7",
+      "7ff6d29b-0570-4760-88ce-e7c6a3cf4e6e",
+      "7b9eeb0f-f372-4c7c-9be6-52dae4dc388b",
+      "501fd0a5-33be-4ec6-a398-8f439ba886f7",
+      "fcdb1ffb-b386-4d4d-890b-fe87d2d64f27",
+      "354e75d3-9dbd-44dc-87f9-ba156d7386dc",
+      "777f4f71-eb08-42b5-b26b-c8428e7a6fe2",
+      "c563ef6a-6284-4da8-ad74-bbda50e110ba",
+      "2a74a743-3ad1-454d-aad6-e4a0ffc43b04",
+      "0388f339-f1e8-4d8f-87ee-39695fcf5545",
+      "6c49b8d6-4f6e-4df2-ae58-e0ac4a57a97d"
     ]
   },
   "retrato": "imagens/npcs/maya-v-lis-c-lum-6aded7d096a050222cd6b10e8982f6a81c32a7fba4c17e5fe0930865bdf4ea21.png",
