@@ -8397,6 +8397,21 @@
           "retrato": "imagens/npcs/maya-v-lis-c-lum-6aded7d096a050222cd6b10e8982f6a81c32a7fba4c17e5fe0930865bdf4ea21.png"
         }
       ]
+    },
+    {
+      "id": "92ee9e86-7765-4ed2-ba30-a27437ebe956",
+      "item": {
+        "nome": "Rádio Comunicador / Sinalizador",
+        "descricao": "Comunicação à distância com o grupo ou pedido de resgate.",
+        "categoria": "tatico",
+        "empilhavel": false,
+        "peso": 0.5,
+        "largura": 1,
+        "altura": 2
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
     }
   ]
 }
