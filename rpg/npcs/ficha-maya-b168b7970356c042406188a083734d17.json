@@ -487,6 +487,22 @@
           "x": 1,
           "y": 2,
           "rotacao": false
+        },
+        {
+          "tipo": "item",
+          "item": {
+            "nome": "Rádio Comunicador / Sinalizador",
+            "descricao": "Comunicação à distância com o grupo ou pedido de resgate.",
+            "categoria": "tatico",
+            "empilhavel": false,
+            "peso": 0.5,
+            "largura": 1,
+            "altura": 2
+          },
+          "quantidade": 1,
+          "x": 2,
+          "y": 2,
+          "rotacao": false
         }
       ]
     },
@@ -650,6 +666,22 @@
           "x": 3,
           "y": 1,
           "rotacao": false
+        },
+        {
+          "tipo": "item",
+          "item": {
+            "nome": "Caixa de Primeiros Socorros",
+            "descricao": "Cura moderada de Vida e estabilização de aliados caídos.",
+            "categoria": "cura",
+            "empilhavel": false,
+            "peso": 1.5,
+            "largura": 1,
+            "altura": 2
+          },
+          "quantidade": 1,
+          "x": 3,
+          "y": 2,
+          "rotacao": true
         }
       ],
       "equipado": true
@@ -776,7 +808,9 @@
       "c563ef6a-6284-4da8-ad74-bbda50e110ba",
       "2a74a743-3ad1-454d-aad6-e4a0ffc43b04",
       "0388f339-f1e8-4d8f-87ee-39695fcf5545",
-      "6c49b8d6-4f6e-4df2-ae58-e0ac4a57a97d"
+      "6c49b8d6-4f6e-4df2-ae58-e0ac4a57a97d",
+      "297e89a3-fcfc-47cd-b518-4d8ac9541d76",
+      "92ee9e86-7765-4ed2-ba30-a27437ebe956"
     ]
   },
   "retrato": "imagens/npcs/maya-v-lis-c-lum-6aded7d096a050222cd6b10e8982f6a81c32a7fba4c17e5fe0930865bdf4ea21.png",
