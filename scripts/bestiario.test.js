@@ -1,0 +1,111 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const { createHash, webcrypto } = require("node:crypto");
+const fs = require("node:fs");
+const path = require("node:path");
+const bestiario = require("./bestiario.js");
+const inicial = require("../rpg/bestiario/criaturas.json");
+
+if (!globalThis.crypto) globalThis.crypto = webcrypto;
+
+function ambiente() {
+  let bytes = Buffer.from(JSON.stringify(inicial));
+  const hash = (valor) => createHash("sha1").update(`blob ${valor.length}\0`).update(valor).digest("hex");
+  let sha = hash(bytes);
+  const requisicoes = [];
+  async function buscar(url, opcoes) {
+    requisicoes.push({ url, opcoes });
+    if (opcoes.method === "PUT") {
+      const corpo = JSON.parse(opcoes.body);
+      if (corpo.sha !== sha) return new Response("", { status: 409 });
+      bytes = Buffer.from(corpo.content, "base64");
+      sha = hash(bytes);
+      return Response.json({ content: { sha } });
+    }
+    return Response.json({ type: "file", sha, encoding: "base64", content: bytes.toString("base64") });
+  }
+  return {
+    repositorio: bestiario.criar({ buscar, token: () => "token-de-teste" }),
+    requisicoes,
+    alterarRemoto: () => { bytes = Buffer.from(JSON.stringify(inicial.slice(1))); sha = hash(bytes); }
+  };
+}
+
+test("acervo inicial tem identificadores sem prefixos de sistema", () => {
+  bestiario.validar(inicial);
+  assert.equal(inicial.length, 40);
+  assert.ok(inicial.every((item) => !/^(?:ordem|lancer)-/.test(item.id)));
+  assert.ok(inicial.every((item) => !/\/(?:ordem|lancer)-/.test(item.imagem)));
+  assert.ok(inicial.every((item) => !("sistema" in item)));
+  assert.throws(() => bestiario.validar([...inicial, inicial[0]]), /duplicado/);
+});
+
+test("cada criatura inicial tem uma imagem própria disponível", () => {
+  assert.equal(new Set(inicial.map((item) => item.imagem)).size, 40);
+  for (const item of inicial) {
+    const bytes = fs.readFileSync(path.join(__dirname, "..", "rpg", item.imagem));
+    assert.equal(bytes.subarray(0, 4).toString(), "RIFF");
+    assert.equal(bytes.subarray(8, 12).toString(), "WEBP");
+  }
+});
+
+test("normaliza criaturas antigas e gera IDs por nome sem colisões", () => {
+  const { id, ...dados } = inicial[0];
+  const [legado] = bestiario.normalizarLegado([{ ...dados, id: "criatura-123", sistema: "Ordem Paranormal" }]);
+  assert.equal(legado.id, "criatura-123");
+  assert.ok(!("sistema" in legado));
+  assert.doesNotThrow(() => bestiario.validar([legado]));
+  assert.equal(bestiario.novoId("Vigia de Cinzas", inicial), "vigia-de-cinzas-2");
+  assert.equal(bestiario.novoId("Nome alterado", inicial, id), id);
+  assert.throws(() => bestiario.novoId("!!!", []), /letras ou números/);
+});
+
+test("imagens são opcionais e aceitam caminhos locais ou URLs HTTPS", () => {
+  assert.equal(bestiario.imagemValida(undefined), true);
+  assert.equal(bestiario.imagemValida("imagens/bestiario/teste.webp"), true);
+  assert.equal(bestiario.imagemValida("https://example.test/monstro.png"), true);
+  assert.equal(bestiario.imagemValida("../segredo.png"), false);
+  assert.equal(bestiario.imagemValida("javascript:alert(1)"), false);
+  const semImagem = { ...inicial[0] };
+  delete semImagem.imagem;
+  assert.doesNotThrow(() => bestiario.validar([semImagem]));
+});
+
+test("cria, edita e remove criaturas preservando caracteres e versão remota", async () => {
+  const a = ambiente();
+  const dados = await a.repositorio.carregar();
+  const nova = { ...inicial[0], id: "criatura-teste", nome: "Criatura de São João", sistema: "Lancer" };
+  let lista = [...dados.criaturas, nova];
+  let sha = await a.repositorio.salvar(lista, dados.sha);
+  lista = lista.map((item) => item.id === nova.id ? { ...item, descricao: "Descrição alterada." } : item);
+  sha = await a.repositorio.salvar(lista, sha);
+  let atual = await a.repositorio.carregar();
+  assert.equal(atual.criaturas.at(-1).nome, nova.nome);
+  assert.equal(atual.criaturas.at(-1).descricao, "Descrição alterada.");
+  assert.ok(!("sistema" in atual.criaturas.at(-1)));
+  sha = await a.repositorio.salvar(atual.criaturas.filter((item) => item.id !== nova.id), sha);
+  atual = await a.repositorio.carregar();
+  assert.equal(atual.sha, sha);
+  assert.equal(atual.criaturas.length, 40);
+  const put = a.requisicoes.find((item) => item.opcoes.method === "PUT");
+  assert.equal(put.opcoes.headers.Authorization, "Bearer token-de-teste");
+  assert.equal(put.opcoes.redirect, "error");
+});
+
+test("não sobrescreve alterações concorrentes e informa o conflito", async () => {
+  const a = ambiente();
+  const dados = await a.repositorio.carregar();
+  a.alterarRemoto();
+  await assert.rejects(a.repositorio.salvar(dados.criaturas, dados.sha), /mudou no GitHub/);
+  assert.equal((await a.repositorio.carregar()).criaturas.length, 39);
+});
+
+test("recusa arquivo alterado e falhas de consulta", async () => {
+  const arquivoInvalido = bestiario.criar({ buscar: async () => Response.json({
+    type: "file", sha: "a".repeat(40), encoding: "base64", content: Buffer.from(JSON.stringify(inicial)).toString("base64")
+  }) });
+  await assert.rejects(arquivoInvalido.carregar(), /não corresponde/);
+  const ausente = bestiario.criar({ buscar: async () => new Response("", { status: 404 }) });
+  await assert.rejects(ausente.carregar(), /não foi encontrado/);
+  await assert.rejects(ausente.salvar(inicial, "a".repeat(40)), /token/);
+});

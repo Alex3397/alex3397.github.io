@@ -1,0 +1,88 @@
+.lista-catalogo {
+  margin-top: 20px;
+}
+
+.cartao-criatura {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+  padding: 18px;
+  border: 1px solid rgba(223, 192, 108, 0.4);
+  border-radius: 12px;
+  color: #f3efe8;
+  background: linear-gradient(145deg, rgba(42, 26, 35, 0.95), rgba(15, 20, 23, 0.97));
+  text-align: left;
+  cursor: pointer;
+}
+
+.cartao-criatura:hover, .cartao-criatura:focus-visible {
+  border-color: #dfc06c;
+  outline: 2px solid rgba(223, 192, 108, 0.3);
+  outline-offset: 2px;
+}
+
+.cartao-criatura strong {
+  color: #f3df9e;
+  font-size: 1.2em;
+}
+
+.cartao-criatura span {
+  overflow-wrap: anywhere;
+}
+
+.cartao-criatura .categoria-criatura {
+  color: #dfc06c;
+  font-size: 0.85em;
+}
+
+.imagem-criatura {
+  display: grid;
+  width: 100%;
+  height: 240px;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid rgba(223, 192, 108, 0.45);
+  border-radius: 8px;
+  background: rgba(8, 7, 12, 0.8);
+}
+
+.imagem-criatura img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.imagem-indisponivel {
+  color: #e4c78c;
+  text-align: center;
+}
+
+#retrato-criatura .imagem-criatura {
+  max-width: 380px;
+  height: 300px;
+  margin: 0 auto 16px;
+}
+
+#form-criatura {
+  display: grid;
+  gap: 8px;
+}
+
+#form-criatura textarea {
+  width: 100%;
+  resize: vertical;
+  overflow-wrap: anywhere;
+}
+
+.acoes-criatura {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.acoes-criatura button {
+  flex: 1 1 180px;
+}

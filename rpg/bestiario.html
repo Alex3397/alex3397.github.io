@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bestiário do mestre</title>
+  <link rel="icon" type="image/svg+xml" href="../favicons/rpg/favicon.svg">
+  <link rel="stylesheet" href="../css/ficha-rpg.css?v=106">
+  <link rel="stylesheet" href="../css/catalogo-mestre.css?v=14">
+  <link rel="stylesheet" href="../css/bestiario.css?v=2">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=New+Rocker&display=swap" rel="stylesheet">
+</head>
+<body>
+  <main class="ficha-moldura">
+    <a href="menu-ficha.html">← Voltar ao menu das fichas</a>
+    <header class="cabecalho-catalogo">
+      <div>
+        <p class="etiqueta-catalogo">Acervo do mestre</p>
+        <h1>Bestiário</h1>
+        <p>Ameaças originais inspiradas em Ordem Paranormal e Lancer. As estatísticas são sugestões caseiras e precisam de revisão pelo mestre.</p>
+      </div>
+      <button id="criar-criatura" class="cartao-criacao-catalogo" type="button"><span aria-hidden="true">+</span> Criar criatura</button>
+    </header>
+    <details class="configuracao-catalogo">
+      <summary>Configurar acesso ao GitHub</summary>
+      <label for="token-bestiario">Token do GitHub</label>
+      <input id="token-bestiario" type="password" autocomplete="off">
+      <button id="usar-token" type="button">Usar token nesta sessão</button>
+      <p id="status-token" role="status"></p>
+      <p>O token fica apenas nesta sessão do navegador. As criaturas publicadas são públicas; ocultar o menu não protege seu conteúdo.</p>
+    </details>
+    <section aria-labelledby="titulo-criaturas">
+      <div class="filtros-catalogo">
+        <label for="busca-criatura">Buscar
+          <input id="busca-criatura" type="search" placeholder="Nome ou tipo">
+        </label>
+        <button id="atualizar-bestiario" type="button">Atualizar bestiário</button>
+      </div>
+      <h2 id="titulo-criaturas">Criaturas e ameaças</h2>
+      <p id="status-bestiario" role="status" aria-live="polite"></p>
+      <div id="lista-criaturas" class="lista-catalogo"></div>
+    </section>
+  </main>
+  <dialog id="dialogo-criatura" class="menu-ficha-dialog dialogo-detalhes-catalogo" aria-labelledby="titulo-criatura">
+    <div class="menu-ficha-dialog-conteudo">
+      <button id="fechar-criatura" class="menu-ficha-dialog-fechar" type="button" aria-label="Fechar">×</button>
+      <h2 id="titulo-criatura">Criatura</h2>
+      <div id="retrato-criatura"></div>
+      <form id="form-criatura">
+        <label for="nome-criatura">Nome</label>
+        <input id="nome-criatura" name="nome" required maxlength="120">
+        <label for="imagem-criatura">Imagem (opcional)</label>
+        <input id="imagem-criatura" name="imagem" type="text" maxlength="2048" placeholder="imagens/bestiario/nome.webp ou URL HTTPS">
+        <label for="tipo-criatura">Tipo ou função</label>
+        <input id="tipo-criatura" name="tipo" required maxlength="100">
+        <label for="nivel-criatura">Desafio ou patamar</label>
+        <input id="nivel-criatura" name="nivel" required maxlength="100">
+        <label for="descricao-criatura">Descrição</label>
+        <textarea id="descricao-criatura" name="descricao" rows="3" required maxlength="4000"></textarea>
+        <label for="estatisticas-criatura">Estatísticas</label>
+        <textarea id="estatisticas-criatura" name="estatisticas" rows="4" required maxlength="4000"></textarea>
+        <label for="habilidades-criatura">Ataques e habilidades</label>
+        <textarea id="habilidades-criatura" name="habilidades" rows="5" required maxlength="4000"></textarea>
+        <p>As alterações são públicas e exigem token com permissão de escrita no repositório.</p>
+        <div class="acoes-criatura">
+          <button id="salvar-criatura" type="submit">Publicar no GitHub</button>
+          <button id="remover-criatura" type="button" hidden>Remover criatura</button>
+        </div>
+        <p id="status-criatura" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </dialog>
+  <script src="../scripts/moldura-simbolos.js?v=5" defer></script>
+  <script src="../scripts/simbolos-popups.js?v=13" defer></script>
+  <script src="../scripts/bestiario.js?v=3" defer></script>
+  <script src="../scripts/offline.js?v=4" defer></script>
+</body>
+</html>

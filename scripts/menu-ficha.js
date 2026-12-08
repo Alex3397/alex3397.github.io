@@ -4,6 +4,7 @@ const botaoAbrirSelecao = document.querySelector("#abrir-selecao-personagem");
 const botaoAbrirNPCs = document.querySelector("#abrir-selecao-npc");
 const botaoCriarNPC = document.querySelector("#criar-npc");
 const catalogoMestre = document.querySelector("#abrir-catalogo-mestre");
+const bestiario = document.querySelector("#abrir-bestiario");
 const tituloMenu = document.querySelector("#titulo-menu-ficha");
 const modoSelecao = document.querySelector("#modo-selecao-personagem");
 const tituloSelecao = document.querySelector("#titulo-selecao-personagem");
@@ -109,6 +110,7 @@ function alternarOpcaoMestre() {
   botaoAbrirNPCs.hidden = !botaoAbrirNPCs.hidden;
   botaoCriarNPC.hidden = botaoAbrirNPCs.hidden;
   catalogoMestre.hidden = botaoAbrirNPCs.hidden;
+  bestiario.hidden = botaoAbrirNPCs.hidden;
 }
 
 document.addEventListener("keydown", (evento) => {
