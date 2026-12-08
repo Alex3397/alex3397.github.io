@@ -4730,3 +4730,79 @@
   }
 }
 
+@media (orientation: portrait) {
+  html:has(body.ficha-pagina) {
+    scrollbar-width: thin;
+    scrollbar-color: #b69a59 #211923;
+  }
+
+  html:has(body.ficha-pagina)::-webkit-scrollbar {
+    width: 10px;
+  }
+
+  html:has(body.ficha-pagina)::-webkit-scrollbar-track {
+    background: #211923;
+  }
+
+  html:has(body.ficha-pagina)::-webkit-scrollbar-thumb {
+    border: 2px solid #211923;
+    border-radius: 8px;
+    background: #b69a59;
+  }
+
+  .ficha-pagina .cartao-ficha,
+  .ficha-pagina .cartao-ficha:has(.moldura-retrato:not(.com-retrato)) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    gap: 12px;
+  }
+
+  .ficha-pagina .area-retrato {
+    grid-column: 1;
+    grid-row: 1;
+    min-height: 0;
+  }
+
+  .ficha-pagina .moldura-retrato.com-retrato .envoltoria-retrato {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    height: auto;
+  }
+
+  .ficha-pagina .moldura-retrato.com-retrato .preview-retrato {
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+  }
+
+  .ficha-pagina .coluna-dados,
+  .ficha-pagina .coluna-poderes {
+    display: contents;
+  }
+
+  .ficha-pagina .nome-personagem,
+  .ficha-pagina .grade-status,
+  .ficha-pagina .lista-habilidades,
+  .ficha-pagina .metadados-personagem,
+  .ficha-pagina .grade-pericias {
+    grid-column: 1;
+    min-width: 0;
+  }
+
+  .ficha-pagina .nome-personagem { grid-row: 2; }
+  .ficha-pagina .grade-status { grid-row: 3; }
+  .ficha-pagina .lista-habilidades { grid-row: 4; }
+  .ficha-pagina .metadados-personagem { grid-row: 5; }
+  .ficha-pagina .grade-pericias {
+    grid-row: 6;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .ficha-pagina .pericia {
+    font-size: clamp(11px, 3.2vw, 17px);
+    letter-spacing: 0;
+  }
+}
+
