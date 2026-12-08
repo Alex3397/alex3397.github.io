@@ -34,6 +34,11 @@ h1 {
 }
 
 .cabecalho-catalogo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
   margin: 24px 0;
   padding-bottom: 20px;
   border-bottom: 1px solid rgba(223, 192, 108, 0.35);
@@ -298,18 +303,68 @@ main > section, .editor-catalogo, .configuracao-catalogo {
 }
 
 .cartao-criacao-catalogo {
-  display: grid;
-  place-items: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   gap: 8px;
-  width: min(220px, 100%);
-  min-height: 160px;
+  width: auto;
+  min-height: 48px;
+  padding: 8px 18px;
   border: 1px solid #a48d59;
   color: #dfc06c;
   background: rgba(16, 10, 23, 0.6);
 }
 
 .cartao-criacao-catalogo span {
-  font: 64px/1 Arial, sans-serif;
+  font: 28px/1 Arial, sans-serif;
+}
+
+.painel-chao-mestre {
+  padding: clamp(16px, 2.5vw, 26px);
+  border: 1px solid rgba(223, 192, 108, 0.45);
+  border-radius: 10px;
+  background: linear-gradient(145deg, rgba(42, 27, 38, 0.92), rgba(15, 11, 20, 0.92));
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.painel-chao-mestre h2 {
+  margin: 0 0 12px;
+}
+
+.painel-chao-mestre p {
+  max-width: 90ch;
+  margin: 8px 0;
+  overflow-wrap: anywhere;
+}
+
+.painel-chao-mestre #quantidade-chao {
+  color: #ffe294;
+}
+
+.acoes-chao-mestre {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 16px 0;
+}
+
+.acoes-chao-mestre button {
+  flex: 1 1 190px;
+  width: auto;
+  color: #fff3cf;
+  background: #332422;
+}
+
+.acoes-chao-mestre #publicar-chao {
+  background: #70512b;
+}
+
+.acoes-chao-mestre button:disabled {
+  cursor: not-allowed;
+}
+
+.painel-chao-mestre :is(#status-chao, #status-disputas):empty {
+  display: none;
 }
 
 .cartao-chao-mestre .imagem-equipamento {
@@ -323,19 +378,23 @@ main > section, .editor-catalogo, .configuracao-catalogo {
   object-fit: contain;
 }
 
+html,
 .dialogo-detalhes-catalogo {
   scrollbar-width: thin;
   scrollbar-color: #b69a59 #211923;
 }
 
+html::-webkit-scrollbar,
 .dialogo-detalhes-catalogo::-webkit-scrollbar {
   width: 10px;
 }
 
+html::-webkit-scrollbar-track,
 .dialogo-detalhes-catalogo::-webkit-scrollbar-track {
   background: #211923;
 }
 
+html::-webkit-scrollbar-thumb,
 .dialogo-detalhes-catalogo::-webkit-scrollbar-thumb {
   border: 2px solid #211923;
   border-radius: 8px;

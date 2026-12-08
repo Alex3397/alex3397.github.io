@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Catálogo do mestre</title>
   <link rel="icon" type="image/svg+xml" href="../favicons/rpg/favicon.svg">
-  <link rel="stylesheet" href="../css/ficha-rpg.css?v=105">
-  <link rel="stylesheet" href="../css/catalogo-mestre.css?v=12">
+  <link rel="stylesheet" href="../css/ficha-rpg.css?v=106">
+  <link rel="stylesheet" href="../css/catalogo-mestre.css?v=14">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=New+Rocker&display=swap" rel="stylesheet">
@@ -15,9 +15,14 @@
   <main class="ficha-moldura">
     <a href="menu-ficha.html">← Voltar ao menu das fichas</a>
     <header class="cabecalho-catalogo">
-      <p class="etiqueta-catalogo">Acervo do mestre</p>
-      <h1>Catálogo do mestre</h1>
-      <p>Explore equipamentos, habilidades e rituais. Veja os detalhes e escolha os objetos que deseja deixar no chão.</p>
+      <div>
+        <p class="etiqueta-catalogo">Acervo do mestre</p>
+        <h1>Catálogo do mestre</h1>
+        <p>Explore equipamentos, habilidades e rituais. Veja os detalhes e escolha os objetos que deseja deixar no chão.</p>
+      </div>
+      <button id="abrir-criacao-catalogo" class="cartao-criacao-catalogo" type="button" aria-label="Criar recurso">
+        <span aria-hidden="true">+</span> Criar recurso
+      </button>
     </header>
     <details class="configuracao-catalogo">
       <summary>Configurar acesso ao GitHub</summary>
@@ -27,21 +32,17 @@
       <p id="status-token" role="status" aria-live="polite"></p>
       <p>O token fica apenas nesta sessão do navegador e nunca é incluído no JSON publicado. Ele é usado nas consultas do catálogo e do chão e na atualização offline; sem token, as consultas são públicas.</p>
     </details>
-    <section class="criacao-catalogo" aria-labelledby="titulo-criacao">
-      <h2 id="titulo-criacao">Criar recurso</h2>
-      <button id="abrir-criacao-catalogo" class="cartao-criacao-catalogo" type="button" aria-label="Criar recurso">
-        <span aria-hidden="true">+</span> Criar recurso
-      </button>
-    </section>
-    <section aria-labelledby="titulo-chao">
+    <section class="painel-chao-mestre" aria-labelledby="titulo-chao">
       <h2 id="titulo-chao">Itens no chão</h2>
       <p>Selecione objetos físicos nos cartões ou nos detalhes para deixar uma unidade de cada no chão. Nomes e marcações são públicos.</p>
       <p>A remoção afeta apenas itens disponíveis; comprovantes de itens já recolhidos são preservados para recuperação.</p>
       <p id="quantidade-chao">Nenhum item selecionado.</p>
-      <button id="publicar-chao" type="button">Publicar itens no chão</button>
+      <div class="acoes-chao-mestre">
+        <button id="publicar-chao" type="button">Publicar itens no chão</button>
+        <button id="atualizar-disputas" type="button">Atualizar itens do chão</button>
+        <button id="limpar-chao" type="button" disabled>Remover todos os itens disponíveis</button>
+      </div>
       <p id="status-chao" role="status" aria-live="polite"></p>
-      <button id="atualizar-disputas" type="button">Atualizar itens do chão</button>
-      <button id="limpar-chao" type="button" disabled>Remover todos os itens disponíveis</button>
       <div id="disputas-chao"></div>
       <p id="status-disputas" role="status" aria-live="polite"></p>
     </section>
