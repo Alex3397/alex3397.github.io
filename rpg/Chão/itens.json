@@ -8106,6 +8106,36 @@
       "reservado": null,
       "retirado": false,
       "marcacoes": []
+    },
+    {
+      "id": "354e75d3-9dbd-44dc-87f9-ba156d7386dc",
+      "item": {
+        "nome": "Amuleto / Relíquia Protetora",
+        "descricao": "Concede resistência contra efeitos paranormais ou perda de Sanidade.",
+        "categoria": "ritualistico",
+        "empilhavel": false,
+        "peso": 0.2,
+        "largura": 1,
+        "altura": 1
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "777f4f71-eb08-42b5-b26b-c8428e7a6fe2",
+      "item": {
+        "nome": "Binóculo / Luneta",
+        "descricao": "Reconhecimento de área à distância sem se expor.",
+        "categoria": "ferramenta",
+        "empilhavel": false,
+        "peso": 0.8,
+        "largura": 1,
+        "altura": 2
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
     }
   ]
 }
