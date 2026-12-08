@@ -8063,8 +8063,12 @@
         "largura": 1,
         "altura": 1
       },
-      "reservado": null,
-      "retirado": false,
+      "reservado": {
+        "id": "remoto:npc:ficha-maya-b168b7970356c042406188a083734d17.json:12993971-2695-4e63-a9a0-b3121adaaddc",
+        "nome": "Maya Vælis cælum",
+        "retrato": "imagens/npcs/maya-v-lis-c-lum-6aded7d096a050222cd6b10e8982f6a81c32a7fba4c17e5fe0930865bdf4ea21.png"
+      },
+      "retirado": true,
       "marcacoes": [
         {
           "id": "remoto:npc:ficha-maya-b168b7970356c042406188a083734d17.json:12993971-2695-4e63-a9a0-b3121adaaddc",
@@ -8085,8 +8089,12 @@
         "largura": 1,
         "altura": 1
       },
-      "reservado": null,
-      "retirado": false,
+      "reservado": {
+        "id": "remoto:npc:ficha-maya-b168b7970356c042406188a083734d17.json:12993971-2695-4e63-a9a0-b3121adaaddc",
+        "nome": "Maya Vælis cælum",
+        "retrato": "imagens/npcs/maya-v-lis-c-lum-6aded7d096a050222cd6b10e8982f6a81c32a7fba4c17e5fe0930865bdf4ea21.png"
+      },
+      "retirado": true,
       "marcacoes": [
         {
           "id": "remoto:npc:ficha-maya-b168b7970356c042406188a083734d17.json:12993971-2695-4e63-a9a0-b3121adaaddc",
@@ -8107,8 +8115,12 @@
         "largura": 1,
         "altura": 1
       },
-      "reservado": null,
-      "retirado": false,
+      "reservado": {
+        "id": "remoto:npc:ficha-maya-b168b7970356c042406188a083734d17.json:12993971-2695-4e63-a9a0-b3121adaaddc",
+        "nome": "Maya Vælis cælum",
+        "retrato": "imagens/npcs/maya-v-lis-c-lum-6aded7d096a050222cd6b10e8982f6a81c32a7fba4c17e5fe0930865bdf4ea21.png"
+      },
+      "retirado": true,
       "marcacoes": [
         {
           "id": "remoto:npc:ficha-maya-b168b7970356c042406188a083734d17.json:12993971-2695-4e63-a9a0-b3121adaaddc",
@@ -8129,8 +8141,12 @@
         "largura": 1,
         "altura": 1
       },
-      "reservado": null,
-      "retirado": false,
+      "reservado": {
+        "id": "remoto:npc:ficha-maya-b168b7970356c042406188a083734d17.json:12993971-2695-4e63-a9a0-b3121adaaddc",
+        "nome": "Maya Vælis cælum",
+        "retrato": "imagens/npcs/maya-v-lis-c-lum-6aded7d096a050222cd6b10e8982f6a81c32a7fba4c17e5fe0930865bdf4ea21.png"
+      },
+      "retirado": true,
       "marcacoes": [
         {
           "id": "remoto:npc:ficha-maya-b168b7970356c042406188a083734d17.json:12993971-2695-4e63-a9a0-b3121adaaddc",
@@ -8150,8 +8166,12 @@
         "largura": 1,
         "altura": 1
       },
-      "reservado": null,
-      "retirado": false,
+      "reservado": {
+        "id": "remoto:npc:ficha-maya-b168b7970356c042406188a083734d17.json:12993971-2695-4e63-a9a0-b3121adaaddc",
+        "nome": "Maya Vælis cælum",
+        "retrato": "imagens/npcs/maya-v-lis-c-lum-6aded7d096a050222cd6b10e8982f6a81c32a7fba4c17e5fe0930865bdf4ea21.png"
+      },
+      "retirado": true,
       "marcacoes": [
         {
           "id": "remoto:npc:ficha-maya-b168b7970356c042406188a083734d17.json:12993971-2695-4e63-a9a0-b3121adaaddc",
@@ -8171,8 +8191,12 @@
         "largura": 1,
         "altura": 2
       },
-      "reservado": null,
-      "retirado": false,
+      "reservado": {
+        "id": "remoto:npc:ficha-maya-b168b7970356c042406188a083734d17.json:12993971-2695-4e63-a9a0-b3121adaaddc",
+        "nome": "Maya Vælis cælum",
+        "retrato": "imagens/npcs/maya-v-lis-c-lum-6aded7d096a050222cd6b10e8982f6a81c32a7fba4c17e5fe0930865bdf4ea21.png"
+      },
+      "retirado": true,
       "marcacoes": [
         {
           "id": "remoto:npc:ficha-maya-b168b7970356c042406188a083734d17.json:12993971-2695-4e63-a9a0-b3121adaaddc",
@@ -8192,8 +8216,12 @@
         "largura": 1,
         "altura": 1
       },
-      "reservado": null,
-      "retirado": false,
+      "reservado": {
+        "id": "remoto:npc:ficha-maya-b168b7970356c042406188a083734d17.json:12993971-2695-4e63-a9a0-b3121adaaddc",
+        "nome": "Maya Vælis cælum",
+        "retrato": "imagens/npcs/maya-v-lis-c-lum-6aded7d096a050222cd6b10e8982f6a81c32a7fba4c17e5fe0930865bdf4ea21.png"
+      },
+      "retirado": true,
       "marcacoes": [
         {
           "id": "remoto:npc:ficha-maya-b168b7970356c042406188a083734d17.json:12993971-2695-4e63-a9a0-b3121adaaddc",
@@ -8213,8 +8241,12 @@
         "largura": 1,
         "altura": 1
       },
-      "reservado": null,
-      "retirado": false,
+      "reservado": {
+        "id": "remoto:npc:ficha-maya-b168b7970356c042406188a083734d17.json:12993971-2695-4e63-a9a0-b3121adaaddc",
+        "nome": "Maya Vælis cælum",
+        "retrato": "imagens/npcs/maya-v-lis-c-lum-6aded7d096a050222cd6b10e8982f6a81c32a7fba4c17e5fe0930865bdf4ea21.png"
+      },
+      "retirado": true,
       "marcacoes": [
         {
           "id": "remoto:npc:ficha-maya-b168b7970356c042406188a083734d17.json:12993971-2695-4e63-a9a0-b3121adaaddc",
@@ -8234,8 +8266,12 @@
         "largura": 1,
         "altura": 1
       },
-      "reservado": null,
-      "retirado": false,
+      "reservado": {
+        "id": "remoto:npc:ficha-maya-b168b7970356c042406188a083734d17.json:12993971-2695-4e63-a9a0-b3121adaaddc",
+        "nome": "Maya Vælis cælum",
+        "retrato": "imagens/npcs/maya-v-lis-c-lum-6aded7d096a050222cd6b10e8982f6a81c32a7fba4c17e5fe0930865bdf4ea21.png"
+      },
+      "retirado": true,
       "marcacoes": [
         {
           "id": "remoto:npc:ficha-maya-b168b7970356c042406188a083734d17.json:12993971-2695-4e63-a9a0-b3121adaaddc",
@@ -8348,8 +8384,12 @@
         "largura": 1,
         "altura": 2
       },
-      "reservado": null,
-      "retirado": false,
+      "reservado": {
+        "id": "remoto:npc:ficha-maya-b168b7970356c042406188a083734d17.json:12993971-2695-4e63-a9a0-b3121adaaddc",
+        "nome": "Maya Vælis cælum",
+        "retrato": "imagens/npcs/maya-v-lis-c-lum-6aded7d096a050222cd6b10e8982f6a81c32a7fba4c17e5fe0930865bdf4ea21.png"
+      },
+      "retirado": true,
       "marcacoes": [
         {
           "id": "remoto:npc:ficha-maya-b168b7970356c042406188a083734d17.json:12993971-2695-4e63-a9a0-b3121adaaddc",
