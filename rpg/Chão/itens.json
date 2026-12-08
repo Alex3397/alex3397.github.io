@@ -8214,6 +8214,29 @@
       "reservado": null,
       "retirado": false,
       "marcacoes": []
+    },
+    {
+      "id": "85f60419-45b7-46ac-9240-02914da32a6a",
+      "tipo": "armadura",
+      "item": {
+        "nome": "Ocultista Pesada",
+        "descricao": "Valores provisórios: o mestre pode ajustar este modelo.",
+        "categoria": "Armadura pesada",
+        "slot": "pernas",
+        "categoriaPeso": "pesada",
+        "bonusPericias": 0,
+        "equipada": false,
+        "reducaoDano": 15,
+        "caracteristicas": [],
+        "penalidades": [],
+        "peso": 5,
+        "largura": 2,
+        "altura": 3,
+        "imagem": "imagens/armadura/pernas/Ocultista Pesada.png"
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
     }
   ]
 }
