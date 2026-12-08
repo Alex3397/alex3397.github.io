@@ -9235,6 +9235,29 @@
       "reservado": null,
       "retirado": false,
       "marcacoes": []
+    },
+    {
+      "id": "c5d4701a-3189-4765-bf2e-59cc7741b215",
+      "tipo": "armadura",
+      "item": {
+        "nome": "Ocultista Normal",
+        "descricao": "Valores provisórios: o mestre pode ajustar este modelo.",
+        "categoria": "Armadura normal",
+        "slot": "pernas",
+        "categoriaPeso": "normal",
+        "bonusPericias": 0,
+        "equipada": false,
+        "reducaoDano": 7,
+        "caracteristicas": [],
+        "penalidades": [],
+        "peso": 3,
+        "largura": 2,
+        "altura": 3,
+        "imagem": "imagens/armadura/pernas/Ocultista Normal.png"
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
     }
   ]
 }
