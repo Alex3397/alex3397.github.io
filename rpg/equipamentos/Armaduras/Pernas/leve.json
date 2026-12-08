@@ -3,7 +3,7 @@
   "descricao": "Valores provisórios: o mestre pode ajustar este modelo.",
   "categoria": "Armadura leve",
   "equipada": false,
-  "reducaoDano": 4,
+  "reducaoDano": 10,
   "caracteristicas": [],
   "penalidades": [],
   "peso": 2,
