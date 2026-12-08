@@ -8658,6 +8658,21 @@
       "reservado": null,
       "retirado": false,
       "marcacoes": []
+    },
+    {
+      "id": "d82c1489-56a5-4058-abb6-50fd4024ddd3",
+      "item": {
+        "nome": "Caixa de Primeiros Socorros",
+        "descricao": "Cura moderada de Vida e estabilização de aliados caídos.",
+        "categoria": "cura",
+        "empilhavel": false,
+        "peso": 1.5,
+        "largura": 1,
+        "altura": 2
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
     }
   ]
 }
