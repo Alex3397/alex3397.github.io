@@ -8,20 +8,20 @@
     "subclasse": "Alquimista"
   },
   "atributos": {
-    "fisico": "2",
-    "mente": "2",
-    "emocao": "4"
+    "fisico": "4",
+    "mente": "4",
+    "emocao": "6"
   },
   "pericias": {
     "acrobacia": "2",
     "animais": "2",
     "aptidao": "2",
     "atletismo": "2",
-    "bruxaria": "2",
+    "bruxaria": "4",
     "carisma": "2",
     "crime": "2",
-    "disciplina": "2",
-    "enganacao": "2",
+    "disciplina": "4",
+    "enganacao": "4",
     "furtividade": "2",
     "inspecionar": "2",
     "intimidar": "2",
@@ -31,14 +31,14 @@
     "metalurgia": "2",
     "percepcao": "2",
     "pontaria": "2",
-    "sobrevivencia": "2",
-    "vigor": "2"
+    "sobrevivencia": "4",
+    "vigor": "4"
   },
   "recursos": {
-    "vida-atual": "14",
-    "vida-maxima": "14",
-    "determinacao-atual": "12",
-    "determinacao-maxima": "22",
+    "vida-atual": "28",
+    "vida-maxima": "28",
+    "determinacao-atual": "28",
+    "determinacao-maxima": "38",
     "defesa": "60"
   },
   "dataLados": {
@@ -46,11 +46,11 @@
     "animais": 2,
     "aptidao": 2,
     "atletismo": 2,
-    "bruxaria": 2,
+    "bruxaria": 4,
     "carisma": 2,
     "crime": 2,
-    "disciplina": 2,
-    "enganacao": 2,
+    "disciplina": 4,
+    "enganacao": 4,
     "furtividade": 2,
     "inspecionar": 2,
     "intimidar": 2,
@@ -60,11 +60,11 @@
     "metalurgia": 2,
     "percepcao": 2,
     "pontaria": 2,
-    "sobrevivencia": 2,
-    "vigor": 2,
-    "fisico": 2,
-    "mente": 2,
-    "emocao": 4
+    "sobrevivencia": 4,
+    "vigor": 4,
+    "fisico": 4,
+    "mente": 4,
+    "emocao": 6
   },
   "habilidades": [
     {
