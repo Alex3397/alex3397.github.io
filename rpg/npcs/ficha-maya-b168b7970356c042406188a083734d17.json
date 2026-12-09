@@ -10,7 +10,7 @@
   "atributos": {
     "fisico": "2",
     "mente": "2",
-    "emocao": "2"
+    "emocao": "4"
   },
   "pericias": {
     "acrobacia": "2",
@@ -37,8 +37,8 @@
   "recursos": {
     "vida-atual": "14",
     "vida-maxima": "14",
-    "determinacao-atual": "6",
-    "determinacao-maxima": "16",
+    "determinacao-atual": "12",
+    "determinacao-maxima": "22",
     "defesa": "60"
   },
   "dataLados": {
@@ -64,7 +64,7 @@
     "vigor": 2,
     "fisico": 2,
     "mente": 2,
-    "emocao": 2
+    "emocao": 4
   },
   "habilidades": [
     {
