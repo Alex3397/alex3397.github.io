@@ -196,7 +196,7 @@ function criarMolduraCircular(tema) {
         moldura.appendChild(item);
 
         var r = new XMLHttpRequest();
-        r.open("GET", "imagens/rituais/colecao/simbolo-" + letra + ".svg", true);
+        r.open("GET", "imagens/rituais/alfabeto/simbolo-" + letra + ".svg", true);
         r.onload = function () {
             if (r.status === 200) {
                 item.innerHTML = r.responseText;
