@@ -1,6 +1,13 @@
 var d = [2, 4, 6, 8, 10, 12, 14, 16, 18, 20], p = 2, q = 1, x0 = 0, y0 = 0, tB = 0, cv = document.getElementById("cv"), cx = cv.getContext("2d"), tx = document.getElementById("tx"), bg = document.getElementById("bg"), cache = {}, idA = 0;
 var pals = [{ f: [.18, .39, .62], d: "#a9e3ff", b: "#133451" }, { f: [.38, .19, .55], d: "#e1c4ff", b: "#31164b" }, { f: [.63, .32, .13], d: "#ffe0a3", b: "#58300d" }, { f: [.15, .43, .37], d: "#b2ffe6", b: "#0d463c" }];
-var coresFundo = [{ bg: "#0b0810", svg: "#dfc06c" }, { bg: "#16050a", svg: "#ff545d" }, { bg: "#0d0618", svg: "#c887ff" }, { bg: "#05140d", svg: "#56e58c" }, { bg: "#06101a", svg: "#56e5e5" }, { bg: "#170d05", svg: "#ffd656" }];
+var coresFundo = [
+    { bg: "#0b0810", c1: "#dfc06c", c2: "#56c8e5", c3: "#d97be5" },
+    { bg: "#16050a", c1: "#ff545d", c2: "#ffd656", c3: "#ff9e7d" },
+    { bg: "#0d0618", c1: "#c887ff", c2: "#56e5c8", c3: "#ff85c0" },
+    { bg: "#05140d", c1: "#56e58c", c2: "#dfc06c", c3: "#56b8e5" },
+    { bg: "#06101a", c1: "#56e5e5", c2: "#a387ff", c3: "#87ffd6" },
+    { bg: "#170d05", c1: "#ffd656", c2: "#ff6b56", c3: "#b8ff56" }
+];
 function sub(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]] } function dot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2] }
 function cross(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]] }
 function norm(v) { var t = Math.sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]); return [v[0] / t, v[1] / t, v[2] / t] }
@@ -34,7 +41,36 @@ function draw(o, pr) {
     }
     if (pr === 1) { var bw = 34 * s, bh = 22 * s, by = o.y + 34 * s; cx.fillStyle = "#520018"; cx.fillRect(o.x - bw / 2, by, bw, bh); cx.strokeStyle = cr ? "#ff8585" : "#f4d276"; cx.lineWidth = 1.8 * s; cx.strokeRect(o.x - bw / 2, by, bw, bh); cx.fillStyle = "#fff8df"; cx.font = "bold " + Math.max(10, Math.round(17 * s)) + "px Georgia"; cx.textAlign = "center"; cx.textBaseline = "middle"; cx.fillText(val, o.x, by + bh / 2) }
 }
-function iniciarFundo() { var tema = coresFundo[Math.floor(Math.random() * coresFundo.length)]; document.documentElement.style.background = tema.bg; document.body.style.background = tema.bg; tx.style.color = tema.svg; criarMolduraCircular(tema.svg); var n = Math.floor(Math.random() * 33) + 1, k = (n < 10 ? "0" + n : n), r = new XMLHttpRequest(); r.open("GET", "imagens/rituais/colecao/ritual-" + k + ".svg?v=" + Date.now(), true); r.onload = function () { if (r.status === 200) { bg.innerHTML = r.responseText; var el = bg.querySelector("svg"); if (el) { el.style.color = tema.svg; el.style.fill = tema.svg; el.style.stroke = tema.svg } var ps = bg.querySelectorAll("path,circle,rect,polygon,ellipse,line,g"); for (var i = 0; i < ps.length; i++) { if (ps[i].getAttribute("fill") !== "none") ps[i].style.fill = tema.svg; if (ps[i].getAttribute("stroke")) ps[i].style.stroke = tema.svg } } }; r.send() }
+function iniciarFundo() {
+    var tema = coresFundo[Math.floor(Math.random() * coresFundo.length)];
+    document.documentElement.style.background = tema.bg;
+    document.body.style.background = tema.bg;
+    tx.style.color = tema.c1;
+    criarMolduraCircular(tema);
+
+    var n = Math.floor(Math.random() * 33) + 1,
+        k = (n < 10 ? "0" + n : n),
+        r = new XMLHttpRequest();
+    r.open("GET", "imagens/rituais/colecao/ritual-" + k + ".svg?v=" + Date.now(), true);
+    r.onload = function () {
+        if (r.status === 200) {
+            bg.innerHTML = r.responseText;
+            var el = bg.querySelector("svg");
+            if (el) {
+                el.style.color = tema.c1;
+                el.style.fill = tema.c1;
+                el.style.stroke = tema.c1;
+            }
+            var ps = bg.querySelectorAll("path,circle,rect,polygon,ellipse,line,g");
+            for (var i = 0; i < ps.length; i++) {
+                if (ps[i].getAttribute("fill") !== "none") ps[i].style.fill = tema.c1;
+                if (ps[i].getAttribute("stroke")) ps[i].style.stroke = tema.c1;
+            }
+        }
+    };
+    r.send();
+}
+
 function roll(an) {
     cancelAnimationFrame(idA); var W = cv.width = window.innerWidth, H = cv.height = window.innerHeight, mx = W / 2, my = H / 2 + 10, rm = Math.min(W, H) / 2 - 14, l = d[p], s = q === 1 ? 1.55 : q <= 3 ? 1.05 : 0.82, rd = 40 * s, arr = [], sum = 0, cr = false;
     for (var k = 0; k < q; k++) { var v = Math.floor(Math.random() * l) + 1; sum += v; if (v === l) cr = true; var ap = k * Math.PI * 2 / q - Math.PI / 2, di = q === 1 ? 0 : rd * 1.35, av = Math.random() * Math.PI * 2, vl = an ? 420 : 0; arr.push({ l: l, v: an ? v : "d" + l, c: an && v === l, s: s, f: k, x: mx + Math.cos(ap) * di, y: my + Math.sin(ap) * di, vx: Math.cos(av) * vl, vy: Math.sin(av) * vl }) }
@@ -133,21 +169,19 @@ window.addEventListener("keydown", function (e) {
 iniciarFundo();
 roll(false);
 
-function criarMolduraCircular(cor) {
+function criarMolduraCircular(tema) {
     var moldura = document.getElementById("moldura");
     if (!moldura) return;
     moldura.innerHTML = "";
 
-    var corInvertida = inverterCorHex(cor);
+    var trio = [tema.c1, tema.c2, tema.c3];
     var letras = "abcdefghijklmnopqrstuvwxyz".split("");
     var W = window.innerWidth, H = window.innerHeight;
     var cx = W / 2, cy = H / 2;
-    var raio = Math.min(W, H) / 2 - 18; // Ajustado para o novo tamanho dos sigilos
+    var raio = Math.min(W, H) / 2 - 18;
 
     letras.forEach(function (letra, i) {
-        // i = 0 é o 1º sigilo (ímpar na contagem visual) -> cor do ritual
-        // i = 1 é o 2º sigilo (par na contagem visual) -> cor invertida
-        var corAtual = (i % 2 === 0) ? cor : corInvertida;
+        var corAtual = trio[i % 3]; // Alterna entre c1, c2 e c3 a cada sigilo
 
         var angulo = (i / letras.length) * Math.PI * 2 - Math.PI / 2;
         var x = cx + Math.cos(angulo) * raio;
@@ -162,7 +196,7 @@ function criarMolduraCircular(cor) {
         moldura.appendChild(item);
 
         var r = new XMLHttpRequest();
-        r.open("GET", "imagens/rituais/alfabeto/simbolo-" + letra + ".svg", true);
+        r.open("GET", "imagens/rituais/colecao/simbolo-" + letra + ".svg", true);
         r.onload = function () {
             if (r.status === 200) {
                 item.innerHTML = r.responseText;
