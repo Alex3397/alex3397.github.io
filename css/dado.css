@@ -76,11 +76,11 @@ body::-webkit-scrollbar {
 
 .simbolo-arco {
     position: absolute;
-    width: 16px;
-    height: 16px;
-    margin-left: -8px;
-    margin-top: -8px;
-    opacity: 0.85;
+    width: 24px;
+    height: 24px;
+    margin-left: -12px;
+    margin-top: -12px;
+    opacity: 1;
 }
 
 .simbolo-arco svg {

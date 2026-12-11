@@ -138,12 +138,17 @@ function criarMolduraCircular(cor) {
     if (!moldura) return;
     moldura.innerHTML = "";
 
+    var corInvertida = inverterCorHex(cor);
     var letras = "abcdefghijklmnopqrstuvwxyz".split("");
     var W = window.innerWidth, H = window.innerHeight;
     var cx = W / 2, cy = H / 2;
-    var raio = Math.min(W, H) / 2 - 14; // Distância da borda do relógio
+    var raio = Math.min(W, H) / 2 - 18; // Ajustado para o novo tamanho dos sigilos
 
     letras.forEach(function (letra, i) {
+        // i = 0 é o 1º sigilo (ímpar na contagem visual) -> cor do ritual
+        // i = 1 é o 2º sigilo (par na contagem visual) -> cor invertida
+        var corAtual = (i % 2 === 0) ? cor : corInvertida;
+
         var angulo = (i / letras.length) * Math.PI * 2 - Math.PI / 2;
         var x = cx + Math.cos(angulo) * raio;
         var y = cy + Math.sin(angulo) * raio;
@@ -163,16 +168,25 @@ function criarMolduraCircular(cor) {
                 item.innerHTML = r.responseText;
                 var svg = item.querySelector("svg");
                 if (svg) {
-                    svg.style.fill = cor;
-                    svg.style.stroke = cor;
+                    svg.style.fill = corAtual;
+                    svg.style.stroke = corAtual;
                 }
                 var paths = item.querySelectorAll("path,circle,rect,polygon,ellipse,line,g");
                 for (var j = 0; j < paths.length; j++) {
-                    if (paths[j].getAttribute("fill") !== "none") paths[j].style.fill = cor;
-                    if (paths[j].getAttribute("stroke")) paths[j].style.stroke = cor;
+                    if (paths[j].getAttribute("fill") !== "none") paths[j].style.fill = corAtual;
+                    if (paths[j].getAttribute("stroke")) paths[j].style.stroke = corAtual;
                 }
             }
         };
         r.send();
     });
+}
+
+function inverterCorHex(hex) {
+    var c = hex.replace("#", "");
+    if (c.length === 3) c = c[0] + c[0] + c[1] + c[1] + c[2] + c[2];
+    var r = (255 - parseInt(c.substr(0, 2), 16)).toString(16);
+    var g = (255 - parseInt(c.substr(2, 2), 16)).toString(16);
+    var b = (255 - parseInt(c.substr(4, 2), 16)).toString(16);
+    return "#" + ("0" + r).slice(-2) + ("0" + g).slice(-2) + ("0" + b).slice(-2);
 }
