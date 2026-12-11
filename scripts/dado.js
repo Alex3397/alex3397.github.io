@@ -34,9 +34,9 @@ function draw(o, pr) {
     }
     if (pr === 1) { var bw = 34 * s, bh = 22 * s, by = o.y + 34 * s; cx.fillStyle = "#520018"; cx.fillRect(o.x - bw / 2, by, bw, bh); cx.strokeStyle = cr ? "#ff8585" : "#f4d276"; cx.lineWidth = 1.8 * s; cx.strokeRect(o.x - bw / 2, by, bw, bh); cx.fillStyle = "#fff8df"; cx.font = "bold " + Math.max(10, Math.round(17 * s)) + "px Georgia"; cx.textAlign = "center"; cx.textBaseline = "middle"; cx.fillText(val, o.x, by + bh / 2) }
 }
-function iniciarFundo() { var tema = coresFundo[Math.floor(Math.random() * coresFundo.length)]; document.documentElement.style.background = tema.bg; document.body.style.background = tema.bg; tx.style.color = tema.svg; var n = Math.floor(Math.random() * 33) + 1, k = (n < 10 ? "0" + n : n), r = new XMLHttpRequest(); r.open("GET", "imagens/rituais/colecao/ritual-" + k + ".svg?v=" + Date.now(), true); r.onload = function () { if (r.status === 200) { bg.innerHTML = r.responseText; var el = bg.querySelector("svg"); if (el) { el.style.color = tema.svg; el.style.fill = tema.svg; el.style.stroke = tema.svg } var ps = bg.querySelectorAll("path,circle,rect,polygon,ellipse,line,g"); for (var i = 0; i < ps.length; i++) { if (ps[i].getAttribute("fill") !== "none") ps[i].style.fill = tema.svg; if (ps[i].getAttribute("stroke")) ps[i].style.stroke = tema.svg } } }; r.send() }
+function iniciarFundo() { var tema = coresFundo[Math.floor(Math.random() * coresFundo.length)]; document.documentElement.style.background = tema.bg; document.body.style.background = tema.bg; tx.style.color = tema.svg; criarMolduraCircular(tema.svg); var n = Math.floor(Math.random() * 33) + 1, k = (n < 10 ? "0" + n : n), r = new XMLHttpRequest(); r.open("GET", "imagens/rituais/colecao/ritual-" + k + ".svg?v=" + Date.now(), true); r.onload = function () { if (r.status === 200) { bg.innerHTML = r.responseText; var el = bg.querySelector("svg"); if (el) { el.style.color = tema.svg; el.style.fill = tema.svg; el.style.stroke = tema.svg } var ps = bg.querySelectorAll("path,circle,rect,polygon,ellipse,line,g"); for (var i = 0; i < ps.length; i++) { if (ps[i].getAttribute("fill") !== "none") ps[i].style.fill = tema.svg; if (ps[i].getAttribute("stroke")) ps[i].style.stroke = tema.svg } } }; r.send() }
 function roll(an) {
-    cancelAnimationFrame(idA); var W = cv.width = window.innerWidth, H = cv.height = window.innerHeight, mx = W / 2, my = H / 2 + 10, rm = Math.min(W, H) / 2 - 14, l = d[p], s = q === 1 ? 1.15 : q <= 3 ? 0.78 : 0.62, rd = 40 * s, arr = [], sum = 0, cr = false;
+    cancelAnimationFrame(idA); var W = cv.width = window.innerWidth, H = cv.height = window.innerHeight, mx = W / 2, my = H / 2 + 10, rm = Math.min(W, H) / 2 - 14, l = d[p], s = q === 1 ? 1.55 : q <= 3 ? 1.05 : 0.82, rd = 40 * s, arr = [], sum = 0, cr = false;
     for (var k = 0; k < q; k++) { var v = Math.floor(Math.random() * l) + 1; sum += v; if (v === l) cr = true; var ap = k * Math.PI * 2 / q - Math.PI / 2, di = q === 1 ? 0 : rd * 1.35, av = Math.random() * Math.PI * 2, vl = an ? 420 : 0; arr.push({ l: l, v: an ? v : "d" + l, c: an && v === l, s: s, f: k, x: mx + Math.cos(ap) * di, y: my + Math.sin(ap) * di, vx: Math.cos(av) * vl, vy: Math.sin(av) * vl }) }
     if (!an) { tx.textContent = q + "d" + l; cx.clearRect(0, 0, W, H); for (var i = 0; i < arr.length; i++)draw(arr[i], 1); return }
     var t0 = Date.now(), u = t0; function step() {
@@ -132,3 +132,47 @@ window.addEventListener("keydown", function (e) {
 
 iniciarFundo();
 roll(false);
+
+function criarMolduraCircular(cor) {
+    var moldura = document.getElementById("moldura");
+    if (!moldura) return;
+    moldura.innerHTML = "";
+
+    var letras = "abcdefghijklmnopqrstuvwxyz".split("");
+    var W = window.innerWidth, H = window.innerHeight;
+    var cx = W / 2, cy = H / 2;
+    var raio = Math.min(W, H) / 2 - 14; // Distância da borda do relógio
+
+    letras.forEach(function (letra, i) {
+        var angulo = (i / letras.length) * Math.PI * 2 - Math.PI / 2;
+        var x = cx + Math.cos(angulo) * raio;
+        var y = cy + Math.sin(angulo) * raio;
+        var rotacao = (angulo * 180 / Math.PI) + 90;
+
+        var item = document.createElement("div");
+        item.className = "simbolo-arco";
+        item.style.left = x + "px";
+        item.style.top = y + "px";
+        item.style.transform = "rotate(" + rotacao + "deg)";
+        moldura.appendChild(item);
+
+        var r = new XMLHttpRequest();
+        r.open("GET", "imagens/rituais/alfabeto/simbolo-" + letra + ".svg", true);
+        r.onload = function () {
+            if (r.status === 200) {
+                item.innerHTML = r.responseText;
+                var svg = item.querySelector("svg");
+                if (svg) {
+                    svg.style.fill = cor;
+                    svg.style.stroke = cor;
+                }
+                var paths = item.querySelectorAll("path,circle,rect,polygon,ellipse,line,g");
+                for (var j = 0; j < paths.length; j++) {
+                    if (paths[j].getAttribute("fill") !== "none") paths[j].style.fill = cor;
+                    if (paths[j].getAttribute("stroke")) paths[j].style.stroke = cor;
+                }
+            }
+        };
+        r.send();
+    });
+}
