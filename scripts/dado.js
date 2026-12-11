@@ -64,12 +64,62 @@ document.addEventListener("rotarydetent", function (e) {
     else if (dir === "CCW") stepD(-1);
 }, false);
 
-document.addEventListener("touchstart", function (e) { e.preventDefault(); x0 = e.touches[0].clientX; y0 = e.touches[0].clientY }, { passive: false });
-document.addEventListener("touchmove", function (e) { e.preventDefault() }, { passive: false });
-document.addEventListener("touchend", function (e) { e.preventDefault(); var dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; Math.hypot(dx, dy) > 30 ? (Math.abs(dx) > Math.abs(dy) ? stepD(dx > 0 ? 1 : -1) : (q = Math.min(6, Math.max(1, q + (dy < 0 ? 1 : -1))), roll(false))) : roll(true) }, { passive: false });
+function handleTouchStart(e) {
+    if (e.cancelable) e.preventDefault();
+    e.stopPropagation();
+    if (e.touches && e.touches.length > 0) {
+        x0 = e.touches[0].clientX;
+        y0 = e.touches[0].clientY;
+    }
+}
+
+function handleTouchMove(e) {
+    if (e.cancelable) e.preventDefault();
+    e.stopPropagation();
+}
+
+function handleTouchEnd(e) {
+    if (e.cancelable) e.preventDefault();
+    e.stopPropagation();
+    if (!e.changedTouches || e.changedTouches.length === 0) return;
+
+    var dx = e.changedTouches[0].clientX - x0;
+    var dy = e.changedTouches[0].clientY - y0;
+
+    if (Math.hypot(dx, dy) > 30) {
+        if (Math.abs(dx) > Math.abs(dy)) {
+            stepD(dx > 0 ? 1 : -1);
+        } else {
+            q = Math.min(6, Math.max(1, q + (dy < 0 ? 1 : -1)));
+            roll(false);
+        }
+    } else {
+        roll(true);
+    }
+}
+
+document.addEventListener("touchstart", handleTouchStart, { passive: false, capture: true });
+document.addEventListener("touchmove", handleTouchMove, { passive: false, capture: true });
+document.addEventListener("touchend", handleTouchEnd, { passive: false, capture: true });
 
 function onRot(e) { var dir = e.detail && e.detail.direction; if (dir) stepD(dir === "CW" ? 1 : -1) }
 window.addEventListener("rotarydetent", onRot); document.addEventListener("rotarydetent", onRot);
 window.addEventListener("wheel", function (e) { var v = e.deltaY || e.deltaX; if (v) stepD(v > 0 ? 1 : -1) }, { passive: true });
 window.addEventListener("keydown", function (e) { if (e.key === "ArrowRight" || e.key === "ArrowDown") stepD(1); else if (e.key === "ArrowLeft" || e.key === "ArrowUp") stepD(-1) });
 iniciarFundo(); roll(false);
+
+// Inicializa o scroll spy para receber o foco do bezel
+var spy = document.getElementById("scroll-spy");
+var lastScroll = 2500;
+spy.scrollTop = lastScroll; // Começa no meio para girar nos dois sentidos
+
+spy.addEventListener("scroll", function () {
+    var cur = spy.scrollTop;
+    var diff = cur - lastScroll;
+    if (Math.abs(diff) > 2) {
+        stepD(diff > 0 ? 1 : -1);
+        // Reposiciona no meio sem disparar loop
+        lastScroll = 2500;
+        spy.scrollTop = 2500;
+    }
+}, { passive: true });
