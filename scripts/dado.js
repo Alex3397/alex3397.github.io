@@ -46,7 +46,24 @@ function roll(an) {
         cx.clearRect(0, 0, W, H); for (i = 0; i < arr.length; i++)draw(arr[i], pr); if (pr < 1) idA = requestAnimationFrame(step); else { tx.textContent = q + "d" + l + (q > 1 ? " = " + sum : ""); if (navigator.vibrate) navigator.vibrate(cr ? [80, 40, 80] : 35) }
     } step()
 }
-function stepD(dir) { var now = Date.now(); if (now - tB < 120) return; tB = now; p = Math.min(9, Math.max(0, p + dir)); roll(false) }
+function stepD(dir) {
+    var now = Date.now();
+    if (now - tB < 40) return;
+    tB = now;
+    p = Math.min(9, Math.max(0, p + dir));
+    roll(false);
+}
+
+window.addEventListener("load", function () {
+    window.focus();
+});
+
+document.addEventListener("rotarydetent", function (e) {
+    var dir = e.detail && e.detail.direction;
+    if (dir === "CW") stepD(1);
+    else if (dir === "CCW") stepD(-1);
+}, false);
+
 document.addEventListener("touchstart", function (e) { e.preventDefault(); x0 = e.touches[0].clientX; y0 = e.touches[0].clientY }, { passive: false });
 document.addEventListener("touchmove", function (e) { e.preventDefault() }, { passive: false });
 document.addEventListener("touchend", function (e) { e.preventDefault(); var dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; Math.hypot(dx, dy) > 30 ? (Math.abs(dx) > Math.abs(dy) ? stepD(dx > 0 ? 1 : -1) : (q = Math.min(6, Math.max(1, q + (dy < 0 ? 1 : -1))), roll(false))) : roll(true) }, { passive: false });
