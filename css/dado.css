@@ -6,21 +6,20 @@
 
 html,
 body {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
     margin: 0;
     padding: 0;
     width: 100%;
-    height: 100%;
+    height: 3000px; /* Cria espaço para o navegador habilitar o bezel */
     background: #0b0810;
     color: #dfc06c;
     font-family: Georgia, serif;
-    overflow: hidden;
     touch-action: none;
-    overscroll-behavior: none
+    overscroll-behavior: none;
+    scrollbar-width: none; /* Esconde barra de rolagem */
+}
+
+body::-webkit-scrollbar {
+    display: none;
 }
 
 #bg,
@@ -28,8 +27,8 @@ body {
     position: fixed;
     top: 0;
     left: 0;
-    width: 100%;
-    height: 100%
+    width: 100vw;
+    height: 100vh;
 }
 
 #bg {
@@ -38,54 +37,29 @@ body {
     justify-content: center;
     opacity: 1;
     pointer-events: none;
-    z-index: 0
+    z-index: 0;
 }
 
 #bg svg {
-    width: 88%;
-    height: 88%;
-    display: block
+    width: 95%;
+    height: 95%;
+    display: block;
 }
 
 #tx {
     position: fixed;
     top: 22px;
     left: 0;
-    width: 100%;
+    width: 100vw;
     text-align: center;
     z-index: 2;
     font-size: 21px;
     font-weight: bold;
-    text-shadow: 0 2px 6px #000
+    text-shadow: 0 2px 6px #000;
+    pointer-events: none;
 }
 
 #cv {
     z-index: 1;
-    display: block
-}
-
-#scroll-spy {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    overflow-y: scroll;
-    z-index: 3; /* Fica por cima para receber o foco do bezel */
-    opacity: 0; /* Totalmente invisível */
-}
-
-#scroll-inner {
-    height: 5000px; /* Cria espaço para o bezel rolar infinitamente */
-    width: 1px;
-}
-
-html, body {
-    position: fixed;
-    overflow: hidden;
-    width: 100vw;
-    height: 100vh;
-    margin: 0;
-    padding: 0;
-    touch-action: none;
+    display: block;
 }

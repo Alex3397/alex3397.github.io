@@ -54,16 +54,6 @@ function stepD(dir) {
     roll(false);
 }
 
-window.addEventListener("load", function () {
-    window.focus();
-});
-
-document.addEventListener("rotarydetent", function (e) {
-    var dir = e.detail && e.detail.direction;
-    if (dir === "CW") stepD(1);
-    else if (dir === "CCW") stepD(-1);
-}, false);
-
 function handleTouchStart(e) {
     if (e.cancelable) e.preventDefault();
     e.stopPropagation();
@@ -102,24 +92,43 @@ document.addEventListener("touchstart", handleTouchStart, { passive: false, capt
 document.addEventListener("touchmove", handleTouchMove, { passive: false, capture: true });
 document.addEventListener("touchend", handleTouchEnd, { passive: false, capture: true });
 
-function onRot(e) { var dir = e.detail && e.detail.direction; if (dir) stepD(dir === "CW" ? 1 : -1) }
-window.addEventListener("rotarydetent", onRot); document.addEventListener("rotarydetent", onRot);
-window.addEventListener("wheel", function (e) { var v = e.deltaY || e.deltaX; if (v) stepD(v > 0 ? 1 : -1) }, { passive: true });
-window.addEventListener("keydown", function (e) { if (e.key === "ArrowRight" || e.key === "ArrowDown") stepD(1); else if (e.key === "ArrowLeft" || e.key === "ArrowUp") stepD(-1) });
-iniciarFundo(); roll(false);
+var lastScroll = 1500;
+var ignorarScroll = false;
 
-// Inicializa o scroll spy para receber o foco do bezel
-var spy = document.getElementById("scroll-spy");
-var lastScroll = 2500;
-spy.scrollTop = lastScroll; // Começa no meio para girar nos dois sentidos
+window.addEventListener("load", function () {
+    window.focus();
+    window.scrollTo(0, lastScroll);
+});
 
-spy.addEventListener("scroll", function () {
-    var cur = spy.scrollTop;
+window.addEventListener("scroll", function () {
+    if (ignorarScroll) return;
+    var cur = window.pageYOffset || document.documentElement.scrollTop;
     var diff = cur - lastScroll;
+
     if (Math.abs(diff) > 2) {
         stepD(diff > 0 ? 1 : -1);
-        // Reposiciona no meio sem disparar loop
-        lastScroll = 2500;
-        spy.scrollTop = 2500;
+        ignorarScroll = true;
+        window.scrollTo(0, 1500);
+        lastScroll = 1500;
+        setTimeout(function () { ignorarScroll = false; }, 30);
     }
 }, { passive: true });
+
+document.addEventListener("rotarydetent", function (e) {
+    var dir = e.detail && e.detail.direction;
+    if (dir === "CW") stepD(1);
+    else if (dir === "CCW") stepD(-1);
+}, false);
+
+window.addEventListener("wheel", function (e) {
+    var v = e.deltaY || e.deltaX;
+    if (v) stepD(v > 0 ? 1 : -1);
+}, { passive: true });
+
+window.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowRight" || e.key === "ArrowDown") stepD(1);
+    else if (e.key === "ArrowLeft" || e.key === "ArrowUp") stepD(-1);
+});
+
+iniciarFundo();
+roll(false);
