@@ -9625,6 +9625,21 @@
       "reservado": null,
       "retirado": false,
       "marcacoes": []
+    },
+    {
+      "id": "10e726fa-8aa0-42f7-82ec-7f9fc11c6bb6",
+      "item": {
+        "nome": "Ataduras",
+        "descricao": "Estancam sangramento e recuperam uma pequena quantidade de Vida.",
+        "categoria": "cura",
+        "empilhavel": true,
+        "peso": 0.2,
+        "largura": 1,
+        "altura": 1
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
     }
   ]
 }
