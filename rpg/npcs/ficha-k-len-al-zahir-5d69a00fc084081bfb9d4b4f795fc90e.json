@@ -298,7 +298,72 @@
       "linhas": 8,
       "imagem": "imagens/mochilas/costas/Hazard 4 Takedown.png",
       "equipado": true,
-      "itens": []
+      "itens": [
+        {
+          "tipo": "item",
+          "item": {
+            "nome": "Ração de Emergência e Cantil",
+            "descricao": "Necessários para descansos longos e recuperação entre cenas.",
+            "categoria": "consumivel",
+            "empilhavel": false,
+            "peso": 1.2,
+            "largura": 1,
+            "altura": 2
+          },
+          "quantidade": 1,
+          "x": 0,
+          "y": 0,
+          "rotacao": false
+        },
+        {
+          "tipo": "item",
+          "item": {
+            "nome": "Pedra de Amolar / Kit de Manutenção",
+            "descricao": "Repara armas danificadas ou garante bônus temporário de dano.",
+            "categoria": "ferramenta",
+            "empilhavel": false,
+            "peso": 0.8,
+            "largura": 1,
+            "altura": 2
+          },
+          "quantidade": 1,
+          "x": 1,
+          "y": 0,
+          "rotacao": false
+        },
+        {
+          "tipo": "item",
+          "item": {
+            "nome": "Componentes de Ritual",
+            "descricao": "Ingredientes consumíveis que reduzem o custo de Sanidade ou potencializam rituais.",
+            "categoria": "ritualistico",
+            "empilhavel": true,
+            "peso": 0.3,
+            "largura": 1,
+            "altura": 1
+          },
+          "quantidade": 5,
+          "x": 2,
+          "y": 0,
+          "rotacao": false
+        },
+        {
+          "tipo": "item",
+          "item": {
+            "nome": "Amuleto / Relíquia Protetora",
+            "descricao": "Concede resistência contra efeitos paranormais ou perda de Sanidade.",
+            "categoria": "ritualistico",
+            "empilhavel": false,
+            "peso": 0.2,
+            "largura": 1,
+            "altura": 1
+          },
+          "quantidade": 1,
+          "x": 2,
+          "y": 1,
+          "rotacao": false
+        }
+      ]
     },
     "rig": {
       "nome": "Stich Profi Stich Defense mod.2 plate carrier (Cleanup Crew)",
@@ -317,13 +382,69 @@
         "Tarkov (informativo): ergonomia -1%"
       ],
       "equipado": true,
-      "itens": []
+      "itens": [
+        {
+          "tipo": "item",
+          "item": {
+            "nome": "Rádio Comunicador / Sinalizador",
+            "descricao": "Comunicação à distância com o grupo ou pedido de resgate.",
+            "categoria": "tatico",
+            "empilhavel": false,
+            "peso": 0.5,
+            "largura": 1,
+            "altura": 2
+          },
+          "quantidade": 1,
+          "x": 0,
+          "y": 0,
+          "rotacao": false
+        },
+        {
+          "tipo": "item",
+          "item": {
+            "nome": "Calmante / Sedativo Leve",
+            "descricao": "Recupera pontos de Determinação ou Sanidade ou reduz efeitos de pânico.",
+            "categoria": "cura",
+            "empilhavel": true,
+            "peso": 0.1,
+            "largura": 1,
+            "altura": 1
+          },
+          "quantidade": 4,
+          "x": 1,
+          "y": 0,
+          "rotacao": false
+        },
+        {
+          "tipo": "item",
+          "item": {
+            "nome": "Ataduras",
+            "descricao": "Estancam sangramento e recuperam uma pequena quantidade de Vida.",
+            "categoria": "cura",
+            "empilhavel": true,
+            "peso": 0.2,
+            "largura": 1,
+            "altura": 1
+          },
+          "quantidade": 4,
+          "x": 2,
+          "y": 0,
+          "rotacao": false
+        }
+      ]
     },
     "recebimentosChao": [
       "8bbc3f14-19b0-4b7e-a4e6-0d8ae8a434db",
       "e660ca4b-9cad-4819-95e4-31fd8dd97ee6",
       "c1e9d621-ef37-440d-9c95-1973715171cc",
-      "012e963c-4e09-4a69-837f-dd145f43f082"
+      "012e963c-4e09-4a69-837f-dd145f43f082",
+      "0a8261af-db3f-47e4-ad8d-1fcccfe3242e",
+      "2e19070a-5a5b-4b37-a3a6-0e395e70d901",
+      "251b0c3a-a6f9-4db4-b7f5-b8aba8e8d251",
+      "2dafc675-31cb-4ee5-8d52-7b63f6b137fc",
+      "359153a1-f3a6-46ca-8fe3-736335bcc2f3",
+      "1511b99d-0a3f-4c65-a6f9-c879ca99351f",
+      "823c300e-0772-452c-b09e-6be07a6c917f"
     ]
   },
   "retrato": "imagens/npcs/k-len-al-zahir-27f63d73cf250c51a9bd6531c9e579df619aa01c7626b56349e3acbbe035af0b.png",
