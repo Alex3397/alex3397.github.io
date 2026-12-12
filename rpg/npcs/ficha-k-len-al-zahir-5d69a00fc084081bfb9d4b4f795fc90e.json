@@ -257,7 +257,7 @@
       "colunas": 3,
       "linhas": 3,
       "imagem": "imagens/mochilas/costas/T Bag.png",
-      "equipado": false,
+      "equipado": true,
       "itens": []
     },
     "rig": null
