@@ -161,6 +161,12 @@
       "descricao": "Você rompe os selos de suas tatuagens, liberando uma tempestade de brasas e fumaça que molda uma cópia física e autônoma idêntica a você."
     },
     {
+      "detalhes": {
+        "quantidadeDadosDano": 0,
+        "nome": "",
+        "descricao": "",
+        "quantidadeDadosCura": 0
+      },
       "nome": "",
       "custo": "",
       "descricao": ""
