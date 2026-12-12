@@ -9520,6 +9520,21 @@
           "nome": "Kælen Al-Zahir"
         }
       ]
+    },
+    {
+      "id": "916e7016-a15a-48de-88ed-12c098347833",
+      "item": {
+        "nome": "Rádio Comunicador / Sinalizador",
+        "descricao": "Comunicação à distância com o grupo ou pedido de resgate.",
+        "categoria": "tatico",
+        "empilhavel": false,
+        "peso": 0.5,
+        "largura": 1,
+        "altura": 2
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
     }
   ]
 }
