@@ -3,7 +3,7 @@
   "tipoFicha": "npc",
   "identificacao": {
     "nome": "Maya Vælis cælum",
-    "nivel": "1",
+    "nivel": "35",
     "classe": "Rememorista",
     "subclasse": "Alquimista"
   },
@@ -35,10 +35,10 @@
     "vigor": "4"
   },
   "recursos": {
-    "vida-atual": "28",
-    "vida-maxima": "28",
-    "determinacao-atual": "28",
-    "determinacao-maxima": "38",
+    "vida-atual": "64",
+    "vida-maxima": "64",
+    "determinacao-atual": "70",
+    "determinacao-maxima": "80",
     "defesa": "60"
   },
   "dataLados": {
