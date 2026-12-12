@@ -317,24 +317,7 @@
         "Tarkov (informativo): ergonomia -1%"
       ],
       "equipado": true,
-      "itens": [
-        {
-          "tipo": "item",
-          "item": {
-            "nome": "Ataduras",
-            "descricao": "Estancam sangramento e recuperam uma pequena quantidade de Vida.",
-            "categoria": "cura",
-            "empilhavel": true,
-            "peso": 0.2,
-            "largura": 1,
-            "altura": 1
-          },
-          "quantidade": 2,
-          "x": 2,
-          "y": 1,
-          "rotacao": false
-        }
-      ]
+      "itens": []
     },
     "recebimentosChao": [
       "8bbc3f14-19b0-4b7e-a4e6-0d8ae8a434db",
