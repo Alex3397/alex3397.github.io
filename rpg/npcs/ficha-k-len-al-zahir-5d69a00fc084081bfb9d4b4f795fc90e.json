@@ -159,6 +159,11 @@
       "nome": "Imagem de Ifrit",
       "custo": "15 pd",
       "descricao": "Você rompe os selos de suas tatuagens, liberando uma tempestade de brasas e fumaça que molda uma cópia física e autônoma idêntica a você."
+    },
+    {
+      "nome": "",
+      "custo": "",
+      "descricao": ""
     }
   ],
   "equipamentos": {
