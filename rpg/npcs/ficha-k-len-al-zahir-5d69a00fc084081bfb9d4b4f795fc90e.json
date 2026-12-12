@@ -1,0 +1,271 @@
+{
+  "schemaVersion": 1,
+  "tipoFicha": "npc",
+  "identificacao": {
+    "nome": "Kælen Al-Zahir",
+    "nivel": "100",
+    "classe": "Lâmina Rúnica",
+    "subclasse": "Dançarino das Brasas"
+  },
+  "atributos": {
+    "fisico": "20",
+    "mente": "20",
+    "emocao": "20"
+  },
+  "pericias": {
+    "acrobacia": "20",
+    "animais": "20",
+    "aptidao": "20",
+    "atletismo": "20",
+    "bruxaria": "20",
+    "carisma": "20",
+    "crime": "20",
+    "disciplina": "20",
+    "enganacao": "20",
+    "furtividade": "20",
+    "inspecionar": "20",
+    "intimidar": "20",
+    "intuicao": "20",
+    "luta": "20",
+    "medicina": "20",
+    "metalurgia": "20",
+    "percepcao": "20",
+    "pontaria": "20",
+    "sobrevivencia": "20",
+    "vigor": "20"
+  },
+  "recursos": {
+    "vida-atual": "740",
+    "vida-maxima": "740",
+    "determinacao-atual": "760",
+    "determinacao-maxima": "760",
+    "defesa": ""
+  },
+  "dataLados": {
+    "acrobacia": 20,
+    "animais": 20,
+    "aptidao": 20,
+    "atletismo": 20,
+    "bruxaria": 20,
+    "carisma": 20,
+    "crime": 20,
+    "disciplina": 20,
+    "enganacao": 20,
+    "furtividade": 20,
+    "inspecionar": 20,
+    "intimidar": 20,
+    "intuicao": 20,
+    "luta": 20,
+    "medicina": 20,
+    "metalurgia": 20,
+    "percepcao": 20,
+    "pontaria": 20,
+    "sobrevivencia": 20,
+    "vigor": 20,
+    "fisico": 20,
+    "mente": 20,
+    "emocao": 20
+  },
+  "habilidades": [
+    {
+      "detalhes": {
+        "isCura": false,
+        "nome": "Passo das Dunas",
+        "descricao": "Usa sua agilidade e roupas leves para deslizar pelo campo de batalha sem ser atingido",
+        "isDano": false,
+        "quantidadeDadosDano": 0,
+        "quantidadeDadosCura": 0,
+        "tipoDados": "",
+        "bonusArmadura": 0,
+        "bonusDano": 0,
+        "bonusCura": 0,
+        "efeito": "Ignora terreno difícil e não provoca ataques de oportunidade ao se mover neste turno.",
+        "duracao": "Instantâneo",
+        "resistencia": {
+          "teste": "",
+          "dificuldade": 0
+        },
+        "bonusPericia": {
+          "nome": "Acrobacia, Atletismo, Bruxaria",
+          "bonus": 4
+        },
+        "bonusAtributo": {
+          "nome": "Físico, Mente",
+          "bonus": 4
+        }
+      },
+      "nome": "Passo das Dunas",
+      "custo": "2 PD",
+      "descricao": "Usa sua agilidade e roupas leves para deslizar pelo campo de batalha sem ser atingido"
+    },
+    {
+      "detalhes": {
+        "isDano": true,
+        "nome": "Golpe Incandescente",
+        "descricao": "Faz suas tatuagens brilharem e transfere o calor para o fio da espada em um corte devastador.",
+        "quantidadeDadosDano": 3,
+        "tipoDados": "d12",
+        "bonusDano": 4,
+        "efeito": "O alvo fica em Chamas (sofre 1d10 de dano no início do próximo turno).",
+        "duracao": "3 turnos",
+        "resistencia": {
+          "teste": "Físico + vigor ou acrobacia",
+          "dificuldade": 16
+        },
+        "bonusPericia": {
+          "nome": "Bruxaria",
+          "bonus": 4
+        },
+        "bonusAtributo": {
+          "nome": "Físico",
+          "bonus": 4
+        },
+        "isCura": false,
+        "quantidadeDadosCura": 0,
+        "bonusArmadura": 0,
+        "bonusCura": 0
+      },
+      "nome": "Golpe Incandescente",
+      "custo": "4 pd",
+      "descricao": "Faz suas tatuagens brilharem e transfere o calor para o fio da espada em um corte devastador."
+    },
+    {
+      "detalhes": {
+        "isDano": true,
+        "nome": "Despertar Carmesim",
+        "descricao": "Ativa os símbolos arcanos gravados na pele dos braços e pernas, aumentando a velocidade e o poder físico.",
+        "isCura": false,
+        "quantidadeDadosDano": 4,
+        "quantidadeDadosCura": 0,
+        "tipoDados": "12",
+        "bonusArmadura": 30,
+        "bonusDano": 16,
+        "bonusCura": 0,
+        "efeito": "Seus ataques corpo a corpo causam dano mágico/elemental adicional e seu deslocamento aumenta em +3m.",
+        "duracao": "A cena.",
+        "resistencia": {
+          "teste": "",
+          "dificuldade": 0
+        },
+        "bonusPericia": {
+          "nome": "Bruxaria",
+          "bonus": 4
+        },
+        "bonusAtributo": {
+          "nome": "Mente",
+          "bonus": 4
+        }
+      },
+      "nome": "Despertar Carmesim",
+      "custo": "8 pd",
+      "descricao": "Ativa os símbolos arcanos gravados na pele dos braços e pernas, aumentando a velocidade e o poder físico."
+    },
+    {
+      "detalhes": {
+        "efeito": "Invoca um clone autônomo a até 3m com todos os seus Atributos, Perícias, Defesa, metade da sua Vida máxima e uma cópia ígnea da sua espada. Ele age no seu turno, lutando sozinho ou coordenando ataques com você. No início de cada turno seguinte, você deve passar em um teste de Bruxaria (para sustentar a forma) e um de Disciplina (para subjugar a vontade da entidade). Em caso de falha a entidade adquire autonomía completa, seus objetivos são desconhecidos.",
+        "nome": "Imagem de Ifrit",
+        "descricao": "Você rompe os selos de suas tatuagens, liberando uma tempestade de brasas e fumaça que molda uma cópia física e autônoma idêntica a você.",
+        "duracao": "A cena",
+        "resistencia": {
+          "teste": "Bruxaria e Disciplina",
+          "dificuldade": 25
+        },
+        "bonusPericia": {
+          "nome": "Bruxaria",
+          "bonus": 4
+        },
+        "bonusAtributo": {
+          "nome": "Emoção",
+          "bonus": 4
+        },
+        "isDano": false,
+        "isCura": false,
+        "quantidadeDadosDano": 0,
+        "quantidadeDadosCura": 0,
+        "tipoDados": "",
+        "bonusArmadura": 0,
+        "bonusDano": 0,
+        "bonusCura": 0
+      },
+      "nome": "Imagem de Ifrit",
+      "custo": "12 pd",
+      "descricao": "Você rompe os selos de suas tatuagens, liberando uma tempestade de brasas e fumaça que molda uma cópia física e autônoma idêntica a você."
+    }
+  ],
+  "equipamentos": {
+    "armas": [
+      {
+        "nome": "Cimitarra Solar",
+        "descricao": "Uma lâmina curva pesada e ornamentada, com um núcleo incandescente que canaliza o calor e a energia das tatuagens do portador.",
+        "categoria": "Canalizadora",
+        "pericia": "Luta",
+        "alcance": "Corpo a corpo",
+        "dano": {
+          "dados": "1d10 + 1d10",
+          "tipo": "Cortante",
+          "bonus": 4
+        },
+        "propriedades": [
+          "Versátil",
+          "Canalizadora"
+        ],
+        "porcentagemRouboVida": 0,
+        "peso": 1.5,
+        "largura": 1,
+        "altura": 4
+      }
+    ],
+    "rituais": [
+      {
+        "nome": "Selo de Cinzas",
+        "custo": 5,
+        "resistencia": {
+          "teste": "Vigor",
+          "dificuldade": 25
+        },
+        "descricao": "Você toca o solo ou projeta uma runa incandescente de suas tatuagens na direção de um inimigo. Correntes feitas de fumaça densa e brasas ardentes emergem do chão, enrolando-se nos membros do alvo para prender seus movimentos e queimar sua pele caso ele tente escapar.",
+        "isDano": true,
+        "isCura": false,
+        "quantidadeDadosDano": 6,
+        "quantidadeDadosCura": 0,
+        "tipoDados": "d12",
+        "tipoDadosCura": "",
+        "bonusArmadura": 0,
+        "bonusDano": 6,
+        "bonusCura": 0,
+        "efeito": "Escolha um alvo a até 9 metros. O alvo sofre 1d6+2 de dano ígneo e fica Preso por Cinzas (seu deslocamento é reduzido à metade e ele não pode usar habilidades de teleporte ou avanço rápido). Além disso, sempre que o alvo se mover ou realizar um ataque corpo a corpo enquanto estiver selado, as correntes apertam e causam 1d4 de dano de fogo automático.",
+        "duracao": "Indefinido",
+        "bonusPericia": {
+          "nome": "Bruxaria",
+          "bonus": 4
+        },
+        "bonusAtributo": {
+          "nome": "Mente",
+          "bonus": 4
+        }
+      }
+    ],
+    "armaduras": [],
+    "armaduraEquipada": null,
+    "defesaSemArmadura": ""
+  },
+  "inventario": {
+    "mochila": {
+      "nome": "T Bag",
+      "descricao": "Valores provisórios: o mestre pode ajustar este modelo.",
+      "peso": 0.8,
+      "colunas": 3,
+      "linhas": 3,
+      "imagem": "imagens/mochilas/costas/T Bag.png",
+      "equipado": false,
+      "itens": []
+    },
+    "rig": null
+  },
+  "retrato": "imagens/npcs/k-len-al-zahir-27f63d73cf250c51a9bd6531c9e579df619aa01c7626b56349e3acbbe035af0b.png",
+  "fundo": null,
+  "origemRepositorio": {
+    "pasta": "NPCs",
+    "arquivo": "ficha-k-len-al-zahir-5d69a00fc084081bfb9d4b4f795fc90e.json"
+  }
+}
