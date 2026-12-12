@@ -46,20 +46,21 @@ test("o teste rola a quantidade de dados da ficha e mapeia faixas para tipos", (
   assert.deepEqual(rolagens.map((item) => item.tipo), ["inoportuna", "evolutiva", "adaptativa", "inoportuna"]);
 });
 
-test("a pilha usa todos os dados: baixos viram involuntárias e os demais cartas da pilha, com escolhas parciais", () => {
+test("a pilha usa todos os dados: todas as cartas, inclusive as Inoportunas, vão para a pilha e as escolhas são parciais", () => {
   const tipos = { baixa: "inoportuna", media: "evolutiva", alta: "adaptativa" };
   const monta = (faixas, possuidas = []) => assimilacoes.montarPilha(faixas.map((faixa) => ({ faixa, tipo: tipos[faixa] })), possuidas, Math.random);
   const possuida = catalogo.CARTAS.find((carta) => carta.tipo === "evolutiva").id;
   const pilha = monta(["baixa", "media", "alta", "media", "alta", "media"], [possuida]);
   assert.equal(pilha.involuntarias.length, 1);
-  assert.equal(pilha.pilha.length, 10);
+  assert.equal(pilha.pilha.length, 11);
   assert.equal(pilha.escolhas, 3);
-  const todas = [...pilha.involuntarias, ...pilha.pilha];
+  const todas = pilha.pilha;
+  assert.ok(pilha.involuntarias.every((id) => todas.includes(id)));
   assert.equal(new Set(todas).size, todas.length);
   assert.ok(!todas.includes(possuida));
   assert.equal(monta(["media"]).escolhas, 1);
   assert.equal(monta(["media"]).pilha.length, 2);
-  assert.equal(monta(["baixa", "baixa"]).escolhas, 0);
+  assert.equal(monta(["baixa", "baixa"]).escolhas, 1);
   for (let dados = 2; dados <= 12; dados += 1) {
     const { pilha: cartas, escolhas } = monta(Array(dados).fill("alta"));
     assert.ok(escolhas >= 1 && escolhas < cartas.length);

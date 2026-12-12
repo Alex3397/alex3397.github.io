@@ -536,6 +536,11 @@
 }
 
 .carta-costas {
+  --moldura: #e8c25c;
+  --c1: #e8c25c;
+  --c2: #7a2233;
+  --fundo-a: #3a1520;
+  --fundo-b: #12070b;
   display: grid;
   place-items: center;
   padding: 0;
