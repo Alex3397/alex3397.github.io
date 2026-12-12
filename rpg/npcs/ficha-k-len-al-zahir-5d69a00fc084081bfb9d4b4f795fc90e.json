@@ -334,7 +334,24 @@
       "ffa992f1-57c1-452f-8fee-b7ac2108273a"
     ]
   },
-  "furtividadeGuardados": [],
+  "furtividadeGuardados": [
+    {
+      "lados": 20,
+      "valor": 3
+    },
+    {
+      "lados": 20,
+      "valor": 6
+    },
+    {
+      "lados": 20,
+      "valor": 15
+    },
+    {
+      "lados": 20,
+      "valor": 7
+    }
+  ],
   "assimilacoes": {
     "cartas": [
       {
