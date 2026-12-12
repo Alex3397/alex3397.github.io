@@ -31,10 +31,29 @@ test("o limiar de 50% de Determinação é atingido ao cruzar a metade gasta", (
   assert.equal(assimilacoes.limiarAtingido(3, 8, 10), false);
 });
 
-test("o teste de assimilação indica o(s) tipo(s) de maior resultado", () => {
-  const valores = [0.1, 0.9, 0.5];
-  const teste = assimilacoes.rolarTeste(() => valores.shift());
-  assert.equal(teste.resultados.length, 3);
-  assert.equal(teste.tipos.length, 1);
-  assert.equal(assimilacoes.rolarTeste(() => 0.5).tipos.length, 3);
+test("classifica cada dado como baixo, médio ou alto pela posição no dado", () => {
+  assert.equal(assimilacoes.classificarDado(1, 2), "baixa");
+  assert.equal(assimilacoes.classificarDado(2, 2), "alta");
+  assert.deepEqual([1, 2, 3, 4, 5, 6].map((valor) => assimilacoes.classificarDado(valor, 6)),
+    ["baixa", "baixa", "media", "media", "alta", "alta"]);
+  assert.throws(() => assimilacoes.classificarDado(7, 6));
+});
+
+test("o teste rola a quantidade de dados da ficha e mapeia faixas para tipos", () => {
+  const valores = [0, 0.5, 0.99, 0];
+  const rolagens = assimilacoes.rolarTeste([{ nome: "Emoção", lados: 8 }, { nome: "Aptidão", lados: 2 }], () => valores.shift());
+  assert.equal(rolagens.length, 4);
+  assert.deepEqual(rolagens.map((item) => item.tipo), ["inoportuna", "evolutiva", "adaptativa", "inoportuna"]);
+});
+
+test("a pilha separa involuntárias das escolhas e não repete nem sorteia cartas já possuídas", () => {
+  const rolagens = ["baixa", "media", "alta", "media"].map((faixa) => ({ faixa, tipo: { baixa: "inoportuna", media: "evolutiva", alta: "adaptativa" }[faixa] }));
+  const possuida = catalogo.CARTAS.find((carta) => carta.tipo === "evolutiva").id;
+  const pilha = assimilacoes.montarPilha(rolagens, [possuida], Math.random);
+  assert.equal(pilha.involuntarias.length, 1);
+  assert.equal(pilha.escolhas.length, 3);
+  const todas = [...pilha.involuntarias, ...pilha.escolhas.flatMap((escolha) => escolha.candidatas)];
+  assert.equal(new Set(todas).size, todas.length);
+  assert.ok(!todas.includes(possuida));
+  pilha.escolhas.forEach((escolha) => assert.ok(escolha.candidatas.every((id) => catalogo.porId(id).tipo === escolha.tipo)));
 });
