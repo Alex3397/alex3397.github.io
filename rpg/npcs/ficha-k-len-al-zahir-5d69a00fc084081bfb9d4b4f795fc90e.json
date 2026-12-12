@@ -321,22 +321,6 @@
         {
           "tipo": "item",
           "item": {
-            "nome": "Rádio Comunicador / Sinalizador",
-            "descricao": "Comunicação à distância com o grupo ou pedido de resgate.",
-            "categoria": "tatico",
-            "empilhavel": false,
-            "peso": 0.5,
-            "largura": 1,
-            "altura": 2
-          },
-          "quantidade": 1,
-          "x": 0,
-          "y": 0,
-          "rotacao": false
-        },
-        {
-          "tipo": "item",
-          "item": {
             "nome": "Calmante / Sedativo Leve",
             "descricao": "Recupera pontos de Determinação ou Sanidade ou reduz efeitos de pânico.",
             "categoria": "cura",
