@@ -37,7 +37,7 @@
   "recursos": {
     "vida-atual": "740",
     "vida-maxima": "740",
-    "determinacao-atual": "1",
+    "determinacao-atual": "0",
     "determinacao-maxima": "760",
     "defesa": ""
   },
