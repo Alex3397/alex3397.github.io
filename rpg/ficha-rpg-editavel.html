@@ -227,12 +227,16 @@
   <script src="../scripts/fundo-ficha.js?v=1"></script>
   <script src="../scripts/metadados-ficha.js?v=3"></script>
   <script src="../scripts/simbolos-popups.js?v=13"></script>
-  <script src="../scripts/habilidades-ficha.js?v=16"></script>
+  <script src="../scripts/habilidades-ficha.js?v=17"></script>
+  <script src="../scripts/furtividade-guardados.js?v=1"></script>
+  <script src="../scripts/assimilacoes-catalogo.js?v=2"></script>
+  <script src="../scripts/assimilacoes-arte.js?v=1"></script>
+  <script src="../scripts/assimilacoes-ficha.js?v=2"></script>
   <script src="../scripts/equipamentos-ficha.js?v=27"></script>
   <script src="../scripts/inventario-ficha.js?v=13"></script>
   <script src="../scripts/interface-inventario.js?v=21"></script>
   <script src="../scripts/progressao-ficha.js?v=24"></script>
-  <script src="../scripts/progressao-classes.js?v=9"></script>
+  <script src="../scripts/progressao-classes.js?v=10"></script>
   <script src="../scripts/repositorio-fichas.js?v=7"></script>
   <script src="../scripts/sincronizacao-fichas.js?v=23"></script>
   <script src="../scripts/chao-ficha.js?v=6"></script>
@@ -486,6 +490,10 @@
     const chaveEdicao = idLocal || `remoto:${fichaNPC ? "npc:" : ""}${arquivoPersonagem}`;
     let fichaPronta = false;
     let retratoBase64 = null;
+    const catalogoAssimilacoesPronto = Promise.all([assimilacoesCatalogo.carregar(), progressaoClasses.carregar()]);
+    catalogoAssimilacoesPronto.catch(() => {});
+    // Dados exclusivos da ficha jogável preservados para que a edição não os apague.
+    let dadosJogaveis = {};
     let origemRepositorio = null;
     let temporizadorSalvamento;
     let filaSalvamento = Promise.resolve();
@@ -537,6 +545,7 @@
         })),
         equipamentos: equipamentos.coletar(),
         inventario: inventario.coletar(),
+        ...dadosJogaveis,
         retrato: retratoBase64,
         fundo: fundo.obter(),
         origemRepositorio
@@ -590,9 +599,13 @@
           && typeof habilidade.nome === "string"
           && typeof habilidade.custo === "string"
           && typeof habilidade.descricao === "string"
+          && (habilidade.ativa === undefined || habilidade.ativa === true)
           && (habilidade.detalhes === undefined
             || (ehObjeto(habilidade.detalhes) && typeof habilidade.detalhes.nome === "string"));
       })) return false;
+
+      if (!furtividadeGuardados.valido(dados.furtividadeGuardados)) return false;
+      if (!assimilacoesFicha.valido(dados.assimilacoes)) return false;
 
       return retratoFicha.valido(dados.retrato) && fundoFicha.valido(dados.fundo);
     }
@@ -646,6 +659,10 @@
       recriarHabilidades(dados.habilidades);
       equipamentos.carregar(dados.equipamentos, dados.inventario?.rig);
       inventario.carregar(dados.inventario);
+      dadosJogaveis = {
+        ...(dados.furtividadeGuardados !== undefined ? { furtividadeGuardados: dados.furtividadeGuardados } : {}),
+        ...(dados.assimilacoes !== undefined ? { assimilacoes: dados.assimilacoes } : {})
+      };
       atualizarPreviewRetrato(dados.retrato);
       fundo.atualizar(dados.fundo);
       indicadoresEstado.atualizar();
@@ -695,6 +712,7 @@
 
     async function carregarFichaSalva() {
       try {
+        await catalogoAssimilacoesPronto;
         if (modoEdicao) {
           if ((parametrosFicha.has("local") && (parametrosFicha.has("personagem") || !/^local-[a-f0-9]{32}$/.test(idLocal)))
               || (!parametrosFicha.has("local") && !/^ficha-[a-z0-9-]+\.json$/i.test(arquivoPersonagem))) {
@@ -754,6 +772,7 @@
       recriarHabilidades(Array.from({ length: 4 }, () => ({ nome: "", custo: "", descricao: "" })));
       equipamentos.carregar(undefined);
       inventario.carregar(undefined);
+      dadosJogaveis = {};
       atualizarPreviewRetrato(null);
       fundo.atualizar(null);
       ajustarNomePersonagem();
@@ -802,6 +821,7 @@
         document.querySelector(".painel-progressao").inert = true;
         botoesAcaoFicha.inert = true;
         try {
+          await catalogoAssimilacoesPronto;
           const dados = JSON.parse(leitor.result);
           if (!validarDadosFicha(dados)) {
             mostrarStatusFicha("O arquivo não contém uma ficha válida ou usa uma versão incompatível.", "erro");
@@ -828,6 +848,7 @@
     }
 
     async function importarDoRepositorio(dados, origem) {
+      await catalogoAssimilacoesPronto;
       if (!validarDadosFicha(dados)) throw new Error("A ficha do repositório não corresponde ao formato esperado.");
       if (!progressao.podeSalvar() || !equipamentos.podeSalvar() || !interfaceHabilidades.podeSalvar()) throw new Error("Conclua a edição dos valores antes de importar.");
       formFicha.inert = true;

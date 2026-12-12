@@ -8,6 +8,7 @@
   <title>Ficha de Personagem Jogável | RPG</title>
   <link rel="stylesheet" href="../css/styles.css?v=18">
   <link rel="stylesheet" href="../css/ficha-rpg.css?v=106">
+  <link rel="stylesheet" href="../css/assimilacoes.css?v=1">
   <link rel="stylesheet" href="../css/inventario-ficha.css?v=20">
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -282,12 +283,16 @@
   <script src="../scripts/fundo-ficha.js?v=1"></script>
   <script src="../scripts/metadados-ficha.js?v=3"></script>
   <script src="../scripts/simbolos-popups.js?v=13"></script>
-  <script src="../scripts/habilidades-ficha.js?v=16"></script>
+  <script src="../scripts/habilidades-ficha.js?v=17"></script>
+  <script src="../scripts/furtividade-guardados.js?v=1"></script>
+  <script src="../scripts/assimilacoes-catalogo.js?v=2"></script>
+  <script src="../scripts/assimilacoes-arte.js?v=1"></script>
+  <script src="../scripts/assimilacoes-ficha.js?v=2"></script>
   <script src="../scripts/equipamentos-ficha.js?v=27"></script>
   <script src="../scripts/inventario-ficha.js?v=13"></script>
   <script src="../scripts/interface-inventario.js?v=21"></script>
   <script src="../scripts/progressao-ficha.js?v=24"></script>
-  <script src="../scripts/progressao-classes.js?v=10"></script>
+  <script src="../scripts/progressao-classes.js?v=11"></script>
   <script src="../scripts/repositorio-fichas.js?v=7"></script>
   <script src="../scripts/sincronizacao-fichas.js?v=23"></script>
   <script src="../scripts/chao-ficha.js?v=6"></script>
@@ -761,6 +766,9 @@
       }, {});
     }
 
+    const catalogoAssimilacoesPronto = Promise.all([assimilacoesCatalogo.carregar(), progressaoClasses.carregar()]);
+    catalogoAssimilacoesPronto.catch(() => {});
+
     // Mantém o mesmo formato da ficha editável; ao alterar o esquema, atualize coleta, validação e carregamento em ambas.
     function coletarDadosFicha() {
       const dataLados = [...formFicha.querySelectorAll(".grade-atributos .dado-pericia, .grade-pericias .dado-pericia")]
@@ -790,6 +798,8 @@
         })),
         equipamentos: equipamentos.coletar(),
         inventario: inventario.coletar(),
+        furtividadeGuardados: furtividade.coletar(),
+        assimilacoes: assimilacoes.coletar(),
         retrato: retratoBase64,
         fundo: fundo.obter(),
         origemRepositorio
@@ -843,9 +853,13 @@
           && typeof habilidade.nome === "string"
           && typeof habilidade.custo === "string"
           && typeof habilidade.descricao === "string"
+          && (habilidade.ativa === undefined || habilidade.ativa === true)
           && (habilidade.detalhes === undefined
             || (ehObjeto(habilidade.detalhes) && typeof habilidade.detalhes.nome === "string"));
       })) return false;
+
+      if (!furtividadeGuardados.valido(dados.furtividadeGuardados)) return false;
+      if (!assimilacoesFicha.valido(dados.assimilacoes)) return false;
 
       return retratoFicha.valido(dados.retrato) && fundoFicha.valido(dados.fundo);
     }
@@ -902,6 +916,8 @@
       recriarHabilidades(dados.habilidades);
       equipamentos.carregar(dados.equipamentos, dados.inventario?.rig);
       inventario.carregar(dados.inventario);
+      furtividade.carregar(dados.furtividadeGuardados);
+      assimilacoes.carregar(dados.assimilacoes);
       atualizarPreviewRetrato(dados.retrato);
       fundo.atualizar(dados.fundo);
       indicadoresEstado.atualizar();
@@ -1018,6 +1034,7 @@
         document.querySelector(".painel-progressao").inert = true;
         botoesAcaoFicha.inert = true;
         try {
+          await catalogoAssimilacoesPronto;
           const dados = JSON.parse(leitor.result);
           if (!validarDadosFicha(dados)) {
             mostrarStatusFicha("O arquivo não contém uma ficha válida ou usa uma versão incompatível.", "erro");
@@ -1044,6 +1061,7 @@
     }
 
     async function importarDoRepositorio(dados, origem) {
+      await catalogoAssimilacoesPronto;
       if (!validarDadosFicha(dados)) throw new Error("A ficha do repositório não corresponde ao formato esperado.");
       if (!progressao.podeSalvar() || !equipamentos.podeSalvar() || !interfaceHabilidades.podeSalvar()) throw new Error("Conclua a edição dos valores antes de importar.");
       formFicha.inert = true;
@@ -1068,6 +1086,15 @@
         botoesAcaoFicha.inert = false;
       }
     }
+
+    const furtividade = furtividadeGuardados.criar({ raiz: document.body, aoAlterar: agendarSalvamentoFicha });
+    const assimilacoes = assimilacoesFicha.criar({
+      raiz: document.body,
+      atual: formFicha.querySelector('[name="determinacao-atual"]'),
+      maximo: formFicha.querySelector('[name="determinacao-maxima"]'),
+      aoAlterar: agendarSalvamentoFicha,
+      carregada: () => fichaCarregada
+    });
 
     formFicha.addEventListener("input", agendarSalvamentoFicha);
     formFicha.addEventListener("change", agendarSalvamentoFicha);
@@ -1199,6 +1226,7 @@
 
       mostrarStatusFicha("Carregando personagem...");
       try {
+        await catalogoAssimilacoesPronto;
         const dadosSalvos = await armazenamentoFichas.ler(chaveBanco);
         if (dadosSalvos) {
           if (!validarDadosFicha(dadosSalvos)) throw new Error("Os dados salvos da ficha são inválidos.");
@@ -1337,7 +1365,7 @@
   <script src="../scripts/dado-3d.js?v=15"></script>
   <script src="../scripts/visualizacao-progressao.js?v=4"></script>
   <script src="../scripts/ajuda-caracteristicas.js?v=2"></script>
-  <script src="../scripts/rolagem-dados.js?v=30"></script>
+  <script src="../scripts/rolagem-dados.js?v=31"></script>
   <script src="../scripts/offline.js?v=4"></script>
 </body>
 </html>

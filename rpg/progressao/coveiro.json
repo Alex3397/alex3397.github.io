@@ -1,0 +1,143 @@
+{
+  "classe": "coveiro",
+  "subclasses": [
+    {
+      "nome": "Famélicos da Terra",
+      "base": {
+        "custo": 3,
+        "isDano": true,
+        "isCura": false,
+        "quantidadeDadosDano": 2,
+        "quantidadeDadosCura": 0,
+        "tipoDados": "d10",
+        "bonusDano": 3,
+        "bonusPericia": {
+          "nome": "Bruxaria",
+          "bonus": 2
+        },
+        "bonusAtributo": {
+          "nome": "Mente",
+          "bonus": 2
+        }
+      },
+      "marcos": [
+        [
+          10,
+          "Servo com 30 PV; dano +5.",
+          {
+            "bonusDano": 5
+          }
+        ],
+        [
+          20,
+          "3d10; Bruxaria e Mente +3.",
+          {
+            "quantidadeDadosDano": 3,
+            "bonusPericia": {
+              "bonus": 3
+            },
+            "bonusAtributo": {
+              "bonus": 3
+            }
+          }
+        ],
+        [
+          30,
+          "Dados d12; servo com 45 PV.",
+          {
+            "tipoDados": "d12"
+          }
+        ],
+        [
+          40,
+          "Dano +9; o servo pode proteger um aliado adjacente.",
+          {
+            "bonusDano": 9
+          }
+        ],
+        [
+          50,
+          "5d12; servo com 60 PV.",
+          {
+            "quantidadeDadosDano": 5
+          }
+        ]
+      ]
+    },
+    {
+      "nome": "Espiral da Colheita",
+      "base": {
+        "custo": 4,
+        "isDano": true,
+        "isCura": false,
+        "quantidadeDadosDano": 2,
+        "quantidadeDadosCura": 0,
+        "tipoDados": "d12",
+        "bonusDano": 5,
+        "resistencia": {
+          "teste": "Disciplina",
+          "dificuldade": 12
+        },
+        "bonusPericia": {
+          "nome": "Bruxaria",
+          "bonus": 3
+        },
+        "bonusAtributo": {
+          "nome": "Mente",
+          "bonus": 3
+        }
+      },
+      "marcos": [
+        [
+          10,
+          "Dano +7 e dificuldade 15.",
+          {
+            "bonusDano": 7,
+            "resistencia": {
+              "dificuldade": 15
+            }
+          }
+        ],
+        [
+          20,
+          "3d12; Bruxaria e Mente +4.",
+          {
+            "quantidadeDadosDano": 3,
+            "bonusPericia": {
+              "bonus": 4
+            },
+            "bonusAtributo": {
+              "bonus": 4
+            }
+          }
+        ],
+        [
+          30,
+          "A marca permanece até o fim da próxima rodada; dificuldade 18.",
+          {
+            "resistencia": {
+              "dificuldade": 18
+            }
+          }
+        ],
+        [
+          40,
+          "Dano +11; pode marcar um segundo alvo, pagando o custo novamente.",
+          {
+            "bonusDano": 11
+          }
+        ],
+        [
+          50,
+          "5d12 e dificuldade 20.",
+          {
+            "quantidadeDadosDano": 5,
+            "resistencia": {
+              "dificuldade": 20
+            }
+          }
+        ]
+      ]
+    }
+  ]
+}

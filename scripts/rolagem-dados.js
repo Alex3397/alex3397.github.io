@@ -360,7 +360,26 @@
 
   document.querySelector(".rolar-armadura").addEventListener("click", jogarArmadura);
 
-  function prepararHabilidades(elementos) {
+  function prepararHabilidades(elementos, dados = []) {
+    const principais = prepararSelecionadas(elementos);
+    const nomesDados = dados.map((dado) => dado.nome);
+    const ataque = dados.some((dado) => dado.ataque);
+    const jaUsadas = new Set(elementos);
+    const automaticas = [];
+    for (const elemento of interfaceHabilidades.listarAtivas()) {
+      if (jaUsadas.has(elemento) || habilidadeNpcOculta(elemento)) continue;
+      try {
+        const [poder] = prepararSelecionadas([elemento]);
+        if (principais.some((outro) => habilidadesFicha.normalizarNome(outro.nome) === habilidadesFicha.normalizarNome(poder.nome))) continue;
+        if (habilidadesFicha.persistenteCompativel(poder.efetiva, nomesDados, ataque)) automaticas.push(poder);
+      } catch (erro) {
+        // Habilidade ativa incompleta não deve impedir a rolagem.
+      }
+    }
+    return [...principais, ...automaticas];
+  }
+
+  function prepararSelecionadas(elementos) {
     const classe = ficha.querySelector('[name="classe"]').value;
     const subclasse = ficha.querySelector('[name="subclasse"]').value;
     const nivel = nivelPersonagem.value;
@@ -389,7 +408,33 @@
         : { dano: "", cura: "", bonusDano: 0, bonusCura: 0, temDano: false, temCura: false };
       equipamentosFicha.interpretarDano(configuracao.dano);
       equipamentosFicha.interpretarDano(configuracao.cura);
-      return { nome, custo: efetiva ? efetiva.custo : custo, efetiva, configuracao };
+      const ativa = interfaceHabilidades.estaAtiva(elemento);
+      return { nome, custo: ativa ? 0 : efetiva ? efetiva.custo : custo, efetiva, configuracao, ativa };
+    });
+  }
+
+  function tornarGuardavel(item, lados, valor) {
+    item.classList.add("dado-guardavel");
+    item.setAttribute("role", "button");
+    item.tabIndex = 0;
+    item.setAttribute("aria-pressed", "false");
+    item.title = "Clique para guardar este dado de Furtividade";
+    const guardar = () => {
+      if (item.getAttribute("aria-pressed") === "true") return;
+      if (furtividade.guardar({ lados, valor })) {
+        item.setAttribute("aria-pressed", "true");
+        item.title = "Dado guardado";
+      } else {
+        item.title = "Limite de 4 dados guardados atingido";
+        item.setAttribute("aria-live", "polite");
+        item.querySelector("span").textContent += " (limite de 4 dados guardados atingido)";
+      }
+    };
+    item.addEventListener("click", guardar);
+    item.addEventListener("keydown", (evento) => {
+      if (evento.key !== "Enter" && evento.key !== " ") return;
+      evento.preventDefault();
+      guardar();
     });
   }
 
@@ -441,10 +486,10 @@
     const sanidade = ficha.querySelector('[name="determinacao-atual"]');
     const sanidadeMaxima = ficha.querySelector('[name="determinacao-maxima"]');
     try {
-      poderes = prepararHabilidades(habilidades);
+      poderes = prepararHabilidades(habilidades, dados);
       const custoTotal = poderes.reduce((soma, poder) => soma + poder.custo, 0);
       if (!Number.isSafeInteger(custoTotal)) throw new Error("O custo total das habilidades é inválido.");
-      if (poderes.length) {
+      if (poderes.some((poder) => !poder.ativa)) {
         progressaoFicha.aplicarEfeitoRecurso(sanidade.value, sanidadeMaxima.value, 0, "dano");
         if (custoTotal > Number(sanidade.value)) throw new Error(`Sanidade insuficiente: são necessários ${custoTotal} PD.`);
         restanteSanidade = progressaoFicha.aplicarEfeitoRecurso(sanidade.value, sanidadeMaxima.value, custoTotal, "dano");
@@ -472,6 +517,7 @@
         const descricao = dado.lados === 2 ? "moeda" : `${quantidade}d${dado.lados}, dado ${indice}/${quantidade}`;
         texto.textContent = `${dado.nome} (${descricao}): ${valor}`;
         item.append(canvas, texto);
+        if (dado.nome === "Furtividade") tornarGuardavel(item, dado.lados, valor);
         lista.append(item);
         cenas.push({ canvas, lados: dado.lados, valor, grupo });
       }
@@ -524,7 +570,7 @@
     let danoHabilidades = 0;
     const parcelasDanoHabilidades = [];
     const atualizarTotalHabilidades = () => {
-      if (calculoAtaque) return;
+      if (calculoAtaque || !resultadoDano) return;
       resultadoDano.operacao.textContent = `${parcelasDanoHabilidades.join(" + ")} =`;
       resultadoDano.valor.textContent = danoHabilidades;
     };
@@ -546,7 +592,7 @@
       const secao = document.createElement("section");
       secao.className = "resultado-dano";
       const titulo = document.createElement("h3");
-      titulo.textContent = `${poder.nome} · ${poder.custo} PD`;
+      titulo.textContent = poder.ativa ? `${poder.nome} · persistente ativa · sem custo` : `${poder.nome} · ${poder.custo} PD`;
       secao.append(titulo);
       if (poder.efetiva) {
         equipamentosFicha.detalhesInformativos(poder.efetiva).forEach(([rotulo, valor]) => {
@@ -765,11 +811,17 @@
       conteudo.append(secaoDano);
       atualizarDano(false);
     }
+    if (dados.some((dado) => dado.nome === "Furtividade")) {
+      const dica = document.createElement("p");
+      dica.className = "dica-guardar-dado";
+      dica.textContent = "Clique em um dado de Furtividade para guardá-lo (até 4).";
+      conteudo.append(dica);
+    }
     conteudo.append(lista);
     mostrarResultado(conteudo);
     cenasAtuais = [...cenas, ...cenasHabilidades];
     cancelarAnimacao = window.animarDados3D(cenasAtuais, animacaoAtivada, { ficha, painel, area: areaDados });
-    if (poderes.length) {
+    if (restanteSanidade !== undefined) {
       sanidade.value = String(restanteSanidade);
       sanidade.dispatchEvent(new Event("input", { bubbles: true }));
     }

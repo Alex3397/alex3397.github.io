@@ -1,0 +1,154 @@
+{
+  "tipo": {
+    "id": "inoportuna",
+    "rotulo": "Inoportunas",
+    "nome": "Assimilações Inoportunas",
+    "naipe": "Espadas",
+    "simbolo": "♠"
+  },
+  "cartas": [
+    {
+      "id": "instavel",
+      "nome": "Instável",
+      "niveis": [
+        "-1 em Disciplina; oscilações da mutação podem gerar pequenos lapsos de foco.",
+        "-2 em Disciplina; ao falhar em um teste de Disciplina, perde 1 PD extra.",
+        "-3 em Disciplina; sofre -1 dado ao tentar manter concentração ou resistir a efeitos mentais/emocionais.",
+        "-4 em Disciplina; desconta Mente ou Emoção como penalidade em testes difíceis de Disciplina.",
+        "-5 em Disciplina; instabilidade severa faz o controle oscilar constantemente, exigindo teste ou gasto de PD para evitar perder o turno/ação."
+      ]
+    },
+    {
+      "id": "insegura",
+      "nome": "Insegura",
+      "niveis": [
+        "-1 em Carisma e Enganação; hesitação transparece em interações sociais.",
+        "-2 em Carisma e Enganação; ganha -1 dado ao tentar convencer, mentir ou liderar sob pressão.",
+        "-3 em Carisma e Enganação; sofre penalidade extra ao falar em público ou negociar com desconfiança.",
+        "-4 em Carisma e Enganação; desconta Emoção em testes sociais arriscados de Carisma ou Enganação.",
+        "-5 em Carisma e Enganação; insegurança aguda dificulta severamente persuadir ou blefar, podendo travar ações sociais críticas."
+      ]
+    },
+    {
+      "id": "desordenada",
+      "nome": "Desordenada",
+      "niveis": [
+        "-1 em Furtividade e Crime; movimentos ou passos pouco coordenados chamam atenção.",
+        "-2 em Furtividade e Crime; ganha -1 dado em ações que exigem precisão, silêncio ou execução limpa.",
+        "-3 em Furtividade e Crime; falhas em Furtividade ou Crime têm maior chance de gerar barulho, rastro ou complicação extra.",
+        "-4 em Furtividade e Crime; desconta Físico ou Mente em testes de Furtividade e Crime.",
+        "-5 em Furtividade e Crime; desorganização motora/mental torna ações furtivas ou técnicas extremamente arriscadas sem preparo extra."
+      ]
+    },
+    {
+      "id": "inquieta",
+      "nome": "Inquieta",
+      "niveis": [
+        "-1 em Disciplina e Furtividade; dificuldade para ficar parada ou aguardar sem agir.",
+        "-2 em Disciplina e Furtividade; ganha -1 dado em testes de espera, emboscada ou autocontrole.",
+        "-3 em Disciplina e Furtividade; a agitação constante dificulta o descanso pleno, reduzindo em 10 a recuperação de Vida ou PD.",
+        "-4 em Disciplina e Furtividade; desconta Emoção ou Mente ao tentar conter impulsos em cenas tensas.",
+        "-5 em Disciplina e Furtividade; inquietação extrema impede agir com cautela prolongada e pode forçar reações impulsivas na cena."
+      ]
+    },
+    {
+      "id": "desgastada",
+      "nome": "Desgastada",
+      "niveis": [
+        "-1 em Vigor e Atletismo; sensação de fadiga precoce.",
+        "-2 em Vigor e Atletismo, e -15 de Vida máxima; ganha -1 dado em esforços físicos prolongados.",
+        "-3 em Vigor e Atletismo, e -30 de Vida máxima; esforços físicos intensos custam 1 PD adicional.",
+        "-4 em Vigor e Atletismo, e -45 de Vida máxima; desconta Físico em testes de Vigor e Atletismo.",
+        "-5 em Vigor e Atletismo, e -60 de Vida máxima; desgaste corporal severo limita muito a resistência física e exige descanso redobrado."
+      ]
+    },
+    {
+      "id": "hedionda",
+      "nome": "Hedionda",
+      "niveis": [
+        "-1 em Carisma; aparência mutante causa estranhamento imediato.",
+        "-2 em Carisma e Intimidar; ganha -1 dado em interações sociais cordiais ou de confiança.",
+        "-3 em Carisma e Enganação; pessoas comuns reagem com medo, repulsa ou hostilidade inicial.",
+        "-4 em Carisma e Enganação; desconta Emoção em testes sociais onde a aparência importa.",
+        "-5 em Carisma; aspecto grotesco torna interações sociais diretas muito difíceis, exigindo disfarce, ocultação ou negociação forçada."
+      ]
+    },
+    {
+      "id": "sensivel",
+      "nome": "Sensível",
+      "niveis": [
+        "-1 em Vigor; maior sensibilidade a dor, impactos e estímulos bruscos.",
+        "-2 em Vigor; sofre +1 de dano extra ao ser atingida por ataques físicos ou perigos ambientais.",
+        "-3 em Vigor; sofre +2 de dano extra e ganha -1 dado para resistir a dor ou ferimentos.",
+        "-4 em Vigor; sofre +3 de dano extra e desconta Físico em testes para suportar dano.",
+        "-5 em Vigor; hipersensibilidade severa faz qualquer golpe ou impacto ser muito mais punitivo, exigindo cautela máxima."
+      ]
+    },
+    {
+      "id": "desfocada",
+      "nome": "Desfocada",
+      "niveis": [
+        "-1 em Percepção e Pontaria; visão ou foco oscilam em distâncias médias/longas.",
+        "-2 em Percepção e Pontaria; ganha -1 dado para notar detalhes distantes ou acertar disparos precisos.",
+        "-3 em Percepção e Pontaria; alvos em movimento ou em pouca luz impõem penalidade extra nos seus testes.",
+        "-4 em Percepção e Pontaria; desconta Mente em testes de Percepção e Pontaria.",
+        "-5 em Percepção e Pontaria; perda grave de foco visual/mental prejudica severamente observação e ataques à distância."
+      ]
+    },
+    {
+      "id": "calcificada",
+      "nome": "Calcificada",
+      "niveis": [
+        "-1 em Acrobacia; rigidez pontual em articulações ou tecidos.",
+        "-2 em Acrobacia e Atletismo; ganha -1 dado em movimentos ágeis, saltos ou manobras flexíveis.",
+        "-3 em Acrobacia e Atletismo; a rigidez dificulta esquivas rápidas e reduz sua mobilidade em terrenos irregulares.",
+        "-4 em Acrobacia e Atletismo; desconta Físico em testes que exijam flexibilidade ou agilidade.",
+        "-5 em Acrobacia e Atletismo; calcificação avançada enrijece fortemente o corpo, limitando movimentos rápidos e acrobáticos."
+      ]
+    },
+    {
+      "id": "involuntaria",
+      "nome": "Involuntária",
+      "niveis": [
+        "-1 em Pontaria; espasmos leves afetam a precisão em disparos ou ações à distância.",
+        "-2 em Pontaria e Disciplina; espasmos dificultam manter o foco ou a estabilidade em cenas tensas.",
+        "-3 em Pontaria e Disciplina; ganha -1 dado ao tentar controlar movimentos bruscos ou manter a concentração.",
+        "-4 em Pontaria e Disciplina; desconta Físico ou Mente em ações que exijam firmeza e autocontrole.",
+        "-5 em Pontaria e Disciplina; contrações involuntárias intensas podem fazer o corpo agir ou travar sem querer em momentos críticos."
+      ]
+    },
+    {
+      "id": "sudoripara",
+      "nome": "Sudorípara",
+      "niveis": [
+        "-1 em Vigor; suor excessivo acelera a perda de água e o desgaste físico.",
+        "-2 em Vigor e Pontaria; o suor ardente e o cansaço impõem -1 dado em esforços prolongados ou mira.",
+        "-3 em Vigor e Carisma; a desidratação e o estado físico/higiene penalizam interações próximas e resistência.",
+        "-4 em Vigor; desconta Físico em testes para suportar calor, esforço contínuo ou falta de hidratação.",
+        "-5 em Vigor; desregulação térmica severa torna ambientes quentes ou esforços longos muito mais desgastantes."
+      ]
+    },
+    {
+      "id": "atrofiada",
+      "nome": "Atrofiada",
+      "niveis": [
+        "-1 em Atletismo; perda de tônus e vigor muscular em ações físicas.",
+        "-2 em Atletismo e Vigor; ganha -1 dado em testes de força, deslocamento pesado ou resistência.",
+        "-3 em Atletismo e Vigor; em cenas longas ou combates estendidos, o cansaço físico pesa ainda mais nas jogadas.",
+        "-4 em Atletismo e Vigor; desconta Físico em testes físicos exigentes e reduz a reserva física na cena.",
+        "-5 em Atletismo e Vigor; atrofia acentuada limita drasticamente esforços físicos e impede realizar múltiplas ações físicas pesadas sem esforço extra."
+      ]
+    },
+    {
+      "id": "corroida",
+      "nome": "Corroída",
+      "niveis": [
+        "-1 em Animais e Vigor; odor metálico e irritação orgânica incomodam animais e desgastam o corpo.",
+        "-2 em Vigor e Disciplina; sinais de intoxicação/fadiga penalizam testes em cenas prolongadas.",
+        "-3 em Vigor e Metalurgia; o contato/desgaste metálico e a intoxicação prejudicam o manuseio de metais e a resistência.",
+        "-4 em Vigor; desconta Físico ou Mente em testes de resistência à intoxicação e ao desgaste contínuo.",
+        "-5 em Vigor; intoxicação avançada impõe penalidade constante em testes físicos/de resistência e exige recuperação cuidadosa."
+      ]
+    }
+  ]
+}

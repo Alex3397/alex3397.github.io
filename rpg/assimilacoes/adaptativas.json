@@ -1,0 +1,154 @@
+{
+  "tipo": {
+    "id": "adaptativa",
+    "rotulo": "Adaptativas",
+    "nome": "Assimilações Adaptativas",
+    "naipe": "Ouros",
+    "simbolo": "♦"
+  },
+  "cartas": [
+    {
+      "id": "anatomica",
+      "nome": "Anatômica",
+      "niveis": [
+        "+1 em Vigor e Luta; adaptações corporais leves aumentam sua resistência física (+15 de Vida).",
+        "+2 em Vigor e Luta, e +30 de Vida; ganha +1 dado em testes físicos de esforço ou combate próximo.",
+        "+3 em Vigor e Luta, e +45 de Vida; reduz em 1 o dano físico recebido de ataques diretos.",
+        "+4 em Vigor e Luta, e +60 de Vida; soma Físico em testes de Vigor e Luta.",
+        "+5 em Vigor e Luta, e +80 de Vida; corpo moldado para o combate permite ataques mais pesados e resistência superior a ferimentos."
+      ]
+    },
+    {
+      "id": "fisiologica",
+      "nome": "Fisiológica",
+      "niveis": [
+        "+1 em Vigor e Disciplina; metabolismo mais eficiente contra frio, calor e fome.",
+        "+2 em Vigor e Disciplina; ganha +1 dado para resistir a venenos, doenças, exaustão e ambientes extremos.",
+        "+3 em Vigor e Disciplina; recupera +15 de PD ou Vida extra em descansos/recuperações.",
+        "+4 em Vigor e Disciplina; soma Físico ou Mente em testes de Vigor e Disciplina contra desgaste.",
+        "+5 em Vigor e Disciplina; fisiologia otimizada permite sustentar esforços prolongados e anular 1 efeito negativo contínuo por cena."
+      ]
+    },
+    {
+      "id": "anfibia",
+      "nome": "Anfíbia",
+      "niveis": [
+        "+1 em Atletismo e Furtividade; desloca-se e nada com facilidade sem perder o fôlego rápido.",
+        "+2 em Atletismo e Furtividade; ganha +1 dado em ações na água, superfícies molhadas ou ambientes úmidos.",
+        "+3 em Atletismo e Furtividade; prende a respiração por muito mais tempo e move-se sem penalidade em áreas alagadas.",
+        "+4 em Atletismo e Furtividade; soma Físico em testes de Atletismo e Furtividade em meio aquático ou escorregadio.",
+        "+5 em Atletismo e Furtividade; agilidade anfíbia completa permite nadar/mover-se com velocidade total e emboscar a partir da água."
+      ]
+    },
+    {
+      "id": "reptil",
+      "nome": "Réptil",
+      "niveis": [
+        "+1 em Vigor e Furtividade; pele reforçada concede +1 de redução de dano físico.",
+        "+2 em Vigor e Furtividade; +2 de redução de dano físico e +1 dado para se esgueirar ou esperar imóvel.",
+        "+3 em Vigor e Furtividade; +3 de redução de dano físico e alta resistência a variações bruscas de temperatura.",
+        "+4 em Vigor e Furtividade; soma Físico à redução de dano/resistência em testes de Vigor e Furtividade.",
+        "+5 em Vigor e Furtividade; carapaça/pele reptiliana concede +5 de redução de dano e sangue-frio contra pânico ou intimidação."
+      ]
+    },
+    {
+      "id": "gisoles-vegetal",
+      "nome": "Gisoles/Vegetal",
+      "niveis": [
+        "+1 em Sobrevivência e Vigor; absorve melhor energia/nutrientes do ambiente natural.",
+        "+2 em Sobrevivência e Vigor; ganha +1 dado em testes de resistência física e sobrevivência em áreas com vegetação.",
+        "+3 em Sobrevivência e Vigor; recupera Vida ou PD extra quando passa tempo exposto à luz natural e à natureza.",
+        "+4 em Sobrevivência e Vigor; soma Físico ou Mente em testes de Sobrevivência e Vigor ligados ao ambiente.",
+        "+5 em Sobrevivência e Vigor; simbiose vegetal profunda confere alta resiliência, regeneração em cenários naturais e imunidade a toxinas comuns."
+      ]
+    },
+    {
+      "id": "fungi",
+      "nome": "Fungi",
+      "niveis": [
+        "+1 em Medicina e Sobrevivência; resistência natural a esporos, mofo e contaminações.",
+        "+2 em Medicina e Sobrevivência; ganha +1 dado para resistir a doenças, toxinas ou ambientes insalubres.",
+        "+3 em Medicina e Sobrevivência; identifica e neutraliza infecções ou substâncias nocivas com mais facilidade.",
+        "+4 em Medicina e Sobrevivência; soma Mente em testes de Medicina e Sobrevivência ligados a contágios/fungos.",
+        "+5 em Medicina e Sobrevivência; rede fúngica interna amplia sua percepção de perigos no ambiente e fortalece sua recuperação."
+      ]
+    },
+    {
+      "id": "primata",
+      "nome": "Primata",
+      "niveis": [
+        "+1 em Atletismo e Acrobacia.",
+        "+2 em Atletismo e Acrobacia; ganha +1 dado para escalar, saltar, equilibrar-se e manusear objetos com destreza.",
+        "+3 em Atletismo e Acrobacia; excelente coordenação permite usar mãos e pés com agilidade em terrenos verticais ou instáveis.",
+        "+4 em Atletismo e Acrobacia; soma Físico em testes de Atletismo e Acrobacia.",
+        "+5 em Atletismo e Acrobacia; mobilidade e destreza primata permitem manobras acrobáticas extremas e ataques ágeis de qualquer ângulo."
+      ]
+    },
+    {
+      "id": "cavalo",
+      "nome": "Cavalo",
+      "niveis": [
+        "+1 em Atletismo e Vigor; maior fôlego para correr e viajar longas distâncias.",
+        "+2 em Atletismo e Vigor; ganha +1 dado em testes de corrida, perseguição, resistência e deslocamento contínuo.",
+        "+3 em Atletismo e Vigor; mantém ritmo alto por muito mais tempo sem sofrer penalidade de cansaço.",
+        "+4 em Atletismo e Vigor; soma Físico em testes de Atletismo e Vigor ligados a velocidade e resistência.",
+        "+5 em Atletismo e Vigor; arrancada e resistência excepcionais permitem superar perseguições, cobrir grandes distâncias e impactar alvos em movimento."
+      ]
+    },
+    {
+      "id": "marinha",
+      "nome": "Marinha",
+      "niveis": [
+        "+1 em Atletismo e Sobrevivência em ambientes aquáticos ou costeiros.",
+        "+2 em Atletismo e Sobrevivência; ganha +1 dado para nadar, enfrentar correntezas e sobreviver no mar/rios.",
+        "+3 em Atletismo e Sobrevivência; excelente orientação e resistência em águas profundas ou tempestades.",
+        "+4 em Atletismo e Sobrevivência; soma Físico ou Mente em testes de Atletismo e Sobrevivência na água.",
+        "+5 em Atletismo e Sobrevivência; domínio completo do meio aquático permite deslocamento rápido, mergulhos longos e vantagem em conflitos na água."
+      ]
+    },
+    {
+      "id": "girafa",
+      "nome": "Girafa",
+      "niveis": [
+        "+1 em Percepção e Atletismo; alcance visual superior e passos amplos.",
+        "+2 em Percepção e Atletismo; ganha +1 dado para observar à distância, enxergar sobre obstáculos e avançar com passadas longas.",
+        "+3 em Percepção e Atletismo; identifica ameaças distantes antes do grupo e alcança pontos elevados com facilidade.",
+        "+4 em Percepção e Atletismo; soma Físico ou Mente em testes de Percepção e Atletismo.",
+        "+5 em Percepção e Atletismo; visão panorâmica aguçada e passada potente garantem vantagem de posicionamento e alerta precoce na cena."
+      ]
+    },
+    {
+      "id": "aguia",
+      "nome": "Águia",
+      "niveis": [
+        "+1 em Percepção e Pontaria.",
+        "+2 em Percepção e Pontaria; ganha +1 dado para mirar, avaliar distâncias e enxergar detalhes ao longe.",
+        "+3 em Percepção e Pontaria; ataques à distância ou de precisão ganham +2 de bônus de acerto/dano.",
+        "+4 em Percepção e Pontaria; soma Mente ou Físico em testes de Percepção e Pontaria.",
+        "+5 em Percepção e Pontaria; acuidade visual e precisão de rapina permitem acertar alvos distantes ou em movimento com margem mínima de erro."
+      ]
+    },
+    {
+      "id": "preguica",
+      "nome": "Preguiça",
+      "niveis": [
+        "+1 em Disciplina e Furtividade quando age com calma ou permanece imóvel/oculto.",
+        "+2 em Disciplina e Furtividade; ganha +1 dado para manter paciência, esperar o momento certo ou permanecer escondido.",
+        "+3 em Disciplina e Furtividade; economiza energia e PD quando não realiza ações bruscas, reduzindo desgaste em cenas longas.",
+        "+4 em Disciplina e Furtividade; soma Mente ou Emoção em testes de Disciplina e Furtividade pacientes/cautelosos.",
+        "+5 em Disciplina e Furtividade; controle absoluto da respiração e do ritmo torna você quase imperceptível e extremamente calmo sob pressão."
+      ]
+    },
+    {
+      "id": "capivara",
+      "nome": "Capivara",
+      "niveis": [
+        "+1 em Carisma e Sobrevivência; presença tranquila reduz tensões ao redor.",
+        "+2 em Carisma e Sobrevivência; ganha +1 dado para acalmar ânimos, conviver em grupos e sobreviver em áreas alagadas/florestais.",
+        "+3 em Carisma e Sobrevivência; facilita acordos, tréguas e convivência com aliados ou criaturas não agressivas.",
+        "+4 em Carisma e Sobrevivência; soma Emoção em testes de Carisma e Sobrevivência sociais/ambientais.",
+        "+5 em Carisma e Sobrevivência; serenidade contagiante acalma conflitos sociais na cena e reforça a estabilidade emocional do grupo."
+      ]
+    }
+  ]
+}
