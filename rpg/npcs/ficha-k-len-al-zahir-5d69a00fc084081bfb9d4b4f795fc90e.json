@@ -5,7 +5,7 @@
     "nome": "Kælen Al-Zahir",
     "nivel": "100",
     "classe": "Sayf",
-    "subclasse": "Á-zar"
+    "subclasse": "Azar"
   },
   "atributos": {
     "fisico": "20",
@@ -126,7 +126,7 @@
         "bonusCura": 0
       },
       "nome": "Golpe Incandescente",
-      "custo": "4 pd",
+      "custo": "6 pd",
       "descricao": "Faz suas tatuagens brilharem e transfere o calor para o fio da espada em um corte devastador."
     },
     {
@@ -157,7 +157,7 @@
         }
       },
       "nome": "Despertar Carmesim",
-      "custo": "8 pd",
+      "custo": "12 pd",
       "descricao": "Ativa os símbolos arcanos gravados na pele dos braços e pernas, aumentando a velocidade e o poder físico."
     },
     {
@@ -188,7 +188,7 @@
         "bonusCura": 0
       },
       "nome": "Imagem de Ifrit",
-      "custo": "12 pd",
+      "custo": "15 pd",
       "descricao": "Você rompe os selos de suas tatuagens, liberando uma tempestade de brasas e fumaça que molda uma cópia física e autônoma idêntica a você."
     }
   ],
