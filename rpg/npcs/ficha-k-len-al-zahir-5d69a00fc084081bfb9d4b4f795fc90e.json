@@ -39,7 +39,7 @@
     "vida-maxima": "740",
     "determinacao-atual": "760",
     "determinacao-maxima": "760",
-    "defesa": ""
+    "defesa": "25"
   },
   "dataLados": {
     "acrobacia": 20,
@@ -260,7 +260,28 @@
       "equipado": true,
       "itens": []
     },
-    "rig": null
+    "rig": {
+      "nome": "Stich Profi Stich Defense mod.2 plate carrier (Cleanup Crew)",
+      "descricao": "Classe própria: 3; placas padrão: None. Proteção própria: Stomach, Thorax, Back, Sides, Groin. Classe máxima usada na ficha: 3.",
+      "peso": 4,
+      "colunas": 5,
+      "linhas": 3,
+      "imagem": "imagens/mochilas/rigs/Rig (28).png",
+      "armaduraEmbutida": true,
+      "reducaoDano": 25,
+      "categoriaPeso": "normal",
+      "bonusPericias": 0,
+      "penalidades": [
+        "Tarkov (informativo): movimento -3%",
+        "Tarkov (informativo): giro -2%",
+        "Tarkov (informativo): ergonomia -1%"
+      ],
+      "equipado": true,
+      "itens": []
+    },
+    "recebimentosChao": [
+      "8bbc3f14-19b0-4b7e-a4e6-0d8ae8a434db"
+    ]
   },
   "retrato": "imagens/npcs/k-len-al-zahir-27f63d73cf250c51a9bd6531c9e579df619aa01c7626b56349e3acbbe035af0b.png",
   "fundo": null,
