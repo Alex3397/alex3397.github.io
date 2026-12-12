@@ -284,6 +284,8 @@ const assimilacoesFicha = (() => {
     }
 
     function desenhar() {
+      // O catálogo é carregado de forma assíncrona; a gaveta é redesenhada quando a ficha chama carregar().
+      if (!catalogo.CARTAS.length) return;
       if (filtro === "sorteadas" && !destacados.size) filtro = "todas";
       listaPossuidas.replaceChildren();
       if (!estado.cartas.length) listaPossuidas.append(criarElemento("p", "gaveta-vazio", "Nenhuma carta de Assimilação até agora."));
