@@ -31,10 +31,37 @@ test("o limiar de 50% de Determinação é atingido ao cruzar a metade gasta", (
   assert.equal(assimilacoes.limiarAtingido(3, 8, 10), false);
 });
 
-test("o teste de assimilação indica o(s) tipo(s) de maior resultado", () => {
-  const valores = [0.1, 0.9, 0.5];
-  const teste = assimilacoes.rolarTeste(() => valores.shift());
-  assert.equal(teste.resultados.length, 3);
-  assert.equal(teste.tipos.length, 1);
-  assert.equal(assimilacoes.rolarTeste(() => 0.5).tipos.length, 3);
+test("classifica cada dado como baixo, médio ou alto pela posição no dado", () => {
+  assert.equal(assimilacoes.classificarDado(1, 2), "baixa");
+  assert.equal(assimilacoes.classificarDado(2, 2), "alta");
+  assert.deepEqual([1, 2, 3, 4, 5, 6].map((valor) => assimilacoes.classificarDado(valor, 6)),
+    ["baixa", "baixa", "media", "media", "alta", "alta"]);
+  assert.throws(() => assimilacoes.classificarDado(7, 6));
+});
+
+test("o teste rola a quantidade de dados da ficha e mapeia faixas para tipos", () => {
+  const valores = [0, 0.5, 0.99, 0];
+  const rolagens = assimilacoes.rolarTeste([{ nome: "Emoção", lados: 8 }, { nome: "Aptidão", lados: 2 }], () => valores.shift());
+  assert.equal(rolagens.length, 4);
+  assert.deepEqual(rolagens.map((item) => item.tipo), ["inoportuna", "evolutiva", "adaptativa", "inoportuna"]);
+});
+
+test("a pilha usa todos os dados: baixos viram involuntárias e os demais cartas da pilha, com escolhas parciais", () => {
+  const tipos = { baixa: "inoportuna", media: "evolutiva", alta: "adaptativa" };
+  const monta = (faixas, possuidas = []) => assimilacoes.montarPilha(faixas.map((faixa) => ({ faixa, tipo: tipos[faixa] })), possuidas, Math.random);
+  const possuida = catalogo.CARTAS.find((carta) => carta.tipo === "evolutiva").id;
+  const pilha = monta(["baixa", "media", "alta", "media", "alta", "media"], [possuida]);
+  assert.equal(pilha.involuntarias.length, 1);
+  assert.equal(pilha.pilha.length, 10);
+  assert.equal(pilha.escolhas, 3);
+  const todas = [...pilha.involuntarias, ...pilha.pilha];
+  assert.equal(new Set(todas).size, todas.length);
+  assert.ok(!todas.includes(possuida));
+  assert.equal(monta(["media"]).escolhas, 1);
+  assert.equal(monta(["media"]).pilha.length, 2);
+  assert.equal(monta(["baixa", "baixa"]).escolhas, 0);
+  for (let dados = 2; dados <= 12; dados += 1) {
+    const { pilha: cartas, escolhas } = monta(Array(dados).fill("alta"));
+    assert.ok(escolhas >= 1 && escolhas < cartas.length);
+  }
 });

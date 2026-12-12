@@ -8,7 +8,7 @@
   <title>Ficha de Personagem Jogável | RPG</title>
   <link rel="stylesheet" href="../css/styles.css?v=18">
   <link rel="stylesheet" href="../css/ficha-rpg.css?v=106">
-  <link rel="stylesheet" href="../css/assimilacoes.css?v=1">
+  <link rel="stylesheet" href="../css/assimilacoes.css?v=3">
   <link rel="stylesheet" href="../css/inventario-ficha.css?v=20">
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -287,7 +287,7 @@
   <script src="../scripts/furtividade-guardados.js?v=1"></script>
   <script src="../scripts/assimilacoes-catalogo.js?v=2"></script>
   <script src="../scripts/assimilacoes-arte.js?v=1"></script>
-  <script src="../scripts/assimilacoes-ficha.js?v=2"></script>
+  <script src="../scripts/assimilacoes-ficha.js?v=6"></script>
   <script src="../scripts/equipamentos-ficha.js?v=27"></script>
   <script src="../scripts/inventario-ficha.js?v=13"></script>
   <script src="../scripts/interface-inventario.js?v=21"></script>
@@ -1093,7 +1093,16 @@
       atual: formFicha.querySelector('[name="determinacao-atual"]'),
       maximo: formFicha.querySelector('[name="determinacao-maxima"]'),
       aoAlterar: agendarSalvamentoFicha,
-      carregada: () => fichaCarregada
+      carregada: () => fichaCarregada,
+      fontes: () => ["emocao", "aptidao"].map((nome) => {
+        const botao = formFicha.querySelector(`[name="${nome}"]`);
+        return botao ? { nome: botao.dataset.nome, lados: Number(botao.value) } : null;
+      }).filter(Boolean),
+      animar: () => {
+        let preferencia = null;
+        try { preferencia = localStorage.getItem("ficha-rpg-animacao-dados"); } catch (erro) { /* usa o padrão do sistema */ }
+        return preferencia ? preferencia === "ativada" : !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      }
     });
 
     formFicha.addEventListener("input", agendarSalvamentoFicha);
