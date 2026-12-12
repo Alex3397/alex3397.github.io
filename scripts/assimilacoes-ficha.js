@@ -47,7 +47,8 @@ const assimilacoesFicha = (() => {
   }
 
   const FAIXA_TIPO = { baixa: "inoportuna", media: "evolutiva", alta: "adaptativa" };
-  const CARTAS_POR_DADO = 2;
+  const CARTAS_POR_DADO = 1;
+  const MAX_CARTAS_PILHA = 12;
   const quantidadeDados = (lados) => Math.floor(lados / 4) + 1;
 
   // Posição relativa do resultado no dado: até 25% é baixa, a partir de 75% é alta; o restante é média.
@@ -79,7 +80,8 @@ const assimilacoesFicha = (() => {
 
   // Cada dado gera cartas: baixos geram Inoportunas; médios e altos geram Evolutivas ou Adaptativas. Todas ficam
   // embaralhadas na mesma pilha, e o jogador escolhe às cegas metade (arredondada para cima) dos dados, nunca todas.
-  function montarPilha(rolagens, possuidas, aleatorio = Math.random) {
+  function montarPilha(todasRolagens, possuidas, aleatorio = Math.random) {
+    const rolagens = todasRolagens.slice(0, MAX_CARTAS_PILHA);
     const usadas = new Set(possuidas);
     const sortear = (tipo, quantidade) => {
       const sorteadas = embaralhar(catalogo.CARTAS.filter((carta) => carta.tipo === tipo && !usadas.has(carta.id)), aleatorio)
@@ -459,6 +461,7 @@ const assimilacoesFicha = (() => {
         });
         revelacoes.forEach(({ costas, id }) => revelar(costas, id));
         grupos.querySelectorAll(".carta-costas").forEach((costas) => costas.remove());
+        grupos.querySelector(".pilha-leque")?.classList.add("pilha-revelada");
         destacados = new Set(ganhas.map((id) => catalogo.porId(id).tipo));
         filtro = "sorteadas";
         resumoTeste.textContent = ganhas.length ? `Último teste: ${ganhas.map((id) => catalogo.porId(id).nome).join(", ")}.`
@@ -502,19 +505,6 @@ const assimilacoesFicha = (() => {
       if (!escolhas) finalizar();
     }
 
-    function exibirResultados(rolagens) {
-      resultadosTeste.replaceChildren(...rolagens.map((rolagem) => {
-        const dadosTipo = catalogo.TIPOS[rolagem.tipo];
-        const descricao = rolagem.lados === 2 ? "moeda" : `d${rolagem.lados} ${rolagem.indice}/${rolagem.total}`;
-        const item = criarElemento("li", `resultado-assimilacao resultado-${rolagem.tipo}`);
-        item.append(criarElemento("span", "resultado-naipe", dadosTipo.simbolo),
-          criarElemento("strong", "", `${rolagem.nome} (${descricao})`),
-          criarElemento("em", "", `${{ baixa: "baixa", media: "média", alta: "alta" }[rolagem.faixa]} → ${dadosTipo.rotulo}`),
-          criarElemento("span", "resultado-valor", String(rolagem.valor)));
-        return item;
-      }));
-    }
-
     function rolarEExibir() {
       const entradas = fontes().filter(({ lados }) => Number.isInteger(lados) && lados >= 2);
       if (!entradas.length) {
@@ -531,7 +521,6 @@ const assimilacoesFicha = (() => {
       const animado = Boolean(animar()) && typeof window !== "undefined" && typeof window.animarDados3D === "function";
       const mostrar = () => {
         if (minha !== rodada) return;
-        exibirResultados(rolagens);
         resumoTeste.textContent = "";
         montarPilhaVisual(montarPilha(rolagens, estado.cartas.map((carta) => carta.id), aleatorio));
       };

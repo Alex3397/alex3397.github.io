@@ -522,6 +522,21 @@
   margin-left: 0;
 }
 
+.pilha-leque.pilha-revelada {
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 8px 0;
+  overflow: visible;
+}
+
+.pilha-leque.pilha-revelada .carta-assimilacao {
+  --w: min(44%, 200px);
+  width: var(--w);
+  margin-left: 0;
+  transform: none;
+  box-shadow: 0 0 0 2px #fff1c7, 0 0 18px var(--moldura);
+}
+
 .carta-costas {
   --moldura: #e8c25c;
   --c1: #e8c25c;
@@ -580,8 +595,8 @@
   }
 
   .gaveta-cartas {
-    grid-template-columns: minmax(0, 320px);
-    justify-content: center;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
   }
 }
 
