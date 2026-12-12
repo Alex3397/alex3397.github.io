@@ -9467,6 +9467,24 @@
           "nome": "Kælen Al-Zahir"
         }
       ]
+    },
+    {
+      "id": "ffa992f1-57c1-452f-8fee-b7ac2108273a",
+      "tipo": "mochila",
+      "item": {
+        "nome": "T Bag",
+        "descricao": "Valores provisórios: o mestre pode ajustar este modelo.",
+        "peso": 0.8,
+        "colunas": 3,
+        "linhas": 3,
+        "imagem": "imagens/mochilas/costas/T Bag.png",
+        "itens": [],
+        "largura": 2,
+        "altura": 2
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
     }
   ]
 }
