@@ -285,7 +285,7 @@
   <script src="../scripts/simbolos-popups.js?v=13"></script>
   <script src="../scripts/habilidades-ficha.js?v=17"></script>
   <script src="../scripts/furtividade-guardados.js?v=1"></script>
-  <script src="../scripts/assimilacoes-catalogo.js?v=1"></script>
+  <script src="../scripts/assimilacoes-catalogo.js?v=2"></script>
   <script src="../scripts/assimilacoes-arte.js?v=1"></script>
   <script src="../scripts/assimilacoes-ficha.js?v=1"></script>
   <script src="../scripts/equipamentos-ficha.js?v=27"></script>
@@ -766,6 +766,9 @@
       }, {});
     }
 
+    const catalogoAssimilacoesPronto = assimilacoesCatalogo.carregar();
+    catalogoAssimilacoesPronto.catch(() => {});
+
     // Mantém o mesmo formato da ficha editável; ao alterar o esquema, atualize coleta, validação e carregamento em ambas.
     function coletarDadosFicha() {
       const dataLados = [...formFicha.querySelectorAll(".grade-atributos .dado-pericia, .grade-pericias .dado-pericia")]
@@ -1031,6 +1034,7 @@
         document.querySelector(".painel-progressao").inert = true;
         botoesAcaoFicha.inert = true;
         try {
+          await catalogoAssimilacoesPronto;
           const dados = JSON.parse(leitor.result);
           if (!validarDadosFicha(dados)) {
             mostrarStatusFicha("O arquivo não contém uma ficha válida ou usa uma versão incompatível.", "erro");
@@ -1057,6 +1061,7 @@
     }
 
     async function importarDoRepositorio(dados, origem) {
+      await catalogoAssimilacoesPronto;
       if (!validarDadosFicha(dados)) throw new Error("A ficha do repositório não corresponde ao formato esperado.");
       if (!progressao.podeSalvar() || !equipamentos.podeSalvar() || !interfaceHabilidades.podeSalvar()) throw new Error("Conclua a edição dos valores antes de importar.");
       formFicha.inert = true;
@@ -1221,6 +1226,7 @@
 
       mostrarStatusFicha("Carregando personagem...");
       try {
+        await catalogoAssimilacoesPronto;
         const dadosSalvos = await armazenamentoFichas.ler(chaveBanco);
         if (dadosSalvos) {
           if (!validarDadosFicha(dadosSalvos)) throw new Error("Os dados salvos da ficha são inválidos.");
