@@ -103,7 +103,7 @@ const assimilacoesFicha = (() => {
     return elemento;
   }
 
-  function criarArte(carta) {
+  function criarArteVetorial(carta) {
     const svg = document.createElementNS(SVG, "svg");
     svg.setAttribute("viewBox", "0 0 120 120");
     svg.setAttribute("class", "carta-arte");
@@ -111,6 +111,20 @@ const assimilacoesFicha = (() => {
     svg.setAttribute("focusable", "false");
     svg.innerHTML = arte.ilustracao(carta.id);
     return svg;
+  }
+
+  // Usa a versão WebP otimizada (gerada por scripts/gerar-arte-assimilacoes.js) e volta ao SVG se ela não carregar.
+  function criarArte(carta) {
+    const imagem = document.createElement("img");
+    imagem.className = "carta-arte";
+    imagem.alt = "";
+    imagem.setAttribute("aria-hidden", "true");
+    imagem.loading = "lazy";
+    imagem.decoding = "async";
+    imagem.draggable = false;
+    imagem.addEventListener("error", () => imagem.replaceWith(criarArteVetorial(carta)), { once: true });
+    imagem.src = `../rpg/imagens/assimilacoes/otimizados/${carta.id}.webp`;
+    return imagem;
   }
 
   function criarCarta(carta, nivelAtivo, aoNivel, aoVirar, iniciarVirada) {
@@ -204,11 +218,6 @@ const assimilacoesFicha = (() => {
     let limparDados = () => {};
     let rodada = 0;
 
-    const aba = criarElemento("button", "aba-gaveta-assimilacoes", "Assimilações");
-    aba.type = "button";
-    aba.setAttribute("aria-expanded", "false");
-    aba.setAttribute("aria-controls", "gaveta-assimilacoes");
-    aba.title = "Abrir gaveta de Assimilações (Alt + G ou deslize da borda direita)";
     const fundo = criarElemento("div", "gaveta-assimilacoes-fundo");
     fundo.hidden = true;
     const gaveta = criarElemento("aside", "gaveta-assimilacoes");
@@ -276,13 +285,13 @@ const assimilacoesFicha = (() => {
     // A área dos dados fica fora do conteúdo observado por dado-3d.js para evitar laços de mutação.
     dialogo.append(conteudoDialogo, areaDados);
 
-    raiz.append(aba, fundo, gaveta, dialogo);
+    raiz.append(fundo, gaveta, dialogo);
 
     const observador = typeof IntersectionObserver === "function"
       ? new IntersectionObserver((entradas) => entradas.forEach(({ target, isIntersecting }) => {
         const montar = montadores.get(target);
         if (montar) montar(isIntersecting);
-      }), { root: corpo, rootMargin: "1500px 0px" })
+      }), { root: corpo, rootMargin: "400px 0px" })
       : null;
 
     const nomesTipos = (tipos) => tipos.map((tipo) => `${catalogo.TIPOS[tipo].rotulo} (${catalogo.TIPOS[tipo].naipe} ${catalogo.TIPOS[tipo].simbolo})`).join(" e ");
@@ -375,7 +384,6 @@ const assimilacoesFicha = (() => {
       gaveta.inert = false;
       gaveta.classList.add("aberta");
       fundo.hidden = false;
-      aba.setAttribute("aria-expanded", "true");
       document.body.classList.add("gaveta-assimilacoes-aberta");
       fechar.focus({ preventScroll: true });
     }
@@ -386,10 +394,8 @@ const assimilacoesFicha = (() => {
       gaveta.classList.remove("aberta");
       gaveta.inert = true;
       fundo.hidden = true;
-      aba.setAttribute("aria-expanded", "false");
       document.body.classList.remove("gaveta-assimilacoes-aberta");
       if (origemFoco instanceof HTMLElement && document.contains(origemFoco)) origemFoco.focus({ preventScroll: true });
-      else aba.focus({ preventScroll: true });
     }
 
     function encerrarDados() {
@@ -470,6 +476,7 @@ const assimilacoesFicha = (() => {
         const leque = criarElemento("div", "pilha-leque");
         const botoes = ids.map((id, posicao) => {
           const costas = criarCostas(`Carta ${posicao + 1} de ${ids.length} da pilha, virada para baixo`);
+          costas.style.setProperty("--i", posicao);
           costas.addEventListener("click", () => {
             if (escolhidas.length >= escolhas) return;
             escolhidas.push(id);
@@ -484,6 +491,7 @@ const assimilacoesFicha = (() => {
           });
           return costas;
         });
+        leque.style.setProperty("--n", ids.length);
         leque.append(...botoes);
         const grupo = criarElemento("div", "pilha-grupo");
         grupo.append(criarElemento("h4", "", `Pilha de escolha: ${ids.length} cartas`), leque);
@@ -559,7 +567,6 @@ const assimilacoesFicha = (() => {
 
     atual.addEventListener("input", observar);
     atual.addEventListener("change", observar);
-    aba.addEventListener("click", () => (aberta ? fecharGaveta() : abrir()));
     fechar.addEventListener("click", fecharGaveta);
     fundo.addEventListener("click", fecharGaveta);
     testar.addEventListener("click", () => abrirTeste("Teste de Assimilação solicitado manualmente."));
