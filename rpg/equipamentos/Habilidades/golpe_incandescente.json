@@ -1,0 +1,27 @@
+{
+  "isDano": true,
+  "nome": "Golpe Incandescente",
+  "descricao": "Faz suas tatuagens brilharem e transfere o calor para o fio da espada em um corte devastador.",
+  "quantidadeDadosDano": 3,
+  "tipoDados": "d12",
+  "bonusDano": 4,
+  "efeito": "O alvo fica em Chamas (sofre 1d10 de dano no início do próximo turno).",
+  "duracao": "3 turnos",
+  "resistencia": {
+    "teste": "Físico + vigor ou acrobacia",
+    "dificuldade": 16
+  },
+  "bonusPericia": {
+    "nome": "Bruxaria",
+    "bonus": 4
+  },
+  "bonusAtributo": {
+    "nome": "Físico",
+    "bonus": 4
+  },
+  "isCura": false,
+  "quantidadeDadosCura": 0,
+  "bonusArmadura": 0,
+  "bonusCura": 0,
+  "custo": 4
+}
