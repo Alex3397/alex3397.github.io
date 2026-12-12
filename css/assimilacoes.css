@@ -217,6 +217,23 @@
   transform: rotateY(180deg);
 }
 
+.carta-assimilacao.virada .carta-frente {
+  visibility: hidden;
+  transition: visibility 0s 0.35s;
+}
+
+.carta-assimilacao:not(.virada) .carta-verso {
+  visibility: hidden;
+}
+
+.carta-verso {
+  transition: visibility 0s 0.35s;
+}
+
+.carta-assimilacao.virada .carta-verso {
+  transition-delay: 0s;
+}
+
 .carta-face {
   position: absolute;
   inset: 0;
@@ -342,6 +359,7 @@
 .carta-niveis {
   display: grid;
   flex: 1;
+  min-height: 0;
   gap: 1.8cqw;
   margin: 0;
   padding: 0 1cqw 0 0;
