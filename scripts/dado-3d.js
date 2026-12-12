@@ -447,6 +447,7 @@
         cena.contextoFicha.drawImage(cena.canvas, 0, 0);
         cena.renderizada = true;
       });
+      if (confinar && duracao && progressoAtual >= 1) cenas.forEach((cena) => { cena.imovel = true; });
       reposicionar();
       if (progressoAtual < 1) quadro = requestAnimationFrame(animar);
     }

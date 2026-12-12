@@ -111,7 +111,6 @@
   outline-offset: 3px;
 }
 
-.gaveta-dica,
 .gaveta-vazio,
 .gaveta-resumo-teste {
   margin: 0;
@@ -345,6 +344,9 @@
   padding: 0 1cqw 0 0;
   overflow-y: auto;
   list-style: none;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
   scrollbar-color: var(--moldura) transparent;
   scrollbar-width: thin;
 }
@@ -498,11 +500,11 @@
 
 .pilha-leque {
   --n: 1;
-  --w: clamp(56px, calc(80vw / (1 + (var(--n) - 1) * 0.38)), 130px);
+  --w: clamp(48px, min(calc(min(80vw, 500px) / (1 + (var(--n) - 1) * 0.38)), 22dvh), 130px);
   position: relative;
   display: flex;
   justify-content: center;
-  padding: 24px 0 8px;
+  padding: 24px 0 24px;
   overflow: hidden;
 }
 
@@ -575,6 +577,11 @@
 @media (max-width: 520px) {
   .gaveta-corpo {
     padding: 12px 12px 24px;
+  }
+
+  .gaveta-cartas {
+    grid-template-columns: minmax(0, 320px);
+    justify-content: center;
   }
 }
 
