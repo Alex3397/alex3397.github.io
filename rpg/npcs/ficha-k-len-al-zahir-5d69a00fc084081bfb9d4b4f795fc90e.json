@@ -248,7 +248,7 @@
       "colunas": 3,
       "linhas": 8,
       "imagem": "imagens/mochilas/costas/Hazard 4 Takedown.png",
-      "equipado": true,
+      "equipado": false,
       "itens": [
         {
           "tipo": "item",
