@@ -77,8 +77,8 @@ const assimilacoesFicha = (() => {
     return copia;
   }
 
-  // Cada dado gera cartas: baixos viram Inoportunas involuntárias; médios e altos colocam cartas Evolutivas ou
-  // Adaptativas na pilha. O jogador escolhe metade (arredondada para cima) dos dados com carta na pilha, nunca todas.
+  // Cada dado gera cartas: baixos geram Inoportunas; médios e altos geram Evolutivas ou Adaptativas. Todas ficam
+  // embaralhadas na mesma pilha, e o jogador escolhe às cegas metade (arredondada para cima) dos dados, nunca todas.
   function montarPilha(rolagens, possuidas, aleatorio = Math.random) {
     const usadas = new Set(possuidas);
     const sortear = (tipo, quantidade) => {
@@ -89,8 +89,8 @@ const assimilacoesFicha = (() => {
     };
     const involuntarias = rolagens.filter((rolagem) => rolagem.faixa === "baixa").flatMap(() => sortear("inoportuna", 1));
     const dadosDaPilha = rolagens.filter((rolagem) => rolagem.faixa !== "baixa");
-    const pilha = embaralhar(dadosDaPilha.flatMap((rolagem) => sortear(rolagem.tipo, CARTAS_POR_DADO)), aleatorio);
-    const escolhas = pilha.length < 2 ? pilha.length : Math.min(Math.ceil(dadosDaPilha.length / 2), pilha.length - 1);
+    const pilha = embaralhar([...involuntarias, ...dadosDaPilha.flatMap((rolagem) => sortear(rolagem.tipo, CARTAS_POR_DADO))], aleatorio);
+    const escolhas = pilha.length < 2 ? pilha.length : Math.min(Math.ceil(rolagens.length / 2), pilha.length - 1);
     return { involuntarias, pilha, escolhas };
   }
 
@@ -252,7 +252,7 @@ const assimilacoesFicha = (() => {
     tituloDialogo.id = "titulo-teste-assimilacao";
     const aviso = criarElemento("p", "menu-ficha-dialog-descricao");
     const explicacao = criarElemento("p", "menu-ficha-dialog-descricao",
-      "Rolam-se os dados de Emoção e Aptidão da ficha. Cada dado gera cartas: baixos geram Assimilações involuntárias (Inoportunas); médios e altos colocam Evolutivas e Adaptativas numa pilha, da qual você escolhe às cegas metade (arredondada para cima) dos dados da pilha.");
+      "Rolam-se os dados de Emoção e Aptidão da ficha. Cada dado gera cartas: baixos geram Assimilações Inoportunas; médios e altos geram Evolutivas e Adaptativas. Todas vão para uma só pilha, da qual você escolhe às cegas metade (arredondada para cima) dos dados — e pode ter o azar de pegar uma Inoportuna.");
     const palco = criarElemento("div", "palco-dados-assimilacao");
     palco.hidden = true;
     const areaDados = criarElemento("div", "area-dados-assimilacao");
@@ -416,11 +416,11 @@ const assimilacoesFicha = (() => {
       rolar.focus();
     }
 
-    function criarCostas(tipo, rotulo) {
-      const costas = criarElemento("button", `carta-assimilacao carta-${tipo} carta-costas`);
+    function criarCostas(rotulo) {
+      const costas = criarElemento("button", "carta-assimilacao carta-costas");
       costas.type = "button";
       costas.setAttribute("aria-label", rotulo);
-      costas.append(criarElemento("span", "carta-costas-simbolo", catalogo.TIPOS[tipo].simbolo));
+      costas.append(criarElemento("span", "carta-costas-simbolo", "✦"));
       return costas;
     }
 
@@ -436,7 +436,7 @@ const assimilacoesFicha = (() => {
     }
 
     // As cartas já estão sorteadas; o jogador escolhe às cegas e tudo é revelado ao terminar a última escolha.
-    function montarPilhaVisual({ involuntarias, pilha: ids, escolhas }) {
+    function montarPilhaVisual({ pilha: ids, escolhas }) {
       const escolhidas = [];
       const instrucao = criarElemento("p", "pilha-instrucao");
       instrucao.setAttribute("role", "status");
@@ -451,7 +451,7 @@ const assimilacoesFicha = (() => {
       };
 
       function finalizar() {
-        const ganhas = [...involuntarias, ...escolhidas];
+        const ganhas = [...escolhidas];
         ganhas.forEach((id) => {
           if (!estado.cartas.some((carta) => carta.id === id)) estado = adicionar(estado, id);
         });
@@ -472,22 +472,10 @@ const assimilacoesFicha = (() => {
         alterar();
       }
 
-      if (involuntarias.length) {
-        const leque = criarElemento("div", "pilha-leque");
-        involuntarias.forEach((id) => {
-          const costas = criarCostas("inoportuna", "Carta involuntária virada para baixo");
-          costas.disabled = true;
-          revelacoes.push({ costas, id });
-          leque.append(costas);
-        });
-        const grupo = criarElemento("div", "pilha-grupo");
-        grupo.append(criarElemento("h4", "", `Involuntárias (Inoportunas): ${involuntarias.length}`), leque);
-        grupos.append(grupo);
-      }
       if (ids.length) {
         const leque = criarElemento("div", "pilha-leque");
         const botoes = ids.map((id, posicao) => {
-          const costas = criarCostas(catalogo.porId(id).tipo, `Carta ${posicao + 1} de ${ids.length} da pilha, virada para baixo`);
+          const costas = criarCostas(`Carta ${posicao + 1} de ${ids.length} da pilha, virada para baixo`);
           costas.addEventListener("click", () => {
             if (escolhidas.length >= escolhas) return;
             escolhidas.push(id);
@@ -542,6 +530,10 @@ const assimilacoesFicha = (() => {
       const animado = Boolean(animar()) && typeof window !== "undefined" && typeof window.animarDados3D === "function";
       const mostrar = () => {
         if (minha !== rodada) return;
+        limparDados();
+        limparDados = () => {};
+        palco.hidden = true;
+        areaDados.hidden = true;
         exibirResultados(rolagens);
         resumoTeste.textContent = "Teste de Assimilação em andamento.";
         montarPilhaVisual(montarPilha(rolagens, estado.cartas.map((carta) => carta.id), aleatorio));
