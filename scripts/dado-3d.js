@@ -236,7 +236,7 @@
     }
   }
 
-  function posicionarDados(cenas, area, ficha, painel) {
+  function posicionarDados(cenas, area, ficha, painel, confinar) {
     // Distribui os dados na parte visível da ficha, evitando sobrepor o painel de resultados quando possível.
     const cartao = ficha.getBoundingClientRect();
     const esquerda = Math.max(0, cartao.left);
@@ -266,6 +266,7 @@
     const linhas = Math.ceil(cenas.length / colunas);
     const celula = tamanho;
     tamanho *= 0.76;
+    const limites = confinar ? { x0: esquerda, y0: topo, x1: direita, y1: base } : { x0: 0, y0: 0, x1: window.innerWidth, y1: window.innerHeight };
     const origemY = topo + (altura - linhas * celula) / 2;
     cenas.forEach((cena, indice) => {
       const linha = Math.floor(indice / colunas);
@@ -273,14 +274,17 @@
       const origemX = esquerda + (largura - quantidadeNaLinha * celula) / 2;
       const x = origemX + (indice % colunas) * celula + cena.posicaoX * (celula - tamanho);
       const y = origemY + linha * celula + cena.posicaoY * (celula - tamanho);
-      const limiteX = Math.max(0, window.innerWidth - tamanho);
-      const limiteY = Math.max(0, window.innerHeight - tamanho);
+      const minX = limites.x0;
+      const minY = limites.y0;
+      const limiteX = Math.max(minX, limites.x1 - tamanho);
+      const limiteY = Math.max(minY, limites.y1 - tamanho);
+      cena.limites = { minX, minY };
       if (cena.imovel) {
         cena.x = x;
         cena.y = y;
       } else if (cena.x === undefined) {
-        cena.x = cena.lado === 0 ? 0 : cena.lado === 1 ? limiteX : cena.entrada * limiteX;
-        cena.y = cena.lado === 2 ? limiteY : cena.entrada * limiteY;
+        cena.x = cena.lado === 0 ? minX : cena.lado === 1 ? limiteX : minX + cena.entrada * (limiteX - minX);
+        cena.y = cena.lado === 2 ? limiteY : minY + cena.entrada * (limiteY - minY);
         if (!painel.hidden) {
           if (cena.lado === 0 && painelRetangulo.left < tamanho && cena.y + tamanho > painelRetangulo.top) {
             cena.y = Math.max(0, painelRetangulo.top - tamanho);
@@ -291,8 +295,10 @@
           }
         }
       }
-      cena.x = Math.max(0, Math.min(limiteX, cena.x));
-      cena.y = Math.max(0, Math.min(limiteY, cena.y));
+      cena.x = Math.max(minX, Math.min(limiteX, cena.x));
+      cena.y = Math.max(minY, Math.min(limiteY, cena.y));
+      cena.limites.maxX = limiteX;
+      cena.limites.maxY = limiteY;
       cena.tamanho = tamanho;
       cena.canvasFicha.style.width = `${tamanho}px`;
       cena.canvasFicha.style.height = `${tamanho}px`;
@@ -313,14 +319,15 @@
         cena.y += cena.velocidadeY * dt;
         cena.velocidadeX *= amortecimento;
         cena.velocidadeY *= amortecimento;
-        const limiteX = Math.max(0, window.innerWidth - cena.tamanho);
-        const limiteY = Math.max(0, window.innerHeight - cena.tamanho);
-        if (cena.x < 0 || cena.x > limiteX) {
-          cena.x = Math.max(0, Math.min(limiteX, cena.x));
+        const { minX = 0, minY = 0, maxX = window.innerWidth - cena.tamanho, maxY = window.innerHeight - cena.tamanho } = cena.limites || {};
+        const limiteX = Math.max(minX, maxX);
+        const limiteY = Math.max(minY, maxY);
+        if (cena.x < minX || cena.x > limiteX) {
+          cena.x = Math.max(minX, Math.min(limiteX, cena.x));
           cena.velocidadeX *= -0.8;
         }
-        if (cena.y < 0 || cena.y > limiteY) {
-          cena.y = Math.max(0, Math.min(limiteY, cena.y));
+        if (cena.y < minY || cena.y > limiteY) {
+          cena.y = Math.max(minY, Math.min(limiteY, cena.y));
           cena.velocidadeY *= -0.8;
         }
         if (obstaculo && cena.x < obstaculo.right && cena.x + cena.tamanho > obstaculo.left
@@ -372,7 +379,7 @@
     }
   }
 
-  window.animarDados3D = (dados, comAnimacao, { area, ficha, painel, somenteDano = false }) => {
+  window.animarDados3D = (dados, comAnimacao, { area, ficha, painel, somenteDano = false, confinar = false }) => {
     const ladoInicial = Math.floor(Math.random() * 3);
     const cenas = dados.map((dado, indice) => ({
       ...dado,
@@ -409,7 +416,7 @@
     let ultimoInstante;
     let quadro;
     let progressoAtual = duracao ? 0 : 1;
-    const reposicionar = () => posicionarDados(cenas, area, ficha, painel);
+    const reposicionar = () => posicionarDados(cenas, area, ficha, painel, confinar);
     const observadorTamanho = new ResizeObserver(reposicionar);
     observadorTamanho.observe(ficha);
     observadorTamanho.observe(ficha.parentElement);
