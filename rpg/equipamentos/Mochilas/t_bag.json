@@ -4,5 +4,7 @@
   "peso": 0.8,
   "colunas": 3,
   "linhas": 3,
+  "largura": 2,
+  "altura": 2,
   "imagem": "imagens/mochilas/costas/T Bag.png"
 }
