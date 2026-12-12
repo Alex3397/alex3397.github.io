@@ -168,12 +168,11 @@ const progressaoClasses = (() => {
   };
 
   const arquetipos = {
-    guerreiro: "marcial", lutador: "marcial", atirador: "marcial", sayf: "marcial", a-zar: "místico",
-    druida: "mistico", necromante: "mistico", coveiro: "mistico",
-    ocultista: "mistico", elementalista: "mistico", "rememorista": "mistico",
-    boticaria: "suporte", boticario: "suporte", ferreiro: "suporte",
-    medico: "suporte", bardo: "suporte", engenheiro: "suporte", "alquimista": "suporte"
+    marcial: ["guerreiro", "lutador", "atirador", "sayf"],
+    mistico: ["azar", "druida", "necromante", "coveiro", "ocultista", "elementalista", "rememorista"],
+    suporte: ["boticaria", "boticario", "ferreiro", "medico", "bardo", "engenheiro", "alquimista"]
   };
+
   const efeitos = {
     "circulo de raizes": { 40: "Inimigos presos rolam um dado a menos para escapar." },
     "sombrinha escarlate": { 10: "Protege um aliado adjacente.", 20: "1d6 de redução elemental/climática.",
@@ -231,10 +230,11 @@ const progressaoClasses = (() => {
     return Object.prototype.hasOwnProperty.call(dados, chave) ? dados[chave] : null;
   }
 
-  function arquetipo(nome) {
+   function arquetipo(nome) {
     const chave = normalizarClasse(nome);
-    return Object.prototype.hasOwnProperty.call(arquetipos, chave) ? arquetipos[chave] : null;
+    return Object.keys(arquetipos).find((tipo) => arquetipos[tipo].includes(chave)) || null;
   }
+
 
   function focos(classe, subclasse) {
     return [classe, subclasse].map(arquetipo).filter(Boolean);
