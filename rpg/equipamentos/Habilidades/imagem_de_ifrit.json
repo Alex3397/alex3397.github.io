@@ -1,0 +1,27 @@
+{
+  "efeito": "Invoca um clone autônomo a até 3m com todos os seus Atributos, Perícias, Defesa, metade da sua Vida máxima e uma cópia ígnea da sua espada. Ele age no seu turno, lutando sozinho ou coordenando ataques com você. No início de cada turno seguinte, você deve passar em um teste de Bruxaria (para sustentar a forma) e um de Disciplina (para subjugar a vontade da entidade). Em caso de falha a entidade adquire autonomía completa, seus objetivos são desconhecidos.",
+  "nome": "Imagem de Ifrit",
+  "descricao": "Você rompe os selos de suas tatuagens, liberando uma tempestade de brasas e fumaça que molda uma cópia física e autônoma idêntica a você.",
+  "duracao": "A cena",
+  "resistencia": {
+    "teste": "Bruxaria e Disciplina",
+    "dificuldade": 25
+  },
+  "bonusPericia": {
+    "nome": "Bruxaria",
+    "bonus": 4
+  },
+  "bonusAtributo": {
+    "nome": "Emoção",
+    "bonus": 4
+  },
+  "isDano": false,
+  "isCura": false,
+  "quantidadeDadosDano": 0,
+  "quantidadeDadosCura": 0,
+  "tipoDados": "",
+  "bonusArmadura": 0,
+  "bonusDano": 0,
+  "bonusCura": 0,
+  "custo": 12
+}
