@@ -8,9 +8,9 @@
     "subclasse": "Alquimista"
   },
   "atributos": {
-    "fisico": "16",
+    "fisico": "20",
     "mente": "20",
-    "emocao": "18"
+    "emocao": "20"
   },
   "pericias": {
     "acrobacia": "20",
@@ -23,10 +23,10 @@
     "disciplina": "14",
     "enganacao": "16",
     "furtividade": "18",
-    "inspecionar": "8",
-    "intimidar": "10",
-    "intuicao": "14",
-    "luta": "6",
+    "inspecionar": "18",
+    "intimidar": "20",
+    "intuicao": "20",
+    "luta": "20",
     "medicina": "20",
     "metalurgia": "20",
     "percepcao": "20",
@@ -35,10 +35,10 @@
     "vigor": "20"
   },
   "recursos": {
-    "vida-atual": "688",
-    "vida-maxima": "688",
-    "determinacao-atual": "652",
-    "determinacao-maxima": "662",
+    "vida-atual": "740",
+    "vida-maxima": "740",
+    "determinacao-atual": "678",
+    "determinacao-maxima": "688",
     "defesa": "60"
   },
   "dataLados": {
@@ -52,19 +52,19 @@
     "disciplina": 14,
     "enganacao": 16,
     "furtividade": 18,
-    "inspecionar": 8,
-    "intimidar": 10,
-    "intuicao": 14,
-    "luta": 6,
+    "inspecionar": 18,
+    "intimidar": 20,
+    "intuicao": 20,
+    "luta": 20,
     "medicina": 20,
     "metalurgia": 20,
     "percepcao": 20,
     "pontaria": 20,
     "sobrevivencia": 20,
     "vigor": 20,
-    "fisico": 16,
+    "fisico": 20,
     "mente": 20,
-    "emocao": 18
+    "emocao": 20
   },
   "habilidades": [
     {
