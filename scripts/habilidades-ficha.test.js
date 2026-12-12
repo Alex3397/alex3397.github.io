@@ -365,3 +365,13 @@ test("ajusta a largura de valores não editáveis, inclusive quando estão vazio
   assert.equal(classe.parentElement.dataset.arquetipo, undefined);
   assert.equal(subclasse.parentElement.dataset.arquetipo, "mistico");
 });
+
+test("habilidade persistente ativa só se aplica a rolagens compatíveis", () => {
+  const furtiva = { persistente: true, bonusPericia: { nome: "Furtividade ou Crime", bonus: 2 } };
+  assert.equal(habilidades.persistenteCompativel(furtiva, ["Crime"], false), true);
+  assert.equal(habilidades.persistenteCompativel(furtiva, ["Luta"], true), false);
+  assert.equal(habilidades.persistenteCompativel({ persistente: true, isDano: true }, ["Luta"], true), true);
+  assert.equal(habilidades.persistenteCompativel({ ...furtiva, persistente: false }, ["Crime"], false), false);
+  assert.equal(habilidades.custoPersistente({ custo: "3" }), 3);
+  assert.throws(() => habilidades.custoPersistente({ custo: "passiva" }));
+});

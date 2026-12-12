@@ -21,7 +21,25 @@ const habilidadesFicha = (() => {
     return resultados.filter(Boolean);
   }
 
-  return { normalizarNome, arquivosPorNome, buscarDiretamente };
+  // Uma habilidade persistente ativa só entra em rolagens ligadas ao seu bônus de perícia/atributo ou, se causar dano, a ataques.
+  function persistenteCompativel(efetiva, nomesDados, ataque) {
+    if (!efetiva || efetiva.persistente !== true) return false;
+    const rolados = new Set(nomesDados.map(normalizarNome));
+    const combina = ["bonusPericia", "bonusAtributo"].some((campo) => {
+      const bonus = efetiva[campo];
+      return bonus && String(bonus.nome || "").split(/\s+ou\s+/i).some((nome) => rolados.has(normalizarNome(nome)));
+    });
+    return combina || Boolean(ataque && efetiva.isDano);
+  }
+
+  function custoPersistente(efetiva) {
+    const bruto = efetiva && efetiva.custo;
+    const texto = String(bruto ?? "").trim();
+    if (!/^\d+$/.test(texto) || !Number.isSafeInteger(Number(texto))) throw new Error("O custo da habilidade é inválido.");
+    return Number(texto);
+  }
+
+  return { normalizarNome, arquivosPorNome, buscarDiretamente, persistenteCompativel, custoPersistente };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = habilidadesFicha;
@@ -44,6 +62,7 @@ function criarInterfaceHabilidades(lista, jogavel) {
   // Os detalhes acompanham cada elemento sem impedir sua remoção; o resumo manual continua disponível offline.
   const detalhesPorElemento = new WeakMap();
   const detalhesConsultados = new WeakMap();
+  const habilidadesAtivas = new WeakSet();
   const apiPasta = "https://api.github.com/repos/Alex3397/alex3397.github.io/contents/rpg/equipamentos/Habilidades";
   const api = `${apiPasta}?ref=master`;
   const base = "https://raw.githubusercontent.com/Alex3397/alex3397.github.io/master/rpg/equipamentos/Habilidades/";
@@ -149,7 +168,7 @@ function criarInterfaceHabilidades(lista, jogavel) {
       isCura: "Cura", quantidadeDadosDano: "Dados de dano", quantidadeDadosCura: "Dados de cura",
       tipoDados: "Tipo de dado", bonusArmadura: "Bônus de armadura", bonusDano: "Bônus de dano",
       bonusCura: "Bônus de cura", efeito: "Efeito", duracao: "Duração",
-      bonusPericia: "Bônus de perícia", bonusAtributo: "Bônus de atributo"
+      bonusPericia: "Bônus de perícia", bonusAtributo: "Bônus de atributo", persistente: "Persistente (cena inteira)"
     };
     Object.entries(nomes).forEach(([chave, rotulo]) => {
       const valor = dados[chave];
@@ -177,6 +196,88 @@ function criarInterfaceHabilidades(lista, jogavel) {
     });
   }
 
+  function definirAtiva(elemento, ativa) {
+    if (ativa) habilidadesAtivas.add(elemento);
+    else habilidadesAtivas.delete(elemento);
+    if (elemento.classList) elemento.classList.toggle("habilidade-ativa", ativa);
+    if (elemento.dataset) elemento.dataset.ativa = String(ativa);
+  }
+
+  function pontosDeterminacao(elemento) {
+    const ficha = elemento.closest(".cartao-ficha");
+    return {
+      atual: ficha.querySelector('[name="determinacao-atual"]'),
+      maximo: ficha.querySelector('[name="determinacao-maxima"]')
+    };
+  }
+
+  // Desconta o custo da Determinação atual; falha sem alterar nada quando faltam pontos.
+  function cobrarDeterminacao(elemento, custo) {
+    const { atual, maximo } = pontosDeterminacao(elemento);
+    progressaoFicha.aplicarEfeitoRecurso(atual.value, maximo.value, 0, "dano");
+    if (custo > Number(atual.value)) throw new Error(`Determinação insuficiente: são necessários ${custo} PD.`);
+    atual.value = String(progressaoFicha.aplicarEfeitoRecurso(atual.value, maximo.value, custo, "dano"));
+    atual.dispatchEvent(new Event("input", { bubbles: true }));
+    return Number(atual.value);
+  }
+
+  function exibirAcoesPersistente(elemento, efetiva) {
+    if (!jogavel || !efetiva || efetiva.persistente !== true) return;
+    const nome = campos(elemento).nome.value.trim();
+    const bloco = document.createElement("div");
+    bloco.className = "acoes-persistente";
+    const aviso = document.createElement("p");
+    aviso.className = "detalhe-habilidade detalhe-habilidade-amplo";
+    aviso.setAttribute("role", "status");
+    const alternar = document.createElement("button");
+    const manter = document.createElement("button");
+    [alternar, manter].forEach((botao) => {
+      botao.type = "button";
+      botao.className = "menu-ficha-dialog-confirmar";
+    });
+    function atualizar() {
+      const ativa = habilidadesAtivas.has(elemento);
+      alternar.textContent = ativa ? "Desativar na cena" : "Ativar na cena";
+      manter.textContent = "Manter ativa";
+      manter.hidden = !ativa;
+    }
+    function executar(acao) {
+      try {
+        const custo = habilidadesFicha.custoPersistente(efetiva);
+        aviso.textContent = acao(custo);
+      } catch (erro) {
+        if (!(erro instanceof progressaoFicha.ErroRecurso) && !/^(Determinação|O custo)/.test(erro.message)) throw erro;
+        aviso.textContent = `Não foi possível concluir: ${erro.message}`;
+      }
+      atualizar();
+    }
+    alternar.addEventListener("click", () => executar((custo) => {
+      if (habilidadesAtivas.has(elemento)) {
+        definirAtiva(elemento, false);
+        elemento.dispatchEvent(new Event("input", { bubbles: true }));
+        return `${nome} foi desativada.`;
+      }
+      const restante = cobrarDeterminacao(elemento, custo);
+      // Guarda os detalhes consultados para que os bônus continuem valendo após recarregar a ficha.
+      if (!detalhesPorElemento.get(elemento)) {
+        const consultados = detalhesConsultados.get(elemento);
+        if (consultados) detalhesPorElemento.set(elemento, structuredClone(consultados));
+      }
+      definirAtiva(elemento, true);
+      elemento.dispatchEvent(new Event("input", { bubbles: true }));
+      return `${nome} ativada: ${custo} PD gastos. Determinação atual: ${restante}.`;
+    }));
+    manter.addEventListener("click", () => executar((custo) => {
+      const restante = cobrarDeterminacao(elemento, custo);
+      return `${nome} mantida: ${custo} PD gastos. Determinação atual: ${restante}.`;
+    }));
+    atualizar();
+    const custoTexto = (() => { try { return `${habilidadesFicha.custoPersistente(efetiva)} PD`; } catch { return "custo inválido"; } })();
+    aviso.textContent = `Habilidade persistente: dura a cena inteira. Ativar e manter custam ${custoTexto} cada.`;
+    bloco.append(aviso, alternar, manter);
+    conteudo.append(bloco);
+  }
+
   async function abrirDetalhes(elemento) {
     const entradas = campos(elemento);
     if (document.body.classList.contains("ficha-npc-valores-ocultos")
@@ -195,8 +296,12 @@ function criarInterfaceHabilidades(lista, jogavel) {
         ficha.querySelector('[name="subclasse"]').value, ficha.querySelector('[name="nivel"]').value,
         { ...dados, custo: valorCusto });
     };
+    const mostrar = (efetiva) => {
+      exibirDetalhes(efetiva);
+      exibirAcoesPersistente(elemento, efetiva);
+    };
     titulo.textContent = nome || "Habilidade";
-    exibirDetalhes(aplicarProgressao(manual));
+    mostrar(aplicarProgressao(manual));
     status.textContent = "";
     simbolosPopups.sortear(dialogo);
     dialogo.showModal();
@@ -204,7 +309,7 @@ function criarInterfaceHabilidades(lista, jogavel) {
     const detalhes = detalhesPorElemento.get(elemento);
     // Só reutiliza detalhes salvos quando ainda pertencem à habilidade atualmente nomeada.
     if (detalhes && habilidadesFicha.normalizarNome(detalhes.nome) === habilidadesFicha.normalizarNome(nome)) {
-      exibirDetalhes(aplicarProgressao({ ...detalhes, custo: manual.custo || detalhes.custo, resumo: manual.descricao !== detalhes.descricao ? manual.descricao : "" }));
+      mostrar(aplicarProgressao({ ...detalhes, custo: manual.custo || detalhes.custo, resumo: manual.descricao !== detalhes.descricao ? manual.descricao : "" }));
       return;
     }
     if (!nome) return;
@@ -215,7 +320,7 @@ function criarInterfaceHabilidades(lista, jogavel) {
       if (habilidadesFicha.normalizarNome(dados.nome) === habilidadesFicha.normalizarNome(nome)) {
         detalhesConsultados.set(elemento, dados);
       }
-      exibirDetalhes(aplicarProgressao({ ...dados, custo: manual.custo || dados.custo, resumo: manual.descricao !== dados.descricao ? manual.descricao : "" }));
+      mostrar(aplicarProgressao({ ...dados, custo: manual.custo || dados.custo, resumo: manual.descricao !== dados.descricao ? manual.descricao : "" }));
       status.textContent = aviso;
     } catch (erro) {
       if (atual === requisicao) status.textContent = `Não foi possível carregar os detalhes: ${erro.message}`;
@@ -303,7 +408,8 @@ function criarInterfaceHabilidades(lista, jogavel) {
     ["bonusCura", "Bônus de cura", "number"], ["efeito", "Efeito", "text"], ["duracao", "Duração", "text"],
     ["resistencia.teste", "Teste de resistência", "text"], ["resistencia.dificuldade", "Dificuldade", "number"],
     ["bonusPericia.nome", "Perícia", "text"], ["bonusPericia.bonus", "Bônus da perícia", "number"],
-    ["bonusAtributo.nome", "Atributo", "text"], ["bonusAtributo.bonus", "Bônus do atributo", "number"]
+    ["bonusAtributo.nome", "Atributo", "text"], ["bonusAtributo.bonus", "Bônus do atributo", "number"],
+    ["persistente", "Persistente (dura a cena inteira; exige manutenção em PD)", "checkbox"]
   ];
 
   function preencherEditor(elemento, dados) {
@@ -369,6 +475,7 @@ function criarInterfaceHabilidades(lista, jogavel) {
           else dados[campo] = valor;
         });
         detalhesPorElemento.set(elemento, dados);
+        if (dados.persistente !== true) definirAtiva(elemento, false);
         elemento.dispatchEvent(new Event("input", { bubbles: true }));
         detalhes.close();
       }
@@ -432,7 +539,10 @@ function criarInterfaceHabilidades(lista, jogavel) {
 
   return {
     preparar,
+    estaAtiva: (elemento) => habilidadesAtivas.has(elemento),
+    listarAtivas: () => [...lista.querySelectorAll(".poder")].filter((elemento) => habilidadesAtivas.has(elemento)),
     carregar: (elemento, dados) => {
+      if (dados.ativa === true && dados.detalhes?.persistente === true) definirAtiva(elemento, true);
       if (dados.detalhes && typeof dados.detalhes === "object" && !Array.isArray(dados.detalhes)) {
         detalhesPorElemento.set(elemento, dados.detalhes);
         preencherEditor(elemento, dados.detalhes);
@@ -451,8 +561,8 @@ function criarInterfaceHabilidades(lista, jogavel) {
     },
     coletar: (elemento) => {
       const detalhes = detalhesPorElemento.get(elemento);
-      return detalhes && habilidadesFicha.normalizarNome(detalhes.nome || "") === habilidadesFicha.normalizarNome(campos(elemento).nome.value)
-        ? { detalhes } : {};
+      const valido = detalhes && habilidadesFicha.normalizarNome(detalhes.nome || "") === habilidadesFicha.normalizarNome(campos(elemento).nome.value);
+      return { ...(valido ? { detalhes } : {}), ...(valido && habilidadesAtivas.has(elemento) ? { ativa: true } : {}) };
     },
     detalhesParaRolagem: (elemento) => {
       const nome = habilidadesFicha.normalizarNome(campos(elemento).nome.value);

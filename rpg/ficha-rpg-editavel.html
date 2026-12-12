@@ -227,7 +227,11 @@
   <script src="../scripts/fundo-ficha.js?v=1"></script>
   <script src="../scripts/metadados-ficha.js?v=3"></script>
   <script src="../scripts/simbolos-popups.js?v=13"></script>
-  <script src="../scripts/habilidades-ficha.js?v=16"></script>
+  <script src="../scripts/habilidades-ficha.js?v=17"></script>
+  <script src="../scripts/furtividade-guardados.js?v=1"></script>
+  <script src="../scripts/assimilacoes-catalogo.js?v=1"></script>
+  <script src="../scripts/assimilacoes-arte.js?v=1"></script>
+  <script src="../scripts/assimilacoes-ficha.js?v=1"></script>
   <script src="../scripts/equipamentos-ficha.js?v=27"></script>
   <script src="../scripts/inventario-ficha.js?v=13"></script>
   <script src="../scripts/interface-inventario.js?v=21"></script>
@@ -486,6 +490,8 @@
     const chaveEdicao = idLocal || `remoto:${fichaNPC ? "npc:" : ""}${arquivoPersonagem}`;
     let fichaPronta = false;
     let retratoBase64 = null;
+    // Dados exclusivos da ficha jogável preservados para que a edição não os apague.
+    let dadosJogaveis = {};
     let origemRepositorio = null;
     let temporizadorSalvamento;
     let filaSalvamento = Promise.resolve();
@@ -537,6 +543,7 @@
         })),
         equipamentos: equipamentos.coletar(),
         inventario: inventario.coletar(),
+        ...dadosJogaveis,
         retrato: retratoBase64,
         fundo: fundo.obter(),
         origemRepositorio
@@ -590,9 +597,13 @@
           && typeof habilidade.nome === "string"
           && typeof habilidade.custo === "string"
           && typeof habilidade.descricao === "string"
+          && (habilidade.ativa === undefined || habilidade.ativa === true)
           && (habilidade.detalhes === undefined
             || (ehObjeto(habilidade.detalhes) && typeof habilidade.detalhes.nome === "string"));
       })) return false;
+
+      if (!furtividadeGuardados.valido(dados.furtividadeGuardados)) return false;
+      if (!assimilacoesFicha.valido(dados.assimilacoes)) return false;
 
       return retratoFicha.valido(dados.retrato) && fundoFicha.valido(dados.fundo);
     }
@@ -646,6 +657,10 @@
       recriarHabilidades(dados.habilidades);
       equipamentos.carregar(dados.equipamentos, dados.inventario?.rig);
       inventario.carregar(dados.inventario);
+      dadosJogaveis = {
+        ...(dados.furtividadeGuardados !== undefined ? { furtividadeGuardados: dados.furtividadeGuardados } : {}),
+        ...(dados.assimilacoes !== undefined ? { assimilacoes: dados.assimilacoes } : {})
+      };
       atualizarPreviewRetrato(dados.retrato);
       fundo.atualizar(dados.fundo);
       indicadoresEstado.atualizar();
@@ -754,6 +769,7 @@
       recriarHabilidades(Array.from({ length: 4 }, () => ({ nome: "", custo: "", descricao: "" })));
       equipamentos.carregar(undefined);
       inventario.carregar(undefined);
+      dadosJogaveis = {};
       atualizarPreviewRetrato(null);
       fundo.atualizar(null);
       ajustarNomePersonagem();
