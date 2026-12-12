@@ -165,7 +165,7 @@
 
 .gaveta-cartas {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
   gap: 16px;
 }
 
@@ -177,7 +177,7 @@
 
 .carta-reserva {
   width: 100%;
-  aspect-ratio: 5 / 7;
+  aspect-ratio: 5 / 8;
   border-radius: 12px;
   background: rgba(255, 255, 255, 0.04);
 }
@@ -197,7 +197,7 @@
   --fundo-b: #170509;
   position: relative;
   width: 100%;
-  aspect-ratio: 5 / 7;
+  aspect-ratio: 5 / 8;
   border-radius: 12px;
   perspective: 1100px;
   container-type: inline-size;
@@ -407,7 +407,7 @@
 
 .carta-nivel p {
   margin: 0;
-  font-size: clamp(10px, 4.2cqw, 13px);
+  font-size: clamp(11px, 4.4cqw, 14px);
   line-height: 1.3;
 }
 
@@ -472,7 +472,7 @@
 
 /* Dados 3D e pilha de escolha */
 .palco-dados-assimilacao {
-  min-height: 170px;
+  min-height: 240px;
   border: 1px dashed rgba(223, 192, 108, 0.35);
   border-radius: 6px;
   background: rgba(0, 0, 0, 0.25);
@@ -531,8 +531,9 @@
 
 .pilha-leque .carta-assimilacao,
 .pilha-grupo .carta-assimilacao {
-  flex: 0 1 120px;
-  min-width: 80px;
+  flex: 1 1 220px;
+  max-width: 280px;
+  min-width: 180px;
 }
 
 .carta-costas {

@@ -251,9 +251,7 @@ const assimilacoesFicha = (() => {
     const tituloDialogo = criarElemento("h2", "", "Teste de Assimilação");
     tituloDialogo.id = "titulo-teste-assimilacao";
     const aviso = criarElemento("p", "menu-ficha-dialog-descricao");
-    const explicacao = criarElemento("p", "menu-ficha-dialog-descricao",
-      "Rolam-se os dados de Emoção e Aptidão da ficha. Cada dado gera cartas: baixos geram Assimilações Inoportunas; médios e altos geram Evolutivas e Adaptativas. Todas vão para uma só pilha, da qual você escolhe às cegas metade (arredondada para cima) dos dados — e pode ter o azar de pegar uma Inoportuna.");
-    const palco = criarElemento("div", "palco-dados-assimilacao");
+        const palco = criarElemento("div", "palco-dados-assimilacao");
     palco.hidden = true;
     const areaDados = criarElemento("div", "area-dados-assimilacao");
     areaDados.setAttribute("aria-hidden", "true");
@@ -274,7 +272,7 @@ const assimilacoesFicha = (() => {
     acoesDialogo.append(rolar, concluir, abrirSemTeste);
     const pilha = criarElemento("section", "pilha-assimilacao");
     pilha.hidden = true;
-    conteudoDialogo.append(fecharDialogo, tituloDialogo, aviso, explicacao, palco, painelOculto, resultadosTeste, pilha, acoesDialogo);
+    conteudoDialogo.append(fecharDialogo, tituloDialogo, aviso, palco, painelOculto, resultadosTeste, pilha, acoesDialogo);
     // A área dos dados fica fora do conteúdo observado por dado-3d.js para evitar laços de mutação.
     dialogo.append(conteudoDialogo, areaDados);
 
@@ -284,7 +282,7 @@ const assimilacoesFicha = (() => {
       ? new IntersectionObserver((entradas) => entradas.forEach(({ target, isIntersecting }) => {
         const montar = montadores.get(target);
         if (montar) montar(isIntersecting);
-      }), { root: corpo, rootMargin: "500px 0px" })
+      }), { root: corpo, rootMargin: "1500px 0px" })
       : null;
 
     const nomesTipos = (tipos) => tipos.map((tipo) => `${catalogo.TIPOS[tipo].rotulo} (${catalogo.TIPOS[tipo].naipe} ${catalogo.TIPOS[tipo].simbolo})`).join(" e ");
@@ -293,14 +291,13 @@ const assimilacoesFicha = (() => {
       aoAlterar();
     }
 
-    // Cada slot reserva a altura da carta e só monta o conteúdo pesado (3D e SVG) enquanto está perto da área visível.
+    // Cada slot reserva a altura da carta e monta o conteúdo pesado (3D e SVG) antecipadamente ao se aproximar da área visível e o mantém montado.
     function criarSlot(carta, possuida) {
       const slot = criarElemento("div", "carta-slot");
       const reserva = criarElemento("div", "carta-reserva");
       slot.append(reserva);
       montadores.set(slot, (visivel) => {
         if (visivel && !slot.querySelector(".carta-assimilacao")) slot.replaceChildren(...montarSlot(carta, possuida));
-        else if (!visivel && slot.querySelector(".carta-assimilacao")) slot.replaceChildren(reserva);
       });
       if (observador) observador.observe(slot);
       else montadores.get(slot)(true);
@@ -456,10 +453,7 @@ const assimilacoesFicha = (() => {
           if (!estado.cartas.some((carta) => carta.id === id)) estado = adicionar(estado, id);
         });
         revelacoes.forEach(({ costas, id }) => revelar(costas, id));
-        grupos.querySelectorAll(".carta-costas").forEach((costas) => {
-          costas.classList.add("carta-descartada");
-          costas.disabled = true;
-        });
+        grupos.querySelectorAll(".carta-costas").forEach((costas) => costas.remove());
         destacados = new Set(ganhas.map((id) => catalogo.porId(id).tipo));
         filtro = "sorteadas";
         resumoTeste.textContent = ganhas.length ? `Último teste: ${ganhas.map((id) => catalogo.porId(id).nome).join(", ")}.`
@@ -530,10 +524,6 @@ const assimilacoesFicha = (() => {
       const animado = Boolean(animar()) && typeof window !== "undefined" && typeof window.animarDados3D === "function";
       const mostrar = () => {
         if (minha !== rodada) return;
-        limparDados();
-        limparDados = () => {};
-        palco.hidden = true;
-        areaDados.hidden = true;
         exibirResultados(rolagens);
         resumoTeste.textContent = "Teste de Assimilação em andamento.";
         montarPilhaVisual(montarPilha(rolagens, estado.cartas.map((carta) => carta.id), aleatorio));
@@ -547,7 +537,7 @@ const assimilacoesFicha = (() => {
           canvas.height = 120;
           return { canvas, lados, valor, grupo: 0 };
         });
-        limparDados = window.animarDados3D(cenas, animado, { ficha: palco, painel: painelOculto, area: areaDados });
+        limparDados = window.animarDados3D(cenas, animado, { ficha: palco, painel: painelOculto, area: areaDados, confinar: true });
       }
       if (animado) setTimeout(mostrar, 1900);
       else mostrar();
