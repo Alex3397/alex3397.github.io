@@ -315,24 +315,6 @@
           "x": 2,
           "y": 1,
           "rotacao": false
-        },
-        {
-          "tipo": "mochila",
-          "item": {
-            "nome": "T Bag",
-            "descricao": "Valores provisórios: o mestre pode ajustar este modelo.",
-            "peso": 0.8,
-            "colunas": 3,
-            "linhas": 3,
-            "imagem": "imagens/mochilas/costas/T Bag.png",
-            "itens": [],
-            "largura": 2,
-            "altura": 2
-          },
-          "quantidade": 1,
-          "x": 0,
-          "y": 2,
-          "rotacao": false
         }
       ]
     },
