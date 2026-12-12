@@ -9286,8 +9286,11 @@
         "altura": 3,
         "imagem": "imagens/armadura/pernas/Ocultista Leve.png"
       },
-      "reservado": null,
-      "retirado": false,
+      "reservado": {
+        "id": "local-5d69a00fc084081bfb9d4b4f795fc90e:be6da5df-9b73-415c-a805-732b6ca2aae1",
+        "nome": "Kælen Al-Zahir"
+      },
+      "retirado": true,
       "marcacoes": [
         {
           "id": "local-5d69a00fc084081bfb9d4b4f795fc90e:be6da5df-9b73-415c-a805-732b6ca2aae1",
