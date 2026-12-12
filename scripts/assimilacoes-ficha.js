@@ -46,11 +46,51 @@ const assimilacoesFicha = (() => {
     return cruzou || (anterior - atual) * 2 >= maximo;
   }
 
-  // Um d6 por tipo; vencem os tipos com o maior resultado (empates resultam em mais de um tipo).
-  function rolarTeste(aleatorio = Math.random) {
-    const resultados = ORDEM_TIPOS.map((tipo) => ({ tipo, valor: Math.floor(aleatorio() * 6) + 1 }));
-    const maior = Math.max(...resultados.map((item) => item.valor));
-    return { resultados, tipos: resultados.filter((item) => item.valor === maior).map((item) => item.tipo) };
+  const FAIXA_TIPO = { baixa: "inoportuna", media: "evolutiva", alta: "adaptativa" };
+  const CANDIDATAS_POR_PILHA = 3;
+  const quantidadeDados = (lados) => Math.floor(lados / 4) + 1;
+
+  // Posição relativa do resultado no dado: até 25% é baixa, a partir de 75% é alta; o restante é média.
+  function classificarDado(valor, lados) {
+    if (!Number.isInteger(lados) || lados < 2 || !Number.isInteger(valor) || valor < 1 || valor > lados) {
+      throw new Error("Resultado de dado inválido.");
+    }
+    const posicao = (valor - 1) / (lados - 1);
+    return posicao <= 0.25 ? "baixa" : posicao >= 0.75 ? "alta" : "media";
+  }
+
+  // Cada fonte ({ nome, lados }) vem da ficha e rola a mesma quantidade de dados usada nas demais rolagens.
+  function rolarTeste(fontes, aleatorio = Math.random) {
+    return fontes.flatMap(({ nome, lados }) => Array.from({ length: quantidadeDados(lados) }, (_, indice) => {
+      const valor = Math.floor(aleatorio() * lados) + 1;
+      const faixa = classificarDado(valor, lados);
+      return { nome, lados, valor, faixa, tipo: FAIXA_TIPO[faixa], indice: indice + 1, total: quantidadeDados(lados) };
+    }));
+  }
+
+  function embaralhar(lista, aleatorio) {
+    const copia = [...lista];
+    for (let i = copia.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(aleatorio() * (i + 1));
+      [copia[i], copia[j]] = [copia[j], copia[i]];
+    }
+    return copia;
+  }
+
+  // Baixas viram Inoportunas involuntárias; médias e altas formam pilhas de Evolutivas e Adaptativas para o jogador escolher.
+  function montarPilha(rolagens, possuidas, aleatorio = Math.random) {
+    const usadas = new Set(possuidas);
+    const sortear = (tipo, quantidade) => {
+      const sorteadas = embaralhar(catalogo.CARTAS.filter((carta) => carta.tipo === tipo && !usadas.has(carta.id)), aleatorio)
+        .slice(0, quantidade).map((carta) => carta.id);
+      sorteadas.forEach((id) => usadas.add(id));
+      return sorteadas;
+    };
+    const involuntarias = rolagens.filter((rolagem) => rolagem.faixa === "baixa").flatMap(() => sortear("inoportuna", 1));
+    const escolhas = rolagens.filter((rolagem) => rolagem.faixa !== "baixa")
+      .map((rolagem) => ({ tipo: rolagem.tipo, candidatas: sortear(rolagem.tipo, CANDIDATAS_POR_PILHA) }))
+      .filter((escolha) => escolha.candidatas.length > 0);
+    return { involuntarias, escolhas };
   }
 
   const SVG = "http://www.w3.org/2000/svg";
@@ -150,7 +190,7 @@ const assimilacoesFicha = (() => {
   }
 
   // Cria a gaveta lateral, o modal de teste e liga a observação da Determinação.
-  function criar({ raiz, atual, maximo, aoAlterar, carregada = () => true, aleatorio = Math.random }) {
+  function criar({ raiz, atual, maximo, aoAlterar, carregada = () => true, aleatorio = Math.random, fontes = () => [], animar = () => true }) {
     let estado = vazio();
     let ultimo = Number(atual.value);
     let destacados = new Set();
@@ -159,6 +199,9 @@ const assimilacoesFicha = (() => {
     let origemFoco = null;
     let inicioToque = null;
     const viradas = new Set();
+    const montadores = new Map();
+    let limparDados = () => {};
+    let rodada = 0;
 
     const aba = criarElemento("button", "aba-gaveta-assimilacoes", "Assimilações");
     aba.type = "button";
@@ -208,7 +251,14 @@ const assimilacoesFicha = (() => {
     tituloDialogo.id = "titulo-teste-assimilacao";
     const aviso = criarElemento("p", "menu-ficha-dialog-descricao");
     const explicacao = criarElemento("p", "menu-ficha-dialog-descricao",
-      "Rola-se 1d6 para cada tipo. O maior resultado indica de qual tipo o jogador deve puxar ou escolher cartas; empates indicam mais de um tipo.");
+      "Rolam-se os dados de Emoção e Aptidão da ficha. Resultados baixos geram Assimilações involuntárias (Inoportunas); médios geram pilhas de Evolutivas e altos, de Adaptativas, das quais você escolhe uma carta às cegas.");
+    const palco = criarElemento("div", "palco-dados-assimilacao");
+    palco.hidden = true;
+    const areaDados = criarElemento("div", "area-dados-assimilacao");
+    areaDados.setAttribute("aria-hidden", "true");
+    areaDados.hidden = true;
+    const painelOculto = criarElemento("div");
+    painelOculto.hidden = true;
     const resultadosTeste = criarElemento("ul", "resultados-assimilacao");
     resultadosTeste.setAttribute("role", "status");
     resultadosTeste.setAttribute("aria-live", "polite");
@@ -221,10 +271,20 @@ const assimilacoesFicha = (() => {
     const abrirSemTeste = criarElemento("button", "menu-ficha-dialog-cancelar", "Abrir gaveta");
     abrirSemTeste.type = "button";
     acoesDialogo.append(rolar, concluir, abrirSemTeste);
-    conteudoDialogo.append(fecharDialogo, tituloDialogo, aviso, explicacao, resultadosTeste, acoesDialogo);
-    dialogo.append(conteudoDialogo);
+    const pilha = criarElemento("section", "pilha-assimilacao");
+    pilha.hidden = true;
+    conteudoDialogo.append(fecharDialogo, tituloDialogo, aviso, explicacao, palco, painelOculto, resultadosTeste, pilha, acoesDialogo);
+    // A área dos dados fica fora do conteúdo observado por dado-3d.js para evitar laços de mutação.
+    dialogo.append(conteudoDialogo, areaDados);
 
     raiz.append(aba, fundo, gaveta, dialogo);
+
+    const observador = typeof IntersectionObserver === "function"
+      ? new IntersectionObserver((entradas) => entradas.forEach(({ target, isIntersecting }) => {
+        const montar = montadores.get(target);
+        if (montar) montar(isIntersecting);
+      }), { root: corpo, rootMargin: "500px 0px" })
+      : null;
 
     const nomesTipos = (tipos) => tipos.map((tipo) => `${catalogo.TIPOS[tipo].rotulo} (${catalogo.TIPOS[tipo].naipe} ${catalogo.TIPOS[tipo].simbolo})`).join(" e ");
 
@@ -232,8 +292,21 @@ const assimilacoesFicha = (() => {
       aoAlterar();
     }
 
+    // Cada slot reserva a altura da carta e só monta o conteúdo pesado (3D e SVG) enquanto está perto da área visível.
     function criarSlot(carta, possuida) {
       const slot = criarElemento("div", "carta-slot");
+      const reserva = criarElemento("div", "carta-reserva");
+      slot.append(reserva);
+      montadores.set(slot, (visivel) => {
+        if (visivel && !slot.querySelector(".carta-assimilacao")) slot.replaceChildren(...montarSlot(carta, possuida));
+        else if (!visivel && slot.querySelector(".carta-assimilacao")) slot.replaceChildren(reserva);
+      });
+      if (observador) observador.observe(slot);
+      else montadores.get(slot)(true);
+      return slot;
+    }
+
+    function montarSlot(carta, possuida) {
       const existente = estado.cartas.find((item) => item.id === carta.id);
       const chaveVirada = `${possuida ? "p" : "c"}:${carta.id}`;
       const elemento = criarCarta(carta, (nivel) => Boolean(existente && existente.niveis.includes(nivel)), (nivel, ativo) => {
@@ -264,8 +337,7 @@ const assimilacoesFicha = (() => {
         desenhar();
         alterar();
       });
-      slot.append(elemento, acao);
-      return slot;
+      return [elemento, acao];
     }
 
     function desenharFiltros() {
@@ -287,6 +359,8 @@ const assimilacoesFicha = (() => {
       // O catálogo é carregado de forma assíncrona; a gaveta é redesenhada quando a ficha chama carregar().
       if (!catalogo.CARTAS.length) return;
       if (filtro === "sorteadas" && !destacados.size) filtro = "todas";
+      if (observador) observador.disconnect();
+      montadores.clear();
       listaPossuidas.replaceChildren();
       if (!estado.cartas.length) listaPossuidas.append(criarElemento("p", "gaveta-vazio", "Nenhuma carta de Assimilação até agora."));
       estado.cartas.forEach(({ id }) => listaPossuidas.append(criarSlot(catalogo.porId(id), true)));
@@ -320,9 +394,20 @@ const assimilacoesFicha = (() => {
       else aba.focus({ preventScroll: true });
     }
 
+    function encerrarDados() {
+      rodada += 1;
+      limparDados();
+      limparDados = () => {};
+      palco.hidden = true;
+      areaDados.hidden = true;
+    }
+
     function abrirTeste(mensagem) {
+      encerrarDados();
       aviso.textContent = mensagem;
       resultadosTeste.replaceChildren();
+      pilha.replaceChildren();
+      pilha.hidden = true;
       rolar.hidden = false;
       concluir.hidden = true;
       if (typeof simbolosPopups !== "undefined") simbolosPopups.sortear(dialogo);
@@ -330,26 +415,151 @@ const assimilacoesFicha = (() => {
       rolar.focus();
     }
 
-    function rolarEExibir() {
-      const teste = rolarTeste(aleatorio);
-      resultadosTeste.replaceChildren(...teste.resultados.map(({ tipo, valor }) => {
-        const dadosTipo = catalogo.TIPOS[tipo];
-        const vencedor = teste.tipos.includes(tipo);
-        const item = criarElemento("li", `resultado-assimilacao resultado-${tipo}${vencedor ? " resultado-vencedor" : ""}`);
+    function criarCostas(tipo, rotulo) {
+      const costas = criarElemento("button", `carta-assimilacao carta-${tipo} carta-costas`);
+      costas.type = "button";
+      costas.setAttribute("aria-label", rotulo);
+      costas.append(criarElemento("span", "carta-costas-simbolo", catalogo.TIPOS[tipo].simbolo));
+      return costas;
+    }
+
+    function revelar(costas, id) {
+      const carta = catalogo.porId(id);
+      const elemento = criarCarta(carta, (nivel) => estado.cartas.some((item) => item.id === id && item.niveis.includes(nivel)),
+        (nivel, ativo) => {
+          estado = definirNivel(estado, id, nivel, ativo);
+          alterar();
+        }, () => {}, false);
+      elemento.classList.add("carta-revelada");
+      costas.replaceWith(elemento);
+    }
+
+    // As cartas já estão sorteadas; o jogador escolhe às cegas e tudo é revelado ao terminar a última escolha.
+    function montarPilhaVisual({ involuntarias, escolhas }) {
+      const escolhidas = new Array(escolhas.length).fill(null);
+      const instrucao = criarElemento("p", "pilha-instrucao");
+      instrucao.setAttribute("role", "status");
+      instrucao.setAttribute("aria-live", "polite");
+      const grupos = criarElemento("div", "pilha-grupos");
+      const revelacoes = [];
+      const atualizar = () => {
+        const faltam = escolhidas.filter((id) => id === null).length;
+        instrucao.textContent = faltam
+          ? `Escolha ${faltam} ${faltam === 1 ? "carta" : "cartas"} nas pilhas viradas para baixo.`
+          : "Todas as escolhas feitas.";
+      };
+
+      function finalizar() {
+        const novas = [];
+        const ganhas = [...involuntarias, ...escolhidas];
+        ganhas.forEach((id) => {
+          if (!estado.cartas.some((carta) => carta.id === id)) {
+            estado = adicionar(estado, id);
+            novas.push(id);
+          }
+        });
+        revelacoes.forEach(({ costas, id }) => revelar(costas, id));
+        grupos.querySelectorAll(".carta-costas").forEach((costas) => {
+          costas.classList.add("carta-descartada");
+          costas.disabled = true;
+        });
+        destacados = new Set(ganhas.map((id) => catalogo.porId(id).tipo));
+        filtro = "sorteadas";
+        resumoTeste.textContent = ganhas.length ? `Último teste: ${ganhas.map((id) => catalogo.porId(id).nome).join(", ")}.`
+          : "Último teste: nenhuma carta nova.";
+        instrucao.textContent = ganhas.length ? `Cartas reveladas: ${ganhas.length}.` : "Nenhuma carta nova neste teste.";
+        statusGaveta.textContent = instrucao.textContent;
+        concluir.hidden = false;
+        concluir.focus();
+        desenhar();
+        alterar();
+      }
+
+      if (involuntarias.length) {
+        const leque = criarElemento("div", "pilha-leque");
+        involuntarias.forEach((id) => {
+          const costas = criarCostas("inoportuna", "Carta involuntária virada para baixo");
+          costas.disabled = true;
+          revelacoes.push({ costas, id });
+          leque.append(costas);
+        });
+        const grupo = criarElemento("div", "pilha-grupo");
+        grupo.append(criarElemento("h4", "", `Involuntárias (Inoportunas): ${involuntarias.length}`), leque);
+        grupos.append(grupo);
+      }
+      escolhas.forEach((escolha, indice) => {
+        const tipo = catalogo.TIPOS[escolha.tipo];
+        const leque = criarElemento("div", "pilha-leque");
+        const botoes = escolha.candidatas.map((id, posicao) => {
+          const costas = criarCostas(escolha.tipo, `${tipo.nome}: carta ${posicao + 1} de ${escolha.candidatas.length}, virada para baixo`);
+          costas.addEventListener("click", () => {
+            if (escolhidas[indice] !== null) return;
+            escolhidas[indice] = id;
+            botoes.forEach((outro) => { outro.disabled = true; });
+            costas.classList.add("carta-escolhida");
+            revelacoes.push({ costas, id });
+            atualizar();
+            if (escolhidas.every((valor) => valor !== null)) finalizar();
+          });
+          return costas;
+        });
+        leque.append(...botoes);
+        const grupo = criarElemento("div", "pilha-grupo");
+        grupo.append(criarElemento("h4", "", `${tipo.nome} ${tipo.simbolo}: escolha 1`), leque);
+        grupos.append(grupo);
+      });
+      pilha.replaceChildren(instrucao, grupos);
+      pilha.hidden = false;
+      atualizar();
+      if (!escolhas.length) finalizar();
+    }
+
+    function exibirResultados(rolagens) {
+      resultadosTeste.replaceChildren(...rolagens.map((rolagem) => {
+        const dadosTipo = catalogo.TIPOS[rolagem.tipo];
+        const descricao = rolagem.lados === 2 ? "moeda" : `d${rolagem.lados} ${rolagem.indice}/${rolagem.total}`;
+        const item = criarElemento("li", `resultado-assimilacao resultado-${rolagem.tipo}`);
         item.append(criarElemento("span", "resultado-naipe", dadosTipo.simbolo),
-          criarElemento("strong", "", `${dadosTipo.nome} (${dadosTipo.naipe})`),
-          criarElemento("span", "resultado-valor", String(valor)));
-        if (vencedor) item.append(criarElemento("em", "", "Tipo sorteado"));
+          criarElemento("strong", "", `${rolagem.nome} (${descricao})`),
+          criarElemento("em", "", `${{ baixa: "baixa", media: "média", alta: "alta" }[rolagem.faixa]} → ${dadosTipo.rotulo}`),
+          criarElemento("span", "resultado-valor", String(rolagem.valor)));
         return item;
       }));
-      resultadosTeste.append(criarElemento("li", "resultado-resumo", `Resultado: puxe ou escolha cartas ${teste.tipos.length > 1 ? "dos tipos" : "do tipo"} ${nomesTipos(teste.tipos)}.`));
-      destacados = new Set(teste.tipos);
-      filtro = teste.tipos.length === 1 ? teste.tipos[0] : "sorteadas";
-      resumoTeste.textContent = `Último teste: ${nomesTipos(teste.tipos)}.`;
+    }
+
+    function rolarEExibir() {
+      const entradas = fontes().filter(({ lados }) => Number.isInteger(lados) && lados >= 2);
+      if (!entradas.length) {
+        resultadosTeste.replaceChildren(criarElemento("li", "resultado-resumo", "Não foi possível ler Emoção e Aptidão na ficha."));
+        return;
+      }
+      encerrarDados();
+      const minha = rodada;
+      const rolagens = rolarTeste(entradas, aleatorio);
       rolar.hidden = true;
-      concluir.hidden = false;
-      concluir.focus();
-      desenhar();
+      resultadosTeste.replaceChildren();
+      pilha.replaceChildren();
+      pilha.hidden = true;
+      const animado = Boolean(animar()) && typeof window !== "undefined" && typeof window.animarDados3D === "function";
+      const mostrar = () => {
+        if (minha !== rodada) return;
+        exibirResultados(rolagens);
+        resumoTeste.textContent = "Teste de Assimilação em andamento.";
+        montarPilhaVisual(montarPilha(rolagens, estado.cartas.map((carta) => carta.id), aleatorio));
+      };
+      if (typeof window !== "undefined" && typeof window.animarDados3D === "function") {
+        palco.hidden = false;
+        areaDados.hidden = false;
+        const cenas = rolagens.map(({ lados, valor }) => {
+          const canvas = document.createElement("canvas");
+          canvas.width = 120;
+          canvas.height = 120;
+          return { canvas, lados, valor, grupo: 0 };
+        });
+        limparDados = window.animarDados3D(cenas, animado, { ficha: palco, painel: painelOculto, area: areaDados });
+      }
+      if (animado) setTimeout(mostrar, 1900);
+      else mostrar();
     }
 
     // O ajuste manual do campo (evento confiável) só é avaliado ao confirmar a edição, não a cada tecla.
@@ -382,6 +592,7 @@ const assimilacoesFicha = (() => {
       abrir();
     });
     fecharDialogo.addEventListener("click", () => dialogo.close());
+    dialogo.addEventListener("close", encerrarDados);
     dialogo.addEventListener("click", (evento) => {
       if (evento.target === dialogo) dialogo.close();
     });
@@ -428,7 +639,7 @@ const assimilacoesFicha = (() => {
     };
   }
 
-  return { NIVEIS, vazio, valido, adicionar, remover, definirNivel, limiarAtingido, rolarTeste, criar };
+  return { NIVEIS, vazio, valido, adicionar, remover, definirNivel, limiarAtingido, classificarDado, rolarTeste, montarPilha, criar };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = assimilacoesFicha;

@@ -172,6 +172,18 @@
 .carta-slot {
   display: grid;
   gap: 8px;
+  contain: layout style;
+}
+
+.carta-reserva {
+  width: 100%;
+  aspect-ratio: 5 / 7;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.carta-slot:has(.carta-assimilacao) .carta-reserva {
+  display: none;
 }
 
 /* Cartas */
@@ -458,6 +470,116 @@
   gap: 10px;
 }
 
+/* Dados 3D e pilha de escolha */
+.palco-dados-assimilacao {
+  min-height: 170px;
+  border: 1px dashed rgba(223, 192, 108, 0.35);
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.25);
+}
+
+.area-dados-assimilacao {
+  position: fixed;
+  z-index: 5;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.area-dados-assimilacao canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.75));
+}
+
+.resultado-assimilacao em {
+  color: #dfc06c;
+  font-size: 13px;
+  font-style: normal;
+}
+
+.pilha-assimilacao {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.pilha-instrucao {
+  margin: 0;
+  color: #fff1c7;
+  font-weight: 700;
+}
+
+.pilha-grupos {
+  display: grid;
+  gap: 14px;
+}
+
+.pilha-grupo h4 {
+  margin: 0 0 8px;
+  color: #dfc06c;
+  font-weight: 400;
+}
+
+.pilha-leque {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.pilha-leque .carta-assimilacao,
+.pilha-grupo .carta-assimilacao {
+  flex: 0 1 120px;
+  min-width: 80px;
+}
+
+.carta-costas {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 3px solid var(--moldura);
+  color: var(--c1);
+  background:
+    radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--c2) 45%, transparent), transparent 60%),
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.06) 0 2px, transparent 2px 8px),
+    linear-gradient(160deg, var(--fundo-a), var(--fundo-b));
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55), inset 0 0 0 4px rgba(0, 0, 0, 0.55);
+  transition: transform 0.2s, opacity 0.3s;
+}
+
+.carta-costas-simbolo {
+  font: 700 38px/1 Georgia, serif;
+}
+
+.carta-costas:not(:disabled):hover,
+.carta-costas:not(:disabled):focus-visible {
+  transform: translateY(-6px);
+  outline: 2px solid #fff1c7;
+}
+
+.carta-costas:disabled {
+  cursor: default;
+}
+
+.carta-costas.carta-escolhida {
+  box-shadow: 0 0 0 2px #fff1c7, 0 0 20px var(--moldura);
+}
+
+.carta-costas.carta-descartada {
+  opacity: 0.35;
+}
+
+.carta-revelada {
+  animation: revelar-carta 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@keyframes revelar-carta {
+  from { transform: rotateY(90deg); }
+  to { transform: rotateY(0); }
+}
+
 @media (max-width: 520px) {
   .gaveta-corpo {
     padding: 12px 12px 24px;
@@ -465,6 +587,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .carta-revelada {
+    animation: none;
+  }
+
   .carta-giro,
   .gaveta-assimilacoes,
   .gaveta-assimilacoes.aberta {
