@@ -519,7 +519,15 @@
       atualizarTeste();
       totais.append(total.caixa);
     }
-    const resultadoDano = calculoAtaque ? criarTotal("Dano total", "total-dano") : null;
+    const temDanoHabilidade = poderes.some((poder) => poder.configuracao.temDano);
+    const resultadoDano = calculoAtaque || temDanoHabilidade ? criarTotal("Dano total", "total-dano") : null;
+    let danoHabilidades = 0;
+    const parcelasDanoHabilidades = [];
+    const atualizarTotalHabilidades = () => {
+      if (calculoAtaque) return;
+      resultadoDano.operacao.textContent = `${parcelasDanoHabilidades.join(" + ")} =`;
+      resultadoDano.valor.textContent = danoHabilidades;
+    };
     if (resultadoDano) totais.append(resultadoDano.caixa);
     const resultadoCura = calculoAtaque ? criarTotal("Cura do ritual", "total-cura") : null;
     if (resultadoCura) {
@@ -556,9 +564,15 @@
         const dadosTexto = rolagem.dados.map((dado) => dado.valor).join(" + ") || "0";
         const parcelaDados = calculoPoder.criticos.length ? `(${dadosTexto}) × 2 (crítico)` : `(${dadosTexto})`;
         const atualizarPoder = () => {
-          totalPoder.operacao.textContent = `${parcelaDados} + ${bonus} (bônus fixo)${calculo ? ` + ${resultadoTeste} (teste)` : ""} =`;
-          totalPoder.valor.textContent = progressaoFicha.calcularEfeitoHabilidade(calculoPoder.total, bonus, resultadoTeste);
+          const testeEfeito = cura ? resultadoTeste : 0;
+          totalPoder.operacao.textContent = `${parcelaDados} + ${bonus} (bônus fixo)${cura && calculo ? ` + ${resultadoTeste} (teste)` : ""} =`;
+          totalPoder.valor.textContent = progressaoFicha.calcularEfeitoHabilidade(calculoPoder.total, bonus, testeEfeito);
         };
+        if (!cura) {
+          const valorPoder = progressaoFicha.calcularEfeitoHabilidade(calculoPoder.total, bonus, 0);
+          danoHabilidades += valorPoder;
+          parcelasDanoHabilidades.push(`${valorPoder} (${poder.nome})`);
+        }
         atualizadoresPoderes.push(atualizarPoder);
         atualizarPoder();
         const listaPoder = document.createElement("ul");
@@ -584,6 +598,8 @@
       }
       conteudo.append(secao);
     });
+
+    atualizarTotalHabilidades();
 
     if (calculoAtaque) {
       calculoAtaque.criticos.forEach(({ grupo, indices }) => {
@@ -702,8 +718,8 @@
           + (configuracao.temDano ? descreverDados("Dano do equipamento", rolagens.dano, calculoDados, configuracao.bonusDano) : "")
           + (configuracao.temCura ? descreverDados("Cura do ritual", rolagens.cura, calculoCura, configuracao.bonusCura) : "");
         const ataqueTexto = `${dano.somaDados} (dados) + ${configuracao.bonusAtaque} (ataque) + ${dano.bonusNivel} (nível)`;
-        resultadoDano.operacao.textContent = `${dano.criticos.length ? `(${ataqueTexto}) × 2 (crítico)` : ataqueTexto} + ${calculoDados.total} (dados do equipamento) + ${configuracao.bonusDano} (bônus do equipamento) =`;
-        resultadoDano.valor.textContent = dano.total + calculoDados.total + configuracao.bonusDano;
+        resultadoDano.operacao.textContent = `${dano.criticos.length ? `(${ataqueTexto}) × 2 (crítico)` : ataqueTexto} + ${calculoDados.total} (dados do equipamento) + ${configuracao.bonusDano} (bônus do equipamento)${parcelasDanoHabilidades.map((parcela) => ` + ${parcela}`).join("")} =`;
+        resultadoDano.valor.textContent = dano.total + calculoDados.total + configuracao.bonusDano + danoHabilidades;
         const dadosCuraTexto = rolagens.cura.dados.map((dado) => dado.valor).join(" + ") || "0";
         resultadoCura.operacao.textContent = `${calculoCura.criticos.length ? `(${dadosCuraTexto}) × 2 (crítico)` : `(${dadosCuraTexto})`} + ${configuracao.bonusCura} (bônus fixo) =`;
         resultadoCura.valor.textContent = configuracao.temCura ? calculoCura.total + configuracao.bonusCura : "";
