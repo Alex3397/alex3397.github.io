@@ -1,0 +1,27 @@
+{
+  "isDano": true,
+  "nome": "Despertar Carmesim",
+  "descricao": "Ativa os símbolos arcanos gravados na pele dos braços e pernas, aumentando a velocidade e o poder físico.",
+  "isCura": false,
+  "quantidadeDadosDano": 4,
+  "quantidadeDadosCura": 0,
+  "tipoDados": "12",
+  "bonusArmadura": 30,
+  "bonusDano": 16,
+  "bonusCura": 0,
+  "efeito": "Seus ataques corpo a corpo causam dano mágico/elemental adicional e seu deslocamento aumenta em +3m.",
+  "duracao": "A cena.",
+  "resistencia": {
+    "teste": "",
+    "dificuldade": 0
+  },
+  "bonusPericia": {
+    "nome": "Bruxaria",
+    "bonus": 4
+  },
+  "bonusAtributo": {
+    "nome": "Mente",
+    "bonus": 4
+  },
+  "custo": 8
+}
