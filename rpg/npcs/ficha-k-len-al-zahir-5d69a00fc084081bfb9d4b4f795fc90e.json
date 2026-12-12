@@ -35,7 +35,7 @@
     "vigor": "20"
   },
   "recursos": {
-    "vida-atual": "270",
+    "vida-atual": "100",
     "vida-maxima": "740",
     "determinacao-atual": "760",
     "determinacao-maxima": "760",
