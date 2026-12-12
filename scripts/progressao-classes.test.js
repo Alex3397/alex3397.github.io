@@ -1,6 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const progresso = require("./progressao-classes.js");
+const path = require("node:path");
 
 test("evolui separadamente os tipos de dados de dano e cura", () => {
   const resultado = progresso.habilidade("Ritual", "", "", 30,
@@ -96,4 +97,17 @@ test("mantém as duas opções de perícia do Toque da Podridão na base local",
   const habilidade = progresso.habilidade("Toque da Podridão", "Necromante", "Coveiro", 20);
   assert.equal(habilidade.bonusPericia.nome, "Luta ou Bruxaria");
   assert.equal(habilidade.bonusPericia.bonus, 4);
+});
+
+test("lê a progressão dos JSONs de rpg/progressao e cada classe do índice tem arquivo", () => {
+  const fs = require("node:fs");
+  const pasta = path.join(__dirname, "..", "rpg", "progressao");
+  const { classes } = JSON.parse(fs.readFileSync(path.join(pasta, "indice.json"), "utf8"));
+  assert.ok(classes.length > 0);
+  for (const classe of classes) {
+    const dados = JSON.parse(fs.readFileSync(path.join(pasta, `${classe}.json`), "utf8"));
+    assert.equal(dados.classe, classe);
+    assert.ok(dados.subclasses.every((entrada) => entrada.nome && entrada.base && entrada.marcos.length));
+    assert.ok(progresso.obter(classe, classe, ""));
+  }
 });
