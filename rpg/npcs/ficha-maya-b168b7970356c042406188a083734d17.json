@@ -10,7 +10,7 @@
   "atributos": {
     "fisico": "4",
     "mente": "4",
-    "emocao": "6"
+    "emocao": "10"
   },
   "pericias": {
     "acrobacia": "20",
@@ -18,14 +18,14 @@
     "aptidao": "20",
     "atletismo": "10",
     "bruxaria": "12",
-    "carisma": "6",
-    "crime": "6",
-    "disciplina": "10",
-    "enganacao": "12",
-    "furtividade": "6",
+    "carisma": "18",
+    "crime": "12",
+    "disciplina": "14",
+    "enganacao": "16",
+    "furtividade": "18",
     "inspecionar": "2",
     "intimidar": "2",
-    "intuicao": "2",
+    "intuicao": "4",
     "luta": "2",
     "medicina": "20",
     "metalurgia": "20",
@@ -37,8 +37,8 @@
   "recursos": {
     "vida-atual": "532",
     "vida-maxima": "532",
-    "determinacao-atual": "240",
-    "determinacao-maxima": "250",
+    "determinacao-atual": "340",
+    "determinacao-maxima": "350",
     "defesa": "60"
   },
   "dataLados": {
@@ -47,14 +47,14 @@
     "aptidao": 20,
     "atletismo": 10,
     "bruxaria": 12,
-    "carisma": 6,
-    "crime": 6,
-    "disciplina": 10,
-    "enganacao": 12,
-    "furtividade": 6,
+    "carisma": 18,
+    "crime": 12,
+    "disciplina": 14,
+    "enganacao": 16,
+    "furtividade": 18,
     "inspecionar": 2,
     "intimidar": 2,
-    "intuicao": 2,
+    "intuicao": 4,
     "luta": 2,
     "medicina": 20,
     "metalurgia": 20,
@@ -64,7 +64,7 @@
     "vigor": 20,
     "fisico": 4,
     "mente": 4,
-    "emocao": 6
+    "emocao": 10
   },
   "habilidades": [
     {
