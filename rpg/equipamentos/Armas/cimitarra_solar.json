@@ -1,0 +1,21 @@
+{
+  "nome": "Cimitarra Solar",
+  "descricao": "Uma lâmina curva pesada e ornamentada, com um núcleo incandescente que canaliza o calor e a energia das tatuagens do portador.",
+  "categoria": "Canalizadora",
+  "pericia": "Luta",
+  "alcance": "Corpo a corpo",
+  "propriedades": [
+    "Versátil",
+    "Canalizadora"
+  ],
+  "propriedadesPossiveis": [],
+  "porcentagemRouboVida": 0,
+  "peso": 1.5,
+  "dano": {
+    "dados": "1d10 + 1d10",
+    "tipo": "Cortante",
+    "bonus": 4
+  },
+  "largura": 1,
+  "altura": 4
+}
