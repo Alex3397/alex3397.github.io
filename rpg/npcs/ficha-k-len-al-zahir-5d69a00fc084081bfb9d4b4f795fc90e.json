@@ -39,7 +39,7 @@
     "vida-maxima": "740",
     "determinacao-atual": "682",
     "determinacao-maxima": "760",
-    "defesa": "50"
+    "defesa": "35"
   },
   "dataLados": {
     "acrobacia": 20,
@@ -230,30 +230,12 @@
         "largura": 2,
         "altura": 3,
         "imagem": "imagens/armadura/pernas/Ocultista Leve.png"
-      },
-      {
-        "nome": "DevTac Ronin ballistic helmet (Olive Drab)",
-        "descricao": "Classe máxima de Tarkov: 3. Proteção: Nape, Head top, Ears, Eyes, Jaws.",
-        "categoria": "Armadura normal",
-        "slot": "cabeca",
-        "categoriaPeso": "normal",
-        "bonusPericias": 0,
-        "equipada": false,
-        "reducaoDano": 15,
-        "caracteristicas": [],
-        "penalidades": [
-          "Tarkov (informativo): ergonomia -1%"
-        ],
-        "peso": 1.382,
-        "largura": 2,
-        "altura": 2,
-        "imagem": "imagens/armadura/capacetes/Capacete (13).png"
       }
     ],
     "armaduraEquipada": null,
     "defesaSemArmadura": "",
     "armadurasEquipadas": {
-      "cabeca": 1,
+      "cabeca": null,
       "tronco": null,
       "pernas": 0
     }
