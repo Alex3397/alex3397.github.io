@@ -251,12 +251,12 @@
   },
   "inventario": {
     "mochila": {
-      "nome": "T Bag",
+      "nome": "Hazard 4 Takedown",
       "descricao": "Valores provisórios: o mestre pode ajustar este modelo.",
-      "peso": 0.8,
+      "peso": 1.5,
       "colunas": 3,
-      "linhas": 3,
-      "imagem": "imagens/mochilas/costas/T Bag.png",
+      "linhas": 8,
+      "imagem": "imagens/mochilas/costas/Hazard 4 Takedown.png",
       "equipado": true,
       "itens": []
     },
@@ -280,7 +280,8 @@
       "itens": []
     },
     "recebimentosChao": [
-      "8bbc3f14-19b0-4b7e-a4e6-0d8ae8a434db"
+      "8bbc3f14-19b0-4b7e-a4e6-0d8ae8a434db",
+      "e660ca4b-9cad-4819-95e4-31fd8dd97ee6"
     ]
   },
   "retrato": "imagens/npcs/k-len-al-zahir-27f63d73cf250c51a9bd6531c9e579df619aa01c7626b56349e3acbbe035af0b.png",
