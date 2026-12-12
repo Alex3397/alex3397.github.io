@@ -165,7 +165,8 @@
         "quantidadeDadosDano": 0,
         "nome": "",
         "descricao": "",
-        "quantidadeDadosCura": 0
+        "quantidadeDadosCura": 0,
+        "bonusArmadura": 5
       },
       "nome": "",
       "custo": "",
