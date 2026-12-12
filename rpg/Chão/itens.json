@@ -9565,6 +9565,21 @@
       "reservado": null,
       "retirado": false,
       "marcacoes": []
+    },
+    {
+      "id": "5ead3f89-7335-4ca8-baae-1289bc740e59",
+      "item": {
+        "nome": "Calmante / Sedativo Leve",
+        "descricao": "Recupera pontos de Determinação ou Sanidade ou reduz efeitos de pânico.",
+        "categoria": "cura",
+        "empilhavel": true,
+        "peso": 0.1,
+        "largura": 1,
+        "altura": 1
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
     }
   ]
 }
