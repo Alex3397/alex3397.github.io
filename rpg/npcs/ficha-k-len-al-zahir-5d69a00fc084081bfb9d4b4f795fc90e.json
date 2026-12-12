@@ -37,7 +37,7 @@
   "recursos": {
     "vida-atual": "740",
     "vida-maxima": "740",
-    "determinacao-atual": "703",
+    "determinacao-atual": "682",
     "determinacao-maxima": "760",
     "defesa": "50"
   },
@@ -67,37 +67,6 @@
     "emocao": 20
   },
   "habilidades": [
-    {
-      "detalhes": {
-        "isCura": false,
-        "nome": "Passo das Dunas",
-        "descricao": "Usa sua agilidade e roupas leves para deslizar pelo campo de batalha sem ser atingido",
-        "isDano": false,
-        "quantidadeDadosDano": 0,
-        "quantidadeDadosCura": 0,
-        "tipoDados": "",
-        "bonusArmadura": 0,
-        "bonusDano": 0,
-        "bonusCura": 0,
-        "efeito": "Ignora terreno difícil e não provoca ataques de oportunidade ao se mover neste turno.",
-        "duracao": "Instantâneo",
-        "resistencia": {
-          "teste": "",
-          "dificuldade": 0
-        },
-        "bonusPericia": {
-          "nome": "Acrobacia, Atletismo, Bruxaria",
-          "bonus": 4
-        },
-        "bonusAtributo": {
-          "nome": "Físico, Mente",
-          "bonus": 4
-        }
-      },
-      "nome": "Passo das Dunas",
-      "custo": "2 PD",
-      "descricao": "Usa sua agilidade e roupas leves para deslizar pelo campo de batalha sem ser atingido"
-    },
     {
       "detalhes": {
         "isDano": true,
@@ -318,22 +287,6 @@
         {
           "tipo": "item",
           "item": {
-            "nome": "Pedra de Amolar / Kit de Manutenção",
-            "descricao": "Repara armas danificadas ou garante bônus temporário de dano.",
-            "categoria": "ferramenta",
-            "empilhavel": false,
-            "peso": 0.8,
-            "largura": 1,
-            "altura": 2
-          },
-          "quantidade": 1,
-          "x": 1,
-          "y": 0,
-          "rotacao": false
-        },
-        {
-          "tipo": "item",
-          "item": {
             "nome": "Componentes de Ritual",
             "descricao": "Ingredientes consumíveis que reduzem o custo de Sanidade ou potencializam rituais.",
             "categoria": "ritualistico",
@@ -445,6 +398,167 @@
       "359153a1-f3a6-46ca-8fe3-736335bcc2f3",
       "1511b99d-0a3f-4c65-a6f9-c879ca99351f",
       "823c300e-0772-452c-b09e-6be07a6c917f"
+    ]
+  },
+  "furtividadeGuardados": [],
+  "assimilacoes": {
+    "cartas": [
+      {
+        "id": "gisoles-vegetal",
+        "niveis": []
+      },
+      {
+        "id": "aguia",
+        "niveis": []
+      },
+      {
+        "id": "pujante",
+        "niveis": []
+      },
+      {
+        "id": "instavel",
+        "niveis": []
+      },
+      {
+        "id": "astuta",
+        "niveis": []
+      },
+      {
+        "id": "imponente",
+        "niveis": []
+      },
+      {
+        "id": "desordenada",
+        "niveis": []
+      },
+      {
+        "id": "alto-reflexo",
+        "niveis": []
+      },
+      {
+        "id": "anfibia",
+        "niveis": []
+      },
+      {
+        "id": "vigorosa",
+        "niveis": []
+      },
+      {
+        "id": "sensitiva",
+        "niveis": []
+      },
+      {
+        "id": "capivara",
+        "niveis": []
+      },
+      {
+        "id": "feromonios",
+        "niveis": []
+      },
+      {
+        "id": "sensivel",
+        "niveis": []
+      },
+      {
+        "id": "flora",
+        "niveis": []
+      },
+      {
+        "id": "fauna",
+        "niveis": []
+      },
+      {
+        "id": "presa",
+        "niveis": []
+      },
+      {
+        "id": "fisiologica",
+        "niveis": []
+      },
+      {
+        "id": "esguia",
+        "niveis": []
+      },
+      {
+        "id": "desgastada",
+        "niveis": []
+      },
+      {
+        "id": "girafa",
+        "niveis": []
+      },
+      {
+        "id": "insegura",
+        "niveis": []
+      },
+      {
+        "id": "desfocada",
+        "niveis": []
+      },
+      {
+        "id": "anatomica",
+        "niveis": []
+      },
+      {
+        "id": "atenta",
+        "niveis": []
+      },
+      {
+        "id": "silvestre",
+        "niveis": []
+      },
+      {
+        "id": "involuntaria",
+        "niveis": []
+      },
+      {
+        "id": "primata",
+        "niveis": []
+      },
+      {
+        "id": "fungi",
+        "niveis": []
+      },
+      {
+        "id": "preguica",
+        "niveis": []
+      },
+      {
+        "id": "hedionda",
+        "niveis": []
+      },
+      {
+        "id": "corroida",
+        "niveis": []
+      },
+      {
+        "id": "marinha",
+        "niveis": []
+      },
+      {
+        "id": "inquieta",
+        "niveis": []
+      },
+      {
+        "id": "cavalo",
+        "niveis": []
+      },
+      {
+        "id": "atrofiada",
+        "niveis": []
+      },
+      {
+        "id": "reptil",
+        "niveis": []
+      },
+      {
+        "id": "sudoripara",
+        "niveis": []
+      },
+      {
+        "id": "calcificada",
+        "niveis": []
+      }
     ]
   },
   "retrato": "imagens/npcs/k-len-al-zahir-27f63d73cf250c51a9bd6531c9e579df619aa01c7626b56349e3acbbe035af0b.png",
