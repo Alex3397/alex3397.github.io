@@ -1,5 +1,5 @@
 // Atualize a versão ao alterar os recursos locais para não modificar o cache da instalação ativa.
-const VERSAO = "site-v119";
+const VERSAO = "site-v120";
 const META = "fichas-meta-v1";
 const PREFIXO = "fichas-dados-";
 const ARVORE = "https://api.github.com/repos/Alex3397/alex3397.github.io/git/trees/master?recursive=1";
@@ -25,7 +25,8 @@ const arquivos = [
   "rpg/imagens/rituais/otimizados/faixa-horizontal.svg", "rpg/imagens/rituais/otimizados/faixa-vertical.svg",
   "rpg/imagens/rituais/otimizados/faixa-dourada-horizontal.svg", "rpg/imagens/rituais/otimizados/faixa-dourada-vertical.svg",
   ...Array.from({ length: 33 }, (_, i) => `rpg/imagens/rituais/otimizados/ritual-${String(i + 1).padStart(2, "0")}.webp`),
-  ..."abcdefghijklmnopqrstuvwxyz".split("").map((letra) => `rpg/imagens/rituais/alfabeto/simbolo-${letra}.svg`)
+  ..."abcdefghijklmnopqrstuvwxyz".split("").map((letra) => `rpg/imagens/rituais/alfabeto/simbolo-${letra}.svg`),
+  ...["aguia", "alto-reflexo", "anatomica", "anfibia", "astuta", "atenta", "atrofiada", "calcificada", "capivara", "cavalo", "corroida", "desfocada", "desgastada", "desordenada", "esguia", "fauna", "feromonios", "fisiologica", "flora", "fungi", "girafa", "gisoles-vegetal", "hedionda", "imponente", "inquieta", "insegura", "instavel", "involuntaria", "marinha", "preguica", "presa", "primata", "pujante", "reptil", "sensitiva", "sensivel", "silvestre", "sudoripara", "vigorosa"].map((id) => `rpg/imagens/assimilacoes/otimizados/${id}.webp`)
 ];
 
 const fontes = [
@@ -278,7 +279,8 @@ self.addEventListener("fetch", (evento) => {
       const chave = new URL(url.pathname, url.origin).href;
       const imagensRituais = new URL("rpg/imagens/rituais/otimizados/", self.registration.scope).pathname;
       const alfabeto = new URL("rpg/imagens/rituais/alfabeto/", self.registration.scope).pathname;
-      if (url.pathname.startsWith(imagensRituais) || url.pathname.startsWith(alfabeto)) {
+      const imagensAssimilacoes = new URL("rpg/imagens/assimilacoes/otimizados/", self.registration.scope).pathname;
+      if (url.pathname.startsWith(imagensRituais) || url.pathname.startsWith(alfabeto) || url.pathname.startsWith(imagensAssimilacoes)) {
         const salva = await cache.match(chave);
         if (salva) return salva;
       }

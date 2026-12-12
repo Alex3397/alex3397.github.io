@@ -1,31 +1,4 @@
 /* Gaveta de cartas de Assimilação, cartas giratórias e modal do teste. Mantém o tema escuro e dourado da ficha. */
-.aba-gaveta-assimilacoes {
-  position: fixed;
-  top: 50%;
-  right: 0;
-  z-index: 39;
-  padding: 14px 6px;
-  border: 1px solid rgba(223, 192, 108, 0.8);
-  border-right: 0;
-  border-radius: 8px 0 0 8px;
-  color: #dfc06c;
-  background: linear-gradient(180deg, rgba(38, 29, 43, 0.96), rgba(15, 20, 23, 0.96));
-  box-shadow: -4px 0 18px rgba(0, 0, 0, 0.5);
-  font: 400 15px/1 "New Rocker", Georgia, serif;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  writing-mode: vertical-rl;
-  transform: translateY(-50%);
-  cursor: pointer;
-}
-
-.aba-gaveta-assimilacoes:hover,
-.aba-gaveta-assimilacoes:focus-visible {
-  color: #fff1c7;
-  outline: 2px solid #dfc06c;
-  outline-offset: 2px;
-}
-
 .gaveta-assimilacoes-fundo {
   position: fixed;
   inset: 0;
@@ -165,14 +138,14 @@
 
 .gaveta-cartas {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr));
+  gap: 12px;
 }
 
 .carta-slot {
   display: grid;
   gap: 8px;
-  contain: layout style;
+  contain: layout style paint;
 }
 
 .carta-reserva {
@@ -524,16 +497,27 @@
 }
 
 .pilha-leque {
+  --n: 1;
+  --w: clamp(56px, calc(80vw / (1 + (var(--n) - 1) * 0.38)), 130px);
+  position: relative;
   display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
+  justify-content: center;
+  padding: 24px 0 8px;
+  overflow: hidden;
 }
 
 .pilha-leque .carta-assimilacao,
 .pilha-grupo .carta-assimilacao {
-  flex: 1 1 220px;
-  max-width: 280px;
-  min-width: 180px;
+  flex: 0 0 auto;
+  width: var(--w);
+  margin-left: calc(var(--w) * -0.62);
+  min-width: 0;
+  transform-origin: 50% 160%;
+  transform: rotate(calc((var(--i) - (var(--n) - 1) / 2) * min(7deg, 70deg / var(--n))));
+}
+
+.pilha-leque .carta-assimilacao:first-child {
+  margin-left: 0;
 }
 
 .carta-costas {
@@ -553,6 +537,7 @@
     linear-gradient(160deg, var(--fundo-a), var(--fundo-b));
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55), inset 0 0 0 4px rgba(0, 0, 0, 0.55);
   transition: transform 0.2s, opacity 0.3s;
+  cursor: pointer;
 }
 
 .carta-costas-simbolo {
@@ -561,7 +546,8 @@
 
 .carta-costas:not(:disabled):hover,
 .carta-costas:not(:disabled):focus-visible {
-  transform: translateY(-6px);
+  z-index: 1;
+  transform: rotate(calc((var(--i) - (var(--n) - 1) / 2) * min(7deg, 70deg / var(--n)))) translateY(-14px);
   outline: 2px solid #fff1c7;
 }
 
@@ -605,7 +591,6 @@
 }
 
 @media print {
-  .aba-gaveta-assimilacoes,
   .gaveta-assimilacoes,
   .gaveta-assimilacoes-fundo,
   .dados-guardados-furtividade {
