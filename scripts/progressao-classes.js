@@ -168,7 +168,7 @@ const progressaoClasses = (() => {
   };
 
   const arquetipos = {
-    guerreiro: "marcial", lutador: "marcial", atirador: "marcial",
+    guerreiro: "marcial", lutador: "marcial", atirador: "marcial", sayf: "marcial", a-zar: "místico",
     druida: "mistico", necromante: "mistico", coveiro: "mistico",
     ocultista: "mistico", elementalista: "mistico", "rememorista": "mistico",
     boticaria: "suporte", boticario: "suporte", ferreiro: "suporte",
