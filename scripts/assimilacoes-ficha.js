@@ -232,7 +232,6 @@ const assimilacoesFicha = (() => {
     cabecalho.append(criarElemento("h2", "", "Assimilações"), fechar);
     const testar = criarElemento("button", "gaveta-testar", "Realizar teste de Assimilação");
     testar.type = "button";
-    const dica = criarElemento("p", "gaveta-dica", "Deslize para a direita ou pressione Esc para fechar. Clique em uma carta para virá-la.");
     const resumoTeste = criarElemento("p", "gaveta-resumo-teste");
     resumoTeste.setAttribute("role", "status");
     const statusGaveta = criarElemento("p", "texto-acessivel");
@@ -248,7 +247,7 @@ const assimilacoesFicha = (() => {
     const listaCatalogo = criarElemento("div", "gaveta-cartas");
     secaoCatalogo.append(criarElemento("h3", "", "Escolher novas cartas"), filtros, listaCatalogo);
     const corpo = criarElemento("div", "gaveta-corpo");
-    corpo.append(testar, dica, resumoTeste, statusGaveta, secaoPossuidas, secaoCatalogo);
+    corpo.append(testar, resumoTeste, statusGaveta, secaoPossuidas, secaoCatalogo);
     gaveta.append(cabecalho, corpo);
 
     const dialogo = criarElemento("dialog", "menu-ficha-dialog dialogo-assimilacao");
@@ -533,7 +532,7 @@ const assimilacoesFicha = (() => {
       const mostrar = () => {
         if (minha !== rodada) return;
         exibirResultados(rolagens);
-        resumoTeste.textContent = "Teste de Assimilação em andamento.";
+        resumoTeste.textContent = "";
         montarPilhaVisual(montarPilha(rolagens, estado.cartas.map((carta) => carta.id), aleatorio));
       };
       if (typeof window !== "undefined" && typeof window.animarDados3D === "function") {
