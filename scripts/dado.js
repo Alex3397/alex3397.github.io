@@ -72,7 +72,7 @@ function iniciarFundo() {
 }
 
 function roll(an) {
-    cancelAnimationFrame(idA); var W = cv.width = window.innerWidth, H = cv.height = window.innerHeight, mx = W / 2, my = H / 2 + 10, rm = Math.min(W, H) / 2 - 14, l = d[p], s = q === 1 ? 1.55 : q <= 3 ? 1.05 : 0.82, rd = 40 * s, arr = [], sum = 0, cr = false;
+    cancelAnimationFrame(idA); var W = cv.width = window.innerWidth, H = cv.height = window.innerHeight, mx = W / 2, my = H / 2 + 10, rm = Math.min(W, H) / 2 - 14, l = d[p], s = q === 1 ? 1.55 : q <= 3 ? 1.2 : 1.1, rd = 40 * s, arr = [], sum = 0, cr = false;
     for (var k = 0; k < q; k++) { var v = Math.floor(Math.random() * l) + 1; sum += v; if (v === l) cr = true; var ap = k * Math.PI * 2 / q - Math.PI / 2, di = q === 1 ? 0 : rd * 1.35, av = Math.random() * Math.PI * 2, vl = an ? 420 : 0; arr.push({ l: l, v: an ? v : "d" + l, c: an && v === l, s: s, f: k, x: mx + Math.cos(ap) * di, y: my + Math.sin(ap) * di, vx: Math.cos(av) * vl, vy: Math.sin(av) * vl }) }
     if (!an) { tx.textContent = q + "d" + l; cx.clearRect(0, 0, W, H); for (var i = 0; i < arr.length; i++)draw(arr[i], 1); return }
     var t0 = Date.now(), u = t0; function step() {
