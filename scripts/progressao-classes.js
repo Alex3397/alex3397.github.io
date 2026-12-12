@@ -169,7 +169,7 @@ const progressaoClasses = (() => {
 
   const arquetipos = {
     marcial: ["guerreiro", "lutador", "atirador", "sayf"],
-    mistico: ["azar", "druida", "necromante", "coveiro", "ocultista", "elementalista", "rememorista"],
+    mistico: ["a-zar", "druida", "necromante", "coveiro", "ocultista", "elementalista", "rememorista"],
     suporte: ["boticaria", "boticario", "ferreiro", "medico", "bardo", "engenheiro", "alquimista"]
   };
 
