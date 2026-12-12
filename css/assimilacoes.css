@@ -502,41 +502,24 @@
 }
 
 .pilha-leque {
-  --n: 1;
-  --w: clamp(48px, min(calc(min(80vw, 500px) / (1 + (var(--n) - 1) * 0.38)), 22dvh), 130px);
-  position: relative;
-  display: flex;
-  justify-content: center;
-  padding: 24px 0 24px;
-  overflow: hidden;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 76px), 1fr));
+  gap: 10px;
+  padding: 8px 0;
 }
 
-.pilha-leque .carta-assimilacao,
-.pilha-grupo .carta-assimilacao {
-  flex: 0 0 auto;
-  width: var(--w);
-  margin-left: calc(var(--w) * -0.62);
+.pilha-leque .carta-assimilacao {
+  width: 100%;
   min-width: 0;
-  transform-origin: 50% 160%;
-  transform: rotate(calc((var(--i) - (var(--n) - 1) / 2) * min(7deg, 70deg / var(--n))));
-}
-
-.pilha-leque .carta-assimilacao:first-child {
-  margin-left: 0;
+  transform: none;
 }
 
 .pilha-leque.pilha-revelada {
-  flex-wrap: wrap;
-  gap: 12px;
-  padding: 8px 0;
-  overflow: visible;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 140px), 1fr));
 }
 
-.pilha-leque.pilha-revelada .carta-assimilacao {
-  --w: min(44%, 200px);
-  width: var(--w);
-  margin-left: 0;
-  transform: none;
+.pilha-leque .carta-costas.carta-escolhida,
+.pilha-leque .carta-revelada {
   box-shadow: 0 0 0 2px #fff1c7, 0 0 18px var(--moldura);
 }
 
@@ -567,7 +550,7 @@
 .carta-costas:not(:disabled):hover,
 .carta-costas:not(:disabled):focus-visible {
   z-index: 1;
-  transform: rotate(calc((var(--i) - (var(--n) - 1) / 2) * min(7deg, 70deg / var(--n)))) translateY(-14px);
+  transform: translateY(-4px);
   outline: 2px solid #fff1c7;
 }
 

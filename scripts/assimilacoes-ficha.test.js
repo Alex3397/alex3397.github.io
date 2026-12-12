@@ -52,15 +52,14 @@ test("a pilha usa todos os dados: todas as cartas, inclusive as Inoportunas, vã
   const possuida = catalogo.CARTAS.find((carta) => carta.tipo === "evolutiva").id;
   const pilha = monta(["baixa", "media", "alta", "media", "alta", "media"], [possuida]);
   assert.equal(pilha.involuntarias.length, 1);
-  assert.equal(pilha.pilha.length, 6);
+  assert.equal(pilha.pilha.length, 11);
   assert.equal(pilha.escolhas, 3);
   const todas = pilha.pilha;
   assert.ok(pilha.involuntarias.every((id) => todas.includes(id)));
   assert.equal(new Set(todas).size, todas.length);
   assert.ok(!todas.includes(possuida));
   assert.equal(monta(["media"]).escolhas, 1);
-  assert.equal(monta(["media"]).pilha.length, 1);
-  assert.equal(monta(Array(20).fill("media")).pilha.length, 12);
+  assert.equal(monta(["media"]).pilha.length, 2);
   assert.equal(monta(["baixa", "baixa"]).escolhas, 1);
   for (let dados = 2; dados <= 12; dados += 1) {
     const { pilha: cartas, escolhas } = monta(Array(dados).fill("alta"));

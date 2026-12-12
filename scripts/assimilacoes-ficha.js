@@ -47,8 +47,7 @@ const assimilacoesFicha = (() => {
   }
 
   const FAIXA_TIPO = { baixa: "inoportuna", media: "evolutiva", alta: "adaptativa" };
-  const CARTAS_POR_DADO = 1;
-  const MAX_CARTAS_PILHA = 12;
+  const CARTAS_POR_DADO = 2;
   const quantidadeDados = (lados) => Math.floor(lados / 4) + 1;
 
   // Posição relativa do resultado no dado: até 25% é baixa, a partir de 75% é alta; o restante é média.
@@ -80,8 +79,7 @@ const assimilacoesFicha = (() => {
 
   // Cada dado gera cartas: baixos geram Inoportunas; médios e altos geram Evolutivas ou Adaptativas. Todas ficam
   // embaralhadas na mesma pilha, e o jogador escolhe às cegas metade (arredondada para cima) dos dados, nunca todas.
-  function montarPilha(todasRolagens, possuidas, aleatorio = Math.random) {
-    const rolagens = todasRolagens.slice(0, MAX_CARTAS_PILHA);
+  function montarPilha(rolagens, possuidas, aleatorio = Math.random) {
     const usadas = new Set(possuidas);
     const sortear = (tipo, quantidade) => {
       const sorteadas = embaralhar(catalogo.CARTAS.filter((carta) => carta.tipo === tipo && !usadas.has(carta.id)), aleatorio)
