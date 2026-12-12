@@ -321,22 +321,6 @@
         {
           "tipo": "item",
           "item": {
-            "nome": "Calmante / Sedativo Leve",
-            "descricao": "Recupera pontos de Determinação ou Sanidade ou reduz efeitos de pânico.",
-            "categoria": "cura",
-            "empilhavel": true,
-            "peso": 0.1,
-            "largura": 1,
-            "altura": 1
-          },
-          "quantidade": 4,
-          "x": 1,
-          "y": 0,
-          "rotacao": false
-        },
-        {
-          "tipo": "item",
-          "item": {
             "nome": "Ataduras",
             "descricao": "Estancam sangramento e recuperam uma pequena quantidade de Vida.",
             "categoria": "cura",
@@ -345,7 +329,7 @@
             "largura": 1,
             "altura": 1
           },
-          "quantidade": 4,
+          "quantidade": 3,
           "x": 2,
           "y": 0,
           "rotacao": false
