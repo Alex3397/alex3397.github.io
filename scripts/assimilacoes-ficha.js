@@ -47,7 +47,7 @@ const assimilacoesFicha = (() => {
   }
 
   const FAIXA_TIPO = { baixa: "inoportuna", media: "evolutiva", alta: "adaptativa" };
-  const CANDIDATAS_POR_PILHA = 3;
+  const CARTAS_POR_DADO = 2;
   const quantidadeDados = (lados) => Math.floor(lados / 4) + 1;
 
   // Posição relativa do resultado no dado: até 25% é baixa, a partir de 75% é alta; o restante é média.
@@ -77,7 +77,8 @@ const assimilacoesFicha = (() => {
     return copia;
   }
 
-  // Baixas viram Inoportunas involuntárias; médias e altas formam pilhas de Evolutivas e Adaptativas para o jogador escolher.
+  // Cada dado gera cartas: baixos viram Inoportunas involuntárias; médios e altos colocam cartas Evolutivas ou
+  // Adaptativas na pilha. O jogador escolhe metade (arredondada para cima) dos dados com carta na pilha, nunca todas.
   function montarPilha(rolagens, possuidas, aleatorio = Math.random) {
     const usadas = new Set(possuidas);
     const sortear = (tipo, quantidade) => {
@@ -87,10 +88,10 @@ const assimilacoesFicha = (() => {
       return sorteadas;
     };
     const involuntarias = rolagens.filter((rolagem) => rolagem.faixa === "baixa").flatMap(() => sortear("inoportuna", 1));
-    const escolhas = rolagens.filter((rolagem) => rolagem.faixa !== "baixa")
-      .map((rolagem) => ({ tipo: rolagem.tipo, candidatas: sortear(rolagem.tipo, CANDIDATAS_POR_PILHA) }))
-      .filter((escolha) => escolha.candidatas.length > 0);
-    return { involuntarias, escolhas };
+    const dadosDaPilha = rolagens.filter((rolagem) => rolagem.faixa !== "baixa");
+    const pilha = embaralhar(dadosDaPilha.flatMap((rolagem) => sortear(rolagem.tipo, CARTAS_POR_DADO)), aleatorio);
+    const escolhas = pilha.length < 2 ? pilha.length : Math.min(Math.ceil(dadosDaPilha.length / 2), pilha.length - 1);
+    return { involuntarias, pilha, escolhas };
   }
 
   const SVG = "http://www.w3.org/2000/svg";
@@ -251,7 +252,7 @@ const assimilacoesFicha = (() => {
     tituloDialogo.id = "titulo-teste-assimilacao";
     const aviso = criarElemento("p", "menu-ficha-dialog-descricao");
     const explicacao = criarElemento("p", "menu-ficha-dialog-descricao",
-      "Rolam-se os dados de Emoção e Aptidão da ficha. Resultados baixos geram Assimilações involuntárias (Inoportunas); médios geram pilhas de Evolutivas e altos, de Adaptativas, das quais você escolhe uma carta às cegas.");
+      "Rolam-se os dados de Emoção e Aptidão da ficha. Cada dado gera cartas: baixos geram Assimilações involuntárias (Inoportunas); médios e altos colocam Evolutivas e Adaptativas numa pilha, da qual você escolhe às cegas metade (arredondada para cima) dos dados da pilha.");
     const palco = criarElemento("div", "palco-dados-assimilacao");
     palco.hidden = true;
     const areaDados = criarElemento("div", "area-dados-assimilacao");
@@ -435,28 +436,24 @@ const assimilacoesFicha = (() => {
     }
 
     // As cartas já estão sorteadas; o jogador escolhe às cegas e tudo é revelado ao terminar a última escolha.
-    function montarPilhaVisual({ involuntarias, escolhas }) {
-      const escolhidas = new Array(escolhas.length).fill(null);
+    function montarPilhaVisual({ involuntarias, pilha: ids, escolhas }) {
+      const escolhidas = [];
       const instrucao = criarElemento("p", "pilha-instrucao");
       instrucao.setAttribute("role", "status");
       instrucao.setAttribute("aria-live", "polite");
       const grupos = criarElemento("div", "pilha-grupos");
       const revelacoes = [];
       const atualizar = () => {
-        const faltam = escolhidas.filter((id) => id === null).length;
+        const faltam = escolhas - escolhidas.length;
         instrucao.textContent = faltam
-          ? `Escolha ${faltam} ${faltam === 1 ? "carta" : "cartas"} nas pilhas viradas para baixo.`
+          ? `Escolha ${faltam} ${faltam === 1 ? "carta" : "cartas"} entre as ${ids.length} da pilha, viradas para baixo.`
           : "Todas as escolhas feitas.";
       };
 
       function finalizar() {
-        const novas = [];
         const ganhas = [...involuntarias, ...escolhidas];
         ganhas.forEach((id) => {
-          if (!estado.cartas.some((carta) => carta.id === id)) {
-            estado = adicionar(estado, id);
-            novas.push(id);
-          }
+          if (!estado.cartas.some((carta) => carta.id === id)) estado = adicionar(estado, id);
         });
         revelacoes.forEach(({ costas, id }) => revelar(costas, id));
         grupos.querySelectorAll(".carta-costas").forEach((costas) => {
@@ -487,31 +484,33 @@ const assimilacoesFicha = (() => {
         grupo.append(criarElemento("h4", "", `Involuntárias (Inoportunas): ${involuntarias.length}`), leque);
         grupos.append(grupo);
       }
-      escolhas.forEach((escolha, indice) => {
-        const tipo = catalogo.TIPOS[escolha.tipo];
+      if (ids.length) {
         const leque = criarElemento("div", "pilha-leque");
-        const botoes = escolha.candidatas.map((id, posicao) => {
-          const costas = criarCostas(escolha.tipo, `${tipo.nome}: carta ${posicao + 1} de ${escolha.candidatas.length}, virada para baixo`);
+        const botoes = ids.map((id, posicao) => {
+          const costas = criarCostas(catalogo.porId(id).tipo, `Carta ${posicao + 1} de ${ids.length} da pilha, virada para baixo`);
           costas.addEventListener("click", () => {
-            if (escolhidas[indice] !== null) return;
-            escolhidas[indice] = id;
-            botoes.forEach((outro) => { outro.disabled = true; });
+            if (escolhidas.length >= escolhas) return;
+            escolhidas.push(id);
+            costas.disabled = true;
             costas.classList.add("carta-escolhida");
             revelacoes.push({ costas, id });
             atualizar();
-            if (escolhidas.every((valor) => valor !== null)) finalizar();
+            if (escolhidas.length === escolhas) {
+              botoes.forEach((outro) => { outro.disabled = true; });
+              finalizar();
+            }
           });
           return costas;
         });
         leque.append(...botoes);
         const grupo = criarElemento("div", "pilha-grupo");
-        grupo.append(criarElemento("h4", "", `${tipo.nome} ${tipo.simbolo}: escolha 1`), leque);
+        grupo.append(criarElemento("h4", "", `Pilha de escolha: ${ids.length} cartas`), leque);
         grupos.append(grupo);
-      });
+      }
       pilha.replaceChildren(instrucao, grupos);
       pilha.hidden = false;
       atualizar();
-      if (!escolhas.length) finalizar();
+      if (!escolhas) finalizar();
     }
 
     function exibirResultados(rolagens) {
