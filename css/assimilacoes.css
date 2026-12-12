@@ -64,8 +64,11 @@
   align-content: start;
   gap: 14px;
   padding: 14px 18px 28px;
+  min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
 }
 
 .gaveta-corpo h3 {
@@ -344,7 +347,7 @@
   padding: 0 1cqw 0 0;
   overflow-y: auto;
   list-style: none;
-  overscroll-behavior: contain;
+  overscroll-behavior: auto;
   touch-action: pan-y;
   -webkit-overflow-scrolling: touch;
   scrollbar-color: var(--moldura) transparent;
