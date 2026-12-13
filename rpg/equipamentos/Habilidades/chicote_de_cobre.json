@@ -1,0 +1,28 @@
+{
+  "quantidadeDadosDano": 3,
+  "nome": "Chicote de cobre ",
+  "descricao": "Cobre é um bom condutor, amplia a potência do choque",
+  "isDano": true,
+  "isCura": false,
+  "quantidadeDadosCura": 0,
+  "tipoDados": "d20",
+  "bonusArmadura": 0,
+  "bonusDano": 0,
+  "bonusCura": 0,
+  "efeito": "Ampliação",
+  "duracao": "Instantâneo",
+  "resistencia": {
+    "teste": "",
+    "dificuldade": 0
+  },
+  "bonusPericia": {
+    "nome": "Bruxaria",
+    "bonus": 0
+  },
+  "bonusAtributo": {
+    "nome": "Mente",
+    "bonus": 0
+  },
+  "persistente": false,
+  "custo": 9
+}

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/png" sizes="64x64" href="../favicons/rpg/favicon.png">
+  <link rel="icon" type="image/svg+xml" href="../favicons/rpg/favicon.svg">
+  <title>Ficha de Criatura | RPG</title>
+  <link rel="stylesheet" href="../css/styles.css?v=18">
+  <link rel="stylesheet" href="../css/ficha-rpg.css?v=112">
+  <link rel="stylesheet" href="../css/criatura.css?v=33">
+  <link rel="stylesheet" href="../css/assimilacoes.css?v=7">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=New+Rocker&display=swap" rel="stylesheet">
+</head>
+<body class="corpo ficha-pagina ficha-jogavel" data-modo="ler">
+  <main class="moldura ficha-moldura ficha-criatura">
+    <div class="ficha-cv">
+      <div class="sigilos-fundo-ficha" aria-hidden="true"></div>
+      <div class="cabecalho-ficha">
+        <div class="controle-tela-cheia">
+          <button class="botao-ficha botao-tela-cheia" type="button" aria-pressed="false">Tela cheia</button>
+          <p class="status-tela-cheia" role="status" hidden></p>
+        </div>
+      </div>
+      <form class="cartao-ficha" autocomplete="off">
+        <div class="rituais-fundo-ficha" aria-hidden="true"></div>
+        <section class="area-retrato" aria-label="Imagem da criatura">
+          <div class="moldura-retrato">
+            <span class="retrato-vazio">
+              <strong>Sem imagem</strong>
+              <small>Edite a ficha para escolher uma imagem</small>
+            </span>
+            <span class="envoltoria-retrato"><img class="preview-retrato" alt="Imagem da criatura" hidden></span>
+          </div>
+        </section>
+
+        <div class="coluna-dados">
+          <textarea class="nome-personagem" name="nome" rows="1" wrap="soft" spellcheck="false" placeholder="Nome" aria-label="Nome da criatura" aria-controls="acoes-ficha" title="Mantenha pressionado por um segundo para mostrar ou esconder as ações"></textarea>
+
+          <div class="metadados-personagem">
+            <label class="metadado metadado-nivel">
+              <span>Nível</span>
+              <input inputmode="none" tabindex="-1" type="number" name="nivel" min="1" step="1" value="1" aria-label="Nível da criatura">
+            </label>
+          </div>
+
+          <div class="grade-pericias">
+            <div class="lista-pericias" data-lado="esquerdo"></div>
+            <div class="lista-pericias" data-lado="direito"></div>
+          </div>
+        </div>
+
+        <section class="coluna-poderes">
+          <div class="grade-status">
+            <div class="grade-atributos">
+              <div class="atributo">
+                <span class="dado-pericia" data-lados="2"><input inputmode="none" tabindex="-1" class="valor-atributo dado-valor" type="number" name="fisico" min="2" max="20" step="2" value="2" aria-label="Valor de Físico"></span>
+                <span class="texto-atributo" aria-hidden="true"><span>F</span><span>í</span><span>s</span><span>i</span><span>c</span><span>o</span></span>
+              </div>
+              <div class="atributo">
+                <span class="dado-pericia" data-lados="2"><input inputmode="none" tabindex="-1" class="valor-atributo dado-valor" type="number" name="mente" min="2" max="20" step="2" value="2" aria-label="Valor de Mente"></span>
+                <span class="texto-atributo" aria-hidden="true"><span>M</span><span>e</span><span>n</span><span>t</span><span>e</span></span>
+              </div>
+              <div class="atributo">
+                <span class="dado-pericia" data-lados="2"><input inputmode="none" tabindex="-1" class="valor-atributo dado-valor" type="number" name="emocao" min="2" max="20" step="2" value="2" aria-label="Valor de Emoção"></span>
+                <span class="texto-atributo" aria-hidden="true"><span>E</span><span>m</span><span>o</span><span>ç</span><span>ã</span><span>o</span></span>
+              </div>
+            </div>
+
+            <div class="grade-recursos">
+              <div class="recurso recurso-vida">
+                <span class="valores-recurso">
+                  <input inputmode="none" tabindex="-1" class="valor-recurso" type="number" name="vida-atual" min="0" step="1" value="1" aria-label="Pontos de vida atuais">
+                  <span aria-hidden="true">/</span>
+                  <input inputmode="none" tabindex="-1" class="valor-recurso" type="number" name="vida" min="0" step="1" value="1" aria-label="Pontos de vida máximos">
+                </span>
+                <button class="acionar-dado-continuo" type="button" aria-label="Aplicar dano ou cura de vida" title="Aplicar dano ou cura de vida">
+                  <svg class="icone-recurso" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1 7.8 7.8 7.8-7.8 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/>
+                  </svg>
+                </button>
+              </div>
+              <div class="recurso recurso-defesa">
+                <input inputmode="none" tabindex="-1" class="valor-recurso" type="number" name="armadura" min="0" step="1" value="0" aria-label="Armadura">
+                <button class="rolar-armadura" type="button" aria-label="Abrir armadura" title="Abrir armadura">
+                  <svg class="icone-recurso" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/>
+                    <path d="m9 12 2 2 4-4"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="lista-habilidades"></div>
+        </section>
+
+        <div class="textos-criatura">
+          <label class="descricao-criatura">
+            <span>Descrição</span>
+            <textarea name="descricao" rows="3" maxlength="4000" placeholder="Descrição da criatura..."></textarea>
+          </label>
+          <label class="descricao-criatura fraqueza-criatura">
+            <span>Fraqueza</span>
+            <textarea name="fraqueza" rows="2" maxlength="1000" placeholder="Fraqueza da criatura..."></textarea>
+          </label>
+        </div>
+      </form>
+
+      <div id="acoes-ficha" class="barra-acoes-ficha esconder" aria-label="Ações da criatura">
+        <div class="grupo-acoes-ficha">
+          <a class="botao-ficha editar-ficha" href="criatura-editar.html">Editar ficha</a>
+          <a class="botao-ficha voltar-bestiario" href="bestiario.html">Voltar ao bestiário</a>
+          <button class="botao-ficha alternar-animacao" type="button" aria-pressed="true">Animação: ligada</button>
+        </div>
+        <p class="status-ficha" role="status" aria-live="polite"></p>
+      </div>
+    </div>
+  </main>
+
+  <dialog class="menu-ficha-dialog dialogo-dano-continuo" aria-labelledby="titulo-dano-continuo">
+    <form class="menu-ficha-dialog-conteudo formulario-dano-continuo" novalidate>
+      <button class="menu-ficha-dialog-fechar fechar-dano-continuo" type="button" aria-label="Fechar rolagem de dano">×</button>
+      <h2 id="titulo-dano-continuo">Dano ou cura de vida</h2>
+      <p class="menu-ficha-dialog-descricao descricao-dano-continuo">Informe um valor ou selecione os dados do efeito recebido na vida.</p>
+      <label class="menu-ficha-select-label" for="tipo-efeito-continuo">Efeito recebido</label>
+      <select id="tipo-efeito-continuo">
+        <option value="dano">Dano recebido</option>
+        <option value="cura">Cura recebida</option>
+      </select>
+      <label class="menu-ficha-select-label" for="valor-efeito-continuo">Valor de dano ou cura</label>
+      <input class="entrada-dado-continuo" id="valor-efeito-continuo" type="number" min="0" step="1" inputmode="numeric" placeholder="Informe um valor">
+      <div class="seletor-dados-continuo"></div>
+      <p id="status-dano-continuo" class="menu-ficha-dialog-status" role="status" aria-live="polite" tabindex="0"></p>
+      <div class="menu-ficha-dialog-acoes">
+        <button class="menu-ficha-dialog-cancelar cancelar-dano-continuo" type="button">Cancelar</button>
+        <button class="menu-ficha-dialog-confirmar" type="submit" value="manual">Aplicar valor</button>
+        <button class="menu-ficha-dialog-confirmar" type="submit" value="dados">Rolar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="menu-ficha-dialog dialogo-armadura dialogo-dano-continuo" aria-labelledby="titulo-armadura">
+    <form class="menu-ficha-dialog-conteudo formulario-armadura" novalidate>
+      <button class="menu-ficha-dialog-fechar fechar-armadura" type="button" aria-label="Fechar armadura">×</button>
+      <h2 id="titulo-armadura">Armadura</h2>
+      <p class="menu-ficha-dialog-descricao">Armadura: <strong class="valor-armadura-dialogo">0</strong>. Se a armadura causar dano em quem atacar, selecione os dados para rolar.</p>
+      <div class="seletor-dados-armadura"></div>
+      <p id="status-armadura" class="menu-ficha-dialog-status" role="status" aria-live="polite" tabindex="0"></p>
+      <div class="menu-ficha-dialog-acoes">
+        <button class="menu-ficha-dialog-cancelar cancelar-armadura" type="button">Fechar</button>
+        <button class="menu-ficha-dialog-confirmar" type="submit">Rolar dano</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="../scripts/moldura-simbolos.js?v=5"></script>
+  <script src="../scripts/simbolos-popups.js?v=13"></script>
+  <script src="../scripts/progressao-ficha.js?v=27"></script>
+  <script src="../scripts/progressao-classes.js?v=14"></script>
+  <script src="../scripts/habilidades-ficha.js?v=19"></script>
+  <script src="../scripts/equipamentos-ficha.js?v=28"></script>
+  <script src="../scripts/tela-cheia.js?v=2"></script>
+  <script src="../scripts/bestiario.js?v=10"></script>
+  <script src="../scripts/dado-3d.js?v=15"></script>
+  <script src="../scripts/furtividade-guardados.js?v=2"></script>
+  <script src="../scripts/criatura-rolagem.js?v=6"></script>
+  <script src="../scripts/criatura-ficha.js?v=28"></script>
+  <script src="../scripts/voltar.js?v=2"></script>
+  <script src="../scripts/offline.js?v=4"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "nome": "Componentes de Ritual",
+  "descricao": "Ingredientes consumíveis que reduzem o custo de Sanidade ou potencializam rituais.",
+  "categoria": "ritualistico",
+  "empilhavel": true,
+  "peso": 0.3,
+  "largura": 1,
+  "altura": 1
+}

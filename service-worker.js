@@ -1,0 +1,331 @@
+// Atualize a versão ao alterar os recursos locais para não modificar o cache da instalação ativa.
+const VERSAO = "site-v145";
+const META = "fichas-meta-v1";
+const PREFIXO = "fichas-dados-";
+const ARVORE = "https://api.github.com/repos/Alex3397/alex3397.github.io/git/trees/master?recursive=1";
+const API = "https://api.github.com/repos/Alex3397/alex3397.github.io/contents";
+const BRUTO = "https://raw.githubusercontent.com/Alex3397/alex3397.github.io/master/";
+const chaveMeta = new URL("snapshot-fichas", self.registration.scope).href;
+const arquivos = [
+  "", "index.html", "projetos.html", "manifest.webmanifest",
+  "css/styles.css", "css/ficha-rpg.css", "css/assistente-ficha.css", "css/menu-ficha.css", "css/catalogo-mestre.css", "css/bestiario.css", "css/criatura.css", "css/localizacoes.css", "css/inventario-ficha.css", "css/assimilacoes.css",
+  "corpo.svg", "moldura.svg", "cv.svg", "arabesco.svg", "cabecalho.svg",
+  "images/foto.jpg", "favicons/site/favicon.png", "favicons/site/favicon.svg",
+  "favicons/rpg/favicon.png", "favicons/rpg/favicon.svg", "favicons/rpg/icone-192.png", "favicons/rpg/icone-512.png",
+  "pdfs/Brasil Ecommerce - Analise de Produtos e Pedidos.pdf", "pdfs/Open Finance - Analise Financeira.pdf",
+  "certificados/Certificado Analise de dados com Python.pdf", "certificados/Certificado Excel para análise de dados.pdf",
+  "certificados/Certificado Gestao de Tempo.pdf", "certificados/Certificado Power BI.pdf",
+  "rpg/assimilacoes/evolutivas.json", "rpg/assimilacoes/adaptativas.json", "rpg/assimilacoes/inoportunas.json", "rpg/progressao/indice.json", "rpg/progressao/regras.json", "rpg/progressao/personalizadas.json", ...["druida", "boticaria", "guerreiro", "ferreiro", "necromante", "coveiro"].map((classe) => `rpg/progressao/${classe}.json`), "rpg/menu-ficha.html", "rpg/ficha-rpg-editavel.html", "rpg/ficha-rpg-jogavel.html", "rpg/catalogo-mestre.html", "rpg/bestiario.html", "rpg/criatura.html", "rpg/criatura-editar.html", "rpg/localizacoes.html",
+  "rpg/imagens/rituais/fundo-moldura.webp", "rpg/imagens/rituais/molduras/moldura.svg", "rpg/imagens/rituais/papel-rasgado.svg", "rpg/imagens/rituais/aura-chamas.svg", "rpg/imagens/rituais/aura-raios.svg", "rpg/imagens/rituais/aura-garras.svg", "rpg/imagens/rituais/aura-carnificina.svg",
+  ...["moldura-simbolos", "tela-cheia", "armazenamento-fichas", "retrato-ficha", "fundo-ficha", "metadados-ficha", "simbolos-popups", "habilidades-ficha", "furtividade-guardados", "assimilacoes-catalogo", "assimilacoes-arte", "assimilacoes-ficha",
+    "equipamentos-ficha", "inventario-ficha", "interface-inventario", "progressao-ficha", "progressao-classes", "assistente-ficha-dados", "assistente-ficha", "visualizacao-progressao", "ajuda-caracteristicas", "repositorio-fichas", "sincronizacao-fichas", "chao-ficha", "interface-sincronizacao", "menu-ficha", "catalogo-mestre", "bestiario", "criatura-ficha", "criatura-rolagem", "voltar", "localizacoes", "dado-3d", "rolagem-dados", "offline"]
+    .map((nome) => `scripts/${nome}.js`),
+  "rpg/imagens/rituais/otimizados/circulos-popup.webp", "rpg/imagens/rituais/otimizados/letras-popup.webp",
+  "rpg/imagens/rituais/otimizados/letras-fundo-1.svg", "rpg/imagens/rituais/otimizados/letras-fundo-2.svg",
+  "rpg/imagens/rituais/otimizados/faixa-horizontal.svg", "rpg/imagens/rituais/otimizados/faixa-vertical.svg",
+  "rpg/imagens/rituais/otimizados/faixa-dourada-horizontal.svg", "rpg/imagens/rituais/otimizados/faixa-dourada-vertical.svg",
+  ...Array.from({ length: 33 }, (_, i) => `rpg/imagens/rituais/otimizados/ritual-${String(i + 1).padStart(2, "0")}.webp`),
+  ..."abcdefghijklmnopqrstuvwxyz".split("").map((letra) => `rpg/imagens/rituais/alfabeto/simbolo-${letra}.svg`),
+  ...["aguia", "alto-reflexo", "anatomica", "anfibia", "astuta", "atenta", "atrofiada", "calcificada", "capivara", "cavalo", "corroida", "desfocada", "desgastada", "desordenada", "esguia", "fauna", "feromonios", "fisiologica", "flora", "fungi", "girafa", "gisoles-vegetal", "hedionda", "imponente", "inquieta", "insegura", "instavel", "involuntaria", "marinha", "preguica", "presa", "primata", "pujante", "reptil", "sensitiva", "sensivel", "silvestre", "sudoripara", "vigorosa"].map((id) => `rpg/imagens/assimilacoes/otimizados/${id}.webp`)
+];
+
+const fontes = [
+  "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap",
+  "https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&display=swap",
+  "https://fonts.googleapis.com/css2?family=New+Rocker&display=swap"
+];
+
+let sincronizacao;
+
+self.addEventListener("install", (evento) => {
+  evento.waitUntil((async () => {
+    const cache = await caches.open(VERSAO);
+    await cache.addAll(arquivos.map((caminho) => new URL(caminho, self.registration.scope).href));
+    for (const url of fontes) {
+      const resposta = await fetch(url);
+      if (!resposta.ok) throw new Error(`Fonte indisponível: HTTP ${resposta.status}`);
+      const css = await resposta.clone().text();
+      await cache.put(url, resposta);
+      const urls = [...new Set([...css.matchAll(/url\((https:\/\/fonts\.gstatic\.com\/[^)]+)\)/g)].map((item) => item[1]))];
+      await cache.addAll(urls);
+    }
+    await self.skipWaiting();
+  })());
+});
+
+self.addEventListener("activate", (evento) => {
+  evento.waitUntil((async () => {
+    const dados = await snapshot();
+    const nomes = await caches.keys();
+    if (dados && await caches.has(dados.cache)) {
+      const destino = await caches.open(dados.cache);
+      for (const nome of nomes.filter((item) => item.startsWith("site-") && item !== VERSAO)) {
+        const antigo = await caches.open(nome);
+        for (const item of dados.tree) {
+          if (item.type !== "blob" || !/^rpg\/(?:imagensPersonagens|imagens\/(?:personagens|npcs))\/[a-z0-9-]+\.png$/i.test(item.path)) continue;
+          const url = new URL(item.path, self.registration.scope).href;
+          const alias = new URL(item.path.replace(/^rpg\/imagensPersonagens\//i, "rpg/imagens/npcs/"), self.registration.scope).href;
+          const imagem = await antigo.match(url);
+          if (imagem && !await destino.match(url)) await destino.put(url, imagem.clone());
+          if (imagem && alias !== url && !await destino.match(alias)) await destino.put(alias, imagem);
+        }
+      }
+    }
+    await self.clients.claim();
+    for (const nome of nomes) {
+      if (nome.startsWith("site-") && nome !== VERSAO) await caches.delete(nome);
+    }
+  })());
+});
+
+async function snapshot() {
+  const cache = await caches.open(META);
+  const resposta = await cache.match(chaveMeta);
+  return resposta ? resposta.json() : null;
+}
+
+function urlBruta(caminho, referencia = "master") {
+  return BRUTO.replace(/master\/$/, `${referencia}/`) + caminho.split("/").map(encodeURIComponent).join("/");
+}
+
+async function atualizarRetratos(itens, anteriores = [], cacheDados, cacheAnterior, referencia) {
+  const shasAntigos = new Map(anteriores.map((item) => [item.path, item.sha]));
+  const shasAtuais = new Map(itens.filter((item) => item.type === "blob").map((item) => [item.path, item.sha]));
+  const personagens = itens.filter((item) => item.type === "blob" && /^rpg\/(personagens|npcs)\/ficha-[a-z0-9-]+\.json$/i.test(item.path));
+  const caminhos = new Map();
+  for (const item of personagens) {
+    const nome = item.path.split("/").pop().replace(/^ficha-/i, "").replace(/\.json$/i, "");
+    const tipo = item.path.startsWith("rpg/npcs/") ? "npcs" : "personagens";
+    const padrao = `rpg/imagens/${tipo}/${nome}.png`;
+    if (!caminhos.has(padrao)) caminhos.set(padrao, false);
+    const resposta = await cacheDados.match(urlBruta(item.path));
+    if (!resposta) throw new Error(`Ficha ausente da cópia offline: ${item.path}`);
+    const ficha = await resposta.json();
+    if (typeof ficha.retrato === "string" && /^(?:imagensPersonagens|imagens\/(?:personagens|npcs))\/[a-z0-9]+(?:-[a-z0-9]+)*\.png$/i.test(ficha.retrato)) {
+      const original = `rpg/${ficha.retrato}`;
+      const migrado = original.replace(/^rpg\/imagensPersonagens\//i, "rpg/imagens/npcs/");
+      caminhos.set(shasAtuais.has(migrado) ? migrado : original, true);
+    }
+  }
+  for (const [caminho, obrigatorio] of caminhos) {
+    if (!shasAtuais.has(caminho)) {
+      if (obrigatorio) throw new Error(`Retrato ausente no repositório: ${caminho}`);
+      continue;
+    }
+    const url = new URL(caminho, self.registration.scope).href;
+    const alias = caminho.replace(/^rpg\/imagensPersonagens\//i, "rpg/imagens/npcs/");
+    const urlAlias = new URL(alias, self.registration.scope).href;
+    let imagem = cacheAnterior && shasAtuais.get(caminho) === shasAntigos.get(caminho)
+      ? await cacheAnterior.match(url) : null;
+    if (!imagem) imagem = await fetch(urlBruta(caminho, referencia));
+    if (imagem.ok) {
+      await cacheDados.put(url, imagem.clone());
+      if (alias !== caminho) await cacheDados.put(urlAlias, imagem);
+    }
+    else throw new Error(`Retrato ${caminho}: HTTP ${imagem.status}`);
+  }
+}
+
+async function atualizar(notificar, token = null) {
+  const resposta = await fetch(ARVORE, { cache: "no-store", ...(token
+    ? { headers: { Authorization: `Bearer ${token}` }, redirect: "error" } : {}) });
+  if (!resposta.ok) throw new Error(`GitHub respondeu HTTP ${resposta.status}`);
+  const arvore = await resposta.json();
+  if (arvore.truncated || !Array.isArray(arvore.tree) || !arvore.sha) throw new Error("O GitHub retornou uma lista incompleta");
+  const itens = arvore.tree.filter((item) => item.type === "blob" && /^rpg\/(personagens|npcs)\//.test(item.path));
+  const equipamentos = arvore.tree.filter((item) => item.type === "blob" && /^rpg\/equipamentos\//.test(item.path));
+  if (!itens.length && !equipamentos.length) throw new Error("Os dados de RPG ainda não foram publicados neste repositório");
+  const anterior = await snapshot();
+  if (anterior && anterior.sha === arvore.sha && await caches.has(anterior.cache)) {
+    const cache = await caches.open(anterior.cache);
+    await atualizarRetratos(arvore.tree, anterior.tree, cache, cache, arvore.sha);
+    if (!anterior.retratosNoSnapshot) {
+      const meta = await caches.open(META);
+      await meta.put(chaveMeta, new Response(JSON.stringify({ ...anterior, retratosNoSnapshot: true }),
+        { headers: { "Content-Type": "application/json" } }));
+    }
+    return;
+  }
+  const nomeCache = `${PREFIXO}${arvore.sha}`;
+  const cache = await caches.open(nomeCache);
+  const antigo = anterior && await caches.has(anterior.cache) ? await caches.open(anterior.cache) : null;
+  const shasAntigos = new Map((anterior?.tree || []).map((item) => [item.path, item.sha]));
+  let atual = 0;
+  let indice = 0;
+  let erroDownload;
+  try {
+    await Promise.all(Array.from({ length: 4 }, async () => {
+      while (indice < itens.length && !erroDownload) {
+        const item = itens[indice++];
+        try {
+          const url = urlBruta(item.path);
+          let arquivo = antigo && shasAntigos.get(item.path) === item.sha ? await antigo.match(url) : null;
+          if (!arquivo) {
+            arquivo = await fetch(urlBruta(item.path, arvore.sha));
+            if (!arquivo.ok) throw new Error(`${item.path}: HTTP ${arquivo.status}`);
+          }
+          await cache.put(url, arquivo);
+          notificar({ tipo: "progresso", atual: ++atual, total: itens.length });
+        } catch (erro) {
+          erroDownload = erro;
+        }
+      }
+    }));
+    if (erroDownload) throw erroDownload;
+    if (antigo) {
+      for (const item of equipamentos) {
+        if (shasAntigos.get(item.path) !== item.sha) continue;
+        const url = urlBruta(item.path);
+        const arquivo = await antigo.match(url);
+        if (arquivo) await cache.put(url, arquivo);
+      }
+    }
+    await atualizarRetratos(arvore.tree, anterior?.tree, cache, antigo, arvore.sha);
+    const meta = await caches.open(META);
+    await meta.put(chaveMeta, new Response(JSON.stringify({ sha: arvore.sha, tree: arvore.tree, cache: nomeCache, retratosNoSnapshot: true }),
+      { headers: { "Content-Type": "application/json" } }));
+  } catch (erro) {
+    if (!anterior || anterior.cache !== nomeCache) await caches.delete(nomeCache);
+    throw erro;
+  }
+  if (anterior && anterior.cache !== nomeCache) {
+    try {
+      await caches.delete(anterior.cache);
+    } catch (erro) {
+      console.warn("Não foi possível remover a cópia offline anterior.", erro);
+    }
+  }
+}
+
+self.addEventListener("message", (evento) => {
+  if (evento.data?.tipo !== "sincronizar" || !evento.ports[0]) return;
+  const porta = evento.ports[0];
+  const anterior = sincronizacao || Promise.resolve();
+  const iniciar = () => {
+    if (evento.data.token !== undefined && (typeof evento.data.token !== "string" || !evento.data.token.trim())) {
+      throw new Error("O token informado para a atualização offline é inválido");
+    }
+    return atualizar((dados) => porta.postMessage(dados), evento.data.token);
+  };
+  const tarefa = anterior.then(iniciar, iniciar);
+  sincronizacao = tarefa;
+  evento.waitUntil(tarefa.then(
+    () => porta.postMessage({ tipo: "pronto" }),
+    (erro) => porta.postMessage({ tipo: "erro", mensagem: erro.message })
+  ).finally(() => {
+    if (sincronizacao === tarefa) sincronizacao = null;
+    porta.close();
+  }));
+});
+
+async function respostaOffline(request) {
+  const dados = await snapshot();
+  if (!dados) return null;
+  const url = new URL(request.url);
+  const cache = await caches.open(dados.cache);
+  if (request.url.startsWith(BRUTO)) {
+    const caminho = decodeURIComponent(url.pathname.slice(new URL(BRUTO).pathname.length));
+    const resposta = await cache.match(urlBruta(caminho));
+    if (resposta) return marcarOffline(resposta);
+    if (!dados.tree.some((item) => item.path === caminho && item.type === "blob")) {
+      return new Response("Arquivo não encontrado na cópia offline.", { status: 404 });
+    }
+    return null;
+  }
+  const prefixoApi = `${new URL(API).pathname}/`;
+  if (url.origin !== "https://api.github.com" || !url.pathname.startsWith(prefixoApi)) return null;
+  const pasta = decodeURIComponent(url.pathname.slice(prefixoApi.length));
+  const item = dados.tree.find((entrada) => entrada.path === pasta);
+  if (item?.type === "blob") {
+    const resposta = await cache.match(urlBruta(pasta));
+    return resposta && marcarOffline(resposta);
+  }
+  const prefixo = `${pasta}/`;
+  const entradas = dados.tree.filter((entrada) => entrada.path.startsWith(prefixo)
+    && !entrada.path.slice(prefixo.length).includes("/"))
+    .map((entrada) => ({ name: entrada.path.slice(prefixo.length), type: entrada.type === "tree" ? "dir" : "file" }));
+  if (!item || item.type !== "tree") return new Response("Pasta não encontrada na cópia offline.", { status: 404 });
+  return new Response(JSON.stringify(entradas), { headers: { "Content-Type": "application/json" } });
+}
+
+function marcarOffline(resposta) {
+  const headers = new Headers(resposta.headers);
+  headers.set("X-LancerLore-Offline", "1");
+  return new Response(resposta.body, { status: resposta.status, statusText: resposta.statusText, headers });
+}
+
+self.addEventListener("fetch", (evento) => {
+  if (evento.request.method !== "GET" || evento.request.headers.has("Authorization")) return;
+  const url = new URL(evento.request.url);
+  const remoto = evento.request.url.startsWith(BRUTO)
+    || (url.origin === "https://api.github.com" && url.pathname.startsWith(`${new URL(API).pathname}/`));
+  if (remoto) {
+    evento.respondWith((async () => {
+      try {
+        const resposta = await fetch(evento.request);
+        if (resposta.ok || ![403, 429, 500, 502, 503, 504].includes(resposta.status)) return resposta;
+        return await respostaOffline(evento.request) || resposta;
+      } catch (erro) {
+        const alternativa = await respostaOffline(evento.request);
+        if (alternativa) return alternativa;
+        throw erro;
+      }
+    })());
+    return;
+  }
+  if (url.origin === self.location.origin) {
+    evento.respondWith((async () => {
+      const cache = await caches.open(VERSAO);
+      const chave = new URL(url.pathname, url.origin).href;
+      const imagensRituais = new URL("rpg/imagens/rituais/otimizados/", self.registration.scope).pathname;
+      const alfabeto = new URL("rpg/imagens/rituais/alfabeto/", self.registration.scope).pathname;
+      const imagensAssimilacoes = new URL("rpg/imagens/assimilacoes/otimizados/", self.registration.scope).pathname;
+      if (url.pathname.startsWith(imagensRituais) || url.pathname.startsWith(alfabeto) || url.pathname.startsWith(imagensAssimilacoes)) {
+        const salva = await cache.match(chave);
+        if (salva) return salva;
+      }
+      const diretoriosRetratos = ["imagensPersonagens", "imagens/personagens", "imagens/npcs"];
+      const diretorioRetrato = diretoriosRetratos.find((diretorio) =>
+        url.pathname.startsWith(new URL(`rpg/${diretorio}/`, self.registration.scope).pathname));
+      let exigirRetratoSnapshot = false;
+      if (diretorioRetrato) {
+        const prefixo = new URL(`rpg/${diretorioRetrato}/`, self.registration.scope).pathname;
+        const nome = url.pathname.slice(prefixo.length);
+        if (/^[a-z0-9]+(?:-[a-z0-9]+)*\.png$/i.test(nome)) {
+          const dados = await snapshot();
+          const caminhoImagem = `rpg/${diretorioRetrato}/${nome}`;
+          const antigo = diretorioRetrato === "imagens/npcs" ? `rpg/imagensPersonagens/${nome}` : caminhoImagem;
+          const sincronizado = dados?.tree.some((item) => item.type === "blob" && (item.path === caminhoImagem || item.path === antigo));
+          if (sincronizado) {
+            const cacheDados = await caches.open(dados.cache);
+            exigirRetratoSnapshot = Boolean(dados.retratosNoSnapshot);
+            const salva = await cacheDados.match(chave) || (!exigirRetratoSnapshot && await cache.match(chave));
+            if (salva) return salva;
+          }
+        }
+      }
+      try {
+        const resposta = await fetch(evento.request);
+        if (resposta.ok) await cache.put(chave, resposta.clone());
+        return resposta;
+      } catch (erro) {
+        const salva = !exigirRetratoSnapshot && await cache.match(chave);
+        if (salva) return salva;
+        throw erro;
+      }
+    })());
+  } else if (url.hostname === "fonts.googleapis.com" || url.hostname === "fonts.gstatic.com") {
+    evento.respondWith((async () => {
+      const cache = await caches.open(VERSAO);
+      try {
+        const resposta = await fetch(evento.request);
+        if (resposta.ok) await cache.put(evento.request, resposta.clone());
+        return resposta;
+      } catch (erro) {
+        const salva = await cache.match(evento.request);
+        if (salva) return salva;
+        throw erro;
+      }
+    })());
+  }
+});

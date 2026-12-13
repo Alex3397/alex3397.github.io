@@ -1,0 +1,9 @@
+{
+  "nome": "Amuleto / Relíquia Protetora",
+  "descricao": "Concede resistência contra efeitos paranormais ou perda de Sanidade.",
+  "categoria": "ritualistico",
+  "empilhavel": false,
+  "peso": 0.2,
+  "largura": 1,
+  "altura": 1
+}

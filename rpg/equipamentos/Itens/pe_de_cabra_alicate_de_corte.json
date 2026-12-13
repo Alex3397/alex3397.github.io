@@ -1,0 +1,9 @@
+{
+  "nome": "Pé de Cabra / Alicate de Corte",
+  "descricao": "Força portas, grades e correntes e também serve como arma improvisada.",
+  "categoria": "ferramenta",
+  "empilhavel": false,
+  "peso": 2.2,
+  "largura": 1,
+  "altura": 3
+}

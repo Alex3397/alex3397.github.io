@@ -1,0 +1,9 @@
+{
+  "nome": "Diário de Campo / Lupa de Investigação",
+  "descricao": "Concede vantagem ou bônus em testes de investigação e análise de pistas.",
+  "categoria": "ferramenta",
+  "empilhavel": false,
+  "peso": 0.6,
+  "largura": 1,
+  "altura": 2
+}

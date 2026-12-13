@@ -1,0 +1,15 @@
+{
+  "nome": "Tac-Kek JayPC plate carrier (Black)",
+  "descricao": "Classe própria: 0; placas padrão: Front - 1, Back - 1. Proteção própria: -. Classe máxima usada na ficha: 1.",
+  "peso": 1.1,
+  "colunas": 2,
+  "linhas": 3,
+  "armaduraEmbutida": true,
+  "reducaoDano": 5,
+  "imagem": "imagens/mochilas/rigs/Rig (10).png",
+  "categoriaPeso": "leve",
+  "bonusPericias": 0,
+  "penalidades": [
+    "Tarkov (informativo): ergonomia -0.5%"
+  ]
+}

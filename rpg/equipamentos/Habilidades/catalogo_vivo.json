@@ -1,0 +1,27 @@
+{
+  "quantidadeDadosDano": 0,
+  "nome": "Catálogo Vivo",
+  "descricao": "Concede +2 em Medicina, Bruxaria e Inspecionar para identificar substâncias, venenos, doenças ou a origem de itens místicos.",
+  "quantidadeDadosCura": 0,
+  "efeito": "Bônus passivo para identificar substâncias, venenos, doenças ou a origem histórica de itens místicos.",
+  "bonusPericia": {
+    "nome": "Medicina, Bruxaria, Inspecionar",
+    "bonus": 4
+  },
+  "bonusAtributo": {
+    "nome": "Mente",
+    "bonus": 4
+  },
+  "resistencia": {
+    "dificuldade": 0,
+    "teste": "Não existe"
+  },
+  "duracao": "1 turno",
+  "bonusCura": 0,
+  "bonusDano": 0,
+  "bonusArmadura": 0,
+  "tipoDados": "0",
+  "isDano": false,
+  "isCura": false,
+  "custo": 0
+}

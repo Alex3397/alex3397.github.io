@@ -1,0 +1,17 @@
+{
+  "nome": "Crye Precision AVS plate carrier (Ranger Green)",
+  "descricao": "Classe própria: 3; placas padrão: Front - 4, Back - 4. Proteção própria: Stomach, Thorax, Back, Groin. Classe máxima usada na ficha: 4.",
+  "peso": 2.88,
+  "colunas": 2,
+  "linhas": 3,
+  "largura": 2,
+  "altura": 2,
+  "imagem": "imagens/mochilas/rigs/Rig (7).png",
+  "armaduraEmbutida": true,
+  "reducaoDano": 20,
+  "categoriaPeso": "normal",
+  "bonusPericias": 0,
+  "penalidades": [
+    "Tarkov (informativo): movimento -2%"
+  ]
+}

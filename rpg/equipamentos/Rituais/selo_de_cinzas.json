@@ -1,0 +1,28 @@
+{
+  "nome": "Selo de Cinzas",
+  "custo": 5,
+  "resistencia": {
+    "teste": "Vigor",
+    "dificuldade": 25
+  },
+  "descricao": "Você toca o solo ou projeta uma runa incandescente de suas tatuagens na direção de um inimigo. Correntes feitas de fumaça densa e brasas ardentes emergem do chão, enrolando-se nos membros do alvo para prender seus movimentos e queimar sua pele caso ele tente escapar.",
+  "isDano": true,
+  "isCura": false,
+  "quantidadeDadosDano": 6,
+  "quantidadeDadosCura": 0,
+  "tipoDados": "d12",
+  "bonusArmadura": 0,
+  "bonusDano": 6,
+  "bonusCura": 0,
+  "efeito": "Escolha um alvo a até 9 metros. O alvo sofre 1d6+2 de dano ígneo e fica Preso por Cinzas (seu deslocamento é reduzido à metade e ele não pode usar habilidades de teleporte ou avanço rápido). Além disso, sempre que o alvo se mover ou realizar um ataque corpo a corpo enquanto estiver selado, as correntes apertam e causam 1d4 de dano de fogo automático.",
+  "duracao": "Indefinido",
+  "bonusPericia": {
+    "nome": "Bruxaria",
+    "bonus": 4
+  },
+  "bonusAtributo": {
+    "nome": "Mente",
+    "bonus": 4
+  },
+  "tipoDadosCura": ""
+}

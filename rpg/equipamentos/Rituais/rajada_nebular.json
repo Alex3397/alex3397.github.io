@@ -1,0 +1,28 @@
+{
+  "nome": "Rajada Nebular",
+  "custo": 4,
+  "resistencia": {
+    "teste": "",
+    "dificuldade": 0
+  },
+  "descricao": "O personagem libera um casco rompido em uma rajada que fere tudo à frente.",
+  "isDano": true,
+  "isCura": false,
+  "quantidadeDadosDano": 1,
+  "quantidadeDadosCura": 0,
+  "tipoDados": "d12",
+  "bonusArmadura": 0,
+  "bonusDano": 2,
+  "bonusCura": 0,
+  "efeito": "",
+  "duracao": "Lançamento instantâneo",
+  "bonusPericia": {
+    "nome": "Bruxaria",
+    "bonus": 2
+  },
+  "bonusAtributo": {
+    "nome": "Emoção",
+    "bonus": 1
+  },
+  "tipoDadosCura": ""
+}

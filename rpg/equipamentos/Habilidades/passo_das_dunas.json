@@ -1,0 +1,27 @@
+{
+  "isCura": false,
+  "nome": "Passo das Dunas",
+  "descricao": "Usa sua agilidade e roupas leves para deslizar pelo campo de batalha sem ser atingido",
+  "isDano": false,
+  "quantidadeDadosDano": 0,
+  "quantidadeDadosCura": 0,
+  "tipoDados": "",
+  "bonusArmadura": 0,
+  "bonusDano": 0,
+  "bonusCura": 0,
+  "efeito": "Ignora terreno difícil e não provoca ataques de oportunidade ao se mover neste turno.",
+  "duracao": "Instantâneo",
+  "resistencia": {
+    "teste": "",
+    "dificuldade": 0
+  },
+  "bonusPericia": {
+    "nome": "Acrobacia, Atletismo, Bruxaria",
+    "bonus": 4
+  },
+  "bonusAtributo": {
+    "nome": "Físico, Mente",
+    "bonus": 4
+  },
+  "custo": 2
+}

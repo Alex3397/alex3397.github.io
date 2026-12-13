@@ -1,0 +1,9 @@
+{
+  "nome": "Pedra de Amolar / Kit de Manutenção",
+  "descricao": "Repara armas danificadas ou garante bônus temporário de dano.",
+  "categoria": "ferramenta",
+  "empilhavel": false,
+  "peso": 0.8,
+  "largura": 1,
+  "altura": 2
+}

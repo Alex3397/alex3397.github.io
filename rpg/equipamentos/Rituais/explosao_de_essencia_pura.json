@@ -1,0 +1,28 @@
+{
+  "nome": "Explosão de Essência Pura",
+  "custo": 0,
+  "resistencia": {
+    "teste": "Disciplina ",
+    "dificuldade": 14
+  },
+  "descricao": "Você arremessa um frasco sobrecarregado com energia emocional instável. Ao atingir o alvo, o frasco detona em uma onda de luz prismática, causando 2d8 + Mente de dano energético/mágico e empurrando o alvo 3 metros para trás.",
+  "isDano": true,
+  "isCura": false,
+  "quantidadeDadosDano": 2,
+  "quantidadeDadosCura": 0,
+  "tipoDados": "d8",
+  "bonusArmadura": 0,
+  "bonusDano": 4,
+  "bonusCura": 0,
+  "efeito": "Dano energético/mágico em área; empurra o alvo 3 metros para trás (metade do dano se passar no teste).",
+  "duracao": "Instantânea",
+  "bonusPericia": {
+    "nome": "Bruxaria",
+    "bonus": 4
+  },
+  "bonusAtributo": {
+    "nome": "Mente",
+    "bonus": 2
+  },
+  "tipoDadosCura": ""
+}

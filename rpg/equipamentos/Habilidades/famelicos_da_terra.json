@@ -1,0 +1,27 @@
+{
+  "nome": "Famélicos da Terra",
+  "custo": 3,
+  "resistencia": {
+    "teste": "",
+    "dificuldade": 0
+  },
+  "descricao": "Gaste 3 PD e uma ação para reanimar um cadáver ou restos orgânicos próximos. O servo possui 20 PV, age no seu turno e usa (d) e (10) para atacar ou bloquear inimigos",
+  "isDano": true,
+  "isCura": false,
+  "quantidadeDadosDano": 2,
+  "quantidadeDadosCura": 0,
+  "tipoDados": "d10",
+  "bonusArmadura": 0,
+  "bonusDano": 3,
+  "bonusCura": 0,
+  "efeito": "Anima mortos-vivos para lutar ao seu lado",
+  "duracao": "Enquanto o ritual estiver ativo",
+  "bonusPericia": {
+    "nome": "Bruxaria",
+    "bonus": 2
+  },
+  "bonusAtributo": {
+    "nome": "Mente",
+    "bonus": 2
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "nome": "Pele Calejada",
+  "custo": 0,
+  "resistencia": {
+    "teste": "",
+    "dificuldade": 0
+  },
+  "descricao": "Passiva: Anos trabalhando perto de fornalhas e recebendo impactos endureceram seu corpo. Você reduz em 1 ponto todo dano físico sofrido",
+  "isDano": false,
+  "isCura": false,
+  "quantidadeDadosDano": 0,
+  "quantidadeDadosCura": 0,
+  "tipoDados": "",
+  "bonusArmadura": 1,
+  "bonusDano": 0,
+  "bonusCura": 0,
+  "efeito": "Reduz dano físico permanentemente",
+  "duracao": "Permanente",
+  "bonusPericia": {
+    "nome": "Vigor",
+    "bonus": 0
+  },
+  "bonusAtributo": {
+    "nome": "Físico",
+    "bonus": 1
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "nome": "Placa de Reforço Balístico / Couro",
+  "descricao": "Repara pontos de proteção da armadura durante uma pausa.",
+  "categoria": "tatico",
+  "empilhavel": false,
+  "peso": 2.5,
+  "largura": 2,
+  "altura": 2
+}

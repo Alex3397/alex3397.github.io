@@ -1,0 +1,15 @@
+{
+  "nome": "ANA Tactical M1 plate carrier (EMR)",
+  "descricao": "Classe própria: 2; placas padrão: Front - 4, Back - 4. Proteção própria: Stomach, Thorax, Back, Sides. Classe máxima usada na ficha: 4.",
+  "peso": 2.95,
+  "colunas": 2,
+  "linhas": 3,
+  "armaduraEmbutida": true,
+  "reducaoDano": 20,
+  "imagem": "imagens/mochilas/rigs/Rig (11).png",
+  "categoriaPeso": "normal",
+  "bonusPericias": 0,
+  "penalidades": [
+    "Tarkov (informativo): movimento -2%"
+  ]
+}

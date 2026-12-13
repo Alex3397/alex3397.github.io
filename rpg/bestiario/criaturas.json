@@ -1,0 +1,1554 @@
+[
+  {
+    "id": "vigia-de-cinzas",
+    "nome": "Vigia de Cinzas",
+    "nivel": 5,
+    "descricao": "Uma silhueta coberta de cinzas que fareja a presença de pessoas feridas.",
+    "vida": 102,
+    "armadura": 2,
+    "atributos": {
+      "fisico": 6,
+      "mente": 2,
+      "emocao": 4
+    },
+    "pericias": {
+      "acrobacia": 6,
+      "atletismo": 6,
+      "bruxaria": 2,
+      "furtividade": 6,
+      "luta": 6,
+      "pontaria": 6,
+      "vigor": 6
+    },
+    "habilidades": [
+      {
+        "nome": "Garras",
+        "custo": "",
+        "descricao": "ataque corpo a corpo, 1d8+3 de corte."
+      },
+      {
+        "nome": "Faro de sangue",
+        "custo": "",
+        "descricao": "percebe criaturas feridas próximas mesmo sem vê-las."
+      }
+    ],
+    "imagem": "imagens/bestiario/vigia-de-cinzas.webp"
+  },
+  {
+    "id": "coracao-do-brejo",
+    "nome": "Coração do Brejo",
+    "nivel": 10,
+    "descricao": "Um amontoado pulsante de raízes e carne que protege águas estagnadas.",
+    "vida": 186,
+    "armadura": 3,
+    "atributos": {
+      "fisico": 8,
+      "mente": 2,
+      "emocao": 4
+    },
+    "pericias": {
+      "acrobacia": 4,
+      "atletismo": 8,
+      "bruxaria": 2,
+      "furtividade": 4,
+      "luta": 8,
+      "pontaria": 4,
+      "vigor": 8
+    },
+    "habilidades": [
+      {
+        "nome": "Tentáculos",
+        "custo": "",
+        "descricao": "dois ataques corpo a corpo, 1d8+4 de impacto cada."
+      },
+      {
+        "nome": "Lama viva",
+        "custo": "",
+        "descricao": "dificulta o avanço em uma área próxima."
+      }
+    ],
+    "imagem": "imagens/bestiario/coracao-do-brejo.webp"
+  },
+  {
+    "id": "cao-da-ferida",
+    "nome": "Cão da Ferida",
+    "nivel": 5,
+    "descricao": "Predador sem olhos que acompanha o cheiro de dor pelos corredores.",
+    "vida": 108,
+    "armadura": 3,
+    "atributos": {
+      "fisico": 8,
+      "mente": 2,
+      "emocao": 4
+    },
+    "pericias": {
+      "acrobacia": 8,
+      "atletismo": 6,
+      "bruxaria": 2,
+      "furtividade": 8,
+      "luta": 6,
+      "pontaria": 8,
+      "vigor": 4
+    },
+    "habilidades": [
+      {
+        "nome": "Mordida",
+        "custo": "",
+        "descricao": "ataque corpo a corpo, 1d8+2 de perfuração."
+      },
+      {
+        "nome": "Investida",
+        "custo": "",
+        "descricao": "pode se deslocar antes de atacar um alvo visível."
+      }
+    ],
+    "imagem": "imagens/bestiario/cao-da-ferida.webp"
+  },
+  {
+    "id": "costureira-rubra",
+    "nome": "Costureira Rubra",
+    "nivel": 15,
+    "descricao": "Uma entidade de braços compridos que prende vítimas com fios escarlates.",
+    "vida": 186,
+    "armadura": 4,
+    "atributos": {
+      "fisico": 8,
+      "mente": 6,
+      "emocao": 6
+    },
+    "pericias": {
+      "acrobacia": 8,
+      "atletismo": 6,
+      "bruxaria": 6,
+      "furtividade": 8,
+      "luta": 6,
+      "pontaria": 8,
+      "vigor": 8
+    },
+    "habilidades": [
+      {
+        "nome": "Agulhas",
+        "custo": "",
+        "descricao": "ataque à distância, 2d6+3 de perfuração."
+      },
+      {
+        "nome": "Fios tensos",
+        "custo": "",
+        "descricao": "prende temporariamente uma criatura próxima, permitindo resistência."
+      }
+    ],
+    "imagem": "imagens/bestiario/costureira-rubra.webp"
+  },
+  {
+    "id": "arauto-da-febre",
+    "nome": "Arauto da Febre",
+    "nivel": 20,
+    "descricao": "Sua voz espalha calor e agitação por ambientes fechados.",
+    "vida": 294,
+    "armadura": 5,
+    "atributos": {
+      "fisico": 10,
+      "mente": 6,
+      "emocao": 10
+    },
+    "pericias": {
+      "acrobacia": 6,
+      "atletismo": 8,
+      "bruxaria": 6,
+      "furtividade": 6,
+      "luta": 8,
+      "pontaria": 6,
+      "vigor": 10
+    },
+    "habilidades": [
+      {
+        "nome": "Sopro febril",
+        "custo": "",
+        "descricao": "causa 3d6 de dano em área curta, com resistência para reduzir."
+      },
+      {
+        "nome": "Pulso",
+        "custo": "",
+        "descricao": "recupera 10 PV uma vez por cena."
+      }
+    ],
+    "imagem": "imagens/bestiario/arauto-da-febre.webp"
+  },
+  {
+    "id": "peregrino-do-ponteiro",
+    "nome": "Peregrino do Ponteiro",
+    "nivel": 5,
+    "descricao": "Um viajante ressecado segue passos que parecem ocorrer antes de seus movimentos.",
+    "vida": 102,
+    "armadura": 2,
+    "atributos": {
+      "fisico": 6,
+      "mente": 4,
+      "emocao": 6
+    },
+    "pericias": {
+      "acrobacia": 6,
+      "atletismo": 4,
+      "bruxaria": 4,
+      "furtividade": 6,
+      "luta": 4,
+      "pontaria": 6,
+      "vigor": 6
+    },
+    "habilidades": [
+      {
+        "nome": "Toque tardio",
+        "custo": "",
+        "descricao": "ataque corpo a corpo, 1d8+2 de dano."
+      },
+      {
+        "nome": "Passo suspenso",
+        "custo": "",
+        "descricao": "pode reduzir o deslocamento de um alvo próximo por uma rodada."
+      }
+    ],
+    "imagem": "imagens/bestiario/peregrino-do-ponteiro.webp"
+  },
+  {
+    "id": "jardineiro-do-ocaso",
+    "nome": "Jardineiro do Ocaso",
+    "nivel": 10,
+    "descricao": "Cultiva flores pálidas em locais onde o tempo parece parado.",
+    "vida": 186,
+    "armadura": 3,
+    "atributos": {
+      "fisico": 8,
+      "mente": 6,
+      "emocao": 6
+    },
+    "pericias": {
+      "acrobacia": 4,
+      "atletismo": 6,
+      "bruxaria": 6,
+      "furtividade": 4,
+      "luta": 6,
+      "pontaria": 4,
+      "vigor": 8
+    },
+    "habilidades": [
+      {
+        "nome": "Foice",
+        "custo": "",
+        "descricao": "ataque corpo a corpo, 2d6+2 de corte."
+      },
+      {
+        "nome": "Flores imóveis",
+        "custo": "",
+        "descricao": "cria uma área curta que reduz deslocamento por uma rodada."
+      }
+    ],
+    "imagem": "imagens/bestiario/jardineiro-do-ocaso.webp"
+  },
+  {
+    "id": "eco-das-horas",
+    "nome": "Eco das Horas",
+    "nivel": 15,
+    "descricao": "Um vulto que repete gestos antigos com atraso inquietante.",
+    "vida": 168,
+    "armadura": 5,
+    "atributos": {
+      "fisico": 8,
+      "mente": 6,
+      "emocao": 8
+    },
+    "pericias": {
+      "acrobacia": 8,
+      "atletismo": 6,
+      "bruxaria": 6,
+      "furtividade": 8,
+      "luta": 6,
+      "pontaria": 8,
+      "vigor": 6
+    },
+    "habilidades": [
+      {
+        "nome": "Golpe repetido",
+        "custo": "",
+        "descricao": "ataque corpo a corpo, 2d8+3 de impacto."
+      },
+      {
+        "nome": "Eco",
+        "custo": "",
+        "descricao": "repete parte do dano no início do próximo turno do alvo."
+      }
+    ],
+    "imagem": "imagens/bestiario/eco-das-horas.webp"
+  },
+  {
+    "id": "guardiao-da-ampulheta",
+    "nome": "Guardião da Ampulheta",
+    "nivel": 20,
+    "descricao": "Uma figura de pedra e poeira guarda uma ampulheta que nunca termina de esvaziar.",
+    "vida": 160,
+    "armadura": 6,
+    "atributos": {
+      "fisico": 10,
+      "mente": 4,
+      "emocao": 8
+    },
+    "pericias": {
+      "acrobacia": 4,
+      "atletismo": 10,
+      "bruxaria": 4,
+      "furtividade": 4,
+      "luta": 10,
+      "pontaria": 4,
+      "vigor": 10
+    },
+    "habilidades": [
+      {
+        "nome": "Punho de pedra",
+        "custo": "",
+        "descricao": "ataque corpo a corpo, 3d8+4 de impacto."
+      },
+      {
+        "nome": "Areia imóvel",
+        "custo": "",
+        "descricao": "desacelera inimigos próximos por uma rodada, com resistência."
+      }
+    ],
+    "imagem": "imagens/bestiario/guardiao-da-ampulheta.webp"
+  },
+  {
+    "id": "mariposa-do-crepusculo",
+    "nome": "Mariposa do Crepúsculo",
+    "nivel": 10,
+    "descricao": "Uma criatura alada cujas asas deixam trilhas de poeira envelhecida.",
+    "vida": 168,
+    "armadura": 4,
+    "atributos": {
+      "fisico": 8,
+      "mente": 4,
+      "emocao": 6
+    },
+    "pericias": {
+      "acrobacia": 8,
+      "atletismo": 4,
+      "bruxaria": 4,
+      "furtividade": 8,
+      "luta": 4,
+      "pontaria": 8,
+      "vigor": 6
+    },
+    "habilidades": [
+      {
+        "nome": "Pó envelhecido",
+        "custo": "",
+        "descricao": "causa 2d6 de dano em área curta, com resistência."
+      },
+      {
+        "nome": "Voo errante",
+        "custo": "",
+        "descricao": "move-se após atacar."
+      }
+    ],
+    "imagem": "imagens/bestiario/mariposa-do-crepusculo.webp"
+  },
+  {
+    "id": "escriba-sem-rosto",
+    "nome": "Escriba sem Rosto",
+    "nivel": 5,
+    "descricao": "Registra conversas em folhas que aparecem onde ninguém as colocou.",
+    "vida": 72,
+    "armadura": 2,
+    "atributos": {
+      "fisico": 4,
+      "mente": 8,
+      "emocao": 6
+    },
+    "pericias": {
+      "acrobacia": 4,
+      "atletismo": 4,
+      "bruxaria": 8,
+      "furtividade": 4,
+      "luta": 4,
+      "pontaria": 4,
+      "vigor": 4
+    },
+    "habilidades": [
+      {
+        "nome": "Palavra cortante",
+        "custo": "",
+        "descricao": "ataque à distância, 1d8+2 de dano mental."
+      },
+      {
+        "nome": "Registro",
+        "custo": "",
+        "descricao": "identifica uma informação que tenha ouvido na cena."
+      }
+    ],
+    "imagem": "imagens/bestiario/escriba-sem-rosto.webp"
+  },
+  {
+    "id": "bibliotecario-do-vazio",
+    "nome": "Bibliotecário do Vazio",
+    "nivel": 15,
+    "descricao": "Reúne memórias esquecidas e negocia pistas por segredos pessoais.",
+    "vida": 144,
+    "armadura": 4,
+    "atributos": {
+      "fisico": 6,
+      "mente": 10,
+      "emocao": 8
+    },
+    "pericias": {
+      "acrobacia": 6,
+      "atletismo": 6,
+      "bruxaria": 10,
+      "furtividade": 6,
+      "luta": 6,
+      "pontaria": 6,
+      "vigor": 6
+    },
+    "habilidades": [
+      {
+        "nome": "Livro de ecos",
+        "custo": "",
+        "descricao": "ataque à distância, 2d8+3 de dano mental."
+      },
+      {
+        "nome": "Pergunta impossível",
+        "custo": "",
+        "descricao": "deixa um alvo hesitante por uma rodada, com resistência."
+      }
+    ],
+    "imagem": "imagens/bestiario/bibliotecario-do-vazio.webp"
+  },
+  {
+    "id": "mascara-interrogadora",
+    "nome": "Máscara Interrogadora",
+    "nivel": 10,
+    "descricao": "Uma máscara flutuante que imita vozes de testemunhas desaparecidas.",
+    "vida": 168,
+    "armadura": 4,
+    "atributos": {
+      "fisico": 8,
+      "mente": 8,
+      "emocao": 8
+    },
+    "pericias": {
+      "acrobacia": 8,
+      "atletismo": 2,
+      "bruxaria": 8,
+      "furtividade": 8,
+      "luta": 2,
+      "pontaria": 8,
+      "vigor": 6
+    },
+    "habilidades": [
+      {
+        "nome": "Voz intrusa",
+        "custo": "",
+        "descricao": "ataque à distância, 2d6 de dano mental."
+      },
+      {
+        "nome": "Falsa pista",
+        "custo": "",
+        "descricao": "cria uma distração que exige investigação para ser desfeita."
+      }
+    ],
+    "imagem": "imagens/bestiario/mascara-interrogadora.webp"
+  },
+  {
+    "id": "cartografo-cego",
+    "nome": "Cartógrafo Cego",
+    "nivel": 20,
+    "descricao": "Desenha passagens invisíveis e troca portas de lugar em sua mente.",
+    "vida": 240,
+    "armadura": 5,
+    "atributos": {
+      "fisico": 8,
+      "mente": 10,
+      "emocao": 10
+    },
+    "pericias": {
+      "acrobacia": 6,
+      "atletismo": 6,
+      "bruxaria": 10,
+      "furtividade": 6,
+      "luta": 6,
+      "pontaria": 6,
+      "vigor": 8
+    },
+    "habilidades": [
+      {
+        "nome": "Linha de ruptura",
+        "custo": "",
+        "descricao": "ataque à distância, 3d6+4 de dano."
+      },
+      {
+        "nome": "Mapa impossível",
+        "custo": "",
+        "descricao": "desloca a si ou um alvo próximo, com resistência para o alvo."
+      }
+    ],
+    "imagem": "imagens/bestiario/cartografo-cego.webp"
+  },
+  {
+    "id": "coruja-de-vidro",
+    "nome": "Coruja de Vidro",
+    "nivel": 5,
+    "descricao": "Observa investigadores através de superfícies refletoras.",
+    "vida": 108,
+    "armadura": 3,
+    "atributos": {
+      "fisico": 8,
+      "mente": 6,
+      "emocao": 4
+    },
+    "pericias": {
+      "acrobacia": 8,
+      "atletismo": 4,
+      "bruxaria": 6,
+      "furtividade": 8,
+      "luta": 4,
+      "pontaria": 8,
+      "vigor": 4
+    },
+    "habilidades": [
+      {
+        "nome": "Estilhaços",
+        "custo": "",
+        "descricao": "ataque à distância, 1d6+2 de corte."
+      },
+      {
+        "nome": "Reflexo",
+        "custo": "",
+        "descricao": "pode espiar por um espelho próximo enquanto permanece imóvel."
+      }
+    ],
+    "imagem": "imagens/bestiario/coruja-de-vidro.webp"
+  },
+  {
+    "id": "enguia-de-antena",
+    "nome": "Enguia de Antena",
+    "nivel": 5,
+    "descricao": "Um animal luminoso desliza entre cabos e equipamentos ligados.",
+    "vida": 108,
+    "armadura": 3,
+    "atributos": {
+      "fisico": 8,
+      "mente": 2,
+      "emocao": 6
+    },
+    "pericias": {
+      "acrobacia": 8,
+      "atletismo": 4,
+      "bruxaria": 2,
+      "furtividade": 8,
+      "luta": 4,
+      "pontaria": 8,
+      "vigor": 4
+    },
+    "habilidades": [
+      {
+        "nome": "Descarga",
+        "custo": "",
+        "descricao": "ataque corpo a corpo, 1d8+2 de eletricidade."
+      },
+      {
+        "nome": "Curto",
+        "custo": "",
+        "descricao": "apaga um aparelho próximo até o fim da rodada."
+      }
+    ],
+    "imagem": "imagens/bestiario/enguia-de-antena.webp"
+  },
+  {
+    "id": "dancarino-de-estatica",
+    "nome": "Dançarino de Estática",
+    "nivel": 10,
+    "descricao": "Salta em movimentos irregulares enquanto luzes piscam ao seu redor.",
+    "vida": 192,
+    "armadura": 4,
+    "atributos": {
+      "fisico": 10,
+      "mente": 4,
+      "emocao": 6
+    },
+    "pericias": {
+      "acrobacia": 10,
+      "atletismo": 4,
+      "bruxaria": 4,
+      "furtividade": 10,
+      "luta": 4,
+      "pontaria": 10,
+      "vigor": 6
+    },
+    "habilidades": [
+      {
+        "nome": "Chicote elétrico",
+        "custo": "",
+        "descricao": "ataque à distância, 2d6+2 de eletricidade."
+      },
+      {
+        "nome": "Salto errático",
+        "custo": "",
+        "descricao": "desloca-se alguns metros após ser atingido, uma vez por rodada."
+      }
+    ],
+    "imagem": "imagens/bestiario/dancarino-de-estatica.webp"
+  },
+  {
+    "id": "coro-das-frequencias",
+    "nome": "Coro das Frequências",
+    "nivel": 15,
+    "descricao": "Várias vozes saem de rádios próximos sem que haja transmissor.",
+    "vida": 186,
+    "armadura": 4,
+    "atributos": {
+      "fisico": 8,
+      "mente": 6,
+      "emocao": 10
+    },
+    "pericias": {
+      "acrobacia": 6,
+      "atletismo": 4,
+      "bruxaria": 6,
+      "furtividade": 6,
+      "luta": 4,
+      "pontaria": 6,
+      "vigor": 8
+    },
+    "habilidades": [
+      {
+        "nome": "Onda sonora",
+        "custo": "",
+        "descricao": "causa 2d8 de dano em área curta, com resistência."
+      },
+      {
+        "nome": "Interferência",
+        "custo": "",
+        "descricao": "atrapalha comunicação eletrônica durante uma rodada."
+      }
+    ],
+    "imagem": "imagens/bestiario/coro-das-frequencias.webp"
+  },
+  {
+    "id": "motor-da-tempestade",
+    "nome": "Motor da Tempestade",
+    "nivel": 20,
+    "descricao": "Um núcleo elétrico cercado por peças que orbitam desordenadamente.",
+    "vida": 294,
+    "armadura": 5,
+    "atributos": {
+      "fisico": 10,
+      "mente": 6,
+      "emocao": 8
+    },
+    "pericias": {
+      "acrobacia": 8,
+      "atletismo": 8,
+      "bruxaria": 6,
+      "furtividade": 8,
+      "luta": 8,
+      "pontaria": 8,
+      "vigor": 10
+    },
+    "habilidades": [
+      {
+        "nome": "Arco elétrico",
+        "custo": "",
+        "descricao": "ataque à distância, 3d8 de eletricidade."
+      },
+      {
+        "nome": "Sobrecarga",
+        "custo": "",
+        "descricao": "atinge inimigos próximos por 2d6, com resistência."
+      }
+    ],
+    "imagem": "imagens/bestiario/motor-da-tempestade.webp"
+  },
+  {
+    "id": "estilhaco-de-neon",
+    "nome": "Estilhaço de Neon",
+    "nivel": 10,
+    "descricao": "Um fragmento luminoso que se multiplica em reflexos coloridos.",
+    "vida": 192,
+    "armadura": 4,
+    "atributos": {
+      "fisico": 10,
+      "mente": 4,
+      "emocao": 6
+    },
+    "pericias": {
+      "acrobacia": 10,
+      "atletismo": 4,
+      "bruxaria": 4,
+      "furtividade": 10,
+      "luta": 4,
+      "pontaria": 10,
+      "vigor": 6
+    },
+    "habilidades": [
+      {
+        "nome": "Corte prismático",
+        "custo": "",
+        "descricao": "ataque corpo a corpo, 2d6+2 de corte."
+      },
+      {
+        "nome": "Reflexos",
+        "custo": "",
+        "descricao": "cria uma imagem ilusória até sofrer um ataque."
+      }
+    ],
+    "imagem": "imagens/bestiario/estilhaco-de-neon.webp"
+  },
+  {
+    "id": "sentinela-ferrugem",
+    "nome": "Sentinela Ferrugem",
+    "nivel": 4,
+    "descricao": "Mecha de contenção improvisado para defender instalações abandonadas.",
+    "vida": 20,
+    "armadura": 1,
+    "atributos": {
+      "fisico": 6,
+      "mente": 6,
+      "emocao": 2
+    },
+    "pericias": {
+      "acrobacia": 6,
+      "atletismo": 6,
+      "bruxaria": 2,
+      "furtividade": 4,
+      "luta": 6,
+      "pontaria": 8,
+      "vigor": 6
+    },
+    "habilidades": [
+      {
+        "nome": "Canhão curto",
+        "custo": "",
+        "descricao": "alcance 8, dano 1d6 cinético."
+      },
+      {
+        "nome": "Cobertura móvel",
+        "custo": "",
+        "descricao": "concede cobertura leve a um aliado adjacente."
+      }
+    ],
+    "imagem": "imagens/bestiario/sentinela-ferrugem.webp"
+  },
+  {
+    "id": "vespa-de-fronteira",
+    "nome": "Vespa de Fronteira",
+    "nivel": 4,
+    "descricao": "Unidade leve de reconhecimento que aposta em velocidade e ataques rápidos.",
+    "vida": 12,
+    "armadura": 0,
+    "atributos": {
+      "fisico": 6,
+      "mente": 6,
+      "emocao": 2
+    },
+    "pericias": {
+      "acrobacia": 6,
+      "atletismo": 6,
+      "bruxaria": 2,
+      "furtividade": 4,
+      "luta": 6,
+      "pontaria": 8,
+      "vigor": 6
+    },
+    "habilidades": [
+      {
+        "nome": "Carabina",
+        "custo": "",
+        "descricao": "alcance 10, dano 1d6 cinético."
+      },
+      {
+        "nome": "Avanço veloz",
+        "custo": "",
+        "descricao": "move-se 2 espaços após atacar, uma vez por rodada."
+      }
+    ],
+    "imagem": "imagens/bestiario/vespa-de-fronteira.webp"
+  },
+  {
+    "id": "muralha-de-po",
+    "nome": "Muralha de Pó",
+    "nivel": 4,
+    "descricao": "Plataforma pesada equipada para proteger comboios em terrenos abertos.",
+    "vida": 24,
+    "armadura": 2,
+    "atributos": {
+      "fisico": 6,
+      "mente": 6,
+      "emocao": 2
+    },
+    "pericias": {
+      "acrobacia": 6,
+      "atletismo": 6,
+      "bruxaria": 2,
+      "furtividade": 4,
+      "luta": 6,
+      "pontaria": 8,
+      "vigor": 6
+    },
+    "habilidades": [
+      {
+        "nome": "Canhão de defesa",
+        "custo": "",
+        "descricao": "alcance 8, dano 1d6+2 cinético."
+      },
+      {
+        "nome": "Escudo de comboio",
+        "custo": "",
+        "descricao": "protege um aliado adjacente até seu próximo turno."
+      }
+    ],
+    "imagem": "imagens/bestiario/muralha-de-po.webp"
+  },
+  {
+    "id": "fio-fantasma",
+    "nome": "Fio Fantasma",
+    "nivel": 4,
+    "descricao": "Mecha de guerra eletrônica que semeia sinais falsos no campo de batalha.",
+    "vida": 14,
+    "armadura": 0,
+    "atributos": {
+      "fisico": 6,
+      "mente": 6,
+      "emocao": 2
+    },
+    "pericias": {
+      "acrobacia": 6,
+      "atletismo": 6,
+      "bruxaria": 2,
+      "furtividade": 4,
+      "luta": 6,
+      "pontaria": 8,
+      "vigor": 6
+    },
+    "habilidades": [
+      {
+        "nome": "Pulso",
+        "custo": "",
+        "descricao": "alcance 8, dano 1d6 de energia."
+      },
+      {
+        "nome": "Sinal falso",
+        "custo": "",
+        "descricao": "impõe dificuldade ao próximo ataque de um alvo nos sensores, com salvamento."
+      }
+    ],
+    "imagem": "imagens/bestiario/fio-fantasma.webp"
+  },
+  {
+    "id": "escavador-de-ion",
+    "nome": "Escavador de Íon",
+    "nivel": 4,
+    "descricao": "Máquina de mineração convertida para combates em túneis.",
+    "vida": 20,
+    "armadura": 1,
+    "atributos": {
+      "fisico": 6,
+      "mente": 6,
+      "emocao": 2
+    },
+    "pericias": {
+      "acrobacia": 6,
+      "atletismo": 6,
+      "bruxaria": 2,
+      "furtividade": 4,
+      "luta": 6,
+      "pontaria": 8,
+      "vigor": 6
+    },
+    "habilidades": [
+      {
+        "nome": "Broca",
+        "custo": "",
+        "descricao": "ameaça 1, dano 1d6+3 cinético."
+      },
+      {
+        "nome": "Perfuração",
+        "custo": "",
+        "descricao": "ignora cobertura leve em ataques corpo a corpo."
+      }
+    ],
+    "imagem": "imagens/bestiario/escavador-de-ion.webp"
+  },
+  {
+    "id": "lince-do-vacuo",
+    "nome": "Lince do Vácuo",
+    "nivel": 4,
+    "descricao": "Interceptor ágil criado para abordar alvos em estações orbitais.",
+    "vida": 14,
+    "armadura": 0,
+    "atributos": {
+      "fisico": 6,
+      "mente": 6,
+      "emocao": 2
+    },
+    "pericias": {
+      "acrobacia": 6,
+      "atletismo": 6,
+      "bruxaria": 2,
+      "furtividade": 4,
+      "luta": 6,
+      "pontaria": 8,
+      "vigor": 6
+    },
+    "habilidades": [
+      {
+        "nome": "Lâmina de abordagem",
+        "custo": "",
+        "descricao": "ameaça 1, dano 1d6+2 cinético."
+      },
+      {
+        "nome": "Propulsores",
+        "custo": "",
+        "descricao": "ignora terreno difícil durante um movimento por rodada."
+      }
+    ],
+    "imagem": "imagens/bestiario/lince-do-vacuo.webp"
+  },
+  {
+    "id": "farol-partido",
+    "nome": "Farol Partido",
+    "nivel": 4,
+    "descricao": "Mecha de comunicações que coordena unidades aliadas em meio à névoa.",
+    "vida": 16,
+    "armadura": 0,
+    "atributos": {
+      "fisico": 6,
+      "mente": 6,
+      "emocao": 2
+    },
+    "pericias": {
+      "acrobacia": 6,
+      "atletismo": 6,
+      "bruxaria": 2,
+      "furtividade": 4,
+      "luta": 6,
+      "pontaria": 8,
+      "vigor": 6
+    },
+    "habilidades": [
+      {
+        "nome": "Pistola de serviço",
+        "custo": "",
+        "descricao": "alcance 8, dano 1d6 cinético."
+      },
+      {
+        "nome": "Marcação",
+        "custo": "",
+        "descricao": "um aliado recebe precisão no próximo ataque contra o alvo marcado."
+      }
+    ],
+    "imagem": "imagens/bestiario/farol-partido.webp"
+  },
+  {
+    "id": "trilho-de-cerco",
+    "nome": "Trilho de Cerco",
+    "nivel": 4,
+    "descricao": "Plataforma de longo alcance que precisa de aliados para manter distância.",
+    "vida": 16,
+    "armadura": 0,
+    "atributos": {
+      "fisico": 6,
+      "mente": 6,
+      "emocao": 2
+    },
+    "pericias": {
+      "acrobacia": 6,
+      "atletismo": 6,
+      "bruxaria": 2,
+      "furtividade": 4,
+      "luta": 6,
+      "pontaria": 8,
+      "vigor": 6
+    },
+    "habilidades": [
+      {
+        "nome": "Canhão linear",
+        "custo": "",
+        "descricao": "alcance 15, dano 2d6 cinético."
+      },
+      {
+        "nome": "Preparação",
+        "custo": "",
+        "descricao": "não pode disparar o canhão após se mover no mesmo turno."
+      }
+    ],
+    "imagem": "imagens/bestiario/trilho-de-cerco.webp"
+  },
+  {
+    "id": "casulo-de-drones",
+    "nome": "Casulo de Drones",
+    "nivel": 4,
+    "descricao": "Transporta pequenos drones para manutenção e distração.",
+    "vida": 18,
+    "armadura": 1,
+    "atributos": {
+      "fisico": 6,
+      "mente": 6,
+      "emocao": 2
+    },
+    "pericias": {
+      "acrobacia": 6,
+      "atletismo": 6,
+      "bruxaria": 2,
+      "furtividade": 4,
+      "luta": 6,
+      "pontaria": 8,
+      "vigor": 6
+    },
+    "habilidades": [
+      {
+        "nome": "Drones reparadores",
+        "custo": "",
+        "descricao": "restaura 1d6 PV de um aliado próximo uma vez por cena."
+      },
+      {
+        "nome": "Drones de distração",
+        "custo": "",
+        "descricao": "impõem dificuldade a um ataque próximo."
+      }
+    ],
+    "imagem": "imagens/bestiario/casulo-de-drones.webp"
+  },
+  {
+    "id": "rastro-de-vidro",
+    "nome": "Rastro de Vidro",
+    "nivel": 4,
+    "descricao": "Espalha minas de sensores que delimitam rotas perigosas.",
+    "vida": 15,
+    "armadura": 0,
+    "atributos": {
+      "fisico": 6,
+      "mente": 6,
+      "emocao": 2
+    },
+    "pericias": {
+      "acrobacia": 6,
+      "atletismo": 6,
+      "bruxaria": 2,
+      "furtividade": 4,
+      "luta": 6,
+      "pontaria": 8,
+      "vigor": 6
+    },
+    "habilidades": [
+      {
+        "nome": "Minas",
+        "custo": "",
+        "descricao": "coloca uma zona pequena que causa 1d6 de energia ao ser atravessada."
+      },
+      {
+        "nome": "Submetralhadora",
+        "custo": "",
+        "descricao": "alcance 8, dano 1d6 cinético."
+      }
+    ],
+    "imagem": "imagens/bestiario/rastro-de-vidro.webp"
+  },
+  {
+    "id": "alvorada-quebrada",
+    "nome": "Alvorada Quebrada",
+    "nivel": 8,
+    "descricao": "Um duelista de liga leve com propulsores instáveis.",
+    "vida": 24,
+    "armadura": 1,
+    "atributos": {
+      "fisico": 6,
+      "mente": 6,
+      "emocao": 2
+    },
+    "pericias": {
+      "acrobacia": 6,
+      "atletismo": 6,
+      "bruxaria": 2,
+      "furtividade": 4,
+      "luta": 6,
+      "pontaria": 8,
+      "vigor": 6
+    },
+    "habilidades": [
+      {
+        "nome": "Sabre térmico",
+        "custo": "",
+        "descricao": "ameaça 1, dano 2d6 de energia."
+      },
+      {
+        "nome": "Arranque",
+        "custo": "",
+        "descricao": "avança 3 espaços antes de um ataque, uma vez por rodada."
+      }
+    ],
+    "imagem": "imagens/bestiario/alvorada-quebrada.webp"
+  },
+  {
+    "id": "fornalha-de-sal",
+    "nome": "Fornalha de Sal",
+    "nivel": 8,
+    "descricao": "Um lançador pesado projetado para limpar barricadas.",
+    "vida": 28,
+    "armadura": 1,
+    "atributos": {
+      "fisico": 6,
+      "mente": 6,
+      "emocao": 2
+    },
+    "pericias": {
+      "acrobacia": 6,
+      "atletismo": 6,
+      "bruxaria": 2,
+      "furtividade": 4,
+      "luta": 6,
+      "pontaria": 8,
+      "vigor": 6
+    },
+    "habilidades": [
+      {
+        "nome": "Morteiro",
+        "custo": "",
+        "descricao": "alcance 12, explosão pequena, 2d6 explosivo; alvos podem resistir. A arma não dispara contra alvos adjacentes."
+      }
+    ],
+    "imagem": "imagens/bestiario/fornalha-de-sal.webp"
+  },
+  {
+    "id": "veu-de-sucata",
+    "nome": "Véu de Sucata",
+    "nivel": 8,
+    "descricao": "Uma carcaça blindada que usa placas descartadas para cobrir aliados.",
+    "vida": 36,
+    "armadura": 2,
+    "atributos": {
+      "fisico": 6,
+      "mente": 6,
+      "emocao": 2
+    },
+    "pericias": {
+      "acrobacia": 6,
+      "atletismo": 6,
+      "bruxaria": 2,
+      "furtividade": 4,
+      "luta": 6,
+      "pontaria": 8,
+      "vigor": 6
+    },
+    "habilidades": [
+      {
+        "nome": "Escudo de placas",
+        "custo": "",
+        "descricao": "concede cobertura a um aliado próximo."
+      },
+      {
+        "nome": "Maça hidráulica",
+        "custo": "",
+        "descricao": "ameaça 1, dano 2d6 cinético."
+      }
+    ],
+    "imagem": "imagens/bestiario/veu-de-sucata.webp"
+  },
+  {
+    "id": "oraculo-de-cobre",
+    "nome": "Oráculo de Cobre",
+    "nivel": 8,
+    "descricao": "Sistema preditivo que confunde telemetria inimiga.",
+    "vida": 22,
+    "armadura": 0,
+    "atributos": {
+      "fisico": 6,
+      "mente": 6,
+      "emocao": 2
+    },
+    "pericias": {
+      "acrobacia": 6,
+      "atletismo": 6,
+      "bruxaria": 2,
+      "furtividade": 4,
+      "luta": 6,
+      "pontaria": 8,
+      "vigor": 6
+    },
+    "habilidades": [
+      {
+        "nome": "Sobrecarga de dados",
+        "custo": "",
+        "descricao": "causa 2 de calor a um alvo nos sensores."
+      },
+      {
+        "nome": "Previsão",
+        "custo": "",
+        "descricao": "reduz o deslocamento de um alvo por uma rodada, com salvamento."
+      }
+    ],
+    "imagem": "imagens/bestiario/oraculo-de-cobre.webp"
+  },
+  {
+    "id": "caranguejo-de-estacao",
+    "nome": "Caranguejo de Estação",
+    "nivel": 8,
+    "descricao": "Mecha de múltiplas pernas projetado para corredores e superfícies externas.",
+    "vida": 34,
+    "armadura": 2,
+    "atributos": {
+      "fisico": 6,
+      "mente": 6,
+      "emocao": 2
+    },
+    "pericias": {
+      "acrobacia": 6,
+      "atletismo": 6,
+      "bruxaria": 2,
+      "furtividade": 4,
+      "luta": 6,
+      "pontaria": 8,
+      "vigor": 6
+    },
+    "habilidades": [
+      {
+        "nome": "Pinças",
+        "custo": "",
+        "descricao": "ameaça 1, dano 2d6 cinético."
+      },
+      {
+        "nome": "Fixação",
+        "custo": "",
+        "descricao": "enquanto imóvel, não pode ser empurrado por efeitos comuns."
+      }
+    ],
+    "imagem": "imagens/bestiario/caranguejo-de-estacao.webp"
+  },
+  {
+    "id": "falcao-de-carga",
+    "nome": "Falcão de Carga",
+    "nivel": 8,
+    "descricao": "Transportador adaptado para retirar unidades danificadas da linha de frente.",
+    "vida": 26,
+    "armadura": 1,
+    "atributos": {
+      "fisico": 6,
+      "mente": 6,
+      "emocao": 2
+    },
+    "pericias": {
+      "acrobacia": 6,
+      "atletismo": 6,
+      "bruxaria": 2,
+      "furtividade": 4,
+      "luta": 6,
+      "pontaria": 8,
+      "vigor": 6
+    },
+    "habilidades": [
+      {
+        "nome": "Cabo de resgate",
+        "custo": "",
+        "descricao": "puxa um aliado voluntário até 3 espaços."
+      },
+      {
+        "nome": "Canhão leve",
+        "custo": "",
+        "descricao": "alcance 10, dano 1d6+2 cinético."
+      }
+    ],
+    "imagem": "imagens/bestiario/falcao-de-carga.webp"
+  },
+  {
+    "id": "sussurro-de-plasma",
+    "nome": "Sussurro de Plasma",
+    "nivel": 8,
+    "descricao": "Unidade furtiva que usa rajadas curtas e reposicionamento.",
+    "vida": 22,
+    "armadura": 0,
+    "atributos": {
+      "fisico": 6,
+      "mente": 6,
+      "emocao": 2
+    },
+    "pericias": {
+      "acrobacia": 6,
+      "atletismo": 6,
+      "bruxaria": 2,
+      "furtividade": 4,
+      "luta": 6,
+      "pontaria": 8,
+      "vigor": 6
+    },
+    "habilidades": [
+      {
+        "nome": "Pistolas de plasma",
+        "custo": "",
+        "descricao": "alcance 8, dano 2d6 de energia."
+      },
+      {
+        "nome": "Ocultação",
+        "custo": "",
+        "descricao": "após se mover para cobertura, pode se esconder."
+      }
+    ],
+    "imagem": "imagens/bestiario/sussurro-de-plasma.webp"
+  },
+  {
+    "id": "no-de-interferencia",
+    "nome": "Nó de Interferência",
+    "nivel": 8,
+    "descricao": "Um mecha remoto que congestiona a rede dos adversários.",
+    "vida": 24,
+    "armadura": 1,
+    "atributos": {
+      "fisico": 6,
+      "mente": 6,
+      "emocao": 2
+    },
+    "pericias": {
+      "acrobacia": 6,
+      "atletismo": 6,
+      "bruxaria": 2,
+      "furtividade": 4,
+      "luta": 6,
+      "pontaria": 8,
+      "vigor": 6
+    },
+    "habilidades": [
+      {
+        "nome": "Ruído",
+        "custo": "",
+        "descricao": "um alvo nos sensores sofre dificuldade em sistemas até o próximo turno, com salvamento."
+      },
+      {
+        "nome": "Emissor",
+        "custo": "",
+        "descricao": "alcance 10, dano 1d6 de energia."
+      }
+    ],
+    "imagem": "imagens/bestiario/no-de-interferencia.webp"
+  },
+  {
+    "id": "tita-da-pedreira",
+    "nome": "Titã da Pedreira",
+    "nivel": 8,
+    "descricao": "Equipamento industrial monumental convertido para confrontos próximos.",
+    "vida": 40,
+    "armadura": 2,
+    "atributos": {
+      "fisico": 6,
+      "mente": 6,
+      "emocao": 2
+    },
+    "pericias": {
+      "acrobacia": 6,
+      "atletismo": 6,
+      "bruxaria": 2,
+      "furtividade": 4,
+      "luta": 6,
+      "pontaria": 8,
+      "vigor": 6
+    },
+    "habilidades": [
+      {
+        "nome": "Martelo sísmico",
+        "custo": "",
+        "descricao": "ameaça 1, dano 2d6+3 cinético."
+      },
+      {
+        "nome": "Tremor",
+        "custo": "",
+        "descricao": "inimigos adjacentes resistem ou são empurrados 1 espaço."
+      }
+    ],
+    "imagem": "imagens/bestiario/tita-da-pedreira.webp"
+  },
+  {
+    "id": "lamina-de-horizonte",
+    "nome": "Lâmina de Horizonte",
+    "nivel": 8,
+    "descricao": "Caçador de alvos distantes com um emissor de feixe concentrado.",
+    "vida": 23,
+    "armadura": 0,
+    "atributos": {
+      "fisico": 6,
+      "mente": 6,
+      "emocao": 2
+    },
+    "pericias": {
+      "acrobacia": 6,
+      "atletismo": 6,
+      "bruxaria": 2,
+      "furtividade": 4,
+      "luta": 6,
+      "pontaria": 8,
+      "vigor": 6
+    },
+    "habilidades": [
+      {
+        "nome": "Feixe",
+        "custo": "",
+        "descricao": "alcance 15, dano 2d6 de energia."
+      },
+      {
+        "nome": "Mirar",
+        "custo": "",
+        "descricao": "se permanecer imóvel, recebe precisão no próximo disparo."
+      }
+    ],
+    "imagem": "imagens/bestiario/lamina-de-horizonte.webp"
+  },
+  {
+    "id": "rasga-selo",
+    "nome": "Rasga-Selo",
+    "nivel": 5,
+    "descricao": "Criatura pálida e esquelética de múltiplos membros com garras afiadas e cauda longa, envolta em uma aura rosada entre sigilos profanos. Move-se em silêncio e deixa o cheiro metálico de sangue e incenso queimado.",
+    "fraqueza": "Luz intensa ou purificação sobre os sigilos ao redor enfraquece sua emboscada.",
+    "vida": 96,
+    "armadura": 8,
+    "atributos": {
+      "fisico": 8,
+      "mente": 2,
+      "emocao": 8
+    },
+    "pericias": {
+      "acrobacia": 10,
+      "aptidao": 2,
+      "atletismo": 12,
+      "disciplina": 2,
+      "furtividade": 12,
+      "intimidar": 2,
+      "luta": 12,
+      "percepcao": 2,
+      "sobrevivencia": 2,
+      "vigor": 2
+    },
+    "habilidades": [
+      {
+        "nome": "Dilacerar",
+        "custo": "",
+        "descricao": "Ataque corpo a corpo com alcance curto; desfere um golpe rápido com garras e cauda.",
+        "detalhes": {
+          "isDano": true,
+          "nome": "Dilacerar",
+          "descricao": "Ataque corpo a corpo com alcance curto; desfere um golpe rápido com garras e cauda.",
+          "quantidadeDadosDano": 1,
+          "tipoDados": "d8",
+          "quantidadeDadosCura": 0,
+          "bonusArmadura": 0,
+          "bonusDano": 2,
+          "bonusCura": 0,
+          "efeito": "Nenhum",
+          "duracao": "Instantânea",
+          "resistencia": {
+            "teste": "Nenhum",
+            "dificuldade": 0
+          },
+          "bonusPericia": {
+            "nome": "Luta",
+            "bonus": 2
+          },
+          "bonusAtributo": {
+            "nome": "Físico",
+            "bonus": 2
+          },
+          "isCura": false,
+          "persistente": false
+        }
+      },
+      {
+        "nome": "Emboscada sigilosa",
+        "custo": "",
+        "descricao": "Um sigilo vermelho é criado no chão perto do alvo; ao ativá-lo, teletransporta-se até a marca em um lampejo oculto e ataca de surpresa.",
+        "detalhes": {
+          "quantidadeDadosDano": 0,
+          "nome": "Emboscada sigilosa",
+          "descricao": "Um sigilo vermelho é criado no chão perto do alvo; ao ativá-lo, teletransporta-se até a marca em um lampejo oculto e ataca de surpresa.",
+          "quantidadeDadosCura": 0,
+          "tipoDados": "0",
+          "bonusDano": 10,
+          "bonusCura": 0,
+          "bonusArmadura": 0,
+          "efeito": "Emboscado.",
+          "duracao": "1 turno",
+          "resistencia": {
+            "teste": "Emoção",
+            "dificuldade": 14
+          },
+          "bonusPericia": {
+            "nome": "Furtividade",
+            "bonus": 6
+          },
+          "bonusAtributo": {
+            "nome": "Emoção",
+            "bonus": 6
+          },
+          "isDano": false,
+          "isCura": false,
+          "persistente": false
+        }
+      },
+      {
+        "nome": "Tagomizer",
+        "custo": "",
+        "descricao": "Golpe varrido em alcance curto que busca derrubar o alvo.",
+        "detalhes": {
+          "isDano": true,
+          "nome": "Tagomizer",
+          "descricao": "Golpe varrido em alcance curto que busca derrubar o alvo.",
+          "resistencia": {
+            "teste": "Vigor ou acrobacia. Jogador pode decidir.",
+            "dificuldade": 12
+          },
+          "efeito": "Derrubado",
+          "duracao": "Até o alvo levantar.",
+          "tipoDados": "d4",
+          "quantidadeDadosDano": 1,
+          "bonusCura": 0,
+          "bonusDano": 2,
+          "bonusArmadura": 0,
+          "quantidadeDadosCura": 0,
+          "bonusPericia": {
+            "nome": "Luta",
+            "bonus": 6
+          },
+          "bonusAtributo": {
+            "nome": "Físico",
+            "bonus": 6
+          },
+          "isCura": false,
+          "persistente": false
+        }
+      },
+      {
+        "nome": "Investida caótica",
+        "custo": "",
+        "descricao": "Investe contra o alvo de forma errática, se tornando difícil de acertar.",
+        "detalhes": {
+          "isDano": true,
+          "nome": "Investida caótica",
+          "descricao": "Investe contra o alvo de forma errática, se tornando difícil de acertar.",
+          "quantidadeDadosDano": 3,
+          "tipoDados": "d8",
+          "quantidadeDadosCura": 0,
+          "bonusArmadura": 20,
+          "bonusDano": 5,
+          "bonusCura": 0,
+          "efeito": "Derrubado",
+          "duracao": "Indefinido",
+          "resistencia": {
+            "teste": "Vigor",
+            "dificuldade": 12
+          },
+          "bonusPericia": {
+            "nome": "Atletismo",
+            "bonus": 6
+          },
+          "bonusAtributo": {
+            "nome": "Físico",
+            "bonus": 6
+          },
+          "isCura": false,
+          "persistente": true
+        }
+      }
+    ],
+    "imagem": "imagens/bestiario/rasga-selo.webp"
+  }
+]

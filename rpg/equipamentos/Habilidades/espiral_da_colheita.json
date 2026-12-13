@@ -1,0 +1,27 @@
+{
+  "nome": "Espiral da Colheita",
+  "custo": 4,
+  "resistencia": {
+    "teste": "Disciplina",
+    "dificuldade": 12
+  },
+  "descricao": "Gaste 4 PD para marcar um alvo com o símbolo da Espiral. No início do próximo turno, o alvo sofre dano igual à metade de todo o dano que recebeu durante a rodada",
+  "isDano": true,
+  "isCura": false,
+  "quantidadeDadosDano": 2,
+  "quantidadeDadosCura": 0,
+  "tipoDados": "d12",
+  "bonusArmadura": 0,
+  "bonusDano": 5,
+  "bonusCura": 0,
+  "efeito": "Marca alvo para sofrer dano refletido",
+  "duracao": "Próximo turno",
+  "bonusPericia": {
+    "nome": "Bruxaria",
+    "bonus": 3
+  },
+  "bonusAtributo": {
+    "nome": "Mente",
+    "bonus": 3
+  }
+}

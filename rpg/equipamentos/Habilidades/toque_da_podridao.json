@@ -1,0 +1,27 @@
+{
+  "nome": "Toque da Podridão",
+  "custo": 2,
+  "resistencia": {
+    "teste": "Vigor",
+    "dificuldade": 12
+  },
+  "descricao": "Ao acertar um ataque corpo a corpo (Luta) ou toque mágico (Bruxaria), gaste 2 PD para causar +8 de dano de Morte e reduzir em um passeo os dados de Físico do alvo até o fim da cena",
+  "isDano": true,
+  "isCura": false,
+  "quantidadeDadosDano": 2,
+  "quantidadeDadosCura": 0,
+  "tipoDados": "d8",
+  "bonusArmadura": 0,
+  "bonusDano": 8,
+  "bonusCura": 0,
+  "efeito": "Envenena e reduz força do alvo",
+  "duracao": "Até fim da cena",
+  "bonusPericia": {
+    "nome": "Luta ou Bruxaria",
+    "bonus": 3
+  },
+  "bonusAtributo": {
+    "nome": "Mente",
+    "bonus": 2
+  }
+}

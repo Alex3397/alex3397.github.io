@@ -1,0 +1,9 @@
+{
+  "nome": "Calmante / Sedativo Leve",
+  "descricao": "Recupera pontos de Determinação ou Sanidade ou reduz efeitos de pânico.",
+  "categoria": "cura",
+  "empilhavel": true,
+  "peso": 0.1,
+  "largura": 1,
+  "altura": 1
+}

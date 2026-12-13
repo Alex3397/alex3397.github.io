@@ -1,0 +1,25 @@
+{
+  "nome": "Elixir da Coragem Emprestada",
+  "custo": 2,
+  "resistencia": null,
+  "descricao": "Você encanta um pequeno gole de líquido dourado com a memória de um antigo herói. Quem beber ganha +2 em testes de Luta, Pontaria e Intimidar e torna-se imune à condição Amedrontado até o fim da cena.",
+  "isDano": false,
+  "isCura": false,
+  "quantidadeDadosDano": 0,
+  "quantidadeDadosCura": 0,
+  "tipoDados": "",
+  "bonusArmadura": 0,
+  "bonusDano": 0,
+  "bonusCura": 0,
+  "efeito": "Alcance toque. Alvo ganha +2 nas perícias listadas e imunidade à condição Amedrontado.",
+  "duracao": "Cena",
+  "bonusPericia": {
+    "nome": "Luta, Pontaria, Intimidar",
+    "bonus": 2
+  },
+  "bonusAtributo": {
+    "nome": "Físico",
+    "bonus": 4
+  },
+  "tipoDadosCura": ""
+}

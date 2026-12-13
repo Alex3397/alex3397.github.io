@@ -1,0 +1,9 @@
+{
+  "nome": "Analgésicos / Estimulante",
+  "descricao": "Ignoram penalidades de ferimento por algumas rodadas ou concedem Vida temporária.",
+  "categoria": "cura",
+  "empilhavel": true,
+  "peso": 0.1,
+  "largura": 1,
+  "altura": 1
+}

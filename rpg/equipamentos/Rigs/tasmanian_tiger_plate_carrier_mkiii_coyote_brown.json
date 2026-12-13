@@ -1,0 +1,15 @@
+{
+  "nome": "Tasmanian Tiger Plate Carrier MKIII (Coyote Brown)",
+  "descricao": "Classe própria: 0; placas padrão: Front - 5, Back - 5. Proteção própria: -. Classe máxima usada na ficha: 5.",
+  "peso": 3.08,
+  "colunas": 2,
+  "linhas": 3,
+  "armaduraEmbutida": true,
+  "reducaoDano": 25,
+  "imagem": "imagens/mochilas/rigs/Rig (17).png",
+  "categoriaPeso": "pesada",
+  "bonusPericias": 0,
+  "penalidades": [
+    "Tarkov (informativo): movimento -1%"
+  ]
+}

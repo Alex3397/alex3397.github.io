@@ -1,0 +1,147 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
+const progressaoFicha = require("./progressao-ficha.js");
+const equipamentosFicha = require("./equipamentos-ficha.js");
+
+function ambiente() {
+  class Elemento {
+    constructor() {
+      this.value = "";
+      this.textContent = "";
+      this.dataset = {};
+      this.children = [];
+      this.listeners = {};
+      this.classList = { contains: () => false, toggle() {} };
+    }
+    get value() { return this.valor; }
+    set value(valor) { this.valor = String(valor); }
+    addEventListener(tipo, funcao) {
+      (this.listeners[tipo] ||= []).push(funcao);
+    }
+    disparar(tipo, evento = {}) {
+      for (const funcao of this.listeners[tipo] || []) funcao({ target: this, preventDefault() {}, ...evento });
+    }
+    dispatchEvent(evento) { this.disparar(evento.type); }
+    append(...filhos) { this.children.push(...filhos); }
+    replaceChildren(...filhos) { this.children = filhos; }
+    setAttribute() {}
+    focus() {}
+    showModal() { this.open = true; }
+    close() { this.open = false; }
+  }
+  const elementos = new Map();
+  const obter = (seletor) => {
+    if (!elementos.has(seletor)) elementos.set(seletor, new Elemento());
+    return elementos.get(seletor);
+  };
+  const ficha = obter(".cartao-ficha");
+  ficha.querySelector = obter;
+  ficha.querySelectorAll = () => [];
+  obter(".painel-rolagem").querySelector = obter;
+  obter('.metadado-nivel [name="nivel"]').value = "1";
+  for (const recurso of ["vida", "determinacao"]) {
+    obter(`[name="${recurso}-atual"]`).value = "10";
+    obter(`[name="${recurso}-maxima"]`).value = "20";
+  }
+  const botoes = ["vida", "determinacao"].map((recurso) => {
+    const botao = new Elemento();
+    botao.dataset.recurso = recurso;
+    return botao;
+  });
+  const document = {
+    querySelector: obter,
+    querySelectorAll: (seletor) => seletor === ".acionar-dado-continuo" ? botoes : [],
+    createElement: () => new Elemento(),
+    createDocumentFragment: () => new Elemento(),
+    body: { classList: { contains: () => false } }
+  };
+  const contexto = vm.createContext({
+    document,
+    window: { matchMedia: () => ({ matches: true }), addEventListener() {}, animarDados3D() {} },
+    localStorage: { getItem: () => null },
+    progressaoFicha,
+    equipamentosFicha,
+    simbolosPopups: { sortear() {} },
+    criarCampoDadosDano: (configuracao) => {
+      configuracao.dano = "1d4";
+      return new Elemento();
+    },
+    Event: class { constructor(type) { this.type = type; } }
+  });
+  vm.runInContext(fs.readFileSync(path.join(__dirname, "rolagem-dados.js"), "utf8"), contexto);
+  return {
+    obter,
+    abrir: (recurso) => botoes.find((botao) => botao.dataset.recurso === recurso).disparar("click"),
+    enviar: (modo) => obter(".formulario-dano-continuo").disparar("submit", { submitter: { value: modo } })
+  };
+}
+
+test("aplica valores diretos à vida e à sanidade, respeitando os limites e notificando a ficha", () => {
+  const a = ambiente();
+  const valor = a.obter("#valor-efeito-continuo");
+  const tipo = a.obter("#tipo-efeito-continuo");
+  const vida = a.obter('[name="vida-atual"]');
+  const sanidade = a.obter('[name="determinacao-atual"]');
+  let entradas = 0;
+  vida.addEventListener("input", () => entradas++);
+  sanidade.addEventListener("input", () => entradas++);
+
+  a.abrir("vida");
+  valor.value = "3";
+  a.enviar("manual");
+  assert.equal(vida.value, "7");
+  assert.equal(a.obter(".cabecalho-rolagem strong").textContent, "Efeito aplicado");
+  a.abrir("vida");
+  assert.equal(valor.value, "");
+  tipo.value = "cura";
+  valor.value = "99";
+  a.enviar("manual");
+  assert.equal(vida.value, "20");
+  a.abrir("determinacao");
+  valor.value = "99";
+  a.enviar("manual");
+  assert.equal(sanidade.value, "0");
+  a.abrir("determinacao");
+  tipo.value = "cura";
+  valor.value = "4";
+  a.enviar("manual");
+  assert.equal(sanidade.value, "4");
+  assert.equal(entradas, 4);
+});
+
+test("rejeita valores diretos inválidos sem alterar o recurso e preserva a rolagem", () => {
+  const a = ambiente();
+  const valor = a.obter("#valor-efeito-continuo");
+  const vida = a.obter('[name="vida-atual"]');
+  a.abrir("vida");
+  for (const entrada of ["", "-1", "1.5", "9007199254740992"]) {
+    valor.value = entrada;
+    a.enviar("manual");
+    assert.equal(vida.value, "10");
+    assert.match(a.obter("#status-dano-continuo").textContent, /inteiro/);
+    assert.equal(a.obter(".dialogo-dano-continuo").open, true);
+  }
+  vida.value = "";
+  valor.value = "1";
+  a.enviar("manual");
+  assert.equal(vida.value, "");
+  assert.match(a.obter("#status-dano-continuo").textContent, /válidos/);
+  vida.value = "10";
+  a.enviar("dados");
+  assert.ok(Number(vida.value) >= 6 && Number(vida.value) <= 9);
+  assert.equal(a.obter(".dialogo-dano-continuo").open, false);
+  assert.equal(a.obter(".cabecalho-rolagem strong").textContent, "Rolagem de dados");
+});
+
+test("aceita zero e não exige nível válido para aplicar um valor direto", () => {
+  const a = ambiente();
+  a.obter('.metadado-nivel [name="nivel"]').value = "";
+  a.abrir("vida");
+  a.obter("#valor-efeito-continuo").value = "0";
+  a.enviar("manual");
+  assert.equal(a.obter('[name="vida-atual"]').value, "10");
+  assert.equal(a.obter(".dialogo-dano-continuo").open, false);
+});

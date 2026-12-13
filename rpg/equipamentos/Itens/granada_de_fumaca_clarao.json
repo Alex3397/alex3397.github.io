@@ -1,0 +1,9 @@
+{
+  "nome": "Granada de Fumaça / Clarão",
+  "descricao": "Cria cobertura visual para fuga ou furtividade, ou desorienta inimigos.",
+  "categoria": "tatico",
+  "empilhavel": true,
+  "peso": 0.4,
+  "largura": 1,
+  "altura": 1
+}

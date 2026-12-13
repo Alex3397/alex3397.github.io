@@ -1,0 +1,27 @@
+{
+  "nome": "Infusão de Ervas",
+  "custo": 2,
+  "resistencia": {
+    "teste": "",
+    "dificuldade": 0
+  },
+  "descricao": "Prepara uma decoção com ervas para curar ferimentos ou remover condições negativas",
+  "isDano": false,
+  "isCura": true,
+  "quantidadeDadosDano": 0,
+  "quantidadeDadosCura": 2,
+  "tipoDados": "d6",
+  "bonusArmadura": 0,
+  "bonusDano": 0,
+  "bonusCura": 3,
+  "efeito": "Cura aliados ou remove condições negativas",
+  "duracao": "Instantâneo",
+  "bonusPericia": {
+    "nome": "Medicina",
+    "bonus": 1
+  },
+  "bonusAtributo": {
+    "nome": "Mente",
+    "bonus": 1
+  }
+}

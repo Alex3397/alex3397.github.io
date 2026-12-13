@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="40" viewBox="0 0 32 40">
+  <title>simbolo-dois-pontos</title>
+  <g fill="#FFFFFF" fill-rule="evenodd">
+    <path d="M16,3l3,0l0,2l1,0l0,2l1,0l0,1l1,0l0,2l1,0l0,1l2,0l0,1l1,0l0,1l3,0l0,1l-7,0l0-1l-1,0l0-1l-1,0l0-1l-1,0l0,2l-1,0l0,3l1,0l0,1l2,0l0,1l1,0l0,1l1,0l0-1l3,0l0,1l1,0l0,1l2,0l0,1l-1,0l0,1l-1,0l0,1l-1,0l0,2l-1,0l0,2l-1,0l0,2l-1,0l0-1l-1,0l0-1l1,0l0-3l-1,0l0,1l-1,0l0,1l-1,0l0,1l-1,0l0,1l-1,0l0,2l-1,0l0,1l-1,0l0,2l-1,0l0,2l-1,0l0,2l-1,0l0-3l-1,0l0,3l-2,0l0-1L9,36l0-5L7,31l0,1L5,32l0,1L4,33l0,1L3,34l0-2l1,0l0-2l1,0l0-1l1,0l0-1l1,0l0-1l1,0l0-1l1,0l0-1l1,0l0-1l2,0l0,5l1,0l0-1l1,0l0-2l1,0l0-1l1,0l0-1l1,0l0-2l-5,0l0-1l2,0l0-1l2,0l0-1l-4,0l0,1l-1,0l0-1l-1,0l0-1l1,0l0-1l1,0l0-4l1,0l0-1l1,0l0-2l1,0l0-3l1,0ZM15,29l0,1l1,0l0-1Zm-1,1l0,2l1,0l0-2Zm-1,2l0,1l1,0l0-1Z"/>
+    <path d="M9,37l1,0l0,1l1,0l0,1L9,39Z"/>
+  </g>
+</svg>

@@ -1,0 +1,19 @@
+{
+  "nome": "Team Wendy EXFIL Ballistic Helmet (MultiCam)",
+  "descricao": "Classe máxima de Tarkov: 4. Proteção: Head top, Nape.",
+  "categoria": "Armadura normal",
+  "equipada": false,
+  "reducaoDano": 20,
+  "caracteristicas": [],
+  "penalidades": [
+    "Tarkov (informativo): giro -1%",
+    "Tarkov (informativo): ergonomia -1%"
+  ],
+  "peso": 1.18,
+  "slot": "cabeca",
+  "categoriaPeso": "normal",
+  "bonusPericias": 0,
+  "largura": 2,
+  "altura": 2,
+  "imagem": "imagens/armadura/capacetes/Capate (1).png"
+}

@@ -1,0 +1,9 @@
+{
+  "nome": "Caixa de Primeiros Socorros",
+  "descricao": "Cura moderada de Vida e estabilização de aliados caídos.",
+  "categoria": "cura",
+  "empilhavel": false,
+  "peso": 1.5,
+  "largura": 1,
+  "altura": 2
+}

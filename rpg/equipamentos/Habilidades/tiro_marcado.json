@@ -1,0 +1,28 @@
+{
+  "nome": "Tiro Marcado",
+  "descricao": "Disparo preciso em alvo à distância; marca o inimigo com um traço oculto, facilitando o próximo acerto contra ele.",
+  "isDano": true,
+  "isCura": false,
+  "quantidadeDadosDano": 2,
+  "quantidadeDadosCura": 0,
+  "tipoDados": "d8",
+  "bonusArmadura": 0,
+  "bonusDano": 2,
+  "bonusCura": 0,
+  "efeito": "Marcado",
+  "duracao": "Indefinido",
+  "resistencia": {
+    "teste": "",
+    "dificuldade": 0
+  },
+  "bonusPericia": {
+    "nome": "Pontaria",
+    "bonus": 2
+  },
+  "bonusAtributo": {
+    "nome": "Emoção",
+    "bonus": 2
+  },
+  "persistente": false,
+  "custo": 2
+}

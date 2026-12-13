@@ -1,0 +1,28 @@
+{
+  "nome": "Névoa da Melancolia",
+  "custo": 3,
+  "resistencia": {
+    "teste": "Disciplina",
+    "dificuldade": 14
+  },
+  "descricao": "Você evapora uma essência azulada que cria uma névoa densa e pesada de saudades e arrependimentos. Inimigos na área devem fazer um teste de Mente/Disciplina; se falharem, ficam Lentos (metade do deslocamento) e sofrem 1d6 + Emoção de dano mental por turno.",
+  "isDano": true,
+  "isCura": false,
+  "quantidadeDadosDano": 1,
+  "quantidadeDadosCura": 0,
+  "tipoDados": "d6",
+  "bonusArmadura": 0,
+  "bonusDano": 0,
+  "bonusCura": 0,
+  "efeito": "Alcance curto. Inimigos na área ficam Lentos e sofrem dano mental por turno.",
+  "duracao": "2 rodadas",
+  "bonusPericia": {
+    "nome": "Bruxaria",
+    "bonus": 4
+  },
+  "bonusAtributo": {
+    "nome": "Emoção",
+    "bonus": 2
+  },
+  "tipoDadosCura": ""
+}

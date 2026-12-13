@@ -1,0 +1,15 @@
+{
+  "nome": "Tasmanian Tiger SK plate carrier (MultiCam Black)",
+  "descricao": "Classe própria: 0; placas padrão: Front - 6, Back - 6. Proteção própria: -. Classe máxima usada na ficha: 6.",
+  "peso": 1.5,
+  "colunas": 2,
+  "linhas": 3,
+  "armaduraEmbutida": true,
+  "reducaoDano": 30,
+  "imagem": "imagens/mochilas/rigs/Rig (5).png",
+  "categoriaPeso": "pesada",
+  "bonusPericias": 0,
+  "penalidades": [
+    "Tarkov (informativo): movimento -1%"
+  ]
+}

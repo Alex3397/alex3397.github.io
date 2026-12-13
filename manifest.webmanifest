@@ -1,0 +1,14 @@
+{
+  "name": "Fichas de RPG",
+  "short_name": "Fichas RPG",
+  "start_url": "./rpg/menu-ficha.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#08070c",
+  "theme_color": "#100a17",
+  "icons": [
+    { "src": "./favicons/rpg/icone-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "./favicons/rpg/icone-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "./favicons/rpg/favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

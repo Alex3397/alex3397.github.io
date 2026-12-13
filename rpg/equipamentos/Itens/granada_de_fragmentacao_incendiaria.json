@@ -1,0 +1,9 @@
+{
+  "nome": "Granada de Fragmentação / Incendiária",
+  "descricao": "Causa dano explosivo em área.",
+  "categoria": "tatico",
+  "empilhavel": true,
+  "peso": 0.5,
+  "largura": 1,
+  "altura": 1
+}

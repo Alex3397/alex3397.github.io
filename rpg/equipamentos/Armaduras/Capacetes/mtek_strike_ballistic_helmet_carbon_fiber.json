@@ -1,0 +1,19 @@
+{
+  "nome": "MTEK STRIKE Ballistic helmet (Carbon Fiber)",
+  "descricao": "Classe máxima de Tarkov: 4. Proteção: Head top, Nape.",
+  "categoria": "Armadura normal",
+  "slot": "cabeca",
+  "categoriaPeso": "normal",
+  "bonusPericias": 0,
+  "equipada": false,
+  "reducaoDano": 20,
+  "caracteristicas": [],
+  "penalidades": [
+    "Tarkov (informativo): giro -1%",
+    "Tarkov (informativo): ergonomia -1%"
+  ],
+  "peso": 0.9,
+  "largura": 2,
+  "altura": 2,
+  "imagem": "imagens/armadura/capacetes/Capacete (18).png"
+}

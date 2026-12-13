@@ -1,0 +1,15 @@
+{
+  "nome": "ANA Tactical M2 plate carrier (A-TACS AU-X)",
+  "descricao": "Classe própria: 3; placas padrão: Front - 4, Back - 4. Proteção própria: Thorax, Stomach, Back, Sides. Classe máxima usada na ficha: 4.",
+  "peso": 2.25,
+  "colunas": 2,
+  "linhas": 3,
+  "armaduraEmbutida": true,
+  "reducaoDano": 20,
+  "imagem": "imagens/mochilas/rigs/Rig (25).png",
+  "categoriaPeso": "normal",
+  "bonusPericias": 0,
+  "penalidades": [
+    "Tarkov (informativo): movimento -2%"
+  ]
+}

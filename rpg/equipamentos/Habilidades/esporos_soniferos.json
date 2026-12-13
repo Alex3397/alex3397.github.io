@@ -1,0 +1,27 @@
+{
+  "nome": "Esporos Soníferos",
+  "custo": 2,
+  "resistencia": {
+    "teste": "Vigor",
+    "dificuldade": 12
+  },
+  "descricao": "Solta esporos de fungos em uma área à curta distância, os próximos ficam tontos, envenenados e adormecem. Falham nos testes de resistência",
+  "isDano": true,
+  "isCura": false,
+  "quantidadeDadosDano": 2,
+  "quantidadeDadosCura": 0,
+  "tipoDados": "d8",
+  "bonusArmadura": 0,
+  "bonusDano": 2,
+  "bonusCura": 0,
+  "efeito": "Envenena e adormedece inimigos próximos",
+  "duracao": "Até 3 rodadas",
+  "bonusPericia": {
+    "nome": "Bruxaria",
+    "bonus": 2
+  },
+  "bonusAtributo": {
+    "nome": "Mente",
+    "bonus": 2
+  }
+}

@@ -1,0 +1,5047 @@
+.esconder {
+  display: none !important;
+}
+
+.ficha-moldura {
+  --espessura-moldura: 20px;
+  --tamanho-ritual-moldura: calc(4 * var(--espessura-moldura));
+  --tamanho-sigilo: 14px;
+  --unidade-sigilo: min(var(--espessura-moldura), var(--tamanho-sigilo));
+  max-width: 1600px;
+  background-color: #530012;
+  background-image:
+    url("../rpg/imagens/rituais/alfabeto/simbolo-a.svg"),
+    url("../rpg/imagens/rituais/alfabeto/simbolo-m.svg"),
+    url("../rpg/imagens/rituais/alfabeto/simbolo-r.svg"),
+    url("../rpg/imagens/rituais/alfabeto/simbolo-v.svg");
+  background-position: top center, bottom center, left center, right center;
+  background-size: 20px 20px;
+  background-repeat: repeat-x, repeat-x, repeat-y, repeat-y;
+}
+
+.ficha-pagina .ficha-moldura {
+  --tema-principal: var(--tema-classe, var(--tema-subclasse));
+  --tema-secundario: var(--tema-subclasse, var(--tema-classe));
+  --tema-escuro: var(--tema-escuro-classe, var(--tema-escuro-subclasse, 83, 0, 18));
+  --filtro-ritual-principal: var(--filtro-classe, var(--filtro-subclasse));
+  --filtro-ritual-secundario: var(--filtro-subclasse, var(--filtro-classe));
+  --brilho-fundo-classe: rgba(var(--tema-principal), 0.24);
+  --brilho-fundo-subclasse: rgba(var(--tema-secundario), 0.16);
+  --brilho-retrato-classe: rgba(var(--tema-principal), 0.3);
+  --brilho-retrato-subclasse: rgba(var(--tema-secundario), 0.2);
+  background-color: rgb(var(--tema-escuro));
+}
+
+.ficha-pagina:not(.ficha-npc-valores-ocultos) .ficha-moldura:has(.metadado-classe[data-arquetipo="marcial"]),
+.ficha-npc-valores-ocultos .ficha-moldura:has(.metadado-classe[data-arquetipo="marcial"] output.valor-npc-revelado) {
+  --tema-classe: var(--cor-arquetipo-marcial);
+  --tema-escuro-classe: 83, 0, 18;
+  --filtro-classe: brightness(0) saturate(100%) invert(44%) sepia(83%) saturate(1656%) hue-rotate(326deg) brightness(105%) contrast(102%);
+}
+
+.ficha-pagina:not(.ficha-npc-valores-ocultos) .ficha-moldura:has(.metadado-classe[data-arquetipo="mistico"]),
+.ficha-npc-valores-ocultos .ficha-moldura:has(.metadado-classe[data-arquetipo="mistico"] output.valor-npc-revelado) {
+  --tema-classe: var(--cor-arquetipo-mistico);
+  --tema-escuro-classe: 44, 8, 67;
+  --filtro-classe: brightness(0) saturate(100%) invert(70%) sepia(36%) saturate(1160%) hue-rotate(218deg) brightness(102%) contrast(101%);
+}
+
+.ficha-pagina:not(.ficha-npc-valores-ocultos) .ficha-moldura:has(.metadado-classe[data-arquetipo="suporte"]),
+.ficha-npc-valores-ocultos .ficha-moldura:has(.metadado-classe[data-arquetipo="suporte"] output.valor-npc-revelado) {
+  --tema-classe: var(--cor-arquetipo-suporte);
+  --tema-escuro-classe: 8, 57, 34;
+  --filtro-classe: brightness(0) saturate(100%) invert(80%) sepia(35%) saturate(757%) hue-rotate(86deg) brightness(97%) contrast(94%);
+}
+
+.ficha-pagina:not(.ficha-npc-valores-ocultos) .ficha-moldura:has(.metadado-subclasse[data-arquetipo="marcial"]),
+.ficha-npc-valores-ocultos .ficha-moldura:has(.metadado-subclasse[data-arquetipo="marcial"] output.valor-npc-revelado) {
+  --tema-subclasse: var(--cor-arquetipo-marcial);
+  --tema-escuro-subclasse: 83, 0, 18;
+  --filtro-subclasse: brightness(0) saturate(100%) invert(44%) sepia(83%) saturate(1656%) hue-rotate(326deg) brightness(105%) contrast(102%);
+}
+
+.ficha-pagina:not(.ficha-npc-valores-ocultos) .ficha-moldura:has(.metadado-subclasse[data-arquetipo="mistico"]),
+.ficha-npc-valores-ocultos .ficha-moldura:has(.metadado-subclasse[data-arquetipo="mistico"] output.valor-npc-revelado) {
+  --tema-subclasse: var(--cor-arquetipo-mistico);
+  --tema-escuro-subclasse: 44, 8, 67;
+  --filtro-subclasse: brightness(0) saturate(100%) invert(70%) sepia(36%) saturate(1160%) hue-rotate(218deg) brightness(102%) contrast(101%);
+}
+
+.ficha-pagina:not(.ficha-npc-valores-ocultos) .ficha-moldura:has(.metadado-subclasse[data-arquetipo="suporte"]),
+.ficha-npc-valores-ocultos .ficha-moldura:has(.metadado-subclasse[data-arquetipo="suporte"] output.valor-npc-revelado) {
+  --tema-subclasse: var(--cor-arquetipo-suporte);
+  --tema-escuro-subclasse: 8, 57, 34;
+  --filtro-subclasse: brightness(0) saturate(100%) invert(80%) sepia(35%) saturate(757%) hue-rotate(86deg) brightness(97%) contrast(94%);
+}
+
+.ficha-pagina:not(.ficha-npc-valores-ocultos) .ficha-moldura:has(.metadado-classe[data-arquetipo="marcial"]):has(.metadado-subclasse[data-arquetipo="marcial"]),
+.ficha-npc-valores-ocultos .ficha-moldura:has(.metadado-classe[data-arquetipo="marcial"] output.valor-npc-revelado):has(.metadado-subclasse[data-arquetipo="marcial"] output.valor-npc-revelado) {
+  --tema-sigilo-contraste: 86, 229, 229;
+}
+
+.ficha-pagina:not(.ficha-npc-valores-ocultos) .ficha-moldura:has(.metadado-classe[data-arquetipo="mistico"]):has(.metadado-subclasse[data-arquetipo="mistico"]),
+.ficha-npc-valores-ocultos .ficha-moldura:has(.metadado-classe[data-arquetipo="mistico"] output.valor-npc-revelado):has(.metadado-subclasse[data-arquetipo="mistico"] output.valor-npc-revelado) {
+  --tema-sigilo-contraste: 255, 214, 86;
+}
+
+.ficha-pagina:not(.ficha-npc-valores-ocultos) .ficha-moldura:has(.metadado-classe[data-arquetipo="suporte"]):has(.metadado-subclasse[data-arquetipo="suporte"]),
+.ficha-npc-valores-ocultos .ficha-moldura:has(.metadado-classe[data-arquetipo="suporte"] output.valor-npc-revelado):has(.metadado-subclasse[data-arquetipo="suporte"] output.valor-npc-revelado) {
+  --tema-sigilo-contraste: 255, 110, 200;
+}
+
+.ficha-pagina .ficha-moldura.simbolos-completos {
+  background-image: linear-gradient(135deg,
+    rgba(var(--tema-principal, 83, 0, 18), 0.18),
+    rgba(var(--tema-secundario, 83, 0, 18), 0.18));
+}
+
+.ficha-moldura.simbolos-completos {
+  background-image: none;
+}
+
+.faixa-simbolos {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.faixa-simbolos-horizontal {
+  right: var(--tamanho-ritual-moldura);
+  left: var(--tamanho-ritual-moldura);
+  height: var(--espessura-moldura);
+  background: url("../rpg/imagens/rituais/otimizados/faixa-horizontal.svg") center / calc(26 * var(--unidade-sigilo)) var(--unidade-sigilo) repeat-x;
+}
+
+.faixa-simbolos-vertical {
+  top: var(--tamanho-ritual-moldura);
+  bottom: var(--tamanho-ritual-moldura);
+  width: var(--espessura-moldura);
+  background: url("../rpg/imagens/rituais/otimizados/faixa-vertical.svg") center / var(--unidade-sigilo) calc(26 * var(--unidade-sigilo)) repeat-y;
+}
+
+@supports ((mask: url("")) or (-webkit-mask: url(""))) {
+  .ficha-pagina .faixa-simbolos {
+    background: rgb(var(--tema-classe, 224, 22, 50));
+  }
+
+  .ficha-pagina .faixa-simbolos::after {
+    position: absolute;
+    inset: 0;
+    background: rgb(var(--tema-sigilo-contraste, var(--tema-subclasse, 223, 192, 108)));
+    content: "";
+  }
+
+  .ficha-pagina .faixa-simbolos-horizontal {
+    -webkit-mask: url("../rpg/imagens/rituais/otimizados/faixa-horizontal.svg") center / calc(26 * var(--unidade-sigilo)) var(--unidade-sigilo) repeat-x;
+    mask: url("../rpg/imagens/rituais/otimizados/faixa-horizontal.svg") center / calc(26 * var(--unidade-sigilo)) var(--unidade-sigilo) repeat-x;
+  }
+
+  .ficha-pagina .faixa-simbolos-horizontal::after {
+    -webkit-mask: url("../rpg/imagens/rituais/otimizados/faixa-dourada-horizontal.svg") center / calc(26 * var(--unidade-sigilo)) var(--unidade-sigilo) repeat-x;
+    mask: url("../rpg/imagens/rituais/otimizados/faixa-dourada-horizontal.svg") center / calc(26 * var(--unidade-sigilo)) var(--unidade-sigilo) repeat-x;
+  }
+
+  .ficha-pagina .faixa-simbolos-vertical {
+    -webkit-mask: url("../rpg/imagens/rituais/otimizados/faixa-vertical.svg") center / var(--unidade-sigilo) calc(26 * var(--unidade-sigilo)) repeat-y;
+    mask: url("../rpg/imagens/rituais/otimizados/faixa-vertical.svg") center / var(--unidade-sigilo) calc(26 * var(--unidade-sigilo)) repeat-y;
+  }
+
+  .ficha-pagina .faixa-simbolos-vertical::after {
+    -webkit-mask: url("../rpg/imagens/rituais/otimizados/faixa-dourada-vertical.svg") center / var(--unidade-sigilo) calc(26 * var(--unidade-sigilo)) repeat-y;
+    mask: url("../rpg/imagens/rituais/otimizados/faixa-dourada-vertical.svg") center / var(--unidade-sigilo) calc(26 * var(--unidade-sigilo)) repeat-y;
+  }
+}
+
+.faixa-simbolos-superior { top: 0; }
+.faixa-simbolos-inferior { bottom: 0; }
+.faixa-simbolos-esquerda { left: 0; }
+.faixa-simbolos-direita { right: 0; }
+
+.ritual-canto {
+  filter: brightness(0) saturate(100%) invert(23%) sepia(92%) saturate(4794%) hue-rotate(341deg) brightness(93%) contrast(104%);
+}
+
+.ficha-pagina .ritual-canto {
+  filter: var(--filtro-ritual-principal, brightness(0) saturate(100%) invert(23%) sepia(92%) saturate(4794%) hue-rotate(341deg) brightness(93%) contrast(104%));
+}
+
+.ficha-pagina :is(.ritual-canto-superior-direito, .ritual-canto-inferior-esquerdo) {
+  filter: var(--filtro-ritual-secundario, brightness(0) saturate(100%) invert(23%) sepia(92%) saturate(4794%) hue-rotate(341deg) brightness(93%) contrast(104%));
+}
+
+.ritual-canto {
+  position: absolute;
+  z-index: 3;
+  width: var(--tamanho-ritual-moldura);
+  height: var(--tamanho-ritual-moldura);
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.ritual-canto-superior-esquerdo { top: 0; left: 0; }
+.ritual-canto-superior-direito { top: 0; right: 0; }
+.ritual-canto-inferior-direito { bottom: 0; right: 0; }
+.ritual-canto-inferior-esquerdo { bottom: 0; left: 0; }
+
+@media (max-width: 860px) {
+  .ficha-moldura {
+    --espessura-moldura: 14px;
+    --tamanho-ritual-moldura: calc(3 * var(--espessura-moldura));
+    padding: var(--espessura-moldura);
+    border-radius: 18px;
+  }
+}
+
+@media print {
+  .faixa-simbolos,
+  .ritual-canto {
+    display: none;
+  }
+}
+
+/* As dimensões acompanham a altura da tela; ajuste estas variáveis para redimensionar a ficha em conjunto. */
+.ficha-pagina {
+  --cor-arquetipo-marcial: 255, 84, 93;
+  --cor-arquetipo-mistico: 200, 135, 255;
+  --cor-arquetipo-suporte: 86, 229, 140;
+  --altura-base-ficha: min(100vh, 800px);
+  --espaco-vertical-ficha: clamp(12px, calc(var(--altura-base-ficha) * 0.018), 26px);
+  --espaco-linha-ficha: clamp(4px, calc(var(--altura-base-ficha) * 0.008), 10px);
+  --tamanho-dado-pericia: clamp(28px, calc(var(--altura-base-ficha) * 0.044), 52px);
+  --tamanho-dado-atributo: clamp(34px, calc(var(--altura-base-ficha) * 0.05), 58px);
+  --fonte-pericia: clamp(14px, calc(var(--altura-base-ficha) * 0.019), 22px);
+  min-height: 100vh;
+  min-height: 100dvh;
+  background-color: #08070c;
+}
+
+@supports (height: 100dvh) {
+  .ficha-pagina {
+    --altura-base-ficha: min(100dvh, 800px);
+  }
+}
+
+.ficha-pagina::before,
+.pagina-menu-ficha::before {
+  position: fixed;
+  /* O WebP e a versao leve do SVG editavel em rituais/fundo-moldura.svg. */
+  background-image:
+    radial-gradient(ellipse at 20% 20%, rgba(130, 12, 31, 0.2), transparent 45%),
+    radial-gradient(ellipse at 85% 80%, rgba(143, 97, 37, 0.14), transparent 45%),
+    url("../rpg/imagens/rituais/fundo-moldura.webp?v=5"),
+    linear-gradient(135deg, #080509, #19090e 52%, #080509);
+  background-position: center;
+  background-size: auto, auto, 1000px 1000px, cover;
+  background-repeat: no-repeat, no-repeat, repeat, no-repeat;
+  opacity: 0.22;
+}
+
+.ficha-pagina > .ficha-moldura {
+  display: flex;
+  min-height: calc(100vh - 40px);
+  min-height: calc(100dvh - 40px);
+  flex-direction: column;
+}
+
+.ficha-pagina .ficha-cv {
+  position: relative;
+  width: 100%;
+  isolation: isolate;
+}
+
+.ficha-cv {
+  display: flex;
+  flex: 1;
+  min-height: calc(100vh - 80px);
+  min-height: calc(100dvh - 80px);
+  flex-direction: column;
+  color: #f3efe8;
+  background-color: #0b0810;
+  box-shadow: inset 0 0 2.5px 2.5px rgb(var(--tema-escuro, 83, 0, 18)), inset 0 0 12px 12px rgb(var(--tema-escuro, 83, 0, 18));
+}
+
+.ficha-cv::after {
+  border: none;
+  background-image:
+    radial-gradient(ellipse at 20% 5%, rgba(185, 0, 40, 0.48), transparent 42%),
+    radial-gradient(ellipse at 85% 95%, rgba(119, 0, 42, 0.42), transparent 45%),
+    url("../rpg/imagens/rituais/fundo-moldura.webp?v=5");
+  background-position: center;
+  background-size: auto, auto, 1000px 1000px;
+  background-repeat: no-repeat, no-repeat, repeat;
+  opacity: 0.75;
+}
+
+.ficha-pagina .ficha-cv::after {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  content: "";
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(24, 4, 12, 0.55), rgba(24, 4, 12, 0.55)),
+    radial-gradient(ellipse at 15% 50%, var(--brilho-fundo-classe, transparent), transparent 65%),
+    radial-gradient(ellipse at 85% 50%, var(--brilho-fundo-subclasse, transparent), transparent 65%),
+    var(--ritual-ficha-1, url("../rpg/imagens/rituais/otimizados/ritual-01.webp")),
+    var(--ritual-ficha-2, url("../rpg/imagens/rituais/otimizados/ritual-02.webp")),
+    linear-gradient(135deg, #0b0810, #19090e 52%, #0b0810);
+  background-position: center, center, center, 48% center, 95% center, center;
+  background-size: cover, cover, cover, min(38%, 55vh) auto, min(38%, 55vh) auto, cover;
+  background-repeat: no-repeat;
+  opacity: 0.85;
+}
+
+.ficha-pagina .ficha-cv.fundo-personalizado::after {
+  background-image:
+    linear-gradient(rgba(8, 4, 10, 0.55), rgba(8, 4, 10, 0.55)),
+    radial-gradient(ellipse at 15% 50%, var(--brilho-fundo-classe, transparent), transparent 65%),
+    radial-gradient(ellipse at 85% 50%, var(--brilho-fundo-subclasse, transparent), transparent 65%),
+    var(--ritual-ficha-1, url("../rpg/imagens/rituais/otimizados/ritual-01.webp")),
+    var(--ritual-ficha-2, url("../rpg/imagens/rituais/otimizados/ritual-02.webp")),
+    var(--imagem-fundo-ficha);
+  opacity: 1;
+}
+
+.sigilos-fundo-ficha {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  pointer-events: none;
+}
+
+@supports ((mask: url("")) or (-webkit-mask: url(""))) {
+  .sigilos-fundo-ficha::before,
+  .sigilos-fundo-ficha::after {
+    position: absolute;
+    inset: 0;
+    content: "";
+  }
+
+  .sigilos-fundo-ficha::before {
+    background-color: rgba(var(--tema-classe, 223, 192, 108), 0.4);
+    -webkit-mask:
+      url("../rpg/imagens/rituais/otimizados/letras-fundo-1.svg") 0 0 / 540px 540px repeat,
+      url("../rpg/imagens/rituais/otimizados/letras-fundo-1.svg") 270px 0 / 540px 540px repeat,
+      url("../rpg/imagens/rituais/otimizados/letras-fundo-1.svg") 0 270px / 540px 540px repeat,
+      url("../rpg/imagens/rituais/otimizados/letras-fundo-1.svg") 270px 270px / 540px 540px repeat,
+      url("../rpg/imagens/rituais/otimizados/letras-fundo-1.svg") 135px 135px / 540px 540px repeat;
+    mask:
+      url("../rpg/imagens/rituais/otimizados/letras-fundo-1.svg") 0 0 / 540px 540px repeat,
+      url("../rpg/imagens/rituais/otimizados/letras-fundo-1.svg") 270px 0 / 540px 540px repeat,
+      url("../rpg/imagens/rituais/otimizados/letras-fundo-1.svg") 0 270px / 540px 540px repeat,
+      url("../rpg/imagens/rituais/otimizados/letras-fundo-1.svg") 270px 270px / 540px 540px repeat,
+      url("../rpg/imagens/rituais/otimizados/letras-fundo-1.svg") 135px 135px / 540px 540px repeat;
+  }
+
+  .sigilos-fundo-ficha::after {
+    background-color: rgba(var(--tema-sigilo-contraste, var(--tema-subclasse, 223, 192, 108)), 0.4);
+    transform: scaleX(-1);
+    -webkit-mask:
+      url("../rpg/imagens/rituais/otimizados/letras-fundo-2.svg") 0 0 / 540px 540px repeat,
+      url("../rpg/imagens/rituais/otimizados/letras-fundo-2.svg") 270px 0 / 540px 540px repeat,
+      url("../rpg/imagens/rituais/otimizados/letras-fundo-2.svg") 0 270px / 540px 540px repeat,
+      url("../rpg/imagens/rituais/otimizados/letras-fundo-2.svg") 270px 270px / 540px 540px repeat,
+      url("../rpg/imagens/rituais/otimizados/letras-fundo-2.svg") 135px 135px / 540px 540px repeat;
+    mask:
+      url("../rpg/imagens/rituais/otimizados/letras-fundo-2.svg") 0 0 / 540px 540px repeat,
+      url("../rpg/imagens/rituais/otimizados/letras-fundo-2.svg") 270px 0 / 540px 540px repeat,
+      url("../rpg/imagens/rituais/otimizados/letras-fundo-2.svg") 0 270px / 540px 540px repeat,
+      url("../rpg/imagens/rituais/otimizados/letras-fundo-2.svg") 270px 270px / 540px 540px repeat,
+      url("../rpg/imagens/rituais/otimizados/letras-fundo-2.svg") 135px 135px / 540px 540px repeat;
+  }
+
+  .ficha-pagina .ficha-cv::after {
+    z-index: -2;
+    background-image:
+      linear-gradient(rgba(24, 4, 12, 0.55), rgba(24, 4, 12, 0.55)),
+      radial-gradient(ellipse at 15% 50%, var(--brilho-fundo-classe, transparent), transparent 65%),
+      radial-gradient(ellipse at 85% 50%, var(--brilho-fundo-subclasse, transparent), transparent 65%),
+      linear-gradient(135deg, #0b0810, #19090e 52%, #0b0810);
+    background-position: center;
+    background-size: cover;
+  }
+
+  .ficha-pagina .ficha-cv.fundo-personalizado::after {
+    background-image:
+      linear-gradient(rgba(8, 4, 10, 0.55), rgba(8, 4, 10, 0.55)),
+      radial-gradient(ellipse at 15% 50%, var(--brilho-fundo-classe, transparent), transparent 65%),
+      radial-gradient(ellipse at 85% 50%, var(--brilho-fundo-subclasse, transparent), transparent 65%),
+      var(--imagem-fundo-ficha);
+  }
+
+  .rituais-fundo-ficha {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.3825;
+  }
+
+  .fundo-personalizado .rituais-fundo-ficha {
+    opacity: 0.45;
+  }
+
+  .rituais-fundo-ficha::before,
+  .rituais-fundo-ficha::after {
+    position: absolute;
+    inset: 0;
+    content: "";
+  }
+
+  .rituais-fundo-ficha::before {
+    background: rgb(var(--tema-classe, 255, 255, 255));
+    -webkit-mask: var(--ritual-ficha-1, url("../rpg/imagens/rituais/otimizados/ritual-01.webp")) left center / min(56%, 80vh) auto no-repeat;
+    mask: var(--ritual-ficha-1, url("../rpg/imagens/rituais/otimizados/ritual-01.webp")) left center / min(56%, 80vh) auto no-repeat;
+  }
+
+  .rituais-fundo-ficha::after {
+    background: rgb(var(--tema-sigilo-contraste, var(--tema-subclasse, 255, 255, 255)));
+    -webkit-mask: var(--ritual-ficha-2, url("../rpg/imagens/rituais/otimizados/ritual-02.webp")) 95% center / min(52%, 76vh) auto no-repeat;
+    mask: var(--ritual-ficha-2, url("../rpg/imagens/rituais/otimizados/ritual-02.webp")) 95% center / min(52%, 76vh) auto no-repeat;
+  }
+}
+
+.ficha-pagina::before {
+  background-image: linear-gradient(135deg, #080509, #19090e 52%, #080509);
+  background-size: cover;
+  opacity: 1;
+}
+
+.menu-ficha-dialog,
+.painel-rolagem {
+  isolation: isolate;
+  border: 1px solid rgba(223, 192, 108, 0.8);
+  border-radius: 8px;
+  color: #f3efe8;
+  background: linear-gradient(145deg, rgba(38, 29, 43, 0.92), rgba(15, 20, 23, 0.92));
+  box-shadow: 0 18px 64px rgba(0, 0, 0, 0.65), inset 0 1px rgba(255, 241, 199, 0.08);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+.decoracao-popup {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ritual-popup {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(100%, 440px);
+  height: auto;
+  transform: translate(-50%, -50%);
+  opacity: 0.24;
+  filter: brightness(0) saturate(100%) invert(78%) sepia(25%) saturate(605%)
+    hue-rotate(var(--matiz-simbolo-popup, 0deg)) brightness(96%) contrast(91%);
+}
+
+.circulos-popup {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--tamanho-circulos-popup, min(90%, 440px));
+  max-height: 98%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  -webkit-mask: url("../rpg/imagens/rituais/otimizados/circulos-popup.webp") center / contain no-repeat;
+  mask: url("../rpg/imagens/rituais/otimizados/circulos-popup.webp") center / contain no-repeat;
+}
+
+.letras-popup {
+  position: absolute;
+  inset: 0;
+  -webkit-mask: url("../rpg/imagens/rituais/otimizados/letras-popup.webp") center / 100% 100% no-repeat;
+  mask: url("../rpg/imagens/rituais/otimizados/letras-popup.webp") center / 100% 100% no-repeat;
+}
+
+.circulos-popup,
+.letras-popup {
+  background-color: var(--cor-simbolo-popup, #dfc06c);
+  opacity: 0.3;
+}
+
+.menu-ficha-dialog {
+  width: min(560px, calc(100vw - 32px));
+  max-width: none;
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  overflow-y: auto;
+}
+
+.menu-ficha-dialog::backdrop {
+  background: rgba(5, 8, 10, 0.58);
+  backdrop-filter: blur(3px);
+}
+
+@media (any-pointer: coarse), (max-width: 860px) {
+  .menu-ficha-dialog,
+  .painel-rolagem,
+  .menu-ficha-dialog::backdrop {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+.menu-ficha-dialog-conteudo {
+  position: relative;
+  display: grid;
+  gap: 14px;
+  padding: clamp(24px, 5vw, 36px);
+}
+
+.menu-ficha-dialog .menu-ficha-dialog-fechar {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  color: #dfc06c;
+  background: transparent;
+  font: normal 36px/1 Arial, sans-serif;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.menu-ficha-dialog h2 {
+  padding: 0 48px 12px 0;
+  border-bottom: 1px solid rgba(223, 192, 108, 0.3);
+  color: #f3efe8;
+  font-family: "New Rocker", Georgia, serif;
+  font-size: clamp(26px, 5vw, 34px);
+  font-weight: 400;
+}
+
+.menu-ficha-dialog-descricao,
+.menu-ficha-dialog-status {
+  color: #c6c2b9;
+}
+
+.menu-ficha-select-label {
+  margin-top: 8px;
+  color: #dfc06c;
+  font-family: "New Rocker", Georgia, serif;
+  text-transform: uppercase;
+}
+
+.menu-ficha-dialog select,
+.menu-ficha-dialog input[type="password"] {
+  width: 100%;
+  min-height: 46px;
+  padding: 8px 12px;
+  border: 1px solid rgba(223, 192, 108, 0.58);
+  border-radius: 2px;
+  color: #f3efe8;
+  background: #20282d;
+  font: inherit;
+}
+
+.menu-ficha-dialog select:focus-visible,
+.menu-ficha-dialog button:focus-visible,
+.menu-ficha-dialog input:focus-visible {
+  outline: 2px solid #dfc06c;
+  outline-offset: 3px;
+}
+
+.entrada-dado-continuo {
+  width: 100%;
+  min-height: 46px;
+  padding: 8px 12px;
+  border: 1px solid rgba(223, 192, 108, 0.58);
+  border-radius: 2px;
+  color: #f3efe8;
+  background: #20282d;
+  font: inherit;
+}
+
+.dialogo-dano-continuo small {
+  color: #c6c2b9;
+}
+
+.menu-ficha-dialog-status {
+  height: 3.5em;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  margin: 0;
+  font-size: 14px;
+}
+
+.menu-ficha-dialog-status:empty {
+  visibility: hidden;
+}
+
+.menu-ficha-dialog-retry,
+.menu-ficha-dialog-cancelar,
+.menu-ficha-dialog-confirmar {
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px solid #dfc06c;
+  border-radius: 2px;
+  color: #f3efe8;
+  background: #20282d;
+  font-family: "New Rocker", Georgia, serif;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.menu-ficha-dialog-confirmar {
+  color: #171d21;
+  background: #dfc06c;
+}
+
+.menu-ficha-dialog button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.menu-ficha-dialog-acoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.dialogo-conflito-github .menu-ficha-dialog-acoes,
+.dialogo-dano-continuo .menu-ficha-dialog-acoes {
+  flex-wrap: wrap;
+}
+
+.diferencas-conflito h3 {
+  margin: 0 0 8px;
+  color: #dfc06c;
+}
+
+.lista-diferencas-conflito {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lista-diferencas-conflito li {
+  padding: 10px;
+  border: 1px solid rgba(223, 192, 108, 0.3);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.cabecalho-ficha {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 6px;
+  margin-inline: max(0px, calc(var(--tamanho-ritual-moldura) - var(--espessura-moldura)));
+}
+
+.painel-progressao {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 8px;
+  min-width: 0;
+  max-width: 100%;
+  margin-bottom: 8px;
+  padding: 8px 10px;
+  border: 1px solid #8e7541;
+  border-radius: 4px;
+  color: #f3efe8;
+  background: #17111a;
+  font: 600 12px/1.3 Georgia, serif;
+}
+
+.painel-progressao.tem-pontos {
+  border-color: #ffd35a;
+  box-shadow: 0 0 10px rgba(255, 195, 59, 0.55);
+}
+
+.painel-progressao.tem-excesso {
+  border-color: #ff685c;
+  box-shadow: 0 0 10px rgba(255, 74, 59, 0.6);
+}
+
+.aviso-nivel-repositorio {
+  position: fixed;
+  z-index: 22;
+  right: 12px;
+  top: 12px;
+  max-width: min(320px, calc(100vw - 24px));
+  max-height: 25vh;
+  overflow: auto;
+  padding: 8px 10px;
+  border: 1px solid #ffd35a;
+  border-radius: 4px;
+  color: #ffe294;
+  background: #17111a;
+}
+
+.aviso-nivel-repositorio p {
+  margin: 0 0 6px;
+}
+
+.resumo-progressao {
+  display: inline-block;
+  color: #ffe294;
+  cursor: pointer;
+}
+
+.resumo-progressao::before {
+  content: "▸ ";
+}
+
+.painel-progressao[open] .resumo-progressao::before {
+  content: "▾ ";
+}
+
+.resumo-progressao:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.conteudo-progressao {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 12px;
+  max-width: 100%;
+  vertical-align: middle;
+}
+
+.acoes-progressao,
+.grupo-backup-progressao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.painel-progressao[hidden],
+.grupo-backup-progressao[hidden],
+.controle-progressao[hidden] {
+  display: none;
+}
+
+.painel-progressao button,
+.painel-progressao select {
+  max-width: 100%;
+  padding: 4px 8px;
+  border: 1px solid #d5ad53;
+  border-radius: 3px;
+  color: #fff3cf;
+  background: #332422;
+  font: inherit;
+}
+
+.painel-progressao button,
+.controle-progressao {
+  cursor: pointer;
+}
+
+.painel-progressao button:focus-visible,
+.controle-progressao:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.aviso-progressao {
+  flex: 0 1 auto;
+  margin: 0;
+  font-size: 12px;
+}
+
+.aviso-progressao:empty {
+  display: none;
+}
+
+.grupo-backup-progressao {
+  min-width: 0;
+}
+
+.grupo-backup-progressao label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.grupo-backup-progressao select {
+  width: 160px;
+  max-width: 100%;
+}
+
+@media (max-width: 700px) {
+  .painel-progressao {
+    display: block;
+  }
+
+  .conteudo-progressao {
+    display: flex;
+    width: 100%;
+  }
+}
+
+.controle-progressao {
+  display: grid;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  padding: 0;
+  border: 2px solid #fff1b7;
+  border-radius: 50%;
+  color: #190d03;
+  background: #ffc744;
+  box-shadow: 0 0 8px #ffc744;
+  font: bold 20px/1 Arial, sans-serif;
+}
+
+.controle-progressao[data-direcao="-2"] {
+  color: #fff;
+  border-color: #ffd1c9;
+  background: #a4251a;
+  box-shadow: 0 0 8px #f56855;
+}
+
+.ficha-pagina .pericia.progressao-destacada {
+  grid-template-columns: minmax(0, 1fr) auto 24px;
+}
+
+.ficha-pagina .atributo.progressao-destacada {
+  grid-template-columns: max-content 24px max-content;
+}
+
+.ficha-pagina :is(.pericia, .atributo).progressao-destacada {
+  grid-auto-flow: column;
+  grid-template-rows: auto;
+  grid-auto-columns: max-content;
+}
+
+.ficha-pagina :is(.pericia, .atributo).progressao-destacada > .controle-progressao {
+  flex-shrink: 0;
+}
+
+.atributo.progressao-destacada .texto-atributo {
+  grid-column: 3;
+  grid-row: 1;
+}
+
+.atributo.progressao-destacada .controle-progressao {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.cartao-ficha {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-height: min-content;
+  overflow: visible;
+  display: grid;
+  grid-template-columns: minmax(190px, 0.72fr) minmax(370px, 1.1fr) minmax(390px, 1.28fr);
+  align-items: stretch;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+}
+
+.cartao-ficha::before,
+.cartao-ficha::after {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  border: 2px solid transparent;
+  border-radius: 4px;
+  content: "";
+  pointer-events: none;
+}
+
+.cartao-ficha[data-estado-vida]::before {
+  border-color: rgba(210, 17, 30, 0.9);
+  background: radial-gradient(ellipse, transparent 56%, rgba(108, 0, 12, 0.33) 100%);
+  box-shadow: inset 0 0 38px 13px rgba(150, 0, 20, 0.58);
+}
+
+.cartao-ficha[data-estado-sanidade]::after {
+  inset: 3px;
+  border-color: rgba(194, 110, 255, 0.85);
+  background: radial-gradient(ellipse, transparent 48%, rgba(80, 8, 118, 0.42) 100%);
+  box-shadow: inset 0 0 55px 15px rgba(124, 34, 194, 0.78);
+  animation: pulsar-sanidade var(--duracao-pulso-sanidade, 5s) ease-in-out infinite;
+}
+
+.cartao-ficha[data-estado-vida] .preview-retrato {
+  filter: grayscale(0.75) contrast(1.4) var(--sombra-retrato);
+}
+
+.cartao-ficha[data-estado-vida] .recurso-vida .icone-recurso {
+  animation: batida-coracao 1.7s ease-in-out infinite;
+}
+
+.cartao-ficha[data-estado-vida="baixo"] {
+  animation: tremor-batida 1.7s ease-in-out infinite;
+}
+
+.cartao-ficha[data-estado-vida="baixo"]::before {
+  background: radial-gradient(ellipse, transparent 38%, rgba(95, 0, 9, 0.72) 100%);
+  box-shadow: inset 0 0 65px 22px rgba(140, 0, 12, 0.75);
+  animation: vinheta-batida 1.7s ease-in-out infinite;
+}
+
+.cartao-ficha[data-estado-vida="baixo"] .preview-retrato {
+  filter: grayscale(0.95) brightness(0.8) contrast(1.65) var(--sombra-retrato);
+}
+
+.cartao-ficha[data-estado-vida="critico"] {
+  --animacao-texto-vida: apagar-textos 4s ease-in-out infinite;
+  animation: tremor-agonia 3s ease-in-out infinite;
+}
+
+.ficha-pagina .ficha-cv:has(.cartao-ficha[data-estado-vida="critico"]) {
+  animation: tremor-batida 1.7s ease-in-out infinite;
+}
+
+.cartao-ficha[data-estado-vida="critico"]::before {
+  background: radial-gradient(ellipse, transparent 29%, rgba(15, 0, 3, 0.82) 100%);
+  box-shadow: inset 0 0 90px 30px rgba(65, 0, 5, 0.9);
+  animation: vinheta-batida 3s ease-in-out infinite;
+}
+
+.cartao-ficha[data-estado-vida="critico"] .preview-retrato {
+  filter: grayscale(1) brightness(0.55) contrast(1.9) var(--sombra-retrato);
+}
+
+.ficha-pagina:has(.cartao-ficha:is([data-estado-vida="baixo"], [data-estado-vida="critico"]))::after {
+  position: fixed;
+  z-index: 18;
+  inset: 0;
+  content: "";
+  pointer-events: none;
+  /* Gotas de sangue na tela quando a vida está baixa ou crítica */
+  background-image:
+    radial-gradient(ellipse 50% 100% at 50% 100%, rgba(152, 0, 14, 0.9) 90%, transparent 100%),
+    radial-gradient(ellipse, rgba(152, 0, 14, 0.95) 60%, transparent 72%),
+    radial-gradient(ellipse 50% 100% at 50% 100%, rgba(135, 0, 12, 0.9) 90%, transparent 100%),
+    radial-gradient(ellipse, rgba(135, 0, 12, 0.95) 60%, transparent 72%),
+    radial-gradient(ellipse 50% 100% at 50% 100%, rgba(152, 0, 14, 0.9) 90%, transparent 100%),
+    radial-gradient(ellipse, rgba(152, 0, 14, 0.95) 60%, transparent 72%),
+    radial-gradient(ellipse 50% 100% at 50% 100%, rgba(135, 0, 12, 0.9) 90%, transparent 100%),
+    radial-gradient(ellipse, rgba(135, 0, 12, 0.95) 60%, transparent 72%),
+    radial-gradient(ellipse 50% 100% at 50% 100%, rgba(152, 0, 14, 0.9) 90%, transparent 100%),
+    radial-gradient(ellipse, rgba(152, 0, 14, 0.95) 60%, transparent 72%),
+    radial-gradient(ellipse 50% 100% at 50% 100%, rgba(135, 0, 12, 0.9) 90%, transparent 100%),
+    radial-gradient(ellipse, rgba(135, 0, 12, 0.95) 60%, transparent 72%),
+    radial-gradient(ellipse, transparent 56%, rgba(80, 0, 9, 0.48) 100%);
+  background-size: 18px 90px, 26px 34px, 21px 125px, 30px 38px, 17px 105px, 25px 32px, 20px 115px, 29px 36px, 21px 135px, 30px 38px, 16px 100px, 24px 32px, 100% 100%;
+  background-repeat: no-repeat;
+  animation: sangue-na-tela 12s linear infinite;
+}
+
+/* Gotas de sangue na tela quando a vida está crítica */
+.ficha-pagina:has(.cartao-ficha[data-estado-vida="critico"])::after {
+  background-image:
+    radial-gradient(ellipse 50% 100% at 50% 100%, #a8000e 90%, transparent 100%),
+    radial-gradient(ellipse, #a8000e 60%, transparent 72%),
+    radial-gradient(ellipse 50% 100% at 50% 100%, #96000c 90%, transparent 100%),
+    radial-gradient(ellipse, #96000c 60%, transparent 72%),
+    radial-gradient(ellipse 50% 100% at 50% 100%, #a8000e 90%, transparent 100%),
+    radial-gradient(ellipse, #a8000e 60%, transparent 72%),
+    radial-gradient(ellipse 50% 100% at 50% 100%, #96000c 90%, transparent 100%),
+    radial-gradient(ellipse, #96000c 60%, transparent 72%),
+    radial-gradient(ellipse 50% 100% at 50% 100%, #a8000e 90%, transparent 100%),
+    radial-gradient(ellipse, #a8000e 60%, transparent 72%),
+    radial-gradient(ellipse 50% 100% at 50% 100%, #96000c 90%, transparent 100%),
+    radial-gradient(ellipse, #96000c 60%, transparent 72%),
+    radial-gradient(ellipse, transparent 43%, rgba(20, 0, 4, 0.72) 100%);
+}
+
+.cartao-ficha[data-estado-vida] .moldura-retrato.com-retrato::after {
+  position: absolute;
+  z-index: 1;
+  inset: 0 auto 0 0;
+  width: min(100%, 320px);
+  content: "";
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 50% 100% at 50% 100%, #a30816 90%, transparent 100%),
+    radial-gradient(ellipse, #a30816 60%, transparent 72%),
+    radial-gradient(ellipse 50% 100% at 50% 100%, #87000e 90%, transparent 100%),
+    radial-gradient(ellipse, #87000e 60%, transparent 72%),
+    radial-gradient(ellipse 50% 100% at 50% 100%, #b30c1b 90%, transparent 100%),
+    radial-gradient(ellipse, #b30c1b 60%, transparent 72%),
+    linear-gradient(to bottom, rgba(118, 0, 10, 0.82), transparent 32px);
+  background-size: 14px 75px, 24px 30px, 16px 95px, 26px 34px, 18px 85px, 28px 36px, 100% 100%;
+  background-repeat: no-repeat;
+  opacity: 0.75;
+  animation: escorrer-sangue 12s linear infinite;
+}
+
+.cartao-ficha:is([data-estado-vida="baixo"], [data-estado-vida="critico"]) .moldura-retrato.com-retrato::after {
+  opacity: 1;
+}
+
+.cartao-ficha[data-sangue-retrato] .moldura-retrato.com-retrato::before {
+  position: absolute;
+  z-index: 1;
+  inset: 0 auto 0 0;
+  width: min(100%, 320px);
+  content: "";
+  pointer-events: none;
+  background-image:
+    radial-gradient(ellipse 18px 9px at 38% 36%, rgba(135, 0, 12, 0.9), transparent 80%),
+    radial-gradient(ellipse 16px 10px at 68% 55%, rgba(155, 0, 15, 0.9), transparent 80%),
+    radial-gradient(ellipse 50% 100% at 50% 100%, rgba(150, 0, 12, 0.9) 90%, transparent 100%),
+    radial-gradient(ellipse, #a30816 60%, transparent 72%),
+    radial-gradient(ellipse 50% 100% at 50% 100%, rgba(125, 0, 10, 0.9) 90%, transparent 100%),
+    radial-gradient(ellipse, #87000e 60%, transparent 72%);
+  background-size: 100% 100%, 100% 100%, 14px 50px, 24px 30px, 16px 65px, 27px 33px;
+  background-repeat: no-repeat;
+  animation: sangue-do-retrato 10s linear infinite;
+}
+
+.cartao-ficha[data-estado-sanidade] {
+  --animacao-texto-sanidade: foco-instavel 6s ease-in-out infinite;
+}
+
+.cartao-ficha:is([data-estado-sanidade="baixo"], [data-estado-sanidade="critico"], [data-estado-sanidade="colapso"])::after {
+  background: radial-gradient(ellipse, transparent 35%, rgba(67, 4, 97, 0.68) 100%);
+  box-shadow: inset 0 0 85px 28px rgba(112, 22, 168, 0.9);
+}
+
+.cartao-ficha:is([data-estado-sanidade="baixo"], [data-estado-sanidade="critico"], [data-estado-sanidade="colapso"])
+  :is(.coluna-dados, .coluna-poderes) > :is(.nome-personagem, .metadados-personagem, .grade-pericias, .grade-status, .lista-habilidades) {
+  animation: distorcao-sanidade var(--duracao-distorcao-sanidade, 6s) ease-in-out infinite;
+}
+
+.cartao-ficha[data-estado-sanidade="baixo"]:not([data-estado-vida]) .preview-retrato {
+  filter: grayscale(0.35) hue-rotate(35deg) brightness(0.75) contrast(1.4) var(--sombra-retrato);
+}
+
+.cartao-ficha:is([data-estado-sanidade="baixo"], [data-estado-sanidade="critico"], [data-estado-sanidade="colapso"])
+  :is(.nome-personagem, .nome-pericia, .texto-atributo, .metadado, .valor-recurso, .descricao-poder :is(textarea, output)) {
+  text-shadow: -3px 0 rgba(255, 36, 145, 0.95), 3px 0 rgba(63, 180, 255, 0.95), 0 0 5px #000;
+}
+
+.cartao-ficha:is([data-estado-sanidade="critico"], [data-estado-sanidade="colapso"])
+  :is(.lista-pericias, .metadados-personagem > .metadado, .grade-status > *, .lista-habilidades > .poder) {
+  animation: glitch-sanidade var(--duracao-glitch-sanidade, 6s) steps(1, end) infinite;
+}
+
+.cartao-ficha:is([data-estado-vida="critico"], [data-estado-sanidade]) :is(.coluna-dados, .coluna-poderes) {
+  animation: var(--animacao-texto-vida, none), var(--animacao-texto-sanidade, none);
+}
+
+.cartao-ficha:is([data-estado-sanidade="critico"], [data-estado-sanidade="colapso"])::after {
+  inset: 10px;
+  border: 4px dashed #b462ff;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 37px, rgba(207, 63, 230, 0.2) 38px 41px, transparent 42px 83px),
+    radial-gradient(ellipse, transparent 30%, rgba(49, 0, 76, 0.78) 100%);
+  box-shadow: inset 8px 0 85px 20px #640d91, inset -8px 0 85px 20px #214180;
+  animation: pulsar-sanidade var(--duracao-pulso-sanidade, 5s) ease-in-out infinite,
+    borda-corrompida var(--duracao-borda-sanidade, 7s) steps(1, end) infinite;
+}
+
+.cartao-ficha:is([data-estado-sanidade="critico"], [data-estado-sanidade="colapso"]) .preview-retrato {
+  filter: grayscale(0.75) invert(0.85) hue-rotate(210deg) brightness(0.55) contrast(1.6) var(--sombra-retrato);
+}
+
+.cartao-ficha[data-estado-vida="critico"]:is([data-estado-sanidade="critico"], [data-estado-sanidade="colapso"]) .preview-retrato {
+  filter: grayscale(1) invert(0.85) brightness(0.5) contrast(1.9) var(--sombra-retrato);
+}
+
+.cartao-ficha[data-estado-sanidade="colapso"] {
+  --animacao-texto-sanidade: foco-instavel 2s ease-in-out infinite;
+  --duracao-pulso-sanidade: 2s;
+  --duracao-distorcao-sanidade: 2.1s;
+  --duracao-glitch-sanidade: 1.6s;
+  --duracao-borda-sanidade: 2.2s;
+  padding: 16px;
+}
+
+.cartao-ficha[data-estado-sanidade="colapso"] :is(.coluna-dados, .coluna-poderes) {
+  animation: var(--animacao-texto-vida, none), var(--animacao-texto-sanidade, none), tremor-colapso 0.45s ease-in-out infinite;
+}
+
+.cartao-ficha[data-estado-sanidade="colapso"] .area-retrato {
+  animation: tremor-colapso 0.45s ease-in-out infinite;
+}
+
+.cartao-ficha[data-estado-sanidade="colapso"] .area-retrato:has(.moldura-retrato.com-retrato)::before {
+  position: absolute;
+  z-index: 2;
+  inset: 0 auto 0 0;
+  width: min(100%, 320px);
+  content: "";
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(160deg, transparent 0 45px, rgba(246, 32, 186, 0.7) 46px 48px, transparent 49px 55px, rgba(62, 220, 255, 0.7) 56px 58px, transparent 59px 78px) center 45% / 100% 56% no-repeat,
+    radial-gradient(ellipse at 50% 45%, transparent 36%, rgba(84, 106, 255, 0.3) 68%, transparent 80%),
+    radial-gradient(ellipse at 50% 95%, rgba(214, 0, 255, 0.45), transparent 55%);
+  mix-blend-mode: screen;
+  animation: aura-colapso 1.8s ease-in-out infinite alternate;
+}
+
+.cartao-ficha[data-estado-sanidade="colapso"]:not([data-estado-vida="critico"]) .preview-retrato {
+  filter: grayscale(0.65) sepia(0.8) hue-rotate(215deg) saturate(2.5) brightness(0.8) contrast(1.4)
+    drop-shadow(0 0 8px #95dfff) drop-shadow(0 0 16px #a300ff);
+}
+
+.cartao-ficha[data-estado-sanidade="colapso"][data-estado-vida="critico"] .preview-retrato {
+  filter: grayscale(1) invert(0.85) brightness(0.5) contrast(1.9)
+    drop-shadow(0 0 8px #95dfff) drop-shadow(0 0 16px #a300ff);
+}
+
+@keyframes aura-colapso {
+  from { opacity: 0.55; }
+  to { opacity: 1; }
+}
+
+@keyframes batida-coracao {
+  0%, 45%, 100% { transform: scale(1); }
+  12% { transform: scale(1.32); }
+  24% { transform: scale(1.08); }
+  32% { transform: scale(1.22); }
+}
+
+@keyframes tremor-batida {
+  0%, 28%, 100% { transform: translate(0); filter: brightness(1); }
+  8% { transform: translate(-2px, 1px) scale(0.997); filter: brightness(0.92); }
+  14% { transform: translate(2px, -1px) scale(1.003); filter: brightness(1.1); }
+  20% { transform: translate(-1px, 0); filter: brightness(1.03); }
+}
+
+@keyframes tremor-agonia {
+  0%, 25%, 55%, 100% { transform: translate(0); }
+  8%, 62% { transform: translate(-3px, 2px); }
+  14%, 70% { transform: translate(3px, -2px); }
+  20%, 76% { transform: translate(-2px, -1px); }
+}
+
+@keyframes vinheta-batida {
+  0%, 100% { opacity: 0.75; }
+  16% { opacity: 1; }
+  40% { opacity: 0.85; }
+}
+
+@keyframes escorrer-sangue {
+  0% { background-position: 18% -75px, 18% -7px, 46% -95px, 46% -7px, 72% -85px, 72% -7px, 0 0; }
+  100% { background-position: 18% 285px, 18% 353px, 46% 225px, 46% 313px, 72% 355px, 72% 433px, 0 0; }
+}
+
+@keyframes sangue-na-tela {
+  0% { background-position: 14% -90px, 14% -7px, 39% -205px, 39% -87px, 55% -145px, 55% -47px, 72% -220px, 72% -112px, 83% -165px, 83% -37px, 94% -270px, 94% -177px, center; }
+  100% { background-position: 14% calc(75vh - 90px), 14% calc(75vh - 7px), 39% calc(85vh - 125px), 39% calc(85vh - 7px), 55% calc(65vh - 105px), 55% calc(65vh - 7px), 72% calc(80vh - 115px), 72% calc(80vh - 7px), 83% calc(60vh - 135px), 83% calc(60vh - 7px), 94% calc(90vh - 100px), 94% calc(90vh - 7px), center; }
+}
+
+@keyframes sangue-do-retrato {
+  0% { background-position: 0 0, 0 0, 38% calc(36% + 18px), 38% calc(36% + 53.8px), 68% calc(55% + 35.75px), 68% calc(55% + 76.15px); }
+  100% { background-position: 0 0, 0 0, 38% calc(36% + 118px), 38% calc(36% + 153.8px), 68% calc(55% + 115.75px), 68% calc(55% + 156.15px); }
+}
+
+@keyframes apagar-textos {
+  0%, 100% { opacity: 0.9; }
+  50% { opacity: 0.68; }
+}
+
+@keyframes pulsar-sanidade {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 1; }
+}
+
+@keyframes foco-instavel {
+  0%, 28%, 48%, 100% { filter: blur(0) brightness(1); }
+  35% { filter: blur(1.2px) brightness(1.25); }
+  39% { filter: blur(0.4px) brightness(0.75); }
+  43% { filter: blur(0.8px) brightness(1.18); }
+}
+
+@keyframes distorcao-sanidade {
+  0%, 22%, 41%, 65%, 100% { filter: hue-rotate(0deg); transform: translate(0); }
+  24%, 69% { filter: hue-rotate(35deg); transform: translate(4px, -2px); }
+  27%, 72% { filter: hue-rotate(-28deg); transform: translate(-4px, 2px); }
+  32%, 76% { filter: hue-rotate(18deg); transform: translate(2px, -1px); }
+}
+
+@keyframes glitch-sanidade {
+  0%, 24%, 53%, 82%, 100% { transform: translate(0); filter: hue-rotate(0deg); }
+  25%, 54%, 83% { transform: translate(-7px, 2px); filter: hue-rotate(45deg); }
+  27%, 56%, 85% { transform: translate(7px, -3px); filter: hue-rotate(-38deg); }
+  29%, 58%, 87% { transform: translate(-4px, 1px); filter: hue-rotate(24deg); }
+}
+
+@keyframes borda-corrompida {
+  0%, 24%, 53%, 82%, 100% { transform: translate(0); }
+  25%, 54%, 83% { transform: translateX(-5px); }
+  27%, 56%, 85% { transform: translateX(5px); }
+}
+
+@keyframes tremor-colapso {
+  0%, 100% { transform: translate(0); }
+  15% { transform: translate(-8px, 5px) rotate(-0.4deg); }
+  35% { transform: translate(8px, -5px) rotate(0.4deg); }
+  55% { transform: translate(-7px, -4px) rotate(-0.3deg); }
+  75% { transform: translate(7px, 4px) rotate(0.3deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ficha-pagina::after,
+  .ficha-pagina .ficha-cv:has(.cartao-ficha[data-estado-vida="critico"]),
+  .cartao-ficha,
+  .cartao-ficha::before,
+  .cartao-ficha::after,
+  .cartao-ficha .moldura-retrato::before,
+  .cartao-ficha .moldura-retrato::after,
+  .cartao-ficha .envoltoria-retrato::before,
+  .cartao-ficha .envoltoria-retrato::after,
+  .cartao-ficha .recurso-vida .icone-recurso,
+  .cartao-ficha[data-estado-sanidade="colapso"] .area-retrato,
+  .cartao-ficha[data-estado-sanidade="colapso"] .area-retrato::before,
+  .cartao-ficha :is(.coluna-dados, .coluna-poderes),
+  .cartao-ficha:is([data-estado-sanidade="baixo"], [data-estado-sanidade="critico"], [data-estado-sanidade="colapso"])
+    :is(.coluna-dados, .coluna-poderes) > :is(.nome-personagem, .metadados-personagem, .grade-pericias, .grade-status, .lista-habilidades),
+  .cartao-ficha:is([data-estado-sanidade="critico"], [data-estado-sanidade="colapso"])
+    :is(.lista-pericias, .metadados-personagem > .metadado, .grade-status > *, .lista-habilidades > .poder) {
+    animation: none !important;
+  }
+}
+
+.ficha-jogavel .cartao-ficha {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.ficha-jogavel .cartao-ficha :is(input, textarea) {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.ficha-npc-valores-ocultos .cartao-ficha:not(:has(.metadado-nivel output.valor-npc-revelado)) {
+  --intensidade-aura: 0 !important;
+}
+
+.area-retrato {
+  position: relative;
+  grid-column: 1 / -1;
+  grid-row: 1;
+  display: grid;
+  grid-template-columns: subgrid;
+  min-width: 0;
+  z-index: 0;
+}
+
+.ficha-pagina .area-retrato::after {
+  position: absolute;
+  z-index: -1;
+  inset: 0 auto 0 0;
+  width: min(100%, 260px);
+  background:
+    radial-gradient(ellipse, var(--brilho-fundo-classe, transparent), var(--brilho-fundo-subclasse, transparent) 45%, transparent 75%);
+  opacity: calc(0.8 * var(--intensidade-aura, 0));
+  content: "";
+  pointer-events: none;
+}
+
+.coluna-poderes {
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+  padding: 8px;
+  z-index: 1;
+}
+
+.coluna-dados {
+  grid-column: 3;
+  grid-row: 1;
+  min-width: 0;
+  padding: 8px;
+  z-index: 1;
+}
+
+.moldura-retrato {
+  grid-column: 1 / -1;
+  position: relative;
+  display: flex;
+  min-height: 100%;
+  overflow: hidden;
+  align-items: center;
+  justify-content: flex-start;
+  border: 2px dashed #7b8587;
+  border-radius: 3px;
+  background:
+    linear-gradient(rgba(18, 23, 26, 0.83), rgba(18, 23, 26, 0.83)),
+    repeating-linear-gradient(135deg, #252c30 0, #252c30 10px, #202629 10px, #202629 20px);
+  cursor: pointer;
+  text-align: center;
+}
+
+.moldura-retrato:not(.com-retrato) {
+  grid-column: 1;
+  box-sizing: border-box;
+  width: 300px;
+  max-width: 100%;
+}
+
+@media (min-width: 1101px) {
+  .cartao-ficha:has(.moldura-retrato:not(.com-retrato)) {
+    grid-template-columns: minmax(300px, 0.72fr) minmax(370px, 1.1fr) minmax(390px, 1.28fr);
+  }
+}
+
+@media (min-width: 861px) and (max-width: 1100px) {
+  .cartao-ficha:has(.moldura-retrato:not(.com-retrato)) {
+    grid-template-columns: 300px minmax(0, 1.2fr) minmax(0, 1.1fr);
+  }
+}
+
+@media (orientation: landscape) and (min-width: 701px) and (max-width: 1100px) and (max-height: 600px), (any-pointer: coarse) and (orientation: landscape) and (min-width: 701px) and (max-width: 1280px) {
+  .ficha-pagina .cartao-ficha:has(.moldura-retrato:not(.com-retrato)) {
+    grid-template-columns: 300px minmax(0, 1.3fr) minmax(0, 1.2fr);
+  }
+}
+
+.moldura-retrato:hover,
+.moldura-retrato:focus-within {
+  border-color: #dfc06c;
+}
+
+.arquivo-retrato {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.retrato-vazio {
+  display: grid;
+  min-width: 190px;
+  justify-items: center;
+  gap: 10px;
+  padding: 20px;
+  color: #d6d3cc;
+}
+
+.retrato-vazio strong {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 18px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.retrato-vazio small {
+  color: #aaa9a4;
+  font-size: 11px;
+}
+
+.icone-adicionar {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border: 1px solid #aaa9a4;
+  border-radius: 50%;
+  font-size: 32px;
+  font-weight: 300;
+  line-height: 1;
+}
+
+.envoltoria-retrato {
+  --cor-aura-secundaria: var(--tema-sigilo-contraste, var(--tema-secundario));
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  height: 100%;
+  isolation: isolate;
+}
+
+.com-retrato .envoltoria-retrato::before,
+.com-retrato .envoltoria-retrato::after {
+  position: absolute;
+  z-index: -1;
+  inset: 0 -4% 0 0;
+  content: "";
+  pointer-events: none;
+}
+
+.com-retrato .envoltoria-retrato::before {
+  inset: 0 -24% 0 -24%;
+  background: linear-gradient(145deg, rgb(var(--tema-principal, 83, 0, 18)) 10%, rgb(var(--cor-aura-secundaria, 83, 0, 18)) 85%);
+  -webkit-mask: url("../rpg/imagens/rituais/aura-chamas.svg?v=6") center / 100% 100% no-repeat;
+  mask: url("../rpg/imagens/rituais/aura-chamas.svg?v=6") center / 100% 100% no-repeat;
+  opacity: calc(0.6 * var(--intensidade-aura, 0));
+  animation: chamas-aura 6s ease-in-out infinite alternate;
+}
+
+.com-retrato .envoltoria-retrato::after {
+  inset: 0 -20% 0 -20%;
+  background: linear-gradient(200deg, rgb(var(--cor-aura-secundaria, 83, 0, 18)) 15%, rgb(var(--tema-principal, 83, 0, 18)) 85%);
+  -webkit-mask: url("../rpg/imagens/rituais/aura-raios.svg?v=7") center / 100% 100% no-repeat;
+  mask: url("../rpg/imagens/rituais/aura-raios.svg?v=7") center / 100% 100% no-repeat;
+  opacity: calc(0.7 * var(--intensidade-aura, 0));
+  animation: raios-aura 8s linear infinite;
+}
+
+@keyframes chamas-aura {
+  0% { transform: translateY(8px) scale(0.95, 0.92); filter: brightness(0.85) saturate(1.1); }
+  30% { transform: translateY(-6px) scale(1.04, 1.08) rotate(-0.6deg); filter: brightness(1.35) saturate(1.3); }
+  55% { transform: translateY(3px) scale(0.99, 1.03) rotate(0.5deg); filter: brightness(1) saturate(1.1); }
+  100% { transform: translateY(-14px) scale(1.08, 1.16) rotate(-0.4deg); filter: brightness(1.6) saturate(1.5); }
+}
+
+@keyframes raios-aura {
+  0%, 100% { transform: scale(0.98); filter: brightness(0.7); }
+  6% { transform: scale(1.02); filter: brightness(1.2); }
+  10% { transform: scale(1); filter: brightness(0.5); }
+  16% { transform: scale(1.03) translateX(4px); filter: brightness(1.6); }
+  22% { transform: scale(1.01); filter: brightness(0.8); }
+  42% { transform: scale(1.03) translateX(-3px); filter: brightness(1.2); }
+  58% { transform: scale(1.05); filter: brightness(1.4); }
+  84% { transform: scale(1); filter: brightness(0.6); }
+  92% { transform: scale(1.04) translateX(3px); filter: brightness(1.5); }
+}
+
+.preview-retrato {
+  --aura-classe: rgba(var(--tema-principal), calc(0.9 * var(--intensidade-aura, 0)));
+  --aura-subclasse: rgba(var(--cor-aura-secundaria), calc(0.75 * var(--intensidade-aura, 0)));
+  --sombra-retrato: drop-shadow(0 0 4px rgba(0, 0, 0, 0.95)) drop-shadow(0 0 12px rgba(0, 0, 0, 0.85))
+    drop-shadow(0 0 calc(4px + 9px * var(--intensidade-aura, 0)) var(--aura-classe, transparent))
+    drop-shadow(0 0 calc(7px + 13px * var(--intensidade-aura, 0)) var(--aura-subclasse, transparent));
+  position: relative;
+  display: block;
+  height: 100%;
+  object-fit: fill;
+  object-position: left center;
+  filter: var(--sombra-retrato);
+}
+
+.preview-retrato[hidden] {
+  display: none;
+}
+
+@media (any-pointer: coarse), (max-width: 860px) {
+  .preview-retrato {
+    --sombra-retrato: drop-shadow(0 1px 5px rgba(0, 0, 0, 0.9))
+      drop-shadow(0 0 calc(4px + 9px * var(--intensidade-aura, 0)) var(--aura-classe, transparent))
+      drop-shadow(0 0 calc(7px + 13px * var(--intensidade-aura, 0)) var(--aura-subclasse, transparent));
+  }
+}
+
+.moldura-retrato.com-retrato .retrato-vazio {
+  display: none;
+  max-width: 300px;
+}
+
+.moldura-retrato.com-retrato .area-retrato {
+  display: none;
+  max-width: none;
+}
+
+.moldura-retrato.com-retrato {
+  background: none;
+  border: none;
+  overflow: visible;
+}
+
+.coluna-dados,
+.coluna-poderes {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.nome-personagem {
+  min-width: 0;
+  width: calc(100% - 18px);
+  box-sizing: border-box;
+  min-height: 1.15em;
+  border: 0;
+  outline: 0;
+  overflow: hidden;
+  resize: none;
+  color: #f7f5ef;
+  background: transparent;
+  font-family: "New Rocker", Impact, "Arial Black", Georgia, serif;
+  font-size: clamp(68px, 10vw, 164px);
+  font-weight: 400;
+  font-style: italic;
+  letter-spacing: 0.04em;
+  line-height: 1.12;
+  -webkit-text-stroke: 1px #071013;
+  paint-order: stroke fill;
+  text-shadow:
+    -1px 0 0 #071013,
+    1px 0 0 #071013,
+    0 -1px 0 #071013,
+    0 1px 0 #071013,
+    0 0 6px #ffffff,
+    0 0 12px rgb(var(--tema-principal, 0, 212, 255)),
+    0 0 24px rgb(var(--tema-secundario, 110, 218, 240));
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  transform-origin: left center;
+}
+
+.metadados-personagem {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  margin-top: 0;
+}
+
+.metadado {
+  min-width: 0;
+  color: #e4e0d8;
+  font-family: "New Rocker", Georgia, "Times New Roman", serif;
+  font-size: 16px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.metadado-nivel {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px;
+  letter-spacing: 1px;
+}
+
+.metadado-classe,
+.metadado-subclasse {
+  position: relative;
+  display: block;
+}
+
+.metadado-classe {
+  flex: 0 0 auto;
+  width: max-content;
+  max-width: 100%;
+}
+
+.metadado-subclasse {
+  flex: 0 0 auto;
+  max-width: 100%;
+}
+
+.metadado-classe > span,
+.metadado-subclasse > span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+.metadado input,
+.metadado-classe output,
+.metadado-subclasse output {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 6px 8px;
+  border: 0;
+  outline: 0;
+  color: #f7f5ef;
+  background: rgba(8, 12, 14, 0.54);
+  font-family: "New Rocker", Georgia, "Times New Roman", serif;
+  font-size: 24px;
+  font-weight: 700;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.metadado-nivel span {
+  font-size: 24px;
+}
+
+.metadado-nivel input,
+.metadado-nivel output {
+  font-size: 24px;
+  font-family: "New Rocker", Georgia, "Times New Roman", serif;
+  background: none;
+  outline: none;
+
+  max-width: 20px !important;
+  margin-left: 10px;
+
+  color: #ffffff;
+  text-shadow:
+    0 0 6px #ffffff,
+    0 0 12px #00d4ff,
+    0 0 24px #6edaf0;
+}
+
+.ficha-jogavel button.metadado-nivel {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+}
+
+.ficha-jogavel button.metadado-nivel:focus-visible {
+  outline: 2px solid #dfc06c;
+  outline-offset: 3px;
+}
+
+.metadado-nivel input::-webkit-inner-spin-button,
+.metadado-nivel input::-webkit-outer-spin-button {
+  margin: 0;
+  appearance: none;
+}
+
+.metadado-classe :is(input, output) {
+  width: 8ch;
+  max-width: 100%;
+  min-height: 36px;
+  padding: 4px 8px;
+  clip-path: polygon(1% 13%, 4% 8%, 2% 2%, 8% 7%, 13% 0, 17% 5%, 23% 2%, 27% 7%, 32% 1%, 36% 8%, 42% 4%, 49% 9%, 55% 0, 61% 8%, 67% 4%, 72% 9%, 79% 1%, 84% 7%, 91% 3%, 97% 9%, 100% 5%, 98% 20%, 100% 29%, 96% 37%, 100% 45%, 96% 54%, 100% 62%, 96% 71%, 99% 80%, 94% 87%, 98% 96%, 90% 94%, 82% 100%, 75% 95%, 68% 100%, 61% 94%, 53% 99%, 46% 94%, 38% 100%, 30% 94%, 22% 99%, 14% 93%, 7% 100%, 2% 95%, 5% 86%, 0 80%, 4% 71%, 0 65%, 4% 57%, 0 50%, 4% 43%, 1% 36%, 4% 28%, 0 21%);
+  color: #17191a;
+  background-image:
+    repeating-linear-gradient(173deg, rgba(54, 58, 57, 0.08) 0 1px, transparent 1px 4px),
+    linear-gradient(90deg, #f8f6f1, #d6d5d0 75%, #f2f0e9);
+  text-shadow: none;
+  font-family: "New Rocker", Georgia, "Times New Roman", serif;
+}
+
+.metadado input::placeholder {
+  color: #c6c2b9;
+  opacity: 0.8;
+}
+
+.metadado-classe :is(input, output)::placeholder {
+  color: #333;
+}
+
+.metadado-subclasse :is(input, output) {
+  width: 10ch;
+  max-width: 100%;
+  min-height: 36px;
+  padding: 4px 8px;
+  background: transparent;
+}
+
+.metadado-subclasse :is(input, output)::placeholder {
+  color: #c6c2b9;
+}
+
+.metadado:is(.metadado-classe, .metadado-subclasse) {
+  --brilho-arquetipo: #f3efe8;
+}
+
+.metadado[data-arquetipo="marcial"] {
+  --brilho-arquetipo: rgb(var(--cor-arquetipo-marcial));
+}
+
+.metadado[data-arquetipo="mistico"] {
+  --brilho-arquetipo: rgb(var(--cor-arquetipo-mistico));
+}
+
+.metadado[data-arquetipo="suporte"] {
+  --brilho-arquetipo: rgb(var(--cor-arquetipo-suporte));
+}
+
+.ficha-pagina :is(.metadado-classe, .metadado-subclasse) :is(input, output) {
+  text-shadow: 0 0 3px var(--brilho-arquetipo), 0 0 9px var(--brilho-arquetipo);
+}
+
+.ficha-npc-valores-ocultos :is(.metadado-classe, .metadado-subclasse) output:not(.valor-npc-revelado) {
+  text-shadow: none;
+}
+
+.botao-criar-personagem,
+.botao-ficha {
+  border: 1px solid #dfc06c;
+  border-radius: 2px;
+  color: #f3efe8;
+  background: rgba(23, 29, 33, 0.92);
+  font-family: "New Rocker", Georgia, "Times New Roman", serif;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.botao-criar-personagem {
+  align-self: center;
+  min-width: 190px;
+  margin-top: auto;
+  padding: 10px 18px;
+  font-size: 18px;
+  box-shadow: 0 0 12px rgba(223, 192, 108, 0.22);
+}
+
+.barra-acoes-ficha {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 18px;
+  padding: 12px 8px 0;
+  border-top: 1px solid rgba(223, 192, 108, 0.36);
+}
+
+.grupo-acoes-ficha {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.botao-ficha {
+  padding: 8px 12px;
+  font-size: 14px;
+}
+
+.botao-limpar-ficha {
+  border-color: #9c5e5e;
+}
+
+.status-ficha {
+  flex: 1 1 100%;
+  height: 1.4em;
+  overflow: auto;
+  margin: 0;
+  color: #d6d3cc;
+  font-family: "New Rocker", Georgia, "Times New Roman", serif;
+  font-size: 12px;
+  text-align: right;
+}
+
+.status-ficha[data-tipo="erro"] {
+  visibility: hidden;
+}
+
+.status-ficha[data-tipo="sucesso"] {
+  color: #dfc06c;
+}
+
+.notificacao-ficha {
+  position: fixed;
+  z-index: 22;
+  left: 12px;
+  bottom: 12px;
+  width: min(320px, calc(50vw - 18px));
+  max-height: 25vh;
+  overflow: auto;
+  padding: 10px 36px 10px 12px;
+  border: 1px solid #82565c;
+  border-radius: 6px;
+  color: #f0d7d8;
+  background: #21171df2;
+  box-shadow: 0 3px 12px #0008;
+  font: 13px/1.35 Georgia, serif;
+}
+
+.notificacao-ficha[hidden] {
+  display: none;
+}
+
+.notificacao-ficha p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.fechar-notificacao-ficha {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  border: 0;
+  color: inherit;
+  background: transparent;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.notificacao-ficha .botao-tentar-personagem {
+  margin-top: 8px;
+  font-size: 12px;
+}
+
+.arquivo-importar-ficha {
+  display: none;
+}
+
+.botao-criar-personagem:hover,
+.botao-criar-personagem:focus-visible,
+.botao-ficha:hover,
+.botao-ficha:focus-visible {
+  outline: 0;
+  color: #fff;
+  background: #263238;
+  box-shadow: 0 0 0 2px rgba(223, 192, 108, 0.24);
+}
+
+.grade-status {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  align-items: center;
+  gap: 24px;
+}
+
+.grade-atributos {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+}
+
+.campo {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+  color: #d5d1c9;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.campo input,
+.campo textarea,
+.atributo input,
+.pericia input {
+  width: 100%;
+  min-width: 0;
+  padding: 5px 7px;
+  border: 1px solid #707678;
+  border-radius: 2px;
+  outline: none;
+  color: #f3efe8;
+  background: rgba(10, 14, 16, 0.78);
+  font: inherit;
+}
+
+.campo textarea {
+  resize: vertical;
+}
+
+.campo input:focus,
+.campo textarea:focus,
+.atributo input:focus,
+.pericia input:focus {
+  border-color: #dfc06c;
+  box-shadow: 0 0 0 2px rgba(223, 192, 108, 0.16);
+}
+
+.atributo {
+  display: grid;
+  grid-template-columns: 36px max-content;
+  align-items: center;
+  justify-content: start;
+  gap: 5px;
+  color: #f3efe8;
+  font-family: "New Rocker", Georgia, "Times New Roman", serif;
+  font-size: clamp(22px, 2.4vw, 32px);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.texto-atributo {
+  display: flex;
+  justify-self: start;
+  align-items: center;
+  overflow: visible;
+  color: #f3efe8;
+  font-family: "New Rocker", Georgia, "Times New Roman", serif;
+  font-size: inherit;
+  line-height: 1;
+  text-shadow: 0 0 5px rgba(243, 239, 232, 0.4);
+  white-space: nowrap;
+}
+
+.texto-atributo > span {
+  display: inline-block;
+  transform-origin: right center;
+}
+
+.texto-atributo > span:nth-child(1) {
+  transform: scale(0.88, 0.9);
+}
+
+.texto-atributo > span:nth-child(2) {
+  transform: scale(0.94, 0.98);
+}
+
+.texto-atributo > span:nth-child(3) {
+  transform: scale(0.98, 1.04);
+  letter-spacing: 0.08em;
+}
+
+.texto-atributo > span:nth-child(4) {
+  transform: scale(1.02, 1.1);
+  letter-spacing: 0.1em;
+}
+
+.texto-atributo > span:nth-child(5) {
+  transform: scale(1.08, 1.18);
+  letter-spacing: 0.12em;
+}
+
+.texto-atributo > span:nth-child(6) {
+  transform: scale(1.14, 1.24);
+  letter-spacing: 0.16em;
+}
+
+.texto-atributo > span:nth-child(7) {
+  transform: scale(1.3, 1.38);
+}
+
+.atributo .dado-pericia {
+  width: 36px;
+  height: 36px;
+  font-family: "New Rocker", Georgia, "Times New Roman", serif;
+}
+
+.atributo .dado-valor {
+  width: 100%;
+  height: 100%;
+  font-family: "New Rocker", Georgia, "Times New Roman", serif;
+}
+
+.grade-pericias {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 16px;
+}
+
+.lista-pericias {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  min-width: 0;
+}
+
+.pericia {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 30px;
+  align-items: center;
+  min-width: 0;
+  gap: 6px;
+  padding: 3px 0;
+  color: #d5d1c9;
+  font-size: 17px;
+}
+
+.nome-pericia {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-family: "New Rocker", Georgia, "Times New Roman", serif;
+  font-weight: 200;
+  font-size: inherit;
+  letter-spacing: 0.05em;
+  text-align: right;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.ficha-pagina :is(.atributo, .pericia) {
+  --brilho-caracteristica: #56e58c;
+}
+
+.ficha-pagina .atributo:has([name="fisico"]),
+.ficha-pagina .pericia:has([name="acrobacia"], [name="atletismo"], [name="furtividade"], [name="luta"], [name="pontaria"], [name="vigor"]) {
+  --brilho-caracteristica: #ff545d;
+}
+
+.ficha-pagina .atributo:has([name="mente"]),
+.ficha-pagina .pericia:has([name="bruxaria"], [name="disciplina"], [name="inspecionar"], [name="medicina"], [name="metalurgia"], [name="percepcao"]) {
+  --brilho-caracteristica: #78dcff;
+}
+
+.ficha-pagina :is(.pericia, .atributo).penalidade-carga-destacada {
+  position: relative;
+  isolation: isolate;
+}
+
+.ficha-pagina :is(.pericia, .atributo).penalidade-carga-destacada::after {
+  position: absolute;
+  z-index: -1;
+  inset: -3px;
+  background: hsl(var(--tom-penalidade, 40) 100% 50% / 0.8);
+  filter: blur(12px);
+  content: "";
+  pointer-events: none;
+}
+
+.ficha-pagina :is(.nome-pericia, .texto-atributo) {
+  -webkit-text-stroke: 0.3px var(--brilho-caracteristica);
+  text-shadow: 0 0 4px #000000, 0 0 8px var(--brilho-caracteristica);
+}
+
+.ficha-pagina .nome-pericia {
+  padding: 3px 2px;
+  margin-block: -3px;
+}
+
+.ficha-pagina .texto-atributo {
+  padding: 2px 4px;
+  margin-block: -2px;
+}
+
+.dado-pericia {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  background: linear-gradient(145deg, #f8f6ed, #b8bab8);
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.7));
+  font-family: "New Rocker", Georgia, "Times New Roman", serif;
+}
+
+.dado-pericia:focus-within {
+  filter: drop-shadow(0 0 3px #dfc06c);
+}
+
+.ficha-jogavel .dado-pericia.dado-selecionado {
+  filter: drop-shadow(0 0 5px #ff6262);
+}
+
+.ficha-jogavel :is(.pericia, .atributo).bonus-habilidade-destacado {
+  position: relative;
+  isolation: isolate;
+}
+
+.ficha-jogavel :is(.pericia, .atributo).bonus-habilidade-destacado::before {
+  position: absolute;
+  z-index: -1;
+  inset: -3px;
+  background: linear-gradient(135deg, rgba(var(--tema-principal, 75, 235, 230), 0.65), rgba(var(--tema-secundario, 75, 235, 230), 0.65));
+  filter: blur(12px);
+  content: "";
+  pointer-events: none;
+}
+
+.ficha-jogavel .dado-selecionado .dado-valor {
+  color: #b90028 !important;
+}
+
+.ficha-jogavel .habilidade-selecionada {
+  position: relative;
+  isolation: isolate;
+}
+
+.ficha-jogavel .habilidade-selecionada::before {
+  position: absolute;
+  z-index: -1;
+  inset: -6px;
+  background: linear-gradient(135deg, rgba(var(--tema-principal, 75, 235, 230), 1), rgba(var(--tema-secundario, 75, 235, 230), 1));
+  filter: blur(14px) brightness(1.3);
+  content: "";
+  pointer-events: none;
+}
+
+.ficha-jogavel :is(.nome-pericia, .texto-atributo)[role="button"] {
+  cursor: pointer;
+}
+
+.ficha-jogavel :is(.nome-pericia, .texto-atributo, .metadado output)[role="button"]:focus-visible {
+  outline: 2px solid #dfc06c;
+  outline-offset: 2px;
+}
+
+.ajuda-caracteristica {
+  position: fixed;
+  z-index: 20;
+  width: min(200px, calc(100vw - 24px));
+  box-sizing: border-box;
+  padding: 6px 8px;
+  border: 1px solid #967441;
+  border-radius: 4px;
+  color: #f5ead2;
+  background: #28151b;
+  font: 14px/1.35 Georgia, serif;
+  text-align: left;
+  text-transform: none;
+  cursor: pointer;
+}
+
+.ajuda-caracteristica[hidden] {
+  display: none;
+}
+
+.ficha-jogavel button.dado-valor {
+  cursor: pointer;
+  font-family: inherit;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
+.dado-pericia[data-lados="2"] {
+  border-radius: 50%;
+}
+
+.dado-pericia[data-lados="4"] {
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+.dado-pericia[data-lados="6"] {
+  clip-path: polygon(15% 0, 85% 0, 100% 15%, 100% 85%, 85% 100%, 15% 100%, 0 85%, 0 15%);
+}
+
+.dado-pericia[data-lados="8"] {
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+
+.dado-pericia[data-lados="10"] {
+  clip-path: polygon(50% 0, 98% 35%, 80% 95%, 20% 95%, 2% 35%);
+}
+
+.dado-pericia[data-lados="12"] {
+  clip-path: polygon(50% 0, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%);
+}
+
+.dado-pericia[data-lados="14"] {
+  clip-path: polygon(50% 0, 89% 19%, 99% 61%, 72% 95%, 28% 95%, 1% 61%, 11% 19%);
+}
+
+.dado-pericia[data-lados="16"] {
+  clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%);
+}
+
+.dado-pericia[data-lados="18"] {
+  clip-path: polygon(50% 0, 82.14% 11.7%, 99.24% 41.32%, 93.3% 75%, 67.1% 96.98%, 32.9% 96.98%, 6.7% 75%, 0.76% 41.32%, 17.86% 11.7%);
+}
+
+.dado-pericia[data-lados="20"] {
+  clip-path: polygon(50% 0, 79% 10%, 98% 35%, 98% 65%, 79% 90%, 50% 100%, 21% 90%, 2% 65%, 2% 35%, 21% 10%);
+}
+
+.dado-valor {
+  width: 100%;
+  height: 100%;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  outline: 0;
+  color: #17191a !important;
+  background: transparent !important;
+  font-size: 18px !important;
+  font-weight: 800 !important;
+  text-align: center;
+  appearance: textfield;
+}
+
+.dado-valor::-webkit-inner-spin-button,
+.dado-valor::-webkit-outer-spin-button {
+  margin: 0;
+  appearance: none;
+}
+
+.grade-recursos {
+  display: grid;
+  gap: 8px;
+}
+
+.recurso {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 3px 4px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.recurso-vida {
+  color: #ff6262;
+}
+
+.recurso-determinacao {
+  color: #9ce0ff;
+}
+
+.recurso-defesa {
+  color: #80a9e8;
+}
+
+.acionar-dado-continuo,
+.rolar-armadura {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+
+.acionar-dado-continuo:hover {
+  filter: brightness(1.25);
+}
+
+.acionar-dado-continuo:focus-visible,
+.rolar-armadura:focus-visible {
+  outline: 2px solid #dfc06c;
+  outline-offset: 3px;
+}
+
+.icone-recurso {
+  display: block;
+  width: clamp(24px, 2.5vw, 32px);
+  height: clamp(24px, 2.5vw, 32px);
+  justify-self: end;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.texto-atributo > span:nth-child(1) {
+  transform: scale(0.88, 0.9);
+}
+
+.texto-atributo > span:nth-child(2) {
+  transform: scale(0.94, 0.98);
+}
+
+.texto-atributo > span:nth-child(3) {
+  transform: scale(0.98, 1.04);
+  letter-spacing: 0.08em;
+}
+
+.texto-atributo > span:nth-child(4) {
+  transform: scale(1.02, 1.1);
+  letter-spacing: 0.1em;
+}
+
+.texto-atributo > span:nth-child(5) {
+  transform: scale(1.08, 1.18);
+  letter-spacing: 0.12em;
+}
+
+.texto-atributo > span:nth-child(6) {
+  transform: scale(1.14, 1.24);
+  letter-spacing: 0.16em;
+}
+
+.texto-atributo > span:nth-child(7) {
+  transform: scale(1.3, 1.38);
+}
+
+.valores-recurso {
+  display: flex;
+  width: 64px;
+  min-width: 64px;
+  align-items: center;
+  justify-content: center;
+  justify-self: end;
+  gap: 4px;
+}
+
+.recurso-defesa > .valor-recurso {
+  width: 64px;
+  justify-self: end;
+}
+
+.valor-recurso {
+  width: 100%;
+  min-width: 0;
+  padding: 3px 1px;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+  outline: 0;
+  color: inherit;
+  background: rgba(4, 8, 10, 0.7);
+  font-family: "New Rocker", Georgia, "Times New Roman", serif;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+  appearance: textfield;
+}
+
+.valor-recurso::-webkit-inner-spin-button,
+.valor-recurso::-webkit-outer-spin-button {
+  margin: 0;
+  appearance: none;
+}
+
+.valor-recurso:focus-visible {
+  box-shadow: 0 0 0 2px currentColor;
+}
+
+/* O texto fica borrado sem afetar os rótulos e ícones; mantenha os seletores alinhados ao código de revelação. */
+.ficha-npc-valores-ocultos :is(
+  .grade-atributos .dado-valor,
+  .grade-pericias .dado-valor,
+  .valor-recurso,
+  .metadado-nivel output,
+  .metadado-classe :is(input, output),
+  .metadado-subclasse :is(input, output),
+  .nome-habilidade :is(textarea, output),
+  .custo-habilidade :is(input, output),
+  .descricao-poder :is(textarea, output)
+):not(.valor-npc-revelado) {
+  --cor-texto-borrao: #f7f5ef;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 0 7px var(--cor-texto-borrao);
+  filter: none;
+  opacity: 1;
+  caret-color: transparent;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.ficha-npc-valores-ocultos :is(
+  .grade-atributos .dado-valor,
+  .grade-pericias .dado-valor,
+  .metadado-classe :is(input, output),
+  .nome-habilidade :is(textarea, output),
+  .custo-habilidade :is(input, output)
+):not(.valor-npc-revelado) {
+  --cor-texto-borrao: #17191a;
+}
+
+.ficha-npc-valores-ocultos .recurso-vida .valor-recurso:not(.valor-npc-revelado) {
+  --cor-texto-borrao: #ff6262;
+}
+
+.ficha-npc-valores-ocultos .recurso-determinacao .valor-recurso:not(.valor-npc-revelado) {
+  --cor-texto-borrao: #9ce0ff;
+}
+
+.ficha-npc-valores-ocultos .recurso-defesa .valor-recurso:not(.valor-npc-revelado) {
+  --cor-texto-borrao: #80a9e8;
+}
+
+.ficha-npc-valores-ocultos :is(
+  .nome-habilidade :is(textarea, output),
+  .custo-habilidade :is(input, output)
+):not(.valor-npc-revelado)::placeholder,
+.ficha-npc-valores-ocultos .metadado input:not(.valor-npc-revelado)::placeholder {
+  color: transparent;
+}
+
+.ficha-npc-valores-ocultos .moldura-retrato {
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
+}
+
+.valor-npc-revelado {
+  filter: none;
+}
+
+.poder {
+  display: grid;
+  gap: 5px;
+  border: 0;
+  background: transparent;
+}
+
+.lista-habilidades {
+  display: grid;
+  gap: 18px;
+  --escala-habilidade: 1;
+}
+
+.titulo-poder {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) fit-content(45%);
+  min-height: 42px;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 18px 4px 14px;
+  clip-path: polygon(1% 12%, 4% 4%, 9% 9%, 15% 0, 25% 7%, 37% 2%, 48% 8%, 59% 0, 72% 7%, 84% 1%, 95% 8%, 100% 4%, 98% 22%, 100% 38%, 98% 54%, 100% 72%, 97% 96%, 85% 91%, 72% 100%, 59% 94%, 46% 100%, 33% 94%, 20% 100%, 8% 93%, 0 100%, 2% 78%, 0 60%, 2% 40%);
+  background: linear-gradient(90deg, #f8f6f1, #d6d5d0 75%, #f2f0e9);
+  box-shadow: inset 0 0 25px rgb(255, 216, 108);
+}
+
+.nome-habilidade,
+.custo-habilidade {
+  display: block;
+  min-width: 0;
+}
+
+.nome-habilidade input,
+.nome-habilidade :is(textarea, output),
+.custo-habilidade :is(input, output) {
+  width: 100%;
+  min-width: 0;
+  padding: 2px 0;
+  border: 0;
+  outline: 0;
+  color: #17191a;
+  background: transparent;
+  font-family: "New Rocker", Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  text-transform: uppercase;
+}
+
+.nome-habilidade input,
+.nome-habilidade :is(textarea, output) {
+  font-size: calc(24px * var(--escala-habilidade, 1));
+  text-shadow: 
+  2px 0 #8affc8, /* Direita */
+  -2px 0 #8affc8, /* Esquerda */
+  0 2px #8affc8, /* Baixo */
+  0 -2px #8affc8, /* Cima */
+  1px 1px #8affc8, /* Diagonal Direita-Baixo */
+  -1px -1px #8affc8, /* Diagonal Esquerda-Cima */
+  1px -1px #8affc8, /* Diagonal Direita-Cima */
+  -1px 1px #8affc8; /* Diagonal Esquerda-Baixo */
+}
+
+.nome-habilidade :is(textarea, output) {
+  display: block;
+  min-height: 1.2em;
+  overflow: hidden;
+  resize: none;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.custo-habilidade :is(input, output) {
+  width: 5ch;
+  max-width: 100%;
+  font-size: calc(20px * var(--escala-habilidade, 1));
+  line-height: 1.2;
+  text-align: center;
+  text-shadow: 
+    2px 0 #83f1ff, /* Direita */
+    -2px 0 #83f1ff, /* Esquerda */
+    0 2px #83f1ff, /* Baixo */
+    0 -2px #83f1ff, /* Cima */
+    1px 1px #83f1ff, /* Diagonal Direita-Baixo */
+    -1px -1px #83f1ff, /* Diagonal Esquerda-Cima */
+    1px -1px #83f1ff, /* Diagonal Direita-Cima */
+    -1px 1px #83f1ff; /* Diagonal Esquerda-Baixo */
+}
+
+.nome-habilidade input::placeholder,
+.nome-habilidade :is(textarea, output)::placeholder,
+.custo-habilidade :is(input, output)::placeholder {
+  color: #333;
+  opacity: 0.72;
+}
+
+.descricao-poder :is(textarea, output) {
+  width: 100%;
+  min-height: 68px;
+  padding: 7px 12px;
+  border: 0;
+  outline: 0;
+  color: #f1eee8;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.46), rgba(0, 0, 0, 0.12));
+  font-family: "New Rocker", Georgia, "Times New Roman", serif;
+  font-size: calc(17px * var(--escala-habilidade, 1));
+  line-height: 1.45;
+  resize: vertical;
+}
+
+.acoes-habilidade {
+  display: flex;
+  justify-content: flex-end;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.acoes-habilidade .botao-remover-habilidade {
+  padding-right: 8px;
+  padding-left: 8px;
+}
+
+.ficha-jogavel .poder input[readonly],
+.ficha-jogavel .poder textarea[readonly],
+.ficha-jogavel .poder output {
+  cursor: pointer;
+}
+
+.ficha-jogavel .poder output,
+.ficha-jogavel .metadado-classe output,
+.ficha-jogavel .metadado-subclasse output {
+  display: block;
+  box-sizing: border-box;
+}
+
+.ficha-jogavel .descricao-poder output {
+  overflow-y: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.ficha-jogavel .poder output:empty::before,
+.ficha-jogavel .metadado output:empty::before {
+  content: attr(data-placeholder);
+  opacity: 0.72;
+}
+
+.ficha-jogavel .poder output:focus-visible,
+.ficha-npc-valores-ocultos .moldura-retrato:focus-visible {
+  outline: 2px solid #dfc06c;
+  outline-offset: 2px;
+}
+
+.ficha-jogavel:not(.ficha-npc-valores-ocultos) .moldura-retrato:not([role="button"]) {
+  cursor: default;
+}
+
+.dialogo-habilidade .menu-ficha-dialog-conteudo {
+  gap: 10px;
+  padding: clamp(18px, 4vw, 24px);
+}
+
+.dialogo-habilidade h2 {
+  padding-bottom: 8px;
+  font-size: clamp(24px, 5vw, 30px);
+}
+
+.dialogo-habilidade .conteudo-habilidade {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  gap: 6px;
+}
+
+.dialogo-habilidade .detalhe-habilidade {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 6px;
+  min-width: 0;
+  margin: 0;
+  padding: 6px 8px;
+  border: 1px solid rgba(223, 192, 108, 0.2);
+  border-radius: 4px;
+  background: rgba(8, 7, 12, 0.38);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.dialogo-habilidade .detalhe-habilidade-amplo {
+  grid-column: 1 / -1;
+  border-left: 2px solid rgba(223, 192, 108, 0.7);
+}
+
+.dialogo-habilidade .detalhe-habilidade strong {
+  color: #dfc06c;
+  font-size: 0.75em;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.dialogo-habilidade .detalhe-habilidade span {
+  min-width: 0;
+}
+
+.dialogo-habilidade .conteudo-habilidade > select,
+.dialogo-habilidade .conteudo-habilidade > button,
+.dialogo-habilidade .previa-habilidade-repositorio {
+  grid-column: 1 / -1;
+}
+
+.detalhes-editaveis {
+  color: #f3efe8;
+}
+
+.detalhes-editaveis label {
+  display: grid;
+  gap: 3px;
+}
+
+.detalhes-editaveis input:not([type="checkbox"]) {
+  width: 100%;
+  min-width: 0;
+  padding: 5px;
+  border: 1px solid #a48d59;
+  color: #f3efe8;
+  background: #281c2e;
+  font: inherit;
+}
+
+.detalhes-editaveis input[type="checkbox"] {
+  justify-self: start;
+}
+
+.botao-adicionar-habilidade,
+.botao-remover-habilidade {
+  padding: 7px 12px;
+  border: 1px solid #9a8b61;
+  border-radius: 2px;
+  color: #eee8d8;
+  background: rgba(8, 12, 14, 0.72);
+  font-family: "New Rocker", Georgia, "Times New Roman", serif;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.botao-adicionar-habilidade:hover,
+.botao-adicionar-habilidade:focus-visible,
+.botao-remover-habilidade:hover,
+.botao-remover-habilidade:focus-visible {
+  border-color: #dfc06c;
+  color: #fff;
+  outline: 0;
+  box-shadow: 0 0 0 2px rgba(223, 192, 108, 0.2);
+}
+
+.botao-remover-habilidade {
+  padding: 4px 9px;
+  color: #d6d3cc;
+  font-size: 12px;
+}
+
+.descricao-poder :is(textarea, output)::placeholder {
+  color: #aaa9a4;
+  opacity: 0.8;
+}
+
+.texto-acessivel {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+/* O canvas não deve interceptar cliques na ficha; o painel de resultados fica acima dele. */
+.area-animacao-dados {
+  position: fixed;
+  z-index: 19;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.area-animacao-dados canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.75));
+}
+
+.painel-rolagem {
+  position: fixed;
+  z-index: 20;
+  left: 20px;
+  bottom: 20px;
+  width: min(340px, calc(100vw - 40px));
+  max-height: min(max(50vh, 220px), 400px, calc(100vh - 40px));
+  overflow-y: auto;
+  padding: 14px;
+  font-family: "New Rocker", Georgia, serif;
+  font-size: 16px;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  .painel-rolagem {
+    scrollbar-color: #dfc06c #100a17;
+    scrollbar-width: thin;
+  }
+}
+
+.painel-rolagem::-webkit-scrollbar {
+  width: 10px;
+}
+
+.painel-rolagem::-webkit-scrollbar-track {
+  background: #100a17;
+  border-radius: 8px;
+}
+
+.painel-rolagem::-webkit-scrollbar-thumb {
+  border: 2px solid #100a17;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #f8f6f1, #d6d5d0 75%, #f2f0e9);
+  box-shadow: inset 0 0 6px #ffd86c;
+}
+
+.painel-equipamentos {
+  margin: 12px 0;
+  padding: 10px;
+  border: 1px solid #dfc06c;
+  border-radius: 6px;
+  color: #f3efe8;
+  background:
+    linear-gradient(120deg, rgba(var(--tema-principal, 83, 0, 18), 0.12), rgba(var(--tema-secundario, 83, 0, 18), 0.12)),
+    #100a17;
+  font: 14px "New Rocker", Georgia, serif;
+}
+
+.painel-equipamentos summary {
+  cursor: pointer;
+  font-size: 16px;
+}
+
+.conteudo-equipamentos {
+  display: grid;
+  gap: 10px;
+  padding-top: 10px;
+}
+
+.conteudo-equipamentos p,
+.conteudo-equipamentos h3 {
+  margin: 0;
+}
+
+.grupos-equipamentos {
+  display: grid;
+  gap: 18px;
+}
+
+.grupos-equipamentos section,
+.lista-equipamentos {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+}
+
+.secao-equipamentos {
+  position: relative;
+  isolation: isolate;
+}
+
+.secao-equipamentos {
+  overflow: hidden;
+  padding: 12px;
+  border: 1px solid rgba(223, 192, 108, 0.25);
+  border-radius: 6px;
+  background:
+    linear-gradient(120deg, rgba(var(--tema-principal, 83, 0, 18), 0.08), rgba(var(--tema-secundario, 83, 0, 18), 0.08)),
+    #100a17;
+}
+
+.item-equipamento::before,
+.item-equipamento::after {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  content: "";
+  pointer-events: none;
+  opacity: 0.24;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+.item-equipamento::before {
+  background: rgb(var(--tema-principal, 223, 192, 108));
+  -webkit-mask-image:
+    var(--ritual-equipamento-1, url("../rpg/imagens/rituais/otimizados/ritual-01.webp")),
+    var(--ritual-equipamento-2, url("../rpg/imagens/rituais/otimizados/ritual-12.webp")),
+    url("../rpg/imagens/rituais/alfabeto/simbolo-a.svg"),
+    url("../rpg/imagens/rituais/alfabeto/simbolo-m.svg"),
+    url("../rpg/imagens/rituais/alfabeto/simbolo-r.svg"),
+    url("../rpg/imagens/rituais/alfabeto/simbolo-v.svg"),
+    url("../rpg/imagens/rituais/alfabeto/simbolo-e.svg"),
+    url("../rpg/imagens/rituais/alfabeto/simbolo-k.svg"),
+    url("../rpg/imagens/rituais/alfabeto/simbolo-p.svg");
+  mask-image:
+    var(--ritual-equipamento-1, url("../rpg/imagens/rituais/otimizados/ritual-01.webp")),
+    var(--ritual-equipamento-2, url("../rpg/imagens/rituais/otimizados/ritual-12.webp")),
+    url("../rpg/imagens/rituais/alfabeto/simbolo-a.svg"),
+    url("../rpg/imagens/rituais/alfabeto/simbolo-m.svg"),
+    url("../rpg/imagens/rituais/alfabeto/simbolo-r.svg"),
+    url("../rpg/imagens/rituais/alfabeto/simbolo-v.svg"),
+    url("../rpg/imagens/rituais/alfabeto/simbolo-e.svg"),
+    url("../rpg/imagens/rituais/alfabeto/simbolo-k.svg"),
+    url("../rpg/imagens/rituais/alfabeto/simbolo-p.svg");
+  -webkit-mask-position: clamp(140px, 25%, 220px) center, max(140px, 86%) 30%, 23% 10%, 37% 80%, 48% 10%, 62% 80%, 75% 12%, 92% 70%, 97% 12%;
+  mask-position: clamp(140px, 25%, 220px) center, max(140px, 86%) 30%, 23% 10%, 37% 80%, 48% 10%, 62% 80%, 75% 12%, 92% 70%, 97% 12%;
+  -webkit-mask-size: 180px, 160px, 24px, 22px, 26px, 22px, 24px, 20px, 24px;
+  mask-size: 180px, 160px, 24px, 22px, 26px, 22px, 24px, 20px, 24px;
+}
+
+.item-equipamento::after {
+  background: rgb(var(--tema-sigilo-contraste, var(--tema-secundario, 223, 192, 108)));
+  -webkit-mask-image:
+    var(--ritual-equipamento-3, url("../rpg/imagens/rituais/otimizados/ritual-24.webp")),
+    url("../rpg/imagens/rituais/alfabeto/simbolo-b.svg"),
+    url("../rpg/imagens/rituais/alfabeto/simbolo-d.svg"),
+    url("../rpg/imagens/rituais/alfabeto/simbolo-h.svg"),
+    url("../rpg/imagens/rituais/alfabeto/simbolo-l.svg"),
+    url("../rpg/imagens/rituais/alfabeto/simbolo-n.svg"),
+    url("../rpg/imagens/rituais/alfabeto/simbolo-s.svg"),
+    url("../rpg/imagens/rituais/alfabeto/simbolo-t.svg");
+  mask-image:
+    var(--ritual-equipamento-3, url("../rpg/imagens/rituais/otimizados/ritual-24.webp")),
+    url("../rpg/imagens/rituais/alfabeto/simbolo-b.svg"),
+    url("../rpg/imagens/rituais/alfabeto/simbolo-d.svg"),
+    url("../rpg/imagens/rituais/alfabeto/simbolo-h.svg"),
+    url("../rpg/imagens/rituais/alfabeto/simbolo-l.svg"),
+    url("../rpg/imagens/rituais/alfabeto/simbolo-n.svg"),
+    url("../rpg/imagens/rituais/alfabeto/simbolo-s.svg"),
+    url("../rpg/imagens/rituais/alfabeto/simbolo-t.svg");
+  -webkit-mask-position: max(140px, 58%) center, 18% 80%, 30% 20%, 43% 55%, 53% 85%, 68% 12%, 81% 75%, 95% 45%;
+  mask-position: max(140px, 58%) center, 18% 80%, 30% 20%, 43% 55%, 53% 85%, 68% 12%, 81% 75%, 95% 45%;
+  -webkit-mask-size: 165px, 22px, 24px, 20px, 24px, 22px, 26px, 20px;
+  mask-size: 165px, 22px, 24px, 20px, 24px, 22px, 26px, 20px;
+}
+
+.item-equipamento {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  padding: 12px;
+  border: 1px solid #a48d59;
+  border-radius: 8px;
+  background:
+    linear-gradient(120deg, rgba(var(--tema-principal, 83, 0, 18), 0.19), rgba(var(--tema-secundario, 83, 0, 18), 0.15)),
+    #17101e;
+  box-shadow: inset 0 0 0 1px rgba(223, 192, 108, 0.1);
+}
+
+.cabecalho-equipamento {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.imagem-equipamento {
+  display: grid;
+  flex: 0 0 clamp(72px, 12vw, 110px);
+  aspect-ratio: 1;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid #a48d59;
+  border-radius: 5px;
+  color: #dfc06c;
+  background: #100a17;
+  font-size: 12px;
+  text-align: center;
+}
+
+.imagem-equipamento img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.identificacao-equipamento {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.identificacao-equipamento h4 {
+  margin: 3px 0 6px;
+  color: #f3efe8;
+  font-size: 19px;
+}
+
+.categoria-equipamento {
+  color: #dfc06c;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.resumo-equipamento {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 14px;
+  margin: 0;
+  color: #d3c7b1;
+}
+
+.resumo-equipamento div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.resumo-equipamento dt {
+  color: #dfc06c;
+}
+
+.resumo-equipamento dt::after {
+  content: ":";
+}
+
+.resumo-equipamento dd {
+  margin: 0;
+}
+
+.acoes-equipamento {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.painel-equipamentos .abrir-detalhes-equipamento,
+.painel-equipamentos .remover-equipamento {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.dialogo-equipamento .menu-ficha-dialog-conteudo {
+  gap: 10px;
+  padding: clamp(18px, 4vw, 24px);
+}
+
+.dialogo-equipamento h2 {
+  padding-right: 48px;
+  font-size: clamp(22px, 5vw, 28px);
+}
+
+.painel-equipamentos .dialogo-equipamento .menu-ficha-dialog-fechar {
+  padding: 0;
+  border: 0;
+  color: #dfc06c;
+  background: transparent;
+}
+
+.campos-equipamento {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  align-items: start;
+  gap: 8px;
+}
+
+.previa-catalogo-ficha {
+  padding: 10px;
+  border: 1px solid #a48d59;
+  background: rgba(16, 10, 23, 0.6);
+  overflow-wrap: anywhere;
+}
+
+.previa-catalogo-ficha img {
+  display: block;
+  max-width: 100%;
+  max-height: 160px;
+  object-fit: contain;
+}
+
+.previa-catalogo-ficha p {
+  margin: 4px 0;
+}
+
+.campos-equipamento .campo-equipamento-amplo,
+.campos-equipamento .campo-dados-dano {
+  grid-column: 1 / -1;
+}
+
+.item-equipamento label,
+.escolha-armadura {
+  display: grid;
+  gap: 3px;
+}
+
+.painel-equipamentos input,
+.painel-equipamentos textarea,
+.painel-equipamentos select,
+.resultado-dano select {
+  width: 100%;
+  min-width: 0;
+  padding: 5px;
+  border: 1px solid #a48d59;
+  border-radius: 4px;
+  color: #f3efe8;
+  background: #281c2e;
+  font: inherit;
+}
+
+.painel-equipamentos button {
+  padding: 6px;
+  border: 1px solid #dfc06c;
+  border-radius: 4px;
+  color: #17191a;
+  background: #f2f0e9;
+  font: inherit;
+  cursor: pointer;
+}
+
+.painel-equipamentos .remover-equipamento {
+  border-color: #db8983;
+  color: #ffe6e2;
+  background: #54282b;
+}
+
+.painel-equipamentos .remover-equipamento:hover {
+  background: #713437;
+}
+
+.painel-equipamentos .remover-equipamento:focus-visible {
+  outline: 2px solid #ffe6e2;
+  outline-offset: 2px;
+}
+
+.dialogo-dano-continuo .campo-dados-dano {
+  gap: 8px;
+}
+
+.menu-ficha-dialog pre {
+  max-height: 15em;
+  max-width: 100%;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.dialogo-dano-continuo .campo-dados-dano > span {
+  color: #dfc06c;
+  font-family: "New Rocker", Georgia, serif;
+  text-transform: uppercase;
+}
+
+.dialogo-dano-continuo .campo-dados-dano button:not(.adicionar-dado-dano) {
+  padding: 6px;
+  border: 1px solid #dfc06c;
+  border-radius: 4px;
+  color: #17191a;
+  background: #f2f0e9;
+  font: inherit;
+  cursor: pointer;
+}
+
+.campo-dados-dano .adicionar-dado-dano {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px dashed #dfc06c;
+  border-radius: 999px;
+  color: #f2e3a8;
+  background: rgba(223, 192, 108, 0.1);
+  font-family: "New Rocker", Georgia, serif;
+  font-size: 15px;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, transform 0.15s;
+}
+
+.campo-dados-dano .adicionar-dado-dano:hover:not(:disabled),
+.campo-dados-dano .adicionar-dado-dano:focus-visible {
+  border-style: solid;
+  color: #17191a;
+  background: #dfc06c;
+}
+
+.campo-dados-dano .adicionar-dado-dano:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.campo-dados-dano .adicionar-dado-dano:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.item-equipamento label.controle-armadura-equipada {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+}
+
+.painel-equipamentos .marcar-armadura-equipada {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  accent-color: #dfc06c;
+  cursor: pointer;
+}
+
+.campo-dados-dano,
+.campo-dados-dano > div {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+}
+
+.campo-dados-dano > div {
+  width: 100%;
+}
+
+.dados-dano-editaveis {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.dado-dano-editavel {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.painel-equipamentos .dado-dano-lados,
+.dialogo-dano-continuo .dado-dano-lados {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  color: #281c2e;
+  background: transparent;
+  text-align: center;
+  appearance: none;
+  cursor: pointer;
+}
+
+.painel-equipamentos .remover-dado-dano,
+.dialogo-dano-continuo .remover-dado-dano {
+  padding: 0 5px;
+  font-size: 15px;
+}
+
+.ficha-pagina .dialogo-dano-continuo .dado-pericia,
+.dialogo-dano-continuo .dado-dano-lados {
+  width: 48px;
+  height: 48px;
+}
+
+.dialogo-dano-continuo .dado-dano-lados {
+  font-size: 18px;
+}
+
+.ficha-pagina .dialogo-dano-continuo .remover-dado-dano {
+  min-width: 44px;
+  min-height: 44px;
+  font-size: 22px;
+}
+
+.status-equipamentos {
+  height: 1.4em;
+  overflow: auto;
+  margin: 0;
+  color: #ffb1b1;
+}
+
+.grupo-acoes-ficha a.botao-ficha {
+  text-decoration: none;
+}
+
+.controle-tela-cheia {
+  position: absolute;
+  z-index: 3;
+  top: 12px;
+  left: 12px;
+  display: none;
+}
+
+.controle-tela-cheia-menu-ficha {
+  position: absolute !important;
+  z-index: 3;
+  top: 35px;
+  right: 35px;
+}
+
+.controle-tela-cheia-ficha-editavel {
+  position: relative;
+}
+
+.cabecalho-ficha .controle-tela-cheia {
+  position: relative;
+  top: auto;
+  left: auto;
+}
+
+.ficha-pagina:not(.ficha-jogavel) .controle-tela-cheia,
+.pagina-menu-ficha .controle-tela-cheia {
+  position: relative;
+  top: auto;
+  left: auto;
+  display: flex;
+  flex-direction: column;
+  align-self: flex-end;
+  align-items: flex-end;
+}
+
+.controle-tela-cheia[hidden] {
+  display: none !important;
+}
+
+.botao-tela-cheia {
+  min-height: 36px;
+}
+
+.status-tela-cheia {
+  position: fixed;
+  z-index: 22;
+  top: 12px;
+  left: 12px;
+  max-width: 240px;
+  max-height: 25vh;
+  overflow: auto;
+  margin: 0;
+  padding: 6px;
+  color: #ffb1b1;
+  background: #100a17;
+  font-size: 13px;
+}
+
+.acoes-selecao-dados {
+  position: fixed;
+  z-index: 21;
+  bottom: 20px;
+  left: 20px;
+  max-width: calc(100vw - 40px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid #dfc06c;
+  border-radius: 8px;
+  color: #f3efe8;
+  background: #100a17;
+  box-shadow: 0 0 12px rgba(0, 0, 0, 0.8);
+  font-family: "New Rocker", Georgia, serif;
+}
+
+.acoes-selecao-dados[hidden] {
+  display: none;
+}
+
+.acoes-selecao-dados button {
+  min-height: 40px;
+  padding: 6px 12px;
+  border: 1px solid #dfc06c;
+  border-radius: 4px;
+  color: #17191a;
+  background: linear-gradient(90deg, #f8f6f1, #d6d5d0 75%, #f2f0e9);
+  box-shadow: inset 0 0 12px #ffd86c;
+  font: inherit;
+  cursor: pointer;
+}
+
+.acoes-selecao-dados button:disabled {
+  opacity: 0.5;
+}
+
+.status-consulta-habilidades {
+  flex-basis: 100%;
+  font: 14px/1.3 Georgia, serif;
+}
+
+.ficha-jogavel.selecionando-dados {
+  height: auto;
+  padding-bottom: var(--espaco-selecao-dados);
+}
+
+@media (max-width: 860px), (any-pointer: coarse) and (max-width: 1280px), (orientation: landscape) and (max-width: 1100px) and (max-height: 600px) {
+  body.ficha-pagina.ficha-jogavel {
+    display: flex;
+    height: auto;
+    flex-direction: column;
+    padding: 8px;
+  }
+
+  body.ficha-pagina.ficha-jogavel.selecionando-dados {
+    padding-bottom: calc(8px + var(--espaco-selecao-dados));
+  }
+
+  .ficha-pagina.ficha-jogavel > .ficha-moldura {
+    flex: 1 0 auto;
+    min-height: calc(100vh - 16px);
+    min-height: calc(100dvh - 16px);
+  }
+}
+
+@media (any-pointer: coarse), (max-width: 860px) {
+  .controle-tela-cheia {
+    display: block;
+  }
+}
+
+.cabecalho-rolagem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.fechar-rolagem {
+  display: grid;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  font-family: Arial, sans-serif;
+  font-size: 36px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.fechar-rolagem:focus-visible {
+  outline: 2px solid #dfc06c;
+  outline-offset: -2px;
+}
+
+.totais-rolagem {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 125px), 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.caixa-total {
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid #dfc06c;
+  border-left: 4px solid #dfc06c;
+  border-radius: 5px;
+  color: #ffe294;
+  background: #302415;
+}
+
+.caixa-total[hidden] {
+  display: none;
+}
+
+.caixa-total.total-dano {
+  border-color: #e27d78;
+  color: #ffbbb2;
+  background: #39171e;
+}
+
+.caixa-total.total-cura {
+  border-color: #6bcf82;
+  color: #b6f5c2;
+  background: #15371f;
+}
+
+.rotulo-total,
+.operacao-total,
+.caixa-total strong {
+  display: block;
+}
+
+.rotulo-total {
+  color: #f3efe8;
+  font-size: 13px;
+}
+
+.operacao-total {
+  font-size: 14px;
+}
+
+.operacao-total:empty {
+  display: none;
+}
+
+.caixa-total strong {
+  font-size: 30px;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.resultado-rolagem ul {
+  display: grid;
+  gap: 4px;
+  margin: 8px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.resultado-rolagem li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.resultado-rolagem .dado-contabilizado span {
+  color: #ffe294;
+  font-weight: bold;
+}
+
+.resultado-rolagem canvas {
+  display: block;
+  width: 82px;
+  height: 82px;
+  flex: 0 0 82px;
+}
+
+.resultado-dano {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid #dfc06c;
+}
+
+.resultado-dano h3,
+.resultado-dano p {
+  margin: 0;
+}
+
+.resultado-dano .confirmar-ritual {
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1px solid #ffe3a1;
+  border-radius: 6px;
+  color: #24160c;
+  background: linear-gradient(135deg, #ffe7a7, #d6a64c);
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.35);
+  font: bold 17px "New Rocker", Georgia, serif;
+  cursor: pointer;
+}
+
+.resultado-dano .confirmar-ritual:hover {
+  background: linear-gradient(135deg, #fff2cc, #ecc66f);
+}
+
+.resultado-dano .confirmar-ritual:focus-visible {
+  outline: 2px solid #fff4d2;
+  outline-offset: 3px;
+}
+
+.aplicacao-cura {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.aplicacao-cura input {
+  width: auto;
+}
+
+.detalhes-ritual {
+  font: 16px/1.45 system-ui, sans-serif;
+  overflow-wrap: anywhere;
+}
+
+.detalhes-ritual dl {
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid rgba(223, 192, 108, 0.55);
+  border-radius: 6px;
+  background: rgba(15, 10, 23, 0.85);
+}
+
+.detalhes-ritual dl > div {
+  display: grid;
+  grid-template-columns: minmax(75px, 0.8fr) minmax(0, 1.4fr);
+  gap: 8px;
+  padding: 9px 10px;
+}
+
+.detalhes-ritual dl > div + div {
+  border-top: 1px solid rgba(223, 192, 108, 0.25);
+}
+
+.detalhes-ritual dt {
+  color: #f5d894;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.detalhes-ritual dd {
+  margin: 0;
+  color: #fffaf0;
+}
+
+.resultado-rolagem .dado-critico canvas,
+.area-animacao-dados canvas.dado-critico {
+  filter: drop-shadow(0 0 7px #ffd700);
+  animation: brilho-critico 0.8s ease-in-out infinite alternate;
+}
+
+.resultado-rolagem .dado-critico-dano canvas,
+.area-animacao-dados canvas.dado-critico-dano {
+  filter: drop-shadow(0 0 7px #ff2222);
+  animation: brilho-critico-dano 0.8s ease-in-out infinite alternate;
+}
+
+.resultado-rolagem .dado-critico-cura canvas,
+.area-animacao-dados canvas.dado-critico-cura {
+  filter: drop-shadow(0 0 7px #39e46b);
+  animation: brilho-critico-cura 0.8s ease-in-out infinite alternate;
+}
+
+@keyframes brilho-critico-cura {
+  to { filter: drop-shadow(0 0 14px #39e46b); }
+}
+
+@keyframes brilho-critico-dano {
+  to { filter: drop-shadow(0 0 14px #ff2222); }
+}
+
+@keyframes brilho-critico {
+  from { filter: drop-shadow(0 0 3px #ffd700); }
+  to { filter: drop-shadow(0 0 14px #ffe46b); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .resultado-rolagem .dado-critico canvas,
+  .area-animacao-dados canvas.dado-critico,
+  .resultado-rolagem .dado-critico-dano canvas,
+  .area-animacao-dados canvas.dado-critico-dano,
+  .resultado-rolagem .dado-critico-cura canvas,
+  .area-animacao-dados canvas.dado-critico-cura {
+    animation: none;
+  }
+}
+
+.alternar-animacao-dados {
+  margin-top: 6px;
+  padding: 5px 10px;
+  border: 1px solid #dfc06c;
+  border-radius: 4px;
+  color: #f3efe8;
+  background: #281c2e;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.alternar-animacao-dados:focus-visible {
+  outline: 2px solid #f8f6f1;
+  outline-offset: 2px;
+}
+
+.status-animacao-dados {
+  margin: 8px 0 0;
+  color: #d7cba9;
+  font-size: 12px;
+}
+
+.dica-rolagem {
+  margin-top: 8px;
+  color: #c6c2b9;
+  font-size: 12px;
+}
+
+@media (max-width: 1100px) {
+  .cartao-ficha {
+    grid-template-columns: minmax(170px, 0.7fr) minmax(280px, 1.2fr) minmax(280px, 1.1fr);
+    gap: 12px;
+  }
+
+  .nome-personagem {
+    font-size: clamp(54px, 9vw, 100px);
+  }
+
+  .ficha-cv {
+    padding: 16px;
+  }
+
+  .grade-pericias {
+    column-gap: 10px;
+  }
+
+  .pericia {
+    grid-template-columns: minmax(0, 1fr) 30px;
+    gap: 4px;
+    font-size: 16px;
+  }
+
+  .dado-pericia {
+    width: 30px;
+    height: 30px;
+  }
+}
+
+@media (max-width: 860px) {
+  .ficha-moldura {
+    height: auto;
+  }
+
+  .ficha-cv {
+    height: auto;
+    padding: 20px;
+  }
+
+  .ficha-cabecalho {
+    padding-top: 24px;
+  }
+
+  .cartao-ficha {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  }
+
+  .area-retrato {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .coluna-poderes {
+    grid-column: 2;
+    grid-row: 1;
+    padding: 0;
+    background: transparent;
+  }
+
+  .coluna-dados {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .area-retrato {
+    grid-column: 1;
+    grid-row: 1;
+    min-height: 400px;
+  }
+
+  .moldura-retrato {
+    justify-content: center;
+  }
+
+  .envoltoria-retrato {
+    width: 100%;
+  }
+
+  .preview-retrato {
+    width: 100%;
+    object-position: center;
+  }
+
+  .retrato-vazio {
+    width: auto;
+    min-width: 0;
+  }
+}
+
+@media (max-width: 560px) {
+  .ficha-cv {
+    padding: 14px 10px;
+  }
+
+  .voltar {
+    font-size: 11px;
+  }
+
+  .cartao-ficha {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .area-retrato {
+    min-height: 250px;
+  }
+
+  .coluna-poderes {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .coluna-dados {
+    grid-column: 1;
+    grid-row: 3;
+  }
+
+  .grade-pericias {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pericia {
+    grid-template-columns: minmax(0, 1fr) 30px;
+    font-size: 17px;
+  }
+
+  .grade-status {
+    grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
+    gap: 6px;
+  }
+
+  .atributo {
+    grid-template-columns: 32px max-content;
+    gap: 3px;
+    font-size: clamp(19px, 5vw, 25px);
+  }
+
+  .atributo .dado-pericia {
+    width: 32px;
+    height: 32px;
+  }
+
+  .recurso {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: 3px;
+    font-size: 10px;
+  }
+
+  .icone-recurso {
+    width: clamp(20px, 5vw, 25px);
+    height: clamp(20px, 5vw, 25px);
+  }
+
+  .valor-recurso {
+    padding: 3px 1px;
+    font-size: 12px;
+  }
+
+  .metadados-personagem {
+    gap: 5px;
+  }
+
+  .metadado-nivel input,
+  .metadado-nivel output {
+    flex-basis: 30px;
+    width: 30px;
+    font-size: 17px;
+  }
+
+  .metadado {
+    font-size: 11px;
+  }
+}
+
+@media (min-width: 861px) {
+  .ficha-pagina > .ficha-moldura {
+    min-height: min(calc(100vh - 40px), 884px);
+    min-height: min(calc(100dvh - 40px), 884px);
+  }
+
+  .ficha-pagina .ficha-cv {
+    min-height: min(calc(100vh - 80px), 844px);
+    min-height: min(calc(100dvh - 80px), 844px);
+  }
+
+  .cartao-ficha {
+    grid-template-rows: minmax(min-content, 1fr);
+  }
+
+  .coluna-dados,
+  .coluna-poderes {
+    gap: var(--espaco-vertical-ficha);
+  }
+
+  .grade-pericias {
+    flex: 1;
+    min-height: 0;
+  }
+
+  .lista-pericias {
+    grid-auto-rows: minmax(0, 1fr);
+    align-content: stretch;
+    gap: var(--espaco-linha-ficha);
+  }
+
+  .pericia {
+    grid-template-columns: minmax(0, 1fr) var(--tamanho-dado-pericia);
+    gap: var(--espaco-linha-ficha);
+    padding-block: clamp(2px, calc(var(--altura-base-ficha) * 0.004), 6px);
+    font-size: var(--fonte-pericia);
+  }
+
+  .dado-pericia {
+    width: var(--tamanho-dado-pericia);
+    height: var(--tamanho-dado-pericia);
+  }
+
+  .grade-status {
+    gap: var(--espaco-vertical-ficha);
+  }
+
+  .grade-atributos {
+    gap: var(--espaco-linha-ficha);
+  }
+
+  .atributo {
+    grid-template-columns: var(--tamanho-dado-atributo) max-content;
+    gap: var(--espaco-linha-ficha);
+    font-size: clamp(22px, calc(var(--altura-base-ficha) * 0.028), 36px);
+  }
+
+  .atributo .dado-pericia {
+    width: var(--tamanho-dado-atributo);
+    height: var(--tamanho-dado-atributo);
+  }
+
+  .lista-habilidades {
+    flex: 1;
+    min-height: 0;
+    grid-auto-rows: minmax(min-content, 1fr);
+    gap: var(--espaco-vertical-ficha);
+  }
+
+  .poder {
+    min-height: 0;
+    grid-template-rows: auto minmax(min-content, 1fr) auto;
+  }
+
+  .titulo-poder {
+    min-height: clamp(42px, calc(var(--altura-base-ficha) * 0.05), 62px);
+  }
+
+  .descricao-poder {
+    display: flex;
+    min-height: 0;
+  }
+
+  .descricao-poder :is(textarea, output) {
+    flex: 1;
+    height: 100%;
+    min-height: clamp(68px, calc(var(--altura-base-ficha) * 0.08), 150px);
+    resize: none;
+  }
+
+  .nome-personagem {
+    font-size: clamp(54px, 18vw, 92px);
+  }
+
+  .botao-criar-personagem {
+    align-self: stretch;
+  }
+
+  .barra-acoes-ficha {
+    justify-content: center;
+    padding-right: 0;
+    padding-left: 0;
+  }
+
+  .grupo-acoes-ficha {
+    justify-content: center;
+    width: 100%;
+  }
+
+  .botao-ficha {
+    flex: 1 1 auto;
+  }
+
+  .status-ficha {
+    text-align: center;
+  }
+}
+
+.ficha-jogavel .recurso-defesa {
+  position: relative;
+  z-index: 1;
+}
+
+.ficha-jogavel .recurso-defesa .icone-recurso {
+  filter: drop-shadow(0 0 2px #08070c);
+}
+
+.ficha-jogavel .recurso-defesa .icone-recurso path:first-child {
+  fill: #08070c;
+}
+
+.ficha-jogavel .recurso-defesa .valor-recurso {
+  -webkit-text-stroke: 2px #08070c;
+  paint-order: stroke fill;
+  text-shadow: -1px -1px 2px #08070c, 1px 1px 2px #08070c;
+  transform: scale(1.25);
+  transform-origin: right center;
+}
+
+.ficha-jogavel .icone-recurso {
+  width: clamp(28px, 4vw, 36px);
+  height: clamp(28px, 4vw, 36px);
+  transform: scale(1.25);
+}
+
+.ficha-jogavel .valores-recurso {
+  width: 84px;
+  min-width: 84px;
+}
+
+.ficha-jogavel .valor-recurso,
+.ficha-jogavel .recurso-defesa > .valor-recurso {
+  width: 84px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  font-size: 27px;
+  line-height: 1;
+}
+
+.ficha-jogavel .valores-recurso {
+  width: max-content;
+  min-width: 0;
+  transform: scale(1.25);
+  transform-origin: right center;
+}
+
+.ficha-jogavel .valores-recurso > .valor-recurso {
+  width: 1.2em;
+  flex: 0 0 auto;
+}
+
+.ficha-jogavel .valores-recurso > [aria-hidden="true"] {
+  font-size: 27px;
+  line-height: 1;
+}
+
+.ficha-jogavel .atributo .dado-valor {
+  font-size: 24px !important;
+}
+
+.ficha-jogavel .dado-pericia[data-lados="4"] {
+  position: relative;
+  isolation: isolate;
+  clip-path: none;
+  background: transparent;
+}
+
+.ficha-jogavel .dado-pericia[data-lados="4"]::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(145deg, #f8f6ed, #b8bab8);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  content: "";
+  transform: translateY(-3%);
+}
+
+.ficha-jogavel .dado-pericia[data-lados="4"] .dado-valor {
+  position: relative;
+  z-index: 1;
+}
+
+.ficha-jogavel .grade-atributos .dado-pericia[data-lados="4"]::before {
+  transform: translateY(-12%);
+}
+
+.ficha-jogavel .grade-pericias .dado-pericia[data-lados="4"]::before {
+  transform: translateY(-12%);
+}
+
+.ficha-jogavel .lista-habilidades .poder:nth-child(4n + 1) {
+  --inclinacao-titulo: -3deg;
+  --inclinacao-descricao: -2.2deg;
+}
+
+.ficha-jogavel .lista-habilidades .poder:nth-child(4n + 2) {
+  --inclinacao-titulo: -2.5deg;
+  --inclinacao-descricao: -1.8deg;
+}
+
+.ficha-jogavel .lista-habilidades .poder:nth-child(2) {
+  --inclinacao-titulo: -1.5deg;
+  --inclinacao-descricao: -1deg;
+}
+
+.ficha-jogavel .lista-habilidades .poder:nth-child(4n + 3) {
+  --inclinacao-titulo: -1.8deg;
+  --inclinacao-descricao: -1.3deg;
+}
+
+.ficha-jogavel .lista-habilidades .poder:nth-child(3) {
+  --inclinacao-titulo: 2deg;
+  --inclinacao-descricao: 1.4deg;
+}
+
+.ficha-jogavel .lista-habilidades .poder:nth-child(4n) {
+  --inclinacao-titulo: 3deg;
+  --inclinacao-descricao: 2.2deg;
+}
+
+.ficha-jogavel .lista-habilidades .titulo-poder {
+  transform: rotate(var(--inclinacao-titulo));
+  transform-origin: left center;
+}
+
+.ficha-jogavel .lista-habilidades .descricao-poder :is(textarea, output) {
+  transform: rotate(var(--inclinacao-descricao));
+  transform-origin: left center;
+}
+
+.ficha-jogavel .nome-personagem {
+  -webkit-touch-callout: none;
+  user-select: none;
+  flex-shrink: 0;
+  overflow: visible;
+  width: 100%;
+  margin: 0 0 35px;
+  transform: scaleY(1.25);
+  transform-origin: left top;
+}
+
+.ficha-jogavel .palavra-nome-personagem {
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: top;
+}
+
+.ficha-jogavel .nome-personagem:empty::before {
+  content: "Nome";
+}
+
+.ficha-jogavel .metadado-classe :is(input, output),
+.ficha-jogavel .metadado-subclasse :is(input, output) {
+  padding-right: 4px;
+  padding-left: 4px;
+}
+
+.ficha-jogavel .lista-habilidades .descricao-poder :is(textarea, output) {
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.82), rgba(0, 0, 0, 0.68));
+  clip-path: polygon(0 6%, 5% 2%, 15% 5%, 26% 1%, 38% 4%, 50% 0, 64% 5%, 78% 1%, 91% 4%, 100% 0, 98% 20%, 100% 41%, 98% 62%, 100% 82%, 97% 100%, 84% 96%, 70% 100%, 56% 96%, 42% 100%, 27% 95%, 13% 100%, 0 96%, 2% 76%, 0 55%, 2% 35%);
+  scrollbar-color: rgba(223, 192, 108, 0.65) rgba(0, 0, 0, 0.35);
+  scrollbar-width: thin;
+}
+
+.ficha-jogavel .lista-habilidades .descricao-poder :is(textarea, output)::-webkit-scrollbar {
+  width: 6px;
+}
+
+.ficha-jogavel .lista-habilidades .descricao-poder :is(textarea, output)::-webkit-scrollbar-thumb {
+  border-radius: 3px;
+  background: rgba(223, 192, 108, 0.65);
+}
+
+.ficha-jogavel .lista-habilidades .descricao-poder :is(textarea, output)::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.35);
+}
+
+@media (min-width: 861px) {
+  .ficha-jogavel .descricao-poder output {
+    max-height: clamp(68px, calc(var(--altura-base-ficha) * 0.08), 150px);
+  }
+
+  .ficha-jogavel {
+    --espaco-vertical-ficha: clamp(6px, calc(var(--altura-base-ficha) * 0.008), 10px);
+    --espaco-linha-ficha: clamp(3px, calc(var(--altura-base-ficha) * 0.005), 5px);
+  }
+
+  .ficha-jogavel .pericia {
+    padding-block: clamp(1px, calc(var(--altura-base-ficha) * 0.0015), 2px);
+  }
+
+  .ficha-jogavel .lista-habilidades {
+    box-sizing: border-box;
+    padding-bottom: 12px;
+  }
+}
+
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+  .ficha-pagina {
+    --fonte-pericia: clamp(18px, calc(var(--altura-base-ficha) * 0.024), 22px);
+  }
+
+  .ficha-pagina .grade-pericias {
+    container-type: inline-size;
+  }
+
+  .ficha-pagina .pericia {
+    font-size: clamp(14px, calc(5.32cqw - 5.11px), var(--fonte-pericia));
+  }
+
+  .ficha-pagina:not(.ficha-jogavel) .pericia.progressao-destacada {
+    font-size: clamp(14px, calc(5.32cqw - 8.3px), var(--fonte-pericia));
+  }
+}
+
+@media (min-width: 1281px), (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+  .ficha-pagina:not(.ficha-jogavel) .titulo-poder {
+    min-height: 30px;
+    padding-top: 2px;
+    padding-bottom: 2px;
+  }
+
+  .ficha-pagina:not(.ficha-jogavel) .nome-habilidade input {
+    font-size: calc(20px * var(--escala-habilidade, 1));
+    line-height: 1.15;
+  }
+
+  .ficha-pagina:not(.ficha-jogavel) .custo-habilidade input {
+    font-size: calc(17px * var(--escala-habilidade, 1));
+  }
+
+  .ficha-pagina:not(.ficha-jogavel) .lista-habilidades .descricao-poder textarea {
+    min-height: 40px;
+    padding: 3px 8px;
+    font-size: calc(14px * var(--escala-habilidade, 1));
+    line-height: 1.2;
+    overflow-y: auto;
+  }
+}
+
+@media (orientation: landscape) and (min-width: 1101px) and (max-width: 1400px) and (max-height: 750px) {
+  .ficha-pagina:not(.ficha-jogavel) {
+    --espaco-vertical-ficha: clamp(6px, calc(var(--altura-base-ficha) * 0.008), 10px);
+    --espaco-linha-ficha: clamp(3px, calc(var(--altura-base-ficha) * 0.005), 5px);
+  }
+
+  .ficha-pagina:not(.ficha-jogavel) .pericia {
+    padding-block: clamp(1px, calc(var(--altura-base-ficha) * 0.0015), 2px);
+  }
+}
+
+@media (max-width: 860px), (orientation: landscape) and (max-width: 1100px) and (max-height: 600px), (any-pointer: coarse) and (orientation: landscape) and (max-width: 1280px) {
+  .ficha-pagina .descricao-poder output {
+    max-height: none;
+  }
+
+  .ficha-pagina .nome-personagem {
+    font-size: clamp(32px, 7vw, 52px);
+  }
+
+  .ficha-pagina .cartao-ficha {
+    flex: 0 0 auto;
+    max-height: none;
+    overflow: visible;
+  }
+
+  .ficha-pagina .lista-habilidades {
+    flex: 0 0 auto;
+    grid-auto-rows: auto;
+  }
+
+  .ficha-pagina .poder {
+    grid-template-rows: auto;
+  }
+
+  .ficha-pagina .lista-habilidades .titulo-poder,
+  .ficha-pagina .lista-habilidades .descricao-poder :is(textarea, output) {
+    transform: none;
+  }
+
+  .ficha-pagina .titulo-poder {
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+
+  .ficha-pagina .nome-habilidade :is(input, textarea, output) {
+    font-size: 19px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .ficha-pagina .lista-habilidades .descricao-poder :is(textarea, output) {
+    min-height: 68px;
+    padding: 10px 12px;
+    overflow: hidden;
+    clip-path: none;
+    resize: none;
+  }
+
+  .ficha-pagina:not(.ficha-jogavel) .lista-habilidades .descricao-poder textarea {
+    overflow-y: auto;
+    resize: vertical;
+  }
+
+  .ficha-pagina .nome-pericia {
+    overflow: visible;
+    overflow-wrap: anywhere;
+    line-height: 1.2;
+    white-space: normal;
+  }
+}
+
+@media (orientation: landscape) and (min-width: 701px) and (max-height: 600px), (any-pointer: coarse) and (orientation: landscape) and (min-width: 701px) and (max-width: 1280px) {
+  .ficha-pagina .cartao-ficha:has(.moldura-retrato:not(.com-retrato)) {
+    grid-template-columns: minmax(0, 0.55fr) minmax(0, 1.3fr) minmax(0, 1.25fr);
+  }
+
+  .ficha-pagina .moldura-retrato:not(.com-retrato) {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .ficha-pagina .moldura-retrato:not(.com-retrato) .retrato-vazio {
+    min-width: 0;
+    padding: 10px;
+  }
+
+  body.ficha-pagina {
+    --tamanho-dado-pericia: 22px;
+    --tamanho-dado-atributo: 24px;
+    --espaco-linha-ficha: 1px;
+    --espaco-vertical-ficha: 2px;
+    padding: 5px;
+  }
+
+  .ficha-pagina > .ficha-moldura {
+    --espessura-moldura: 14px;
+    --tamanho-ritual-moldura: calc(3 * var(--espessura-moldura));
+    padding: var(--espessura-moldura);
+  }
+
+  .ficha-pagina .ficha-cv {
+    padding: 6px;
+  }
+
+  .ficha-pagina .cartao-ficha {
+    grid-template-columns: minmax(0, 0.5fr) minmax(0, 1.3fr) minmax(0, 1.2fr);
+    grid-template-rows: auto;
+    gap: 0;
+  }
+
+  .ficha-pagina .area-retrato {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    min-height: 0;
+  }
+
+  .ficha-pagina .moldura-retrato {
+    justify-content: flex-start;
+  }
+
+  .ficha-pagina .envoltoria-retrato {
+    width: auto;
+  }
+
+  .ficha-pagina .preview-retrato {
+    width: auto;
+    object-position: left center;
+  }
+
+  .ficha-pagina .coluna-poderes,
+  .ficha-pagina .coluna-dados {
+    gap: 2px;
+    padding: 3px;
+  }
+
+  .ficha-pagina .coluna-poderes {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .ficha-pagina .coluna-dados {
+    grid-column: 3;
+    grid-row: 1;
+  }
+
+  .ficha-pagina .nome-personagem {
+    margin-bottom: 0;
+    padding: 2px 6px;
+    font-size: clamp(28px, 3.6vw, 38px);
+    line-height: 1;
+    transform: none;
+  }
+
+  .ficha-pagina .metadados-personagem {
+    gap: 2px;
+  }
+
+  .ficha-pagina .metadado {
+    line-height: 1;
+  }
+
+  .ficha-pagina .metadado-nivel {
+    gap: 2px;
+  }
+
+  .ficha-pagina .metadado :is(input, output),
+  .ficha-pagina .metadado-nivel span,
+  .ficha-pagina .metadado-nivel output {
+    padding: 1px;
+    font-size: 15px;
+    line-height: 1;
+  }
+
+  .ficha-pagina .metadado-nivel output {
+    width: 23px;
+    flex-basis: 23px;
+  }
+
+  .ficha-pagina .metadado-classe :is(input, output),
+  .ficha-pagina .metadado-subclasse :is(input, output) {
+    min-height: 20px;
+    padding: 1px 2px;
+  }
+
+  .ficha-pagina .grade-pericias {
+    flex: 0 0 auto;
+    align-items: start;
+    column-gap: 5px;
+  }
+
+  .ficha-pagina .lista-pericias {
+    grid-auto-rows: auto;
+    gap: 1px;
+  }
+
+  .ficha-pagina .pericia {
+    grid-template-columns: minmax(0, 1fr) var(--tamanho-dado-pericia);
+    gap: 2px;
+    padding: 0;
+    font-size: 12px;
+    line-height: 1;
+  }
+
+  .ficha-pagina .dado-pericia {
+    width: var(--tamanho-dado-pericia);
+    height: var(--tamanho-dado-pericia);
+  }
+
+  .ficha-pagina .dado-valor {
+    font-size: 13px !important;
+  }
+
+  .ficha-pagina .grade-status {
+    gap: 3px;
+  }
+
+  .ficha-pagina .grade-atributos {
+    gap: 1px;
+  }
+
+  .ficha-pagina .atributo {
+    grid-template-columns: var(--tamanho-dado-atributo) max-content;
+    gap: 2px;
+    font-size: 14px;
+  }
+
+  .ficha-pagina .atributo .dado-pericia {
+    width: var(--tamanho-dado-atributo);
+    height: var(--tamanho-dado-atributo);
+  }
+
+  .ficha-pagina .atributo .dado-valor {
+    font-size: 16px !important;
+  }
+
+  .ficha-pagina .grade-recursos {
+    gap: 1px;
+  }
+
+  .ficha-pagina .recurso {
+    gap: 2px;
+    padding: 0;
+  }
+
+  .ficha-pagina .icone-recurso {
+    width: 22px;
+    height: 22px;
+    transform: none;
+  }
+
+  .ficha-pagina .valores-recurso,
+  .ficha-pagina .recurso-defesa .valor-recurso {
+    transform: none;
+  }
+
+  .ficha-pagina .valor-recurso,
+  .ficha-pagina .recurso-defesa > .valor-recurso,
+  .ficha-pagina .valores-recurso > [aria-hidden="true"] {
+    font-size: 16px;
+  }
+
+  .ficha-pagina .lista-habilidades {
+    gap: 2px;
+    margin-top: clamp(7px, 1.15vw, 13px);
+    padding-bottom: clamp(6px, 1vw, 12px);
+  }
+
+  .ficha-pagina .lista-habilidades .titulo-poder,
+  .ficha-pagina .lista-habilidades .descricao-poder :is(textarea, output) {
+    transform: rotate(calc(var(--inclinacao-titulo) * 0.65));
+    transform-origin: left center;
+  }
+
+  .ficha-pagina .poder {
+    gap: 1px;
+  }
+
+  .ficha-pagina .poder:nth-child(4n + 5) {
+    margin-top: clamp(16px, 3vw, 32px);
+  }
+
+  .ficha-pagina .titulo-poder {
+    min-height: 18px;
+    gap: 2px;
+    padding: 0 6px;
+  }
+
+  .ficha-pagina .nome-habilidade,
+  .ficha-pagina .custo-habilidade {
+    line-height: 1;
+  }
+
+  .ficha-pagina .nome-habilidade :is(input, textarea, output) {
+    padding: 1px 0;
+    font-size: 12px;
+    line-height: 1.05;
+  }
+
+  .ficha-pagina .custo-habilidade :is(input, output) {
+    padding: 1px 0;
+    font-size: 11px;
+    line-height: 1;
+  }
+
+  .ficha-pagina .descricao-poder {
+    display: flex;
+  }
+
+  .ficha-pagina .lista-habilidades .descricao-poder :is(textarea, output) {
+    min-height: 0;
+    padding: 2px 5px;
+    font-size: 11px;
+    line-height: 1.1;
+  }
+}
+
+@media (any-pointer: coarse) and (orientation: landscape) and (min-width: 701px) and (max-width: 1280px) and (min-height: 601px) {
+  body.ficha-pagina {
+    --tamanho-dado-pericia: clamp(24px, 5vh, 34px);
+    --tamanho-dado-atributo: clamp(26px, 5.2vh, 36px);
+  }
+
+  .ficha-pagina > .ficha-moldura {
+    min-height: calc(100dvh - 10px);
+  }
+
+  .ficha-pagina.ficha-jogavel > .ficha-moldura {
+    min-height: calc(100dvh - 16px);
+  }
+
+  .ficha-pagina .ficha-cv {
+    overflow: visible;
+  }
+
+  .ficha-pagina .cartao-ficha {
+    flex: 1 0 auto;
+    grid-template-rows: minmax(min-content, 1fr);
+    min-height: min-content;
+    max-height: none;
+    overflow: visible;
+  }
+
+  .ficha-pagina .nome-personagem {
+    font-size: clamp(40px, 7vh, 54px);
+  }
+
+  .ficha-pagina .metadado :is(input, output),
+  .ficha-pagina .metadado-nivel span,
+  .ficha-pagina .metadado-nivel output {
+    font-size: 19px;
+  }
+
+  .ficha-pagina .grade-pericias,
+  .ficha-pagina .lista-habilidades {
+    flex: 1;
+  }
+
+  .ficha-pagina .lista-habilidades {
+    grid-auto-rows: minmax(min-content, 1fr);
+  }
+
+  .ficha-pagina .poder {
+    min-height: min-content;
+  }
+
+  .ficha-pagina .grade-pericias {
+    align-items: stretch;
+  }
+
+  .ficha-pagina .lista-pericias {
+    grid-auto-rows: minmax(0, 1fr);
+    align-content: stretch;
+  }
+
+  .ficha-pagina .pericia {
+    font-size: 15px;
+  }
+
+  .ficha-pagina .dado-valor {
+    font-size: 17px !important;
+  }
+
+  .ficha-pagina .atributo {
+    font-size: 20px;
+  }
+
+  .ficha-pagina .icone-recurso {
+    width: 30px;
+    height: 30px;
+  }
+
+  .ficha-pagina .valor-recurso,
+  .ficha-pagina .recurso-defesa > .valor-recurso,
+  .ficha-pagina .valores-recurso > [aria-hidden="true"] {
+    font-size: 21px;
+  }
+
+  .ficha-pagina .nome-habilidade :is(input, textarea, output) {
+    font-size: 18px;
+  }
+
+  .ficha-pagina .custo-habilidade :is(input, output) {
+    font-size: 16px;
+  }
+
+  .ficha-pagina .lista-habilidades .descricao-poder :is(textarea, output) {
+    padding: 5px 8px;
+    font-size: 15px;
+    line-height: 1.2;
+  }
+
+  .ficha-pagina:not(.ficha-jogavel) .lista-habilidades .descricao-poder textarea {
+    min-height: 36px;
+    height: 36px;
+    padding: 2px 6px;
+  }
+
+  .ficha-pagina:not(.ficha-jogavel) .acoes-habilidade {
+    gap: 3px;
+  }
+
+  .ficha-pagina:not(.ficha-jogavel) .acoes-habilidade button {
+    padding: 3px 6px;
+    font-size: 11px;
+  }
+
+  .ficha-pagina:not(.ficha-jogavel) .painel-progressao {
+    margin-bottom: 4px;
+    padding-block: 4px;
+  }
+
+  .ficha-pagina:not(.ficha-jogavel) .painel-equipamentos {
+    margin-block: 4px;
+    padding: 6px;
+  }
+
+  .ficha-pagina:not(.ficha-jogavel) .barra-acoes-ficha {
+    gap: 4px;
+    margin-top: 4px;
+    padding-top: 4px;
+  }
+
+  .ficha-pagina:not(.ficha-jogavel) .grupo-acoes-ficha {
+    gap: 4px;
+  }
+
+  .ficha-pagina:not(.ficha-jogavel) .grupo-acoes-ficha .botao-ficha {
+    min-width: 0;
+    min-height: 36px;
+    padding: 4px 7px;
+    font-size: 12px;
+  }
+}
+
+@media (any-pointer: coarse) {
+  .ficha-pagina .titulo-poder,
+  .ficha-pagina .metadado-classe :is(input, output) {
+    clip-path: none;
+    background: transparent url("../rpg/imagens/rituais/papel-rasgado.svg") center / 100% 100% no-repeat;
+    box-shadow: none;
+  }
+
+  .ficha-pagina .dado-pericia[data-lados="18"],
+  .ficha-pagina .dado-pericia[data-lados="20"] {
+    clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%);
+  }
+}
+
+@media (any-pointer: coarse) and (orientation: landscape) and (min-width: 701px) and (max-width: 1280px) and (min-height: 601px) and (max-height: 700px) {
+  body.ficha-pagina {
+    --tamanho-dado-pericia: 26px;
+    --tamanho-dado-atributo: 28px;
+  }
+
+  .ficha-pagina .pericia {
+    font-size: 12px;
+  }
+
+  .ficha-pagina:not(.ficha-jogavel) .controle-progressao {
+    width: 20px;
+    height: 20px;
+    min-width: 20px;
+    min-height: 20px;
+    font-size: 14px;
+  }
+}
+
+@media (orientation: landscape) and (min-width: 701px) and (max-width: 1100px) and (max-height: 600px) {
+  body.ficha-pagina:not(.ficha-jogavel) {
+    --tamanho-dado-pericia: 18px;
+    --tamanho-dado-atributo: 20px;
+    padding: 2px;
+  }
+
+  .ficha-pagina:not(.ficha-jogavel) > .ficha-moldura {
+    min-height: 0;
+  }
+
+  .ficha-pagina:not(.ficha-jogavel) .ficha-cv {
+    min-height: 0;
+    padding: 4px;
+  }
+
+  .ficha-pagina:not(.ficha-jogavel) .painel-progressao {
+    margin-bottom: 3px;
+    padding: 3px 6px;
+    font-size: 11px;
+    line-height: 1.1;
+  }
+
+  .ficha-pagina:not(.ficha-jogavel) .conteudo-progressao {
+    gap: 3px 8px;
+    margin-top: 0;
+  }
+
+  .ficha-pagina:not(.ficha-jogavel) .painel-progressao button {
+    padding: 2px 5px;
+  }
+
+  .ficha-pagina:not(.ficha-jogavel) .aviso-progressao {
+    flex-basis: auto;
+    font-size: 10px;
+  }
+
+  .ficha-pagina:not(.ficha-jogavel) .cartao-ficha,
+  .ficha-pagina:not(.ficha-jogavel) .cartao-ficha:has(.moldura-retrato:not(.com-retrato)) {
+    grid-template-columns: minmax(0, 0.58fr) minmax(0, 1.3fr) minmax(0, 1.2fr);
+    max-height: none;
+    overflow: visible;
+  }
+
+  .ficha-pagina:not(.ficha-jogavel) .metadado :is(input, output),
+  .ficha-pagina:not(.ficha-jogavel) .metadado-nivel span {
+    font-size: 12px;
+  }
+
+  .ficha-pagina:not(.ficha-jogavel) .pericia {
+    font-size: 11px;
+  }
+
+  .ficha-pagina:not(.ficha-jogavel) .controle-progressao {
+    width: 18px;
+    height: 18px;
+    min-width: 18px;
+    min-height: 18px;
+    padding: 0;
+    font-size: 12px;
+    line-height: 1;
+  }
+
+  .ficha-pagina:not(.ficha-jogavel) .pericia.progressao-destacada {
+    grid-template-columns: minmax(0, 1fr) 18px 18px;
+  }
+
+  .ficha-pagina:not(.ficha-jogavel) .atributo.progressao-destacada {
+    grid-template-columns: 20px 18px max-content;
+  }
+
+  .ficha-pagina:not(.ficha-jogavel) .valor-recurso,
+  .ficha-pagina:not(.ficha-jogavel) .recurso-defesa > .valor-recurso,
+  .ficha-pagina:not(.ficha-jogavel) .valores-recurso > [aria-hidden="true"] {
+    padding: 0 1px;
+    font-size: 13px;
+  }
+
+  .ficha-pagina:not(.ficha-jogavel) .icone-recurso {
+    width: 19px;
+    height: 19px;
+  }
+
+  .ficha-pagina:not(.ficha-jogavel) .lista-habilidades {
+    margin-top: 2px;
+    padding-bottom: 0;
+  }
+
+  .ficha-pagina:not(.ficha-jogavel) .poder {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    column-gap: 3px;
+  }
+
+  .ficha-pagina:not(.ficha-jogavel) .titulo-poder {
+    grid-column: 1 / -1;
+    min-height: 15px;
+  }
+
+  .ficha-pagina:not(.ficha-jogavel) .lista-habilidades .descricao-poder textarea {
+    height: 26px;
+    min-height: 26px;
+    padding: 2px 5px;
+    font-size: 13px;
+    line-height: 1.15;
+    resize: none;
+  }
+
+  .ficha-pagina:not(.ficha-jogavel) .acoes-habilidade {
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 3px;
+  }
+
+  .ficha-pagina:not(.ficha-jogavel) .acoes-habilidade button {
+    padding: 2px 5px;
+    font-size: 10px;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .ficha-pagina:not(.ficha-jogavel) .painel-equipamentos {
+    margin: 3px 0;
+    padding: 2px 5px;
+  }
+
+  .ficha-pagina:not(.ficha-jogavel) .painel-equipamentos summary {
+    font-size: 11px;
+  }
+
+  .ficha-pagina:not(.ficha-jogavel) .barra-acoes-ficha {
+    gap: 2px;
+    margin-top: 3px;
+    padding: 3px 0 0;
+  }
+
+  .ficha-pagina:not(.ficha-jogavel) .grupo-acoes-ficha {
+    gap: 3px;
+  }
+
+  .ficha-pagina:not(.ficha-jogavel) .grupo-acoes-ficha button {
+    min-width: 0;
+    padding: 2px 5px;
+    font-size: 10px;
+    line-height: 1.1;
+  }
+
+  .ficha-pagina:not(.ficha-jogavel) .status-ficha:empty {
+    visibility: hidden;
+  }
+}
+
+@media (orientation: landscape) and (min-width: 701px) and (max-height: 600px) {
+  body.ficha-pagina {
+    padding: 8px;
+  }
+
+  .ficha-pagina > .ficha-moldura,
+  .ficha-pagina.ficha-jogavel > .ficha-moldura {
+    min-height: calc(100dvh - 16px);
+  }
+
+  .ficha-pagina .ficha-cv {
+    overflow: visible;
+  }
+
+  .ficha-pagina:not(.ficha-jogavel) .cartao-ficha {
+    flex: 1 0 auto;
+  }
+
+  .ficha-pagina:not(.ficha-jogavel) .grade-pericias {
+    flex: 1;
+    align-items: stretch;
+  }
+
+  .ficha-pagina:not(.ficha-jogavel) .lista-pericias {
+    grid-auto-rows: minmax(0, 1fr);
+  }
+
+  body.ficha-pagina.ficha-jogavel {
+    --tamanho-dado-pericia: clamp(18px, 5dvh, 30px);
+    --tamanho-dado-atributo: clamp(20px, 5.3dvh, 32px);
+  }
+
+  .ficha-jogavel .cartao-ficha {
+    flex: 1 0 auto;
+    min-height: min-content;
+    max-height: none;
+    overflow: visible;
+  }
+
+  .ficha-jogavel .grade-pericias,
+  .ficha-jogavel .lista-habilidades {
+    flex: 1;
+  }
+
+  .ficha-jogavel .grade-pericias {
+    align-items: stretch;
+  }
+
+  .ficha-jogavel .lista-pericias {
+    grid-auto-rows: minmax(0, 1fr);
+    align-content: stretch;
+  }
+
+  .ficha-jogavel .lista-habilidades {
+    grid-auto-rows: minmax(min-content, 1fr);
+  }
+
+  .ficha-jogavel .pericia {
+    font-size: clamp(11px, 2.5dvh, 15px);
+  }
+
+  .ficha-jogavel .nome-personagem {
+    font-size: clamp(22px, 6dvh, 38px);
+  }
+}
+
+@media (orientation: landscape) and (min-width: 701px) and (max-height: 600px), (any-pointer: coarse) and (orientation: landscape) and (min-width: 701px) and (max-width: 1280px) and (min-height: 601px) {
+  .ficha-jogavel .ficha-cv:has(.barra-acoes-ficha:not(.esconder)) .cartao-ficha {
+    flex: 0 0 100%;
+  }
+}
+
+@media (orientation: portrait) {
+  html:has(body.ficha-pagina) {
+    scrollbar-width: thin;
+    scrollbar-color: #b69a59 #211923;
+  }
+
+  html:has(body.ficha-pagina)::-webkit-scrollbar {
+    width: 10px;
+  }
+
+  html:has(body.ficha-pagina)::-webkit-scrollbar-track {
+    background: #211923;
+  }
+
+  html:has(body.ficha-pagina)::-webkit-scrollbar-thumb {
+    border: 2px solid #211923;
+    border-radius: 8px;
+    background: #b69a59;
+  }
+
+  .ficha-pagina .cartao-ficha,
+  .ficha-pagina .cartao-ficha:has(.moldura-retrato:not(.com-retrato)) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    gap: 12px;
+  }
+
+  .ficha-pagina .area-retrato {
+    grid-column: 1;
+    grid-row: 1;
+    min-height: 0;
+  }
+
+  .ficha-pagina .moldura-retrato.com-retrato .envoltoria-retrato {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    height: auto;
+  }
+
+  .ficha-pagina .moldura-retrato.com-retrato .preview-retrato {
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+  }
+
+  .ficha-pagina .coluna-dados,
+  .ficha-pagina .coluna-poderes {
+    display: contents;
+  }
+
+  .ficha-pagina .nome-personagem,
+  .ficha-pagina .grade-status,
+  .ficha-pagina .lista-habilidades,
+  .ficha-pagina .metadados-personagem,
+  .ficha-pagina .grade-pericias {
+    grid-column: 1;
+    min-width: 0;
+  }
+
+  .ficha-pagina .nome-personagem { grid-row: 2; }
+  .ficha-pagina .grade-status { grid-row: 3; }
+  .ficha-pagina .lista-habilidades { grid-row: 4; }
+  .ficha-pagina .metadados-personagem { grid-row: 5; }
+  .ficha-pagina .grade-pericias {
+    grid-row: 6;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .ficha-pagina .pericia {
+    font-size: clamp(11px, 3.2vw, 17px);
+    letter-spacing: 0;
+  }
+}
+
+/* Destaca as estatísticas que compõem Vida (vermelho) e Determinação (azul). */
+.atributo:has(input[name="fisico"]) .texto-atributo,
+.pericia:has(input[name="vigor"]) .nome-pericia,
+.pericia:has(input[name="sobrevivencia"]) .nome-pericia {
+  color: #ff6262;
+}
+
+.atributo:has(input[name="mente"]) .texto-atributo,
+.atributo:has(input[name="emocao"]) .texto-atributo,
+.pericia:has(input[name="disciplina"]) .nome-pericia {
+  color: #9ce0ff;
+}
+
+.atributo:has(input[name="fisico"]) .texto-atributo::after,
+.pericia:has(input[name="vigor"]) .nome-pericia::after,
+.pericia:has(input[name="sobrevivencia"]) .nome-pericia::after {
+  content: " ♥";
+  font-size: 0.7em;
+}
+
+.atributo:has(input[name="mente"]) .texto-atributo::after,
+.atributo:has(input[name="emocao"]) .texto-atributo::after,
+.pericia:has(input[name="disciplina"]) .nome-pericia::after {
+  content: " ✦";
+  font-size: 0.7em;
+}
+
+/* Dados extras ou removidos por Assimilações */
+.dado-valor.dado-assimilacao-bonus { filter: drop-shadow(0 0 2px #7dffb0) drop-shadow(0 0 6px #4caf7d) drop-shadow(0 0 12px #4caf7d); }
+.dado-valor.dado-assimilacao-penalidade { filter: drop-shadow(0 0 2px #ff8a84) drop-shadow(0 0 6px #e0463f) drop-shadow(0 0 12px #e0463f); }
+
+.lista-condicoes-assimilacao {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lista-condicoes-assimilacao label {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 10px;
+  padding: 10px;
+  border: 1px solid rgba(223, 192, 108, 0.35);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.lista-condicoes-assimilacao input {
+  grid-row: 1 / span 3;
+  align-self: center;
+  width: 20px;
+  height: 20px;
+}
+
+.lista-condicoes-assimilacao small {
+  opacity: 0.75;
+}
+
+.editor-progressao {
+  display: grid;
+  gap: 10px;
+}
+
+.editor-progressao-rotulo {
+  display: grid;
+  gap: 4px;
+  color: #dfc06c;
+  font-size: 0.75em;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.editor-progressao-habilidade {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 8px;
+  border: 1px solid rgba(223, 192, 108, 0.2);
+  border-left: 2px solid rgba(223, 192, 108, 0.7);
+  border-radius: 4px;
+  background: rgba(8, 7, 12, 0.38);
+}
+
+.editor-progressao input,
+.editor-progressao select,
+.editor-progressao textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 12px;
+  border: 1px solid rgba(223, 192, 108, 0.58);
+  border-radius: 2px;
+  color: #f3efe8;
+  background: #20282d;
+  font: inherit;
+  font-weight: 400;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.editor-progressao .editor-progressao-nome {
+  min-height: 46px;
+  font-size: 1.1em;
+  font-weight: 700;
+}
+
+.editor-progressao textarea {
+  min-height: 3.2em;
+  line-height: 1.35;
+  resize: vertical;
+}
+
+.editor-progressao input:focus-visible,
+.editor-progressao select:focus-visible,
+.editor-progressao textarea:focus-visible,
+.editor-progressao button:focus-visible {
+  outline: 2px solid #dfc06c;
+  outline-offset: 2px;
+}
+
+.editor-progressao-remover,
+.editor-progressao-adicionar {
+  justify-self: end;
+}
+
+.editor-progressao-adicionar {
+  justify-self: stretch;
+  border-style: dashed;
+}
+
+.editor-progressao-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.cabecalho-progressao {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 44px 8px 0;
+  border-bottom: 1px solid rgba(223, 192, 108, 0.3);
+}
+
+.cabecalho-progressao h2 {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0;
+  border-bottom: 0;
+}
+
+.alternar-progressao {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid #dfc06c;
+  border-radius: 2px;
+  color: #dfc06c;
+  background: #20282d;
+  cursor: pointer;
+}
+
+.alternar-progressao svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.alternar-progressao:focus-visible {
+  outline: 2px solid #dfc06c;
+  outline-offset: 2px;
+}
+
+.editor-progressao-sincronizar {
+  width: 100%;
+}

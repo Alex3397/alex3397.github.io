@@ -1,0 +1,1070 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+/* ================= RESET ================= */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+.mobile {
+  display: none;
+}
+
+.desktop {
+  display: block;
+}
+
+/* ================= BASE ================= */
+/* Estilos comuns ao currículo, projetos e RPG; prefira regras específicas da página para mudanças locais. */
+body {
+  font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #2b2621;
+  background-color: #e8e2d5;
+  -webkit-font-smoothing: antialiased;
+  padding: 20px;
+}
+
+.corpo {
+  position: relative;
+}
+
+.corpo::before {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+
+  content: "";
+  background-image: url("../corpo.svg");
+  background-size: 140px 70px;
+  background-repeat: repeat;
+
+  opacity: 0.25;
+}
+
+/* ================= CONTAINER ================= */
+.moldura {
+  position: relative;
+  max-width: 900px;
+  margin: auto;
+  border-radius: 24px;
+
+  /* Borda dourada estrutural externa */
+  background-color: #efe9dc;
+
+  /* O SEU SVG ORIGINAL DA MOLDURA AZUL (Aplicado aqui na div pai) */
+  background-image: url("../moldura.svg");
+  background-position: 6px 8px;
+  background-size: 24px 24px;
+  background-repeat: repeat;
+  opacity: 1;
+
+  box-shadow:
+    /* Camada Externa */
+    0 0 2.5px 2.5px #ecc94b,
+    0 0 6px 6px #ecc94b;
+
+  /* Cria os 20px de largura da moldura dourada e azul */
+  padding: 20px;
+  overflow: hidden;
+}
+
+.cv {
+  /* Necessário para ancorar o desenho de fundo */
+  position: relative;
+  margin: auto;
+  padding: 32px 32px;
+  border-radius: 24px;
+
+  box-shadow:
+    /* Camada Interna */
+    inset 0 0 2.5px 2.5px #007d80,
+    inset 0 0 6px 6px #00fbff;
+
+  /* Borda estrutural idêntica à do cabeçalho */
+  background-color: #efe9dc;
+  overflow: hidden;
+}
+
+.cv::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+
+  border-radius: 24px;
+  /* Acompanha o arredondamento interno */
+  border: 1.5px solid #b3862b;
+  /* Borda estrutural idêntica à do cabeçalho */
+
+  /* O código exato e original da sua imagem de losangos (sem nenhuma alteração) */
+  background-image: url("../cv.svg");
+  background-size: 100px 100px;
+
+  /* Controle total da opacidade: 0.05 deixa o desenho bem suave e invisível sob o texto */
+  opacity: 0.03125;
+
+  /* Garante que o desenho fique atrás de todos os textos do currículo */
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* Garante que o conteúdo do currículo fique acima da imagem translúcida */
+.cv>* {
+  position: relative;
+  z-index: 1;
+}
+
+/* ================= CABEÇALHO ================= */
+
+.cabecalho {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 36px;
+  padding: 42px 48px;
+  margin-bottom: 36px;
+  color: #f3e5c8;
+
+  /* Base escura do cartão com um degradê premium refinado */
+  background:
+    /* Base escura do cartão */
+    radial-gradient(circle at left center, #1c1c1c 0%, #111111 100%);
+
+  /* Borda principal e uma borda inferior dourada um pouco mais espessa para dar base ao design */
+  border: 1.5px solid #b3862b;
+  border-radius: 24px;
+  overflow: hidden;
+
+  /* Duas animações principais rodando na base estrutural */
+  animation:
+    fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards,
+    bordaGlowMutavel 24s ease-in-out infinite;
+}
+
+/* Camada da textura geométrica escura de fundo (Arabescos do cartão) */
+.cabecalho::before {
+  content: "";
+  position: absolute;
+  top: 0px;
+  left: 0px;
+  right: 0px;
+  bottom: 0px;
+
+  background-image: url("../arabesco.svg");
+  background-size: 12px 12px;
+
+  z-index: 1;
+}
+
+/* Elemento Gráfico 2: TEXTURA HOLOGRÁFICA ESTÁVEL (Isolada da animação) */
+.cabecalho::after {
+  content: "";
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  right: 14px;
+  bottom: 14px;
+
+  background-image:
+    linear-gradient(105deg,
+    rgb(0, 0, 0) 25%,
+      rgb(253, 186, 0, 0.15) 30%,
+      rgb(241, 62, 62, 0.15) 45%,
+      rgba(75, 192, 192, 0.15) 50%,
+      rgba(255, 235, 180, 0.15) 60%,
+      rgba(150, 60, 255, 0.15) 80%,
+      rgb(207, 10, 233, 0.15) 95%),
+    url("../cabecalho.svg");
+
+  background-size: 100% 100%, 60px 35px;
+  background-repeat: repeat;
+  border-radius: 8px;
+
+  mask-image: linear-gradient(105deg, transparent 25%, rgba(0, 0, 0, 0.5) 40%, rgba(0, 0, 0, 1) 85%);
+  -webkit-mask-image: linear-gradient(105deg, transparent 25%, rgba(0, 0, 0, 0.5) 40%, rgba(0, 0, 0, 1) 85%);
+
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Executa o efeito Shine sem nenhuma máscara restritiva */
+.cabecalho h1::after {
+  content: "";
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  right: 14px;
+  bottom: 14px;
+
+  /* Feixe de luz metálico polido isolado */
+  background-image: linear-gradient(115deg, transparent 40%, rgba(255, 255, 255, 0.32) 48%, rgba(255, 255, 255, 0.55) 50%, rgba(255, 255, 255, 0.32) 52%, transparent 60%);
+  background-size: 200% 100%;
+  background-repeat: no-repeat;
+  border-radius: 10px;
+
+  pointer-events: none;
+  z-index: 3;
+  /* Renderiza acima do fundo holográfico e abaixo dos textos principais */
+
+  /* Roda a animação de movimento livre de ponta a ponta */
+  animation: shineEsporadico 12s linear infinite;
+}
+
+/* Ajuste de contraste dos textos sobre o fundo preto absoluto */
+.cabecalho h1 {
+  font-family: "Playfair Display", Georgia, "Times New Roman", serif;
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  line-height: 1.05;
+  color: #f9e7b9;
+  margin-bottom: 0;
+}
+
+/* Camada da Linha Secundária Fantasma (Outline Interno) rodando em Z-INDEX alto para ignorar a máscara */
+.cabecalho h1::before {
+  content: "";
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  right: 14px;
+  bottom: 14px;
+  border: 1px solid rgba(184, 146, 42, 1);
+  outline: 1px solid rgba(184, 146, 42, 0.75);
+  outline-offset: -4px;
+
+  border-radius: 8px;
+  pointer-events: none;
+
+  box-shadow:
+    inset 0 0 15px 5px rgb(0, 0, 0);
+
+  z-index: 4;
+}
+
+.foto {
+  width: 140px;
+  height: 185px;
+  flex-shrink: 0;
+  border-radius: 6px;
+  background-color: #111;
+  border: 1px solid #cfa343;
+  outline: 0.5px solid rgba(207, 163, 67, 1);
+  outline-offset: 2px;
+  overflow: hidden;
+  z-index: 3;
+}
+
+.foto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.info-principal {
+  flex: 1;
+  min-width: 0;
+  z-index: 3;
+  text-align: center;
+}
+
+.cargo {
+  font-family: "Playfair Display", Georgia, "Times New Roman", serif;
+  font-size: 12px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 4px;
+  color: #cfa343;
+  margin: 0;
+  padding-top: 10px;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+}
+
+.info-principal h1+.cargo::after {
+  content: "";
+  display: block;
+  width: 100%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #b8912a 15%, #b8912a 85%, transparent);
+  margin-top: 14px;
+}
+
+.contato {
+  list-style: none;
+  display: grid;
+  /* Mudado de flex para grid */
+  grid-template-columns: repeat(2, 1fr);
+  /* Cria duas colunas iguais */
+  gap: 10px 30px;
+  /* Espaçamento: 10px vertical, 24px horizontal */
+  margin: 20px 20px;
+  align-items: center;
+}
+
+.contato li {
+  display: inline-flex;
+  /* Garante alinhamento robusto com o ícone */
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+  font-size: 12.5px;
+  color: #e4d8c3;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+}
+
+.contato li+li::before {
+  display: none;
+}
+
+
+.contato a {
+  color: #e4dec9;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.contato a:hover {
+  color: #f9e7b9;
+  /* Um leve destaque dourado ao passar o mouse */
+  text-decoration: underline;
+}
+
+.dados-pessoais {
+  font-size: 13px;
+  color: #777;
+}
+
+.icone {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  stroke: #cfa343;
+  fill: none;
+  stroke-width: 1.6;
+}
+
+/* ================= SEÇÕES ================= */
+.secao {
+  margin-bottom: 36px;
+  opacity: 0;
+  /* Começa invisível e surge com a animação */
+  animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.secao:nth-child(1) {
+  animation-delay: 0.15s;
+}
+
+.secao:nth-child(2) {
+  animation-delay: 0.25s;
+}
+
+.secao:nth-child(3) {
+  animation-delay: 0.35s;
+}
+
+.secao:nth-child(4) {
+  animation-delay: 0.45s;
+}
+
+.secao:nth-child(5) {
+  animation-delay: 0.55s;
+}
+
+.secao:nth-child(6) {
+  animation-delay: 0.65s;
+}
+
+.secao:nth-child(7) {
+  animation-delay: 0.75s;
+}
+
+.secao:nth-child(8) {
+  animation-delay: 0.85s;
+}
+
+.secao h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: #a17600;
+  padding-bottom: 0;
+  margin-bottom: 16px;
+  border-bottom: none;
+}
+
+.secao h2::before {
+  content: "";
+  display: block;
+  width: 3px;
+  height: 14px;
+  background: #d39b00;
+}
+
+.secao h2::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: #d69a00;
+}
+
+.secao p {
+  color: #3d3630;
+  text-align: left;
+}
+
+/* ================= ITENS ================= */
+.item {
+  margin-bottom: 28px;
+  display: flex;
+  flex-direction: column;
+}
+
+.item:last-child {
+  margin-bottom: 0;
+}
+
+.item-topo {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  /* Separa o título à esquerda e a data rigidamente à direita */
+  align-items: baseline;
+  gap: 16px;
+  margin-bottom: 4px;
+}
+
+.item-topo h3 {
+  font-family: "Playfair Display", Georgia, serif;
+  /* Traz a elegância do cabeçalho para os cargos */
+  font-size: 16px;
+  font-weight: 700;
+  color: #111111;
+  line-height: 1.3;
+}
+
+.empresa {
+  color: #b8912a;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  margin-bottom: 10px;
+}
+
+.periodo {
+  font-family: "Inter", sans-serif;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: #b38331;
+  background: transparent;
+  /* Remove o fundo pesado antigo */
+  padding: 0;
+  /* Remove o preenchimento de bloco */
+  border: none;
+  /* Remove a borda antiga */
+  border-bottom: 1.5px solid rgba(184, 146, 42, 0.705);
+  /* Linha sutil decorativa inferior */
+  padding-bottom: 2px;
+  white-space: nowrap;
+}
+
+.item ul {
+  list-style: none;
+  margin-top: 4px;
+  padding-left: 0;
+}
+
+.item ul li {
+  position: relative;
+  padding-left: 18px;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: #4a433c;
+  /* Tom ligeiramente mais suave para melhor legibilidade no bloco de texto */
+  text-align: left;
+  margin-bottom: 6px;
+}
+
+/* Marcador de lista refinado: substitui o traço quadrado por um ponto dourado minimalista */
+.item ul li::before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 9px;
+  width: 4px;
+  height: 4px;
+  background-color: #b8912a;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px rgba(184, 145, 42, 0.15);
+}
+
+/* ================= HABILIDADES ================= */
+.habilidades {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 56px;
+}
+
+.habilidade {
+  display: grid;
+  grid-template-columns: 105px 1fr 32px;
+  align-items: center;
+  gap: 12px;
+}
+
+.habilidade .nome {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #3d3630;
+  letter-spacing: 0.3px;
+}
+
+.habilidade::after {
+  content: attr(data-nivel);
+  font-size: 11px;
+  font-weight: 600;
+  color: #8a7d5c;
+  text-align: right;
+  letter-spacing: 0.5px;
+}
+
+.barra {
+  position: relative;
+  height: 3px;
+  background-color: #d6cdb4;
+  border-radius: 2px;
+}
+
+.nivel {
+  position: relative;
+  height: 100%;
+  background: linear-gradient(90deg, #b8912a, #d4b866);
+  border-radius: 2px;
+}
+
+.nivel::after {
+  content: "";
+  position: absolute;
+  right: -4px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 9px;
+  height: 9px;
+  background: #b8912a;
+  border: 2px solid #efe9dc;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px #b8912a;
+}
+
+/* ================= LISTAS SIMPLES ================= */
+.idiomas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 56px;
+}
+
+.idiomas li {
+  list-style: none;
+  font-size: 14px;
+  color: #3d3630;
+  margin-bottom: 4px;
+}
+
+.idiomas strong {
+  color: #2b2621;
+  font-weight: 700;
+}
+
+/* ================= LINKS EXTRAS ================= */
+.lista-links {
+  list-style: none;
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.lista-links li {
+  padding-left: 0;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.lista-links li::before {
+  display: none;
+}
+
+.lista-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border: 1px solid #c8bda0;
+  border-radius: 4px;
+  color: #8a6d3b;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+.lista-links a::before {
+  content: "↗";
+  font-size: 12px;
+  line-height: 1;
+  opacity: 0.7;
+}
+
+.lista-links a:hover {
+  border-color: #b8912a;
+  background: #b8912a;
+  color: #faf6ec;
+}
+
+/* ================= PREVIEW DE PDF ================= */
+.container-preview {
+  margin-top: 32px;
+}
+
+.moldura-pdf {
+  width: 100%;
+  height: 900px;
+  /* Altura ideal para leitura no computador */
+  overflow-y: auto;
+  /* Permite rolar para baixo se o PDF for vertical e longo */
+  border: 1px solid #c8bda0;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  background-color: #fff;
+}
+
+.moldura-pdf iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+}
+
+.moldura-pdf canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* ================= RESPONSIVO ================= */
+@media (max-width: 860px) {
+
+  .mobile {
+    display: block;
+  }
+
+  .desktop {
+    display: none;
+  }
+
+  .container-preview {
+    display: none;
+  }
+
+  html {
+    height: 100%;
+  }
+
+  .moldura-pdf {
+    height: 450px;
+  }
+
+  body {
+    padding: 0;
+    height: 100%;
+  }
+
+  .moldura {
+    padding: 6px;
+    border-radius: 0px;
+  }
+
+  .cv {
+    padding: 0px;
+  }
+
+  .projetos-md {
+    height: 100%;
+  }
+
+  .projetos-cv {
+    height: 100%;
+    padding-top: 25px;
+  }
+
+  /* Cabeçalho: empilha vertical */
+  .cabecalho {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 20px;
+    padding: 30px 10px;
+    margin: 8px;
+    margin-bottom: 24px;
+
+    animation: none;
+
+    border-color: #b8912a;
+    /* Dourado original */
+    box-shadow:
+      /* Brilho externo dourado */
+      inset 0 0 5px 5px rgba(194, 165, 78, 1),
+      /* Camada interna 1 */
+      inset 0 0 15px 15px rgba(194, 165, 78, 0.5);
+    /* Camada interna 2 */
+  }
+
+  .foto {
+    width: 200px;
+    height: 200px;
+  }
+
+  .info-principal {
+    max-width: 85%;
+    text-align: center;
+  }
+
+  .cabecalho h1 {
+    font-size: 24px;
+    line-height: 1.1;
+    letter-spacing: 0.5px;
+    box-shadow: none !important;
+  }
+
+  .cabecalho h1::after {
+    animation: shineEsporadico 12s linear 2,
+      sumirBackground 24s linear forwards;
+  }
+
+  .cargo {
+    font-size: 10px;
+  }
+
+  .info-principal h1+.cargo::after {
+    width: 90%;
+    margin: 12px auto 0;
+    background: linear-gradient(90deg, transparent, #b8912a 25%, #b8912a 75%, transparent);
+  }
+
+  /* Seções: padding interno */
+  .secao {
+    padding: 0 22px;
+    margin-bottom: 28px;
+  }
+
+  /* Cabeçalho de seção */
+  .secao h2 {
+    font-size: 11px;
+    letter-spacing: 1.5px;
+  }
+
+  /* Itens */
+  .item {
+    margin-bottom: 20px;
+  }
+
+  .item-topo {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .item-topo h3 {
+    font-size: 15px;
+  }
+
+  .empresa {
+    font-size: 11px;
+    letter-spacing: 0.6px;
+  }
+
+  .item ul li {
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  /* Chips de data um pouco menores */
+  .periodo {
+    font-size: 10px;
+    padding: 3px 8px;
+  }
+
+  /* Botões de link empilham melhor */
+  .lista-links {
+    gap: 6px;
+  }
+
+  .lista-links a {
+    font-size: 10.5px;
+    padding: 5px 10px;
+  }
+
+  .contato {
+    list-style: none;
+    display: grid;
+    /* Mudado de flex para grid */
+    grid-template-columns: repeat(2, 1fr);
+    /* Cria duas colunas iguais */
+    gap: 10px 24px;
+    /* Espaçamento: 10px vertical, 24px horizontal */
+    margin-top: 20px;
+    margin-left: 5%;
+    margin-right: 5%;
+  }
+
+  .contato li {
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 560px) {
+  .cargo {
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    padding-top: 8px;
+  }
+
+  .contato {
+    display: grid;
+    /* Muda de grid para flex vertical */
+    flex-direction: column;
+    align-items: flex-start;
+    /* Alinha os ícones à esquerda para melhor leitura em blocos empilhados */
+    width: 100%;
+    /* Mantém o bloco compacto e centralizado na seção */
+    margin: 16px 0 0;
+    /* Centraliza a caixa de contatos inteira no cabeçalho */
+    gap: 10px;
+  }
+
+  .contato li {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    text-align: left;
+    font-size: 8px;
+    white-space: normal;
+    /* Permite a quebra natural apenas se a tela for EXTREMAMENTE pequena */
+    word-break: break-word;
+    overflow-wrap: anywhere;
+    width: 100%;
+  }
+
+  .contato a {
+    word-break: break-word;
+    overflow-wrap: anywhere;
+  }
+
+  /* Habilidades: uma coluna só */
+  .habilidades {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .habilidade {
+    grid-template-columns: 1fr 1fr 30px;
+    gap: 10px;
+  }
+
+  .habilidade .nome {
+    font-size: 12px;
+  }
+}
+
+/* ================= ANIMAÇÕES ================= */
+
+/* 1. Definição dos Keyframes (Core) */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes shineEsporadico {
+  0% {
+    /* Começa totalmente escondido além da borda direita */
+    background-position: 150% 0;
+  }
+
+  20% {
+    /* Cruza todo o cabeçalho de ponta a ponta indo até o extremo esquerdo */
+    background-position: -150% 0;
+  }
+
+  100% {
+    /* Permanece invisível até encerrar o ciclo total de animação */
+    background-position: -150% 0;
+  }
+}
+
+@keyframes bordaGlowMutavel {
+
+  0%,
+  100% {
+    border-color: #b8912a;
+    /* Dourado original */
+    box-shadow:
+      0 0 15px 15px rgba(194, 165, 78, 0.35),
+      /* Brilho externo dourado */
+      inset 0 0 5px 5px rgba(194, 165, 78, 1),
+      /* Camada interna 1 */
+      inset 0 0 15px 15px rgba(194, 165, 78, 0.5);
+    /* Camada interna 2 */
+  }
+
+  33% {
+    border-color: #eb5a5a;
+    /* Rubi/Vermelho (puxado do seu gradiente holográfico) */
+    box-shadow:
+      0 0 15px 15px rgba(235, 90, 90, 0.35),
+      /* Brilho externo rubi forte */
+      inset 0 0 5px 5px rgba(235, 90, 90, 1),
+      /* Camada interna rubi */
+      inset 0 0 15px 15px rgba(235, 90, 90, 0.5);
+  }
+
+  66% {
+    border-color: #b24bc0;
+    /* Ciano/Turquesa suave (da sua malha holográfica) */
+    box-shadow:
+      0 0 15px 15px rgba(192, 75, 130, 0.35),
+      /* Brilho externo ciano forte */
+      inset 0 0 5px 5px rgba(192, 75, 130, 1),
+      /* Camada interna ciano */
+      inset 0 0 15px 15px rgba(192, 75, 182, 0.5);
+  }
+}
+
+@keyframes sumirBackground {
+
+  0%,
+  99% {
+    /* Mantém o seu fundo original ativo durante as duas execuções */
+    background-image: linear-gradient(115deg, transparent 40%, rgba(255, 255, 255, 0.32) 48%, rgba(255, 255, 255, 0.55) 50%, rgba(255, 255, 255, 0.32) 52%, transparent 60%);
+  }
+
+  100% {
+    /* Remove o background completamente no último milissegundo */
+    background-image: none;
+  }
+}
+
+/* ================= IMPRESSÃO (PDF) ================= */
+@media print {
+
+  /* Força impressão de cores e fundos */
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    accent-color: exact !important;
+  }
+
+  @page {
+    width: calc-size(auto, 100% - 24px);
+    height: calc-size(auto, 100% - 24px);
+
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='50' height='50'%3E%3Crect width='100%25' height='100%25' fill='%232b2b31'/%3E%3Cpath fill='%23ecc94b' d='M1.305 0A1.25 1.25 0 0 1 .07 1.06L0 1.058v1.25l.07.001A2.5 2.5 0 0 0 2.562 0zm2.51 0A3.75 3.75 0 0 1 .07 3.56L0 3.559v5.834h.07a3.75 3.75 0 0 1 3.75 3.75 3.75 3.75 0 0 1-3.75 3.75L0 16.892v3.334a20.417 20.416 0 0 0 .07 0A20.417 20.416 0 0 0 20.485-.001h-3.337a3.75 3.75 0 0 1-3.745 3.56A3.75 3.75 0 0 1 9.658 0zm7.095 0a2.5 2.5 0 0 0 2.493 2.31A2.5 2.5 0 0 0 15.896 0h-1.258a1.25 1.25 0 0 1-1.235 1.06A1.25 1.25 0 0 1 12.167 0zm10.825 0A21.667 21.666 0 0 1 .07 21.476a21.667 21.666 0 0 1-.07 0v3.333h.07A25 25 0 0 0 25.069 0zM.07 24.81H0v3.333a21.667 21.666 0 0 1 .07 0 21.667 21.666 0 0 1 21.666 21.666 21.667 21.666 0 0 1-.001.19h3.334v-.19a25 25 0 0 0-25-25zm25 25V50h3.334a21.667 21.666 0 0 1-.001-.19A21.667 21.666 0 0 1 50 28.142V24.81a25 25 0 0 0-24.93 25m0-49.81A25 25 0 0 0 50 24.81v-3.335A21.667 21.666 0 0 1 28.404 0zm4.584 0A20.417 20.416 0 0 0 50 20.226v-3.334a3.75 3.75 0 0 1-3.68-3.75A3.75 3.75 0 0 1 50 9.394V3.56A3.75 3.75 0 0 1 46.325 0h-5.843a3.75 3.75 0 0 1-3.746 3.56A3.75 3.75 0 0 1 32.991 0zm4.59 0a2.5 2.5 0 0 0 2.492 2.31A2.5 2.5 0 0 0 39.23 0h-1.26a1.25 1.25 0 0 1-1.235 1.06A1.25 1.25 0 0 1 35.5 0zm13.333 0A2.5 2.5 0 0 0 50 2.308v-1.25A1.25 1.25 0 0 1 48.834 0zM6.737 4.81a1.667 1.667 0 0 1 1.666 1.666 1.667 1.667 0 0 1-1.667 1.667A1.667 1.667 0 0 1 5.07 6.476 1.667 1.667 0 0 1 6.736 4.81zm6.666 0a1.667 1.667 0 0 1 1.666 1.666 1.667 1.667 0 0 1-1.666 1.667 1.667 1.667 0 0 1-1.667-1.667 1.667 1.667 0 0 1 1.667-1.666m23.333 0a1.667 1.667 0 0 1 1.667 1.666 1.667 1.667 0 0 1-1.667 1.667 1.667 1.667 0 0 1-1.667-1.667 1.667 1.667 0 0 1 1.667-1.666m6.667 0a1.667 1.667 0 0 1 1.666 1.666 1.667 1.667 0 0 1-1.666 1.667 1.667 1.667 0 0 1-1.667-1.667 1.667 1.667 0 0 1 1.667-1.666m-32.667 4a1.667 1.667 0 0 1 1.667 1.666 1.667 1.667 0 0 1-1.667 1.667 1.667 1.667 0 0 1-1.666-1.667 1.667 1.667 0 0 1 1.666-1.666m28.667 0a1.667 1.667 0 0 1 1.666 1.666 1.667 1.667 0 0 1-1.666 1.667 1.667 1.667 0 0 1-1.667-1.667 1.667 1.667 0 0 1 1.667-1.666M.057 10.643H0v1.252l.06-.002h.01a1.25 1.25 0 0 1 1.25 1.25 1.25 1.25 0 0 1-1.25 1.25L0 14.39v1.25l.07.002a2.5 2.5 0 0 0 2.5-2.5 2.5 2.5 0 0 0-2.5-2.5zm49.943 0a2.5 2.5 0 0 0-2.43 2.5A2.5 2.5 0 0 0 50 15.642V14.39a1.25 1.25 0 0 1-1.18-1.248A1.25 1.25 0 0 1 50 11.895zm-43.264.833a1.667 1.667 0 0 1 1.667 1.667 1.667 1.667 0 0 1-1.667 1.667 1.667 1.667 0 0 1-1.666-1.667 1.667 1.667 0 0 1 1.666-1.667m36.667 0a1.667 1.667 0 0 1 1.666 1.667 1.667 1.667 0 0 1-1.666 1.667 1.667 1.667 0 0 1-1.667-1.667 1.667 1.667 0 0 1 1.667-1.667M0 29.393v3.334l.07-.001a3.75 3.75 0 0 1 3.75 3.75 3.75 3.75 0 0 1-3.75 3.75H0v5.834l.07-.001a3.75 3.75 0 0 1 3.75 3.75 4 4 0 0 1-.005.19h5.843a4 4 0 0 1-.005-.19 3.75 3.75 0 0 1 3.75-3.75 3.75 3.75 0 0 1 3.75 3.75 4 4 0 0 1-.005.19h3.337a20.417 20.416 0 0 0 .001-.19A20.417 20.416 0 0 0 .07 29.392a20.417 20.416 0 0 0-.042 0 20.417 20.416 0 0 0-.027 0zm50 0a20.417 20.416 0 0 0-20.347 20.416 20.417 20.416 0 0 0 .001.19h3.337a4 4 0 0 1-.005-.19 3.75 3.75 0 0 1 3.75-3.75 3.75 3.75 0 0 1 3.75 3.75 4 4 0 0 1-.004.19h5.843a4 4 0 0 1-.006-.19A3.75 3.75 0 0 1 50 46.06v-5.834a3.75 3.75 0 0 1-3.68-3.749 3.75 3.75 0 0 1 3.68-3.75zM.057 33.976H0v1.252l.06-.002h.01a1.25 1.25 0 0 1 1.25 1.25 1.25 1.25 0 0 1-1.25 1.25L0 37.724v1.25l.07.002a2.5 2.5 0 0 0 2.5-2.5 2.5 2.5 0 0 0-2.5-2.5zm49.943 0a2.5 2.5 0 0 0-2.43 2.5A2.5 2.5 0 0 0 50 38.975v-1.25a1.25 1.25 0 0 1-1.18-1.249A1.25 1.25 0 0 1 50 35.228zm-43.264.833a1.667 1.667 0 0 1 1.667 1.667 1.667 1.667 0 0 1-1.667 1.667 1.667 1.667 0 0 1-1.666-1.667 1.667 1.667 0 0 1 1.666-1.667m36.667 0a1.667 1.667 0 0 1 1.666 1.667 1.667 1.667 0 0 1-1.666 1.667 1.667 1.667 0 0 1-1.667-1.667 1.667 1.667 0 0 1 1.667-1.667m-32.667 2.667a1.667 1.667 0 0 1 1.667 1.667 1.667 1.667 0 0 1-1.667 1.666 1.667 1.667 0 0 1-1.666-1.666 1.667 1.667 0 0 1 1.666-1.667m28.667 0a1.667 1.667 0 0 1 1.666 1.667 1.667 1.667 0 0 1-1.666 1.666 1.667 1.667 0 0 1-1.667-1.666 1.667 1.667 0 0 1 1.667-1.667m-32.667 4a1.667 1.667 0 0 1 1.667 1.667 1.667 1.667 0 0 1-1.667 1.666 1.667 1.667 0 0 1-1.666-1.666 1.667 1.667 0 0 1 1.666-1.667m6.667 0a1.667 1.667 0 0 1 1.667 1.667 1.667 1.667 0 0 1-1.667 1.666 1.667 1.667 0 0 1-1.667-1.666 1.667 1.667 0 0 1 1.667-1.667m23.333 0a1.667 1.667 0 0 1 1.667 1.667 1.667 1.667 0 0 1-1.667 1.666 1.667 1.667 0 0 1-1.666-1.666 1.667 1.667 0 0 1 1.666-1.667m6.667 0a1.667 1.667 0 0 1 1.666 1.667 1.667 1.667 0 0 1-1.666 1.666 1.667 1.667 0 0 1-1.667-1.666 1.667 1.667 0 0 1 1.667-1.667M.057 47.309 0 47.31v1.251l.06-.002h.01a1.25 1.25 0 0 1 1.25 1.25 1 1 0 0 1-.015.19h1.257a3 3 0 0 0 .008-.19 2.5 2.5 0 0 0-2.5-2.5zm13.333 0a2.5 2.5 0 0 0-2.487 2.5 3 3 0 0 0 .007.19h1.257a1 1 0 0 1-.014-.19 1.25 1.25 0 0 1 1.24-1.25h.01a1.25 1.25 0 0 1 1.25 1.25 1 1 0 0 1-.015.19h1.258a3 3 0 0 0 .007-.19 2.5 2.5 0 0 0-2.5-2.5zm23.334 0a2.5 2.5 0 0 0-2.488 2.5 3 3 0 0 0 .007.19h1.258a1 1 0 0 1-.015-.19 1.25 1.25 0 0 1 1.24-1.25h.01a1.25 1.25 0 0 1 1.25 1.25 1 1 0 0 1-.015.19h1.258a3 3 0 0 0 .007-.19 2.5 2.5 0 0 0-2.5-2.5zM50 47.31a2.5 2.5 0 0 0-2.43 2.5 3 3 0 0 0 .007.19h1.257a1 1 0 0 1-.015-.19A1.25 1.25 0 0 1 50 48.56z'/%3E%3Cpath fill='%2300fbff' d='M25.07 11.893a1.667 1.667 0 0 0-1.667 1.666 1.667 1.667 0 0 0 1.667 1.667 1.667 1.667 0 0 0 1.666-1.667 1.667 1.667 0 0 0-1.666-1.666m0 4.583a1.667 1.667 0 0 0-1.667 1.667 1.667 1.667 0 0 0 1.667 1.666 1.667 1.667 0 0 0 1.666-1.666 1.667 1.667 0 0 0-1.666-1.667m-4.667 2a1.667 1.667 0 0 0-1.667 1.667 1.667 1.667 0 0 0 1.667 1.666 1.667 1.667 0 0 0 1.667-1.666 1.667 1.667 0 0 0-1.667-1.667m9.333 0a1.667 1.667 0 0 0-1.666 1.667 1.667 1.667 0 0 0 1.666 1.666 1.667 1.667 0 0 0 1.667-1.666 1.667 1.667 0 0 0-1.667-1.667M25.07 21.06a3.75 3.75 0 1 0 0 7.5 3.75 3.75 0 0 0 0-7.5m-.013 1.25h.013a2.5 2.5 0 1 1-.013 0m-11.237.834a1.667 1.667 0 0 0-1.667 1.666 1.667 1.667 0 0 0 1.667 1.667 1.667 1.667 0 0 0 1.666-1.667 1.667 1.667 0 0 0-1.666-1.666m4.583 0a1.667 1.667 0 0 0-1.667 1.666 1.667 1.667 0 0 0 1.667 1.667 1.667 1.667 0 0 0 1.667-1.667 1.667 1.667 0 0 0-1.667-1.666m13.333 0a1.667 1.667 0 1 0 0 3.333 1.667 1.667 0 0 0 0-3.333m4.584 0a1.667 1.667 0 0 0-1.667 1.666 1.667 1.667 0 0 0 1.667 1.667 1.667 1.667 0 0 0 1.666-1.667 1.667 1.667 0 0 0-1.666-1.666m-11.26.416a1.25 1.25 0 1 0 .02 2.5 1.25 1.25 0 0 0-.02-2.5m-4.657 4.25a1.667 1.667 0 0 0-1.667 1.667 1.667 1.667 0 0 0 1.667 1.667 1.667 1.667 0 0 0 1.667-1.667 1.667 1.667 0 0 0-1.667-1.667m9.333 0a1.667 1.667 0 0 0-1.666 1.667 1.667 1.667 0 0 0 1.666 1.667 1.667 1.667 0 0 0 1.667-1.667 1.667 1.667 0 0 0-1.667-1.667m-4.666 2a1.667 1.667 0 0 0-1.667 1.667 1.667 1.667 0 0 0 1.667 1.667 1.667 1.667 0 0 0 1.666-1.667 1.667 1.667 0 0 0-1.666-1.667m0 4.584a1.667 1.667 0 0 0-1.667 1.666 1.667 1.667 0 0 0 1.667 1.667 1.667 1.667 0 0 0 1.666-1.667 1.667 1.667 0 0 0-1.666-1.666'/%3E%3C/svg%3E");
+    background-position: 0px 0px;
+    background-size: 24px 24px;
+    background-repeat: repeat;
+  }
+
+  .corpo::before {
+    display: none;
+  }
+
+  .moldura {
+    padding: 0;
+    box-shadow: none;
+  }
+
+  .cabecalho {
+    display: flex !important;
+    flex-direction: row !important;
+    gap: 12px !important;
+    padding: 40px 48px !important;
+    margin-bottom: 28px !important;
+    animation: none !important;
+  }
+
+  .cabecalho h1::after {
+    display: none !important;
+    background-image: none !important;
+    animation: none !important;
+  }
+
+  .foto {
+    width: 145px !important;
+    height: 185px !important;
+  }
+
+  .contato {
+    display: grid !important;
+    grid-template-columns: repeat(2, 1fr) !important;
+    /* Mantém as duas colunas de contato */
+    gap: 8px 16px !important;
+    margin-top: 14px !important;
+  }
+
+  .contato li {
+    font-size: 10px !important;
+    white-space: nowrap !important;
+  }
+
+  /* Achata a linha na escala vetorial do PDF para garantir que fique ultrafina */
+  .info-principal h1+.cargo::after {
+    transform: translateY(0) scaleY(0.5) !important;
+  }
+
+  .secao {
+  opacity: 1;
+  /* Começa invisível e surge com a animação */
+  animation: none;
+}
+
+  .secao:last-child {
+    margin-bottom: 5000px;
+  }
+
+  .secao h2,
+  .item-topo,
+  .empresa {
+    page-break-after: avoid;
+  }
+
+  .habilidades {
+    page-break-inside: avoid;
+  }
+
+  /* Evita quebras dentro de itens, mas permite quando o item é longo */
+  .item {
+    page-break-inside: avoid;
+    margin-bottom: 16px;
+  }
+}

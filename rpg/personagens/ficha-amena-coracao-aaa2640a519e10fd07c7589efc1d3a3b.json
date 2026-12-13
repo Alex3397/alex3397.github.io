@@ -1,0 +1,272 @@
+{
+  "schemaVersion": 1,
+  "identificacao": {
+    "nome": "Amena coração ",
+    "nivel": "1",
+    "classe": "Boticária",
+    "subclasse": "Médico"
+  },
+  "atributos": {
+    "fisico": "6",
+    "mente": "4",
+    "emocao": "4"
+  },
+  "pericias": {
+    "acrobacia": "2",
+    "animais": "2",
+    "aptidao": "2",
+    "atletismo": "2",
+    "bruxaria": "6",
+    "carisma": "2",
+    "crime": "2",
+    "disciplina": "2",
+    "enganacao": "2",
+    "furtividade": "4",
+    "inspecionar": "2",
+    "intimidar": "2",
+    "intuicao": "4",
+    "luta": "4",
+    "medicina": "2",
+    "metalurgia": "2",
+    "percepcao": "2",
+    "pontaria": "2",
+    "sobrevivencia": "2",
+    "vigor": "2"
+  },
+  "recursos": {
+    "vida-atual": "26",
+    "vida-maxima": "26",
+    "determinacao-atual": "28",
+    "determinacao-maxima": "28",
+    "defesa": "0"
+  },
+  "dataLados": {
+    "acrobacia": 2,
+    "animais": 2,
+    "aptidao": 2,
+    "atletismo": 2,
+    "bruxaria": 6,
+    "carisma": 2,
+    "crime": 2,
+    "disciplina": 2,
+    "enganacao": 2,
+    "furtividade": 4,
+    "inspecionar": 2,
+    "intimidar": 2,
+    "intuicao": 4,
+    "luta": 4,
+    "medicina": 2,
+    "metalurgia": 2,
+    "percepcao": 2,
+    "pontaria": 2,
+    "sobrevivencia": 2,
+    "vigor": 2,
+    "fisico": 6,
+    "mente": 4,
+    "emocao": 4
+  },
+  "habilidades": [
+    {
+      "detalhes": {
+        "nome": "Eletricidade",
+        "descricao": "Choque fica a criatividade aí pra usar",
+        "isDano": true,
+        "isCura": true,
+        "quantidadeDadosDano": 3,
+        "quantidadeDadosCura": 3,
+        "tipoDados": "d20",
+        "bonusArmadura": 0,
+        "bonusDano": 5,
+        "bonusCura": 2,
+        "efeito": "10",
+        "duracao": "2 s ",
+        "resistencia": {
+          "teste": "Sobrevivência, furtividade, bruxaria",
+          "dificuldade": 5
+        },
+        "bonusPericia": {
+          "nome": "Bruxaria",
+          "bonus": 5
+        },
+        "bonusAtributo": {
+          "nome": "Mente",
+          "bonus": 5
+        },
+        "persistente": true,
+        "custo": 5
+      },
+      "nome": "Eletricidade",
+      "custo": "5",
+      "descricao": "Choque fica a criatividade aí pra usar"
+    },
+    {
+      "detalhes": {
+        "quantidadeDadosDano": 3,
+        "nome": "Chicote de cobre ",
+        "descricao": "Cobre é um bom condutor, amplia a potência do choque",
+        "isDano": true,
+        "isCura": false,
+        "quantidadeDadosCura": 0,
+        "tipoDados": "d20",
+        "bonusArmadura": 0,
+        "bonusDano": 0,
+        "bonusCura": 0,
+        "efeito": "Ampliação",
+        "duracao": "Instantâneo",
+        "resistencia": {
+          "teste": "",
+          "dificuldade": 0
+        },
+        "bonusPericia": {
+          "nome": "Bruxaria",
+          "bonus": 0
+        },
+        "bonusAtributo": {
+          "nome": "Mente",
+          "bonus": 0
+        },
+        "persistente": false,
+        "custo": 9
+      },
+      "nome": "Chicote de cobre ",
+      "custo": "9",
+      "descricao": "Cobre é um bom condutor, amplia a potência do choque"
+    },
+    {
+      "detalhes": {
+        "nome": "Rapidez",
+        "custo": 5,
+        "resistencia": {
+          "teste": "",
+          "dificuldade": 0
+        },
+        "descricao": "Melhora o desempenho 2 vezes mais",
+        "isDano": true,
+        "isCura": false,
+        "quantidadeDadosDano": 1,
+        "quantidadeDadosCura": 0,
+        "tipoDados": "d8",
+        "tipoDadosCura": "",
+        "bonusArmadura": 0,
+        "bonusDano": 0,
+        "bonusCura": 0,
+        "efeito": "",
+        "duracao": "Instantâneo",
+        "bonusPericia": {
+          "nome": "Aptidão",
+          "bonus": 2
+        },
+        "bonusAtributo": {
+          "nome": "",
+          "bonus": 0
+        }
+      },
+      "nome": "Rapidez",
+      "custo": "5",
+      "descricao": "Melhora o desempenho 2 vezes mais"
+    },
+    {
+      "detalhes": {
+        "nome": "Radar",
+        "custo": 5,
+        "resistencia": {
+          "teste": "",
+          "dificuldade": 0
+        },
+        "descricao": "Detecta a presença de seres vivos num raio de 2 km",
+        "isDano": true,
+        "isCura": false,
+        "quantidadeDadosDano": 1,
+        "quantidadeDadosCura": 0,
+        "tipoDados": "d10",
+        "tipoDadosCura": "",
+        "bonusArmadura": 0,
+        "bonusDano": 0,
+        "bonusCura": 0,
+        "efeito": "",
+        "duracao": "Até 3 rodadas",
+        "bonusPericia": {
+          "nome": "Metalurgia",
+          "bonus": 2
+        },
+        "bonusAtributo": {
+          "nome": "Emoção",
+          "bonus": 1
+        }
+      },
+      "nome": "Radar",
+      "custo": "5",
+      "descricao": "Detecta a presença de seres vivos num raio de 2 km"
+    }
+  ],
+  "equipamentos": {
+    "armas": [
+      {
+        "nome": "Lança do Vazio",
+        "descricao": "Arma que guarda o vazio entre as estrelas, estranhamente quente ao toque.",
+        "categoria": "Arma de projétil",
+        "pericia": "Pontaria",
+        "alcance": "Curto",
+        "dano": {
+          "dados": "2d6",
+          "tipo": "Contundente",
+          "bonus": 2
+        },
+        "propriedades": [
+          "Arremesso",
+          "Área",
+          "Rápida"
+        ],
+        "porcentagemRouboVida": 0,
+        "peso": 2
+      }
+    ],
+    "rituais": [
+      {
+        "nome": "Rajada Nebular",
+        "custo": 4,
+        "resistencia": {
+          "teste": "",
+          "dificuldade": 0
+        },
+        "descricao": "O personagem libera um casco rompido em uma rajada que fere tudo à frente.",
+        "isDano": true,
+        "isCura": false,
+        "quantidadeDadosDano": 1,
+        "quantidadeDadosCura": 0,
+        "tipoDados": "d12",
+        "tipoDadosCura": "",
+        "bonusArmadura": 0,
+        "bonusDano": 2,
+        "bonusCura": 0,
+        "efeito": "",
+        "duracao": "Lançamento instantâneo",
+        "bonusPericia": {
+          "nome": "Bruxaria",
+          "bonus": 2
+        },
+        "bonusAtributo": {
+          "nome": "Emoção",
+          "bonus": 1
+        }
+      }
+    ],
+    "armaduras": [],
+    "armaduraEquipada": null,
+    "defesaSemArmadura": ""
+  },
+  "inventario": {
+    "mochila": null,
+    "rig": null
+  },
+  "furtividadeGuardados": [],
+  "assimilacoes": {
+    "cartas": []
+  },
+  "retrato": "imagens/personagens/amena-coracao-55007c495c79d44d857e5d7ad9d8f7f50f7f20bd3cfc58517abf127f3f3369de.png",
+  "fundo": null,
+  "origemRepositorio": {
+    "pasta": "Personagens",
+    "arquivo": "ficha-amena-coracao-aaa2640a519e10fd07c7589efc1d3a3b.json"
+  }
+}

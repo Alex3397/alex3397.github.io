@@ -1,0 +1,27 @@
+{
+  "nome": "Circulo de Raízes",
+  "custo": 3,
+  "resistencia": {
+    "teste": "Vigor",
+    "dificuldade": 12
+  },
+  "descricao": "Desenha um sigilo no solo fazendo as raízes e vinhas brotarem. Prende e estrangula inimigos enquanto o ritual estiver ativo",
+  "isDano": true,
+  "isCura": false,
+  "quantidadeDadosDano": 3,
+  "quantidadeDadosCura": 0,
+  "tipoDados": "d8",
+  "bonusArmadura": 0,
+  "bonusDano": 4,
+  "bonusCura": 0,
+  "efeito": "Prende e causa dano contínuo a inimigos",
+  "duracao": "Enquanto o ritual estiver ativo",
+  "bonusPericia": {
+    "nome": "Bruxaria",
+    "bonus": 2
+  },
+  "bonusAtributo": {
+    "nome": "Mente",
+    "bonus": 2
+  }
+}

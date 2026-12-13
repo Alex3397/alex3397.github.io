@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/png" sizes="64x64" href="../favicons/rpg/favicon.png">
+  <link rel="icon" type="image/svg+xml" href="../favicons/rpg/favicon.svg">
+  <title>Escolher Ficha de RPG</title>
+  <link rel="stylesheet" href="../css/styles.css?v=18">
+  <link rel="stylesheet" href="../css/ficha-rpg.css?v=112">
+  <link rel="stylesheet" href="../css/menu-ficha.css?v=13">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=New+Rocker&display=swap" rel="stylesheet">
+</head>
+<body class="corpo pagina-menu-ficha">
+  <main class="moldura ficha-moldura menu-ficha-moldura">
+    <div class="ficha-cv menu-ficha-cv">
+      <div class="controle-tela-cheia-menu-ficha">
+        <button class="botao-ficha botao-tela-cheia" type="button" aria-pressed="false">Tela cheia</button>
+        <p class="status-tela-cheia" role="status" hidden></p>
+      </div>
+      <header class="menu-ficha-cabecalho">
+        <h1 id="titulo-menu-ficha">Como você quer continuar?</h1>
+      </header>
+
+      <nav class="menu-ficha-opcoes" aria-label="Escolha o tipo de ficha">
+        <a class="menu-ficha-opcao" href="ficha-rpg-editavel.html">
+          <strong>Criar personagem</strong>
+          <span>Monte e edite uma ficha de personagem.</span>
+          <span class="menu-ficha-acao">Abrir ficha editável <span aria-hidden="true">→</span></span>
+        </a>
+        <button class="menu-ficha-opcao" type="button" id="abrir-selecao-personagem">
+          <strong>Sou jogador</strong>
+          <span>Acesse a ficha para acompanhar seu personagem durante o jogo.</span>
+          <span class="menu-ficha-acao">Abrir ficha jogável <span aria-hidden="true">→</span></span>
+        </button>
+        <a class="menu-ficha-opcao" id="criar-npc" href="ficha-rpg-editavel.html?tipo=npc" hidden>
+          <strong>Criar NPC</strong>
+          <span>Monte e edite uma ficha de NPC.</span>
+          <span class="menu-ficha-acao">Abrir ficha editável <span aria-hidden="true">→</span></span>
+        </a>
+        <button class="menu-ficha-opcao" type="button" id="abrir-selecao-npc" hidden>
+          <strong>Sou mestre</strong>
+          <span>Acesse as fichas dos NPCs para acompanhar a partida.</span>
+          <span class="menu-ficha-acao">Abrir fichas de NPCs <span aria-hidden="true">→</span></span>
+        </button>
+        <a class="menu-ficha-opcao" id="abrir-catalogo-mestre" href="catalogo-mestre.html" hidden>
+          <strong>Catálogo do mestre</strong>
+          <span>Crie e publique equipamentos, rituais e outros recursos.</span>
+          <span class="menu-ficha-acao">Abrir catálogo <span aria-hidden="true">→</span></span>
+        </a>
+        <a class="menu-ficha-opcao" id="abrir-bestiario" href="bestiario.html" hidden>
+          <strong>Bestiário</strong>
+          <span>Consulte e crie ameaças para suas aventuras.</span>
+          <span class="menu-ficha-acao">Abrir bestiário <span aria-hidden="true">→</span></span>
+        </a>
+        <a class="menu-ficha-opcao menu-ficha-opcao-localizacoes" href="localizacoes.html">
+          <strong>Localizações</strong>
+          <span>Explore os cenários das suas aventuras.</span>
+          <span class="menu-ficha-acao">Abrir localizações <span aria-hidden="true">→</span></span>
+        </a>
+      </nav>
+    </div>
+  </main>
+  <dialog class="menu-ficha-dialog" aria-labelledby="titulo-selecao-personagem">
+    <div class="menu-ficha-dialog-conteudo">
+      <button class="menu-ficha-dialog-fechar" type="button" aria-label="Fechar seleção" data-fechar-dialog>×</button>
+      <p class="menu-ficha-etiqueta" id="modo-selecao-personagem">Modo jogador</p>
+      <h2 id="titulo-selecao-personagem">Escolha seu personagem</h2>
+      <p class="menu-ficha-dialog-descricao">Selecione uma ficha deste navegador ou do repositório. A sincronização é opcional e ativada nas ações da ficha; exporte backups para protegê-las.</p>
+      <label class="menu-ficha-select-label" for="lista-personagens">Personagem</label>
+      <select id="lista-personagens" disabled>
+        <option value="">Carregando personagens...</option>
+      </select>
+      <p class="menu-ficha-dialog-status" role="status" aria-live="polite" tabindex="0"></p>
+      <button class="menu-ficha-dialog-retry" type="button" hidden>Tentar novamente</button>
+      <div class="menu-ficha-dialog-acoes">
+        <button class="menu-ficha-dialog-cancelar" type="button" data-fechar-dialog>Cancelar</button>
+        <button class="menu-ficha-dialog-confirmar" type="button" id="confirmar-selecao-personagem" disabled>Abrir ficha</button>
+      </div>
+    </div>
+  </dialog>
+  <!-- A ordem importa: o menu usa armazenamento, símbolos e repositório inicializados pelos scripts anteriores. -->
+  <script src="../scripts/moldura-simbolos.js?v=5" defer></script>
+  <script src="../scripts/tela-cheia.js?v=2" defer></script>
+  <script src="../scripts/armazenamento-fichas.js?v=5" defer></script>
+  <script src="../scripts/simbolos-popups.js?v=13" defer></script>
+  <script src="../scripts/repositorio-fichas.js?v=7" defer></script>
+  <script src="../scripts/menu-ficha.js?v=11" defer></script>
+  <script src="../scripts/voltar.js?v=2"></script>
+  <script src="../scripts/offline.js?v=4" defer></script>
+</body>
+</html>

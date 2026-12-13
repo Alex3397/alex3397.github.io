@@ -1,0 +1,9 @@
+{
+  "nome": "Pergaminho / Grimório Selado",
+  "descricao": "Permite conjurar um ritual específico sem tê-lo aprendido ou serve como pista.",
+  "categoria": "ritualistico",
+  "empilhavel": false,
+  "peso": 1,
+  "largura": 1,
+  "altura": 2
+}

@@ -1,0 +1,19 @@
+{
+  "nome": "Atlant Armour Titan Aramid helmet (Rudiarius)",
+  "descricao": "Classe máxima de Tarkov: 4. Proteção: Head top, Nape, Face, Ears, Jaws.",
+  "categoria": "Armadura normal",
+  "slot": "cabeca",
+  "categoriaPeso": "normal",
+  "bonusPericias": 0,
+  "equipada": false,
+  "reducaoDano": 20,
+  "caracteristicas": [],
+  "penalidades": [
+    "Tarkov (informativo): giro -1%",
+    "Tarkov (informativo): ergonomia -3%"
+  ],
+  "peso": 3.42,
+  "largura": 2,
+  "altura": 2,
+  "imagem": "imagens/armadura/capacetes/Capacete (3).png"
+}

@@ -1,0 +1,27 @@
+{
+  "nome": "Golpe de Bigorna",
+  "custo": 5,
+  "resistencia": {
+    "teste": "Físico",
+    "dificuldade": 12
+  },
+  "descricao": "Você desfere um ataque pesado com duas mãos. Se acertar, o alvo sofre dano extra e precisa passar em um teste de Físico para não ser derribado",
+  "isDano": true,
+  "isCura": false,
+  "quantidadeDadosDano": 2,
+  "quantidadeDadosCura": 0,
+  "tipoDados": "d10",
+  "bonusArmadura": 0,
+  "bonusDano": 5,
+  "bonusCura": 0,
+  "efeito": "Causa dano e pode derribar o alvo",
+  "duracao": "Instantâneo",
+  "bonusPericia": {
+    "nome": "Luta",
+    "bonus": 2
+  },
+  "bonusAtributo": {
+    "nome": "Físico",
+    "bonus": 2
+  }
+}
