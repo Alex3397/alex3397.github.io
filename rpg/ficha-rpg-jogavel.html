@@ -287,11 +287,11 @@
   <script src="../scripts/furtividade-guardados.js?v=1"></script>
   <script src="../scripts/assimilacoes-catalogo.js?v=2"></script>
   <script src="../scripts/assimilacoes-arte.js?v=1"></script>
-  <script src="../scripts/assimilacoes-ficha.js?v=9"></script>
+  <script src="../scripts/assimilacoes-ficha.js?v=10"></script>
   <script src="../scripts/equipamentos-ficha.js?v=27"></script>
   <script src="../scripts/inventario-ficha.js?v=13"></script>
   <script src="../scripts/interface-inventario.js?v=21"></script>
-  <script src="../scripts/progressao-ficha.js?v=24"></script>
+  <script src="../scripts/progressao-ficha.js?v=25"></script>
   <script src="../scripts/progressao-classes.js?v=11"></script>
   <script src="../scripts/repositorio-fichas.js?v=7"></script>
   <script src="../scripts/sincronizacao-fichas.js?v=23"></script>
@@ -1109,7 +1109,7 @@
       raiz: document.body,
       atual: formFicha.querySelector('[name="determinacao-atual"]'),
       maximo: formFicha.querySelector('[name="determinacao-maxima"]'),
-      aoAlterar: agendarSalvamentoFicha,
+      aoAlterar: () => { progressao.recalcularRecursos(); agendarSalvamentoFicha(); },
       carregada: () => fichaCarregada,
       fontes: () => ["emocao", "aptidao"].map((nome) => {
         const botao = formFicha.querySelector(`[name="${nome}"]`);
@@ -1335,6 +1335,7 @@
       atualizarDado: atualizarValorDado,
       coletarDados: coletarDadosFicha,
       aoDiminuirNivel: () => { verificacaoNivel += 1; },
+      bonusVida: () => assimilacoesFicha.efeitos(assimilacoes.coletar()).vida,
       agendarSalvamento: agendarSalvamentoFicha,
       mostrarStatus: mostrarStatusFicha,
       atualizarRecursos: () => { ajustarLargurasValoresRecursos(); indicadoresEstado.atualizar(); }
@@ -1391,7 +1392,7 @@
   <script src="../scripts/dado-3d.js?v=15"></script>
   <script src="../scripts/visualizacao-progressao.js?v=4"></script>
   <script src="../scripts/ajuda-caracteristicas.js?v=2"></script>
-  <script src="../scripts/rolagem-dados.js?v=31"></script>
+  <script src="../scripts/rolagem-dados.js?v=32"></script>
   <script src="../scripts/offline.js?v=4"></script>
 </body>
 </html>

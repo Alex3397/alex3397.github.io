@@ -72,3 +72,4 @@ O nível sobe de 1 em 1. Os passos de atributo e perícia seguem o item 2, e Vid
 
 - **Gatilho:** o teste de Assimilação é oferecido quando a Determinação restante cai de mais de 5% para 5% ou menos do máximo.
 - **Níveis das cartas:** cada carta tem 5 níveis. Toda carta ganha sobe 1 nível: uma carta nova começa no nível 1 e uma carta já possuída ganha +1 nível, até o nível 5. Não há seleção manual de níveis; os níveis desbloqueados aparecem destacados no verso da carta.
+- **Efeitos numéricos:** o texto do nível mais alto de cada carta aplica `±N` às perícias citadas (somado uma vez ao resultado do teste, dobrado em crítico) e `±N de Vida máxima` à Vida (item 3). Fonte: `assimilacoesFicha.efeitos`.

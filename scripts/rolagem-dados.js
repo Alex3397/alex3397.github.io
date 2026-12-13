@@ -465,9 +465,11 @@
     try {
       const carga = inventario.coletar();
       const armaduras = equipamentos.coletar();
+      const efeitosAssimilacoes = assimilacoesFicha.efeitos(assimilacoes.coletar());
       dados.forEach((dado) => {
         dado.lados = inventarioFicha.dadoComPenalidade(dado.lados, dado.nome, carga, armaduras);
         dado.bonusArmadura = inventarioFicha.bonusArmadura(dado.nome, armaduras, carga.rig);
+        dado.bonusAssimilacao = efeitosAssimilacoes.pericias[dado.nome.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()] || 0;
       });
     } catch (erro) {
       mostrarErro(`Não foi possível aplicar a carga do inventário: ${erro.message}`);
@@ -549,6 +551,9 @@
       }));
       dados.filter((dado) => dado.bonusArmadura).forEach((dado) => {
         parcelasBonus.push({ nome: `Armadura (${dado.nome})`, valor: dado.bonusArmadura });
+      });
+      dados.filter((dado) => dado.bonusAssimilacao).forEach((dado) => {
+        parcelasBonus.push({ nome: `Assimilações (${dado.nome})`, valor: dado.bonusAssimilacao });
       });
       const total = criarTotal("Resultado do teste", "total-teste");
       const maiorPasso = Math.max(...dados.map((dado) => dado.lados));
