@@ -37,6 +37,7 @@ test("acervo inicial tem identificadores sem prefixos de sistema", () => {
   assert.ok(inicial.every((item) => !/^(?:ordem|lancer)-/.test(item.id)));
   assert.ok(inicial.every((item) => !/\/(?:ordem|lancer)-/.test(item.imagem)));
   assert.ok(inicial.every((item) => !("sistema" in item)));
+  assert.ok(inicial.every((item) => !("estatisticas" in item) && !("classe" in item) && !("subclasse" in item)));
   assert.throws(() => bestiario.validar([...inicial, inicial[0]]), /duplicado/);
 });
 
@@ -58,6 +59,22 @@ test("normaliza criaturas antigas e gera IDs por nome sem colisões", () => {
   assert.equal(bestiario.novoId("Vigia de Cinzas", inicial), "vigia-de-cinzas-2");
   assert.equal(bestiario.novoId("Nome alterado", inicial, id), id);
   assert.throws(() => bestiario.novoId("!!!", []), /letras ou números/);
+});
+
+test("valida a ficha da criatura: nível, PV e armadura manuais, perícias reduzidas e habilidades", () => {
+  const base = inicial[0];
+  assert.deepEqual(Object.keys(base.pericias), bestiario.pericias);
+  assert.equal(bestiario.pericias.length, 7);
+  const invalidar = (alteracao) => assert.throws(() => bestiario.validar([{ ...base, ...alteracao }]), /inválida/);
+  invalidar({ nivel: 0 });
+  invalidar({ vida: -1 });
+  invalidar({ armadura: 1.5 });
+  invalidar({ pericias: { ...base.pericias, intimidar: 4 } });
+  invalidar({ atributos: { ...base.atributos, fisico: 5 } });
+  invalidar({ habilidades: [{ nome: "", custo: "", descricao: "" }] });
+  invalidar({ fraqueza: 3 });
+  assert.doesNotThrow(() => bestiario.validar([{ ...base, fraqueza: "Fogo" }]));
+  assert.doesNotThrow(() => bestiario.validar([{ ...base, habilidades: [] }]));
 });
 
 test("imagens são opcionais e aceitam caminhos locais ou URLs HTTPS", () => {

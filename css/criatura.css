@@ -1,0 +1,141 @@
+/* Aura ameaçadora: o script troca as cores pela paleta da imagem e ajusta a intensidade pelo nível. */
+.ficha-pagina .ficha-moldura.ficha-criatura {
+  --tema-classe: 196, 18, 34;
+  --tema-subclasse: 255, 74, 24;
+  --tema-escuro-classe: 34, 0, 6;
+  --tema-sigilo-contraste: 255, 74, 24;
+  --filtro-classe: brightness(0) saturate(100%) invert(14%) sepia(96%) saturate(5800%) hue-rotate(350deg) brightness(95%) contrast(110%);
+  --filtro-subclasse: brightness(0) saturate(100%) invert(45%) sepia(90%) saturate(2800%) hue-rotate(350deg) brightness(105%) contrast(105%);
+}
+
+.ficha-criatura .cartao-ficha {
+  --intensidade-aura: 0.6;
+}
+
+/* Agressiva: respingos de sangue e garras caóticas, mais rápidos e opacos, e um brilho que pulsa. */
+.ficha-criatura .com-retrato .envoltoria-retrato::before {
+  -webkit-mask-image: url("../rpg/imagens/rituais/aura-carnificina.svg?v=2");
+  mask-image: url("../rpg/imagens/rituais/aura-carnificina.svg?v=2");
+}
+
+.ficha-criatura .com-retrato .envoltoria-retrato::after {
+  -webkit-mask-image: url("../rpg/imagens/rituais/aura-garras.svg?v=2");
+  mask-image: url("../rpg/imagens/rituais/aura-garras.svg?v=2");
+}
+
+.ficha-criatura.com-retrato .envoltoria-retrato::before,
+.ficha-criatura .com-retrato .envoltoria-retrato::before {
+  opacity: calc(0.95 * var(--intensidade-aura, 0));
+  animation-duration: 2.8s;
+}
+
+.ficha-criatura.com-retrato .envoltoria-retrato::after,
+.ficha-criatura .com-retrato .envoltoria-retrato::after {
+  opacity: calc(1 * var(--intensidade-aura, 0));
+  animation-duration: 3.6s;
+}
+
+.ficha-criatura .preview-retrato {
+  animation: pulso-ameaca 1.8s ease-in-out infinite alternate;
+}
+
+@keyframes pulso-ameaca {
+  from { filter: var(--sombra-retrato) brightness(0.95); }
+  to { filter: var(--sombra-retrato) brightness(1.18) saturate(1.25); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ficha-criatura .preview-retrato,
+  .ficha-criatura .envoltoria-retrato::before,
+  .ficha-criatura .envoltoria-retrato::after { animation: none; }
+}
+
+.ficha-criatura .voltar-bestiario {
+  display: inline-block;
+  text-decoration: none;
+}
+
+.ficha-criatura .descricao-criatura {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0 0;
+}
+
+.ficha-criatura .descricao-criatura span {
+  color: #ffffff;
+  font-family: "New Rocker", Georgia, "Times New Roman", serif;
+  font-size: 22px;
+  text-shadow: 0 0 8px var(--tema-principal, #ff4a2e);
+}
+
+.ficha-criatura .descricao-criatura textarea {
+  width: 100%;
+  min-height: 5em;
+  padding: 10px 12px;
+  border: 1px solid var(--tema-principal, #ff4a2e);
+  border-radius: 6px;
+  outline: none;
+  color: #f3efe8;
+  background: rgba(10, 8, 10, 0.72);
+  box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.55);
+  font: inherit;
+  line-height: 1.45;
+  resize: vertical;
+}
+
+.ficha-criatura .descricao-criatura textarea:focus {
+  box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.55), 0 0 0 2px rgba(255, 74, 46, 0.3);
+}
+
+.ficha-criatura .acoes-habilidade {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ficha-criatura .configuracao-catalogo {
+  margin-top: 10px;
+}
+
+.ficha-criatura .configuracao-catalogo input {
+  width: 100%;
+}
+
+.status-ficha[data-tipo="erro"] {
+  color: #ff8a8a;
+}
+
+.ficha-criatura .metadado-nivel input {
+  width: 5ch;
+  max-width: 5ch !important;
+  padding: 6px 0;
+  text-align: center;
+}
+
+/* Valores borrados até serem revelados; a aura só aparece quando o nível é revelado, como nos NPCs. */
+.ficha-npc-valores-ocultos .ficha-criatura :is(
+  .metadado-nivel input,
+  .nome-habilidade input,
+  .custo-habilidade input,
+  .descricao-criatura textarea
+):not(.valor-npc-revelado) {
+  --cor-texto-borrao: #f7f5ef;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 0 7px var(--cor-texto-borrao);
+  caret-color: transparent;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.ficha-npc-valores-ocultos .ficha-criatura :is(.nome-habilidade input, .custo-habilidade input):not(.valor-npc-revelado) {
+  --cor-texto-borrao: #17191a;
+}
+
+.ficha-npc-valores-ocultos .ficha-criatura :is(.nome-habilidade input, .custo-habilidade input, .descricao-criatura textarea):not(.valor-npc-revelado)::placeholder {
+  color: transparent;
+}
+
+.ficha-npc-valores-ocultos .ficha-criatura .cartao-ficha:has(.metadado-nivel input.valor-npc-revelado) {
+  --intensidade-aura: var(--aura-nivel, 0.6) !important;
+}
