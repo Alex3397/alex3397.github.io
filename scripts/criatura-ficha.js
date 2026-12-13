@@ -167,8 +167,7 @@
   function atualizarLinks() {
     const alvo = criaturaAtual ? `criatura.html?id=${encodeURIComponent(criaturaAtual.id)}` : "bestiario.html";
     if (voltarFicha) voltarFicha.href = alvo;
-    const editar = $(".editar-ficha");
-    if (editar && criaturaAtual) editar.href = `criatura-editar.html?id=${encodeURIComponent(criaturaAtual.id)}`;
+    if (criaturaAtual) document.querySelectorAll(".editar-ficha").forEach((editar) => { editar.href = `criatura-editar.html?id=${encodeURIComponent(criaturaAtual.id)}`; });
   }
 
   // Na leitura nada pode ser selecionado nem abrir o menu de texto do celular.
