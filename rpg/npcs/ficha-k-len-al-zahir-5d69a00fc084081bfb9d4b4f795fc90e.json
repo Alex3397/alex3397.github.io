@@ -172,8 +172,21 @@
         "efeito": "Você se dissolve em brumas e fumaça por meio das marcas/tatuagens do seu corpo e reaparece instantaneamente em outro ponto dentro do alcance visual ou da cena, sem provocar ataques de oportunidade.",
         "duracao": "Instantânea",
         "bonusPericia": {
-          "nome": "Furtividade"
-        }
+          "nome": "Furtividade",
+          "bonus": 6
+        },
+        "bonusAtributo": {
+          "nome": "Emoção",
+          "bonus": 6
+        },
+        "isDano": false,
+        "isCura": false,
+        "tipoDados": "",
+        "resistencia": {
+          "teste": "",
+          "dificuldade": 0
+        },
+        "persistente": false
       },
       "nome": "",
       "custo": "",
