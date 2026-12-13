@@ -23,12 +23,23 @@ test("valida o estado persistido", () => {
   assert.equal(assimilacoes.valido({ cartas: [carta, carta] }), false);
 });
 
-test("o limiar de 50% de Determinação é atingido ao cruzar a metade gasta", () => {
-  assert.equal(assimilacoes.limiarAtingido(10, 6, 10), false);
-  assert.equal(assimilacoes.limiarAtingido(10, 5, 10), true);
-  assert.equal(assimilacoes.limiarAtingido(5, 3, 10), false);
-  assert.equal(assimilacoes.limiarAtingido(6, 4, 10), true);
-  assert.equal(assimilacoes.limiarAtingido(3, 8, 10), false);
+test("o limiar é atingido ao cruzar para 5% ou menos da Determinação", () => {
+  assert.equal(assimilacoes.limiarAtingido(100, 6, 100), false);
+  assert.equal(assimilacoes.limiarAtingido(100, 5, 100), true);
+  assert.equal(assimilacoes.limiarAtingido(5, 2, 100), false);
+  assert.equal(assimilacoes.limiarAtingido(6, 1, 100), true);
+  assert.equal(assimilacoes.limiarAtingido(3, 8, 100), false);
+});
+
+test("cartas ganhas sobem um nível por vez até o máximo", () => {
+  const id = catalogo.CARTAS[0].id;
+  let estado = assimilacoes.adicionar(assimilacoes.vazio(), id);
+  assert.deepEqual(estado.cartas[0].niveis, [1]);
+  estado = assimilacoes.subirNivel(estado, id);
+  assert.deepEqual(estado.cartas[0].niveis, [1, 2]);
+  for (let i = 0; i < 6; i += 1) estado = assimilacoes.subirNivel(estado, id);
+  assert.deepEqual(estado.cartas[0].niveis, [1, 2, 3, 4, 5]);
+  assert.throws(() => assimilacoes.subirNivel(assimilacoes.vazio(), id));
 });
 
 test("classifica cada dado como baixo, médio ou alto pela posição no dado", () => {

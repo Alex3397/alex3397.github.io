@@ -7,8 +7,8 @@
   <link rel="icon" type="image/svg+xml" href="../favicons/rpg/favicon.svg">
   <title>Ficha de Personagem Jogável | RPG</title>
   <link rel="stylesheet" href="../css/styles.css?v=18">
-  <link rel="stylesheet" href="../css/ficha-rpg.css?v=107">
-  <link rel="stylesheet" href="../css/assimilacoes.css?v=4">
+  <link rel="stylesheet" href="../css/ficha-rpg.css?v=108">
+  <link rel="stylesheet" href="../css/assimilacoes.css?v=7">
   <link rel="stylesheet" href="../css/inventario-ficha.css?v=20">
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -129,7 +129,6 @@
               </div>
               <div class="recurso recurso-defesa">
                 <output class="valor-recurso" name="defesa" aria-label="Defesa"></output>
-                <span class="bonus-defesa-habilidades" hidden></span>
                 <button class="rolar-armadura" type="button" aria-label="Rolar dados da armadura" title="Rolar dados da armadura">
                   <svg class="icone-recurso" viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/>
@@ -288,7 +287,7 @@
   <script src="../scripts/furtividade-guardados.js?v=1"></script>
   <script src="../scripts/assimilacoes-catalogo.js?v=2"></script>
   <script src="../scripts/assimilacoes-arte.js?v=1"></script>
-  <script src="../scripts/assimilacoes-ficha.js?v=8"></script>
+  <script src="../scripts/assimilacoes-ficha.js?v=9"></script>
   <script src="../scripts/equipamentos-ficha.js?v=27"></script>
   <script src="../scripts/inventario-ficha.js?v=13"></script>
   <script src="../scripts/interface-inventario.js?v=21"></script>
@@ -744,24 +743,26 @@
       });
     }
 
-    // A Defesa guardada na ficha é a base; o bônus das habilidades ativas é exibido à parte e nunca persistido.
+    // O valor lido e salvo (value) é a Defesa base; o texto exibido soma o bônus de armadura das habilidades ativas.
+    const campoDefesa = formFicha.querySelector('[name="defesa"]');
+    let defesaBase = campoDefesa.value;
     function atualizarBonusDefesaHabilidades() {
-      const emblema = formFicha.querySelector(".bonus-defesa-habilidades");
-      const defesa = formFicha.querySelector('[name="defesa"]');
-      const bonus = interfaceHabilidades.bonusArmaduraAtivas();
-      emblema.hidden = bonus === 0;
-      emblema.textContent = `+${bonus}`;
-      const total = (Number(defesa.value) || 0) + bonus;
-      const descricao = `Bônus de armadura das habilidades ativas: ${bonus}. Defesa total: ${total}.`;
-      emblema.title = descricao;
-      emblema.setAttribute("aria-label", descricao);
+      const total = (Number(defesaBase) || 0) + interfaceHabilidades.bonusArmaduraAtivas();
+      campoDefesa.textContent = defesaBase === "" ? "" : String(total);
     }
+    Object.defineProperty(campoDefesa, "value", {
+      get: () => defesaBase,
+      set: (valor) => {
+        defesaBase = String(valor);
+        atualizarBonusDefesaHabilidades();
+      }
+    });
 
     function ajustarLargurasValoresRecursos() {
       atualizarBonusDefesaHabilidades();
       formFicha.querySelectorAll(".valores-recurso .valor-recurso").forEach((input) => {
         medidorTexto.font = getComputedStyle(input).font;
-        const larguraTexto = medidorTexto.measureText(input.value || "00").width;
+        const larguraTexto = medidorTexto.measureText(input.textContent || input.value || "00").width;
         input.style.width = `${larguraTexto + 2}px`;
       });
     }
