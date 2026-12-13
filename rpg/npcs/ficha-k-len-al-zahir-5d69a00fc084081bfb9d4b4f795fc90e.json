@@ -163,7 +163,7 @@
     {
       "detalhes": {
         "quantidadeDadosDano": 0,
-        "nome": "",
+        "nome": "Passo das brumas",
         "descricao": "",
         "quantidadeDadosCura": 0,
         "bonusArmadura": 5,
@@ -188,8 +188,8 @@
         },
         "persistente": false
       },
-      "nome": "",
-      "custo": "",
+      "nome": "Passo das brumas",
+      "custo": "4 pd",
       "descricao": ""
     }
   ],
