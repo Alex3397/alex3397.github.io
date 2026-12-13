@@ -37,6 +37,7 @@
   let criaturaAtual = null;
   let ocupado = false;
   let contadorHabilidades = 0;
+  const interfaceHabilidades = criarInterfaceHabilidades(listaHabilidades, !editor);
 
   function mostrar(mensagem, tipo = "info") {
     status.textContent = mensagem;
@@ -116,6 +117,12 @@
     );
     const texto = campoHabilidade("descricao-poder", `Descrição da habilidade ${numero}`, `descricao-habilidade-${numero}`, "Descrição da habilidade...", "textarea");
     poder.append(titulo, texto);
+    if (editor) {
+      const acoes = document.createElement("div");
+      acoes.className = "acoes-habilidade";
+      poder.append(acoes);
+    }
+    interfaceHabilidades.preparar(poder);
     poder.querySelector(".nome-habilidade input").value = dados.nome;
     poder.querySelector(".custo-habilidade input").value = dados.custo;
     poder.querySelector(".descricao-poder textarea").value = dados.descricao;
@@ -126,7 +133,8 @@
     return {
       nome: poder.querySelector(".nome-habilidade input").value.trim(),
       custo: poder.querySelector(".custo-habilidade input").value.trim(),
-      descricao: poder.querySelector(".descricao-poder textarea").value.trim()
+      descricao: poder.querySelector(".descricao-poder textarea").value.trim(),
+      ...(({ detalhes }) => (detalhes ? { detalhes } : {}))(interfaceHabilidades.coletar(poder))
     };
   }
 
@@ -381,7 +389,9 @@
       formulario.elements[campo].value = (criatura.atributos[campo] ?? criatura.pericias[campo]);
       normalizarDado(formulario.elements[campo]);
     }
-    listaHabilidades.replaceChildren(...criatura.habilidades.map(criarHabilidade));
+    const poderes = criatura.habilidades.map(criarHabilidade);
+    listaHabilidades.replaceChildren(...poderes);
+    poderes.forEach((poder, indice) => interfaceHabilidades.carregar(poder, criatura.habilidades[indice]));
     atualizarImagem();
     atualizarAura();
     ajustarCampos();
@@ -536,10 +546,13 @@
     moldurasRetrato.addEventListener("pointerleave", pressao.cancelar);
   }
 
-  // Toque rápido rola o dado; segurar entra no modo de seleção para rolar vários juntos.
+  // Toque rápido rola o dado; segurar entra no modo de seleção para rolar vários dados e habilidades juntos.
   function ativarRolagem() {
     const selecionados = new Set();
+    const habilidadesSelecionadas = new Set();
+    const consultas = new Set();
     let modoSelecao = false;
+    let cliqueSuprimido = null;
     const painel = document.createElement("aside");
     painel.className = "painel-rolagem painel-rolagem-criatura";
     painel.setAttribute("aria-label", "Resultado dos dados");
@@ -552,56 +565,58 @@
     areaDados.className = "area-animacao-dados";
     areaDados.setAttribute("aria-hidden", "true");
     areaDados.hidden = true;
-    let cancelarAnimacao = null;
     const animar = !matchMedia("(prefers-reduced-motion: reduce)").matches;
     const barra = document.createElement("div");
     barra.className = "acoes-selecao-criatura";
     barra.hidden = true;
-    barra.innerHTML = `<p class="dica-selecao">Toque nos dados para marcar ou desmarcar. Depois, toque em Rolar selecionados.</p>
+    barra.innerHTML = `<p class="dica-selecao">Toque nos dados e nas habilidades para marcar ou desmarcar. Depois, toque em Rolar selecionados.</p>
       <span class="contagem-selecao-criatura"></span>
       <span><button type="button" class="botao-ficha rolar-selecionados-criatura">Rolar selecionados</button>
       <button type="button" class="botao-ficha cancelar-selecao-criatura">Cancelar</button></span>`;
     document.body.append(areaDados, painel, barra);
     const contagem = barra.querySelector(".contagem-selecao-criatura");
     const botaoRolar = barra.querySelector(".rolar-selecionados-criatura");
+    const rolagem = criaturaRolagem.criar({ formulario, corpo, interfaceHabilidades, painel, resultado, areaDados, animacao: () => animar });
     const dadosDa = (dado) => dado.querySelector(".dado-valor");
-    const rotulo = (dado) => dadosDa(dado).getAttribute("aria-label").replace(/^Valor de /, "");
-    const sortear = (lados) => Math.floor(crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32 * lados) + 1;
-    const oculto = (dado) => corpo.classList.contains("ficha-npc-valores-ocultos") && !dadosDa(dado).classList.contains("valor-npc-revelado");
 
+    function destacarBonus() {
+      const nomes = new Set();
+      habilidadesSelecionadas.forEach((poder) => {
+        const detalhes = interfaceHabilidades.detalhesParaRolagem(poder);
+        if (!detalhes) return;
+        const efetiva = progressaoClasses.habilidade(poder.querySelector(".nome-habilidade input").value.trim(), "", "",
+          progressaoFicha.nivelValido(formulario.elements.nivel.value) ? formulario.elements.nivel.value : 1, { ...detalhes });
+        ["bonusPericia", "bonusAtributo"].forEach((campo) => {
+          const bonus = efetiva && efetiva[campo];
+          if (bonus && Number(bonus.bonus) > 0) String(bonus.nome || "").split(/\s+ou\s+/i).forEach((nome) => nomes.add(habilidadesFicha.normalizarNome(nome)));
+        });
+      });
+      formulario.querySelectorAll(".pericia, .atributo").forEach((linha) => {
+        linha.classList.toggle("bonus-habilidade-destacado", nomes.has(habilidadesFicha.normalizarNome(rolagem.rotuloDado(linha.querySelector(".dado-pericia")))));
+      });
+    }
     function atualizar() {
       barra.hidden = !modoSelecao;
-      contagem.textContent = `${selecionados.size} dado(s) selecionado(s)`;
-      botaoRolar.disabled = selecionados.size === 0;
+      contagem.textContent = `${selecionados.size} dado(s) e ${habilidadesSelecionadas.size} habilidade(s) selecionado(s)`;
+      botaoRolar.disabled = (!selecionados.size && !habilidadesSelecionadas.size) || consultas.size > 0;
+      destacarBonus();
     }
     function limpar() {
       selecionados.forEach((dado) => { dado.classList.remove("dado-selecionado"); dado.removeAttribute("aria-pressed"); });
       selecionados.clear();
+      habilidadesSelecionadas.forEach((poder) => { poder.classList.remove("habilidade-selecionada"); poder.removeAttribute("aria-selected"); });
+      habilidadesSelecionadas.clear();
       modoSelecao = false;
       atualizar();
     }
-    function fecharResultado() {
-      if (cancelarAnimacao) cancelarAnimacao();
-      cancelarAnimacao = null;
-      areaDados.hidden = true;
-      areaDados.replaceChildren();
-      painel.hidden = true;
-    }
-    function avisarOculto() {
-      fecharResultado();
-      const aviso = document.createElement("p");
-      aviso.textContent = "Revele o dado antes de rolar: segure-o por um segundo, ou segure a imagem para revelar tudo.";
-      resultado.replaceChildren(aviso);
-      painel.hidden = false;
-    }
     function alternar(dado) {
-      if (oculto(dado)) {
-        fecharResultado();
+      if (rolagem.dadoOculto(dado)) {
+        rolagem.fechar();
         dadosDa(dado).classList.add("valor-npc-revelado");
         return;
       }
       modoSelecao = true;
-      fecharResultado();
+      rolagem.fechar();
       if (selecionados.delete(dado)) {
         dado.classList.remove("dado-selecionado");
         dado.removeAttribute("aria-pressed");
@@ -612,36 +627,32 @@
       }
       atualizar();
     }
-    function rolar(dados) {
-      if (dados.some(oculto)) return avisarOculto();
-      fecharResultado();
-      const lista = document.createElement("ul");
-      const cenas = dados.map((dado) => {
-        const lados = Number(dado.dataset.lados);
-        const valor = sortear(lados);
-        const item = document.createElement("li");
-        const canvas = document.createElement("canvas");
-        canvas.width = 120;
-        canvas.height = 120;
-        canvas.setAttribute("aria-hidden", "true");
-        const texto = document.createElement("span");
-        texto.textContent = `${rotulo(dado)} (${lados === 2 ? "moeda" : `d${lados}`}): ${valor}`;
-        item.append(canvas, texto);
-        lista.append(item);
-        return { canvas, lados, valor };
+    function consultar(poder) {
+      if (interfaceHabilidades.detalhesParaRolagem(poder) || consultas.has(poder)) return;
+      consultas.add(poder);
+      interfaceHabilidades.consultarParaRolagem(poder).catch(() => {}).finally(() => {
+        consultas.delete(poder);
+        atualizar();
       });
-      resultado.replaceChildren(lista);
-      if (cenas.length > 1) {
-        const total = document.createElement("p");
-        total.textContent = `Total: ${cenas.reduce((soma, cena) => soma + cena.valor, 0)}`;
-        resultado.append(total);
+    }
+    function alternarHabilidade(poder) {
+      if (rolagem.habilidadeOculta(poder)) return;
+      modoSelecao = true;
+      rolagem.fechar();
+      if (habilidadesSelecionadas.delete(poder)) {
+        poder.classList.remove("habilidade-selecionada");
+        poder.removeAttribute("aria-selected");
+      } else {
+        habilidadesSelecionadas.add(poder);
+        poder.classList.add("habilidade-selecionada");
+        poder.setAttribute("aria-selected", "true");
+        consultar(poder);
       }
-      painel.hidden = false;
-      cancelarAnimacao = window.animarDados3D(cenas, animar, { ficha: formulario, painel, area: areaDados });
+      atualizar();
     }
     function tocar(dado) {
       if (modoSelecao) alternar(dado);
-      else rolar([dado]);
+      else rolagem.rolar([dado]);
     }
 
     pressaoLonga(formulario, {
@@ -650,6 +661,27 @@
       aoSegurar: alternar,
       aoToque: tocar
     });
+    pressaoLonga(formulario, {
+      duracao: 550,
+      alvo: (evento) => evento.target instanceof Element ? evento.target.closest(".poder") : null,
+      aoSegurar: (poder) => {
+        if (rolagem.habilidadeOculta(poder)) return;
+        cliqueSuprimido = poder;
+        alternarHabilidade(poder);
+      }
+    });
+    // Em modo de seleção o toque na habilidade a marca em vez de abrir os detalhes; depois de um toque longo o clique seguinte é ignorado.
+    formulario.addEventListener("click", (evento) => {
+      const poder = evento.target instanceof Element ? evento.target.closest(".poder") : null;
+      if (!poder) return;
+      if (cliqueSuprimido === poder) {
+        cliqueSuprimido = null;
+        evento.stopImmediatePropagation();
+      } else if (modoSelecao) {
+        evento.stopImmediatePropagation();
+        alternarHabilidade(poder);
+      }
+    }, true);
     document.querySelectorAll(".dado-pericia").forEach((dado) => {
       dado.tabIndex = 0;
       dado.setAttribute("role", "button");
@@ -661,12 +693,10 @@
       });
     });
     botaoRolar.addEventListener("click", () => {
-      if (!selecionados.size) return;
-      const dados = [...selecionados];
-      limpar();
-      rolar(dados);
+      if (!selecionados.size && !habilidadesSelecionadas.size) return;
+      if (rolagem.rolar([...selecionados], [...habilidadesSelecionadas])) limpar();
     });
-    painel.querySelector(".fechar-rolagem").addEventListener("click", fecharResultado);
+    painel.querySelector(".fechar-rolagem").addEventListener("click", rolagem.fechar);
     barra.querySelector(".cancelar-selecao-criatura").addEventListener("click", limpar);
   }
 
@@ -677,6 +707,7 @@
   async function iniciar() {
     window.addEventListener("pageshow", () => simbolosPopups.sortearFundo($(".ficha-cv")));
     formulario.inert = true;
+    const progressao = editor ? null : progressaoClasses.carregar().catch(() => { /* sem a progressão as habilidades usam apenas os valores cadastrados */ });
     definirEdicao(editor);
     botaoSalvar.disabled = true;
     try {
@@ -694,7 +725,7 @@
         if (!criaturaAtual) throw new Error("Criatura não encontrada no bestiário.");
         preencher(criaturaAtual);
         botaoRemover.hidden = false;
-        if (!editor) { ativarOcultacao(); ativarRolagem(); }
+        if (!editor) { await progressao; ativarOcultacao(); ativarRolagem(); }
       }
       definirEdicao(editor);
       atualizarLinks();

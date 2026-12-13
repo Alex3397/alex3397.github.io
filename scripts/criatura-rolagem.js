@@ -1,0 +1,328 @@
+// Rolagem da ficha de criatura: mesma regra das fichas de personagem (quantidade e bônus por passo do dado, críticos e habilidades), sem equipamentos, rituais ou custo em PD.
+const criaturaRolagem = (() => {
+  const ataques = ["pontaria", "luta", "bruxaria"];
+
+  function criar({ formulario, corpo, interfaceHabilidades, painel, resultado, areaDados, animacao }) {
+    const nivelCampo = formulario.elements.nivel;
+    const vidaAtual = formulario.elements["vida-atual"];
+    const vidaMaxima = formulario.elements.vida;
+    let cancelarAnimacao = null;
+
+    const campoDado = (dado) => dado.querySelector(".dado-valor");
+    const rotuloDado = (dado) => campoDado(dado).getAttribute("aria-label").replace(/^Valor de /, "");
+    const campoOculto = (campo) => corpo.classList.contains("ficha-npc-valores-ocultos") && !campo.classList.contains("valor-npc-revelado");
+    const dadoOculto = (dado) => campoOculto(campoDado(dado));
+    const camposHabilidade = (poder) => [...poder.querySelectorAll(".nome-habilidade input, .custo-habilidade input, .descricao-poder textarea")];
+    const habilidadeOculta = (poder) => [...camposHabilidade(poder), nivelCampo].some(campoOculto);
+
+    function fechar() {
+      if (cancelarAnimacao) cancelarAnimacao();
+      cancelarAnimacao = null;
+      areaDados.hidden = true;
+      areaDados.replaceChildren();
+      painel.hidden = true;
+    }
+
+    function mostrar(conteudo, titulo = "Rolagem de dados") {
+      if (cancelarAnimacao) cancelarAnimacao();
+      cancelarAnimacao = null;
+      painel.querySelector(".cabecalho-rolagem strong").textContent = titulo;
+      resultado.replaceChildren(conteudo);
+      painel.hidden = false;
+      painel.scrollTop = 0;
+    }
+
+    function mostrarErro(mensagem) {
+      const texto = document.createElement("p");
+      texto.textContent = mensagem;
+      mostrar(texto);
+      return false;
+    }
+
+    function criarTotal(rotulo, classe) {
+      const caixa = document.createElement("div");
+      caixa.className = `caixa-total ${classe}`;
+      const titulo = document.createElement("span");
+      titulo.className = "rotulo-total";
+      titulo.textContent = rotulo;
+      const operacao = document.createElement("span");
+      operacao.className = "operacao-total";
+      const valor = document.createElement("strong");
+      caixa.append(titulo, operacao, valor);
+      return { caixa, operacao, valor };
+    }
+
+    function criarCenasDano(dados, indicesCriticos, lista, cura = false) {
+      return dados.map((dado, indice) => {
+        const linha = document.createElement("li");
+        const canvas = document.createElement("canvas");
+        canvas.width = 120;
+        canvas.height = 120;
+        canvas.setAttribute("aria-hidden", "true");
+        const texto = document.createElement("span");
+        const critico = indicesCriticos.has(indice);
+        linha.classList.toggle(cura ? "dado-critico-cura" : "dado-critico-dano", critico);
+        texto.textContent = `${cura ? "Cura" : "Dano"} (d${dado.lados}): ${dado.valor}${critico ? " (crítico)" : ""}`;
+        linha.append(canvas, texto);
+        lista.append(linha);
+        return { ...dado, canvas, dano: !cura, cura, critico };
+      });
+    }
+
+    function criarAplicacaoCura(valor, estado) {
+      const container = document.createElement("div");
+      container.className = "aplicacao-cura";
+      const label = document.createElement("label");
+      const escolha = document.createElement("input");
+      escolha.type = "checkbox";
+      label.append(escolha, document.createTextNode(" A cura é para esta criatura"));
+      const status = document.createElement("span");
+      status.setAttribute("role", "status");
+      if (estado.aplicada) {
+        escolha.checked = true;
+        escolha.disabled = true;
+        status.textContent = "Cura já aplicada.";
+      }
+      escolha.addEventListener("change", () => {
+        if (!escolha.checked || estado.aplicada) return;
+        if (campoOculto(vidaAtual) || campoOculto(vidaMaxima)) {
+          escolha.checked = false;
+          status.textContent = "Revele a vida atual e máxima da criatura antes de aplicar a cura.";
+          return;
+        }
+        let novoValor;
+        try {
+          novoValor = progressaoFicha.aplicarEfeitoRecurso(vidaAtual.value, vidaMaxima.value, valor, "cura");
+        } catch (erro) {
+          if (!(erro instanceof progressaoFicha.ErroRecurso)) throw erro;
+          escolha.checked = false;
+          status.textContent = erro.message;
+          return;
+        }
+        estado.aplicada = true;
+        escolha.disabled = true;
+        vidaAtual.value = String(novoValor);
+        status.textContent = `Cura aplicada. Vida atual: ${novoValor}.`;
+      });
+      container.append(label, status);
+      return container;
+    }
+
+    function prepararSelecionadas(elementos) {
+      const nivel = nivelCampo.value;
+      const nomesSelecionados = new Set();
+      return elementos.map((elemento) => {
+        const nome = elemento.querySelector(".nome-habilidade input").value.trim();
+        const normalizado = habilidadesFicha.normalizarNome(nome);
+        if (!nome) throw new Error("Informe o nome de cada habilidade selecionada.");
+        if (nomesSelecionados.has(normalizado)) throw new Error(`A habilidade ${nome} foi selecionada mais de uma vez.`);
+        nomesSelecionados.add(normalizado);
+        const custo = elemento.querySelector(".custo-habilidade input").value.trim();
+        const detalhes = interfaceHabilidades.detalhesParaRolagem(elemento);
+        const efetiva = detalhes ? progressaoClasses.habilidade(nome, "", "", nivel, { ...detalhes }) : null;
+        for (const campo of ["bonusPericia", "bonusAtributo"]) {
+          const bonus = efetiva && efetiva[campo];
+          if (bonus && bonus.bonus !== undefined && (!Number.isSafeInteger(Number(bonus.bonus)) || Number(bonus.bonus) < 0)) {
+            throw new Error(`Bônus inválido em ${nome}.`);
+          }
+        }
+        const configuracao = efetiva && (efetiva.isDano !== undefined || efetiva.isCura !== undefined)
+          ? equipamentosFicha.dadosRolagem(efetiva, "Ritual")
+          : { dano: "", cura: "", bonusDano: 0, bonusCura: 0, temDano: false, temCura: false };
+        equipamentosFicha.interpretarDano(configuracao.dano);
+        equipamentosFicha.interpretarDano(configuracao.cura);
+        return { nome, custo, efetiva, configuracao, ativa: interfaceHabilidades.estaAtiva(elemento) };
+      });
+    }
+
+    function prepararHabilidades(elementos, dados) {
+      const principais = prepararSelecionadas(elementos);
+      const nomesDados = dados.map((dado) => dado.nome);
+      const ataque = dados.some((dado) => dado.ataque);
+      const jaUsadas = new Set(elementos);
+      const automaticas = [];
+      for (const elemento of interfaceHabilidades.listarAtivas()) {
+        if (jaUsadas.has(elemento) || habilidadeOculta(elemento)) continue;
+        try {
+          const [poder] = prepararSelecionadas([elemento]);
+          if (principais.some((outro) => habilidadesFicha.normalizarNome(outro.nome) === habilidadesFicha.normalizarNome(poder.nome))) continue;
+          if (habilidadesFicha.persistenteCompativel(poder.efetiva, nomesDados, ataque)) automaticas.push(poder);
+        } catch (erro) {
+          // Habilidade ativa incompleta não deve impedir a rolagem.
+        }
+      }
+      return [...principais, ...automaticas];
+    }
+
+    function rolar(elementosDados, habilidades = []) {
+      if (elementosDados.some(dadoOculto) || habilidades.some(habilidadeOculta)) {
+        return mostrarErro("Revele os valores selecionados da criatura antes de fazer a rolagem. Segure o dado ou a habilidade por um segundo, ou segure a imagem para revelar tudo.");
+      }
+      const dados = elementosDados.map((elemento) => {
+        const campo = campoDado(elemento);
+        const lados = Number(campo.value);
+        return {
+          nome: rotuloDado(elemento),
+          ataque: Boolean(elemento.closest(".grade-pericias")) && ataques.includes(campo.name),
+          lados,
+          valido: campo.value !== "" && Number.isInteger(lados) && lados >= 2 && lados <= 20 && lados % 2 === 0
+        };
+      });
+      const invalido = dados.find((dado) => !dado.valido);
+      if (invalido) return mostrarErro(`${invalido.nome}: o valor do dado deve ser par entre 2 e 20.`);
+      if (!progressaoFicha.nivelValido(nivelCampo.value)) return mostrarErro("O nível deve ser um número inteiro maior ou igual a 1 para jogar os dados.");
+
+      let poderes;
+      try {
+        poderes = prepararHabilidades(habilidades, dados);
+      } catch (erro) {
+        return mostrarErro(erro.message);
+      }
+
+      const conteudo = document.createDocumentFragment();
+      const lista = document.createElement("ul");
+      const cenas = [];
+      const nivelRolagem = Number(nivelCampo.value);
+
+      dados.forEach((dado, grupo) => {
+        const quantidade = progressaoFicha.quantidadeDados(dado.lados);
+        for (let indice = 1; indice <= quantidade; indice += 1) {
+          const valor = Math.floor(crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32 * dado.lados) + 1;
+          const item = document.createElement("li");
+          const canvas = document.createElement("canvas");
+          canvas.width = 120;
+          canvas.height = 120;
+          canvas.setAttribute("aria-hidden", "true");
+          const texto = document.createElement("span");
+          const descricao = dado.lados === 2 ? "moeda" : `${quantidade}d${dado.lados}, dado ${indice}/${quantidade}`;
+          texto.textContent = `${dado.nome} (${descricao}): ${valor}`;
+          item.append(canvas, texto);
+          lista.append(item);
+          cenas.push({ canvas, lados: dado.lados, valor, grupo });
+        }
+      });
+
+      const grupos = dados.map((dado, indice) => cenas.filter((cena) => cena.grupo === indice));
+      const calculoAtaque = dados.some((dado) => dado.ataque) ? progressaoFicha.calcularDano(nivelRolagem, grupos, 0) : null;
+      const critico = Boolean(calculoAtaque && calculoAtaque.criticos.length);
+      const calculo = cenas.length ? progressaoFicha.calcularRolagem(nivelRolagem, cenas, critico) : null;
+      if (calculo) calculo.indices.forEach((indice) => {
+        const item = lista.children[indice];
+        item.classList.add("dado-contabilizado");
+        item.querySelector("span").textContent += " (considerado)";
+      });
+
+      const totais = document.createElement("div");
+      totais.className = "totais-rolagem";
+      let resultadoTeste = 0;
+      const atualizadoresPoderes = [];
+      if (calculo) {
+        const parcelasBonus = poderes.flatMap((poder) => ["bonusPericia", "bonusAtributo"].flatMap((campo) => {
+          const bonus = poder.efetiva && poder.efetiva[campo];
+          const nomes = bonus ? String(bonus.nome || "").split(/\s+ou\s+/i).map(habilidadesFicha.normalizarNome) : [];
+          const dado = dados.find((entrada) => nomes.includes(habilidadesFicha.normalizarNome(entrada.nome)));
+          return bonus && dado ? [{ nome: `${poder.nome} (${dado.nome})`, valor: Number(bonus.bonus || 0) }] : [];
+        }));
+        const total = criarTotal("Resultado do teste", "total-teste");
+        const maiorPasso = Math.max(...dados.map((dado) => dado.lados));
+        const bonusTotal = parcelasBonus.reduce((soma, parcela) => soma + parcela.valor, 0);
+        resultadoTeste = calculo.total + bonusTotal * (critico ? 2 : 1);
+        const parcelas = [`${calculo.soma} (dados)`, `${calculo.bonus} (passo d${maiorPasso})`,
+          ...parcelasBonus.map((parcela) => `${parcela.valor} (${parcela.nome})`)];
+        total.operacao.textContent = `${critico ? `(${parcelas.join(" + ")}) × 2 (crítico)` : parcelas.join(" + ")} =`;
+        total.valor.textContent = resultadoTeste;
+        totais.append(total.caixa);
+      }
+      const temDanoHabilidade = poderes.some((poder) => poder.configuracao.temDano);
+      const resultadoDano = calculoAtaque || temDanoHabilidade ? criarTotal("Dano total", "total-dano") : null;
+      let danoHabilidades = 0;
+      const parcelasDanoHabilidades = [];
+      if (resultadoDano) totais.append(resultadoDano.caixa);
+      conteudo.append(totais);
+      const detalhes = document.createElement("p");
+      detalhes.textContent = calculo
+        ? `Maiores dados: ${calculo.indices.map((indice) => `${cenas[indice].valor} (${dados[cenas[indice].grupo].nome}, d${cenas[indice].lados})`).join(" + ")} = ${calculo.soma} · Bônus do maior passo d${Math.max(...dados.map((dado) => dado.lados))}: +${calculo.bonus}`
+        : "Habilidades selecionadas sem teste de perícia ou atributo.";
+      conteudo.append(detalhes);
+
+      const cenasHabilidades = [];
+      poderes.forEach((poder) => {
+        const secao = document.createElement("section");
+        secao.className = "resultado-dano";
+        const titulo = document.createElement("h3");
+        titulo.textContent = [poder.nome, poder.ativa ? "persistente ativa" : "", poder.custo].filter(Boolean).join(" · ");
+        secao.append(titulo);
+        if (poder.efetiva) {
+          equipamentosFicha.detalhesInformativos(poder.efetiva).forEach(([rotulo, valor]) => {
+            const linha = document.createElement("p");
+            linha.textContent = `${rotulo}: ${valor}`;
+            secao.append(linha);
+          });
+        }
+        for (const [tipo, cura] of [["dano", false], ["cura", true]]) {
+          if (!poder.configuracao[cura ? "temCura" : "temDano"]) continue;
+          const rolagem = equipamentosFicha.rolarDano(poder.configuracao[tipo]);
+          const calculoPoder = progressaoFicha.calcularDadosDano(nivelRolagem, rolagem.dados);
+          const bonus = poder.configuracao[cura ? "bonusCura" : "bonusDano"];
+          const totalPoder = criarTotal(cura ? "Cura da habilidade" : "Dano da habilidade", cura ? "total-cura" : "total-dano");
+          const dadosTexto = rolagem.dados.map((dado) => dado.valor).join(" + ") || "0";
+          const parcelaDados = calculoPoder.criticos.length ? `(${dadosTexto}) × 2 (crítico)` : `(${dadosTexto})`;
+          const valorPoder = progressaoFicha.calcularEfeitoHabilidade(calculoPoder.total, bonus, cura ? resultadoTeste : 0);
+          totalPoder.operacao.textContent = `${parcelaDados} + ${bonus} (bônus fixo)${cura && calculo ? ` + ${resultadoTeste} (teste)` : ""} =`;
+          totalPoder.valor.textContent = valorPoder;
+          if (!cura) {
+            danoHabilidades += valorPoder;
+            parcelasDanoHabilidades.push(`${valorPoder} (${poder.nome})`);
+          }
+          const listaPoder = document.createElement("ul");
+          cenasHabilidades.push(...criarCenasDano(rolagem.dados, new Set(calculoPoder.criticos), listaPoder, cura));
+          secao.append(totalPoder.caixa, listaPoder);
+          if (cura) secao.append(criarAplicacaoCura(valorPoder, { aplicada: false }));
+        }
+        if (!poder.configuracao.temDano && !poder.configuracao.temCura) {
+          const aviso = document.createElement("p");
+          aviso.textContent = "Sem dados de dano ou cura cadastrados; aplique os demais efeitos conforme a descrição.";
+          secao.append(aviso);
+        }
+        conteudo.append(secao);
+      });
+
+      if (calculoAtaque) {
+        calculoAtaque.criticos.forEach(({ grupo, indices }) => {
+          indices.forEach((indice) => {
+            const cena = grupos[grupo][indice];
+            cena.critico = true;
+            const item = lista.children[cenas.indexOf(cena)];
+            item.classList.add("dado-critico");
+            item.querySelector("span").textContent += " (crítico)";
+          });
+        });
+        const secaoDano = document.createElement("section");
+        secaoDano.className = "resultado-dano";
+        const titulo = document.createElement("h3");
+        titulo.textContent = critico ? "Ataque crítico!" : "Dano do ataque";
+        const parcelasAtaque = calculoAtaque.maiores.map((indices, grupo) =>
+          `${dados[grupo].nome}: ${indices.map((indice) => grupos[grupo][indice].valor).join(" + ")}`);
+        const detalhesDano = document.createElement("p");
+        detalhesDano.textContent = `${parcelasAtaque.join(" · ")} · Nível: +${calculoAtaque.bonusNivel}`;
+        secaoDano.append(titulo, detalhesDano);
+        conteudo.append(secaoDano);
+        const ataqueTexto = `${calculoAtaque.somaDados} (dados) + ${calculoAtaque.bonusNivel} (nível)`;
+        resultadoDano.operacao.textContent = `${calculoAtaque.criticos.length ? `(${ataqueTexto}) × 2 (crítico)` : ataqueTexto}${parcelasDanoHabilidades.map((parcela) => ` + ${parcela}`).join("")} =`;
+        resultadoDano.valor.textContent = calculoAtaque.total + danoHabilidades;
+      } else if (resultadoDano) {
+        resultadoDano.operacao.textContent = `${parcelasDanoHabilidades.join(" + ")} =`;
+        resultadoDano.valor.textContent = danoHabilidades;
+      }
+
+      conteudo.append(lista);
+      mostrar(conteudo);
+      cancelarAnimacao = window.animarDados3D([...cenas, ...cenasHabilidades], animacao(), { ficha: formulario, painel, area: areaDados });
+      return true;
+    }
+
+    return { rolar, fechar, dadoOculto, habilidadeOculta, rotuloDado };
+  }
+
+  return { criar };
+})();

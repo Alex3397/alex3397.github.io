@@ -1,5 +1,5 @@
 // Atualize a versão ao alterar os recursos locais para não modificar o cache da instalação ativa.
-const VERSAO = "site-v135";
+const VERSAO = "site-v136";
 const META = "fichas-meta-v1";
 const PREFIXO = "fichas-dados-";
 const ARVORE = "https://api.github.com/repos/Alex3397/alex3397.github.io/git/trees/master?recursive=1";
@@ -18,7 +18,7 @@ const arquivos = [
   "rpg/assimilacoes/evolutivas.json", "rpg/assimilacoes/adaptativas.json", "rpg/assimilacoes/inoportunas.json", "rpg/progressao/indice.json", "rpg/progressao/regras.json", ...["druida", "boticaria", "guerreiro", "ferreiro", "necromante", "coveiro"].map((classe) => `rpg/progressao/${classe}.json`), "rpg/menu-ficha.html", "rpg/ficha-rpg-editavel.html", "rpg/ficha-rpg-jogavel.html", "rpg/catalogo-mestre.html", "rpg/bestiario.html", "rpg/criatura.html", "rpg/criatura-editar.html", "rpg/localizacoes.html",
   "rpg/imagens/rituais/fundo-moldura.webp", "rpg/imagens/rituais/molduras/moldura.svg", "rpg/imagens/rituais/papel-rasgado.svg", "rpg/imagens/rituais/aura-chamas.svg", "rpg/imagens/rituais/aura-raios.svg", "rpg/imagens/rituais/aura-garras.svg", "rpg/imagens/rituais/aura-carnificina.svg",
   ...["moldura-simbolos", "tela-cheia", "armazenamento-fichas", "retrato-ficha", "fundo-ficha", "metadados-ficha", "simbolos-popups", "habilidades-ficha", "furtividade-guardados", "assimilacoes-catalogo", "assimilacoes-arte", "assimilacoes-ficha",
-    "equipamentos-ficha", "inventario-ficha", "interface-inventario", "progressao-ficha", "progressao-classes", "visualizacao-progressao", "ajuda-caracteristicas", "repositorio-fichas", "sincronizacao-fichas", "chao-ficha", "interface-sincronizacao", "menu-ficha", "catalogo-mestre", "bestiario", "criatura-ficha", "localizacoes", "dado-3d", "rolagem-dados", "offline"]
+    "equipamentos-ficha", "inventario-ficha", "interface-inventario", "progressao-ficha", "progressao-classes", "visualizacao-progressao", "ajuda-caracteristicas", "repositorio-fichas", "sincronizacao-fichas", "chao-ficha", "interface-sincronizacao", "menu-ficha", "catalogo-mestre", "bestiario", "criatura-ficha", "criatura-rolagem", "localizacoes", "dado-3d", "rolagem-dados", "offline"]
     .map((nome) => `scripts/${nome}.js`),
   "rpg/imagens/rituais/otimizados/circulos-popup.webp", "rpg/imagens/rituais/otimizados/letras-popup.webp",
   "rpg/imagens/rituais/otimizados/letras-fundo-1.svg", "rpg/imagens/rituais/otimizados/letras-fundo-2.svg",
