@@ -20,8 +20,16 @@ Valores tirados do bestiário atual. Use a faixa baixa para criaturas frágeis o
 | 10 | 55–75 | 3–4 | 16–22 | 8–10 |
 | 15 | 90–105 | 4–5 | 20–24 | 8–10 |
 | 20 | 130–160 | 5–6 | 24–28 | 10 |
+| 30 | 220–260 | 7–8 | 28–34 | 12 |
+| 40 | 320–360 | 9–10 | 34–40 | 14 |
+| 50 | 420–460 | 11–12 | 40–46 | 16 |
+| 60 | 520–560 | 13–14 | 46–52 | 18 |
+| 70 | 620–660 | 15–16 | 50–56 | 20 |
+| 80 | 720–760 | 17–18 | 54–58 | 20 |
+| 90 | 820–860 | 19–20 | 56–60 | 20 |
+| 100 | 920–1000 | 21–22 | 60 | 20 |
 
-Para níveis intermediários, interpole. Acima de 20, some cerca de +6 de vida e +0,2 de armadura por nível. Criaturas "chefe" ficam na faixa alta e podem ter 1 nível a mais.
+Para níveis intermediários, interpole (a partir do 20: cerca de +10 de vida e +0,2 de armadura por nível; atributos e perícias nunca passam de 20). Criaturas "chefe" ficam na faixa alta e podem ter 1 nível a mais.
 
 ## 3. Valores dos dados
 Atributos e perícias são **dados pares de 2 a 20** (2 = moeda 1d2; 4 = 2d4; 6 = 2d6; 8 = 3d8; 10 = 3d10; 12 = 4d12; 14 = 4d14; 16 = 5d16; 18 = 5d18; 20 = 6d20). Ver `rpg/regras/cálculos da ficha.md`.
@@ -44,7 +52,7 @@ Atributos e perícias são **dados pares de 2 a 20** (2 = moeda 1d2; 4 = 2d4; 6 
 ## 5. Habilidades que funcionam bem
 Cada habilidade tem **Nome**, **Custo** (pode ficar vazio) e **Descrição**. A descrição deve dizer: **gatilho ou alcance, efeito e dano/duração**.
 
-- Ataque: "ataque corpo a corpo, 1d8+3 de corte." (dano por nível: cerca de 1d6+2 no nível 1–4, 1d8+3 no 5, 2d8+4 no 10, 3d8+6 no 15, 4d10+8 no 20).
+- Ataque: "ataque corpo a corpo, 1d8+3 de corte." (dano por nível: cerca de 1d6+2 no nível 1–4, 1d8+3 no 5, 2d8+4 no 10, 3d8+6 no 15, 4d10+8 no 20; do 20 em diante, cerca de (nível ÷ 5)d10 + (nível × 0,4), ex.: 12d10+40 no 100).
 - Percepção/controle: "percebe criaturas feridas próximas mesmo sem vê-las."
 - Defesa/movimento: "reduz à metade o próximo dano e recua uma zona."
 - **Assinatura** (1 por criatura): o que a faz única e que o jogador lembra.
@@ -78,10 +86,10 @@ REGRAS DO SISTEMA
 - Atributos: Físico, Mente, Emoção. Perícias: Acrobacia, Atletismo, Bruxaria, Furtividade, Luta, Pontaria, Vigor.
 - Todos os atributos e perícias são números PARES de 2 a 20 (2 = fraco, 6 = bom, 10 = excelente, 20 = lendário). Todos precisam ser preenchidos; use 2 no que a criatura não usa.
 - Vida e Armadura são números inteiros manuais (não calculados). Use estas faixas:
-  nível 1–4: vida 12–24, armadura 0–2 | nível 5: vida 30–40, armadura 2–3 | nível 10: vida 55–75, armadura 3–4 | nível 15: vida 90–105, armadura 4–5 | nível 20: vida 130–160, armadura 5–6. Interpole para outros níveis.
-- Soma dos 3 atributos: nível 1–5: 12–18 | nível 10: 16–22 | nível 15: 20–24 | nível 20: 24–28. Maior perícia: 6–8 até o nível 5, 8–10 do 10 ao 15, 10 no 20.
+  nível 1–4: vida 12–24, armadura 0–2 | nível 5: vida 30–40, armadura 2–3 | nível 10: vida 55–75, armadura 3–4 | nível 15: vida 90–105, armadura 4–5 | nível 20: vida 130–160, armadura 5–6 | do nível 30 ao 100: vida ≈ 10 × nível (±10 %), armadura ≈ 0,2 × nível + 1,5. Interpole para outros níveis.
+- Soma dos 3 atributos: nível 1–5: 12–18 | nível 10: 16–22 | nível 15: 20–24 | nível 20: 24–28 | 30: 28–34 | 40: 34–40 | 50: 40–46 | 60: 46–52 | 70: 50–56 | 80: 54–58 | 90+: 56–60. Maior perícia: 6–8 até o nível 5, 8–10 do 10 ao 15, 10 no 20, +2 a cada 10 níveis até 20 (nível 70+).
 - 2 a 3 perícias fortes, 2 medianas, o resto entre 2 e 4. A perícia do ataque principal pode ser a mais alta.
-- Habilidades: 1 a 3. Cada uma tem nome curto, custo (texto curto como "2 PD" ou vazio para ataques básicos) e descrição de 1–2 frases com alcance/gatilho, efeito e dano ou duração. Dano sugerido: nível 1–4: 1d6+2 | 5: 1d8+3 | 10: 2d8+4 | 15: 3d8+6 | 20: 4d10+8. Inclua 1 habilidade assinatura que torne a criatura única.
+- Habilidades: 1 a 3. Cada uma tem nome curto, custo (texto curto como "2 PD" ou vazio para ataques básicos) e descrição de 1–2 frases com alcance/gatilho, efeito e dano ou duração. Dano sugerido: nível 1–4: 1d6+2 | 5: 1d8+3 | 10: 2d8+4 | 15: 3d8+6 | 20: 4d10+8 | acima de 20: (nível ÷ 5)d10 + (nível × 0,4). Inclua 1 habilidade assinatura que torne a criatura única.
 - Descrição: 1–2 frases (aparência e comportamento). Fraqueza: 1 frase que os jogadores possam descobrir.
 - Não use classe, subclasse, assimilação, armas, rituais nem equipamentos.
 
