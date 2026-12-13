@@ -168,7 +168,9 @@
         "quantidadeDadosCura": 0,
         "bonusArmadura": 5,
         "bonusDano": 0,
-        "bonusCura": 0
+        "bonusCura": 0,
+        "efeito": "Você se dissolve em brumas e fumaça por meio das marcas/tatuagens do seu corpo e reaparece instantaneamente em outro ponto dentro do alcance visual ou da cena, sem provocar ataques de oportunidade.",
+        "duracao": "Instantânea"
       },
       "nome": "",
       "custo": "",
