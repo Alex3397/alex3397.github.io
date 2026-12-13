@@ -23,5 +23,6 @@
   "bonusArmadura": 0,
   "bonusDano": 0,
   "bonusCura": 0,
+  "persistente": true,
   "custo": 15
 }
