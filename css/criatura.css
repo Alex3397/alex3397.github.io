@@ -168,3 +168,68 @@
 .barra-acoes-ficha.esconder {
   display: none;
 }
+
+/* Mesmas proporções das fichas de NPC: a descrição da habilidade acompanha o texto, como o output dos NPCs. */
+.ficha-criatura .lista-habilidades .descricao-poder {
+  display: block;
+}
+
+.ficha-criatura .lista-habilidades .descricao-poder textarea {
+  box-sizing: border-box;
+  height: auto;
+  min-height: 0;
+  max-height: clamp(68px, calc(var(--altura-base-ficha) * 0.08), 150px);
+  padding: 7px 12px;
+  overflow-y: auto;
+  field-sizing: content;
+  resize: none;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: calc(17px * var(--escala-habilidade, 1));
+  line-height: 1.45;
+}
+
+.ficha-criatura .nome-personagem {
+  height: auto;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  outline: 0;
+  color: inherit;
+  background: transparent;
+  resize: none;
+}
+
+.ficha-criatura .descricao-criatura {
+  margin-top: var(--espaco-linha-ficha);
+}
+
+.ficha-criatura .descricao-criatura span {
+  font-size: clamp(16px, calc(var(--altura-base-ficha) * 0.026), 22px);
+}
+
+.ficha-criatura .descricao-criatura textarea {
+  min-height: 0;
+  field-sizing: content;
+  max-height: clamp(48px, calc(var(--altura-base-ficha) * 0.1), 100px);
+  padding: 5px 8px;
+  overflow-y: auto;
+  font-size: clamp(13px, calc(var(--altura-base-ficha) * 0.02), 17px);
+  line-height: 1.25;
+  resize: none;
+}
+
+/* Com poucas perícias e habilidades, os blocos mantêm o tamanho natural em vez de esticar com a tela. */
+.ficha-pagina .ficha-criatura .lista-pericias {
+  grid-auto-rows: auto;
+  align-content: start;
+}
+
+.ficha-pagina .ficha-criatura .lista-habilidades {
+  align-content: start;
+  grid-auto-rows: auto;
+}
+
+.ficha-pagina .ficha-criatura .grade-pericias {
+  flex: none;
+}

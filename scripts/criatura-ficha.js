@@ -18,6 +18,11 @@
   const botaoRemoverHabilidade = $(".botao-remover-habilidade-ficha");
   const botaoEditar = $(".botao-editar-criatura");
   const vidaAtual = $("[name=vida-atual]");
+  const botaoImagem = $(".botao-escolher-imagem");
+  const arquivoImagem = $(".arquivo-imagem-criatura");
+  const prefixoImagemLocal = "bestiario-imagem-v1:";
+  const tamanhoMaximoImagem = 1400;
+  let imagemPendente = null;
   const preview = $(".preview-retrato");
   const moldura = $(".moldura-retrato");
   const medidor = document.createElement("canvas").getContext("2d");
@@ -153,6 +158,7 @@
   function definirEdicao(editando) {
     corpo.classList.toggle("modo-edicao-criatura", editando);
     camposEditaveis().forEach((campo) => { campo.readOnly = !editando; });
+    botaoImagem.disabled = !editando;
     botaoEditar.textContent = editando ? "Concluir edição" : "Editar ficha";
     botaoEditar.setAttribute("aria-pressed", String(editando));
   }
@@ -252,9 +258,14 @@
   }
   formulario.elements.nivel.addEventListener("input", atualizarAura);
 
+  const chaveImagemLocal = () => `${prefixoImagemLocal}${criaturaAtual?.id || "novo"}`;
+  function lerImagemLocal() {
+    try { return localStorage.getItem(chaveImagemLocal()) || ""; } catch { return ""; }
+  }
+
   function atualizarImagem() {
-    const valor = (criaturaAtual?.imagem || "").trim();
-    const valida = Boolean(valor) && bestiarioRepositorio.imagemValida(valor);
+    const valor = (imagemPendente?.dataUrl || lerImagemLocal() || criaturaAtual?.imagem || "").trim();
+    const valida = Boolean(valor) && (valor.startsWith("data:image/") || bestiarioRepositorio.imagemValida(valor));
     atualizarPaleta(valida ? valor : "");
     if (valida) {
       preview.src = valor;
@@ -267,6 +278,56 @@
     }
   }
   preview.addEventListener("error", () => { preview.hidden = true; moldura.classList.remove("com-retrato"); });
+
+  function lerComoDataUrl(blob) {
+    return new Promise((resolve, reject) => {
+      const leitor = new FileReader();
+      leitor.addEventListener("load", () => resolve(leitor.result));
+      leitor.addEventListener("error", () => reject(new Error("Não foi possível ler a imagem.")));
+      leitor.readAsDataURL(blob);
+    });
+  }
+
+  // Reduz a foto do celular antes de guardar, para caber no armazenamento local e no repositório.
+  async function prepararImagem(arquivo) {
+    if (!/^image\//.test(arquivo.type)) throw new Error("Escolha um arquivo de imagem.");
+    const origem = await lerComoDataUrl(arquivo);
+    const img = await new Promise((resolve, reject) => {
+      const carregada = new Image();
+      carregada.addEventListener("load", () => resolve(carregada));
+      carregada.addEventListener("error", () => reject(new Error("Não foi possível abrir a imagem.")));
+      carregada.src = origem;
+    });
+    const escala = Math.min(1, tamanhoMaximoImagem / Math.max(img.naturalWidth, img.naturalHeight));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(img.naturalWidth * escala));
+    canvas.height = Math.max(1, Math.round(img.naturalHeight * escala));
+    canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+    const dataUrl = canvas.toDataURL("image/webp", 0.85);
+    const webp = dataUrl.startsWith("data:image/webp");
+    const final = webp ? dataUrl : canvas.toDataURL("image/jpeg", 0.85);
+    return { dataUrl: final, extensao: webp ? "webp" : "jpg", base64: final.slice(final.indexOf(",") + 1) };
+  }
+
+  botaoImagem.addEventListener("click", () => arquivoImagem.click());
+  arquivoImagem.addEventListener("change", async () => {
+    const [arquivo] = arquivoImagem.files;
+    arquivoImagem.value = "";
+    if (!arquivo) return;
+    try {
+      const preparada = await prepararImagem(arquivo);
+      try {
+        localStorage.setItem(chaveImagemLocal(), preparada.dataUrl);
+      } catch {
+        mostrar("A imagem não coube no armazenamento do aparelho; ela será enviada ao GitHub ao publicar.", "erro");
+      }
+      imagemPendente = preparada;
+      atualizarImagem();
+      if (status.dataset.tipo !== "erro") mostrar("Imagem salva neste aparelho. Publique para enviá-la ao GitHub.", "sucesso");
+    } catch (erro) {
+      mostrar(erro.message, "erro");
+    }
+  });
 
   function preencher(criatura) {
     nome.value = criatura.nome;
@@ -349,13 +410,34 @@
       mostrar(erro.message, "erro");
       return;
     }
-    const criatura = { ...dados, id };
+    let imagemPublicada = dados.imagem;
+    if (imagemPendente) {
+      imagemPublicada = `imagens/bestiario/${id}.${imagemPendente.extensao}`;
+      bloquear(true);
+      mostrar("Enviando imagem ao GitHub...");
+      try {
+        await repositorio.salvarImagem(imagemPublicada, imagemPendente.base64);
+      } catch (erro) {
+        mostrar(`Não foi possível enviar a imagem: ${erro.message}`, "erro");
+        return;
+      } finally {
+        bloquear(false);
+      }
+    }
+    const criatura = { ...dados, id, ...(imagemPublicada ? { imagem: imagemPublicada } : {}) };
     if (!bestiarioRepositorio.criaturaValida(criatura)) {
       mostrar("Preencha nome, nível, vida e armadura com valores válidos.", "erro");
       return;
     }
     const nova = criaturaAtual ? criaturas.map((item) => item.id === criaturaAtual.id ? criatura : item) : [...criaturas, criatura];
     if (await publicar(nova, "Criatura publicada no GitHub.")) {
+      if (imagemPendente) {
+        try {
+          localStorage.setItem(`${prefixoImagemLocal}${id}`, imagemPendente.dataUrl);
+          if (criaturaAtual === null || criaturaAtual.id !== id) localStorage.removeItem(`${prefixoImagemLocal}novo`);
+        } catch { /* o arquivo já está no GitHub */ }
+        imagemPendente = null;
+      }
       criaturaAtual = criatura;
       botaoRemover.hidden = false;
       history.replaceState(null, "", `?id=${encodeURIComponent(id)}`);

@@ -1,5 +1,6 @@
 const bestiarioRepositorio = (() => {
   const endereco = "https://api.github.com/repos/Alex3397/alex3397.github.io/contents/rpg/bestiario/criaturas.json";
+  const enderecoImagens = "https://api.github.com/repos/Alex3397/alex3397.github.io/contents/rpg/";
   const atributos = ["fisico", "mente", "emocao"];
   const pericias = ["acrobacia", "atletismo", "bruxaria", "furtividade", "luta", "pontaria", "vigor"];
   const ehObjeto = (valor) => valor !== null && typeof valor === "object" && !Array.isArray(valor);
@@ -149,7 +150,27 @@ const bestiarioRepositorio = (() => {
       return esperado;
     }
 
-    return { carregar, salvar };
+    // Envia a imagem para o repositório, substituindo o arquivo se o caminho já existir.
+    async function salvarImagem(caminho, base64) {
+      if (!token()) throw new Error("Informe um token do GitHub com permissão de escrita.");
+      if (!imagemValida(caminho) || !caminho.startsWith("imagens/") || !/^[a-z0-9+/=]+$/i.test(base64 || "")) {
+        throw new Error("A imagem da criatura é inválida.");
+      }
+      const alvo = `${enderecoImagens}${caminho}`;
+      const configuracao = opcoes();
+      const atual = await buscar(`${alvo}?ref=master`, configuracao);
+      if (!atual.ok && atual.status !== 404) throw new Error(`O GitHub respondeu HTTP ${atual.status}.`);
+      const sha = atual.ok ? (await atual.json()).sha : undefined;
+      const resposta = await buscar(alvo, {
+        ...configuracao,
+        method: "PUT",
+        headers: { ...configuracao.headers, "Content-Type": "application/json" },
+        body: JSON.stringify({ message: "Atualizar imagem do bestiário", branch: "master", content: base64, ...(sha ? { sha } : {}) })
+      });
+      if (!resposta.ok) throw new Error(`O GitHub respondeu HTTP ${resposta.status} ao enviar a imagem.`);
+    }
+
+    return { carregar, salvar, salvarImagem };
   }
 
   return { criar, validar, atributos, pericias, criaturaValida, imagemValida, normalizarLegado, novoId };
