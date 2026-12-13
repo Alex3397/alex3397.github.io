@@ -153,9 +153,83 @@
   window.addEventListener("resize", ajustarCampos);
   if (document.fonts?.ready) document.fonts.ready.then(ajustarCampos);
 
+  const molduraFicha = $(".ficha-moldura");
+  const corPadrao = { principal: [196, 18, 34], realce: [255, 120, 24], escuro: [34, 0, 6] };
+
+  function hslParaRgb(h, s, l) {
+    const f = (n) => {
+      const k = (n + h / 30) % 12;
+      return Math.round(255 * (l - s * Math.min(l, 1 - l) * Math.max(-1, Math.min(k - 3, 9 - k, 1))));
+    };
+    return [f(0), f(8), f(4)];
+  }
+
+  // A cor principal vem do tom dominante da imagem, forçado a ficar vívido; o realce é um tom vizinho mais claro.
+  function paletaDaImagem(img) {
+    const tamanho = 48;
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = tamanho;
+    const contexto = canvas.getContext("2d", { willReadFrequently: true });
+    contexto.drawImage(img, 0, 0, tamanho, tamanho);
+    const { data } = contexto.getImageData(0, 0, tamanho, tamanho);
+    let x = 0, y = 0, peso = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      if (data[i + 3] < 128) continue;
+      const [r, g, b] = [data[i] / 255, data[i + 1] / 255, data[i + 2] / 255];
+      const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
+      const l = (max + min) / 2;
+      if (d < 0.05) continue;
+      const sat = d / (1 - Math.abs(2 * l - 1));
+      let h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+      h = (h * 60 + 360) % 360;
+      const w = sat * (1 - Math.abs(2 * l - 1)) ** 2;
+      x += Math.cos(h * Math.PI / 180) * w;
+      y += Math.sin(h * Math.PI / 180) * w;
+      peso += w;
+    }
+    if (peso < 1) return corPadrao;
+    const matiz = (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+    return {
+      principal: hslParaRgb(matiz, 0.95, 0.46),
+      realce: hslParaRgb((matiz + 24) % 360, 1, 0.6),
+      escuro: hslParaRgb(matiz, 0.85, 0.08)
+    };
+  }
+
+  function aplicarPaleta(paleta) {
+    const rgb = (cor) => cor.join(", ");
+    molduraFicha.style.setProperty("--tema-classe", rgb(paleta.principal));
+    molduraFicha.style.setProperty("--tema-subclasse", rgb(paleta.realce));
+    molduraFicha.style.setProperty("--tema-sigilo-contraste", rgb(paleta.realce));
+    molduraFicha.style.setProperty("--tema-escuro-classe", rgb(paleta.escuro));
+  }
+
+  let imagemPaleta = null;
+  function atualizarPaleta(url) {
+    aplicarPaleta(corPadrao);
+    if (!url) return;
+    const img = imagemPaleta = new Image();
+    img.crossOrigin = "anonymous";
+    img.addEventListener("load", () => {
+      if (imagemPaleta !== img) return;
+      try { aplicarPaleta(paletaDaImagem(img)); } catch { /* imagem sem permissão de leitura: mantém as cores padrão */ }
+    });
+    img.src = url;
+  }
+
+  // A aura cresce com o nível e é sempre forte, chegando ao máximo em níveis altos.
+  function atualizarAura() {
+    const nivel = Number(formulario.elements.nivel.value);
+    const progresso = Number.isFinite(nivel) && nivel >= 1 ? 1 - Math.exp(-(nivel - 1) / 25) : 0;
+    $(".cartao-ficha").style.setProperty("--intensidade-aura", (0.4 + 0.6 * progresso).toFixed(3));
+  }
+  formulario.elements.nivel.addEventListener("input", atualizarAura);
+
   function atualizarImagem() {
     const valor = (criaturaAtual?.imagem || "").trim();
-    if (valor && bestiarioRepositorio.imagemValida(valor)) {
+    const valida = Boolean(valor) && bestiarioRepositorio.imagemValida(valor);
+    atualizarPaleta(valida ? valor : "");
+    if (valida) {
       preview.src = valor;
       preview.hidden = false;
       moldura.classList.add("com-retrato");
@@ -179,6 +253,7 @@
     }
     listaHabilidades.replaceChildren(...criatura.habilidades.map(criarHabilidade));
     atualizarImagem();
+    atualizarAura();
     ajustarCampos();
     document.title = `${criatura.nome || "Criatura"} | Bestiário`;
   }

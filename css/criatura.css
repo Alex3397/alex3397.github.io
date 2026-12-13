@@ -1,4 +1,4 @@
-/* Aura ameaçadora: tons de sangue e brasa e intensidade máxima, independentemente do nível. */
+/* Aura ameaçadora: o script troca as cores pela paleta da imagem e ajusta a intensidade pelo nível. */
 .ficha-pagina .ficha-moldura.ficha-criatura {
   --tema-classe: 196, 18, 34;
   --tema-subclasse: 255, 74, 24;
@@ -9,7 +9,35 @@
 }
 
 .ficha-criatura .cartao-ficha {
-  --intensidade-aura: 1;
+  --intensidade-aura: 0.6;
+}
+
+/* Agressiva: chamas e raios mais rápidos e opacos e um brilho que pulsa. */
+.ficha-criatura.com-retrato .envoltoria-retrato::before,
+.ficha-criatura .com-retrato .envoltoria-retrato::before {
+  opacity: calc(0.95 * var(--intensidade-aura, 0));
+  animation-duration: 2.8s;
+}
+
+.ficha-criatura.com-retrato .envoltoria-retrato::after,
+.ficha-criatura .com-retrato .envoltoria-retrato::after {
+  opacity: calc(1 * var(--intensidade-aura, 0));
+  animation-duration: 3.6s;
+}
+
+.ficha-criatura .preview-retrato {
+  animation: pulso-ameaca 1.8s ease-in-out infinite alternate;
+}
+
+@keyframes pulso-ameaca {
+  from { filter: var(--sombra-retrato) brightness(0.95); }
+  to { filter: var(--sombra-retrato) brightness(1.18) saturate(1.25); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ficha-criatura .preview-retrato,
+  .ficha-criatura .envoltoria-retrato::before,
+  .ficha-criatura .envoltoria-retrato::after { animation: none; }
 }
 
 .ficha-criatura .voltar-bestiario {
