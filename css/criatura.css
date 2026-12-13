@@ -1,0 +1,79 @@
+/* Aura ameaçadora: tons de sangue e brasa e intensidade máxima, independentemente do nível. */
+.ficha-pagina .ficha-moldura.ficha-criatura {
+  --tema-classe: 196, 18, 34;
+  --tema-subclasse: 255, 74, 24;
+  --tema-escuro-classe: 34, 0, 6;
+  --tema-sigilo-contraste: 255, 74, 24;
+  --filtro-classe: brightness(0) saturate(100%) invert(14%) sepia(96%) saturate(5800%) hue-rotate(350deg) brightness(95%) contrast(110%);
+  --filtro-subclasse: brightness(0) saturate(100%) invert(45%) sepia(90%) saturate(2800%) hue-rotate(350deg) brightness(105%) contrast(105%);
+}
+
+.ficha-criatura .cartao-ficha {
+  --intensidade-aura: 1;
+}
+
+.ficha-criatura .voltar-bestiario {
+  display: inline-block;
+  text-decoration: none;
+}
+
+.ficha-criatura .descricao-criatura {
+  display: grid;
+  gap: 6px;
+  margin: 14px 8px 0;
+}
+
+.ficha-criatura .descricao-criatura span {
+  color: #ffffff;
+  font-family: "New Rocker", Georgia, "Times New Roman", serif;
+  font-size: 22px;
+  text-shadow: 0 0 8px var(--tema-principal, #ff4a2e);
+}
+
+.ficha-criatura .descricao-criatura textarea {
+  width: 100%;
+  min-height: 7em;
+  padding: 10px 12px;
+  border: 1px solid var(--tema-principal, #ff4a2e);
+  border-radius: 6px;
+  outline: none;
+  color: #f3efe8;
+  background: rgba(10, 8, 10, 0.72);
+  box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.55);
+  font: inherit;
+  line-height: 1.45;
+  resize: vertical;
+}
+
+.ficha-criatura .descricao-criatura textarea:focus {
+  box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.55), 0 0 0 2px rgba(255, 74, 46, 0.3);
+}
+
+.ficha-criatura .grade-recursos {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.ficha-criatura .acoes-habilidade {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ficha-criatura .configuracao-catalogo {
+  margin-top: 10px;
+}
+
+.ficha-criatura .configuracao-catalogo input {
+  width: 100%;
+}
+
+.status-ficha[data-tipo="erro"] {
+  color: #ff8a8a;
+}
+
+.ficha-criatura .metadado-nivel input {
+  width: 5ch;
+  max-width: 5ch !important;
+  padding: 6px 0;
+  text-align: center;
+}

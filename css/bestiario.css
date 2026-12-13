@@ -13,6 +13,7 @@
   border: 1px solid rgba(223, 192, 108, 0.4);
   border-radius: 12px;
   color: #f3efe8;
+  text-decoration: none;
   background: linear-gradient(145deg, rgba(42, 26, 35, 0.95), rgba(15, 20, 23, 0.97));
   text-align: left;
   cursor: pointer;
@@ -58,31 +59,4 @@
 .imagem-indisponivel {
   color: #e4c78c;
   text-align: center;
-}
-
-#retrato-criatura .imagem-criatura {
-  max-width: 380px;
-  height: 300px;
-  margin: 0 auto 16px;
-}
-
-#form-criatura {
-  display: grid;
-  gap: 8px;
-}
-
-#form-criatura textarea {
-  width: 100%;
-  resize: vertical;
-  overflow-wrap: anywhere;
-}
-
-.acoes-criatura {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.acoes-criatura button {
-  flex: 1 1 180px;
 }

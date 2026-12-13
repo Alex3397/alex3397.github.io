@@ -1,6 +1,29 @@
 const bestiarioRepositorio = (() => {
   const endereco = "https://api.github.com/repos/Alex3397/alex3397.github.io/contents/rpg/bestiario/criaturas.json";
-  const campos = ["nome", "tipo", "nivel", "descricao", "estatisticas", "habilidades"];
+  const atributos = ["fisico", "mente", "emocao"];
+  const pericias = ["acrobacia", "atletismo", "bruxaria", "furtividade", "luta", "pontaria", "vigor"];
+  const ehObjeto = (valor) => valor !== null && typeof valor === "object" && !Array.isArray(valor);
+  const inteiro = (valor, minimo) => Number.isSafeInteger(valor) && valor >= minimo;
+  const dadoValido = (valor) => Number.isInteger(valor) && valor >= 2 && valor <= 20 && valor % 2 === 0;
+
+  function grupoValido(valores, nomes) {
+    return ehObjeto(valores) && Object.keys(valores).length === nomes.length && nomes.every((nome) => dadoValido(valores[nome]));
+  }
+
+  function habilidadeValida(habilidade) {
+    return ehObjeto(habilidade) && typeof habilidade.nome === "string" && habilidade.nome.trim() !== ""
+      && typeof habilidade.custo === "string" && typeof habilidade.descricao === "string";
+  }
+
+  function criaturaValida(criatura) {
+    return ehObjeto(criatura)
+      && ["nome"].every((campo) => typeof criatura[campo] === "string" && criatura[campo].trim())
+      && typeof criatura.descricao === "string"
+      && inteiro(criatura.nivel, 1) && inteiro(criatura.vida, 0) && inteiro(criatura.armadura, 0)
+      && grupoValido(criatura.atributos, atributos) && grupoValido(criatura.pericias, pericias)
+      && Array.isArray(criatura.habilidades) && criatura.habilidades.every(habilidadeValida);
+  }
+
   function imagemValida(imagem) {
     if (imagem === undefined || imagem === "") return true;
     if (typeof imagem !== "string") return false;
@@ -40,7 +63,7 @@ const bestiarioRepositorio = (() => {
       if (!criatura || typeof criatura.id !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(criatura.id)
           || ids.has(criatura.id)
           || !imagemValida(criatura.imagem)
-          || campos.some((campo) => typeof criatura[campo] !== "string" || !criatura[campo].trim())) {
+          || !criaturaValida(criatura)) {
         throw new Error("O bestiário contém uma criatura inválida ou um identificador duplicado.");
       }
       ids.add(criatura.id);
@@ -128,57 +151,41 @@ const bestiarioRepositorio = (() => {
     return { carregar, salvar };
   }
 
-  return { criar, validar, campos, imagemValida, normalizarLegado, novoId };
+  return { criar, validar, atributos, pericias, criaturaValida, imagemValida, normalizarLegado, novoId };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = bestiarioRepositorio;
 
-if (typeof document !== "undefined") {
+if (typeof document !== "undefined" && document.querySelector("#lista-criaturas")) {
   const chaveToken = "fichas-github-token-sessao";
   const $ = (seletor) => document.querySelector(seletor);
   const campoToken = $("#token-bestiario");
   const statusToken = $("#status-token");
   const status = $("#status-bestiario");
-  const statusCriatura = $("#status-criatura");
   const lista = $("#lista-criaturas");
   const busca = $("#busca-criatura");
   const atualizar = $("#atualizar-bestiario");
-  const criar = $("#criar-criatura");
-  const dialogo = $("#dialogo-criatura");
-  const formulario = $("#form-criatura");
-  const salvar = $("#salvar-criatura");
-  const remover = $("#remover-criatura");
-  const fechar = $("#fechar-criatura");
   let criaturas = [];
-  let sha = null;
   let carregado = false;
-  let ocupado = false;
-  let idAtual = null;
-  let criaturasDialogo = [];
-  let shaDialogo = null;
   const repositorio = bestiarioRepositorio.criar({ token: () => sessionStorage.getItem(chaveToken) || "" });
 
   function renderizar() {
     const termo = busca.value.trim().toLocaleLowerCase("pt-BR");
     const filtradas = criaturas.filter((criatura) =>
-      `${criatura.nome} ${criatura.tipo}`.toLocaleLowerCase("pt-BR").includes(termo));
+      criatura.nome.toLocaleLowerCase("pt-BR").includes(termo));
     lista.replaceChildren();
     for (const criatura of filtradas) {
-      const cartao = document.createElement("button");
-      cartao.type = "button";
+      const cartao = document.createElement("a");
       cartao.className = "cartao-criatura";
-      const categoria = document.createElement("span");
-      categoria.className = "categoria-criatura";
-      categoria.textContent = criatura.tipo;
+      cartao.href = `criatura.html?id=${encodeURIComponent(criatura.id)}`;
       const nome = document.createElement("strong");
       nome.textContent = criatura.nome;
       const nivel = document.createElement("span");
-      nivel.textContent = criatura.nivel;
+      nivel.textContent = `Nível ${criatura.nivel} · PV ${criatura.vida} · Armadura ${criatura.armadura}`;
       const descricao = document.createElement("span");
       descricao.textContent = criatura.descricao;
       if (criatura.imagem) cartao.append(criarImagem(criatura));
-      cartao.append(categoria, nome, nivel, descricao);
-      cartao.addEventListener("click", () => abrir(criatura));
+      cartao.append(nome, nivel, descricao);
       lista.append(cartao);
     }
     if (carregado) status.textContent = `${filtradas.length} de ${criaturas.length} criatura(s).`;
@@ -199,64 +206,17 @@ if (typeof document !== "undefined") {
     return area;
   }
 
-  function abrir(criatura = null) {
-    idAtual = criatura?.id || null;
-    criaturasDialogo = criaturas;
-    shaDialogo = sha;
-    formulario.reset();
-    for (const campo of bestiarioRepositorio.campos) {
-      if (criatura) formulario.elements[campo].value = criatura[campo];
-    }
-    if (criatura) {
-      formulario.elements.imagem.value = criatura.imagem || "";
-    }
-    const retrato = $("#retrato-criatura");
-    retrato.replaceChildren();
-    if (criatura?.imagem) retrato.append(criarImagem(criatura));
-    $("#titulo-criatura").textContent = criatura ? criatura.nome : "Criar criatura";
-    remover.hidden = !criatura;
-    statusCriatura.textContent = "";
-    simbolosPopups.sortear(dialogo);
-    dialogo.showModal();
-  }
-
-  function bloquear(valor) {
-    ocupado = valor;
-    salvar.disabled = remover.disabled = fechar.disabled = valor;
-    formulario.querySelectorAll("input, select, textarea").forEach((campo) => { campo.readOnly = valor; campo.disabled = valor; });
-  }
-
   async function carregar() {
-    atualizar.disabled = criar.disabled = true;
+    atualizar.disabled = true;
     status.textContent = "Carregando bestiário...";
     try {
-      const dados = await repositorio.carregar();
-      criaturas = dados.criaturas;
-      sha = dados.sha;
+      criaturas = (await repositorio.carregar()).criaturas;
       carregado = true;
       renderizar();
     } catch (erro) {
       status.textContent = `Não foi possível carregar o bestiário: ${erro.message}`;
     } finally {
       atualizar.disabled = false;
-      criar.disabled = !carregado;
-    }
-  }
-
-  async function publicar(novaLista) {
-    bloquear(true);
-    statusCriatura.textContent = "Publicando no GitHub...";
-    try {
-      const novoSha = await repositorio.salvar(novaLista, shaDialogo);
-      criaturas = novaLista;
-      sha = novoSha;
-      renderizar();
-      dialogo.close();
-      status.textContent += " Alteração publicada no GitHub.";
-    } catch (erro) {
-      statusCriatura.textContent = `Não foi possível publicar: ${erro.message}`;
-    } finally {
-      bloquear(false);
     }
   }
 
@@ -271,41 +231,7 @@ if (typeof document !== "undefined") {
       statusToken.textContent = `Não foi possível guardar o token: ${erro.message}`;
     }
   });
-  criar.addEventListener("click", () => abrir());
-  fechar.addEventListener("click", () => { if (!ocupado) dialogo.close(); });
-  dialogo.addEventListener("cancel", (evento) => { if (ocupado) evento.preventDefault(); });
   busca.addEventListener("input", renderizar);
   atualizar.addEventListener("click", carregar);
-  formulario.addEventListener("submit", (evento) => {
-    evento.preventDefault();
-    if (ocupado) return;
-    const dados = Object.fromEntries(bestiarioRepositorio.campos.map((campo) => [campo, formulario.elements[campo].value.trim()]));
-    if (bestiarioRepositorio.campos.some((campo) => !dados[campo])) {
-      statusCriatura.textContent = "Preencha todos os campos.";
-      return;
-    }
-    const imagem = formulario.elements.imagem.value.trim();
-    if (!bestiarioRepositorio.imagemValida(imagem)) {
-      statusCriatura.textContent = "Informe um caminho de imagem do projeto ou uma URL HTTPS válida.";
-      return;
-    }
-    let id;
-    try {
-      id = bestiarioRepositorio.novoId(dados.nome, criaturasDialogo, idAtual);
-    } catch (erro) {
-      statusCriatura.textContent = erro.message;
-      return;
-    }
-    const anterior = criaturasDialogo.find((item) => item.id === idAtual);
-    const criatura = { ...anterior, id, ...dados, ...(imagem ? { imagem } : {}) };
-    if (!imagem) delete criatura.imagem;
-    const novaLista = idAtual ? criaturasDialogo.map((item) => item.id === idAtual ? criatura : item) : [...criaturasDialogo, criatura];
-    publicar(novaLista);
-  });
-  remover.addEventListener("click", () => {
-    if (ocupado || !idAtual || !confirm("Remover esta criatura do bestiário público no GitHub?")) return;
-    publicar(criaturasDialogo.filter((criatura) => criatura.id !== idAtual));
-  });
-  criar.disabled = true;
   carregar();
 }
