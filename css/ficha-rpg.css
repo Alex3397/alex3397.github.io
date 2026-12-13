@@ -4806,3 +4806,11 @@
   }
 }
 
+
+.bonus-defesa-habilidades {
+  justify-self: end;
+  color: #f0c75e;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+}

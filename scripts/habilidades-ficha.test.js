@@ -375,3 +375,8 @@ test("habilidade persistente ativa só se aplica a rolagens compatíveis", () =>
   assert.equal(habilidades.custoPersistente({ custo: "3" }), 3);
   assert.throws(() => habilidades.custoPersistente({ custo: "passiva" }));
 });
+
+test("soma apenas bônus de armadura positivos e válidos das habilidades ativas", () => {
+  assert.equal(habilidades.bonusArmaduraTotal([{ bonusArmadura: 48 }, { bonusArmadura: 2 }, { bonusArmadura: 0 }, { bonusArmadura: "x" }, null, {}]), 50);
+  assert.equal(habilidades.bonusArmaduraTotal([]), 0);
+});
