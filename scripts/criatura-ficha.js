@@ -503,6 +503,7 @@
 
   let carregamento = null;
 
+  const seletorValores = ".valor-recurso, .metadado-nivel input, .nome-habilidade input, .custo-habilidade input, .descricao-poder textarea, .descricao-criatura textarea";
   const moldurasRetrato = $(".moldura-retrato");
 
   // Tudo começa borrado; segurar a imagem por um segundo revela ou borra tudo de novo.
@@ -520,6 +521,15 @@
       moldurasRetrato.title = revelar ? "Mantenha pressionado por um segundo para borrar os valores" : "Mantenha pressionado por um segundo para revelar todos os valores";
     }
     const pressao = pressaoLonga(moldurasRetrato, { alvo: () => moldurasRetrato, aoSegurar: alternarTudo });
+    // Os campos ignoram o toque (pointer-events: none), então o campo segurado é achado pela posição; os dados têm gesto próprio.
+    const campoNoPonto = (evento) => [...formulario.querySelectorAll(seletorValores)].find((campo) => {
+      const caixa = campo.getBoundingClientRect();
+      return evento.clientX >= caixa.left && evento.clientX <= caixa.right && evento.clientY >= caixa.top && evento.clientY <= caixa.bottom;
+    }) ?? null;
+    pressaoLonga(document, {
+      alvo: (evento) => (corpo.classList.contains("ficha-npc-valores-ocultos") && !moldurasRetrato.contains(evento.target) ? campoNoPonto(evento) : null),
+      aoSegurar: (campo) => campo.classList.toggle("valor-npc-revelado")
+    });
     moldurasRetrato.addEventListener("keydown", (evento) => {
       if (evento.key === "Enter" || evento.key === " ") { evento.preventDefault(); alternarTudo(); }
     });
@@ -557,7 +567,7 @@
     const dadosDa = (dado) => dado.querySelector(".dado-valor");
     const rotulo = (dado) => dadosDa(dado).getAttribute("aria-label").replace(/^Valor de /, "");
     const sortear = (lados) => Math.floor(crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32 * lados) + 1;
-    const oculto = () => corpo.classList.contains("ficha-npc-valores-ocultos");
+    const oculto = (dado) => corpo.classList.contains("ficha-npc-valores-ocultos") && !dadosDa(dado).classList.contains("valor-npc-revelado");
 
     function atualizar() {
       barra.hidden = !modoSelecao;
@@ -580,12 +590,16 @@
     function avisarOculto() {
       fecharResultado();
       const aviso = document.createElement("p");
-      aviso.textContent = "Revele os valores (segure a imagem por um segundo) antes de rolar os dados.";
+      aviso.textContent = "Revele o dado antes de rolar: segure-o por um segundo, ou segure a imagem para revelar tudo.";
       resultado.replaceChildren(aviso);
       painel.hidden = false;
     }
     function alternar(dado) {
-      if (oculto()) return avisarOculto();
+      if (oculto(dado)) {
+        fecharResultado();
+        dadosDa(dado).classList.add("valor-npc-revelado");
+        return;
+      }
       modoSelecao = true;
       fecharResultado();
       if (selecionados.delete(dado)) {
@@ -599,7 +613,7 @@
       atualizar();
     }
     function rolar(dados) {
-      if (oculto()) return avisarOculto();
+      if (dados.some(oculto)) return avisarOculto();
       fecharResultado();
       const lista = document.createElement("ul");
       const cenas = dados.map((dado) => {
