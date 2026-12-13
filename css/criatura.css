@@ -139,3 +139,32 @@
 .ficha-npc-valores-ocultos .ficha-criatura .cartao-ficha:has(.metadado-nivel input.valor-npc-revelado) {
   --intensidade-aura: var(--aura-nivel, 0.6) !important;
 }
+
+/* Fora do modo de edição nada da ficha pode ser selecionado, como nas fichas de NPC. */
+.ficha-criatura:not(.modo-edicao-criatura) .cartao-ficha :is(input, textarea),
+.ficha-criatura .cartao-ficha .nome-personagem {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.ficha-criatura.modo-edicao-criatura .cartao-ficha .nome-personagem {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.moldura-retrato,
+.moldura-retrato * {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.moldura-retrato .preview-retrato {
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+
+.barra-acoes-ficha.esconder {
+  display: none;
+}
