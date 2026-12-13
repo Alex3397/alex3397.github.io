@@ -211,6 +211,12 @@ function criarInterfaceHabilidades(lista, jogavel) {
     if (elemento.dataset) elemento.dataset.ativa = String(ativa);
   }
 
+  // Criaturas não têm classe, subclasse nem Determinação: os campos ausentes valem vazio e nenhum custo é cobrado.
+  function dadosFicha(ficha) {
+    return { classe: ficha.querySelector('[name="classe"]')?.value ?? "", subclasse: ficha.querySelector('[name="subclasse"]')?.value ?? "",
+      nivel: ficha.querySelector('[name="nivel"]').value };
+  }
+
   function pontosDeterminacao(elemento) {
     const ficha = elemento.closest(".cartao-ficha");
     return {
@@ -222,6 +228,7 @@ function criarInterfaceHabilidades(lista, jogavel) {
   // Desconta o custo da Determinação atual; falha sem alterar nada quando faltam pontos.
   function cobrarDeterminacao(elemento, custo) {
     const { atual, maximo } = pontosDeterminacao(elemento);
+    if (!atual) return null;
     progressaoFicha.aplicarEfeitoRecurso(atual.value, maximo.value, 0, "dano");
     if (custo > Number(atual.value)) throw new Error(`Determinação insuficiente: são necessários ${custo} PD.`);
     atual.value = String(progressaoFicha.aplicarEfeitoRecurso(atual.value, maximo.value, custo, "dano"));
@@ -251,7 +258,7 @@ function criarInterfaceHabilidades(lista, jogavel) {
     }
     function executar(acao) {
       try {
-        const custo = habilidadesFicha.custoPersistente(efetiva);
+        const custo = pontosDeterminacao(elemento).atual ? habilidadesFicha.custoPersistente(efetiva) : 0;
         aviso.textContent = acao(custo);
       } catch (erro) {
         if (!(erro instanceof progressaoFicha.ErroRecurso) && !/^(Determinação|O custo)/.test(erro.message)) throw erro;
@@ -273,15 +280,16 @@ function criarInterfaceHabilidades(lista, jogavel) {
       }
       definirAtiva(elemento, true);
       elemento.dispatchEvent(new Event("input", { bubbles: true }));
-      return `${nome} ativada: ${custo} PD gastos. Determinação atual: ${restante}.`;
+      return restante === null ? `${nome} ativada.` : `${nome} ativada: ${custo} PD gastos. Determinação atual: ${restante}.`;
     }));
     manter.addEventListener("click", () => executar((custo) => {
       const restante = cobrarDeterminacao(elemento, custo);
-      return `${nome} mantida: ${custo} PD gastos. Determinação atual: ${restante}.`;
+      return restante === null ? `${nome} mantida.` : `${nome} mantida: ${custo} PD gastos. Determinação atual: ${restante}.`;
     }));
     atualizar();
-    const custoTexto = (() => { try { return `${habilidadesFicha.custoPersistente(efetiva)} PD`; } catch { return "custo inválido"; } })();
-    aviso.textContent = `Habilidade persistente: dura a cena inteira. Ativar e manter custam ${custoTexto} cada.`;
+    const custoTexto = !pontosDeterminacao(elemento).atual ? "" : (() => { try { return `${habilidadesFicha.custoPersistente(efetiva)} PD`; } catch { return "custo inválido"; } })();
+    aviso.textContent = custoTexto ? `Habilidade persistente: dura a cena inteira. Ativar e manter custam ${custoTexto} cada.`
+      : "Habilidade persistente: dura a cena inteira.";
     bloco.append(aviso, alternar, manter);
     conteudo.append(bloco);
   }
@@ -296,13 +304,12 @@ function criarInterfaceHabilidades(lista, jogavel) {
       if (!jogavel) return dados;
       const ficha = elemento.closest(".cartao-ficha");
       if (document.body.classList.contains("ficha-npc-valores-ocultos")
-          && [...ficha.querySelectorAll('.metadado-nivel output, .metadado-classe output, .metadado-subclasse output')]
+          && [...ficha.querySelectorAll('.metadado-nivel :is(input, output), .metadado-classe output, .metadado-subclasse output')]
             .some((campo) => !campo.classList.contains("valor-npc-revelado"))) return dados;
       const custo = /^(\d+)\s*(?:pd)?$/i.exec(manual.custo.trim());
       const valorCusto = custo ? Number(custo[1]) : /^passiv[ao]$/i.test(manual.custo.trim()) ? 0 : manual.custo;
-      return progressaoClasses.habilidade(nome, ficha.querySelector('[name="classe"]').value,
-        ficha.querySelector('[name="subclasse"]').value, ficha.querySelector('[name="nivel"]').value,
-        { ...dados, custo: valorCusto });
+      const { classe, subclasse, nivel } = dadosFicha(ficha);
+      return progressaoClasses.habilidade(nome, classe, subclasse, nivel, { ...dados, custo: valorCusto });
     };
     const mostrar = (efetiva) => {
       exibirDetalhes(efetiva);
@@ -561,8 +568,8 @@ function criarInterfaceHabilidades(lista, jogavel) {
         const detalhes = detalhesParaElemento(elemento);
         if (!ficha || !detalhes) return null;
         try {
-          return progressaoClasses.habilidade(campos(elemento).nome.value.trim(), ficha.querySelector('[name="classe"]').value,
-            ficha.querySelector('[name="subclasse"]').value, ficha.querySelector('[name="nivel"]').value, { ...detalhes });
+          const { classe, subclasse, nivel } = dadosFicha(ficha);
+          return progressaoClasses.habilidade(campos(elemento).nome.value.trim(), classe, subclasse, nivel, { ...detalhes });
         } catch (erro) {
           return null;
         }

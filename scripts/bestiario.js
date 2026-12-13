@@ -13,7 +13,8 @@ const bestiarioRepositorio = (() => {
 
   function habilidadeValida(habilidade) {
     return ehObjeto(habilidade) && typeof habilidade.nome === "string" && habilidade.nome.trim() !== ""
-      && typeof habilidade.custo === "string" && typeof habilidade.descricao === "string";
+      && typeof habilidade.custo === "string" && typeof habilidade.descricao === "string"
+      && (habilidade.detalhes === undefined || ehObjeto(habilidade.detalhes));
   }
 
   function criaturaValida(criatura) {
