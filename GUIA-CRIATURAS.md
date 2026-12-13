@@ -58,8 +58,57 @@ Cada habilidade tem **Nome**, **Custo** (pode ficar vazio) e **Descrição**. A 
 - **Assinatura** (1 por criatura): o que a faz única e que o jogador lembra.
 - Use `Custo` (ex.: "2 PD") para habilidades poderosas ou de uso limitado; deixe vazio para ataques básicos.
 - Evite mais de 3 habilidades: a ficha mostra poucas por tela.
-- **Detalhes (opcional):** no editor, cada habilidade tem **Escolher do repositório** (copia os detalhes de uma habilidade existente) e **Detalhes** (dano, cura, dado, bônus de perícia ou atributo etc.), os mesmos da ficha de personagem. Sem detalhes, a habilidade só mostra a descrição.
+- **Detalhes (opcional):** veja a seção 5.1. Sem detalhes, a habilidade só mostra a descrição e não rola dano nem cura.
 - A criatura não gasta PD: o `Custo` é apenas informativo.
+
+### 5.1 Detalhes das habilidades (o que preencher)
+No editor (**Editar ficha**), cada habilidade tem **Escolher do repositório** (copia os detalhes de uma habilidade já cadastrada e preenche os campos abaixo) e **Detalhes** (abre o formulário). Todos os campos são opcionais: preencha só o que a habilidade faz e deixe o resto vazio ou desmarcado. Números são inteiros ≥ 0. Confirme fechando o diálogo (×) e depois **Publicar**.
+
+| Campo | Quando preencher | Como preencher |
+|---|---|---|
+| **Causa dano** | A habilidade machuca alguém | Marque. Ativa a rolagem de dano. |
+| **Quantidade de dados de dano** | Causa dano | Nº de dados base (ex.: `2`). |
+| **Tipo de dado** | Causa dano ou cura | `d4`, `d6`, `d8`, `d10`, `d12`… (máx. `d20`). Vale para dano e cura. |
+| **Bônus de dano** | Causa dano | Valor fixo somado ao total (ex.: `3`). |
+| **Cura** | A habilidade recupera vida | Marque. Ativa a rolagem de cura. |
+| **Quantidade de dados de cura** | Cura | Nº de dados base. |
+| **Bônus de cura** | Cura | Valor fixo somado à cura. |
+| **Bônus de armadura** | A habilidade protege | Valor que a armadura ganha enquanto ela estiver ativa. |
+| **Efeito** | Há efeito além de dano/cura | 1 frase curta (ex.: "Derruba o alvo"). Só informativo. |
+| **Duração** | O efeito dura um tempo | Texto curto (ex.: "2 turnos", "cena"). Só informativo. |
+| **Teste de resistência** + **Dificuldade** | O alvo pode resistir | Perícia ou atributo do alvo (ex.: `Vigor`) e a dificuldade (nº). Preencha os dois, senão é ignorado. |
+| **Perícia** + **Bônus da perícia** | A habilidade melhora um teste de perícia | Nome exato (`Luta`, `Pontaria`, `Bruxaria`, `Furtividade`, `Acrobacia`, `Atletismo`, `Vigor`) e o bônus. Se valer para mais de uma, separe com " ou ". |
+| **Atributo** + **Bônus do atributo** | Melhora um teste de atributo | `Físico`, `Mente` ou `Emoção` e o bônus. |
+| **Persistente** | Dura a cena inteira | Marque. Quando ativa, entra sozinha nas rolagens compatíveis (a perícia/atributo do bônus, ou ataques se causar dano). |
+
+**Importante: use valores do nível 1.** A ficha soma automaticamente, conforme o nível da criatura (a cada 10 níveis), bônus fixo de dano/cura/armadura, dados extras, passos do tipo de dado, bônus de perícia/atributo e dificuldade do teste. Se você já colocar o valor "final" do nível, ele será somado duas vezes. Os danos sugeridos na seção 5 (ex.: 4d10+8 no nível 20) são um alvo para o resultado final: ajuste os valores base até o que a ficha mostrar nos **Detalhes** ficar próximo dele.
+
+Acréscimos automáticos por nível (grau = nível ÷ 10, arredondado para baixo):
+
+| Grau (nível) | Bônus fixo (dano/cura/armadura) | Dados extras | Passos de dado | Bônus de perícia/atributo | Dificuldade |
+|---|---|---|---|---|---|
+| 0 (1–9) | +0 | +0 | 0 | +0 | +0 |
+| 1 (10) | +2 | +0 | 0 | +0 | +3 |
+| 2 (20) | +2 | +1 | 0 | +1 | +3 |
+| 3 (30) | +4 | +1 | +1 | +1 | +6 |
+| 4 (40) | +6 | +2 | +1 | +2 | +6 |
+| 5 (50) | +8 | +3 | +2 | +2 | +8 |
+| 6 (60) | +10 | +4 | +3 | +3 | +10 |
+| 7 (70) | +12 | +5 | +3 | +3 | +12 |
+| 8 (80) | +14 | +6 | +4 | +4 | +14 |
+| 9 (90) | +16 | +7 | +4 | +4 | +16 |
+| 10 (100) | +18 | +8 | +5 | +5 | +18 |
+
+Um passo de dado sobe o tipo em 2 faces (d6 → d8). Dados extras e bônus fixo só entram em habilidades que causam dano ou cura; o bônus de armadura só cresce se já for maior que 0; a dificuldade só cresce com teste de resistência completo. Valores de referência: `rpg/progressao/regras.json`.
+
+Exemplos (valores base):
+- **Mordida** (ataque): Causa dano ✔, dados `1`, tipo `d8`, bônus de dano `2`, Perícia `Luta` com bônus `0`.
+- **Sopro Fétido** (área): Causa dano ✔, dados `2`, tipo `d6`, Teste `Vigor`, Dificuldade `8`, Efeito "Enjoo", Duração "2 turnos".
+- **Regeneração** (cura): Cura ✔, dados `1`, tipo `d8`, bônus de cura `2`.
+- **Pele de Pedra** (defesa): Bônus de armadura `3`, Persistente ✔, Duração "cena".
+- **Olhar Paralisante** (controle): sem dano; Teste `Mente`, Dificuldade `10`, Efeito "Imobiliza", Duração "1 turno".
+
+Na ficha, ao rolar uma habilidade, o bônus de perícia/atributo soma ao teste, os dados de dano/cura rolam com crítico e o resultado mostra tudo detalhado.
 
 ## 6. Descrição e Fraqueza
 - **Descrição:** 1–2 frases com aparência, comportamento e sinais de presença (som, cheiro).
