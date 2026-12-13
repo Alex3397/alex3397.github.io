@@ -141,8 +141,13 @@
   const barraAcoes = $(".barra-acoes-ficha");
   let pressaoNome = null;
   const cancelarPressaoNome = () => { clearTimeout(pressaoNome?.temporizador); pressaoNome = null; };
-  nome.addEventListener("pointerdown", (evento) => {
-    if (!evento.isPrimary || evento.button !== 0) return;
+  // Na leitura o nome ignora o toque (pointer-events: none) para o celular não iniciar a seleção; o toque longo é detectado pela posição.
+  const tocouNoNome = (evento) => {
+    const caixa = nome.getBoundingClientRect();
+    return evento.clientX >= caixa.left && evento.clientX <= caixa.right && evento.clientY >= caixa.top && evento.clientY <= caixa.bottom;
+  };
+  (editor ? nome : formulario).addEventListener("pointerdown", (evento) => {
+    if (!evento.isPrimary || evento.button !== 0 || (!editor && !tocouNoNome(evento))) return;
     cancelarPressaoNome();
     const atual = { x: evento.clientX, y: evento.clientY, temporizador: setTimeout(() => {
       if (pressaoNome !== atual) return;
