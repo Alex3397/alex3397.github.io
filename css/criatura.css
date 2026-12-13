@@ -240,13 +240,3 @@
   align-items: start;
   gap: 0 12px;
 }
-
-.ficha-criatura .controle-tela-cheia {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-}
-
-.ficha-criatura .editar-ficha-topo {
-  text-decoration: none;
-}
