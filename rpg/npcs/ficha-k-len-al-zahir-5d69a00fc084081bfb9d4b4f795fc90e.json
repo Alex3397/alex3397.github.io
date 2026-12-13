@@ -164,7 +164,7 @@
       "detalhes": {
         "quantidadeDadosDano": 0,
         "nome": "Passo das brumas",
-        "descricao": "",
+        "descricao": "Fundes-te com a névoa e as sombras das tuas tatuagens para surgir de surpresa noutro ponto da cena, ideal para reposicionar-te, escapar a cercos ou preparar o próximo golpe.",
         "quantidadeDadosCura": 0,
         "bonusArmadura": 5,
         "bonusDano": 0,
@@ -190,7 +190,7 @@
       },
       "nome": "Passo das brumas",
       "custo": "4 pd",
-      "descricao": ""
+      "descricao": "Fundes-te com a névoa e as sombras das tuas tatuagens para surgir de surpresa noutro ponto da cena, ideal para reposicionar-te, escapar a cercos ou preparar o próximo golpe."
     }
   ],
   "equipamentos": {
