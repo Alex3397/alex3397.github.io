@@ -231,11 +231,11 @@
   <script src="../scripts/furtividade-guardados.js?v=1"></script>
   <script src="../scripts/assimilacoes-catalogo.js?v=2"></script>
   <script src="../scripts/assimilacoes-arte.js?v=1"></script>
-  <script src="../scripts/assimilacoes-ficha.js?v=2"></script>
+  <script src="../scripts/assimilacoes-ficha.js?v=3"></script>
   <script src="../scripts/equipamentos-ficha.js?v=27"></script>
   <script src="../scripts/inventario-ficha.js?v=13"></script>
   <script src="../scripts/interface-inventario.js?v=21"></script>
-  <script src="../scripts/progressao-ficha.js?v=24"></script>
+  <script src="../scripts/progressao-ficha.js?v=25"></script>
   <script src="../scripts/progressao-classes.js?v=10"></script>
   <script src="../scripts/repositorio-fichas.js?v=7"></script>
   <script src="../scripts/sincronizacao-fichas.js?v=23"></script>
@@ -1003,6 +1003,7 @@
       coletarDados: coletarDadosFicha,
       agendarSalvamento: agendarSalvamentoFicha,
       mostrarStatus: mostrarStatusFicha,
+      bonusVida: () => assimilacoesFicha.efeitos(dadosJogaveis.assimilacoes).vida,
       atualizarRecursos: indicadoresEstado.atualizar
     });
     const importadorRepositorio = criarImportadorRepositorio({

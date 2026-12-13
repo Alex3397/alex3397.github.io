@@ -156,12 +156,12 @@ const progressaoFicha = (() => {
     };
   }
 
-  function calcularRecursos(nivel, atributos, pericias) {
+  function calcularRecursos(nivel, atributos, pericias, bonusVida = 0) {
     analisar(nivel, atributos, pericias);
     const bonus = Math.floor(Number(nivel) / 10);
     return {
-      vida: (3 + bonus) * Number(atributos.fisico)
-        + (2 + bonus) * (Number(pericias.vigor) + Number(pericias.sobrevivencia)),
+      vida: Math.max(0, (3 + bonus) * Number(atributos.fisico)
+        + (2 + bonus) * (Number(pericias.vigor) + Number(pericias.sobrevivencia)) + bonusVida),
       determinacao: (3 + bonus) * (Number(atributos.mente) + Number(atributos.emocao))
         + (2 + bonus) * Number(pericias.disciplina)
     };
@@ -246,7 +246,7 @@ function criarIndicadoresEstado(formulario) {
   return { atualizar };
 }
 
-function criarInterfaceProgressao({ formulario, chave, atualizarDado, agendarSalvamento, mostrarStatus, atualizarRecursos, coletarDados, aoDiminuirNivel = () => {} }) {
+function criarInterfaceProgressao({ formulario, chave, atualizarDado, agendarSalvamento, mostrarStatus, atualizarRecursos, coletarDados, aoDiminuirNivel = () => {}, bonusVida = () => 0 }) {
   const painel = document.querySelector(".painel-progressao");
   const resumo = painel.querySelector(".resumo-progressao");
   const aviso = painel.querySelector(".aviso-progressao");
@@ -327,12 +327,21 @@ function criarInterfaceProgressao({ formulario, chave, atualizarDado, agendarSal
     situacaoAnterior = null;
     formulario.style.setProperty("--intensidade-aura", progressaoFicha.intensidadeAura(nivelConfirmado));
     renderizar();
+    if (bonusVida() !== 0) recalcularRecursos();
+  }
+
+  function recalcularRecursos() {
+    try {
+      calcularAtualizacoesRecursos("faixa");
+    } catch (erro) {
+      comunicarErro(erro.message);
+    }
   }
 
   function calcularAtualizacoesRecursos(alteracao) {
     // Calcula ambos os valores antes de atualizar a interface, evitando alterações parciais em caso de erro.
     const { atributos, pericias } = grupos();
-    const novos = progressaoFicha.calcularRecursos(nivel.value, atributos, pericias);
+    const novos = progressaoFicha.calcularRecursos(nivel.value, atributos, pericias, bonusVida());
     const atualizacoes = [];
     ["vida", "determinacao"].forEach((recurso) => {
       const nomes = recurso === "vida" ? ["fisico", "vigor", "sobrevivencia"] : ["mente", "emocao", "disciplina"];
@@ -581,5 +590,5 @@ function criarInterfaceProgressao({ formulario, chave, atualizarDado, agendarSal
   });
 
   renderizar();
-  return { preparar, guardarBackup, habilitar, inicializarRecursos, podeSalvar, copiarBackups, mostrar };
+  return { preparar, guardarBackup, habilitar, inicializarRecursos, recalcularRecursos, podeSalvar, copiarBackups, mostrar };
 }

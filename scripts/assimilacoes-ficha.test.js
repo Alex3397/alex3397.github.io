@@ -77,3 +77,18 @@ test("a pilha usa todos os dados: todas as cartas, inclusive as Inoportunas, vã
     assert.ok(escolhas >= 1 && escolhas < cartas.length);
   }
 });
+
+test("calcula bônus de perícias e Vida máxima a partir do nível mais alto das cartas", () => {
+  const estado = { cartas: [
+    { id: "vigorosa", niveis: [1, 2, 3] },
+    { id: "desgastada", niveis: [1] },
+    { id: "pujante", niveis: [1] },
+    { id: "silvestre", niveis: [1, 2] }
+  ] };
+  assert.deepEqual(assimilacoes.efeitos(estado), {
+    pericias: { vigor: 2, atletismo: 3, luta: 1, sobrevivencia: 2, furtividade: 2 },
+    vida: 60
+  });
+  assert.deepEqual(assimilacoes.efeitos({ cartas: [{ id: "desgastada", niveis: [1, 2, 3, 4, 5] }] }),
+    { pericias: { vigor: -5, atletismo: -5 }, vida: -60 });
+});
