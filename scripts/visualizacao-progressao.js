@@ -12,16 +12,10 @@
   fechar.textContent = "×";
   const titulo = document.createElement("h2");
   titulo.tabIndex = 0;
-  titulo.title = "Toque para mostrar ou ocultar todos os marcos; mantenha pressionado ou use o botão ao lado para editar a progressão";
+  titulo.title = "Toque para mostrar ou ocultar todos os marcos; mantenha pressionado para editar a progressão";
   const lista = document.createElement("div");
   lista.className = "conteudo-habilidade";
-  const cabecalho = document.createElement("div");
-  cabecalho.className = "cabecalho-progressao";
-  const alternar = document.createElement("button");
-  alternar.type = "button";
-  alternar.className = "alternar-progressao";
-  cabecalho.append(titulo, alternar);
-  conteudo.append(fechar, cabecalho, lista);
+  conteudo.append(fechar, titulo, lista);
   dialogo.append(conteudo);
   document.body.append(dialogo);
   let nome = "";
@@ -29,17 +23,6 @@
   let temporizador;
   let pressao;
   let longo = false;
-  let editando = false;
-  const iconeOlho = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>';
-  const iconeCaneta = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
-
-  // O ícone mostra o modo para o qual o botão leva: caneta na visualização, olho na edição.
-  function atualizarModo() {
-    alternar.innerHTML = editando ? iconeOlho : iconeCaneta;
-    const rotulo = editando ? "Visualizar progressão" : "Editar progressão";
-    alternar.setAttribute("aria-label", rotulo);
-    alternar.title = rotulo;
-  }
   const marcosEditaveis = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
 
   function cancelar() {
@@ -48,8 +31,6 @@
   }
 
   function exibir() {
-    editando = false;
-    atualizarModo();
     lista.replaceChildren();
     const nivelCampo = ficha.querySelector('[name="nivel"]');
     if (!completa && document.body.classList.contains("ficha-npc-valores-ocultos")
@@ -128,8 +109,6 @@
   }
 
   function editar() {
-    editando = true;
-    atualizarModo();
     const atual = progressaoClasses.personalizacao(nome) || {};
     lista.replaceChildren();
     const formulario = criar("form", "", "editor-progressao");
@@ -195,24 +174,7 @@
       progressaoClasses.personalizar(nome, { arquetipo: seletor.value, habilidades });
       salvarEPublicar();
     });
-    const sincronizar = criar("button", "Sincronizar com o GitHub", "menu-ficha-dialog-cancelar editor-progressao-sincronizar");
-    sincronizar.type = "button";
-    const estado = criar("p", "", "menu-ficha-dialog-status");
-    estado.setAttribute("role", "status");
-    sincronizar.addEventListener("click", async () => {
-      sincronizar.disabled = true;
-      estado.textContent = "Sincronizando...";
-      try {
-        const { publicadas } = await progressaoClasses.sincronizar(localStorage.getItem("fichas-github-token-sessao"));
-        editar();
-        const aviso = lista.querySelector(".menu-ficha-dialog-status");
-        aviso.textContent = publicadas ? "Sincronizado: alterações locais publicadas e dados do GitHub atualizados." : "Sincronizado: dados do GitHub atualizados.";
-      } catch (erro) {
-        estado.textContent = erro.message;
-        sincronizar.disabled = false;
-      }
-    });
-    formulario.append(rotuloArquetipo, blocos, novo, acoes, sincronizar, estado);
+    formulario.append(rotuloArquetipo, blocos, novo, acoes);
     lista.append(formulario);
   }
 
@@ -260,7 +222,6 @@
       else { completa = !completa; exibir(); }
     }
   });
-  alternar.addEventListener("click", () => (editando ? exibir() : editar()));
   titulo.addEventListener("contextmenu", (evento) => evento.preventDefault());
   window.addEventListener("pointermove", (evento) => {
     if (pressao && evento.pointerId === pressao.id && Math.hypot(evento.clientX - pressao.x, evento.clientY - pressao.y) > 10) cancelar();

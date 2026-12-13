@@ -133,10 +133,10 @@ test("publica a personalização em personalizadas.json preservando as demais en
   global.localStorage = { getItem: (k) => memoria[k] ?? null, setItem: (k, v) => { memoria[k] = v; } };
   try {
     const existente = { outra: { arquetipo: "marcial", habilidades: [] } };
-    let conteudo = Buffer.from(JSON.stringify(existente)).toString("base64");
+    const conteudo = Buffer.from(JSON.stringify(existente)).toString("base64");
     const envios = [];
     const buscar = async (url, opcoes = {}) => {
-      if (opcoes.method === "PUT") { envios.push(JSON.parse(opcoes.body)); conteudo = envios.at(-1).content; return { ok: true }; }
+      if (opcoes.method === "PUT") { envios.push(JSON.parse(opcoes.body)); return { ok: true }; }
       return { ok: true, json: async () => ({ sha: "abc", content: conteudo }) };
     };
     progresso.personalizar("Azar", { arquetipo: "mistico", habilidades: [] });
@@ -149,29 +149,6 @@ test("publica a personalização em personalizadas.json preservando as demais en
     await progresso.publicar("Azar", "token", buscar);
     assert.deepEqual(Object.keys(JSON.parse(Buffer.from(envios[1].content, "base64").toString())), ["outra"]);
     await assert.rejects(progresso.publicar("Azar", "", buscar));
-  } finally {
-    delete global.localStorage;
-  }
-});
-
-test("sincroniza trazendo o remoto e publicando só o que está pendente", async () => {
-  const memoria = {};
-  global.localStorage = { getItem: (k) => memoria[k] ?? null, setItem: (k, v) => { memoria[k] = v; } };
-  try {
-    const remoto = { outra: { arquetipo: "marcial", habilidades: [] } };
-    const conteudo = Buffer.from(JSON.stringify(remoto)).toString("base64");
-    let envios = 0;
-    const buscar = async (url, opcoes = {}) => {
-      if (opcoes.method === "PUT") { envios += 1; return { ok: true }; }
-      return { ok: true, json: async () => ({ sha: "abc", content: conteudo }) };
-    };
-    assert.deepEqual(await progresso.sincronizar("token", buscar), { publicadas: 0 });
-    assert.equal(envios, 0);
-    assert.equal(progresso.arquetipo("Outra"), "marcial");
-    progresso.personalizar("Azar", { arquetipo: "mistico", habilidades: [] });
-    assert.deepEqual(await progresso.sincronizar("token", buscar), { publicadas: 1 });
-    assert.equal(envios, 1);
-    await assert.rejects(progresso.sincronizar("", buscar));
   } finally {
     delete global.localStorage;
   }
