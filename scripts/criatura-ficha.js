@@ -139,28 +139,48 @@
   });
 
   const barraAcoes = $(".barra-acoes-ficha");
-  let pressaoNome = null;
-  const cancelarPressaoNome = () => { clearTimeout(pressaoNome?.temporizador); pressaoNome = null; };
-  // Na leitura o nome ignora o toque (pointer-events: none) para o celular não iniciar a seleção; o toque longo é detectado pela posição.
+  const toleranciaMovimento = 8;
+
+  // Toque longo compartilhado: o movimento além da tolerância (rolagem da página) ou pointercancel cancela o temporizador.
+  function pressaoLonga(raiz, { alvo, duracao = 1000, aoSegurar, aoToque }) {
+    let atual = null;
+    const cancelar = () => { if (atual) clearTimeout(atual.temporizador); atual = null; };
+    raiz.addEventListener("pointerdown", (evento) => {
+      if (!evento.isPrimary || evento.button !== 0) return;
+      const elemento = alvo(evento);
+      if (!elemento) return;
+      cancelar();
+      const inicio = { id: evento.pointerId, x: evento.clientX, y: evento.clientY, elemento, concluido: false };
+      inicio.temporizador = setTimeout(() => {
+        if (atual !== inicio) return;
+        inicio.concluido = true;
+        aoSegurar(elemento);
+      }, duracao);
+      atual = inicio;
+    });
+    window.addEventListener("pointermove", (evento) => {
+      if (atual && evento.pointerId === atual.id && Math.hypot(evento.clientX - atual.x, evento.clientY - atual.y) > toleranciaMovimento) cancelar();
+    });
+    window.addEventListener("pointerup", (evento) => {
+      if (!atual || evento.pointerId !== atual.id) return;
+      const terminado = atual;
+      cancelar();
+      if (!terminado.concluido && aoToque) aoToque(terminado.elemento);
+    });
+    for (const tipo of ["pointercancel", "blur"]) window.addEventListener(tipo, cancelar);
+    return { cancelar, ativa: () => atual !== null };
+  }
+
+  // Na leitura o nome ignora o toque (pointer-events: none) para o celular não iniciar a seleção; o toque cai nos contêineres atrás da ficha, então o toque longo é detectado no documento pela posição.
   const tocouNoNome = (evento) => {
     const caixa = nome.getBoundingClientRect();
     return evento.clientX >= caixa.left && evento.clientX <= caixa.right && evento.clientY >= caixa.top && evento.clientY <= caixa.bottom;
   };
-  (editor ? nome : formulario).addEventListener("pointerdown", (evento) => {
-    if (!evento.isPrimary || evento.button !== 0 || (!editor && !tocouNoNome(evento))) return;
-    cancelarPressaoNome();
-    const atual = { x: evento.clientX, y: evento.clientY, temporizador: setTimeout(() => {
-      if (pressaoNome !== atual) return;
-      pressaoNome = null;
-      if (!barraAcoes.classList.toggle("esconder")) barraAcoes.scrollIntoView({ block: "nearest" });
-    }, 1000) };
-    pressaoNome = atual;
+  const pressaoNome = pressaoLonga(editor ? nome : document, {
+    alvo: (evento) => (editor || tocouNoNome(evento) ? nome : null),
+    aoSegurar: () => { if (!barraAcoes.classList.toggle("esconder")) barraAcoes.scrollIntoView({ block: "nearest" }); }
   });
-  window.addEventListener("pointermove", (evento) => {
-    if (pressaoNome && Math.hypot(evento.clientX - pressaoNome.x, evento.clientY - pressaoNome.y) > 10) cancelarPressaoNome();
-  });
-  for (const tipo of ["pointerup", "pointercancel"]) window.addEventListener(tipo, cancelarPressaoNome);
-  nome.addEventListener("contextmenu", (evento) => { if (pressaoNome) evento.preventDefault(); });
+  nome.addEventListener("contextmenu", (evento) => { if (pressaoNome.ativa()) evento.preventDefault(); });
 
   const camposEditaveis = () => formulario.querySelectorAll("input, textarea");
   function definirEdicao(editando) {
@@ -175,13 +195,12 @@
     if (criaturaAtual) document.querySelectorAll(".editar-ficha").forEach((editar) => { editar.href = `criatura-editar.html?id=${encodeURIComponent(criaturaAtual.id)}`; });
   }
 
-  // Na leitura nada pode ser selecionado nem abrir o menu de texto do celular.
+  // Na leitura nada pode ser selecionado nem abrir o menu de texto do celular; os toques caem nos contêineres, então o bloqueio é global.
   if (!editor) {
-    for (const tipo of ["selectstart", "dragstart"]) formulario.addEventListener(tipo, (evento) => evento.preventDefault());
-    formulario.addEventListener("contextmenu", (evento) => evento.preventDefault());
+    for (const tipo of ["selectstart", "dragstart", "contextmenu"]) document.addEventListener(tipo, (evento) => evento.preventDefault());
     document.addEventListener("selectionchange", () => {
       const selecao = getSelection();
-      if (selecao && !selecao.isCollapsed && formulario.contains(selecao.anchorNode)) selecao.removeAllRanges();
+      if (selecao && !selecao.isCollapsed) selecao.removeAllRanges();
     });
   }
 
@@ -484,65 +503,171 @@
 
   let carregamento = null;
 
-  const seletorValores = [
-    ".grade-atributos .dado-valor", ".grade-pericias .dado-valor", ".valor-recurso", ".metadado-nivel input",
-    ".nome-habilidade input", ".custo-habilidade input", ".descricao-poder textarea", ".descricao-criatura textarea"
-  ].join(", ");
+  const seletorValores = ".valor-recurso, .metadado-nivel input, .nome-habilidade input, .custo-habilidade input, .descricao-poder textarea, .descricao-criatura textarea";
   const moldurasRetrato = $(".moldura-retrato");
 
-  // Como nos NPCs: tudo começa borrado; segurar um valor o revela e segurar a imagem revela ou borra tudo de novo.
+  // Tudo começa borrado; segurar a imagem por um segundo revela ou borra tudo de novo.
   function ativarOcultacao() {
-    let pressao = null;
-    let suprimido = null;
     corpo.classList.add("ficha-npc-valores-ocultos");
     moldurasRetrato.title = "Mantenha pressionado por um segundo para revelar todos os valores";
     moldurasRetrato.tabIndex = 0;
     moldurasRetrato.setAttribute("role", "button");
     moldurasRetrato.setAttribute("aria-label", "Revelar todos os valores da criatura");
 
-    const cancelar = () => { if (pressao) clearTimeout(pressao.temporizador); pressao = null; };
     function alternarTudo() {
       const revelar = corpo.classList.contains("ficha-npc-valores-ocultos");
       corpo.classList.toggle("ficha-npc-valores-ocultos", !revelar);
       document.querySelectorAll(".valor-npc-revelado").forEach((valor) => valor.classList.remove("valor-npc-revelado"));
       moldurasRetrato.title = revelar ? "Mantenha pressionado por um segundo para borrar os valores" : "Mantenha pressionado por um segundo para revelar todos os valores";
     }
-    function segurar(evento, aoConcluir) {
-      if (!evento.isPrimary || evento.button !== 0) return;
-      cancelar();
-      const atual = { temporizador: setTimeout(() => {
-        if (pressao !== atual) return;
-        aoConcluir();
-      }, 1000) };
-      pressao = atual;
-    }
-
-    document.addEventListener("pointerdown", (evento) => {
-      if (!(evento.target instanceof Element) || !corpo.classList.contains("ficha-npc-valores-ocultos")) return;
-      const valor = evento.target.closest(seletorValores);
-      if (!valor || valor.classList.contains("valor-npc-revelado")) return;
-      evento.stopPropagation();
-      evento.preventDefault();
-      segurar(evento, () => { valor.classList.toggle("valor-npc-revelado"); suprimido = valor; });
-    }, true);
-    document.addEventListener("click", (evento) => {
-      if (!suprimido || !(evento.target instanceof Element) || evento.target.closest(seletorValores) !== suprimido) return;
-      evento.preventDefault();
-      evento.stopImmediatePropagation();
-      suprimido = null;
-    }, true);
-    moldurasRetrato.addEventListener("pointerdown", (evento) => segurar(evento, alternarTudo));
+    const pressao = pressaoLonga(moldurasRetrato, { alvo: () => moldurasRetrato, aoSegurar: alternarTudo });
+    // Os campos ignoram o toque (pointer-events: none), então o campo segurado é achado pela posição; os dados têm gesto próprio.
+    const campoNoPonto = (evento) => [...formulario.querySelectorAll(seletorValores)].find((campo) => {
+      const caixa = campo.getBoundingClientRect();
+      return evento.clientX >= caixa.left && evento.clientX <= caixa.right && evento.clientY >= caixa.top && evento.clientY <= caixa.bottom;
+    }) ?? null;
+    pressaoLonga(document, {
+      alvo: (evento) => (corpo.classList.contains("ficha-npc-valores-ocultos") && !moldurasRetrato.contains(evento.target) ? campoNoPonto(evento) : null),
+      aoSegurar: (campo) => campo.classList.toggle("valor-npc-revelado")
+    });
     moldurasRetrato.addEventListener("keydown", (evento) => {
       if (evento.key === "Enter" || evento.key === " ") { evento.preventDefault(); alternarTudo(); }
     });
-    moldurasRetrato.addEventListener("pointerleave", cancelar);
-    for (const tipo of ["pointerup", "pointercancel"]) document.addEventListener(tipo, cancelar);
-    window.addEventListener("blur", cancelar);
-    document.addEventListener("contextmenu", (evento) => {
-      if (!(evento.target instanceof Element)) return;
-      if (evento.target.closest(".moldura-retrato")
-          || (corpo.classList.contains("ficha-npc-valores-ocultos") && (pressao || evento.target.closest(seletorValores)))) evento.preventDefault();
+    moldurasRetrato.addEventListener("pointerleave", pressao.cancelar);
+  }
+
+  // Toque rápido rola o dado; segurar entra no modo de seleção para rolar vários juntos.
+  function ativarRolagem() {
+    const selecionados = new Set();
+    let modoSelecao = false;
+    const painel = document.createElement("aside");
+    painel.className = "painel-rolagem painel-rolagem-criatura";
+    painel.setAttribute("aria-label", "Resultado dos dados");
+    painel.hidden = true;
+    painel.innerHTML = `<div class="cabecalho-rolagem"><strong>Rolagem de dados</strong>
+      <button type="button" class="fechar-rolagem" aria-label="Fechar resultado da rolagem">×</button></div>
+      <div class="resultado-rolagem" role="status" aria-live="polite"></div>`;
+    const resultado = painel.querySelector(".resultado-rolagem");
+    const areaDados = document.createElement("div");
+    areaDados.className = "area-animacao-dados";
+    areaDados.setAttribute("aria-hidden", "true");
+    areaDados.hidden = true;
+    let cancelarAnimacao = null;
+    const animar = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const barra = document.createElement("div");
+    barra.className = "acoes-selecao-criatura";
+    barra.hidden = true;
+    barra.innerHTML = `<p class="dica-selecao">Toque nos dados para marcar ou desmarcar. Depois, toque em Rolar selecionados.</p>
+      <span class="contagem-selecao-criatura"></span>
+      <span><button type="button" class="botao-ficha rolar-selecionados-criatura">Rolar selecionados</button>
+      <button type="button" class="botao-ficha cancelar-selecao-criatura">Cancelar</button></span>`;
+    document.body.append(areaDados, painel, barra);
+    const contagem = barra.querySelector(".contagem-selecao-criatura");
+    const botaoRolar = barra.querySelector(".rolar-selecionados-criatura");
+    const dadosDa = (dado) => dado.querySelector(".dado-valor");
+    const rotulo = (dado) => dadosDa(dado).getAttribute("aria-label").replace(/^Valor de /, "");
+    const sortear = (lados) => Math.floor(crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32 * lados) + 1;
+    const oculto = (dado) => corpo.classList.contains("ficha-npc-valores-ocultos") && !dadosDa(dado).classList.contains("valor-npc-revelado");
+
+    function atualizar() {
+      barra.hidden = !modoSelecao;
+      contagem.textContent = `${selecionados.size} dado(s) selecionado(s)`;
+      botaoRolar.disabled = selecionados.size === 0;
+    }
+    function limpar() {
+      selecionados.forEach((dado) => { dado.classList.remove("dado-selecionado"); dado.removeAttribute("aria-pressed"); });
+      selecionados.clear();
+      modoSelecao = false;
+      atualizar();
+    }
+    function fecharResultado() {
+      if (cancelarAnimacao) cancelarAnimacao();
+      cancelarAnimacao = null;
+      areaDados.hidden = true;
+      areaDados.replaceChildren();
+      painel.hidden = true;
+    }
+    function avisarOculto() {
+      fecharResultado();
+      const aviso = document.createElement("p");
+      aviso.textContent = "Revele o dado antes de rolar: segure-o por um segundo, ou segure a imagem para revelar tudo.";
+      resultado.replaceChildren(aviso);
+      painel.hidden = false;
+    }
+    function alternar(dado) {
+      if (oculto(dado)) {
+        fecharResultado();
+        dadosDa(dado).classList.add("valor-npc-revelado");
+        return;
+      }
+      modoSelecao = true;
+      fecharResultado();
+      if (selecionados.delete(dado)) {
+        dado.classList.remove("dado-selecionado");
+        dado.removeAttribute("aria-pressed");
+      } else {
+        selecionados.add(dado);
+        dado.classList.add("dado-selecionado");
+        dado.setAttribute("aria-pressed", "true");
+      }
+      atualizar();
+    }
+    function rolar(dados) {
+      if (dados.some(oculto)) return avisarOculto();
+      fecharResultado();
+      const lista = document.createElement("ul");
+      const cenas = dados.map((dado) => {
+        const lados = Number(dado.dataset.lados);
+        const valor = sortear(lados);
+        const item = document.createElement("li");
+        const canvas = document.createElement("canvas");
+        canvas.width = 120;
+        canvas.height = 120;
+        canvas.setAttribute("aria-hidden", "true");
+        const texto = document.createElement("span");
+        texto.textContent = `${rotulo(dado)} (${lados === 2 ? "moeda" : `d${lados}`}): ${valor}`;
+        item.append(canvas, texto);
+        lista.append(item);
+        return { canvas, lados, valor };
+      });
+      resultado.replaceChildren(lista);
+      if (cenas.length > 1) {
+        const total = document.createElement("p");
+        total.textContent = `Total: ${cenas.reduce((soma, cena) => soma + cena.valor, 0)}`;
+        resultado.append(total);
+      }
+      painel.hidden = false;
+      cancelarAnimacao = window.animarDados3D(cenas, animar, { ficha: formulario, painel, area: areaDados });
+    }
+    function tocar(dado) {
+      if (modoSelecao) alternar(dado);
+      else rolar([dado]);
+    }
+
+    pressaoLonga(formulario, {
+      duracao: 600,
+      alvo: (evento) => evento.target instanceof Element ? evento.target.closest(".dado-pericia") : null,
+      aoSegurar: alternar,
+      aoToque: tocar
     });
+    document.querySelectorAll(".dado-pericia").forEach((dado) => {
+      dado.tabIndex = 0;
+      dado.setAttribute("role", "button");
+      dado.addEventListener("keydown", (evento) => {
+        if (evento.key !== "Enter" && evento.key !== " ") return;
+        evento.preventDefault();
+        if (evento.shiftKey) alternar(dado);
+        else tocar(dado);
+      });
+    });
+    botaoRolar.addEventListener("click", () => {
+      if (!selecionados.size) return;
+      const dados = [...selecionados];
+      limpar();
+      rolar(dados);
+    });
+    painel.querySelector(".fechar-rolagem").addEventListener("click", fecharResultado);
+    barra.querySelector(".cancelar-selecao-criatura").addEventListener("click", limpar);
   }
 
   async function carregarLista() {
@@ -569,7 +694,7 @@
         if (!criaturaAtual) throw new Error("Criatura não encontrada no bestiário.");
         preencher(criaturaAtual);
         botaoRemover.hidden = false;
-        if (!editor) ativarOcultacao();
+        if (!editor) { ativarOcultacao(); ativarRolagem(); }
       }
       definirEdicao(editor);
       atualizarLinks();
