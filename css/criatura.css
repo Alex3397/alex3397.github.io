@@ -306,13 +306,14 @@ body:not(.modo-edicao-criatura) .ficha-criatura .nome-personagem {
   user-select: none;
 }
 
-.painel-rolagem-criatura,
 .acoes-selecao-criatura {
   position: fixed;
   right: 12px;
+  bottom: 12px;
   left: 12px;
   z-index: 20;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
@@ -326,19 +327,7 @@ body:not(.modo-edicao-criatura) .ficha-criatura .nome-personagem {
   box-shadow: 0 0 14px rgba(0, 0, 0, 0.7);
 }
 
-.painel-rolagem-criatura {
-  bottom: 12px;
-  flex-direction: column;
-  align-items: stretch;
-}
-
-.acoes-selecao-criatura {
-  bottom: 12px;
-  flex-wrap: wrap;
-}
-
-.acoes-selecao-criatura[hidden],
-.painel-rolagem-criatura[hidden] {
+.acoes-selecao-criatura[hidden] {
   display: none;
 }
 
@@ -346,9 +335,4 @@ body:not(.modo-edicao-criatura) .ficha-criatura .nome-personagem {
   flex: 1 1 100%;
   margin: 0;
   font-size: 14px;
-}
-
-.painel-rolagem-criatura p {
-  margin: 0;
-  font-size: 18px;
 }

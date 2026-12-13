@@ -531,10 +531,19 @@
     const selecionados = new Set();
     let modoSelecao = false;
     const painel = document.createElement("aside");
-    painel.className = "painel-rolagem-criatura";
-    painel.setAttribute("role", "status");
-    painel.setAttribute("aria-live", "polite");
+    painel.className = "painel-rolagem painel-rolagem-criatura";
+    painel.setAttribute("aria-label", "Resultado dos dados");
     painel.hidden = true;
+    painel.innerHTML = `<div class="cabecalho-rolagem"><strong>Rolagem de dados</strong>
+      <button type="button" class="fechar-rolagem" aria-label="Fechar resultado da rolagem">×</button></div>
+      <div class="resultado-rolagem" role="status" aria-live="polite"></div>`;
+    const resultado = painel.querySelector(".resultado-rolagem");
+    const areaDados = document.createElement("div");
+    areaDados.className = "area-animacao-dados";
+    areaDados.setAttribute("aria-hidden", "true");
+    areaDados.hidden = true;
+    let cancelarAnimacao = null;
+    const animar = !matchMedia("(prefers-reduced-motion: reduce)").matches;
     const barra = document.createElement("div");
     barra.className = "acoes-selecao-criatura";
     barra.hidden = true;
@@ -542,7 +551,7 @@
       <span class="contagem-selecao-criatura"></span>
       <span><button type="button" class="botao-ficha rolar-selecionados-criatura">Rolar selecionados</button>
       <button type="button" class="botao-ficha cancelar-selecao-criatura">Cancelar</button></span>`;
-    document.body.append(painel, barra);
+    document.body.append(areaDados, painel, barra);
     const contagem = barra.querySelector(".contagem-selecao-criatura");
     const botaoRolar = barra.querySelector(".rolar-selecionados-criatura");
     const dadosDa = (dado) => dado.querySelector(".dado-valor");
@@ -561,9 +570,24 @@
       modoSelecao = false;
       atualizar();
     }
-    function alternar(dado) {
-      modoSelecao = true;
+    function fecharResultado() {
+      if (cancelarAnimacao) cancelarAnimacao();
+      cancelarAnimacao = null;
+      areaDados.hidden = true;
+      areaDados.replaceChildren();
       painel.hidden = true;
+    }
+    function avisarOculto() {
+      fecharResultado();
+      const aviso = document.createElement("p");
+      aviso.textContent = "Revele os valores (segure a imagem por um segundo) antes de rolar os dados.";
+      resultado.replaceChildren(aviso);
+      painel.hidden = false;
+    }
+    function alternar(dado) {
+      if (oculto()) return avisarOculto();
+      modoSelecao = true;
+      fecharResultado();
       if (selecionados.delete(dado)) {
         dado.classList.remove("dado-selecionado");
         dado.removeAttribute("aria-pressed");
@@ -575,21 +599,31 @@
       atualizar();
     }
     function rolar(dados) {
-      const resultados = dados.map((dado) => {
+      if (oculto()) return avisarOculto();
+      fecharResultado();
+      const lista = document.createElement("ul");
+      const cenas = dados.map((dado) => {
         const lados = Number(dado.dataset.lados);
-        return { nome: oculto() ? rotulo(dado) : `${rotulo(dado)} (d${lados})`, valor: sortear(lados) };
+        const valor = sortear(lados);
+        const item = document.createElement("li");
+        const canvas = document.createElement("canvas");
+        canvas.width = 120;
+        canvas.height = 120;
+        canvas.setAttribute("aria-hidden", "true");
+        const texto = document.createElement("span");
+        texto.textContent = `${rotulo(dado)} (${lados === 2 ? "moeda" : `d${lados}`}): ${valor}`;
+        item.append(canvas, texto);
+        lista.append(item);
+        return { canvas, lados, valor };
       });
-      painel.replaceChildren(...resultados.map(({ nome: rotuloDado, valor }) => {
-        const linha = document.createElement("p");
-        linha.textContent = `${rotuloDado}: ${valor}`;
-        return linha;
-      }));
-      if (resultados.length > 1) {
+      resultado.replaceChildren(lista);
+      if (cenas.length > 1) {
         const total = document.createElement("p");
-        total.textContent = `Total: ${resultados.reduce((soma, item) => soma + item.valor, 0)}`;
-        painel.append(total);
+        total.textContent = `Total: ${cenas.reduce((soma, cena) => soma + cena.valor, 0)}`;
+        resultado.append(total);
       }
       painel.hidden = false;
+      cancelarAnimacao = window.animarDados3D(cenas, animar, { ficha: formulario, painel, area: areaDados });
     }
     function tocar(dado) {
       if (modoSelecao) alternar(dado);
@@ -614,9 +648,11 @@
     });
     botaoRolar.addEventListener("click", () => {
       if (!selecionados.size) return;
-      rolar([...selecionados]);
+      const dados = [...selecionados];
       limpar();
+      rolar(dados);
     });
+    painel.querySelector(".fechar-rolagem").addEventListener("click", fecharResultado);
     barra.querySelector(".cancelar-selecao-criatura").addEventListener("click", limpar);
   }
 
