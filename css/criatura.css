@@ -141,16 +141,24 @@
 }
 
 /* Na página de leitura nada da ficha pode ser selecionado, como nas fichas de NPC. */
-.ficha-criatura:not(.modo-edicao-criatura) .cartao-ficha,
-.ficha-criatura:not(.modo-edicao-criatura) .cartao-ficha * {
+body:not(.modo-edicao-criatura) .ficha-criatura .cartao-ficha,
+body:not(.modo-edicao-criatura) .ficha-criatura .cartao-ficha * {
   -webkit-user-select: none !important;
   user-select: none !important;
   -webkit-touch-callout: none !important;
-  -webkit-tap-highlight-color: transparent;
+  pointer-events: none !important;
+  -webkit-tap-highlight-color: transparent !important;
+  -moz-user-select: none !important;
+  -ms-user-select: none !important;
 }
 
-.ficha-criatura:not(.modo-edicao-criatura) .cartao-ficha :is(input, textarea)::selection {
+body:not(.modo-edicao-criatura) .ficha-criatura .cartao-ficha :is(input, textarea)::selection {
   background: transparent;
+}
+
+body:not(.modo-edicao-criatura) .ficha-criatura .cartao-ficha :is(input, textarea, button, img) {
+  pointer-events: none;
+  caret-color: transparent;
 }
 
 .moldura-retrato,
@@ -269,7 +277,7 @@
   }
 }
 
-.ficha-criatura:not(.modo-edicao-criatura) .nome-personagem {
+body:not(.modo-edicao-criatura) .ficha-criatura .nome-personagem {
   pointer-events: none;
   -webkit-tap-highlight-color: transparent;
   -webkit-touch-callout: none;
