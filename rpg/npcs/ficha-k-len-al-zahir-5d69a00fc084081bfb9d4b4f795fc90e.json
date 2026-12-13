@@ -37,7 +37,7 @@
   "recursos": {
     "vida-atual": "740",
     "vida-maxima": "740",
-    "determinacao-atual": "592",
+    "determinacao-atual": "760",
     "determinacao-maxima": "760",
     "defesa": "35"
   },
@@ -126,7 +126,6 @@
         },
         "persistente": true
       },
-      "ativa": true,
       "nome": "Despertar Carmesim",
       "custo": "12 pd",
       "descricao": "Ativa os símbolos arcanos gravados na pele dos braços e pernas, aumentando a velocidade e o poder físico."
@@ -371,164 +370,7 @@
   },
   "furtividadeGuardados": [],
   "assimilacoes": {
-    "cartas": [
-      {
-        "id": "gisoles-vegetal",
-        "niveis": []
-      },
-      {
-        "id": "aguia",
-        "niveis": []
-      },
-      {
-        "id": "pujante",
-        "niveis": []
-      },
-      {
-        "id": "instavel",
-        "niveis": []
-      },
-      {
-        "id": "astuta",
-        "niveis": []
-      },
-      {
-        "id": "imponente",
-        "niveis": []
-      },
-      {
-        "id": "desordenada",
-        "niveis": []
-      },
-      {
-        "id": "alto-reflexo",
-        "niveis": []
-      },
-      {
-        "id": "anfibia",
-        "niveis": []
-      },
-      {
-        "id": "vigorosa",
-        "niveis": []
-      },
-      {
-        "id": "sensitiva",
-        "niveis": []
-      },
-      {
-        "id": "capivara",
-        "niveis": []
-      },
-      {
-        "id": "feromonios",
-        "niveis": []
-      },
-      {
-        "id": "sensivel",
-        "niveis": []
-      },
-      {
-        "id": "flora",
-        "niveis": []
-      },
-      {
-        "id": "fauna",
-        "niveis": []
-      },
-      {
-        "id": "presa",
-        "niveis": []
-      },
-      {
-        "id": "fisiologica",
-        "niveis": []
-      },
-      {
-        "id": "esguia",
-        "niveis": []
-      },
-      {
-        "id": "desgastada",
-        "niveis": []
-      },
-      {
-        "id": "girafa",
-        "niveis": []
-      },
-      {
-        "id": "insegura",
-        "niveis": []
-      },
-      {
-        "id": "desfocada",
-        "niveis": []
-      },
-      {
-        "id": "anatomica",
-        "niveis": []
-      },
-      {
-        "id": "atenta",
-        "niveis": []
-      },
-      {
-        "id": "silvestre",
-        "niveis": []
-      },
-      {
-        "id": "involuntaria",
-        "niveis": []
-      },
-      {
-        "id": "primata",
-        "niveis": []
-      },
-      {
-        "id": "fungi",
-        "niveis": []
-      },
-      {
-        "id": "preguica",
-        "niveis": []
-      },
-      {
-        "id": "hedionda",
-        "niveis": []
-      },
-      {
-        "id": "corroida",
-        "niveis": []
-      },
-      {
-        "id": "marinha",
-        "niveis": []
-      },
-      {
-        "id": "inquieta",
-        "niveis": []
-      },
-      {
-        "id": "cavalo",
-        "niveis": []
-      },
-      {
-        "id": "atrofiada",
-        "niveis": []
-      },
-      {
-        "id": "reptil",
-        "niveis": []
-      },
-      {
-        "id": "sudoripara",
-        "niveis": []
-      },
-      {
-        "id": "calcificada",
-        "niveis": []
-      }
-    ]
+    "cartas": []
   },
   "retrato": "imagens/npcs/k-len-al-zahir-27f63d73cf250c51a9bd6531c9e579df619aa01c7626b56349e3acbbe035af0b.png",
   "fundo": null,
