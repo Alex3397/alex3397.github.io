@@ -72,6 +72,8 @@ test("valida a ficha da criatura: nível, PV e armadura manuais, perícias reduz
   invalidar({ pericias: { ...base.pericias, intimidar: 4 } });
   invalidar({ atributos: { ...base.atributos, fisico: 5 } });
   invalidar({ habilidades: [{ nome: "", custo: "", descricao: "" }] });
+  invalidar({ fraqueza: 3 });
+  assert.doesNotThrow(() => bestiario.validar([{ ...base, fraqueza: "Fogo" }]));
   assert.doesNotThrow(() => bestiario.validar([{ ...base, habilidades: [] }]));
 });
 

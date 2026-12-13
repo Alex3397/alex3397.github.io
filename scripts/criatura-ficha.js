@@ -8,7 +8,8 @@
   const formulario = $(".cartao-ficha");
   const listaHabilidades = $(".lista-habilidades");
   const nome = $(".nome-personagem");
-  const descricao = $(".descricao-criatura textarea");
+  const descricao = $("[name=descricao]");
+  const fraqueza = $("[name=fraqueza]");
   const status = $(".status-ficha");
   const botaoSalvar = $(".botao-salvar-criatura");
   const botaoRemover = $(".botao-remover-criatura");
@@ -221,7 +222,9 @@
   function atualizarAura() {
     const nivel = Number(formulario.elements.nivel.value);
     const progresso = Number.isFinite(nivel) && nivel >= 1 ? 1 - Math.exp(-(nivel - 1) / 25) : 0;
-    $(".cartao-ficha").style.setProperty("--intensidade-aura", (0.4 + 0.6 * progresso).toFixed(3));
+    const intensidade = (0.4 + 0.6 * progresso).toFixed(3);
+    formulario.style.setProperty("--intensidade-aura", intensidade);
+    formulario.style.setProperty("--aura-nivel", intensidade);
   }
   formulario.elements.nivel.addEventListener("input", atualizarAura);
 
@@ -247,6 +250,7 @@
     formulario.elements.vida.value = criatura.vida;
     formulario.elements.armadura.value = criatura.armadura;
     descricao.value = criatura.descricao;
+    fraqueza.value = criatura.fraqueza || "";
     for (const campo of [...bestiarioRepositorio.atributos, ...bestiarioRepositorio.pericias]) {
       formulario.elements[campo].value = (criatura.atributos[campo] ?? criatura.pericias[campo]);
       normalizarDado(formulario.elements[campo]);
@@ -267,6 +271,7 @@
       nome: nome.value.trim(),
       nivel: inteiro("nivel"),
       descricao: descricao.value.trim(),
+      ...(fraqueza.value.trim() ? { fraqueza: fraqueza.value.trim() } : {}),
       vida: inteiro("vida"),
       armadura: inteiro("armadura"),
       atributos: Object.fromEntries(bestiarioRepositorio.atributos.map((campo) => [campo, inteiro(campo)])),
@@ -405,6 +410,66 @@
 
   let carregamento = null;
 
+  const seletorValores = [
+    ".grade-atributos .dado-valor", ".grade-pericias .dado-valor", ".valor-recurso", ".metadado-nivel input",
+    ".nome-habilidade input", ".custo-habilidade input", ".descricao-poder textarea", ".descricao-criatura textarea"
+  ].join(", ");
+  const corpo = document.body;
+  const moldurasRetrato = $(".moldura-retrato");
+
+  // Como nos NPCs: tudo começa borrado; segurar um valor o revela e segurar a imagem revela ou oculta tudo.
+  function ativarOcultacao() {
+    let pressao = null;
+    let suprimido = null;
+    corpo.classList.add("ficha-npc-valores-ocultos");
+    moldurasRetrato.title = "Mantenha pressionado por um segundo para revelar ou ocultar todos os valores";
+    moldurasRetrato.tabIndex = 0;
+    moldurasRetrato.setAttribute("role", "button");
+    moldurasRetrato.setAttribute("aria-label", "Revelar ou ocultar todos os valores da criatura");
+
+    const cancelar = () => { if (pressao) clearTimeout(pressao.temporizador); pressao = null; };
+    function alternarTudo() {
+      const ocultos = corpo.classList.toggle("ficha-npc-valores-ocultos");
+      document.querySelectorAll(".valor-npc-revelado").forEach((valor) => valor.classList.remove("valor-npc-revelado"));
+      if (ocultos) document.querySelectorAll(seletorValores).forEach((valor) => valor.blur());
+    }
+    function segurar(evento, aoConcluir) {
+      if (!evento.isPrimary || evento.button !== 0) return;
+      cancelar();
+      const atual = { temporizador: setTimeout(() => {
+        if (pressao !== atual) return;
+        aoConcluir();
+      }, 1000) };
+      pressao = atual;
+    }
+
+    document.addEventListener("pointerdown", (evento) => {
+      if (!(evento.target instanceof Element) || !corpo.classList.contains("ficha-npc-valores-ocultos")) return;
+      const valor = evento.target.closest(seletorValores);
+      if (!valor || valor.classList.contains("valor-npc-revelado")) return;
+      evento.stopPropagation();
+      evento.preventDefault();
+      segurar(evento, () => { valor.classList.toggle("valor-npc-revelado"); suprimido = valor; });
+    }, true);
+    document.addEventListener("click", (evento) => {
+      if (!suprimido || !(evento.target instanceof Element) || evento.target.closest(seletorValores) !== suprimido) return;
+      evento.preventDefault();
+      evento.stopImmediatePropagation();
+      suprimido = null;
+    }, true);
+    moldurasRetrato.addEventListener("pointerdown", (evento) => segurar(evento, alternarTudo));
+    moldurasRetrato.addEventListener("keydown", (evento) => {
+      if (evento.key === "Enter" || evento.key === " ") { evento.preventDefault(); alternarTudo(); }
+    });
+    moldurasRetrato.addEventListener("pointerleave", cancelar);
+    for (const tipo of ["pointerup", "pointercancel"]) document.addEventListener(tipo, cancelar);
+    window.addEventListener("blur", cancelar);
+    document.addEventListener("contextmenu", (evento) => {
+      if (evento.target instanceof Element && corpo.classList.contains("ficha-npc-valores-ocultos")
+          && (pressao || evento.target.closest(seletorValores))) evento.preventDefault();
+    });
+  }
+
   async function carregarLista() {
     ({ criaturas, sha } = await repositorio.carregar());
   }
@@ -428,6 +493,7 @@
         if (!criaturaAtual) throw new Error("Criatura não encontrada no bestiário.");
         preencher(criaturaAtual);
         botaoRemover.hidden = false;
+        ativarOcultacao();
       }
       formulario.inert = false;
       botaoSalvar.disabled = false;

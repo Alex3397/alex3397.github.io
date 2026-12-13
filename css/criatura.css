@@ -14,13 +14,13 @@
 
 /* Agressiva: respingos de sangue e garras caóticas, mais rápidos e opacos, e um brilho que pulsa. */
 .ficha-criatura .com-retrato .envoltoria-retrato::before {
-  -webkit-mask-image: url("../rpg/imagens/rituais/aura-carnificina.svg?v=1");
-  mask-image: url("../rpg/imagens/rituais/aura-carnificina.svg?v=1");
+  -webkit-mask-image: url("../rpg/imagens/rituais/aura-carnificina.svg?v=2");
+  mask-image: url("../rpg/imagens/rituais/aura-carnificina.svg?v=2");
 }
 
 .ficha-criatura .com-retrato .envoltoria-retrato::after {
-  -webkit-mask-image: url("../rpg/imagens/rituais/aura-garras.svg?v=1");
-  mask-image: url("../rpg/imagens/rituais/aura-garras.svg?v=1");
+  -webkit-mask-image: url("../rpg/imagens/rituais/aura-garras.svg?v=2");
+  mask-image: url("../rpg/imagens/rituais/aura-garras.svg?v=2");
 }
 
 .ficha-criatura.com-retrato .envoltoria-retrato::before,
@@ -114,4 +114,32 @@
   max-width: 5ch !important;
   padding: 6px 0;
   text-align: center;
+}
+
+/* Valores borrados até serem revelados; a aura só aparece quando o nível é revelado, como nos NPCs. */
+.ficha-npc-valores-ocultos .ficha-criatura :is(
+  .metadado-nivel input,
+  .nome-habilidade input,
+  .custo-habilidade input,
+  .descricao-criatura textarea
+):not(.valor-npc-revelado) {
+  --cor-texto-borrao: #f7f5ef;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 0 7px var(--cor-texto-borrao);
+  caret-color: transparent;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.ficha-npc-valores-ocultos .ficha-criatura :is(.nome-habilidade input, .custo-habilidade input):not(.valor-npc-revelado) {
+  --cor-texto-borrao: #17191a;
+}
+
+.ficha-npc-valores-ocultos .ficha-criatura :is(.nome-habilidade input, .custo-habilidade input, .descricao-criatura textarea):not(.valor-npc-revelado)::placeholder {
+  color: transparent;
+}
+
+.ficha-npc-valores-ocultos .ficha-criatura .cartao-ficha:has(.metadado-nivel input.valor-npc-revelado) {
+  --intensidade-aura: var(--aura-nivel, 0.6) !important;
 }

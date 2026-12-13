@@ -9,7 +9,9 @@ As criaturas ficam em `rpg/bestiario/criaturas.json`. **Criar criatura** abre a 
 - 7 perícias: Acrobacia, Atletismo, Bruxaria, Furtividade, Luta, Pontaria e Vigor (dados pares de 2 a 20).
 - PV e Armadura: valores **manuais**, não calculados.
 - Habilidades, que podem ser passadas a personagens (botão "Passar para personagem").
-- Aura ameaçadora (vermelha).
+- Fraqueza (texto opcional).
+- Aura ameaçadora: usa a cor dominante da imagem, um realce vizinho e animação, e fica mais intensa conforme o nível.
+- Ao abrir uma criatura, todos os valores ficam borrados, como nos NPCs: segure um valor por 1 segundo para revelá-lo ou segure a imagem para revelar ou ocultar tudo. A aura só aparece quando o nível é revelado. A ficha em branco (`?novo`) já abre revelada.
 - Não tem armas, rituais, armadura, mochila nem colete tático.
 
 ## Formato JSON
@@ -26,6 +28,7 @@ As criaturas ficam em `rpg/bestiario/criaturas.json`. **Criar criatura** abre a 
     "acrobacia": 6, "atletismo": 8, "bruxaria": 4,
     "furtividade": 6, "luta": 10, "pontaria": 4, "vigor": 8
   },
+  "fraqueza": "Fogo e sal grosso.",
   "habilidades": [
     { "nome": "Garra", "custo": "1 PE", "descricao": "Efeito da habilidade." }
   ],
@@ -38,6 +41,7 @@ As criaturas ficam em `rpg/bestiario/criaturas.json`. **Criar criatura** abre a 
 - `nivel`: inteiro ≥ 1. `vida` e `armadura`: inteiros ≥ 0.
 - Atributos e perícias: todos obrigatórios, valores pares de 2 a 20.
 - `habilidades`: lista de `{ nome, custo, descricao }` (`custo` pode ser vazio).
+- `fraqueza` (opcional): texto.
 - `imagem` (opcional): caminho em `rpg/imagens` ou URL HTTPS; o editor salva só o endereço.
 
 ## Passos
