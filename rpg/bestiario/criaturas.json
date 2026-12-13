@@ -1393,5 +1393,126 @@
       }
     ],
     "imagem": "imagens/bestiario/lamina-de-horizonte.webp"
+  },
+  {
+    "id": "rasga-selo",
+    "nome": "Rasga-Selo",
+    "nivel": 5,
+    "descricao": "Criatura pálida e esquelética de múltiplos membros com garras afiadas e cauda longa, envolta em uma aura rosada entre sigilos profanos. Move-se em silêncio e deixa o cheiro metálico de sangue e incenso queimado.",
+    "fraqueza": "Luz intensa ou purificação sobre os sigilos ao redor enfraquece sua emboscada.",
+    "vida": 32,
+    "armadura": 2,
+    "atributos": {
+      "fisico": 6,
+      "mente": 6,
+      "emocao": 4
+    },
+    "pericias": {
+      "acrobacia": 6,
+      "atletismo": 4,
+      "bruxaria": 2,
+      "furtividade": 6,
+      "luta": 8,
+      "pontaria": 2,
+      "vigor": 4
+    },
+    "habilidades": [
+      {
+        "nome": "Dilacerar",
+        "custo": "",
+        "descricao": "Ataque corpo a corpo com alcance curto; desfere um golpe rápido com garras e cauda, causando 1d8+3 de dano cortante.",
+        "detalhes": {
+          "isDano": true,
+          "nome": "Dilacerar",
+          "descricao": "Ataque corpo a corpo com alcance curto; desfere um golpe rápido com garras e cauda, causando 1d8+3 de dano cortante.",
+          "quantidadeDadosDano": 1,
+          "tipoDados": "d8",
+          "quantidadeDadosCura": 0,
+          "bonusArmadura": 0,
+          "bonusDano": 0,
+          "bonusCura": 0,
+          "efeito": "Nenhum",
+          "duracao": "Instantânea",
+          "resistencia": {
+            "teste": "Nenhum",
+            "dificuldade": 0
+          },
+          "bonusPericia": {
+            "nome": "Luta",
+            "bonus": 0
+          },
+          "bonusAtributo": {
+            "nome": "Físico",
+            "bonus": 0
+          },
+          "isCura": false,
+          "persistente": false
+        }
+      },
+      {
+        "nome": "Emboscada sigilosa",
+        "custo": "",
+        "descricao": "Um sigilo vermelho é criado no chão perto do alvo; ao ativá-lo, teletransporta-se até a marca em um lampejo oculto e ataca de surpresa, deixando o alvo Abalado por 1 turno caso falhe no teste de resistência.",
+        "detalhes": {
+          "quantidadeDadosDano": 0,
+          "nome": "Emboscada sigilosa",
+          "descricao": "Um sigilo vermelho é criado no chão perto do alvo; ao ativá-lo, teletransporta-se até a marca em um lampejo oculto e ataca de surpresa, deixando o alvo Abalado por 1 turno caso falhe no teste de resistência.",
+          "quantidadeDadosCura": 0,
+          "tipoDados": "0",
+          "bonusDano": 10,
+          "bonusCura": 0,
+          "bonusArmadura": 10,
+          "efeito": "Emboscado.",
+          "duracao": "1 turno",
+          "resistencia": {
+            "teste": "Emoção",
+            "dificuldade": 14
+          },
+          "bonusPericia": {
+            "nome": "Bruxaria",
+            "bonus": 2
+          },
+          "bonusAtributo": {
+            "nome": "Mente",
+            "bonus": 2
+          },
+          "isDano": false,
+          "isCura": false,
+          "persistente": false
+        }
+      },
+      {
+        "nome": "Tagomizer",
+        "custo": "",
+        "descricao": "Golpe varrido em alcance curto que busca derrubar o alvo; se falhar no teste de resistência, cai no chão por 1 turno.",
+        "detalhes": {
+          "isDano": true,
+          "nome": "Tagomizer",
+          "descricao": "Golpe varrido em alcance curto que busca derrubar o alvo; se falhar no teste de resistência, cai no chão por 1 turno.",
+          "resistencia": {
+            "teste": "Vigor ou acrobacia. Jogador pode decidir.",
+            "dificuldade": 12
+          },
+          "efeito": "Derrubado",
+          "duracao": "Até o alvo levantar.",
+          "tipoDados": "d4",
+          "quantidadeDadosDano": 1,
+          "bonusCura": 0,
+          "bonusDano": 0,
+          "bonusArmadura": 0,
+          "quantidadeDadosCura": 0,
+          "bonusPericia": {
+            "nome": "Luta",
+            "bonus": 0
+          },
+          "bonusAtributo": {
+            "nome": "Físico",
+            "bonus": 0
+          },
+          "isCura": false,
+          "persistente": false
+        }
+      }
+    ]
   }
 ]
