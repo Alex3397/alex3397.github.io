@@ -37,7 +37,7 @@
   "recursos": {
     "vida-atual": "740",
     "vida-maxima": "740",
-    "determinacao-atual": "682",
+    "determinacao-atual": "668",
     "determinacao-maxima": "760",
     "defesa": "35"
   },
@@ -158,6 +158,7 @@
         "bonusCura": 0,
         "persistente": true
       },
+      "ativa": true,
       "nome": "Imagem de Ifrit",
       "custo": "15 pd",
       "descricao": "Você rompe os selos de suas tatuagens, liberando uma tempestade de brasas e fumaça que molda uma cópia física e autônoma idêntica a você."
