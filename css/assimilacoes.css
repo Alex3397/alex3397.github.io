@@ -213,8 +213,28 @@
   transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
+/* Virada, a carta cresce para exibir todos os níveis e rola junto com a página, sem rolagem interna. */
+.carta-assimilacao.virada {
+  height: auto;
+  aspect-ratio: auto;
+}
+
 .carta-assimilacao.virada .carta-giro {
-  transform: rotateY(180deg);
+  height: auto;
+  transform: none;
+}
+
+.carta-assimilacao.virada .carta-frente {
+  display: none;
+}
+
+.carta-assimilacao.virada .carta-verso {
+  position: relative;
+  inset: auto;
+  aspect-ratio: 5 / 8;
+  overflow: visible;
+  transform: none;
+  animation: revelar-carta 0.35s ease-out;
 }
 
 .carta-assimilacao.virada .carta-frente {
@@ -358,18 +378,10 @@
 
 .carta-niveis {
   display: grid;
-  flex: 1;
-  min-height: 0;
   gap: 1.8cqw;
   margin: 0;
-  padding: 0 1cqw 0 0;
-  overflow-y: auto;
+  padding: 0;
   list-style: none;
-  overscroll-behavior: auto;
-  touch-action: pan-y;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-color: var(--moldura) transparent;
-  scrollbar-width: thin;
 }
 
 .carta-nivel {
@@ -384,21 +396,10 @@
   background: color-mix(in srgb, var(--c2) 35%, rgba(0, 0, 0, 0.3));
 }
 
-.carta-nivel label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 28px;
+.carta-nivel-titulo {
+  display: block;
   color: var(--c1);
   font-size: clamp(11px, 4.6cqw, 14px);
-  cursor: pointer;
-}
-
-.carta-nivel input {
-  width: 20px;
-  height: 20px;
-  accent-color: var(--c1);
-  cursor: pointer;
 }
 
 .carta-nivel p {

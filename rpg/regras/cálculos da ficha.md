@@ -51,7 +51,7 @@ Exemplo — Despertar Carmesim (base de armadura +30): a ficha de nível 100 exi
 ## 7. Defesa e armadura
 
 - **Defesa base:** sem proteção equipada, é o valor digitado. Com peças equipadas, é a soma da redução de dano (RD) das peças de cabeça, tronco e pernas (e do colete com armadura embutida, que ocupa o tronco). Ao remover a última proteção, a Defesa anterior é restaurada.
-- **Bônus de armadura das habilidades:** a soma do bônus de armadura (já com a progressão) de cada habilidade **persistente ativa** aparece junto à Defesa como `+N`. A **Defesa total** é `Defesa base + N` e fica no `title` e na leitura de tela do emblema. O bônus não é salvo na ficha: ao desativar a habilidade, ele some.
+- **Bônus de armadura das habilidades:** a soma do bônus de armadura (já com a progressão) de cada habilidade **persistente ativa** é somada diretamente ao valor de Defesa exibido (`Defesa exibida = Defesa base + bônus`). O bônus não é salvo na ficha: o valor guardado é sempre a Defesa base, e ao desativar a habilidade o valor exibido volta ao anterior.
 - Peças leves somam `bonusPericias` a Furtividade, Atletismo, Acrobacia e Vigor; cada peça pesada impõe −1 passo nessas perícias.
 - O ícone de Defesa rola os dados da armadura equipada, com a regra de críticos do item 4.
 
@@ -67,3 +67,8 @@ Exemplo — Despertar Carmesim (base de armadura +30): a ficha de nível 100 exi
 ## 9. Nível
 
 O nível sobe de 1 em 1. Os passos de atributo e perícia seguem o item 2, e Vida e Determinação são recalculadas (item 3).
+
+## 10. Assimilação
+
+- **Gatilho:** o teste de Assimilação é oferecido quando a Determinação restante cai de mais de 5% para 5% ou menos do máximo.
+- **Níveis das cartas:** cada carta tem 5 níveis. Toda carta ganha sobe 1 nível: uma carta nova começa no nível 1 e uma carta já possuída ganha +1 nível, até o nível 5. Não há seleção manual de níveis; os níveis desbloqueados aparecem destacados no verso da carta.

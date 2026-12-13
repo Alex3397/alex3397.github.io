@@ -21,29 +21,28 @@ const assimilacoesFicha = (() => {
   function adicionar(estado, id) {
     if (!catalogo.porId(id)) throw new Error("Carta de Assimilação desconhecida.");
     if (estado.cartas.some((carta) => carta.id === id)) throw new Error("O personagem já possui esta carta.");
-    return { cartas: [...estado.cartas, { id, niveis: [] }] };
+    return { cartas: [...estado.cartas, { id, niveis: [1] }] };
   }
 
   const remover = (estado, id) => ({ cartas: estado.cartas.filter((carta) => carta.id !== id) });
 
-  function definirNivel(estado, id, nivel, ativo) {
-    if (!Number.isInteger(nivel) || nivel < 1 || nivel > NIVEIS) throw new Error("Nível de Assimilação inválido.");
+  const nivelMaximo = (carta) => Math.max(0, ...carta.niveis);
+
+  // Toda carta ganha sobe um nível; no nível máximo ela permanece como está.
+  function subirNivel(estado, id) {
+    if (!estado.cartas.some((carta) => carta.id === id)) throw new Error("O personagem não possui esta carta.");
     return {
       cartas: estado.cartas.map((carta) => {
-        if (carta.id !== id) return carta;
-        const niveis = new Set(carta.niveis);
-        if (ativo) niveis.add(nivel);
-        else niveis.delete(nivel);
-        return { ...carta, niveis: [...niveis].sort((a, b) => a - b) };
+        if (carta.id !== id || nivelMaximo(carta) >= NIVEIS) return carta;
+        return { ...carta, niveis: [...carta.niveis, nivelMaximo(carta) + 1] };
       })
     };
   }
 
-  // Dispara ao cruzar de menos de 50% para pelo menos 50% de PD gastos, ou quando uma única perda já equivale à metade do máximo.
+  // Dispara ao cruzar de mais de 5% para no máximo 5% da Determinação restante.
   function limiarAtingido(anterior, atual, maximo) {
     if (![anterior, atual, maximo].every(Number.isFinite) || maximo <= 0 || atual >= anterior) return false;
-    const cruzou = (maximo - atual) * 2 >= maximo && (maximo - anterior) * 2 < maximo;
-    return cruzou || (anterior - atual) * 2 >= maximo;
+    return atual * 20 <= maximo && anterior * 20 > maximo;
   }
 
   const FAIXA_TIPO = { baixa: "inoportuna", media: "evolutiva", alta: "adaptativa" };
@@ -127,7 +126,7 @@ const assimilacoesFicha = (() => {
     return imagem;
   }
 
-  function criarCarta(carta, nivelAtivo, aoNivel, aoVirar, iniciarVirada) {
+  function criarCarta(carta, nivelAtivo, aoVirar, iniciarVirada) {
     const tipo = catalogo.TIPOS[carta.tipo];
     const elemento = criarElemento("div", `carta-assimilacao carta-${carta.tipo}`);
     elemento.tabIndex = 0;
@@ -159,19 +158,11 @@ const assimilacoesFicha = (() => {
     const lista = criarElemento("ol", "carta-niveis");
     carta.niveis.forEach((descricao, indice) => {
       const nivel = indice + 1;
+      const ativo = nivelAtivo(nivel);
       const item = criarElemento("li", "carta-nivel");
-      const label = criarElemento("label");
-      const caixa = document.createElement("input");
-      caixa.type = "checkbox";
-      caixa.checked = nivelAtivo(nivel);
-      caixa.setAttribute("aria-label", `Nível ${nivel} de ${carta.nome} desbloqueado`);
-      caixa.addEventListener("change", () => {
-        item.classList.toggle("nivel-ativo", caixa.checked);
-        aoNivel(nivel, caixa.checked);
-      });
-      item.classList.toggle("nivel-ativo", caixa.checked);
-      label.append(caixa, criarElemento("strong", "", `Nível ${nivel}`));
-      item.append(label, criarElemento("p", "", descricao));
+      item.classList.toggle("nivel-ativo", ativo);
+      item.append(criarElemento("strong", "carta-nivel-titulo", ativo ? `Nível ${nivel} (desbloqueado)` : `Nível ${nivel}`),
+        criarElemento("p", "", descricao));
       lista.append(item);
     });
     verso.append(cabecalho, lista);
@@ -315,18 +306,10 @@ const assimilacoesFicha = (() => {
     function montarSlot(carta, possuida) {
       const existente = estado.cartas.find((item) => item.id === carta.id);
       const chaveVirada = `${possuida ? "p" : "c"}:${carta.id}`;
-      const elemento = criarCarta(carta, (nivel) => Boolean(existente && existente.niveis.includes(nivel)), (nivel, ativo) => {
-        estado = definirNivel(estado, carta.id, nivel, ativo);
-        statusGaveta.textContent = `${carta.nome}: nível ${nivel} ${ativo ? "marcado" : "desmarcado"}.`;
-        alterar();
-      }, (virada) => {
+      const elemento = criarCarta(carta, (nivel) => Boolean(existente && existente.niveis.includes(nivel)), (virada) => {
         if (virada) viradas.add(chaveVirada);
         else viradas.delete(chaveVirada);
       }, viradas.has(chaveVirada));
-      if (!possuida && !existente) {
-        // Cartas do catálogo ainda sem dono não guardam níveis; os controles só valem depois de adicioná-las.
-        elemento.querySelectorAll(".carta-verso input").forEach((caixa) => { caixa.disabled = true; });
-      }
       elemento.classList.toggle("carta-destacada", destacados.has(carta.tipo));
       const acao = criarElemento("button", "carta-acao", possuida ? "Remover" : existente ? "Já possui" : "Adicionar");
       acao.type = "button";
@@ -428,11 +411,7 @@ const assimilacoesFicha = (() => {
 
     function revelar(costas, id) {
       const carta = catalogo.porId(id);
-      const elemento = criarCarta(carta, (nivel) => estado.cartas.some((item) => item.id === id && item.niveis.includes(nivel)),
-        (nivel, ativo) => {
-          estado = definirNivel(estado, id, nivel, ativo);
-          alterar();
-        }, () => {}, false);
+      const elemento = criarCarta(carta, (nivel) => estado.cartas.some((item) => item.id === id && item.niveis.includes(nivel)), () => {}, false);
       elemento.classList.add("carta-revelada");
       costas.replaceWith(elemento);
     }
@@ -455,7 +434,7 @@ const assimilacoesFicha = (() => {
       function finalizar() {
         const ganhas = [...escolhidas];
         ganhas.forEach((id) => {
-          if (!estado.cartas.some((carta) => carta.id === id)) estado = adicionar(estado, id);
+          estado = estado.cartas.some((carta) => carta.id === id) ? subirNivel(estado, id) : adicionar(estado, id);
         });
         revelacoes.forEach(({ costas, id }) => revelar(costas, id));
         grupos.querySelectorAll(".carta-costas").forEach((costas) => costas.remove());
@@ -520,7 +499,7 @@ const assimilacoesFicha = (() => {
       const mostrar = () => {
         if (minha !== rodada) return;
         resumoTeste.textContent = "";
-        montarPilhaVisual(montarPilha(rolagens, estado.cartas.map((carta) => carta.id), aleatorio));
+        montarPilhaVisual(montarPilha(rolagens, estado.cartas.filter((carta) => nivelMaximo(carta) >= NIVEIS).map((carta) => carta.id), aleatorio));
       };
       if (typeof window !== "undefined" && typeof window.animarDados3D === "function") {
         palco.hidden = false;
@@ -548,7 +527,7 @@ const assimilacoesFicha = (() => {
       const oculto = document.body.classList.contains("ficha-npc-valores-ocultos")
         && (!atual.classList.contains("valor-npc-revelado") || !maximo.classList.contains("valor-npc-revelado"));
       if (!carregada() || oculto || !limiarAtingido(anterior, novo, max)) return;
-      abrirTeste(`Você gastou ${max - novo} de ${max} PD de Determinação (pelo menos 50%). O personagem atingiu o limiar de risco de Assimilação.`);
+      abrirTeste(`Sua Determinação chegou a ${novo} de ${max} PD (5% ou menos). O personagem atingiu o limiar de risco de Assimilação.`);
     }
 
     atual.addEventListener("input", observar);
@@ -602,7 +581,7 @@ const assimilacoesFicha = (() => {
 
     return {
       carregar(dados) {
-        estado = dados ? { cartas: dados.cartas.map((carta) => ({ id: carta.id, niveis: [...carta.niveis] })) } : vazio();
+        estado = dados ? { cartas: dados.cartas.map((carta) => ({ id: carta.id, niveis: Array.from({ length: nivelMaximo(carta) }, (_, i) => i + 1) })) } : vazio();
         ultimo = Number(atual.value);
         desenhar();
       },
@@ -613,7 +592,7 @@ const assimilacoesFicha = (() => {
     };
   }
 
-  return { NIVEIS, vazio, valido, adicionar, remover, definirNivel, limiarAtingido, classificarDado, rolarTeste, montarPilha, criar };
+  return { NIVEIS, vazio, valido, adicionar, remover, subirNivel, limiarAtingido, classificarDado, rolarTeste, montarPilha, criar };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = assimilacoesFicha;
