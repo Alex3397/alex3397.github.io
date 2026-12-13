@@ -39,7 +39,15 @@ const habilidadesFicha = (() => {
     return Number(texto);
   }
 
-  return { normalizarNome, arquivosPorNome, buscarDiretamente, persistenteCompativel, custoPersistente };
+  // Soma o bônus de armadura (já com a progressão) das habilidades ativas; valores ausentes ou inválidos são ignorados.
+  function bonusArmaduraTotal(efetivas) {
+    return efetivas.reduce((soma, efetiva) => {
+      const bonus = Number(efetiva && efetiva.bonusArmadura);
+      return Number.isSafeInteger(bonus) && bonus > 0 ? soma + bonus : soma;
+    }, 0);
+  }
+
+  return { normalizarNome, arquivosPorNome, buscarDiretamente, persistenteCompativel, custoPersistente, bonusArmaduraTotal };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = habilidadesFicha;
@@ -537,10 +545,28 @@ function criarInterfaceHabilidades(lista, jogavel) {
     }
   }
 
+  function detalhesParaElemento(elemento) {
+    const nome = habilidadesFicha.normalizarNome(campos(elemento).nome.value);
+    return [detalhesPorElemento.get(elemento), detalhesConsultados.get(elemento)]
+      .find((detalhes) => detalhes && habilidadesFicha.normalizarNome(detalhes.nome || "") === nome);
+  }
+
   return {
     preparar,
     estaAtiva: (elemento) => habilidadesAtivas.has(elemento),
     listarAtivas: () => [...lista.querySelectorAll(".poder")].filter((elemento) => habilidadesAtivas.has(elemento)),
+    bonusArmaduraAtivas: () => habilidadesFicha.bonusArmaduraTotal([...lista.querySelectorAll(".poder")]
+      .filter((elemento) => habilidadesAtivas.has(elemento)).map((elemento) => {
+        const ficha = elemento.closest(".cartao-ficha");
+        const detalhes = detalhesParaElemento(elemento);
+        if (!ficha || !detalhes) return null;
+        try {
+          return progressaoClasses.habilidade(campos(elemento).nome.value.trim(), ficha.querySelector('[name="classe"]').value,
+            ficha.querySelector('[name="subclasse"]').value, ficha.querySelector('[name="nivel"]').value, { ...detalhes });
+        } catch (erro) {
+          return null;
+        }
+      })),
     carregar: (elemento, dados) => {
       if (dados.ativa === true && dados.detalhes?.persistente === true) definirAtiva(elemento, true);
       if (dados.detalhes && typeof dados.detalhes === "object" && !Array.isArray(dados.detalhes)) {
@@ -564,11 +590,7 @@ function criarInterfaceHabilidades(lista, jogavel) {
       const valido = detalhes && habilidadesFicha.normalizarNome(detalhes.nome || "") === habilidadesFicha.normalizarNome(campos(elemento).nome.value);
       return { ...(valido ? { detalhes } : {}), ...(valido && habilidadesAtivas.has(elemento) ? { ativa: true } : {}) };
     },
-    detalhesParaRolagem: (elemento) => {
-      const nome = habilidadesFicha.normalizarNome(campos(elemento).nome.value);
-      return [detalhesPorElemento.get(elemento), detalhesConsultados.get(elemento)]
-        .find((detalhes) => detalhes && habilidadesFicha.normalizarNome(detalhes.nome || "") === nome);
-    },
+    detalhesParaRolagem: detalhesParaElemento,
     async consultarParaRolagem(elemento) {
       const nome = campos(elemento).nome.value.trim();
       if (this.detalhesParaRolagem(elemento) || !nome) return;
