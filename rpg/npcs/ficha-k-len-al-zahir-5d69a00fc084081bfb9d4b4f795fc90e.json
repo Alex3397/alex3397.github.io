@@ -123,7 +123,8 @@
         "bonusAtributo": {
           "nome": "Mente",
           "bonus": 4
-        }
+        },
+        "persistente": true
       },
       "nome": "Despertar Carmesim",
       "custo": "12 pd",
@@ -154,7 +155,8 @@
         "tipoDados": "",
         "bonusArmadura": 0,
         "bonusDano": 0,
-        "bonusCura": 0
+        "bonusCura": 0,
+        "persistente": true
       },
       "nome": "Imagem de Ifrit",
       "custo": "15 pd",
