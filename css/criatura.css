@@ -240,3 +240,12 @@
   align-items: start;
   gap: 0 12px;
 }
+
+.cartao-ficha {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+}
