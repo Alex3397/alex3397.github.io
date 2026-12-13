@@ -6,20 +6,23 @@
   };
   const $ = (seletor) => document.querySelector(seletor);
   const corpo = document.body;
+  // A página de leitura nunca edita; a página editável (data-modo="editar") nunca borra.
+  const editor = corpo.dataset.modo === "editar";
+  const opcional = (seletor) => $(seletor) ?? document.createElement("div");
   const formulario = $(".cartao-ficha");
   const listaHabilidades = $(".lista-habilidades");
   const nome = $(".nome-personagem");
   const descricao = $("[name=descricao]");
   const fraqueza = $("[name=fraqueza]");
   const status = $(".status-ficha");
-  const botaoSalvar = $(".botao-salvar-criatura");
-  const botaoRemover = $(".botao-remover-criatura");
-  const botaoAdicionar = $(".botao-adicionar-habilidade");
-  const botaoRemoverHabilidade = $(".botao-remover-habilidade-ficha");
-  const botaoEditar = $(".botao-editar-criatura");
+  const botaoSalvar = opcional(".botao-salvar-criatura");
+  const botaoRemover = opcional(".botao-remover-criatura");
+  const botaoAdicionar = opcional(".botao-adicionar-habilidade");
+  const botaoRemoverHabilidade = opcional(".botao-remover-habilidade-ficha");
+  const voltarFicha = $(".voltar-ficha");
   const vidaAtual = $("[name=vida-atual]");
-  const botaoImagem = $(".botao-escolher-imagem");
-  const arquivoImagem = $(".arquivo-imagem-criatura");
+  const botaoImagem = opcional(".botao-escolher-imagem");
+  const arquivoImagem = opcional(".arquivo-imagem-criatura");
   const prefixoImagemLocal = "bestiario-imagem-v1:";
   const tamanhoMaximoImagem = 1400;
   let imagemPendente = null;
@@ -159,10 +162,24 @@
     corpo.classList.toggle("modo-edicao-criatura", editando);
     camposEditaveis().forEach((campo) => { campo.readOnly = !editando; });
     botaoImagem.disabled = !editando;
-    botaoEditar.textContent = editando ? "Concluir edição" : "Editar ficha";
-    botaoEditar.setAttribute("aria-pressed", String(editando));
   }
-  botaoEditar.addEventListener("click", () => definirEdicao(!corpo.classList.contains("modo-edicao-criatura")));
+
+  function atualizarLinks() {
+    const alvo = criaturaAtual ? `criatura.html?id=${encodeURIComponent(criaturaAtual.id)}` : "bestiario.html";
+    if (voltarFicha) voltarFicha.href = alvo;
+    const editar = $(".editar-ficha");
+    if (editar && criaturaAtual) editar.href = `criatura-editar.html?id=${encodeURIComponent(criaturaAtual.id)}`;
+  }
+
+  // Na leitura nada pode ser selecionado nem abrir o menu de texto do celular.
+  if (!editor) {
+    for (const tipo of ["selectstart", "dragstart"]) formulario.addEventListener(tipo, (evento) => evento.preventDefault());
+    formulario.addEventListener("contextmenu", (evento) => evento.preventDefault());
+    document.addEventListener("selectionchange", () => {
+      const selecao = getSelection();
+      if (selecao && !selecao.isCollapsed && formulario.contains(selecao.anchorNode)) selecao.removeAllRanges();
+    });
+  }
 
   function ajustarNome() {
     nome.style.removeProperty("font-size");
@@ -439,6 +456,7 @@
         imagemPendente = null;
       }
       criaturaAtual = criatura;
+      atualizarLinks();
       botaoRemover.hidden = false;
       history.replaceState(null, "", `?id=${encodeURIComponent(id)}`);
     }
@@ -449,15 +467,15 @@
     if (await publicar(criaturas.filter((item) => item.id !== criaturaAtual.id), "Criatura removida.")) location.href = "bestiario.html";
   });
 
-  $("#usar-token").addEventListener("click", () => {
-    const credencial = $("#token-criatura").value.trim();
+  opcional("#usar-token").addEventListener("click", () => {
+    const credencial = opcional("#token-criatura").value.trim();
     if (!credencial) {
-      $("#status-token").textContent = "Informe um token do GitHub.";
+      opcional("#status-token").textContent = "Informe um token do GitHub.";
       return;
     }
     sessionStorage.setItem(chaveToken, credencial);
-    $("#token-criatura").value = "";
-    $("#status-token").textContent = "Token guardado nesta sessão.";
+    opcional("#token-criatura").value = "";
+    opcional("#status-token").textContent = "Token guardado nesta sessão.";
   });
 
   let carregamento = null;
@@ -468,7 +486,7 @@
   ].join(", ");
   const moldurasRetrato = $(".moldura-retrato");
 
-  // Como nos NPCs: tudo começa borrado; segurar um valor o revela e segurar a imagem revela tudo, sem voltar a borrar.
+  // Como nos NPCs: tudo começa borrado; segurar um valor o revela e segurar a imagem revela ou borra tudo de novo.
   function ativarOcultacao() {
     let pressao = null;
     let suprimido = null;
@@ -479,9 +497,11 @@
     moldurasRetrato.setAttribute("aria-label", "Revelar todos os valores da criatura");
 
     const cancelar = () => { if (pressao) clearTimeout(pressao.temporizador); pressao = null; };
-    function revelarTudo() {
-      corpo.classList.remove("ficha-npc-valores-ocultos");
+    function alternarTudo() {
+      const revelar = corpo.classList.contains("ficha-npc-valores-ocultos");
+      corpo.classList.toggle("ficha-npc-valores-ocultos", !revelar);
       document.querySelectorAll(".valor-npc-revelado").forEach((valor) => valor.classList.remove("valor-npc-revelado"));
+      moldurasRetrato.title = revelar ? "Mantenha pressionado por um segundo para borrar os valores" : "Mantenha pressionado por um segundo para revelar todos os valores";
     }
     function segurar(evento, aoConcluir) {
       if (!evento.isPrimary || evento.button !== 0) return;
@@ -507,9 +527,9 @@
       evento.stopImmediatePropagation();
       suprimido = null;
     }, true);
-    moldurasRetrato.addEventListener("pointerdown", (evento) => segurar(evento, revelarTudo));
+    moldurasRetrato.addEventListener("pointerdown", (evento) => segurar(evento, alternarTudo));
     moldurasRetrato.addEventListener("keydown", (evento) => {
-      if (evento.key === "Enter" || evento.key === " ") { evento.preventDefault(); revelarTudo(); }
+      if (evento.key === "Enter" || evento.key === " ") { evento.preventDefault(); alternarTudo(); }
     });
     moldurasRetrato.addEventListener("pointerleave", cancelar);
     for (const tipo of ["pointerup", "pointercancel"]) document.addEventListener(tipo, cancelar);
@@ -528,14 +548,13 @@
   async function iniciar() {
     window.addEventListener("pageshow", () => simbolosPopups.sortearFundo($(".ficha-cv")));
     formulario.inert = true;
+    definirEdicao(editor);
     botaoSalvar.disabled = true;
     try {
-      if (parametros.has("novo")) {
+      if (editor && !idCriatura) {
         carregamento = carregarLista();
         carregamento.catch((erro) => mostrar(`Não foi possível ler o bestiário: ${erro.message}`, "erro"));
         criaturaAtual = null;
-        definirEdicao(true);
-        barraAcoes.classList.remove("esconder");
         preencher({ nome: "", nivel: 1, descricao: "", vida: 1, armadura: 0,
           atributos: { fisico: 2, mente: 2, emocao: 2 },
           pericias: Object.fromEntries(bestiarioRepositorio.pericias.map((campo) => [campo, 2])),
@@ -546,9 +565,11 @@
         if (!criaturaAtual) throw new Error("Criatura não encontrada no bestiário.");
         preencher(criaturaAtual);
         botaoRemover.hidden = false;
-        definirEdicao(false);
-        ativarOcultacao();
+        if (!editor) ativarOcultacao();
       }
+      definirEdicao(editor);
+      atualizarLinks();
+      if (editor) barraAcoes.classList.remove("esconder");
       formulario.inert = false;
       botaoSalvar.disabled = false;
     } catch (erro) {
