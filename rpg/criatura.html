@@ -8,7 +8,7 @@
   <title>Ficha de Criatura | RPG</title>
   <link rel="stylesheet" href="../css/styles.css?v=18">
   <link rel="stylesheet" href="../css/ficha-rpg.css?v=107">
-  <link rel="stylesheet" href="../css/criatura.css?v=9">
+  <link rel="stylesheet" href="../css/criatura.css?v=10">
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -48,6 +48,14 @@
             <div class="lista-pericias" data-lado="esquerdo"></div>
             <div class="lista-pericias" data-lado="direito"></div>
           </div>
+          <label class="descricao-criatura">
+            <span>Descrição</span>
+            <textarea name="descricao" rows="3" maxlength="4000" placeholder="Descrição da criatura..."></textarea>
+          </label>
+          <label class="descricao-criatura fraqueza-criatura">
+            <span>Fraqueza</span>
+            <textarea name="fraqueza" rows="2" maxlength="1000" placeholder="Fraqueza da criatura..."></textarea>
+          </label>
         </div>
 
         <section class="coluna-poderes">
@@ -86,14 +94,6 @@
           <div class="lista-habilidades"></div>
         </section>
       </form>
-      <label class="descricao-criatura">
-        <span>Descrição</span>
-        <textarea name="descricao" rows="3" maxlength="4000" placeholder="Descrição da criatura..."></textarea>
-      </label>
-      <label class="descricao-criatura fraqueza-criatura">
-        <span>Fraqueza</span>
-        <textarea name="fraqueza" rows="2" maxlength="1000" placeholder="Fraqueza da criatura..."></textarea>
-      </label>
 
       <div class="barra-acoes-ficha" aria-label="Ações da criatura">
         <div class="grupo-acoes-ficha">

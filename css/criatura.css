@@ -58,7 +58,7 @@
 .ficha-criatura .descricao-criatura {
   display: grid;
   gap: 6px;
-  margin: 14px 8px 0;
+  margin: 10px 0 0;
 }
 
 .ficha-criatura .descricao-criatura span {
@@ -70,7 +70,7 @@
 
 .ficha-criatura .descricao-criatura textarea {
   width: 100%;
-  min-height: 7em;
+  min-height: 5em;
   padding: 10px 12px;
   border: 1px solid var(--tema-principal, #ff4a2e);
   border-radius: 6px;
@@ -85,10 +85,6 @@
 
 .ficha-criatura .descricao-criatura textarea:focus {
   box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.55), 0 0 0 2px rgba(255, 74, 46, 0.3);
-}
-
-.ficha-criatura .grade-recursos {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .ficha-criatura .acoes-habilidade {
