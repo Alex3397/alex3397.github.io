@@ -152,6 +152,25 @@ body:not(.modo-edicao-criatura) .ficha-criatura .cartao-ficha * {
   -ms-user-select: none !important;
 }
 
+/* O restante da página também não é selecionável: com pointer-events desligado o toque cai nos contêineres atrás da ficha. */
+body:not(.modo-edicao-criatura),
+body:not(.modo-edicao-criatura) * {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Imagem e dados recebem o toque para os gestos; pan-y mantém a rolagem vertical da ficha. */
+body:not(.modo-edicao-criatura) .ficha-criatura .cartao-ficha :is(.moldura-retrato, .dado-pericia) {
+  pointer-events: auto !important;
+  touch-action: pan-y;
+}
+
+body:not(.modo-edicao-criatura) .ficha-criatura .dado-pericia {
+  cursor: pointer;
+}
+
 body:not(.modo-edicao-criatura) .ficha-criatura .cartao-ficha :is(input, textarea)::selection {
   background: transparent;
 }
@@ -285,4 +304,51 @@ body:not(.modo-edicao-criatura) .ficha-criatura .nome-personagem {
   -moz-user-select: none;
   -ms-user-select: none;
   user-select: none;
+}
+
+.painel-rolagem-criatura,
+.acoes-selecao-criatura {
+  position: fixed;
+  right: 12px;
+  left: 12px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 10px 14px;
+  border: 1px solid var(--tema-principal, #ff4a2e);
+  border-radius: 8px;
+  color: #f3efe8;
+  background: rgba(10, 8, 10, 0.94);
+  box-shadow: 0 0 14px rgba(0, 0, 0, 0.7);
+}
+
+.painel-rolagem-criatura {
+  bottom: 12px;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.acoes-selecao-criatura {
+  bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.acoes-selecao-criatura[hidden],
+.painel-rolagem-criatura[hidden] {
+  display: none;
+}
+
+.acoes-selecao-criatura .dica-selecao {
+  flex: 1 1 100%;
+  margin: 0;
+  font-size: 14px;
+}
+
+.painel-rolagem-criatura p {
+  margin: 0;
+  font-size: 18px;
 }
