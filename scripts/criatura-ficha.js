@@ -5,6 +5,7 @@
     direito: ["Luta", "Pontaria", "Vigor"]
   };
   const $ = (seletor) => document.querySelector(seletor);
+  const corpo = document.body;
   const formulario = $(".cartao-ficha");
   const listaHabilidades = $(".lista-habilidades");
   const nome = $(".nome-personagem");
@@ -14,6 +15,14 @@
   const botaoSalvar = $(".botao-salvar-criatura");
   const botaoRemover = $(".botao-remover-criatura");
   const botaoAdicionar = $(".botao-adicionar-habilidade");
+  const botaoRemoverHabilidade = $(".botao-remover-habilidade-ficha");
+  const botaoEditar = $(".botao-editar-criatura");
+  const vidaAtual = $("[name=vida-atual]");
+  const botaoImagem = $(".botao-escolher-imagem");
+  const arquivoImagem = $(".arquivo-imagem-criatura");
+  const prefixoImagemLocal = "bestiario-imagem-v1:";
+  const tamanhoMaximoImagem = 1400;
+  let imagemPendente = null;
   const preview = $(".preview-retrato");
   const moldura = $(".moldura-retrato");
   const medidor = document.createElement("canvas").getContext("2d");
@@ -103,21 +112,7 @@
       campoHabilidade("custo-habilidade", `Custo da habilidade ${numero}`, `custo-habilidade-${numero}`, "Custo", "input")
     );
     const texto = campoHabilidade("descricao-poder", `Descrição da habilidade ${numero}`, `descricao-habilidade-${numero}`, "Descrição da habilidade...", "textarea");
-    const acoes = document.createElement("div");
-    acoes.className = "acoes-habilidade";
-    const passar = document.createElement("button");
-    passar.type = "button";
-    passar.className = "botao-passar-habilidade";
-    passar.textContent = "Passar para personagem";
-    passar.addEventListener("click", () => abrirPassagem(poder));
-    const remover = document.createElement("button");
-    remover.type = "button";
-    remover.className = "botao-remover-habilidade";
-    remover.textContent = "Remover";
-    remover.setAttribute("aria-label", `Remover habilidade ${numero}`);
-    remover.addEventListener("click", () => poder.remove());
-    acoes.append(passar, remover);
-    poder.append(titulo, texto, acoes);
+    poder.append(titulo, texto);
     poder.querySelector(".nome-habilidade input").value = dados.nome;
     poder.querySelector(".custo-habilidade input").value = dados.custo;
     poder.querySelector(".descricao-poder textarea").value = dados.descricao;
@@ -133,6 +128,41 @@
   }
 
   botaoAdicionar.addEventListener("click", () => listaHabilidades.append(criarHabilidade()));
+  botaoRemoverHabilidade.addEventListener("click", () => listaHabilidades.lastElementChild?.remove());
+
+  // A vida atual começa cheia e nunca passa da máxima; só a máxima é publicada.
+  $("[name=vida]").addEventListener("input", (evento) => {
+    if (Number(vidaAtual.value) > Number(evento.target.value) || vidaAtual.value === "") vidaAtual.value = evento.target.value;
+  });
+
+  const barraAcoes = $(".barra-acoes-ficha");
+  let pressaoNome = null;
+  const cancelarPressaoNome = () => { clearTimeout(pressaoNome?.temporizador); pressaoNome = null; };
+  nome.addEventListener("pointerdown", (evento) => {
+    if (!evento.isPrimary || evento.button !== 0) return;
+    cancelarPressaoNome();
+    const atual = { x: evento.clientX, y: evento.clientY, temporizador: setTimeout(() => {
+      if (pressaoNome !== atual) return;
+      pressaoNome = null;
+      if (!barraAcoes.classList.toggle("esconder")) barraAcoes.scrollIntoView({ block: "nearest" });
+    }, 1000) };
+    pressaoNome = atual;
+  });
+  window.addEventListener("pointermove", (evento) => {
+    if (pressaoNome && Math.hypot(evento.clientX - pressaoNome.x, evento.clientY - pressaoNome.y) > 10) cancelarPressaoNome();
+  });
+  for (const tipo of ["pointerup", "pointercancel"]) window.addEventListener(tipo, cancelarPressaoNome);
+  nome.addEventListener("contextmenu", (evento) => { if (pressaoNome) evento.preventDefault(); });
+
+  const camposEditaveis = () => formulario.querySelectorAll("input, textarea");
+  function definirEdicao(editando) {
+    corpo.classList.toggle("modo-edicao-criatura", editando);
+    camposEditaveis().forEach((campo) => { campo.readOnly = !editando; });
+    botaoImagem.disabled = !editando;
+    botaoEditar.textContent = editando ? "Concluir edição" : "Editar ficha";
+    botaoEditar.setAttribute("aria-pressed", String(editando));
+  }
+  botaoEditar.addEventListener("click", () => definirEdicao(!corpo.classList.contains("modo-edicao-criatura")));
 
   function ajustarNome() {
     nome.style.removeProperty("font-size");
@@ -228,9 +258,14 @@
   }
   formulario.elements.nivel.addEventListener("input", atualizarAura);
 
+  const chaveImagemLocal = () => `${prefixoImagemLocal}${criaturaAtual?.id || "novo"}`;
+  function lerImagemLocal() {
+    try { return localStorage.getItem(chaveImagemLocal()) || ""; } catch { return ""; }
+  }
+
   function atualizarImagem() {
-    const valor = (criaturaAtual?.imagem || "").trim();
-    const valida = Boolean(valor) && bestiarioRepositorio.imagemValida(valor);
+    const valor = (imagemPendente?.dataUrl || lerImagemLocal() || criaturaAtual?.imagem || "").trim();
+    const valida = Boolean(valor) && (valor.startsWith("data:image/") || bestiarioRepositorio.imagemValida(valor));
     atualizarPaleta(valida ? valor : "");
     if (valida) {
       preview.src = valor;
@@ -244,10 +279,61 @@
   }
   preview.addEventListener("error", () => { preview.hidden = true; moldura.classList.remove("com-retrato"); });
 
+  function lerComoDataUrl(blob) {
+    return new Promise((resolve, reject) => {
+      const leitor = new FileReader();
+      leitor.addEventListener("load", () => resolve(leitor.result));
+      leitor.addEventListener("error", () => reject(new Error("Não foi possível ler a imagem.")));
+      leitor.readAsDataURL(blob);
+    });
+  }
+
+  // Reduz a foto do celular antes de guardar, para caber no armazenamento local e no repositório.
+  async function prepararImagem(arquivo) {
+    if (!/^image\//.test(arquivo.type)) throw new Error("Escolha um arquivo de imagem.");
+    const origem = await lerComoDataUrl(arquivo);
+    const img = await new Promise((resolve, reject) => {
+      const carregada = new Image();
+      carregada.addEventListener("load", () => resolve(carregada));
+      carregada.addEventListener("error", () => reject(new Error("Não foi possível abrir a imagem.")));
+      carregada.src = origem;
+    });
+    const escala = Math.min(1, tamanhoMaximoImagem / Math.max(img.naturalWidth, img.naturalHeight));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(img.naturalWidth * escala));
+    canvas.height = Math.max(1, Math.round(img.naturalHeight * escala));
+    canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+    const dataUrl = canvas.toDataURL("image/webp", 0.85);
+    const webp = dataUrl.startsWith("data:image/webp");
+    const final = webp ? dataUrl : canvas.toDataURL("image/jpeg", 0.85);
+    return { dataUrl: final, extensao: webp ? "webp" : "jpg", base64: final.slice(final.indexOf(",") + 1) };
+  }
+
+  botaoImagem.addEventListener("click", () => arquivoImagem.click());
+  arquivoImagem.addEventListener("change", async () => {
+    const [arquivo] = arquivoImagem.files;
+    arquivoImagem.value = "";
+    if (!arquivo) return;
+    try {
+      const preparada = await prepararImagem(arquivo);
+      try {
+        localStorage.setItem(chaveImagemLocal(), preparada.dataUrl);
+      } catch {
+        mostrar("A imagem não coube no armazenamento do aparelho; ela será enviada ao GitHub ao publicar.", "erro");
+      }
+      imagemPendente = preparada;
+      atualizarImagem();
+      if (status.dataset.tipo !== "erro") mostrar("Imagem salva neste aparelho. Publique para enviá-la ao GitHub.", "sucesso");
+    } catch (erro) {
+      mostrar(erro.message, "erro");
+    }
+  });
+
   function preencher(criatura) {
     nome.value = criatura.nome;
     formulario.elements.nivel.value = criatura.nivel;
     formulario.elements.vida.value = criatura.vida;
+    vidaAtual.value = criatura.vida;
     formulario.elements.armadura.value = criatura.armadura;
     descricao.value = criatura.descricao;
     fraqueza.value = criatura.fraqueza || "";
@@ -283,7 +369,7 @@
 
   function bloquear(valor) {
     ocupado = valor;
-    botaoSalvar.disabled = botaoRemover.disabled = valor;
+    botaoSalvar.disabled = botaoRemover.disabled = botaoRemoverHabilidade.disabled = valor;
   }
 
   async function publicar(lista, mensagemSucesso) {
@@ -324,13 +410,34 @@
       mostrar(erro.message, "erro");
       return;
     }
-    const criatura = { ...dados, id };
+    let imagemPublicada = dados.imagem;
+    if (imagemPendente) {
+      imagemPublicada = `imagens/bestiario/${id}.${imagemPendente.extensao}`;
+      bloquear(true);
+      mostrar("Enviando imagem ao GitHub...");
+      try {
+        await repositorio.salvarImagem(imagemPublicada, imagemPendente.base64);
+      } catch (erro) {
+        mostrar(`Não foi possível enviar a imagem: ${erro.message}`, "erro");
+        return;
+      } finally {
+        bloquear(false);
+      }
+    }
+    const criatura = { ...dados, id, ...(imagemPublicada ? { imagem: imagemPublicada } : {}) };
     if (!bestiarioRepositorio.criaturaValida(criatura)) {
       mostrar("Preencha nome, nível, vida e armadura com valores válidos.", "erro");
       return;
     }
     const nova = criaturaAtual ? criaturas.map((item) => item.id === criaturaAtual.id ? criatura : item) : [...criaturas, criatura];
     if (await publicar(nova, "Criatura publicada no GitHub.")) {
+      if (imagemPendente) {
+        try {
+          localStorage.setItem(`${prefixoImagemLocal}${id}`, imagemPendente.dataUrl);
+          if (criaturaAtual === null || criaturaAtual.id !== id) localStorage.removeItem(`${prefixoImagemLocal}novo`);
+        } catch { /* o arquivo já está no GitHub */ }
+        imagemPendente = null;
+      }
       criaturaAtual = criatura;
       botaoRemover.hidden = false;
       history.replaceState(null, "", `?id=${encodeURIComponent(id)}`);
@@ -353,85 +460,28 @@
     $("#status-token").textContent = "Token guardado nesta sessão.";
   });
 
-  const dialogo = $(".dialogo-passar-habilidade");
-  const seletor = $("#personagem-habilidade");
-  const statusDialogo = dialogo.querySelector(".menu-ficha-dialog-status");
-  const confirmar = dialogo.querySelector(".menu-ficha-dialog-confirmar");
-  let habilidadeEmPassagem = null;
-
-  async function abrirPassagem(poder) {
-    const habilidade = lerHabilidade(poder);
-    if (!habilidade.nome) {
-      mostrar("Dê um nome à habilidade antes de passá-la a um personagem.", "erro");
-      return;
-    }
-    habilidadeEmPassagem = habilidade;
-    dialogo.querySelector(".resumo-passar-habilidade").textContent = `Habilidade: ${habilidade.nome}`;
-    seletor.disabled = confirmar.disabled = true;
-    seletor.replaceChildren(new Option("Carregando personagens...", ""));
-    statusDialogo.textContent = "";
-    simbolosPopups.sortear(dialogo);
-    dialogo.showModal();
-    try {
-      const personagens = (await armazenamentoFichas.listar()).filter((item) => !item.npc);
-      if (!personagens.length) {
-        seletor.replaceChildren(new Option("Nenhum personagem neste navegador", ""));
-        statusDialogo.textContent = "Abra ou crie um personagem neste navegador para receber habilidades.";
-        return;
-      }
-      seletor.replaceChildren(new Option("Selecione um personagem", ""), ...personagens.map((item) => new Option(item.nome || "(sem nome)", item.id)));
-      seletor.disabled = false;
-    } catch (erro) {
-      seletor.replaceChildren(new Option("Não foi possível listar", ""));
-      statusDialogo.textContent = `Não foi possível listar os personagens: ${erro.message}`;
-    }
-  }
-
-  seletor.addEventListener("change", () => { confirmar.disabled = !seletor.value; });
-  dialogo.querySelector(".menu-ficha-dialog-cancelar").addEventListener("click", () => dialogo.close());
-  confirmar.addEventListener("click", async () => {
-    confirmar.disabled = seletor.disabled = true;
-    try {
-      const ficha = await armazenamentoFichas.ler(seletor.value);
-      if (!ficha || !Array.isArray(ficha.habilidades)) throw new Error("A ficha selecionada é inválida.");
-      const vazia = ficha.habilidades.findIndex((item) => !item.nome.trim() && !item.descricao.trim() && !item.custo.trim() && !item.detalhes);
-      const copia = { nome: habilidadeEmPassagem.nome, custo: habilidadeEmPassagem.custo, descricao: habilidadeEmPassagem.descricao };
-      if (vazia >= 0) ficha.habilidades[vazia] = copia;
-      else ficha.habilidades.push(copia);
-      await armazenamentoFichas.salvar(seletor.value, ficha, true);
-      dialogo.close();
-      mostrar(`Habilidade "${copia.nome}" passada para ${ficha.identificacao?.nome || "o personagem"}.`, "sucesso");
-    } catch (erro) {
-      statusDialogo.textContent = `Não foi possível passar a habilidade: ${erro.message}`;
-      seletor.disabled = false;
-      confirmar.disabled = !seletor.value;
-    }
-  });
-
   let carregamento = null;
 
   const seletorValores = [
     ".grade-atributos .dado-valor", ".grade-pericias .dado-valor", ".valor-recurso", ".metadado-nivel input",
     ".nome-habilidade input", ".custo-habilidade input", ".descricao-poder textarea", ".descricao-criatura textarea"
   ].join(", ");
-  const corpo = document.body;
   const moldurasRetrato = $(".moldura-retrato");
 
-  // Como nos NPCs: tudo começa borrado; segurar um valor o revela e segurar a imagem revela ou oculta tudo.
+  // Como nos NPCs: tudo começa borrado; segurar um valor o revela e segurar a imagem revela tudo, sem voltar a borrar.
   function ativarOcultacao() {
     let pressao = null;
     let suprimido = null;
     corpo.classList.add("ficha-npc-valores-ocultos");
-    moldurasRetrato.title = "Mantenha pressionado por um segundo para revelar ou ocultar todos os valores";
+    moldurasRetrato.title = "Mantenha pressionado por um segundo para revelar todos os valores";
     moldurasRetrato.tabIndex = 0;
     moldurasRetrato.setAttribute("role", "button");
-    moldurasRetrato.setAttribute("aria-label", "Revelar ou ocultar todos os valores da criatura");
+    moldurasRetrato.setAttribute("aria-label", "Revelar todos os valores da criatura");
 
     const cancelar = () => { if (pressao) clearTimeout(pressao.temporizador); pressao = null; };
-    function alternarTudo() {
-      const ocultos = corpo.classList.toggle("ficha-npc-valores-ocultos");
+    function revelarTudo() {
+      corpo.classList.remove("ficha-npc-valores-ocultos");
       document.querySelectorAll(".valor-npc-revelado").forEach((valor) => valor.classList.remove("valor-npc-revelado"));
-      if (ocultos) document.querySelectorAll(seletorValores).forEach((valor) => valor.blur());
     }
     function segurar(evento, aoConcluir) {
       if (!evento.isPrimary || evento.button !== 0) return;
@@ -457,16 +507,17 @@
       evento.stopImmediatePropagation();
       suprimido = null;
     }, true);
-    moldurasRetrato.addEventListener("pointerdown", (evento) => segurar(evento, alternarTudo));
+    moldurasRetrato.addEventListener("pointerdown", (evento) => segurar(evento, revelarTudo));
     moldurasRetrato.addEventListener("keydown", (evento) => {
-      if (evento.key === "Enter" || evento.key === " ") { evento.preventDefault(); alternarTudo(); }
+      if (evento.key === "Enter" || evento.key === " ") { evento.preventDefault(); revelarTudo(); }
     });
     moldurasRetrato.addEventListener("pointerleave", cancelar);
     for (const tipo of ["pointerup", "pointercancel"]) document.addEventListener(tipo, cancelar);
     window.addEventListener("blur", cancelar);
     document.addEventListener("contextmenu", (evento) => {
-      if (evento.target instanceof Element && corpo.classList.contains("ficha-npc-valores-ocultos")
-          && (pressao || evento.target.closest(seletorValores))) evento.preventDefault();
+      if (!(evento.target instanceof Element)) return;
+      if (evento.target.closest(".moldura-retrato")
+          || (corpo.classList.contains("ficha-npc-valores-ocultos") && (pressao || evento.target.closest(seletorValores)))) evento.preventDefault();
     });
   }
 
@@ -483,6 +534,8 @@
         carregamento = carregarLista();
         carregamento.catch((erro) => mostrar(`Não foi possível ler o bestiário: ${erro.message}`, "erro"));
         criaturaAtual = null;
+        definirEdicao(true);
+        barraAcoes.classList.remove("esconder");
         preencher({ nome: "", nivel: 1, descricao: "", vida: 1, armadura: 0,
           atributos: { fisico: 2, mente: 2, emocao: 2 },
           pericias: Object.fromEntries(bestiarioRepositorio.pericias.map((campo) => [campo, 2])),
@@ -493,6 +546,7 @@
         if (!criaturaAtual) throw new Error("Criatura não encontrada no bestiário.");
         preencher(criaturaAtual);
         botaoRemover.hidden = false;
+        definirEdicao(false);
         ativarOcultacao();
       }
       formulario.inert = false;

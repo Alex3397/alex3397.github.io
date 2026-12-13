@@ -1,20 +1,130 @@
-# Guia de criação de criaturas
+# Guia de ameaças: como criar criaturas rápido
 
-As criaturas ficam em `rpg/bestiario/criaturas.json`. **Criar criatura** abre a ficha editável em branco (`rpg/criatura.html?novo`), com os mesmos campos da ficha da criatura, como na criação de NPCs; abra uma criatura existente para editá-la. A conexão com o GitHub só é necessária ao publicar; a publicação usa o token do GitHub, como no catálogo.
+Guia de mestre para montar uma criatura em minutos e preencher a ficha (`rpg/criatura.html?novo`, botão **Criar criatura** no Bestiário). Há um **prompt pronto para o ChatGPT** no fim. As criaturas ficam em `rpg/bestiario/criaturas.json`; o formato técnico está no fim do arquivo.
 
-## O que a criatura tem
-- Nível (sem classe, subclasse ou assimilação).
-- Descrição. A imagem opcional fica só no JSON; não há campo de tipo.
-- Atributos: Físico, Mente e Emoção (dados pares de 2 a 20).
-- 7 perícias: Acrobacia, Atletismo, Bruxaria, Furtividade, Luta, Pontaria e Vigor (dados pares de 2 a 20).
-- PV e Armadura: valores **manuais**, não calculados.
-- Habilidades, que podem ser passadas a personagens (botão "Passar para personagem").
-- Fraqueza (texto opcional).
-- Aura ameaçadora: usa a cor dominante da imagem, um realce vizinho e animação, e fica mais intensa conforme o nível.
-- Ao abrir uma criatura, todos os valores ficam borrados, como nos NPCs: segure um valor por 1 segundo para revelá-lo ou segure a imagem para revelar ou ocultar tudo. A aura só aparece quando o nível é revelado. A ficha em branco (`?novo`) já abre revelada.
-- Não tem armas, rituais, armadura, mochila nem colete tático.
+## 1. Receita de 5 passos
+1. **Conceito:** uma frase com o que a criatura é e o que ela quer (ex.: "silhueta de cinzas que fareja feridos").
+2. **Nível:** o poder dela em relação ao grupo (tabela 2).
+3. **Papel:** escolha um papel (tabela 3); ele define atributos e perícias.
+4. **Vida e armadura:** use a faixa do nível (tabela 2).
+5. **Habilidades:** 1 a 3, cada uma com um efeito claro e um gancho de história. Escreva Descrição e Fraqueza.
 
-## Formato JSON
+## 2. Números por nível
+Valores tirados do bestiário atual. Use a faixa baixa para criaturas frágeis ou numerosas e a alta para brutamontes.
+
+| Nível | Vida | Armadura | Atributos (soma Fís+Men+Emo) | Maior perícia |
+|---|---|---|---|---|
+| 1–4 | 12–24 | 0–2 | 12–14 | 6–8 |
+| 5 | 30–40 | 2–3 | 12–18 | 6–8 |
+| 8 | 22–40 | 0–2 | 12–14 | 6–8 |
+| 10 | 55–75 | 3–4 | 16–22 | 8–10 |
+| 15 | 90–105 | 4–5 | 20–24 | 8–10 |
+| 20 | 130–160 | 5–6 | 24–28 | 10 |
+| 30 | 220–260 | 7–8 | 28–34 | 12 |
+| 40 | 320–360 | 9–10 | 34–40 | 14 |
+| 50 | 420–460 | 11–12 | 40–46 | 16 |
+| 60 | 520–560 | 13–14 | 46–52 | 18 |
+| 70 | 620–660 | 15–16 | 50–56 | 20 |
+| 80 | 720–760 | 17–18 | 54–58 | 20 |
+| 90 | 820–860 | 19–20 | 56–60 | 20 |
+| 100 | 920–1000 | 21–22 | 60 | 20 |
+
+Para níveis intermediários, interpole (a partir do 20: cerca de +10 de vida e +0,2 de armadura por nível; atributos e perícias nunca passam de 20). Criaturas "chefe" ficam na faixa alta e podem ter 1 nível a mais.
+
+## 3. Valores dos dados
+Atributos e perícias são **dados pares de 2 a 20** (2 = moeda 1d2; 4 = 2d4; 6 = 2d6; 8 = 3d8; 10 = 3d10; 12 = 4d12; 14 = 4d14; 16 = 5d16; 18 = 5d18; 20 = 6d20). Ver `rpg/regras/cálculos da ficha.md`.
+
+- **Físico** (corpo), **Mente** (percepção e raciocínio), **Emoção** (vontade e instinto).
+- Perícias: Acrobacia, Atletismo, Bruxaria, Furtividade, Luta, Pontaria, Vigor. **Todas são obrigatórias**; use 2 nas que a criatura não usa.
+- Regra de bolso: 2 a 3 perícias fortes (a de ataque principal no máximo), 2 medianas e o resto em 2–4.
+
+## 4. Papéis (escolha um)
+| Papel | Atributos típicos | Perícias fortes | Vida | Armadura |
+|---|---|---|---|---|
+| **Bruto** | Fís alto, Men 2–4 | Luta, Atletismo, Vigor | alta | média |
+| **Espreitador** | Fís médio, Men médio | Furtividade, Acrobacia, Luta | baixa | baixa |
+| **Atirador** | Men alto | Pontaria, Furtividade | baixa | baixa |
+| **Feiticeiro** | Men e Emo altos | Bruxaria, Vigor | média | baixa |
+| **Tanque** | Fís alto | Vigor, Atletismo | alta | alta |
+| **Horda** | todos baixos | Luta | muito baixa | 0 |
+| **Chefe** | tudo alto | 3–4 perícias fortes | muito alta | alta |
+
+## 5. Habilidades que funcionam bem
+Cada habilidade tem **Nome**, **Custo** (pode ficar vazio) e **Descrição**. A descrição deve dizer: **gatilho ou alcance, efeito e dano/duração**.
+
+- Ataque: "ataque corpo a corpo, 1d8+3 de corte." (dano por nível: cerca de 1d6+2 no nível 1–4, 1d8+3 no 5, 2d8+4 no 10, 3d8+6 no 15, 4d10+8 no 20; do 20 em diante, cerca de (nível ÷ 5)d10 + (nível × 0,4), ex.: 12d10+40 no 100).
+- Percepção/controle: "percebe criaturas feridas próximas mesmo sem vê-las."
+- Defesa/movimento: "reduz à metade o próximo dano e recua uma zona."
+- **Assinatura** (1 por criatura): o que a faz única e que o jogador lembra.
+- Use `Custo` (ex.: "2 PD") para habilidades poderosas ou de uso limitado; deixe vazio para ataques básicos.
+- Evite mais de 3 habilidades: a ficha mostra poucas por tela.
+
+## 6. Descrição e Fraqueza
+- **Descrição:** 1–2 frases com aparência, comportamento e sinais de presença (som, cheiro).
+- **Fraqueza:** 1 frase que dê aos jogadores algo a descobrir ("Fogo e sal grosso", "Fica cega à luz forte"). É opcional, mas boa para investigação.
+
+## 7. Preenchendo a ficha
+1. Abra **Criar criatura**. O rodapé já aparece aberto (em criaturas existentes, segure o nome por 1 segundo).
+2. Preencha nome, nível, vida (máxima), armadura, os 3 atributos, as 7 perícias, Descrição, Fraqueza e as habilidades (**+ Adicionar habilidade**; **Remover habilidade** apaga a última).
+3. **Escolher imagem** abre a galeria do celular. A imagem é reduzida, guardada no aparelho e enviada a `rpg/imagens/bestiario/<id>.webp` ao publicar.
+4. **Publicar no GitHub** (token com permissão de escrita em **Configurar acesso ao GitHub**).
+5. Em criaturas existentes, use **Editar ficha** para alterar; fora dela os campos são só leitura. Os valores abrem borrados: segure um valor ou a imagem por 1 segundo para revelar.
+
+## 8. Prompt para o ChatGPT
+Copie o bloco abaixo, troque o que está entre `[colchetes]` e cole no ChatGPT. Depois é só copiar cada campo para a ficha.
+
+```text
+Você é um designer de ameaças para o meu RPG de mesa. Crie UMA criatura em português do Brasil e responda SOMENTE no formato indicado no fim.
+
+Conceito: [ex.: silhueta de cinzas que fareja pessoas feridas]
+Nível: [número inteiro, ex.: 5]
+Papel: [Bruto | Espreitador | Atirador | Feiticeiro | Tanque | Horda | Chefe]
+Tom: [ex.: terror, sombrio, estranho]
+Ambiente: [ex.: ruínas queimadas]
+
+REGRAS DO SISTEMA
+- Atributos: Físico, Mente, Emoção. Perícias: Acrobacia, Atletismo, Bruxaria, Furtividade, Luta, Pontaria, Vigor.
+- Todos os atributos e perícias são números PARES de 2 a 20 (2 = fraco, 6 = bom, 10 = excelente, 20 = lendário). Todos precisam ser preenchidos; use 2 no que a criatura não usa.
+- Vida e Armadura são números inteiros manuais (não calculados). Use estas faixas:
+  nível 1–4: vida 12–24, armadura 0–2 | nível 5: vida 30–40, armadura 2–3 | nível 10: vida 55–75, armadura 3–4 | nível 15: vida 90–105, armadura 4–5 | nível 20: vida 130–160, armadura 5–6 | do nível 30 ao 100: vida ≈ 10 × nível (±10 %), armadura ≈ 0,2 × nível + 1,5. Interpole para outros níveis.
+- Soma dos 3 atributos: nível 1–5: 12–18 | nível 10: 16–22 | nível 15: 20–24 | nível 20: 24–28 | 30: 28–34 | 40: 34–40 | 50: 40–46 | 60: 46–52 | 70: 50–56 | 80: 54–58 | 90+: 56–60. Maior perícia: 6–8 até o nível 5, 8–10 do 10 ao 15, 10 no 20, +2 a cada 10 níveis até 20 (nível 70+).
+- 2 a 3 perícias fortes, 2 medianas, o resto entre 2 e 4. A perícia do ataque principal pode ser a mais alta.
+- Habilidades: 1 a 3. Cada uma tem nome curto, custo (texto curto como "2 PD" ou vazio para ataques básicos) e descrição de 1–2 frases com alcance/gatilho, efeito e dano ou duração. Dano sugerido: nível 1–4: 1d6+2 | 5: 1d8+3 | 10: 2d8+4 | 15: 3d8+6 | 20: 4d10+8 | acima de 20: (nível ÷ 5)d10 + (nível × 0,4). Inclua 1 habilidade assinatura que torne a criatura única.
+- Descrição: 1–2 frases (aparência e comportamento). Fraqueza: 1 frase que os jogadores possam descobrir.
+- Não use classe, subclasse, assimilação, armas, rituais nem equipamentos.
+
+FORMATO DA RESPOSTA (exatamente estes campos, nesta ordem)
+Nome:
+Nível:
+Vida:
+Armadura:
+Físico / Mente / Emoção:
+Acrobacia / Atletismo / Bruxaria / Furtividade / Luta / Pontaria / Vigor:
+Descrição:
+Fraqueza:
+Habilidade 1 — nome | custo | descrição
+Habilidade 2 — nome | custo | descrição
+Habilidade 3 — nome | custo | descrição (opcional)
+Prompt de imagem: [uma frase em inglês para gerar a arte da criatura, sem texto na imagem]
+JSON: [um bloco JSON válido com os mesmos dados, no formato abaixo]
+
+FORMATO DO JSON
+{
+  "id": "slug-em-minusculas-sem-acentos",
+  "nome": "", "nivel": 0, "descricao": "", "fraqueza": "",
+  "vida": 0, "armadura": 0,
+  "atributos": { "fisico": 0, "mente": 0, "emocao": 0 },
+  "pericias": { "acrobacia": 0, "atletismo": 0, "bruxaria": 0, "furtividade": 0, "luta": 0, "pontaria": 0, "vigor": 0 },
+  "habilidades": [ { "nome": "", "custo": "", "descricao": "" } ]
+}
+```
+
+### Variações úteis
+- **Mais criaturas de uma vez:** acrescente "Crie [N] criaturas diferentes para o mesmo ambiente, uma por papel" e peça uma lista numerada.
+- **Ajustar dificuldade:** "Torne-a mais difícil para um grupo de [N] jogadores" (suba vida e dano em ~25 % por jogador extra).
+- **Revisar:** cole a criatura pronta e peça "Confira se todos os valores são pares de 2 a 20 e se vida/armadura estão na faixa do nível".
+
+## 9. Formato JSON (referência técnica)
 ```json
 {
   "id": "nome-da-criatura",
@@ -30,21 +140,15 @@ As criaturas ficam em `rpg/bestiario/criaturas.json`. **Criar criatura** abre a 
   },
   "fraqueza": "Fogo e sal grosso.",
   "habilidades": [
-    { "nome": "Garra", "custo": "1 PE", "descricao": "Efeito da habilidade." }
+    { "nome": "Garra", "custo": "1 PD", "descricao": "Efeito da habilidade." }
   ],
   "imagem": "imagens/bestiario/nome.webp"
 }
 ```
 
-## Regras de validação
+Regras de validação:
 - `id`: slug em minúsculas (letras, números e hífens), único.
 - `nivel`: inteiro ≥ 1. `vida` e `armadura`: inteiros ≥ 0.
 - Atributos e perícias: todos obrigatórios, valores pares de 2 a 20.
-- `habilidades`: lista de `{ nome, custo, descricao }` (`custo` pode ser vazio).
-- `fraqueza` (opcional): texto.
-- `imagem` (opcional): caminho em `rpg/imagens` ou URL HTTPS; o editor salva só o endereço.
-
-## Passos
-1. Crie ou edite a criatura na ficha e publique (informe o token do GitHub).
-2. Se usar imagem local, publique o arquivo junto com o site.
-3. Confira a lista no Bestiário.
+- `habilidades`: lista de `{ nome, custo, descricao }`; `nome` obrigatório, `custo` pode ser vazio.
+- `fraqueza` e `imagem` são opcionais. `imagem`: caminho `imagens/...` (png, jpg, webp ou gif) ou URL HTTPS.

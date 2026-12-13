@@ -126,3 +126,22 @@ test("recusa arquivo alterado e falhas de consulta", async () => {
   await assert.rejects(ausente.carregar(), /não foi encontrado/);
   await assert.rejects(ausente.salvar(inicial, "a".repeat(40)), /token/);
 });
+
+test("envia a imagem da criatura ao repositório, reaproveitando a versão existente", async () => {
+  const chamadas = [];
+  const repositorio = bestiario.criar({
+    token: () => "token-de-teste",
+    buscar: async (url, opcoes) => {
+      chamadas.push({ url, opcoes });
+      if (opcoes.method === "PUT") return Response.json({});
+      return chamadas.length === 1 ? new Response("", { status: 404 }) : Response.json({ sha: "a".repeat(40) });
+    }
+  });
+  await repositorio.salvarImagem("imagens/bestiario/novo.webp", "AAAA");
+  await repositorio.salvarImagem("imagens/bestiario/novo.webp", "AAAA");
+  const [, primeiro, , segundo] = chamadas.map((item) => item.opcoes.body && JSON.parse(item.opcoes.body));
+  assert.equal(primeiro.sha, undefined);
+  assert.equal(segundo.sha, "a".repeat(40));
+  assert.match(chamadas[1].url, /\/contents\/rpg\/imagens\/bestiario\/novo\.webp$/);
+  await assert.rejects(repositorio.salvarImagem("../x.webp", "AAAA"), /inválida/);
+});

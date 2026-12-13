@@ -8,19 +8,22 @@
   <title>Ficha de Criatura | RPG</title>
   <link rel="stylesheet" href="../css/styles.css?v=18">
   <link rel="stylesheet" href="../css/ficha-rpg.css?v=107">
-  <link rel="stylesheet" href="../css/criatura.css?v=10">
+  <link rel="stylesheet" href="../css/criatura.css?v=13">
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=New+Rocker&display=swap" rel="stylesheet">
 </head>
-<body class="corpo ficha-pagina">
+<body class="corpo ficha-pagina ficha-jogavel">
   <main class="moldura ficha-moldura ficha-criatura">
     <div class="ficha-cv">
       <div class="sigilos-fundo-ficha" aria-hidden="true"></div>
       <div class="cabecalho-ficha">
-        <a class="botao-ficha voltar-bestiario" href="bestiario.html">← Voltar ao bestiário</a>
+        <div class="controle-tela-cheia">
+          <button class="botao-ficha botao-tela-cheia" type="button" aria-pressed="false">Tela cheia</button>
+          <p class="status-tela-cheia" role="status" hidden></p>
+        </div>
       </div>
       <form class="cartao-ficha" autocomplete="off">
         <div class="rituais-fundo-ficha" aria-hidden="true"></div>
@@ -28,14 +31,14 @@
           <div class="moldura-retrato">
             <span class="retrato-vazio">
               <strong>Sem imagem</strong>
-              <small>Informe um caminho ou URL abaixo</small>
+              <small>Use Escolher imagem no rodapé</small>
             </span>
             <span class="envoltoria-retrato"><img class="preview-retrato" alt="Imagem da criatura" hidden></span>
           </div>
         </section>
 
         <div class="coluna-dados">
-          <textarea class="nome-personagem" name="nome" rows="1" wrap="soft" spellcheck="false" placeholder="Nome" aria-label="Nome da criatura"></textarea>
+          <textarea class="nome-personagem" name="nome" rows="1" wrap="soft" spellcheck="false" placeholder="Nome" aria-label="Nome da criatura" aria-controls="acoes-ficha" title="Mantenha pressionado por um segundo para mostrar ou esconder as ações"></textarea>
 
           <div class="metadados-personagem">
             <label class="metadado metadado-nivel">
@@ -48,14 +51,16 @@
             <div class="lista-pericias" data-lado="esquerdo"></div>
             <div class="lista-pericias" data-lado="direito"></div>
           </div>
-          <label class="descricao-criatura">
-            <span>Descrição</span>
-            <textarea name="descricao" rows="3" maxlength="4000" placeholder="Descrição da criatura..."></textarea>
-          </label>
-          <label class="descricao-criatura fraqueza-criatura">
-            <span>Fraqueza</span>
-            <textarea name="fraqueza" rows="2" maxlength="1000" placeholder="Fraqueza da criatura..."></textarea>
-          </label>
+          <div class="textos-criatura">
+            <label class="descricao-criatura">
+              <span>Descrição</span>
+              <textarea name="descricao" rows="3" maxlength="4000" placeholder="Descrição da criatura..."></textarea>
+            </label>
+            <label class="descricao-criatura fraqueza-criatura">
+              <span>Fraqueza</span>
+              <textarea name="fraqueza" rows="2" maxlength="1000" placeholder="Fraqueza da criatura..."></textarea>
+            </label>
+          </div>
         </div>
 
         <section class="coluna-poderes">
@@ -76,12 +81,16 @@
             </div>
 
             <div class="grade-recursos">
-              <label class="recurso recurso-vida">
-                <input class="valor-recurso" type="number" name="vida" min="0" step="1" value="1" aria-label="Pontos de vida">
+              <div class="recurso recurso-vida">
+                <span class="valores-recurso">
+                  <input class="valor-recurso" type="number" name="vida-atual" min="0" step="1" value="1" aria-label="Pontos de vida atuais">
+                  <span aria-hidden="true">/</span>
+                  <input class="valor-recurso" type="number" name="vida" min="0" step="1" value="1" aria-label="Pontos de vida máximos">
+                </span>
                 <svg class="icone-recurso" viewBox="0 0 24 24" role="img" aria-label="Vida">
                   <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1 7.8 7.8 7.8-7.8 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/>
                 </svg>
-              </label>
+              </div>
               <label class="recurso recurso-defesa">
                 <input class="valor-recurso" type="number" name="armadura" min="0" step="1" value="0" aria-label="Armadura">
                 <svg class="icone-recurso" viewBox="0 0 24 24" role="img" aria-label="Armadura">
@@ -95,11 +104,16 @@
         </section>
       </form>
 
-      <div class="barra-acoes-ficha" aria-label="Ações da criatura">
+      <div id="acoes-ficha" class="barra-acoes-ficha esconder" aria-label="Ações da criatura">
         <div class="grupo-acoes-ficha">
           <button class="botao-adicionar-habilidade" type="button">+ Adicionar habilidade</button>
           <button class="botao-ficha botao-salvar-criatura" type="button">Publicar no GitHub</button>
           <button class="botao-ficha botao-remover-criatura" type="button" hidden>Remover criatura</button>
+          <button class="botao-ficha botao-remover-habilidade-ficha" type="button">Remover habilidade</button>
+          <button class="botao-ficha botao-escolher-imagem" type="button">Escolher imagem</button>
+          <input class="arquivo-imagem-criatura" type="file" accept="image/*" aria-label="Selecionar imagem da criatura" hidden>
+          <button class="botao-ficha botao-editar-criatura" type="button" aria-pressed="false">Editar ficha</button>
+          <a class="botao-ficha voltar-bestiario" href="bestiario.html">Voltar ao bestiário</a>
         </div>
         <p class="status-ficha" role="status" aria-live="polite"></p>
         <details class="configuracao-catalogo">
@@ -114,25 +128,11 @@
     </div>
   </main>
 
-  <dialog class="menu-ficha-dialog dialogo-passar-habilidade" aria-labelledby="titulo-passar-habilidade">
-    <div class="menu-ficha-dialog-conteudo">
-      <h2 id="titulo-passar-habilidade">Passar habilidade para personagem</h2>
-      <p class="menu-ficha-dialog-descricao resumo-passar-habilidade"></p>
-      <label class="menu-ficha-select-label" for="personagem-habilidade">Personagem deste navegador</label>
-      <select id="personagem-habilidade" disabled><option value="">Carregando personagens...</option></select>
-      <p class="menu-ficha-dialog-status" role="status" aria-live="polite" tabindex="0"></p>
-      <div class="menu-ficha-dialog-acoes">
-        <button class="menu-ficha-dialog-cancelar" type="button">Cancelar</button>
-        <button class="menu-ficha-dialog-confirmar" type="button" disabled>Passar habilidade</button>
-      </div>
-    </div>
-  </dialog>
-
   <script src="../scripts/moldura-simbolos.js?v=5"></script>
   <script src="../scripts/simbolos-popups.js?v=13"></script>
-  <script src="../scripts/armazenamento-fichas.js?v=5"></script>
-  <script src="../scripts/bestiario.js?v=6"></script>
-  <script src="../scripts/criatura-ficha.js?v=8"></script>
+  <script src="../scripts/tela-cheia.js?v=2"></script>
+  <script src="../scripts/bestiario.js?v=7"></script>
+  <script src="../scripts/criatura-ficha.js?v=11"></script>
   <script src="../scripts/offline.js?v=4"></script>
 </body>
 </html>
