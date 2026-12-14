@@ -17,6 +17,26 @@ function criarAssistenteFicha({ formulario, botao, obterDados, aplicarDados, car
     return e;
   }
   const botaoAcao = (texto, aoClicar, classe = "") => el("button", { type: "button", className: `assistente-botao ${classe}`.trim(), texto, onclick: aoClicar });
+  const chaveRascunho = "assistente-ficha-rascunho-v1";
+  function salvarRascunho() {
+    try { armazenamento.setItem(chaveRascunho, JSON.stringify({ rascunho, passo, tema })); } catch (e) { /* armazenamento cheio ou indisponível */ }
+  }
+  function limparRascunho() {
+    try { armazenamento.removeItem(chaveRascunho); } catch (e) { /* ignora */ }
+  }
+  function restaurarRascunho() {
+    try {
+      const salvo = JSON.parse(armazenamento.getItem(chaveRascunho) || "null");
+      const r = salvo && salvo.rascunho;
+      if (!r || typeof r.atributos !== "object" || typeof r.pericias !== "object" || !Array.isArray(r.habilidades) || !Array.isArray(r.armas) || !Array.isArray(r.rituais)) return false;
+      const base = rascunho;
+      if (Object.keys(base.atributos).some((k) => !(k in r.atributos)) || Object.keys(base.pericias).some((k) => !(k in r.pericias))) return false;
+      rascunho = { ...base, ...r };
+      passo = Number.isInteger(salvo.passo) && salvo.passo >= 0 && salvo.passo < passos.length ? salvo.passo : 0;
+      tema = typeof salvo.tema === "string" ? salvo.tema : "";
+      return true;
+    } catch (e) { return false; }
+  }
   const salvarPreferencias = () => armazenamento.setItem(chavePreferencias, JSON.stringify(preferencias));
   const sortear = (lista) => lista[Math.floor(Math.random() * lista.length)];
   const nomeTema = () => tema || sortear(Object.keys(D.TEMAS));
@@ -190,6 +210,7 @@ function criarAssistenteFicha({ formulario, botao, obterDados, aplicarDados, car
       el("label", { className: "assistente-tema" }, el("span", { texto: "Tema dos nomes e descrições" }), selecao([["", "Qualquer tema (aleatório)"], ...Object.entries(D.TEMAS)], tema, (v) => { tema = v; })),
       el("p", { className: "assistente-nota", texto: `Nível atual: ${rascunho.nivel}. Os valores seguem os pontos disponíveis nesse nível.` }),
       botaoAcao("Sortear personagem completo", () => { sortearTudo(); passo = 6; renderizar(); }, "assistente-primario"),
+      botaoAcao("Descartar rascunho e recomeçar", () => { limparRascunho(); iniciarRascunho(); tema = ""; renderizar(); }),
       el("label", { className: "assistente-opcao" }, el("input", { type: "checkbox", checked: preferencias.icones, onchange: (e) => { preferencias.icones = e.target.checked; salvarPreferencias(); atualizarSobreposicao(); } }), " Mostrar ícones “?” na ficha"),
       el("label", { className: "assistente-opcao" }, el("input", { type: "checkbox", checked: preferencias.destaques, onchange: (e) => { preferencias.destaques = e.target.checked; salvarPreferencias(); atualizarSobreposicao(); } }), " Destacar campos que faltam preencher"));
   }
@@ -418,6 +439,7 @@ function criarAssistenteFicha({ formulario, botao, obterDados, aplicarDados, car
     voltar.disabled = passo === 0;
     avancar.textContent = passo === passos.length - 1 ? "Aplicar na ficha" : "Avançar";
     status.textContent = "";
+    salvarRascunho();
   }
 
   async function aplicar() {
@@ -444,12 +466,14 @@ function criarAssistenteFicha({ formulario, botao, obterDados, aplicarDados, car
     dados.equipamentos = { ...dados.equipamentos, armas: [...(dados.equipamentos.armas || []), ...rascunho.armas],
       rituais: [...(dados.equipamentos.rituais || []), ...rascunho.rituais] };
     await aplicarDados(dados);
+    limparRascunho();
     atualizarSobreposicao();
   }
 
   function abrir() {
     iniciarRascunho();
     passo = 0;
+    if (!restaurarRascunho()) tema = "";
     catalogo = {};
     renderizar();
     dialogo.showModal();
