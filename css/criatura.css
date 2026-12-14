@@ -112,7 +112,7 @@
   text-align: center;
 }
 
-/* Valores borrados até serem revelados; a aura só aparece quando o nível é revelado, como nos NPCs. */
+/* Valores borrados até serem revelados; a aura da criatura fica sempre ligada. */
 .ficha-npc-valores-ocultos .ficha-criatura :is(
   .metadado-nivel input,
   .nome-habilidade input,
@@ -136,7 +136,7 @@
   color: transparent;
 }
 
-.ficha-npc-valores-ocultos .ficha-criatura .cartao-ficha:has(.metadado-nivel input.valor-npc-revelado) {
+.ficha-npc-valores-ocultos .ficha-criatura .cartao-ficha {
   --intensidade-aura: var(--aura-nivel, 0.6) !important;
 }
 
@@ -288,6 +288,26 @@ body:not(.modo-edicao-criatura) .ficha-criatura .cartao-ficha :is(input, textare
   grid-row: 1 / span 2;
 }
 
+/* Na visão horizontal, com poucas perícias, descrição e fraqueza sobem para a coluna das perícias e a imagem fica mais à mostra. */
+@media (min-width: 861px) {
+  .ficha-pagina .ficha-criatura .cartao-ficha {
+    grid-template-columns: minmax(230px, 1.1fr) minmax(300px, 0.95fr) minmax(300px, 0.95fr);
+  }
+
+  .ficha-pagina .ficha-criatura .coluna-poderes {
+    grid-row: 1 / span 2;
+  }
+
+  .ficha-pagina .ficha-criatura .textos-criatura {
+    grid-column: 3;
+    grid-row: 2;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 0;
+    padding: 0 8px 8px;
+  }
+}
+
 @media (max-width: 860px) {
   .ficha-criatura .cartao-ficha {
     grid-template-rows: none;
@@ -342,4 +362,19 @@ body:not(.modo-edicao-criatura) .ficha-criatura .nome-personagem {
   flex: 1 1 100%;
   margin: 0;
   font-size: 14px;
+}
+
+/* Os botões de vida e armadura abrem os mesmos painéis das fichas de personagem. */
+body:not(.modo-edicao-criatura) .ficha-criatura .cartao-ficha :is(.acionar-dado-continuo, .rolar-armadura) {
+  pointer-events: auto !important;
+  cursor: pointer;
+}
+
+body:not(.modo-edicao-criatura) .ficha-criatura .cartao-ficha :is(.acionar-dado-continuo, .rolar-armadura) * {
+  pointer-events: none !important;
+}
+
+/* A animação de ameaça sobrescreveria o filtro de vida baixa do retrato. */
+.ficha-criatura .cartao-ficha[data-estado-vida] .preview-retrato {
+  animation: none;
 }

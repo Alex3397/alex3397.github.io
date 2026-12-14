@@ -512,6 +512,7 @@
   });
 
   let carregamento = null;
+  let indicadoresEstado = null;
 
   const seletorValores = ".valor-recurso, .metadado-nivel input, .nome-habilidade input, .custo-habilidade input, .descricao-poder textarea, .descricao-criatura textarea";
   const moldurasRetrato = $(".moldura-retrato");
@@ -697,6 +698,8 @@
       if (rolagem.rolar([...selecionados], [...habilidadesSelecionadas])) limpar();
     });
     painel.querySelector(".fechar-rolagem").addEventListener("click", rolagem.fechar);
+    $(".acionar-dado-continuo").addEventListener("click", (evento) => { evento.preventDefault(); rolagem.abrirVida(); });
+    $(".rolar-armadura").addEventListener("click", rolagem.mostrarArmadura);
     barra.querySelector(".cancelar-selecao-criatura").addEventListener("click", limpar);
   }
 
@@ -725,7 +728,7 @@
         if (!criaturaAtual) throw new Error("Criatura não encontrada no bestiário.");
         preencher(criaturaAtual);
         botaoRemover.hidden = false;
-        if (!editor) { await progressao; ativarOcultacao(); ativarRolagem(); }
+        if (!editor) { await progressao; ativarOcultacao(); ativarRolagem(); indicadoresEstado = criarIndicadoresEstado(formulario, { vida: "vida" }); }
       }
       definirEdicao(editor);
       atualizarLinks();

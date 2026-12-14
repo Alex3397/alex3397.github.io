@@ -212,12 +212,12 @@ const progressaoFicha = (() => {
 
 if (typeof module !== "undefined" && module.exports) module.exports = progressaoFicha;
 
-function criarIndicadoresEstado(formulario) {
+function criarIndicadoresEstado(formulario, nomesMaximo = {}) {
   const recursos = ["vida", "determinacao"].map((nome) => ({
     nome,
     atual: formulario.querySelector(`[name="${nome}-atual"]`),
-    maximo: formulario.querySelector(`[name="${nome}-maxima"]`)
-  }));
+    maximo: formulario.querySelector(`[name="${nomesMaximo[nome] || `${nome}-maxima`}"]`)
+  })).filter(({ atual, maximo }) => atual && maximo);
   function atualizar() {
     recursos.forEach(({ nome, atual, maximo }) => {
       const oculto = document.body.classList.contains("ficha-npc-valores-ocultos")
