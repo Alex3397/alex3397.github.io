@@ -12,6 +12,7 @@
 - [x] Remover esse texto: "Toque em um dado para jogar. Mantenha pressionado para selecionar vários."
 
 ## Tweaks
+- [x] Assistente de preenchimento da ficha editável (botão "Assistente" no cabeçalho): passo a passo com explicações de cada campo, sorteio de personagem completo, criação de habilidades com custo/risco sugeridos, criação de armas e rituais (com sugestões do catálogo quando há mais de 50 itens), ícones "?" ao lado dos campos e destaque dos campos pendentes. Tudo offline, sem IA externa. Código em `scripts/assistente-ficha-dados.js` (regras e textos) e `scripts/assistente-ficha.js` (interface).
 - [x] Poder dar zoom na ficha de personagem.
 - [x] Colocar armas, rituais e armaduras na horizontal, reduzir a quantidade de coisa na tela, colocar imagem da armadura, ritual e arma. Deixar bonito igual a parte do personagem. Tirar as informações de json da ficha.
 - [x] Os detalhes das armas, rituais e armaduras ocupam um espaço desnecessáriamente grande, tem que reduzir o tamanho, talvez deixar o enquadramento parecido com os popups das habilidades seja o ideal.
