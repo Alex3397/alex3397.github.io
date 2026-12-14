@@ -580,5 +580,5 @@ function criarAssistenteFicha({ formulario, botao, obterDados, aplicarDados, car
   if (typeof ResizeObserver !== "undefined") new ResizeObserver(atualizarSobreposicao).observe(formulario);
   new MutationObserver(atualizarSobreposicao).observe(formulario, { childList: true, subtree: true });
 
-  return { abrir, atualizar: atualizarSobreposicao, remontar: montarIcones };
+  return { abrir, atualizar: atualizarSobreposicao, remontar: montarIcones, limparRascunho };
 }
