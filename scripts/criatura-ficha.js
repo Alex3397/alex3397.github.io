@@ -728,7 +728,7 @@
         if (!criaturaAtual) throw new Error("Criatura não encontrada no bestiário.");
         preencher(criaturaAtual);
         botaoRemover.hidden = false;
-        if (!editor) { await progressao; ativarOcultacao(); ativarRolagem(); indicadoresEstado = criarIndicadoresEstado(formulario, { vida: "vida" }); }
+        if (!editor) { await progressao; ativarOcultacao(); ativarRolagem(); indicadoresEstado = criarIndicadoresEstado(formulario, { vida: "vida" }, { ignorarOcultacao: true }); }
       }
       definirEdicao(editor);
       atualizarLinks();

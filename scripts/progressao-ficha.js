@@ -212,7 +212,7 @@ const progressaoFicha = (() => {
 
 if (typeof module !== "undefined" && module.exports) module.exports = progressaoFicha;
 
-function criarIndicadoresEstado(formulario, nomesMaximo = {}) {
+function criarIndicadoresEstado(formulario, nomesMaximo = {}, { ignorarOcultacao = false } = {}) {
   const recursos = ["vida", "determinacao"].map((nome) => ({
     nome,
     atual: formulario.querySelector(`[name="${nome}-atual"]`),
@@ -220,7 +220,7 @@ function criarIndicadoresEstado(formulario, nomesMaximo = {}) {
   })).filter(({ atual, maximo }) => atual && maximo);
   function atualizar() {
     recursos.forEach(({ nome, atual, maximo }) => {
-      const oculto = document.body.classList.contains("ficha-npc-valores-ocultos")
+      const oculto = !ignorarOcultacao && document.body.classList.contains("ficha-npc-valores-ocultos")
         && (!atual.classList.contains("valor-npc-revelado") || !maximo.classList.contains("valor-npc-revelado"));
       const estado = oculto ? null : (nome === "vida" ? progressaoFicha.estadoRecurso : progressaoFicha.estadoSanidade)(atual.value, maximo.value);
       const chave = `estado${nome === "vida" ? "Vida" : "Sanidade"}`;
