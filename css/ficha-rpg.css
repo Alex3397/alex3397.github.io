@@ -4138,6 +4138,12 @@
 
   .ficha-pagina .moldura-retrato:not(.com-retrato) {
     width: 100%;
+    justify-content: center;
+  }
+
+  .ficha-pagina .moldura-retrato:not(.com-retrato) .retrato-vazio {
+    min-width: 0;
+    padding: 10px;
   }
 
   body.ficha-pagina {
@@ -4641,9 +4647,11 @@
   }
 
   .ficha-pagina:not(.ficha-jogavel) .lista-habilidades .descricao-poder textarea {
-    height: 20px;
-    min-height: 20px;
-    padding: 1px 5px;
+    height: 26px;
+    min-height: 26px;
+    padding: 2px 5px;
+    font-size: 13px;
+    line-height: 1.15;
     resize: none;
   }
 
