@@ -7,7 +7,8 @@
   <link rel="icon" type="image/svg+xml" href="../favicons/rpg/favicon.svg">
   <title>Ficha de Personagem Editável | RPG</title>
   <link rel="stylesheet" href="../css/styles.css?v=18">
-  <link rel="stylesheet" href="../css/ficha-rpg.css?v=109">
+  <link rel="stylesheet" href="../css/ficha-rpg.css?v=110">
+  <link rel="stylesheet" href="../css/assistente-ficha.css?v=5">
   <link rel="stylesheet" href="../css/inventario-ficha.css?v=20">
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -36,6 +37,9 @@
             </div>
           </div>
         </details>
+        <div class="controle-assistente-ficha">
+          <button class="botao-ficha botao-assistente" type="button">Assistente</button>
+        </div>
         <div class="controle-tela-cheia-ficha-editavel">
           <button class="botao-ficha botao-tela-cheia" type="button" aria-pressed="false">Tela cheia</button>
           <p class="status-tela-cheia" role="status" hidden></p>
@@ -237,6 +241,8 @@
   <script src="../scripts/interface-inventario.js?v=21"></script>
   <script src="../scripts/progressao-ficha.js?v=27"></script>
   <script src="../scripts/progressao-classes.js?v=10"></script>
+  <script src="../scripts/assistente-ficha-dados.js?v=2"></script>
+  <script src="../scripts/assistente-ficha.js?v=6"></script>
   <script src="../scripts/repositorio-fichas.js?v=7"></script>
   <script src="../scripts/sincronizacao-fichas.js?v=23"></script>
   <script src="../scripts/chao-ficha.js?v=6"></script>
@@ -1050,6 +1056,20 @@
       else mostrarStatusFicha("Aguarde o carregamento da ficha antes de continuar.", "erro");
     });
     document.addEventListener("DOMContentLoaded", carregarFichaSalva);
+
+    criarAssistenteFicha({
+      formulario: formFicha,
+      botao: document.querySelector(".botao-assistente"),
+      obterDados: coletarDadosFicha,
+      carregarCatalogo: (tipo) => equipamentosFicha.carregarCatalogo(tipo),
+      aplicarDados: async (dados) => {
+        if (!fichaPronta) throw new Error("a ficha ainda está carregando.");
+        if (!validarDadosFicha(dados)) throw new Error("os dados gerados são inválidos.");
+        preencherDadosFicha(dados);
+        progressao.habilitar();
+        agendarSalvamentoFicha();
+      }
+    });
   </script>
   <script src="../scripts/offline.js?v=4"></script>
 </body>
