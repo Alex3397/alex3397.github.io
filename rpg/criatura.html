@@ -85,7 +85,7 @@
               </div>
               <div class="recurso recurso-defesa">
                 <input inputmode="none" tabindex="-1" class="valor-recurso" type="number" name="armadura" min="0" step="1" value="0" aria-label="Armadura">
-                <button class="rolar-armadura" type="button" aria-label="Consultar armadura" title="Consultar armadura">
+                <button class="rolar-armadura" type="button" aria-label="Abrir armadura" title="Abrir armadura">
                   <svg class="icone-recurso" viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/>
                     <path d="m9 12 2 2 4-4"/>
@@ -141,6 +141,20 @@
     </form>
   </dialog>
 
+  <dialog class="menu-ficha-dialog dialogo-armadura" aria-labelledby="titulo-armadura">
+    <form class="menu-ficha-dialog-conteudo formulario-armadura" novalidate>
+      <button class="menu-ficha-dialog-fechar fechar-armadura" type="button" aria-label="Fechar armadura">×</button>
+      <h2 id="titulo-armadura">Armadura</h2>
+      <p class="menu-ficha-dialog-descricao">Armadura: <strong class="valor-armadura-dialogo">0</strong>. Se a armadura causar dano em quem atacar, selecione os dados para rolar.</p>
+      <div class="seletor-dados-armadura"></div>
+      <p id="status-armadura" class="menu-ficha-dialog-status" role="status" aria-live="polite" tabindex="0"></p>
+      <div class="menu-ficha-dialog-acoes">
+        <button class="menu-ficha-dialog-cancelar cancelar-armadura" type="button">Fechar</button>
+        <button class="menu-ficha-dialog-confirmar" type="submit">Rolar dano</button>
+      </div>
+    </form>
+  </dialog>
+
   <script src="../scripts/moldura-simbolos.js?v=5"></script>
   <script src="../scripts/simbolos-popups.js?v=13"></script>
   <script src="../scripts/progressao-ficha.js?v=27"></script>
@@ -150,8 +164,8 @@
   <script src="../scripts/tela-cheia.js?v=2"></script>
   <script src="../scripts/bestiario.js?v=7"></script>
   <script src="../scripts/dado-3d.js?v=15"></script>
-  <script src="../scripts/criatura-rolagem.js?v=2"></script>
-  <script src="../scripts/criatura-ficha.js?v=20"></script>
+  <script src="../scripts/criatura-rolagem.js?v=4"></script>
+  <script src="../scripts/criatura-ficha.js?v=21"></script>
   <script src="../scripts/offline.js?v=4"></script>
 </body>
 </html>
