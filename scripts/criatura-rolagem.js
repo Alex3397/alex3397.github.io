@@ -321,7 +321,145 @@ const criaturaRolagem = (() => {
       return true;
     }
 
-    return { rolar, fechar, dadoOculto, habilidadeOculta, rotuloDado };
+    const dialogoVida = document.querySelector(".dialogo-dano-continuo");
+    const formularioVida = document.querySelector(".formulario-dano-continuo");
+    const tipoEfeito = document.querySelector("#tipo-efeito-continuo");
+    const valorEfeito = document.querySelector("#valor-efeito-continuo");
+    const seletorDados = document.querySelector(".seletor-dados-continuo");
+    const statusVida = document.querySelector("#status-dano-continuo");
+    const configuracaoVida = { dano: "", tipoEfeito: "dano" };
+
+    function abrirVida() {
+      tipoEfeito.value = configuracaoVida.tipoEfeito;
+      valorEfeito.value = "";
+      seletorDados.replaceChildren(criarCampoDadosDano(configuracaoVida, () => { statusVida.textContent = ""; }));
+      statusVida.textContent = "";
+      simbolosPopups.sortear(dialogoVida);
+      dialogoVida.showModal();
+      tipoEfeito.focus();
+    }
+
+    const dialogoArmadura = document.querySelector(".dialogo-armadura");
+    const formularioArmadura = document.querySelector(".formulario-armadura");
+    const seletorArmadura = document.querySelector(".seletor-dados-armadura");
+    const statusArmadura = document.querySelector("#status-armadura");
+    const configuracaoArmadura = { dano: "" };
+
+    function mostrarArmadura() {
+      const campo = formulario.elements.armadura;
+      dialogoArmadura.querySelector(".valor-armadura-dialogo").textContent = campoOculto(campo) ? "oculta" : campo.value || "0";
+      seletorArmadura.replaceChildren(criarCampoDadosDano(configuracaoArmadura, () => { statusArmadura.textContent = ""; }));
+      statusArmadura.textContent = "";
+      simbolosPopups.sortear(dialogoArmadura);
+      dialogoArmadura.showModal();
+      return true;
+    }
+
+    document.querySelector(".fechar-armadura").addEventListener("click", () => dialogoArmadura.close());
+    document.querySelector(".cancelar-armadura").addEventListener("click", () => dialogoArmadura.close());
+    dialogoArmadura.addEventListener("click", (evento) => { if (evento.target === dialogoArmadura) dialogoArmadura.close(); });
+    formularioArmadura.addEventListener("submit", (evento) => {
+      evento.preventDefault();
+      if (!progressaoFicha.nivelValido(nivelCampo.value)) {
+        statusArmadura.textContent = "O nível deve ser um número inteiro maior ou igual a 1 para jogar os dados.";
+        return;
+      }
+      let rolagem;
+      try {
+        rolagem = equipamentosFicha.rolarDano(configuracaoArmadura.dano);
+      } catch (erro) {
+        if (!(erro instanceof equipamentosFicha.ErroDadosDano)) throw erro;
+        statusArmadura.textContent = erro.message;
+        return;
+      }
+      if (!rolagem.dados.length) {
+        statusArmadura.textContent = "Informe pelo menos um dado para rolar.";
+        return;
+      }
+      const calculo = progressaoFicha.calcularDadosDano(Number(nivelCampo.value), rolagem.dados);
+      const conteudo = document.createDocumentFragment();
+      const totais = document.createElement("div");
+      totais.className = "totais-rolagem";
+      const total = criarTotal("Dano da armadura", "total-dano");
+      total.operacao.textContent = calculo.criticos.length ? `${calculo.soma} × 2 =` : rolagem.dados.map((dado) => dado.valor).join(" + ");
+      total.valor.textContent = calculo.total;
+      totais.append(total.caixa);
+      const detalhes = document.createElement("p");
+      detalhes.textContent = `${campoOculto(formulario.elements.armadura) ? "" : `Armadura: ${formulario.elements.armadura.value || "0"} · `}${configuracaoArmadura.dano}${calculo.criticos.length ? " (crítico)" : ""}`;
+      const lista = document.createElement("ul");
+      lista.className = "dados-dano-rolados";
+      const cenas = criarCenasDano(rolagem.dados, new Set(calculo.criticos), lista);
+      conteudo.append(totais, detalhes, lista);
+      dialogoArmadura.close();
+      mostrar(conteudo, "Dano da armadura");
+      cancelarAnimacao = window.animarDados3D(cenas, animacao(), { ficha: formulario, painel, area: areaDados });
+    });
+
+    tipoEfeito.addEventListener("change", () => { configuracaoVida.tipoEfeito = tipoEfeito.value; statusVida.textContent = ""; });
+    valorEfeito.addEventListener("input", () => { statusVida.textContent = ""; });
+    document.querySelector(".fechar-dano-continuo").addEventListener("click", () => dialogoVida.close());
+    document.querySelector(".cancelar-dano-continuo").addEventListener("click", () => dialogoVida.close());
+    dialogoVida.addEventListener("click", (evento) => { if (evento.target === dialogoVida) dialogoVida.close(); });
+    formularioVida.addEventListener("submit", (evento) => {
+      evento.preventDefault();
+      const tipo = tipoEfeito.value;
+      const manual = evento.submitter && evento.submitter.value === "manual";
+      let rolagem = null;
+      let calculo;
+      try {
+        progressaoFicha.aplicarEfeitoRecurso(vidaAtual.value, vidaMaxima.value, 0, tipo);
+        if (manual) {
+          const quantidade = Number(valorEfeito.value);
+          if (!/^\d+$/.test(valorEfeito.value) || !Number.isSafeInteger(quantidade)) {
+            statusVida.textContent = "Informe um valor inteiro maior ou igual a zero.";
+            return;
+          }
+          calculo = { total: quantidade };
+        } else {
+          if (!progressaoFicha.nivelValido(nivelCampo.value)) {
+            statusVida.textContent = "O nível deve ser um número inteiro maior ou igual a 1 para jogar os dados.";
+            return;
+          }
+          rolagem = equipamentosFicha.rolarDano(configuracaoVida.dano);
+          if (!rolagem.dados.length) {
+            statusVida.textContent = "Informe pelo menos um dado para rolar.";
+            return;
+          }
+          calculo = progressaoFicha.calcularDadosDano(Number(nivelCampo.value), rolagem.dados);
+        }
+      } catch (erro) {
+        if (!(erro instanceof equipamentosFicha.ErroDadosDano) && !(erro instanceof progressaoFicha.ErroRecurso)) throw erro;
+        statusVida.textContent = erro.message;
+        return;
+      }
+      const cura = tipo === "cura";
+      const anterior = Number(vidaAtual.value);
+      vidaAtual.value = progressaoFicha.aplicarEfeitoRecurso(vidaAtual.value, vidaMaxima.value, calculo.total, tipo);
+      vidaAtual.dispatchEvent(new Event("input", { bubbles: true }));
+      const conteudo = document.createDocumentFragment();
+      const totais = document.createElement("div");
+      totais.className = "totais-rolagem";
+      const total = criarTotal(`${cura ? "Cura" : "Dano"} de vida`, cura ? "total-cura" : "total-dano");
+      if (rolagem) total.operacao.textContent = calculo.criticos.length ? `${calculo.soma} × 2 =` : rolagem.dados.map((dado) => dado.valor).join(" + ");
+      total.valor.textContent = calculo.total;
+      totais.append(total.caixa);
+      const detalhes = document.createElement("p");
+      detalhes.textContent = campoOculto(vidaAtual) || campoOculto(vidaMaxima) ? "Vida atualizada" : `Vida: ${anterior} → ${vidaAtual.value}`;
+      if (rolagem) detalhes.textContent += ` · ${configuracaoVida.dano}`;
+      conteudo.append(totais, detalhes);
+      let cenas = [];
+      if (rolagem) {
+        const lista = document.createElement("ul");
+        lista.className = "dados-dano-rolados";
+        cenas = criarCenasDano(rolagem.dados, new Set(calculo.criticos), lista, cura);
+        conteudo.append(lista);
+      }
+      dialogoVida.close();
+      mostrar(conteudo, manual ? "Efeito aplicado" : "Rolagem de dados");
+      if (rolagem) cancelarAnimacao = window.animarDados3D(cenas, animacao(), { ficha: formulario, painel, area: areaDados });
+    });
+
+    return { rolar, fechar, dadoOculto, habilidadeOculta, rotuloDado, abrirVida, mostrarArmadura };
   }
 
   return { criar };
