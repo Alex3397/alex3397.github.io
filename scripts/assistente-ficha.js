@@ -195,14 +195,11 @@ function criarAssistenteFicha({ formulario, botao, obterDados, aplicarDados, car
   }
 
   function passoIdentidade() {
-    const classe = D.CLASSES.find((c) => c.nome === rascunho.classe);
-    const subclasses = classe ? classe.subclasses : [];
     const nome = el("input", { type: "text", value: rascunho.nome, maxLength: 80, oninput: (e) => { rascunho.nome = e.target.value; } });
     return el("div", {},
       campo("Nome", "nome", nome, botaoAcao("Sortear", () => { rascunho.nome = D.sortearNome(nomeTema()); renderizar(); })),
-      campo("Classe", "classe", selecao([["", "— escolher —"], ...D.CLASSES.map((c) => [c.nome, c.nome])], rascunho.classe,
-        (v) => { rascunho.classe = v; rascunho.subclasse = ""; renderizar(); })),
-      campo("Subclasse", "subclasse", selecao([["", "— escolher —"], ...subclasses.map((s) => [s, s])], rascunho.subclasse, (v) => { rascunho.subclasse = v; })),
+      campo("Classe", "classe", el("input", { type: "text", value: rascunho.classe, maxLength: 80, oninput: (e) => { rascunho.classe = e.target.value; } })),
+      campo("Subclasse", "subclasse", el("input", { type: "text", value: rascunho.subclasse, maxLength: 80, oninput: (e) => { rascunho.subclasse = e.target.value; } })),
       botaoAcao("Sortear classe e subclasse", () => {
         const c = sortear(D.CLASSES);
         rascunho.classe = c.nome; rascunho.subclasse = sortear(c.subclasses); renderizar();

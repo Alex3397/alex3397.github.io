@@ -4846,3 +4846,30 @@
     letter-spacing: 0;
   }
 }
+
+/* Destaca as estatísticas que compõem Vida (vermelho) e Determinação (azul). */
+.atributo:has(input[name="fisico"]) .texto-atributo,
+.pericia:has(input[name="vigor"]) .nome-pericia,
+.pericia:has(input[name="sobrevivencia"]) .nome-pericia {
+  color: #ff6262;
+}
+
+.atributo:has(input[name="mente"]) .texto-atributo,
+.atributo:has(input[name="emocao"]) .texto-atributo,
+.pericia:has(input[name="disciplina"]) .nome-pericia {
+  color: #9ce0ff;
+}
+
+.atributo:has(input[name="fisico"]) .texto-atributo::after,
+.pericia:has(input[name="vigor"]) .nome-pericia::after,
+.pericia:has(input[name="sobrevivencia"]) .nome-pericia::after {
+  content: " ♥";
+  font-size: 0.7em;
+}
+
+.atributo:has(input[name="mente"]) .texto-atributo::after,
+.atributo:has(input[name="emocao"]) .texto-atributo::after,
+.pericia:has(input[name="disciplina"]) .nome-pericia::after {
+  content: " ✦";
+  font-size: 0.7em;
+}

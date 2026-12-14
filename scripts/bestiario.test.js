@@ -33,7 +33,7 @@ function ambiente() {
 
 test("acervo inicial tem identificadores sem prefixos de sistema", () => {
   bestiario.validar(inicial);
-  assert.equal(inicial.length, 40);
+  assert.equal(inicial.length, 41);
   assert.ok(inicial.every((item) => !/^(?:ordem|lancer)-/.test(item.id)));
   assert.ok(inicial.every((item) => !/\/(?:ordem|lancer)-/.test(item.imagem)));
   assert.ok(inicial.every((item) => !("sistema" in item)));
@@ -42,7 +42,7 @@ test("acervo inicial tem identificadores sem prefixos de sistema", () => {
 });
 
 test("cada criatura inicial tem uma imagem própria disponível", () => {
-  assert.equal(new Set(inicial.map((item) => item.imagem)).size, 40);
+  assert.equal(new Set(inicial.map((item) => item.imagem)).size, 41);
   for (const item of inicial) {
     const bytes = fs.readFileSync(path.join(__dirname, "..", "rpg", item.imagem));
     assert.equal(bytes.subarray(0, 4).toString(), "RIFF");
@@ -105,7 +105,7 @@ test("cria, edita e remove criaturas preservando caracteres e versão remota", a
   sha = await a.repositorio.salvar(atual.criaturas.filter((item) => item.id !== nova.id), sha);
   atual = await a.repositorio.carregar();
   assert.equal(atual.sha, sha);
-  assert.equal(atual.criaturas.length, 40);
+  assert.equal(atual.criaturas.length, 41);
   const put = a.requisicoes.find((item) => item.opcoes.method === "PUT");
   assert.equal(put.opcoes.headers.Authorization, "Bearer token-de-teste");
   assert.equal(put.opcoes.redirect, "error");
@@ -116,7 +116,7 @@ test("não sobrescreve alterações concorrentes e informa o conflito", async ()
   const dados = await a.repositorio.carregar();
   a.alterarRemoto();
   await assert.rejects(a.repositorio.salvar(dados.criaturas, dados.sha), /mudou no GitHub/);
-  assert.equal((await a.repositorio.carregar()).criaturas.length, 39);
+  assert.equal((await a.repositorio.carregar()).criaturas.length, 40);
 });
 
 test("recusa arquivo alterado e falhas de consulta", async () => {

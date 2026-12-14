@@ -256,7 +256,7 @@ const assistenteFichaDados = (() => {
     invocacao: ["Chama {fonte} para lutar ao lado do grupo, com o risco de a presença escapar do controle.", "Dá forma a {fonte}, que obedece ao personagem enquanto durar a invocação."]
   };
   const DURACOES = ["Instantâneo", "Próximo turno", "Até 3 rodadas", "Até o fim da cena"];
-  const TESTES_RESISTENCIA = ["Vigor", "Disciplina", "Acrobacia", "Intuição", "Percepção", "Atletismo"];
+  const TESTES_RESISTENCIA = PERICIAS.map((p) => p.nome);
   const PERICIAS_POR_ARQUETIPO = {
     marcial: ["Luta", "Pontaria", "Atletismo"],
     mistico: ["Bruxaria", "Disciplina", "Intuição"],

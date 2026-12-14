@@ -39,9 +39,10 @@ const progressaoClasses = (() => {
     return Object.prototype.hasOwnProperty.call(dados, chave) ? dados[chave] : null;
   }
 
-   function arquetipo(nome) {
+  function arquetipo(nome) {
     const chave = normalizarClasse(nome);
-    return Object.keys(arquetipos).find((tipo) => arquetipos[tipo].includes(chave)) || null;
+    const buscar = (termo) => Object.keys(arquetipos).find((tipo) => arquetipos[tipo].includes(termo));
+    return buscar(chave) || buscar(chave.split(" ")[0]) || null;
   }
 
 
