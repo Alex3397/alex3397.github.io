@@ -477,6 +477,7 @@
     const indicadoresEstado = criarIndicadoresEstado(formFicha);
     const botaoCriarPersonagem = document.querySelector(".botao-criar-personagem");
     const botoesAcaoFicha = document.querySelector(".grupo-acoes-ficha");
+    let assistenteFicha = null;
     const arquivoImportarFicha = document.querySelector(".arquivo-importar-ficha");
     const arquivoRetrato = document.querySelector(".arquivo-retrato");
     const previewRetrato = document.querySelector(".preview-retrato");
@@ -971,6 +972,7 @@
           await filaSalvamento;
           await armazenamentoFichas.remover(chaveRascunho);
           localStorage.removeItem(chaveFicha);
+          if (assistenteFicha) assistenteFicha.limparRascunho();
           reiniciarFicha();
           mostrarStatusFicha("Ficha limpa.", "sucesso");
         } catch (erro) {
@@ -1057,7 +1059,7 @@
     });
     document.addEventListener("DOMContentLoaded", carregarFichaSalva);
 
-    criarAssistenteFicha({
+    assistenteFicha = criarAssistenteFicha({
       formulario: formFicha,
       botao: document.querySelector(".botao-assistente"),
       obterDados: coletarDadosFicha,
