@@ -92,7 +92,8 @@
         "isCura": false,
         "quantidadeDadosCura": 0,
         "bonusArmadura": 0,
-        "bonusCura": 0
+        "bonusCura": 0,
+        "persistente": false
       },
       "nome": "Golpe Incandescente",
       "custo": "6 pd",
