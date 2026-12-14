@@ -352,3 +352,15 @@
   color: #dfc06c;
   font-family: "New Rocker", Georgia, serif;
 }
+
+.assistente-campo-linha .assistente-chip {
+  display: inline-flex;
+  flex: none;
+  gap: 4px;
+  color: #f3efe8;
+}
+
+.assistente-chip input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+}
