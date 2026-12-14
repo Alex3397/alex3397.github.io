@@ -23,5 +23,6 @@
   "quantidadeDadosCura": 0,
   "bonusArmadura": 0,
   "bonusCura": 0,
+  "persistente": false,
   "custo": 6
 }
