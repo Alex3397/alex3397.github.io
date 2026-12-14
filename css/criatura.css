@@ -136,7 +136,7 @@
   color: transparent;
 }
 
-.ficha-npc-valores-ocultos .ficha-criatura .cartao-ficha {
+.ficha-npc-valores-ocultos .ficha-criatura .cartao-ficha:not(#_a):not(#_b) {
   --intensidade-aura: var(--aura-nivel, 0.6) !important;
 }
 
