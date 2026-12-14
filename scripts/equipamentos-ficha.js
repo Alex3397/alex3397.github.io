@@ -564,6 +564,7 @@ function criarCampoDadosDano(item, aoAlterar, rotulo = "Dados de dano ou cura") 
       });
       const adicionar = document.createElement("button");
       adicionar.type = "button";
+      adicionar.className = "adicionar-dado-dano";
       adicionar.textContent = "+ Adicionar dado";
       adicionar.disabled = lados.length >= 100;
       adicionar.addEventListener("click", () => {

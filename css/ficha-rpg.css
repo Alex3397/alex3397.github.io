@@ -2998,7 +2998,7 @@
   text-transform: uppercase;
 }
 
-.dialogo-dano-continuo .campo-dados-dano button {
+.dialogo-dano-continuo .campo-dados-dano button:not(.adicionar-dado-dano) {
   padding: 6px;
   border: 1px solid #dfc06c;
   border-radius: 4px;
@@ -3006,6 +3006,39 @@
   background: #f2f0e9;
   font: inherit;
   cursor: pointer;
+}
+
+.campo-dados-dano .adicionar-dado-dano {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px dashed #dfc06c;
+  border-radius: 999px;
+  color: #f2e3a8;
+  background: rgba(223, 192, 108, 0.1);
+  font-family: "New Rocker", Georgia, serif;
+  font-size: 15px;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, transform 0.15s;
+}
+
+.campo-dados-dano .adicionar-dado-dano:hover:not(:disabled),
+.campo-dados-dano .adicionar-dado-dano:focus-visible {
+  border-style: solid;
+  color: #17191a;
+  background: #dfc06c;
+}
+
+.campo-dados-dano .adicionar-dado-dano:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.campo-dados-dano .adicionar-dado-dano:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 .item-equipamento label.controle-armadura-equipada {
