@@ -13,7 +13,7 @@ function criarAssistenteFicha({ formulario, botao, obterDados, aplicarDados, car
   function el(tag, props = {}, ...filhos) {
     const e = document.createElement(tag);
     Object.entries(props).forEach(([k, v]) => { if (k === "texto") e.textContent = v; else if (k in e) e[k] = v; else e.setAttribute(k, v); });
-    e.append(...filhos.flat().filter((f) => f !== null && f !== undefined && f !== false));
+    e.append(...filhos.flat(Infinity).filter((f) => f !== null && f !== undefined && f !== false));
     return e;
   }
   const botaoAcao = (texto, aoClicar, classe = "") => el("button", { type: "button", className: `assistente-botao ${classe}`.trim(), texto, onclick: aoClicar });
@@ -45,8 +45,107 @@ function criarAssistenteFicha({ formulario, botao, obterDados, aplicarDados, car
   function campo(rotulo, chaveAjuda, controle, ...extras) {
     const { botao: b, painel } = botaoAjuda(chaveAjuda, rotulo);
     return el("div", { className: "assistente-campo" },
-      el("div", { className: "assistente-campo-linha" }, el("label", {}, el("span", { texto: rotulo }), controle), b, extras),
+      el("div", { className: "assistente-campo-linha" }, el(controle.tagName === "DIV" ? "div" : "label", { className: "assistente-rotulo" }, el("span", { texto: rotulo }), controle), b, extras),
       painel);
+  }
+
+  // ---------- Editor de campos (habilidades, armas e rituais) ----------
+  const custoManual = new WeakSet();
+  let seqLista = 0;
+
+  function acessoHabilidade(h) {
+    const topo = ["nome", "descricao", "custo"];
+    return {
+      get base() { return h.detalhes || {}; },
+      ler: (c) => (topo.includes(c) ? h[c] : D.lerCaminho(h.detalhes, c)),
+      escrever: (c, v) => {
+        if (topo.includes(c)) {
+          h[c] = c === "custo" ? String(v) : v;
+          if (h.detalhes) h.detalhes[c] = c === "custo" ? Number(v) || 0 : v;
+        } else D.definirCaminho(h.detalhes, c, v);
+      }
+    };
+  }
+  const acessoItem = (item) => ({ base: item, ler: (c) => D.lerCaminho(item, c), escrever: (c, v) => D.definirCaminho(item, c, v) });
+
+  function recalcularCusto(tipo, dono, acesso) {
+    if (custoManual.has(dono) || !acesso.base) return;
+    if (tipo === "habilidade") {
+      const r = D.aplicarRisco(dono.detalhes, dono.risco);
+      dono.custo = String(r.custo);
+      dono.detalhes.custo = r.custo;
+    } else if (tipo === "ritual") dono.custo = D.avaliarPoder(dono).custoBase;
+  }
+
+  function controleDoCampo(def, acesso, aoGravar) {
+    const valor = acesso.ler(def.caminho);
+    const gravar = (v, final) => { acesso.escrever(def.caminho, v); if (final) aoGravar(def.caminho); };
+    if (def.tipo === "booleano") {
+      return el("input", { type: "checkbox", checked: Boolean(valor), onchange: (e) => gravar(e.target.checked, true) });
+    }
+    if (def.tipo === "inteiro" || def.tipo === "decimal") {
+      const e = el("input", { type: "number", value: valor === undefined || valor === null ? "" : valor, min: def.minimo ?? 0, step: def.tipo === "decimal" ? "0.1" : "1", inputMode: "decimal" });
+      e.addEventListener("input", () => { if (e.value !== "") gravar(Number(e.value), false); });
+      e.addEventListener("change", () => gravar(e.value === "" ? 0 : Math.max(def.minimo ?? 0, Number(e.value)), true));
+      return e;
+    }
+    if (def.tipo === "opcoes") {
+      const atual = valor === undefined || valor === null ? "" : String(valor);
+      const lista = def.opcoes.includes(atual) || atual === "" ? def.opcoes : [...def.opcoes, atual];
+      const sel = selecao([["", def.vazio || "— escolher —"], ...lista.map((o) => [o, o])], atual, (v) => gravar(v, true));
+      return sel;
+    }
+    if (def.tipo === "multi") {
+      const atuais = Array.isArray(valor) ? valor : [];
+      const todas = [...def.opcoes, ...atuais.filter((x) => !def.opcoes.includes(x))];
+      return el("div", { className: "assistente-opcoes-multi" }, todas.map((o) => el("label", { className: "assistente-chip" },
+        el("input", { type: "checkbox", checked: atuais.includes(o), onchange: (ev) => {
+          gravar(ev.target.checked ? [...atuais, o] : atuais.filter((x) => x !== o), true);
+        } }), o)));
+    }
+    const comum = { value: valor === undefined || valor === null ? "" : String(valor) };
+    const e = def.tipo === "area" ? el("textarea", { rows: 3, ...comum }) : el("input", { type: "text", ...comum });
+    if (def.sugestoes) {
+      seqLista += 1;
+      const id = `assistente-sugestoes-${seqLista}`;
+      e.setAttribute("list", id);
+      return el("span", { className: "assistente-com-lista" }, e, el("datalist", { id }, def.sugestoes.map((o) => el("option", { value: o }))));
+    }
+    e.addEventListener("input", () => gravar(e.value, false));
+    e.addEventListener("change", () => gravar(e.value, true));
+    return e;
+  }
+
+  // Cada campo tem explicação (?) e um botão para sortear só aquele valor.
+  function linhasDeCampos(tipo, dono, acesso, filtro) {
+    return D.CAMPOS[tipo].filter((def) => filtro(def.caminho)).map((def) => {
+      const aoGravar = (caminho) => {
+        if (caminho === "custo") custoManual.add(dono);
+        else if (!["nome", "descricao"].includes(caminho)) recalcularCusto(tipo, dono, acesso);
+        renderizar();
+      };
+      let controle = controleDoCampo(def, acesso, aoGravar);
+      if (controle.classList && controle.classList.contains("assistente-com-lista")) {
+        const interno = controle.querySelector("input, textarea");
+        interno.addEventListener("input", () => acesso.escrever(def.caminho, interno.value));
+        interno.addEventListener("change", () => { acesso.escrever(def.caminho, interno.value); aoGravar(def.caminho); });
+      }
+      const sortearCampo = botaoAcao("Sortear", () => {
+        acesso.escrever(def.caminho, def.sorteio({ tema: nomeTema(), arquetipo: arquetipo(), risco: dono.risco }, Math.random, acesso.base));
+        aoGravar(def.caminho);
+      }, "assistente-sortear-campo");
+      sortearCampo.title = `Sortear ${def.rotulo}`;
+      sortearCampo.setAttribute("aria-label", `Sortear ${def.rotulo}`);
+      return campo(def.rotulo, def.ajuda, controle, sortearCampo);
+    });
+  }
+
+  const CAMPOS_PRINCIPAIS = ["nome", "descricao", "custo"];
+  function editorDeCampos(tipo, dono, acesso, resumo) {
+    const principais = linhasDeCampos(tipo, dono, acesso, (c) => CAMPOS_PRINCIPAIS.includes(c));
+    const detalhes = linhasDeCampos(tipo, dono, acesso, (c) => !CAMPOS_PRINCIPAIS.includes(c));
+    return [principais, resumo, el("details", { className: "assistente-detalhes", open: true },
+      el("summary", { texto: tipo === "arma" ? "Detalhes da arma" : tipo === "ritual" ? "Detalhes do ritual" : "Detalhes da habilidade" }), detalhes)];
   }
 
   function selecao(opcoes, valor, aoMudar) {
@@ -161,9 +260,6 @@ function criarAssistenteFicha({ formulario, botao, obterDados, aplicarDados, car
   function cartaoHabilidade(h, indice) {
     const avaliacao = h.detalhes ? D.aplicarRisco(h.detalhes, h.risco) : null;
     const risco = h.risco;
-    const nome = el("input", { type: "text", value: h.nome, oninput: (e) => { h.nome = e.target.value; if (h.detalhes) h.detalhes.nome = e.target.value; } });
-    const custo = el("input", { type: "text", value: h.custo, size: 4, oninput: (e) => { h.custo = e.target.value; } });
-    const descricao = el("textarea", { rows: 3, value: h.descricao, oninput: (e) => { h.descricao = e.target.value; if (h.detalhes) h.detalhes.descricao = e.target.value; } });
     const tipo = selecao(Object.entries(D.TIPOS_PODER).map(([k, v]) => [k, v.nome]), h.tipo, (v) => { h.tipo = v; });
     const riscoSel = selecao([["nenhum", "Sem risco"], ["moderado", "Risco moderado (−25% custo)"], ["alto", "Risco alto (−50% custo)"]], risco, (v) => {
       h.risco = v;
@@ -171,17 +267,21 @@ function criarAssistenteFicha({ formulario, botao, obterDados, aplicarDados, car
       h.custo = String(r.custo);
       h.consequencia = r.consequencia;
       if (v === "nenhum") h.consequencia = "";
+      custoManual.delete(h);
       renderizar();
     });
     const consequencia = h.consequencia && risco !== "nenhum" ? el("p", { className: "assistente-nota", texto: `Se falhar: ${h.consequencia}` }) : null;
+    const resumo = avaliacao ? el("p", { className: "assistente-nota" },
+      `${textoPoder(h.detalhes)}. Poder ${avaliacao.pontos} (${avaliacao.nivelRisco}) → custo base ${avaliacao.custoBase}`,
+      avaliacao.partes.length ? ` [${avaliacao.partes.map((p) => `${p.rotulo} ${p.pontos}`).join(", ")}]` : "") : null;
+    const acesso = acessoHabilidade(h);
+    const corpo = h.detalhes ? editorDeCampos("habilidade", h, acesso, resumo)
+      : [linhasDeCampos("habilidade", h, acesso, (c) => CAMPOS_PRINCIPAIS.includes(c)),
+        el("p", { className: "assistente-nota", texto: "Esta habilidade não tem detalhes de poder (dados, bônus, resistência)." }),
+        botaoAcao("Criar detalhes de poder", () => { h.detalhes = D.sortearPoder({ tipo: h.tipo, tema: nomeTema(), arquetipo: arquetipo() }).detalhes; Object.assign(h.detalhes, { nome: h.nome, descricao: h.descricao, custo: Number(h.custo) || 0 }); renderizar(); })];
     return el("section", { className: "assistente-cartao" },
       el("h3", { texto: `Habilidade ${indice + 1}` }),
-      campo("Nome", "habilidade-nome", nome),
-      campo("Descrição", "habilidade-descricao", descricao),
-      campo("Custo", "habilidade-custo", custo),
-      avaliacao ? el("p", { className: "assistente-nota" },
-        `${textoPoder(h.detalhes)}. Poder ${avaliacao.pontos} (${avaliacao.nivelRisco}) → custo base ${avaliacao.custoBase}`,
-        avaliacao.partes.length ? ` [${avaliacao.partes.map((p) => `${p.rotulo} ${p.pontos}`).join(", ")}]` : "") : null,
+      corpo,
       avaliacao ? campo("Aceitar risco", "habilidade-custo", riscoSel) : null,
       consequencia,
       el("div", { className: "assistente-linha-botoes" },
@@ -189,6 +289,7 @@ function criarAssistenteFicha({ formulario, botao, obterDados, aplicarDados, car
         botaoAcao("Sortear habilidade", () => {
           const novo = habilidadeDoPoder(D.sortearPoder({ tipo: h.tipo, tema: nomeTema(), arquetipo: arquetipo() }).detalhes);
           Object.assign(h, novo, { tipo: h.tipo });
+          custoManual.delete(h);
           renderizar();
         })));
   }
@@ -207,12 +308,30 @@ function criarAssistenteFicha({ formulario, botao, obterDados, aplicarDados, car
 
   function cartaoEquipamento(tipo, item, indice) {
     const arma = tipo === "armas";
-    const resumo = arma
+    const resumoTexto = arma
       ? `${item.categoria || "Arma"} · ${item.pericia} · ${item.alcance} · ${item.dano.dados}${item.dano.bonus ? `+${item.dano.bonus}` : ""} ${item.dano.tipo}${item.propriedades.length ? ` · ${item.propriedades.join(", ")}` : ""}`
       : textoPoder(item);
+    const resumo = el("p", { className: "assistente-nota", texto: resumoTexto });
+    const sortearInteiro = () => {
+      rascunho[tipo][indice] = arma
+        ? D.sortearArma({ tema: nomeTema(), arquetipo: arquetipo() }).arma
+        : D.sortearRitual({ tema: nomeTema(), arquetipo: arquetipo() }).ritual;
+      renderizar();
+    };
     return el("section", { className: "assistente-cartao" },
-      el("h3", { texto: item.nome }), el("p", { texto: item.descricao || "" }), el("p", { className: "assistente-nota", texto: resumo }),
-      botaoAcao("Remover", () => { rascunho[tipo].splice(indice, 1); renderizar(); }));
+      el("h3", { texto: item.nome || (arma ? "Nova arma" : "Novo ritual") }),
+      editorDeCampos(arma ? "arma" : "ritual", item, acessoItem(item), resumo),
+      el("div", { className: "assistente-linha-botoes" },
+        botaoAcao(arma ? "Sortear arma inteira" : "Sortear ritual inteiro", sortearInteiro),
+        botaoAcao("Remover", () => { rascunho[tipo].splice(indice, 1); renderizar(); })));
+  }
+
+  function itemEmBranco(tipo) {
+    return tipo === "armas"
+      ? { nome: "", descricao: "", categoria: "", pericia: "", alcance: "", dano: { dados: "", tipo: "", bonus: 0 }, propriedades: [], porcentagemRouboVida: 0, peso: 0, largura: 1, altura: 1 }
+      : { nome: "", custo: 0, resistencia: null, descricao: "", isDano: false, isCura: false, quantidadeDadosDano: 0, quantidadeDadosCura: 0,
+        tipoDados: "", tipoDadosCura: "", bonusArmadura: 0, bonusDano: 0, bonusCura: 0, efeito: "", duracao: "",
+        bonusPericia: { nome: "", bonus: 0 }, bonusAtributo: { nome: "", bonus: 0 } };
   }
 
   async function sugerirCatalogo(tipo, destino) {
@@ -237,7 +356,8 @@ function criarAssistenteFicha({ formulario, botao, obterDados, aplicarDados, car
       campo(titulo, ajuda, el("span", { className: "assistente-nota", texto: "Gere opções e mantenha as que quiser." })),
       rascunho[tipo].map((item, i) => cartaoEquipamento(tipo, item, i)),
       el("div", { className: "assistente-linha-botoes" },
-        botaoAcao(`Criar ${tipo === "armas" ? "arma" : "ritual"}`, () => { rascunho[tipo].push(sortearItem()); renderizar(); }),
+        botaoAcao(`Criar ${tipo === "armas" ? "arma" : "ritual"} sorteado`, () => { rascunho[tipo].push(sortearItem()); renderizar(); }),
+        botaoAcao(`Criar ${tipo === "armas" ? "arma" : "ritual"} do meu jeito`, () => { rascunho[tipo].push(itemEmBranco(tipo)); renderizar(); }),
         botaoAcao("Sugerir do catálogo", () => sugerirCatalogo(tipo, sugestoes[tipo]))),
       sugestoes[tipo]);
     return el("div", {},
@@ -323,6 +443,7 @@ function criarAssistenteFicha({ formulario, botao, obterDados, aplicarDados, car
       return saida;
     });
     if (!dados.habilidades.length) throw new Error("crie ao menos uma habilidade.");
+    if ([...rascunho.armas, ...rascunho.rituais].some((item) => !String(item.nome || "").trim())) throw new Error("dê um nome a todas as armas e rituais.");
     dados.equipamentos = { ...dados.equipamentos, armas: [...(dados.equipamentos.armas || []), ...rascunho.armas],
       rituais: [...(dados.equipamentos.rituais || []), ...rascunho.rituais] };
     await aplicarDados(dados);
@@ -346,17 +467,17 @@ function criarAssistenteFicha({ formulario, botao, obterDados, aplicarDados, car
 
   function alvos() {
     const lista = [];
-    const um = (seletor, chave, lado) => { const e = formulario.querySelector(seletor); if (e) lista.push({ e, chave, lado }); };
+    const um = (seletor, chave) => { const e = formulario.querySelector(seletor); if (e) lista.push({ e, chave }); };
     um(".nome-personagem", "nome");
     um(".metadado-nivel input", "nivel");
     um(".metadado-classe input", "classe");
     um(".metadado-subclasse input", "subclasse");
     um(".moldura-retrato", "retrato");
     formulario.querySelectorAll(".atributo").forEach((e) => lista.push({ e, chave: e.querySelector("input").name }));
-    formulario.querySelectorAll(".pericia").forEach((e) => lista.push({ e, chave: `pericia:${e.querySelector("input").name}`, lado: e.closest("[data-lado]").dataset.lado === "direito" ? "dir" : "esq" }));
-    um(".recurso-vida", "vida", "esq");
-    um(".recurso-determinacao", "determinacao", "esq");
-    um(".recurso-defesa", "defesa", "esq");
+    formulario.querySelectorAll(".pericia").forEach((e) => lista.push({ e, chave: `pericia:${e.querySelector("input").name}` }));
+    um(".recurso-vida", "vida");
+    um(".recurso-determinacao", "determinacao");
+    um(".recurso-defesa", "defesa");
     um(".lista-habilidades", "habilidades");
     return lista;
   }
@@ -378,15 +499,14 @@ function criarAssistenteFicha({ formulario, botao, obterDados, aplicarDados, car
   document.addEventListener("pointerdown", (e) => { if (!popover.hidden && !popover.contains(e.target) && !e.target.closest(".assistente-icone")) fecharPopover(); });
 
   function posicionar() {
-    icones.forEach(({ b, e, lado }) => {
+    icones.forEach(({ b, e }) => {
       const r = e.getBoundingClientRect();
       const visivel = preferencias.icones && !dialogo.open && r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== "hidden";
       b.hidden = !visivel;
       if (visivel) {
         const tamanho = b.offsetWidth || 18;
-        const esquerda = lado === "esq" ? r.left - tamanho / 2 - 2 : lado === "dir" ? r.right - tamanho / 2 + 2 : r.right - tamanho / 2;
-        b.style.left = `${Math.round(esquerda)}px`;
-        b.style.top = `${Math.round(lado ? r.top + r.height / 2 - tamanho / 2 : r.top - tamanho / 2)}px`;
+        b.style.left = `${Math.round(r.right - tamanho / 2 + 2)}px`;
+        b.style.top = `${Math.round(r.height <= 80 ? r.top + r.height / 2 - tamanho / 2 : r.top + 2)}px`;
       }
     });
   }
@@ -423,12 +543,12 @@ function criarAssistenteFicha({ formulario, botao, obterDados, aplicarDados, car
 
   function montarIcones() {
     camada.replaceChildren();
-    icones = alvos().map(({ e, chave, lado }) => {
+    icones = alvos().map(({ e, chave }) => {
       const nome = (D.ajudaDe(chave) || {}).titulo || chave;
       const b = el("button", { type: "button", className: "assistente-icone", texto: "?", title: `O que é ${nome}?`, "aria-label": `Explicar ${nome}`, hidden: true });
       b.addEventListener("click", () => abrirPopover(chave, b));
       camada.append(b);
-      return { b, e, lado };
+      return { b, e };
     });
     atualizarSobreposicao();
   }

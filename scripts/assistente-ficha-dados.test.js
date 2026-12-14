@@ -106,3 +106,30 @@ test("todo campo e perícia da ficha tem explicação completa", () => {
     ["resumo", "serve", "naFicha", "influencia"].forEach((parte) => assert.ok(ajuda[parte], `${chave}.${parte}`));
   });
 });
+
+test("classe e subclasse sorteadas são sempre uma única palavra", () => {
+  dados.CLASSES.forEach((classe) => [classe.nome, ...classe.subclasses].forEach((nome) => assert.match(nome, /^\S+$/, nome)));
+  for (let i = 0; i < 30; i += 1) {
+    const personagem = dados.sortearPersonagem({ nivel: 1 });
+    assert.match(personagem.classe, /^\S+$/);
+    assert.match(personagem.subclasse, /^\S+$/);
+  }
+});
+
+test("sortear um campo muda só aquele campo e todos os campos têm explicação", () => {
+  ["habilidade", "arma", "ritual"].forEach((tipo) => {
+    dados.CAMPOS[tipo].forEach((def) => {
+      assert.ok(dados.ajudaDe(def.ajuda), `${tipo}:${def.caminho}`);
+      const item = tipo === "arma" ? dados.sortearArma({}).arma : dados.sortearPoder({}).detalhes;
+      const antes = JSON.parse(JSON.stringify(item));
+      dados.sortearCampo(tipo, def.caminho, item, { tema: "idilico" });
+      const depois = JSON.parse(JSON.stringify(item));
+      const mudou = Object.keys({ ...antes, ...depois }).filter((k) => JSON.stringify(antes[k]) !== JSON.stringify(depois[k]));
+      assert.ok(mudou.every((k) => k === def.caminho.split(".")[0]), `${tipo}:${def.caminho} alterou ${mudou}`);
+    });
+  });
+  const ritual = dados.sortearPoder({}).detalhes;
+  ritual.resistencia = null;
+  dados.sortearCampo("ritual", "resistencia.teste", ritual, {});
+  assert.ok(ritual.resistencia.teste);
+});

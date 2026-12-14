@@ -31,12 +31,12 @@ const assistenteFichaDados = (() => {
   };
 
   const CLASSES = [
-    { chave: "druida", nome: "Druida", arquetipo: "mistico", subclasses: ["Círculo de Raízes", "Sombrinha Escarlate"] },
-    { chave: "boticaria", nome: "Boticária", arquetipo: "suporte", subclasses: ["Esporos Soníferos", "Infusão de Ervas"] },
-    { chave: "guerreiro", nome: "Guerreiro", arquetipo: "marcial", subclasses: ["Golpe de Bigorna", "Pele Calejada"] },
-    { chave: "ferreiro", nome: "Ferreiro", arquetipo: "suporte", subclasses: ["Reparo Rápido", "Postura Inabalável"] },
-    { chave: "necromante", nome: "Necromante", arquetipo: "mistico", subclasses: ["Semente Mórbida", "Toque da Podridão"] },
-    { chave: "coveiro", nome: "Coveiro", arquetipo: "mistico", subclasses: ["Famélicos da Terra", "Espiral da Colheita"] }
+    { chave: "druida", nome: "Druida", arquetipo: "mistico", subclasses: ["Jardineiro", "Herbalista"] },
+    { chave: "boticaria", nome: "Boticária", arquetipo: "suporte", subclasses: ["Alquimista", "Médico"] },
+    { chave: "guerreiro", nome: "Guerreiro", arquetipo: "marcial", subclasses: ["Lutador", "Atirador"] },
+    { chave: "ferreiro", nome: "Ferreiro", arquetipo: "suporte", subclasses: ["Engenheiro", "Armeiro"] },
+    { chave: "necromante", nome: "Necromante", arquetipo: "mistico", subclasses: ["Ocultista", "Escriba"] },
+    { chave: "coveiro", nome: "Coveiro", arquetipo: "mistico", subclasses: ["Vigia", "Elementalista"] }
   ];
 
   const PALAVRAS_CLASSE = {
@@ -352,7 +352,7 @@ const assistenteFichaDados = (() => {
     const quantidade = inteiro(1, 2, aleatorio);
     const arma = {
       nome: `${escolher(ARMAS.nomes, aleatorio)} ${escolher(dados.complementos, aleatorio)}`,
-      descricao: `Arma ligada a ${escolher(dados.fontes, aleatorio)}, ${escolher(["pesada e ruidosa", "leve e silenciosa", "estranhamente quente ao toque", "coberta de marcas que ninguém decifra"], aleatorio)}.`,
+      descricao: `Arma que guarda ${escolher(dados.fontes, aleatorio)}, ${escolher(["pesada e ruidosa", "leve e silenciosa", "estranhamente quente ao toque", "coberta de marcas que ninguém decifra"], aleatorio)}.`,
       categoria: escolher(ARMAS.categorias[pericia], aleatorio),
       pericia,
       alcance: pericia === "Luta" ? "Corpo a corpo" : escolher(ALCANCES.slice(1), aleatorio),
@@ -466,9 +466,9 @@ const assistenteFichaDados = (() => {
       "Marcial: +2 de dano nos ataques (grau 1+) e −1 PD de custo em habilidades de 2+ PD (grau 3+). Místico: +2 de dificuldade de resistência. Suporte: +2 de cura e de armadura.",
       CLASSES.map((c) => `${c.nome} (${c.arquetipo})`)),
     subclasse: campo("Subclasse", "A especialização dentro da classe.",
-      "Dar uma habilidade assinatura ao personagem e aplicar o arquétipo da subclasse.",
-      "As subclasses têm o nome de uma habilidade de catálogo; use o botão de habilidade da subclasse no assistente para criá-la.",
-      "A subclasse pode somar um segundo arquétipo; arquétipos iguais acumulam seus bônus.",
+      "Dar ao personagem um segundo ofício e aplicar o arquétipo da subclasse.",
+      "Texto livre ao lado da classe. O assistente sugere sempre uma única palavra: um trabalho que o personagem poderia ter.",
+      "Lutador e Atirador são marciais; Ocultista e Elementalista são místicos; Médico, Alquimista e Engenheiro são suporte. Arquétipos iguais acumulam seus bônus.",
       CLASSES.flatMap((c) => c.subclasses.map((s) => `${s} (${c.nome})`))),
     retrato: campo("Retrato", "A imagem do personagem.",
       "Ajudar o grupo a visualizar o personagem; ele também aparece nas fichas importadas e no menu.",
@@ -651,12 +651,172 @@ const assistenteFichaDados = (() => {
     return AJUDA[chave] || null;
   }
 
+  Object.assign(AJUDA, {
+    "item-nome": campo("Nome", "Como o item ou poder é chamado.",
+      "Identificar o item na ficha e na mesa.",
+      "Aparece no título do cartão do equipamento ou da habilidade.",
+      "Não altera regras; habilidades com o mesmo nome do catálogo recebem os valores base dele.",
+      ["Substantivo + complemento do tema (ex.: \"Lâmina do Vazio\", \"Eco da Rede\")."]),
+    "item-descricao": campo("Descrição", "Como o item ou poder parece e o que representa.",
+      "Dar sabor e explicar a ficção para o grupo.",
+      "Texto exibido no cartão do item.",
+      "Não altera números.",
+      ["Cite a fonte do poder do tema e um detalhe sensorial."]),
+    "ritual-custo": campo("Custo", "Quantos PD (Determinação) o ritual gasta.",
+      "Equilibrar rituais fortes com um preço.",
+      "Exibido no cartão do ritual.",
+      "O assistente sugere o custo pelos dados, bônus, efeito e duração, como nas habilidades.",
+      ["Use o custo sugerido e ajuste conforme o Mestre pedir."]),
+    quantidadeDadosCura: campo("Quantidade de dados de cura", "Quantos dados de cura são rolados.",
+      "Aumentar a cura sem mudar o bônus fixo.",
+      "Só vale quando \"Cura\" está marcada.",
+      "Cresce com o grau do nível.",
+      ["1 ou 2 dados para um poder inicial."]),
+    tipoDadosCura: campo("Tipo de dado de cura", "Quantos lados tem cada dado de cura.",
+      "Dar variação à cura.",
+      "Se vazio, usa o tipo do dano.",
+      "Sobe 2 lados por passo de evolução, até d20.",
+      ["d6 ou d8 para curas iniciais."]),
+    "resistencia-dificuldade": campo("Dificuldade da resistência", "Valor que o alvo precisa igualar ou superar no teste.",
+      "Definir o quão difícil é resistir.",
+      "Exibido junto ao teste de resistência.",
+      "Sobe com o grau e, em místicos, +2. O assistente sugere 10 + piso(pontos/8), até 16.",
+      ["10 a 16 no nível 1."]),
+    "arma-categoria": campo("Categoria da arma", "O tipo geral da arma.",
+      "Agrupar a arma por modo de uso.",
+      "Texto exibido no cartão da arma.",
+      "Informativa; combine com a perícia (corpo a corpo → Luta, projétil → Pontaria, canalizadora → Bruxaria).",
+      ["Arma corpo a corpo, Arma de projétil, Arma de energia, Canalizadora."]),
+    "arma-alcance": campo("Alcance", "A distância em que a arma atinge.",
+      "Definir onde o ataque funciona.",
+      "Texto exibido no cartão da arma.",
+      "Informativo; o Mestre decide as distâncias exatas.",
+      ["Corpo a corpo para Luta; Curto, Médio ou Longo para Pontaria."]),
+    "arma-dano-tipo": campo("Tipo de dano", "A natureza do dano da arma.",
+      "Dar identidade à arma e permitir resistências ou fraquezas.",
+      "Texto exibido junto aos dados.",
+      "Informativo; criaturas podem ter resistência a certos tipos.",
+      ["Cortante, Perfurante, Contundente, Energia, Químico, Fogo, Psíquico, Cósmico."]),
+    "arma-bonus": campo("Bônus de dano da arma", "Dano fixo somado aos dados da arma.",
+      "Garantir dano mínimo.",
+      "Somado ao dano base do ataque.",
+      "Entra direto no cálculo de dano do ataque.",
+      ["0 a 4 no nível 1."]),
+    "arma-roubo": campo("Roubo de vida (%)", "Parte do dano causado que volta como Vida para quem ataca.",
+      "Dar uma arma de sustentação.",
+      "Percentual exibido no cartão da arma.",
+      "Só faz sentido em armas vampíricas; 0 desativa.",
+      ["0 na maioria das armas; 10 a 30 para armas vampíricas."]),
+    "arma-peso": campo("Peso", "Quanto a arma pesa, em kg.",
+      "Controlar a carga do personagem.",
+      "Soma ao peso total da mochila e dos equipamentos.",
+      "Pode afetar a capacidade de carga.",
+      ["0,5 a 5 kg."]),
+    "arma-tamanho": campo("Largura e altura", "Quantas células a arma ocupa na mochila.",
+      "Organizar o inventário em grade.",
+      "Define o espaço ocupado na grade da mochila.",
+      "Itens grandes ocupam mais espaço.",
+      ["1×1 para itens pequenos; 1×3 ou 1×4 para armas longas."])
+  });
+
+  // ---------- Campos editáveis de habilidades, armas e rituais ----------
+  const CATEGORIAS_ARMA = ["Arma corpo a corpo", "Arma de projétil", "Arma de energia", "Canalizadora"];
+  const DADOS = ["d4", "d6", "d8", "d10", "d12", "d20"];
+  const EFEITOS = {
+    dano: ["O alvo fica em Chamas e sofre 1d4 de dano no início do próximo turno.", "O alvo é empurrado 3 metros para trás.", "O alvo perde a reação até o fim do próximo turno."],
+    cura: ["Remove uma condição negativa do alvo.", "O alvo recupera 1d4 de Determinação.", "O alvo ganha vantagem no próximo teste de Vigor."],
+    protecao: ["Reduz o dano recebido pelo alvo enquanto a proteção durar.", "Aliados adjacentes dividem a proteção.", "O alvo ignora o próximo efeito de empurrão."],
+    utilitaria: ["Concede uma informação ou vantagem narrativa ao grupo.", "Revela um caminho escondido por alguns minutos.", "O alvo ganha vantagem em Furtividade ou Percepção."]
+  };
+  const tipoDoPoder = (d) => (d.isCura && !d.isDano ? "cura" : d.isDano ? "dano" : numero(d.bonusArmadura) > 0 ? "protecao" : "utilitaria");
+  const temaDe = (c, a) => (NOMES[c.tema] ? c.tema : escolher(Object.keys(NOMES), a));
+  const campoDef = (caminho, rotulo, tipo, ajuda, sorteio, extras = {}) => ({ caminho, rotulo, tipo, ajuda, sorteio, ...extras });
+
+  const CAMPOS_BASE_PODER = [
+    campoDef("nome", "Nome", "texto", "item-nome", (c, a, item) => nomeDePoder(tipoDoPoder(item), temaDe(c, a), a)),
+    campoDef("descricao", "Descrição", "area", "item-descricao", (c, a, item) =>
+      escolher(MODELOS_DESCRICAO[tipoDoPoder(item) === "utilitaria" ? "utilitaria" : tipoDoPoder(item)], a).replace("{fonte}", escolher(NOMES[temaDe(c, a)].fontes, a)))
+  ];
+  const CAMPOS_PODER = [
+    campoDef("isDano", "Causa dano", "booleano", "isDano", (c, a) => a() < 0.6),
+    campoDef("isCura", "Cura", "booleano", "isCura", (c, a) => a() < 0.3),
+    campoDef("quantidadeDadosDano", "Quantidade de dados de dano", "inteiro", "quantidadeDadosDano", (c, a) => inteiro(1, 3, a), { minimo: 0 }),
+    campoDef("quantidadeDadosCura", "Quantidade de dados de cura", "inteiro", "quantidadeDadosCura", (c, a) => inteiro(1, 2, a), { minimo: 0 }),
+    campoDef("tipoDados", "Tipo de dado de dano", "opcoes", "tipoDados", (c, a) => escolher(DADOS.slice(1, 5), a), { opcoes: DADOS, vazio: "—" }),
+    campoDef("tipoDadosCura", "Tipo de dado de cura", "opcoes", "tipoDadosCura", (c, a) => escolher(DADOS.slice(1, 5), a), { opcoes: DADOS, vazio: "Igual ao de dano" }),
+    campoDef("bonusDano", "Bônus de dano", "inteiro", "bonusDano", (c, a) => inteiro(0, 4, a), { minimo: 0 }),
+    campoDef("bonusCura", "Bônus de cura", "inteiro", "bonusCura", (c, a) => inteiro(0, 3, a), { minimo: 0 }),
+    campoDef("bonusArmadura", "Bônus de armadura", "inteiro", "bonusArmadura", (c, a) => inteiro(0, 12, a), { minimo: 0 }),
+    campoDef("bonusPericia.nome", "Perícia beneficiada", "opcoes", "bonusPericia",
+      (c, a) => escolher(PERICIAS_POR_ARQUETIPO[c.arquetipo] || PERICIAS.map((p) => p.nome), a), { opcoes: PERICIAS.map((p) => p.nome), vazio: "Nenhuma" }),
+    campoDef("bonusPericia.bonus", "Bônus de perícia", "inteiro", "bonusPericia", (c, a) => inteiro(1, 4, a), { minimo: 0 }),
+    campoDef("bonusAtributo.nome", "Atributo beneficiado", "opcoes", "bonusAtributo",
+      (c, a) => escolher(ATRIBUTOS.map((x) => x.nome), a), { opcoes: ATRIBUTOS.map((x) => x.nome), vazio: "Nenhum" }),
+    campoDef("bonusAtributo.bonus", "Bônus de atributo", "inteiro", "bonusAtributo", (c, a) => inteiro(1, 3, a), { minimo: 0 }),
+    campoDef("resistencia.teste", "Teste de resistência", "opcoes", "resistencia", (c, a) => escolher(TESTES_RESISTENCIA, a), { opcoes: TESTES_RESISTENCIA, vazio: "Sem resistência" }),
+    campoDef("resistencia.dificuldade", "Dificuldade da resistência", "inteiro", "resistencia-dificuldade",
+      (c, a, item) => dificuldadeSugerida(avaliarPoder(item).pontos), { minimo: 0 }),
+    campoDef("efeito", "Efeito", "texto", "efeito", (c, a, item) => escolher(EFEITOS[tipoDoPoder(item)], a), { sugestoes: Object.values(EFEITOS).flat() }),
+    campoDef("duracao", "Duração", "texto", "duracao", (c, a) => escolher(DURACOES, a), { sugestoes: DURACOES })
+  ];
+  const campoCusto = (extras) => campoDef("custo", "Custo (PD)", "inteiro", extras.ajuda, (c, a, item) => aplicarRisco(item, c.risco || "nenhum").custo, { minimo: 0 });
+  const CAMPOS_HABILIDADE = [
+    ...CAMPOS_BASE_PODER, campoCusto({ ajuda: "habilidade-custo" }), ...CAMPOS_PODER,
+    campoDef("persistente", "Persistente", "booleano", "persistente", (c, a) => a() < 0.15)
+  ];
+  const CAMPOS_RITUAL = [...CAMPOS_BASE_PODER, campoCusto({ ajuda: "ritual-custo" }), ...CAMPOS_PODER];
+
+  const CAMPOS_ARMA = [
+    campoDef("nome", "Nome", "texto", "item-nome", (c, a) => `${escolher(ARMAS.nomes, a)} ${escolher(NOMES[temaDe(c, a)].complementos, a)}`),
+    campoDef("descricao", "Descrição", "area", "item-descricao", (c, a) =>
+      `Arma que guarda ${escolher(NOMES[temaDe(c, a)].fontes, a)}, ${escolher(["pesada e ruidosa", "leve e silenciosa", "estranhamente quente ao toque", "coberta de marcas que ninguém decifra"], a)}.`),
+    campoDef("pericia", "Perícia", "opcoes", "arma-pericia", (c, a) => escolher(["Luta", "Luta", "Pontaria", "Bruxaria"], a), { opcoes: ["Luta", "Pontaria", "Bruxaria"] }),
+    campoDef("categoria", "Categoria", "opcoes", "arma-categoria", (c, a, item) => escolher(ARMAS.categorias[item.pericia] || CATEGORIAS_ARMA, a), { opcoes: CATEGORIAS_ARMA }),
+    campoDef("alcance", "Alcance", "opcoes", "arma-alcance", (c, a, item) => (item.pericia === "Luta" ? "Corpo a corpo" : escolher(ALCANCES.slice(1), a)), { opcoes: ALCANCES }),
+    campoDef("dano.dados", "Dados de dano (ex.: 2d8)", "texto", "arma-dano", (c, a) => `${inteiro(1, 2, a)}d${escolher([6, 8, 10, 12], a)}`, { sugestoes: ["1d6", "1d8", "1d10", "1d12", "2d6", "2d8", "2d10"] }),
+    campoDef("dano.tipo", "Tipo de dano", "opcoes", "arma-dano-tipo", (c, a) => escolher(TIPOS_DANO, a), { opcoes: TIPOS_DANO }),
+    campoDef("dano.bonus", "Bônus de dano", "inteiro", "arma-bonus", (c, a) => inteiro(0, 4, a), { minimo: 0 }),
+    campoDef("propriedades", "Propriedades", "multi", "arma-propriedades", (c, a) => {
+      const lista = [];
+      const quantidade = inteiro(1, 3, a);
+      while (lista.length < quantidade) { const p = escolher(PROPRIEDADES, a); if (!lista.includes(p)) lista.push(p); }
+      return lista;
+    }, { opcoes: PROPRIEDADES }),
+    campoDef("porcentagemRouboVida", "Roubo de vida (%)", "inteiro", "arma-roubo",
+      (c, a, item) => ((item.propriedades || []).includes("Vampírica") ? inteiro(10, 30, a) : 0), { minimo: 0 }),
+    campoDef("peso", "Peso (kg)", "decimal", "arma-peso", (c, a) => Math.round((0.5 + a() * 5) * 10) / 10, { minimo: 0 }),
+    campoDef("largura", "Largura (células)", "inteiro", "arma-tamanho", (c, a) => inteiro(1, 2, a), { minimo: 1 }),
+    campoDef("altura", "Altura (células)", "inteiro", "arma-tamanho", (c, a) => inteiro(1, 4, a), { minimo: 1 })
+  ];
+
+  const CAMPOS = { habilidade: CAMPOS_HABILIDADE, arma: CAMPOS_ARMA, ritual: CAMPOS_RITUAL };
+
+  const lerCaminho = (objeto, caminho) => caminho.split(".").reduce((valor, chave) => (valor == null ? undefined : valor[chave]), objeto);
+  function definirCaminho(objeto, caminho, valor) {
+    const chaves = caminho.split(".");
+    let alvo = objeto;
+    chaves.slice(0, -1).forEach((chave) => {
+      if (!alvo[chave] || typeof alvo[chave] !== "object") alvo[chave] = {};
+      alvo = alvo[chave];
+    });
+    alvo[chaves[chaves.length - 1]] = valor;
+    return objeto;
+  }
+  // Sorteia apenas o campo indicado e grava o valor no item.
+  function sortearCampo(tipo, caminho, item, contexto = {}, aleatorio = Math.random) {
+    const definicao = CAMPOS[tipo].find((c) => c.caminho === caminho);
+    if (!definicao) throw new Error(`Campo desconhecido: ${caminho}`);
+    const valor = definicao.sorteio(contexto, aleatorio, item);
+    definirCaminho(item, caminho, valor);
+    return valor;
+  }
+
   return {
     ATRIBUTOS, PERICIAS, TEMAS, CLASSES, TIPOS_PODER, NIVEIS_RISCO, PROPRIEDADES, ALCANCES, TIPOS_DANO, LIMITE_CATALOGO,
     AJUDA, ajudaDe, normalizar, dadosDoValor, limitesNivel, distribuir, arquetipoDaClasse,
     sortearAtributos, sortearPericias, resumoRecursos, sortearNome, sortearPoder, sortearArma, sortearRitual,
     sortearPersonagem, avaliarPoder, aplicarRisco, dificuldadeSugerida, sugerirDoCatalogo, pendencias,
-    atributosBase, periciasBase
+    atributosBase, periciasBase, CAMPOS, lerCaminho, definirCaminho, sortearCampo, tipoDoPoder, CATEGORIAS_ARMA
   };
 })();
 

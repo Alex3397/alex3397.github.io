@@ -95,7 +95,8 @@
   gap: 8px;
 }
 
-.assistente-campo-linha label {
+.assistente-campo-linha label,
+.assistente-campo-linha .assistente-rotulo {
   display: grid;
   flex: 1;
   gap: 2px;
@@ -105,6 +106,7 @@
 }
 
 .assistente-corpo input[type="text"],
+.assistente-corpo input[type="number"],
 .assistente-corpo select,
 .assistente-corpo textarea {
   width: 100%;
@@ -297,7 +299,56 @@
 
   .assistente-botao,
   .assistente-corpo input[type="text"],
+.assistente-corpo input[type="number"],
   .assistente-corpo select {
     min-height: 32px;
   }
+}
+
+.assistente-campo-linha input[type="checkbox"] {
+  width: 24px;
+  height: 24px;
+  justify-self: start;
+}
+
+.assistente-sortear-campo {
+  flex: none;
+  min-height: 34px;
+  margin: 0;
+  padding: 4px 8px;
+  font-size: 13px;
+}
+
+.assistente-com-lista {
+  display: block;
+}
+
+.assistente-opcoes-multi {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.assistente-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border: 1px solid rgba(223, 192, 108, 0.4);
+  border-radius: 12px;
+  color: #f3efe8;
+  font-size: 13px;
+}
+
+.assistente-detalhes {
+  margin: 8px 0;
+  padding: 4px 8px;
+  border: 1px dashed rgba(223, 192, 108, 0.4);
+  border-radius: 6px;
+}
+
+.assistente-detalhes > summary {
+  cursor: pointer;
+  color: #dfc06c;
+  font-family: "New Rocker", Georgia, serif;
 }
