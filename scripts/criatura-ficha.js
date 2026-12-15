@@ -554,13 +554,27 @@
     }
   });
 
+  // Na leitura, a armadura soma o bônus de nível e o das habilidades persistentes ativas; a edição guarda apenas a base.
+  let armaduraBase = 0;
+  function atualizarArmadura() {
+    if (editor) {
+      formulario.elements.armadura.value = armaduraBase;
+      return;
+    }
+    const nivel = Number(formulario.elements.nivel.value);
+    const base = Number.isSafeInteger(nivel) && nivel >= 1 ? bestiarioRepositorio.calcularArmadura(armaduraBase, nivel) : armaduraBase;
+    formulario.elements.armadura.value = base + interfaceHabilidades.bonusArmaduraAtivas();
+  }
+  if (!editor) formulario.addEventListener("input", atualizarArmadura);
+
   function preencher(criatura) {
     nome.value = criatura.nome;
     formulario.elements.nivel.value = criatura.nivel;
     formulario.elements.vida.value = criatura.vida;
     vidaAtual.value = criatura.vida;
     // A leitura mostra a armadura com o bônus de nível; a edição guarda apenas a base.
-    formulario.elements.armadura.value = editor ? criatura.armadura : bestiarioRepositorio.calcularArmadura(criatura.armadura, criatura.nivel);
+    armaduraBase = criatura.armadura;
+    atualizarArmadura();
     descricao.value = criatura.descricao;
     fraqueza.value = criatura.fraqueza || "";
     for (const campo of bestiarioRepositorio.atributos) {
@@ -579,6 +593,7 @@
     const poderes = criatura.habilidades.map(criarHabilidade);
     listaHabilidades.replaceChildren(...poderes);
     poderes.forEach((poder, indice) => interfaceHabilidades.carregar(poder, criatura.habilidades[indice]));
+    atualizarArmadura();
     atualizarImagem();
     atualizarAura();
     atualizarVida();
