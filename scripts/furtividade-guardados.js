@@ -79,6 +79,16 @@ const furtividadeGuardados = (() => {
         lista = Array.isArray(dados) ? dados.map((dado) => ({ lados: dado.lados, valor: dado.valor })) : [];
         desenhar();
       },
+      // Usa todos os dados guardados de uma vez (ataques) e devolve os valores consumidos.
+      consumirTodos() {
+        const usados = lista.map((dado) => ({ ...dado }));
+        if (!usados.length) return usados;
+        lista = [];
+        desenhar();
+        status.textContent = `Dados de Furtividade usados no ataque: ${usados.map((dado) => `d${dado.lados} = ${dado.valor}`).join(", ")}.`;
+        aoAlterar();
+        return usados;
+      },
       coletar: () => lista.map((dado) => ({ ...dado })),
       quantidade: () => lista.length
     };

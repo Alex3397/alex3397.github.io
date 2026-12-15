@@ -2,7 +2,32 @@
 const criaturaRolagem = (() => {
   const ataques = ["pontaria", "luta", "bruxaria"];
 
-  function criar({ formulario, corpo, interfaceHabilidades, painel, resultado, areaDados, animacao }) {
+  function tornarGuardavel(furtividade, item, lados, valor) {
+    item.classList.add("dado-guardavel");
+    item.setAttribute("role", "button");
+    item.tabIndex = 0;
+    item.setAttribute("aria-pressed", "false");
+    item.title = "Clique para guardar este dado de Furtividade";
+    const guardar = () => {
+      if (item.getAttribute("aria-pressed") === "true") return;
+      if (furtividade.guardar({ lados, valor })) {
+        item.setAttribute("aria-pressed", "true");
+        item.title = "Dado guardado";
+      } else {
+        item.title = "Limite de 4 dados guardados atingido";
+        item.setAttribute("aria-live", "polite");
+        item.querySelector("span").textContent += " (limite de 4 dados guardados atingido)";
+      }
+    };
+    item.addEventListener("click", guardar);
+    item.addEventListener("keydown", (evento) => {
+      if (evento.key !== "Enter" && evento.key !== " ") return;
+      evento.preventDefault();
+      guardar();
+    });
+  }
+
+  function criar({ formulario, corpo, interfaceHabilidades, painel, resultado, areaDados, animacao, furtividade }) {
     const nivelCampo = formulario.elements.nivel;
     const vidaAtual = formulario.elements["vida-atual"];
     const vidaMaxima = formulario.elements.vida;
@@ -197,6 +222,7 @@ const criaturaRolagem = (() => {
           const descricao = dado.lados === 2 ? "moeda" : `${quantidade}d${dado.lados}, dado ${indice}/${quantidade}`;
           texto.textContent = `${dado.nome} (${descricao}): ${valor}`;
           item.append(canvas, texto);
+          if (furtividade && dado.nome === "Furtividade") tornarGuardavel(furtividade, item, dado.lados, valor);
           lista.append(item);
           cenas.push({ canvas, lados: dado.lados, valor, grupo });
         }
@@ -205,6 +231,9 @@ const criaturaRolagem = (() => {
       const grupos = dados.map((dado, indice) => cenas.filter((cena) => cena.grupo === indice));
       const calculoAtaque = dados.some((dado) => dado.ataque) ? progressaoFicha.calcularDano(nivelRolagem, grupos, 0) : null;
       const critico = Boolean(calculoAtaque && calculoAtaque.criticos.length);
+      const dadosFurtivos = furtividade && calculoAtaque ? furtividade.consumirTodos() : [];
+      const bonusFurtivo = dadosFurtivos.reduce((soma, dado) => soma + dado.valor, 0);
+      const textoFurtivo = dadosFurtivos.length ? ` + ${bonusFurtivo} (Furtividade guardada: ${dadosFurtivos.map((dado) => dado.valor).join(" + ")})` : "";
       const calculo = cenas.length ? progressaoFicha.calcularRolagem(nivelRolagem, cenas, critico) : null;
       if (calculo) calculo.indices.forEach((indice) => {
         const item = lista.children[indice];
@@ -226,10 +255,10 @@ const criaturaRolagem = (() => {
         const total = criarTotal("Resultado do teste", "total-teste");
         const maiorPasso = Math.max(...dados.map((dado) => dado.lados));
         const bonusTotal = parcelasBonus.reduce((soma, parcela) => soma + parcela.valor, 0);
-        resultadoTeste = calculo.total + bonusTotal * (critico ? 2 : 1);
+        resultadoTeste = calculo.total + bonusTotal * (critico ? 2 : 1) + bonusFurtivo;
         const parcelas = [`${calculo.soma} (dados)`, `${calculo.bonus} (passo d${maiorPasso})`,
           ...parcelasBonus.map((parcela) => `${parcela.valor} (${parcela.nome})`)];
-        total.operacao.textContent = `${critico ? `(${parcelas.join(" + ")}) × 2 (crítico)` : parcelas.join(" + ")} =`;
+        total.operacao.textContent = `${critico ? `(${parcelas.join(" + ")}) × 2 (crítico)` : parcelas.join(" + ")}${textoFurtivo} =`;
         total.valor.textContent = resultadoTeste;
         totais.append(total.caixa);
       }
@@ -308,13 +337,19 @@ const criaturaRolagem = (() => {
         secaoDano.append(titulo, detalhesDano);
         conteudo.append(secaoDano);
         const ataqueTexto = `${calculoAtaque.somaDados} (dados) + ${calculoAtaque.bonusNivel} (nível)`;
-        resultadoDano.operacao.textContent = `${calculoAtaque.criticos.length ? `(${ataqueTexto}) × 2 (crítico)` : ataqueTexto}${parcelasDanoHabilidades.map((parcela) => ` + ${parcela}`).join("")} =`;
-        resultadoDano.valor.textContent = calculoAtaque.total + danoHabilidades;
+        resultadoDano.operacao.textContent = `${calculoAtaque.criticos.length ? `(${ataqueTexto}) × 2 (crítico)` : ataqueTexto}${textoFurtivo}${parcelasDanoHabilidades.map((parcela) => ` + ${parcela}`).join("")} =`;
+        resultadoDano.valor.textContent = calculoAtaque.total + bonusFurtivo + danoHabilidades;
       } else if (resultadoDano) {
         resultadoDano.operacao.textContent = `${parcelasDanoHabilidades.join(" + ")} =`;
         resultadoDano.valor.textContent = danoHabilidades;
       }
 
+      if (furtividade && dados.some((dado) => dado.nome === "Furtividade")) {
+        const dica = document.createElement("p");
+        dica.className = "dica-guardar-dado";
+        dica.textContent = "Clique em um dado de Furtividade para guardá-lo (até 4).";
+        conteudo.append(dica);
+      }
       conteudo.append(lista);
       mostrar(conteudo);
       cancelarAnimacao = window.animarDados3D([...cenas, ...cenasHabilidades], animacao(), { ficha: formulario, painel, area: areaDados });
