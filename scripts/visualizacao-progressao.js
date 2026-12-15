@@ -112,7 +112,7 @@
     const atual = progressaoClasses.personalizacao(nome) || {};
     lista.replaceChildren();
     const formulario = criar("form", "", "editor-progressao");
-    const rotuloArquetipo = criar("label", "Arquétipo");
+    const rotuloArquetipo = criar("label", "Arquétipo", "editor-progressao-rotulo");
     const seletor = criar("select");
     [["", "Padrão"], ...progressaoClasses.arquetiposDisponiveis().map((tipo) => [tipo, tipo[0].toUpperCase() + tipo.slice(1)])]
       .forEach(([valor, texto]) => {
@@ -126,17 +126,16 @@
 
     function adicionar(habilidade = { nome: "", marcos: {} }) {
       const bloco = criar("fieldset", "", "editor-progressao-habilidade");
-      const campoNome = criar("input");
+      const campoNome = criar("input", "", "editor-progressao-nome");
       campoNome.type = "text";
       campoNome.placeholder = "Nome da habilidade";
       campoNome.value = habilidade.nome;
-      campoNome.className = "editor-progressao-nome";
-      const remover = criar("button", "Remover habilidade");
+      const remover = criar("button", "Remover habilidade", "menu-ficha-dialog-cancelar editor-progressao-remover");
       remover.type = "button";
       remover.addEventListener("click", () => bloco.remove());
       bloco.append(campoNome);
       marcosEditaveis.forEach((marco) => {
-        const rotulo = criar("label", `Nível ${marco}${marco === 100 ? "+" : ""}`);
+        const rotulo = criar("label", `Nível ${marco}${marco === 100 ? "+" : ""}`, "editor-progressao-rotulo");
         const texto = criar("textarea");
         texto.rows = 2;
         texto.dataset.marco = String(marco);
@@ -150,15 +149,17 @@
 
     (atual.habilidades || []).forEach(adicionar);
     if (!(atual.habilidades || []).length) adicionar();
-    const novo = criar("button", "Adicionar habilidade");
+    const novo = criar("button", "Adicionar habilidade", "menu-ficha-dialog-cancelar editor-progressao-adicionar");
     novo.type = "button";
     novo.addEventListener("click", () => adicionar());
-    const salvar = criar("button", "Salvar");
+    const salvar = criar("button", "Salvar", "menu-ficha-dialog-confirmar");
     salvar.type = "submit";
-    const restaurar = criar("button", "Restaurar padrão");
+    const restaurar = criar("button", "Restaurar padrão", "menu-ficha-dialog-cancelar");
     restaurar.type = "button";
     restaurar.addEventListener("click", () => { progressaoClasses.personalizar(nome, null); salvarEPublicar(); });
-    const cancelar = criar("button", "Cancelar");
+    const cancelar = criar("button", "Cancelar", "menu-ficha-dialog-cancelar");
+    const acoes = criar("div", "", "editor-progressao-acoes");
+    acoes.append(restaurar, cancelar, salvar);
     cancelar.type = "button";
     cancelar.addEventListener("click", exibir);
     formulario.addEventListener("submit", (evento) => {
@@ -173,7 +174,7 @@
       progressaoClasses.personalizar(nome, { arquetipo: seletor.value, habilidades });
       salvarEPublicar();
     });
-    formulario.append(rotuloArquetipo, blocos, novo, salvar, restaurar, cancelar);
+    formulario.append(rotuloArquetipo, blocos, novo, acoes);
     lista.append(formulario);
   }
 
