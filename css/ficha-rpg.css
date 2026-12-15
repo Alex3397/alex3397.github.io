@@ -4997,3 +4997,51 @@
   gap: 10px;
   margin-top: 4px;
 }
+
+.cabecalho-progressao {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 44px 8px 0;
+  border-bottom: 1px solid rgba(223, 192, 108, 0.3);
+}
+
+.cabecalho-progressao h2 {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0;
+  border-bottom: 0;
+}
+
+.alternar-progressao {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid #dfc06c;
+  border-radius: 2px;
+  color: #dfc06c;
+  background: #20282d;
+  cursor: pointer;
+}
+
+.alternar-progressao svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.alternar-progressao:focus-visible {
+  outline: 2px solid #dfc06c;
+  outline-offset: 2px;
+}
+
+.editor-progressao-sincronizar {
+  width: 100%;
+}

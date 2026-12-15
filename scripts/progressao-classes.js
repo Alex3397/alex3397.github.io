@@ -73,38 +73,47 @@ const progressaoClasses = (() => {
     armazenamento()?.setItem(chaveArmazenamento, JSON.stringify(todas));
   }
 
-  // Grava (ou remove, se não houver personalização local) a entrada da classe/subclasse em personalizadas.json.
-  async function publicar(nome, token, buscar = fetch) {
-    if (!token) throw new Error("Conecte seu token do GitHub para publicar a progressão.");
-    const chave = normalizarClasse(nome);
+  // Traz o personalizadas.json mais recente do GitHub e publica as alterações locais pendentes
+  // (todas, ou só as chaves informadas). Entradas locais nulas removem a personalização remota.
+  async function sincronizar(token, buscar = fetch, chaves = null) {
+    if (!token) throw new Error("Conecte seu token do GitHub para sincronizar a progressão.");
     const cabecalhos = { Accept: "application/vnd.github+json", Authorization: `Bearer ${token}`, "X-GitHub-Api-Version": "2022-11-28" };
     const resposta = await buscar(`${api}?ref=master`, { cache: "no-store", headers: cabecalhos });
     let sha;
-    let atual = {};
+    let remoto = {};
     if (resposta.ok) {
       const arquivo = await resposta.json();
       sha = arquivo.sha;
       const bytes = Uint8Array.from(atob(arquivo.content.replace(/\s/g, "")), (c) => c.charCodeAt(0));
-      atual = JSON.parse(new TextDecoder().decode(bytes));
+      remoto = JSON.parse(new TextDecoder().decode(bytes));
     } else if (resposta.status !== 404) {
       throw new Error(`O GitHub respondeu HTTP ${resposta.status}. Confira a permissão de escrita no repositório.`);
     }
     const local = locais();
-    if (Object.prototype.hasOwnProperty.call(local, chave) && local[chave]) atual[chave] = local[chave];
-    else delete atual[chave];
-    const texto = new TextEncoder().encode(`${JSON.stringify(atual, null, 2)}\n`);
-    let binario = "";
-    texto.forEach((byte) => { binario += String.fromCharCode(byte); });
-    const envio = await buscar(api, {
-      method: "PUT",
-      headers: { ...cabecalhos, "Content-Type": "application/json" },
-      body: JSON.stringify({ message: "Atualizar rpg/progressao/personalizadas.json", content: btoa(binario), branch: "master", ...(sha ? { sha } : {}) })
+    const atual = { ...remoto };
+    const pendentes = Object.keys(local).filter((chave) => !chaves || chaves.includes(chave));
+    pendentes.forEach((chave) => {
+      if (local[chave]) atual[chave] = local[chave];
+      else delete atual[chave];
     });
-    if (!envio.ok) throw new Error(`O GitHub respondeu HTTP ${envio.status}. Confira a permissão de escrita no repositório.`);
+    if (JSON.stringify(atual) !== JSON.stringify(remoto)) {
+      const texto = new TextEncoder().encode(`${JSON.stringify(atual, null, 2)}\n`);
+      let binario = "";
+      texto.forEach((byte) => { binario += String.fromCharCode(byte); });
+      const envio = await buscar(api, {
+        method: "PUT",
+        headers: { ...cabecalhos, "Content-Type": "application/json" },
+        body: JSON.stringify({ message: "Atualizar rpg/progressao/personalizadas.json", content: btoa(binario), branch: "master", ...(sha ? { sha } : {}) })
+      });
+      if (!envio.ok) throw new Error(`O GitHub respondeu HTTP ${envio.status}. Confira a permissão de escrita no repositório.`);
+    }
     remotas = atual;
-    delete local[chave];
+    pendentes.forEach((chave) => delete local[chave]);
     armazenamento()?.setItem(chaveArmazenamento, JSON.stringify(local));
+    return { publicadas: pendentes.length };
   }
+
+  const publicar = (nome, token, buscar) => sincronizar(token, buscar, [normalizarClasse(nome)]);
 
   function arquetipo(nome) {
     const personalizada = personalizacao(nome);
@@ -198,7 +207,7 @@ const progressaoClasses = (() => {
     return resultado;
   }
 
-  return { obter, habilidade, arquetipo, definir, carregar, personalizacao, publicar, personalizar, arquetiposDisponiveis: () => Object.keys(arquetipos) };
+  return { obter, habilidade, arquetipo, definir, carregar, personalizacao, publicar, sincronizar, personalizar, arquetiposDisponiveis: () => Object.keys(arquetipos) };
 })();
 
 if (typeof module !== "undefined" && module.exports) {

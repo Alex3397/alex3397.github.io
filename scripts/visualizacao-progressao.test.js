@@ -10,10 +10,11 @@ test("alterna os marcos completos pelo título sem exibir a instrução", () => 
       this.children = [];
       this.listeners = {};
       this.classList = { contains: () => false };
+      this.dataset = {};
     }
     append(...filhos) { this.children.push(...filhos); }
     replaceChildren(...filhos) { this.children = filhos; }
-    setAttribute() {}
+    setAttribute(nome, valor) { this.atributos = { ...this.atributos, [nome]: valor }; }
     addEventListener(tipo, funcao) { this.listeners[tipo] = funcao; }
     showModal() { this.open = true; }
     close() { this.open = false; }
@@ -29,7 +30,11 @@ test("alterna os marcos completos pelo título sem exibir a instrução", () => 
   const contexto = {
     document: { body, querySelector: () => ficha, createElement: () => new Elemento() },
     window: { addEventListener() {} },
-    progressaoClasses: { obter: () => [{ nome: "Habilidade", marcos: [[1, "Inicial"], [10, "Avançado"]] }] },
+    progressaoClasses: {
+      obter: () => [{ nome: "Habilidade", marcos: [[1, "Inicial"], [10, "Avançado"]] }],
+      personalizacao: () => null,
+      arquetiposDisponiveis: () => ["marcial"]
+    },
     progressaoFicha: { nivelValido: () => true },
     simbolosPopups: { sortear() {} },
     setTimeout, clearTimeout
@@ -37,7 +42,8 @@ test("alterna os marcos completos pelo título sem exibir a instrução", () => 
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, "visualizacao-progressao.js"), "utf8"), contexto);
   const dialogo = body.children[0];
   const conteudo = dialogo.children[0];
-  const titulo = conteudo.children[1];
+  const cabecalho = conteudo.children[1];
+  const [titulo, alternar] = cabecalho.children;
   const lista = conteudo.children[2];
   assert.equal(conteudo.children.length, 3);
   campo.disparar("keydown", { key: "Enter" });
@@ -47,4 +53,9 @@ test("alterna os marcos completos pelo título sem exibir a instrução", () => 
   assert.equal(lista.children.length, 3);
   titulo.disparar("keydown", { key: " " });
   assert.equal(lista.children.length, 2);
+  assert.equal(alternar.atributos["aria-label"], "Editar progressão");
+  alternar.disparar("click");
+  assert.equal(alternar.atributos["aria-label"], "Visualizar progressão");
+  alternar.disparar("click");
+  assert.equal(alternar.atributos["aria-label"], "Editar progressão");
 });
