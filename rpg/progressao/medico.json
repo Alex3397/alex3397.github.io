@@ -1,0 +1,84 @@
+{
+  "classe": "medico",
+  "subclasses": [
+    {
+      "nome": "Eletricidade",
+      "base": {
+        "custo": 5,
+        "isDano": true,
+        "isCura": true,
+        "quantidadeDadosDano": 3,
+        "quantidadeDadosCura": 3,
+        "tipoDados": "d8",
+        "bonusDano": 5,
+        "bonusCura": 2,
+        "persistente": true,
+        "resistencia": { "teste": "Sobrevivência, furtividade, bruxaria", "dificuldade": 5 },
+        "bonusPericia": { "nome": "Bruxaria", "bonus": 2 },
+        "bonusAtributo": { "nome": "Mente", "bonus": 2 }
+      },
+      "marcos": [
+        [10, "Dano +7, cura +4 e dificuldade 8.", { "bonusDano": 7, "bonusCura": 4, "resistencia": { "dificuldade": 8 } }],
+        [20, "4d8 de dano e cura; Bruxaria e Mente +3.", { "quantidadeDadosDano": 4, "quantidadeDadosCura": 4, "bonusPericia": { "bonus": 3 }, "bonusAtributo": { "bonus": 3 } }],
+        [30, "Dados d10 e dificuldade 11.", { "tipoDados": "d10", "resistencia": { "dificuldade": 11 } }],
+        [40, "Dano +11 e cura +8.", { "bonusDano": 11, "bonusCura": 8 }],
+        [50, "6d10 e dificuldade 13.", { "quantidadeDadosDano": 6, "quantidadeDadosCura": 6, "resistencia": { "dificuldade": 13 } }]
+      ]
+    },
+    {
+      "nome": "Chicote de cobre",
+      "base": {
+        "custo": 9,
+        "isDano": true,
+        "isCura": false,
+        "quantidadeDadosDano": 3,
+        "quantidadeDadosCura": 0,
+        "tipoDados": "d8",
+        "bonusDano": 2,
+        "bonusPericia": { "nome": "Bruxaria", "bonus": 1 },
+        "bonusAtributo": { "nome": "Mente", "bonus": 1 }
+      },
+      "marcos": [
+        [10, "Dano +4; amplia o choque de Eletricidade em +2.", { "bonusDano": 4 }],
+        [20, "4d8; Bruxaria e Mente +2.", { "quantidadeDadosDano": 4, "bonusPericia": { "bonus": 2 }, "bonusAtributo": { "bonus": 2 } }],
+        [30, "Dados d10; o choque salta para um alvo adjacente.", { "tipoDados": "d10" }],
+        [40, "Dano +8; o custo cai em 2 PD.", { "bonusDano": 8, "custo": 7 }],
+        [50, "6d10 +12 de dano; alcança até três alvos.", { "quantidadeDadosDano": 6, "bonusDano": 12 }]
+      ]
+    },
+    {
+      "nome": "Rapidez",
+      "base": {
+        "custo": 5,
+        "isDano": false,
+        "isCura": false,
+        "bonusPericia": { "nome": "Aptidão", "bonus": 2 },
+        "bonusAtributo": { "nome": "Mente", "bonus": 1 }
+      },
+      "marcos": [
+        [10, "Aptidão +4 enquanto durar.", { "bonusPericia": { "bonus": 4 } }],
+        [20, "Aptidão e Mente +3.", { "bonusPericia": { "bonus": 3 }, "bonusAtributo": { "bonus": 3 } }],
+        [30, "Pode afetar um aliado adjacente.", {}],
+        [40, "Concede +3m de deslocamento.", {}],
+        [50, "Aptidão +6; dura até o fim da cena.", { "bonusPericia": { "bonus": 6 } }]
+      ]
+    },
+    {
+      "nome": "Radar",
+      "base": {
+        "custo": 5,
+        "isDano": false,
+        "isCura": false,
+        "bonusPericia": { "nome": "Metalurgia", "bonus": 2 },
+        "bonusAtributo": { "nome": "Emoção", "bonus": 1 }
+      },
+      "marcos": [
+        [10, "O raio de detecção sobe para 3 km.", {}],
+        [20, "Metalurgia e Emoção +2.", { "bonusPericia": { "bonus": 2 }, "bonusAtributo": { "bonus": 2 } }],
+        [30, "Distingue o tipo de criatura detectada.", {}],
+        [40, "Dura 5 rodadas.", {}],
+        [50, "O raio sobe para 5 km e revela criaturas ocultas.", {}]
+      ]
+    }
+  ]
+}

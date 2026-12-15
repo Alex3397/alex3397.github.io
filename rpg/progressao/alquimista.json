@@ -1,0 +1,45 @@
+{
+  "classe": "alquimista",
+  "subclasses": [
+    {
+      "nome": "Frasco Reativo",
+      "base": {
+        "custo": 2,
+        "isDano": true,
+        "isCura": false,
+        "quantidadeDadosDano": 2,
+        "quantidadeDadosCura": 0,
+        "tipoDados": "d6",
+        "bonusDano": 2,
+        "resistencia": { "teste": "Vigor", "dificuldade": 12 },
+        "bonusPericia": { "nome": "Medicina", "bonus": 2 },
+        "bonusAtributo": { "nome": "Mente", "bonus": 1 }
+      },
+      "marcos": [
+        [10, "Dano +4 e dificuldade 15 para resistir ao efeito.", { "bonusDano": 4, "resistencia": { "dificuldade": 15 } }],
+        [20, "3d6; Medicina e Mente +2.", { "quantidadeDadosDano": 3, "bonusPericia": { "bonus": 2 }, "bonusAtributo": { "bonus": 2 } }],
+        [30, "Dados d8 e dificuldade 18; atinge um alvo adjacente ao principal.", { "tipoDados": "d8", "resistencia": { "dificuldade": 18 } }],
+        [40, "Dano +8; o efeito ignora resistência comum a ácido ou veneno.", { "bonusDano": 8 }],
+        [50, "5d8 +12 de dano e dificuldade 20.", { "quantidadeDadosDano": 5, "bonusDano": 12, "resistencia": { "dificuldade": 20 } }]
+      ]
+    },
+    {
+      "nome": "Elixir de Fortitude",
+      "base": {
+        "custo": 2,
+        "isDano": false,
+        "isCura": false,
+        "bonusArmadura": 2,
+        "bonusPericia": { "nome": "Medicina", "bonus": 2 },
+        "bonusAtributo": { "nome": "Mente", "bonus": 1 }
+      },
+      "marcos": [
+        [10, "Armadura +4 até o fim da cena.", { "bonusArmadura": 4 }],
+        [20, "Medicina e Mente +2.", { "bonusPericia": { "bonus": 2 }, "bonusAtributo": { "bonus": 2 } }],
+        [30, "Armadura +6; também concede +2 em Vigor.", { "bonusArmadura": 6 }],
+        [40, "Pode ser dado a dois aliados.", {}],
+        [50, "Armadura +10; remove uma condição física ao ser bebido.", { "bonusArmadura": 10 }]
+      ]
+    }
+  ]
+}
