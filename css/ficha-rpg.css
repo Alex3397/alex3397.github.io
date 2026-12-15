@@ -4883,3 +4883,7 @@
   content: " ✦";
   font-size: 0.7em;
 }
+
+/* Dados extras ou removidos por Assimilações */
+.dado-valor.dado-assimilacao-bonus { box-shadow: 0 0 0 2px #4caf7d; }
+.dado-valor.dado-assimilacao-penalidade { box-shadow: 0 0 0 2px #c0504d; }

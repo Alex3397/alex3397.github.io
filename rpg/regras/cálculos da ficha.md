@@ -71,5 +71,6 @@ O nível sobe de 1 em 1. Os passos de atributo e perícia seguem o item 2, e Vid
 ## 10. Assimilação
 
 - **Gatilho:** o teste de Assimilação é oferecido quando a Determinação restante cai de mais de 5% para 5% ou menos do máximo.
-- **Níveis das cartas:** cada carta tem 5 níveis. Toda carta ganha sobe 1 nível: uma carta nova começa no nível 1 e uma carta já possuída ganha +1 nível, até o nível 5. Não há seleção manual de níveis; os níveis desbloqueados aparecem destacados no verso da carta.
-- **Efeitos numéricos:** o texto do nível mais alto de cada carta aplica `±N` às perícias citadas (somado uma vez ao resultado do teste, dobrado em crítico) e `±N de Vida máxima` à Vida (item 3). Fonte: `assimilacoesFicha.efeitos`.
+- **Níveis das cartas:** cada carta tem 20 níveis. Toda carta ganha sobe 1 nível: uma carta nova começa no nível 1 e uma carta já possuída ganha +1 nível, até o nível 20. Não há seleção manual de níveis; os níveis desbloqueados aparecem destacados no verso da carta.
+- **Efeitos numéricos:** o texto do nível mais alto de cada carta aplica `±N` às perícias citadas (somado uma vez ao resultado do teste, dobrado em crítico) e `±N de Vida máxima` à Vida (item 3).
+- **Dados de Assimilação:** os níveis que citam `+1 dado` ou `-1 dado` (níveis iniciais e os marcos 10, 15 e 20) somam ou subtraem dados das perícias citadas no início do próprio nível, acumulando todos os níveis desbloqueados. A quantidade rolada é a do dado da ficha mais esse ajuste (mínimo 1 dado); o botão da perícia na ficha jogável mostra a quantidade efetiva. Fonte: `assimilacoesFicha.efeitos`.

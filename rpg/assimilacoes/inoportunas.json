@@ -15,7 +15,22 @@
         "-2 em Disciplina; ao falhar em um teste de Disciplina, perde 1 PD extra.",
         "-3 em Disciplina; sofre -1 dado ao tentar manter concentração ou resistir a efeitos mentais/emocionais.",
         "-4 em Disciplina; desconta Mente ou Emoção como penalidade em testes difíceis de Disciplina.",
-        "-5 em Disciplina; instabilidade severa faz o controle oscilar constantemente, exigindo teste ou gasto de PD para evitar perder o turno/ação."
+        "-5 em Disciplina; instabilidade severa faz o controle oscilar constantemente, exigindo teste ou gasto de PD para evitar perder o turno/ação.",
+        "-6 em Disciplina; mantém os efeitos dos níveis anteriores.",
+        "-7 em Disciplina; mantém os efeitos dos níveis anteriores.",
+        "-8 em Disciplina; mantém os efeitos dos níveis anteriores.",
+        "-9 em Disciplina; mantém os efeitos dos níveis anteriores.",
+        "-10 em Disciplina; mantém os efeitos dos níveis anteriores; marco de nível 10: -1 dado nos testes dessas perícias.",
+        "-11 em Disciplina; mantém os efeitos dos níveis anteriores.",
+        "-12 em Disciplina; mantém os efeitos dos níveis anteriores.",
+        "-13 em Disciplina; mantém os efeitos dos níveis anteriores.",
+        "-14 em Disciplina; mantém os efeitos dos níveis anteriores.",
+        "-15 em Disciplina; mantém os efeitos dos níveis anteriores; marco de nível 15: -1 dado nos testes dessas perícias.",
+        "-16 em Disciplina; mantém os efeitos dos níveis anteriores.",
+        "-17 em Disciplina; mantém os efeitos dos níveis anteriores.",
+        "-18 em Disciplina; mantém os efeitos dos níveis anteriores.",
+        "-19 em Disciplina; mantém os efeitos dos níveis anteriores.",
+        "-20 em Disciplina; mantém os efeitos dos níveis anteriores; marco de nível 20: -1 dado nos testes dessas perícias."
       ]
     },
     {
@@ -26,7 +41,22 @@
         "-2 em Carisma e Enganação; ganha -1 dado ao tentar convencer, mentir ou liderar sob pressão.",
         "-3 em Carisma e Enganação; sofre penalidade extra ao falar em público ou negociar com desconfiança.",
         "-4 em Carisma e Enganação; desconta Emoção em testes sociais arriscados de Carisma ou Enganação.",
-        "-5 em Carisma e Enganação; insegurança aguda dificulta severamente persuadir ou blefar, podendo travar ações sociais críticas."
+        "-5 em Carisma e Enganação; insegurança aguda dificulta severamente persuadir ou blefar, podendo travar ações sociais críticas.",
+        "-6 em Carisma e Enganação; mantém os efeitos dos níveis anteriores.",
+        "-7 em Carisma e Enganação; mantém os efeitos dos níveis anteriores.",
+        "-8 em Carisma e Enganação; mantém os efeitos dos níveis anteriores.",
+        "-9 em Carisma e Enganação; mantém os efeitos dos níveis anteriores.",
+        "-10 em Carisma e Enganação; mantém os efeitos dos níveis anteriores; marco de nível 10: -1 dado nos testes dessas perícias.",
+        "-11 em Carisma e Enganação; mantém os efeitos dos níveis anteriores.",
+        "-12 em Carisma e Enganação; mantém os efeitos dos níveis anteriores.",
+        "-13 em Carisma e Enganação; mantém os efeitos dos níveis anteriores.",
+        "-14 em Carisma e Enganação; mantém os efeitos dos níveis anteriores.",
+        "-15 em Carisma e Enganação; mantém os efeitos dos níveis anteriores; marco de nível 15: -1 dado nos testes dessas perícias.",
+        "-16 em Carisma e Enganação; mantém os efeitos dos níveis anteriores.",
+        "-17 em Carisma e Enganação; mantém os efeitos dos níveis anteriores.",
+        "-18 em Carisma e Enganação; mantém os efeitos dos níveis anteriores.",
+        "-19 em Carisma e Enganação; mantém os efeitos dos níveis anteriores.",
+        "-20 em Carisma e Enganação; mantém os efeitos dos níveis anteriores; marco de nível 20: -1 dado nos testes dessas perícias."
       ]
     },
     {
@@ -37,7 +67,22 @@
         "-2 em Furtividade e Crime; ganha -1 dado em ações que exigem precisão, silêncio ou execução limpa.",
         "-3 em Furtividade e Crime; falhas em Furtividade ou Crime têm maior chance de gerar barulho, rastro ou complicação extra.",
         "-4 em Furtividade e Crime; desconta Físico ou Mente em testes de Furtividade e Crime.",
-        "-5 em Furtividade e Crime; desorganização motora/mental torna ações furtivas ou técnicas extremamente arriscadas sem preparo extra."
+        "-5 em Furtividade e Crime; desorganização motora/mental torna ações furtivas ou técnicas extremamente arriscadas sem preparo extra.",
+        "-6 em Furtividade e Crime; mantém os efeitos dos níveis anteriores.",
+        "-7 em Furtividade e Crime; mantém os efeitos dos níveis anteriores.",
+        "-8 em Furtividade e Crime; mantém os efeitos dos níveis anteriores.",
+        "-9 em Furtividade e Crime; mantém os efeitos dos níveis anteriores.",
+        "-10 em Furtividade e Crime; mantém os efeitos dos níveis anteriores; marco de nível 10: -1 dado nos testes dessas perícias.",
+        "-11 em Furtividade e Crime; mantém os efeitos dos níveis anteriores.",
+        "-12 em Furtividade e Crime; mantém os efeitos dos níveis anteriores.",
+        "-13 em Furtividade e Crime; mantém os efeitos dos níveis anteriores.",
+        "-14 em Furtividade e Crime; mantém os efeitos dos níveis anteriores.",
+        "-15 em Furtividade e Crime; mantém os efeitos dos níveis anteriores; marco de nível 15: -1 dado nos testes dessas perícias.",
+        "-16 em Furtividade e Crime; mantém os efeitos dos níveis anteriores.",
+        "-17 em Furtividade e Crime; mantém os efeitos dos níveis anteriores.",
+        "-18 em Furtividade e Crime; mantém os efeitos dos níveis anteriores.",
+        "-19 em Furtividade e Crime; mantém os efeitos dos níveis anteriores.",
+        "-20 em Furtividade e Crime; mantém os efeitos dos níveis anteriores; marco de nível 20: -1 dado nos testes dessas perícias."
       ]
     },
     {
@@ -48,7 +93,22 @@
         "-2 em Disciplina e Furtividade; ganha -1 dado em testes de espera, emboscada ou autocontrole.",
         "-3 em Disciplina e Furtividade; a agitação constante dificulta o descanso pleno, reduzindo em 10 a recuperação de Vida ou PD.",
         "-4 em Disciplina e Furtividade; desconta Emoção ou Mente ao tentar conter impulsos em cenas tensas.",
-        "-5 em Disciplina e Furtividade; inquietação extrema impede agir com cautela prolongada e pode forçar reações impulsivas na cena."
+        "-5 em Disciplina e Furtividade; inquietação extrema impede agir com cautela prolongada e pode forçar reações impulsivas na cena.",
+        "-6 em Disciplina e Furtividade; mantém os efeitos dos níveis anteriores.",
+        "-7 em Disciplina e Furtividade; mantém os efeitos dos níveis anteriores.",
+        "-8 em Disciplina e Furtividade; mantém os efeitos dos níveis anteriores.",
+        "-9 em Disciplina e Furtividade; mantém os efeitos dos níveis anteriores.",
+        "-10 em Disciplina e Furtividade; mantém os efeitos dos níveis anteriores; marco de nível 10: -1 dado nos testes dessas perícias.",
+        "-11 em Disciplina e Furtividade; mantém os efeitos dos níveis anteriores.",
+        "-12 em Disciplina e Furtividade; mantém os efeitos dos níveis anteriores.",
+        "-13 em Disciplina e Furtividade; mantém os efeitos dos níveis anteriores.",
+        "-14 em Disciplina e Furtividade; mantém os efeitos dos níveis anteriores.",
+        "-15 em Disciplina e Furtividade; mantém os efeitos dos níveis anteriores; marco de nível 15: -1 dado nos testes dessas perícias.",
+        "-16 em Disciplina e Furtividade; mantém os efeitos dos níveis anteriores.",
+        "-17 em Disciplina e Furtividade; mantém os efeitos dos níveis anteriores.",
+        "-18 em Disciplina e Furtividade; mantém os efeitos dos níveis anteriores.",
+        "-19 em Disciplina e Furtividade; mantém os efeitos dos níveis anteriores.",
+        "-20 em Disciplina e Furtividade; mantém os efeitos dos níveis anteriores; marco de nível 20: -1 dado nos testes dessas perícias."
       ]
     },
     {
@@ -59,7 +119,22 @@
         "-2 em Vigor e Atletismo, e -15 de Vida máxima; ganha -1 dado em esforços físicos prolongados.",
         "-3 em Vigor e Atletismo, e -30 de Vida máxima; esforços físicos intensos custam 1 PD adicional.",
         "-4 em Vigor e Atletismo, e -45 de Vida máxima; desconta Físico em testes de Vigor e Atletismo.",
-        "-5 em Vigor e Atletismo, e -60 de Vida máxima; desgaste corporal severo limita muito a resistência física e exige descanso redobrado."
+        "-5 em Vigor e Atletismo, e -60 de Vida máxima; desgaste corporal severo limita muito a resistência física e exige descanso redobrado.",
+        "-6 em Vigor e Atletismo, e -75 de Vida máxima; mantém os efeitos dos níveis anteriores.",
+        "-7 em Vigor e Atletismo, e -90 de Vida máxima; mantém os efeitos dos níveis anteriores.",
+        "-8 em Vigor e Atletismo, e -105 de Vida máxima; mantém os efeitos dos níveis anteriores.",
+        "-9 em Vigor e Atletismo, e -120 de Vida máxima; mantém os efeitos dos níveis anteriores.",
+        "-10 em Vigor e Atletismo, e -135 de Vida máxima; mantém os efeitos dos níveis anteriores; marco de nível 10: -1 dado nos testes dessas perícias.",
+        "-11 em Vigor e Atletismo, e -150 de Vida máxima; mantém os efeitos dos níveis anteriores.",
+        "-12 em Vigor e Atletismo, e -165 de Vida máxima; mantém os efeitos dos níveis anteriores.",
+        "-13 em Vigor e Atletismo, e -180 de Vida máxima; mantém os efeitos dos níveis anteriores.",
+        "-14 em Vigor e Atletismo, e -195 de Vida máxima; mantém os efeitos dos níveis anteriores.",
+        "-15 em Vigor e Atletismo, e -210 de Vida máxima; mantém os efeitos dos níveis anteriores; marco de nível 15: -1 dado nos testes dessas perícias.",
+        "-16 em Vigor e Atletismo, e -225 de Vida máxima; mantém os efeitos dos níveis anteriores.",
+        "-17 em Vigor e Atletismo, e -240 de Vida máxima; mantém os efeitos dos níveis anteriores.",
+        "-18 em Vigor e Atletismo, e -255 de Vida máxima; mantém os efeitos dos níveis anteriores.",
+        "-19 em Vigor e Atletismo, e -270 de Vida máxima; mantém os efeitos dos níveis anteriores.",
+        "-20 em Vigor e Atletismo, e -285 de Vida máxima; mantém os efeitos dos níveis anteriores; marco de nível 20: -1 dado nos testes dessas perícias."
       ]
     },
     {
@@ -70,7 +145,22 @@
         "-2 em Carisma e Intimidar; ganha -1 dado em interações sociais cordiais ou de confiança.",
         "-3 em Carisma e Enganação; pessoas comuns reagem com medo, repulsa ou hostilidade inicial.",
         "-4 em Carisma e Enganação; desconta Emoção em testes sociais onde a aparência importa.",
-        "-5 em Carisma; aspecto grotesco torna interações sociais diretas muito difíceis, exigindo disfarce, ocultação ou negociação forçada."
+        "-5 em Carisma; aspecto grotesco torna interações sociais diretas muito difíceis, exigindo disfarce, ocultação ou negociação forçada.",
+        "-6 em Carisma; mantém os efeitos dos níveis anteriores.",
+        "-7 em Carisma; mantém os efeitos dos níveis anteriores.",
+        "-8 em Carisma; mantém os efeitos dos níveis anteriores.",
+        "-9 em Carisma; mantém os efeitos dos níveis anteriores.",
+        "-10 em Carisma; mantém os efeitos dos níveis anteriores; marco de nível 10: -1 dado nos testes dessas perícias.",
+        "-11 em Carisma; mantém os efeitos dos níveis anteriores.",
+        "-12 em Carisma; mantém os efeitos dos níveis anteriores.",
+        "-13 em Carisma; mantém os efeitos dos níveis anteriores.",
+        "-14 em Carisma; mantém os efeitos dos níveis anteriores.",
+        "-15 em Carisma; mantém os efeitos dos níveis anteriores; marco de nível 15: -1 dado nos testes dessas perícias.",
+        "-16 em Carisma; mantém os efeitos dos níveis anteriores.",
+        "-17 em Carisma; mantém os efeitos dos níveis anteriores.",
+        "-18 em Carisma; mantém os efeitos dos níveis anteriores.",
+        "-19 em Carisma; mantém os efeitos dos níveis anteriores.",
+        "-20 em Carisma; mantém os efeitos dos níveis anteriores; marco de nível 20: -1 dado nos testes dessas perícias."
       ]
     },
     {
@@ -81,7 +171,22 @@
         "-2 em Vigor; sofre +1 de dano extra ao ser atingida por ataques físicos ou perigos ambientais.",
         "-3 em Vigor; sofre +2 de dano extra e ganha -1 dado para resistir a dor ou ferimentos.",
         "-4 em Vigor; sofre +3 de dano extra e desconta Físico em testes para suportar dano.",
-        "-5 em Vigor; hipersensibilidade severa faz qualquer golpe ou impacto ser muito mais punitivo, exigindo cautela máxima."
+        "-5 em Vigor; hipersensibilidade severa faz qualquer golpe ou impacto ser muito mais punitivo, exigindo cautela máxima.",
+        "-6 em Vigor; mantém os efeitos dos níveis anteriores.",
+        "-7 em Vigor; mantém os efeitos dos níveis anteriores.",
+        "-8 em Vigor; mantém os efeitos dos níveis anteriores.",
+        "-9 em Vigor; mantém os efeitos dos níveis anteriores.",
+        "-10 em Vigor; mantém os efeitos dos níveis anteriores; marco de nível 10: -1 dado nos testes dessas perícias.",
+        "-11 em Vigor; mantém os efeitos dos níveis anteriores.",
+        "-12 em Vigor; mantém os efeitos dos níveis anteriores.",
+        "-13 em Vigor; mantém os efeitos dos níveis anteriores.",
+        "-14 em Vigor; mantém os efeitos dos níveis anteriores.",
+        "-15 em Vigor; mantém os efeitos dos níveis anteriores; marco de nível 15: -1 dado nos testes dessas perícias.",
+        "-16 em Vigor; mantém os efeitos dos níveis anteriores.",
+        "-17 em Vigor; mantém os efeitos dos níveis anteriores.",
+        "-18 em Vigor; mantém os efeitos dos níveis anteriores.",
+        "-19 em Vigor; mantém os efeitos dos níveis anteriores.",
+        "-20 em Vigor; mantém os efeitos dos níveis anteriores; marco de nível 20: -1 dado nos testes dessas perícias."
       ]
     },
     {
@@ -92,7 +197,22 @@
         "-2 em Percepção e Pontaria; ganha -1 dado para notar detalhes distantes ou acertar disparos precisos.",
         "-3 em Percepção e Pontaria; alvos em movimento ou em pouca luz impõem penalidade extra nos seus testes.",
         "-4 em Percepção e Pontaria; desconta Mente em testes de Percepção e Pontaria.",
-        "-5 em Percepção e Pontaria; perda grave de foco visual/mental prejudica severamente observação e ataques à distância."
+        "-5 em Percepção e Pontaria; perda grave de foco visual/mental prejudica severamente observação e ataques à distância.",
+        "-6 em Percepção e Pontaria; mantém os efeitos dos níveis anteriores.",
+        "-7 em Percepção e Pontaria; mantém os efeitos dos níveis anteriores.",
+        "-8 em Percepção e Pontaria; mantém os efeitos dos níveis anteriores.",
+        "-9 em Percepção e Pontaria; mantém os efeitos dos níveis anteriores.",
+        "-10 em Percepção e Pontaria; mantém os efeitos dos níveis anteriores; marco de nível 10: -1 dado nos testes dessas perícias.",
+        "-11 em Percepção e Pontaria; mantém os efeitos dos níveis anteriores.",
+        "-12 em Percepção e Pontaria; mantém os efeitos dos níveis anteriores.",
+        "-13 em Percepção e Pontaria; mantém os efeitos dos níveis anteriores.",
+        "-14 em Percepção e Pontaria; mantém os efeitos dos níveis anteriores.",
+        "-15 em Percepção e Pontaria; mantém os efeitos dos níveis anteriores; marco de nível 15: -1 dado nos testes dessas perícias.",
+        "-16 em Percepção e Pontaria; mantém os efeitos dos níveis anteriores.",
+        "-17 em Percepção e Pontaria; mantém os efeitos dos níveis anteriores.",
+        "-18 em Percepção e Pontaria; mantém os efeitos dos níveis anteriores.",
+        "-19 em Percepção e Pontaria; mantém os efeitos dos níveis anteriores.",
+        "-20 em Percepção e Pontaria; mantém os efeitos dos níveis anteriores; marco de nível 20: -1 dado nos testes dessas perícias."
       ]
     },
     {
@@ -103,7 +223,22 @@
         "-2 em Acrobacia e Atletismo; ganha -1 dado em movimentos ágeis, saltos ou manobras flexíveis.",
         "-3 em Acrobacia e Atletismo; a rigidez dificulta esquivas rápidas e reduz sua mobilidade em terrenos irregulares.",
         "-4 em Acrobacia e Atletismo; desconta Físico em testes que exijam flexibilidade ou agilidade.",
-        "-5 em Acrobacia e Atletismo; calcificação avançada enrijece fortemente o corpo, limitando movimentos rápidos e acrobáticos."
+        "-5 em Acrobacia e Atletismo; calcificação avançada enrijece fortemente o corpo, limitando movimentos rápidos e acrobáticos.",
+        "-6 em Acrobacia e Atletismo; mantém os efeitos dos níveis anteriores.",
+        "-7 em Acrobacia e Atletismo; mantém os efeitos dos níveis anteriores.",
+        "-8 em Acrobacia e Atletismo; mantém os efeitos dos níveis anteriores.",
+        "-9 em Acrobacia e Atletismo; mantém os efeitos dos níveis anteriores.",
+        "-10 em Acrobacia e Atletismo; mantém os efeitos dos níveis anteriores; marco de nível 10: -1 dado nos testes dessas perícias.",
+        "-11 em Acrobacia e Atletismo; mantém os efeitos dos níveis anteriores.",
+        "-12 em Acrobacia e Atletismo; mantém os efeitos dos níveis anteriores.",
+        "-13 em Acrobacia e Atletismo; mantém os efeitos dos níveis anteriores.",
+        "-14 em Acrobacia e Atletismo; mantém os efeitos dos níveis anteriores.",
+        "-15 em Acrobacia e Atletismo; mantém os efeitos dos níveis anteriores; marco de nível 15: -1 dado nos testes dessas perícias.",
+        "-16 em Acrobacia e Atletismo; mantém os efeitos dos níveis anteriores.",
+        "-17 em Acrobacia e Atletismo; mantém os efeitos dos níveis anteriores.",
+        "-18 em Acrobacia e Atletismo; mantém os efeitos dos níveis anteriores.",
+        "-19 em Acrobacia e Atletismo; mantém os efeitos dos níveis anteriores.",
+        "-20 em Acrobacia e Atletismo; mantém os efeitos dos níveis anteriores; marco de nível 20: -1 dado nos testes dessas perícias."
       ]
     },
     {
@@ -114,7 +249,22 @@
         "-2 em Pontaria e Disciplina; espasmos dificultam manter o foco ou a estabilidade em cenas tensas.",
         "-3 em Pontaria e Disciplina; ganha -1 dado ao tentar controlar movimentos bruscos ou manter a concentração.",
         "-4 em Pontaria e Disciplina; desconta Físico ou Mente em ações que exijam firmeza e autocontrole.",
-        "-5 em Pontaria e Disciplina; contrações involuntárias intensas podem fazer o corpo agir ou travar sem querer em momentos críticos."
+        "-5 em Pontaria e Disciplina; contrações involuntárias intensas podem fazer o corpo agir ou travar sem querer em momentos críticos.",
+        "-6 em Pontaria e Disciplina; mantém os efeitos dos níveis anteriores.",
+        "-7 em Pontaria e Disciplina; mantém os efeitos dos níveis anteriores.",
+        "-8 em Pontaria e Disciplina; mantém os efeitos dos níveis anteriores.",
+        "-9 em Pontaria e Disciplina; mantém os efeitos dos níveis anteriores.",
+        "-10 em Pontaria e Disciplina; mantém os efeitos dos níveis anteriores; marco de nível 10: -1 dado nos testes dessas perícias.",
+        "-11 em Pontaria e Disciplina; mantém os efeitos dos níveis anteriores.",
+        "-12 em Pontaria e Disciplina; mantém os efeitos dos níveis anteriores.",
+        "-13 em Pontaria e Disciplina; mantém os efeitos dos níveis anteriores.",
+        "-14 em Pontaria e Disciplina; mantém os efeitos dos níveis anteriores.",
+        "-15 em Pontaria e Disciplina; mantém os efeitos dos níveis anteriores; marco de nível 15: -1 dado nos testes dessas perícias.",
+        "-16 em Pontaria e Disciplina; mantém os efeitos dos níveis anteriores.",
+        "-17 em Pontaria e Disciplina; mantém os efeitos dos níveis anteriores.",
+        "-18 em Pontaria e Disciplina; mantém os efeitos dos níveis anteriores.",
+        "-19 em Pontaria e Disciplina; mantém os efeitos dos níveis anteriores.",
+        "-20 em Pontaria e Disciplina; mantém os efeitos dos níveis anteriores; marco de nível 20: -1 dado nos testes dessas perícias."
       ]
     },
     {
@@ -125,7 +275,22 @@
         "-2 em Vigor e Pontaria; o suor ardente e o cansaço impõem -1 dado em esforços prolongados ou mira.",
         "-3 em Vigor e Carisma; a desidratação e o estado físico/higiene penalizam interações próximas e resistência.",
         "-4 em Vigor; desconta Físico em testes para suportar calor, esforço contínuo ou falta de hidratação.",
-        "-5 em Vigor; desregulação térmica severa torna ambientes quentes ou esforços longos muito mais desgastantes."
+        "-5 em Vigor; desregulação térmica severa torna ambientes quentes ou esforços longos muito mais desgastantes.",
+        "-6 em Vigor; mantém os efeitos dos níveis anteriores.",
+        "-7 em Vigor; mantém os efeitos dos níveis anteriores.",
+        "-8 em Vigor; mantém os efeitos dos níveis anteriores.",
+        "-9 em Vigor; mantém os efeitos dos níveis anteriores.",
+        "-10 em Vigor; mantém os efeitos dos níveis anteriores; marco de nível 10: -1 dado nos testes dessas perícias.",
+        "-11 em Vigor; mantém os efeitos dos níveis anteriores.",
+        "-12 em Vigor; mantém os efeitos dos níveis anteriores.",
+        "-13 em Vigor; mantém os efeitos dos níveis anteriores.",
+        "-14 em Vigor; mantém os efeitos dos níveis anteriores.",
+        "-15 em Vigor; mantém os efeitos dos níveis anteriores; marco de nível 15: -1 dado nos testes dessas perícias.",
+        "-16 em Vigor; mantém os efeitos dos níveis anteriores.",
+        "-17 em Vigor; mantém os efeitos dos níveis anteriores.",
+        "-18 em Vigor; mantém os efeitos dos níveis anteriores.",
+        "-19 em Vigor; mantém os efeitos dos níveis anteriores.",
+        "-20 em Vigor; mantém os efeitos dos níveis anteriores; marco de nível 20: -1 dado nos testes dessas perícias."
       ]
     },
     {
@@ -136,7 +301,22 @@
         "-2 em Atletismo e Vigor; ganha -1 dado em testes de força, deslocamento pesado ou resistência.",
         "-3 em Atletismo e Vigor; em cenas longas ou combates estendidos, o cansaço físico pesa ainda mais nas jogadas.",
         "-4 em Atletismo e Vigor; desconta Físico em testes físicos exigentes e reduz a reserva física na cena.",
-        "-5 em Atletismo e Vigor; atrofia acentuada limita drasticamente esforços físicos e impede realizar múltiplas ações físicas pesadas sem esforço extra."
+        "-5 em Atletismo e Vigor; atrofia acentuada limita drasticamente esforços físicos e impede realizar múltiplas ações físicas pesadas sem esforço extra.",
+        "-6 em Atletismo e Vigor; mantém os efeitos dos níveis anteriores.",
+        "-7 em Atletismo e Vigor; mantém os efeitos dos níveis anteriores.",
+        "-8 em Atletismo e Vigor; mantém os efeitos dos níveis anteriores.",
+        "-9 em Atletismo e Vigor; mantém os efeitos dos níveis anteriores.",
+        "-10 em Atletismo e Vigor; mantém os efeitos dos níveis anteriores; marco de nível 10: -1 dado nos testes dessas perícias.",
+        "-11 em Atletismo e Vigor; mantém os efeitos dos níveis anteriores.",
+        "-12 em Atletismo e Vigor; mantém os efeitos dos níveis anteriores.",
+        "-13 em Atletismo e Vigor; mantém os efeitos dos níveis anteriores.",
+        "-14 em Atletismo e Vigor; mantém os efeitos dos níveis anteriores.",
+        "-15 em Atletismo e Vigor; mantém os efeitos dos níveis anteriores; marco de nível 15: -1 dado nos testes dessas perícias.",
+        "-16 em Atletismo e Vigor; mantém os efeitos dos níveis anteriores.",
+        "-17 em Atletismo e Vigor; mantém os efeitos dos níveis anteriores.",
+        "-18 em Atletismo e Vigor; mantém os efeitos dos níveis anteriores.",
+        "-19 em Atletismo e Vigor; mantém os efeitos dos níveis anteriores.",
+        "-20 em Atletismo e Vigor; mantém os efeitos dos níveis anteriores; marco de nível 20: -1 dado nos testes dessas perícias."
       ]
     },
     {
@@ -147,7 +327,22 @@
         "-2 em Vigor e Disciplina; sinais de intoxicação/fadiga penalizam testes em cenas prolongadas.",
         "-3 em Vigor e Metalurgia; o contato/desgaste metálico e a intoxicação prejudicam o manuseio de metais e a resistência.",
         "-4 em Vigor; desconta Físico ou Mente em testes de resistência à intoxicação e ao desgaste contínuo.",
-        "-5 em Vigor; intoxicação avançada impõe penalidade constante em testes físicos/de resistência e exige recuperação cuidadosa."
+        "-5 em Vigor; intoxicação avançada impõe penalidade constante em testes físicos/de resistência e exige recuperação cuidadosa.",
+        "-6 em Vigor; mantém os efeitos dos níveis anteriores.",
+        "-7 em Vigor; mantém os efeitos dos níveis anteriores.",
+        "-8 em Vigor; mantém os efeitos dos níveis anteriores.",
+        "-9 em Vigor; mantém os efeitos dos níveis anteriores.",
+        "-10 em Vigor; mantém os efeitos dos níveis anteriores; marco de nível 10: -1 dado nos testes dessas perícias.",
+        "-11 em Vigor; mantém os efeitos dos níveis anteriores.",
+        "-12 em Vigor; mantém os efeitos dos níveis anteriores.",
+        "-13 em Vigor; mantém os efeitos dos níveis anteriores.",
+        "-14 em Vigor; mantém os efeitos dos níveis anteriores.",
+        "-15 em Vigor; mantém os efeitos dos níveis anteriores; marco de nível 15: -1 dado nos testes dessas perícias.",
+        "-16 em Vigor; mantém os efeitos dos níveis anteriores.",
+        "-17 em Vigor; mantém os efeitos dos níveis anteriores.",
+        "-18 em Vigor; mantém os efeitos dos níveis anteriores.",
+        "-19 em Vigor; mantém os efeitos dos níveis anteriores.",
+        "-20 em Vigor; mantém os efeitos dos níveis anteriores; marco de nível 20: -1 dado nos testes dessas perícias."
       ]
     }
   ]

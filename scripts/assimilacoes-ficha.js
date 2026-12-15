@@ -1,7 +1,7 @@
 const assimilacoesFicha = (() => {
   const catalogo = typeof assimilacoesCatalogo !== "undefined" ? assimilacoesCatalogo : require("./assimilacoes-catalogo.js");
   const arte = typeof assimilacoesArte !== "undefined" ? assimilacoesArte : require("./assimilacoes-arte.js");
-  const NIVEIS = 5;
+  const NIVEIS = 20;
   const ORDEM_TIPOS = ["evolutiva", "adaptativa", "inoportuna"];
 
   const vazio = () => ({ cartas: [] });
@@ -49,24 +49,37 @@ const assimilacoesFicha = (() => {
   const NOMES_BONUS = ["acrobacia", "animais", "aptidao", "atletismo", "bruxaria", "carisma", "crime", "disciplina", "enganacao", "furtividade",
     "inspecionar", "intimidar", "intuicao", "luta", "medicina", "metalurgia", "percepcao", "pontaria", "sobrevivencia", "vigor"];
 
-  // Lê o bônus (ou penalidade) numérico escrito no texto do nível mais alto de cada carta: "+N em Perícia e Perícia" e "±N de Vida".
+  const sinal = (texto) => (texto === "-" ? -1 : 1);
+  const periciasDoTexto = (segmento) => NOMES_BONUS.filter((nome) => new RegExp(`\\b${nome}\\b`).test(normalizar(segmento)));
+
+  // Lê o bônus (ou penalidade) numérico do texto do nível mais alto de cada carta ("+N em Perícia e Perícia" e "±N de Vida")
+  // e os "±N dado(s)" de todos os níveis desbloqueados, que valem para as perícias citadas no início de cada nível.
   function efeitos(estado) {
-    const resultado = { pericias: {}, vida: 0 };
+    const resultado = { pericias: {}, dados: {}, vida: 0 };
     if (!estado || !Array.isArray(estado.cartas)) return resultado;
     estado.cartas.forEach((possuida) => {
       const carta = catalogo.porId(possuida.id);
-      const texto = carta && carta.niveis[nivelMaximo(possuida) - 1];
+      if (!carta) return;
+      const maximo = nivelMaximo(possuida);
+      const texto = carta.niveis[maximo - 1];
       if (!texto) return;
       const pericias = /^([+-])(\d+) em ([^;,.]+)/.exec(texto);
       if (pericias) {
-        const valor = Number(pericias[2]) * (pericias[1] === "-" ? -1 : 1);
-        const segmento = normalizar(pericias[3]);
-        NOMES_BONUS.filter((nome) => new RegExp(`\\b${nome}\\b`).test(segmento)).forEach((nome) => {
+        const valor = Number(pericias[2]) * sinal(pericias[1]);
+        periciasDoTexto(pericias[3]).forEach((nome) => {
           resultado.pericias[nome] = (resultado.pericias[nome] || 0) + valor;
         });
       }
       const vida = /([+-])(\d+) de Vida(?: máxima)?(?!\p{L})/u.exec(texto);
-      if (vida) resultado.vida += Number(vida[2]) * (vida[1] === "-" ? -1 : 1);
+      if (vida) resultado.vida += Number(vida[2]) * sinal(vida[1]);
+      carta.niveis.slice(0, maximo).forEach((nivelTexto) => {
+        const cabecalho = /^[+-]\d+ em ([^;,.]+)/.exec(nivelTexto);
+        const dado = /([+-])(\d+) dados?(?!\p{L})/u.exec(nivelTexto);
+        if (!cabecalho || !dado) return;
+        periciasDoTexto(cabecalho[1]).forEach((nome) => {
+          resultado.dados[nome] = (resultado.dados[nome] || 0) + Number(dado[2]) * sinal(dado[1]);
+        });
+      });
     });
     return resultado;
   }

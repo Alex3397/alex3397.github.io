@@ -469,7 +469,9 @@
       dados.forEach((dado) => {
         dado.lados = inventarioFicha.dadoComPenalidade(dado.lados, dado.nome, carga, armaduras);
         dado.bonusArmadura = inventarioFicha.bonusArmadura(dado.nome, armaduras, carga.rig);
-        dado.bonusAssimilacao = efeitosAssimilacoes.pericias[dado.nome.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()] || 0;
+        const chave = dado.nome.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+        dado.bonusAssimilacao = efeitosAssimilacoes.pericias[chave] || 0;
+        dado.dadosAssimilacao = efeitosAssimilacoes.dados[chave] || 0;
       });
     } catch (erro) {
       mostrarErro(`Não foi possível aplicar a carga do inventário: ${erro.message}`);
@@ -507,7 +509,7 @@
     const nivelRolagem = Number(nivelPersonagem.value);
 
     dados.forEach((dado, grupo) => {
-      const quantidade = progressaoFicha.quantidadeDados(dado.lados);
+      const quantidade = Math.max(1, progressaoFicha.quantidadeDados(dado.lados) + dado.dadosAssimilacao);
       for (let indice = 1; indice <= quantidade; indice += 1) {
         const valor = Math.floor(Math.random() * dado.lados) + 1;
         const item = document.createElement("li");
@@ -516,8 +518,8 @@
         canvas.height = 120;
         canvas.setAttribute("aria-hidden", "true");
         const texto = document.createElement("span");
-        const descricao = dado.lados === 2 ? "moeda" : `${quantidade}d${dado.lados}, dado ${indice}/${quantidade}`;
-        texto.textContent = `${dado.nome} (${descricao}): ${valor}`;
+        const descricao = dado.lados === 2 && quantidade === 1 ? "moeda" : `${quantidade}d${dado.lados}, dado ${indice}/${quantidade}`;
+        texto.textContent = `${dado.nome} (${descricao}${dado.dadosAssimilacao ? `, ${dado.dadosAssimilacao > 0 ? "+" : ""}${dado.dadosAssimilacao} dado(s) de Assimilações` : ""}): ${valor}`;
         item.append(canvas, texto);
         if (dado.nome === "Furtividade") tornarGuardavel(item, dado.lados, valor);
         lista.append(item);
