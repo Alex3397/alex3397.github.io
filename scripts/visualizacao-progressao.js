@@ -141,7 +141,7 @@
         opcao.value = valor;
         seletor.append(opcao);
       });
-    seletor.value = atual.arquetipo || "";
+    seletor.value = atual.arquetipo || progressaoClasses.arquetipo(nome) || "";
     rotuloArquetipo.append(seletor);
     const blocos = criar("div");
 

@@ -33,6 +33,7 @@ test("alterna os marcos completos pelo título sem exibir a instrução", () => 
     progressaoClasses: {
       obter: () => [{ nome: "Habilidade", marcos: [[1, "Inicial"], [10, "Avançado"]] }],
       personalizacao: () => null,
+      arquetipo: () => "marcial",
       arquetiposDisponiveis: () => ["marcial"]
     },
     progressaoFicha: { nivelValido: () => true },
