@@ -564,7 +564,7 @@
     "nome": "Dançarino de Estática",
     "nivel": 10,
     "descricao": "Salta em movimentos irregulares enquanto luzes piscam ao seu redor.",
-    "vida": 65,
+    "vida": 192,
     "armadura": 4,
     "atributos": {
       "fisico": 10,
