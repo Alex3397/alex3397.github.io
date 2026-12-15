@@ -161,11 +161,18 @@ function criarAssistenteFicha({ formulario, botao, obterDados, aplicarDados, car
   }
 
   const CAMPOS_PRINCIPAIS = ["nome", "descricao", "custo"];
+  // Guarda por item se os detalhes foram recolhidos, pois cada renderização recria o DOM.
+  const detalhesRecolhidos = new WeakSet();
   function editorDeCampos(tipo, dono, acesso, resumo) {
     const principais = linhasDeCampos(tipo, dono, acesso, (c) => CAMPOS_PRINCIPAIS.includes(c));
     const detalhes = linhasDeCampos(tipo, dono, acesso, (c) => !CAMPOS_PRINCIPAIS.includes(c));
-    return [principais, resumo, el("details", { className: "assistente-detalhes", open: true },
-      el("summary", { texto: tipo === "arma" ? "Detalhes da arma" : tipo === "ritual" ? "Detalhes do ritual" : "Detalhes da habilidade" }), detalhes)];
+    const painel = el("details", { className: "assistente-detalhes", open: !detalhesRecolhidos.has(dono) },
+      el("summary", { texto: tipo === "arma" ? "Detalhes da arma" : tipo === "ritual" ? "Detalhes do ritual" : "Detalhes da habilidade" }), detalhes);
+    painel.addEventListener("toggle", () => {
+      if (painel.open) detalhesRecolhidos.delete(dono);
+      else detalhesRecolhidos.add(dono);
+    });
+    return [principais, resumo, painel];
   }
 
   function selecao(opcoes, valor, aoMudar) {
