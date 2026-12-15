@@ -35,8 +35,8 @@
     "vigor": "20"
   },
   "recursos": {
-    "vida-atual": "780",
-    "vida-maxima": "780",
+    "vida-atual": "810",
+    "vida-maxima": "810",
     "determinacao-atual": "760",
     "determinacao-maxima": "760",
     "defesa": "35"
@@ -449,7 +449,8 @@
       {
         "id": "flora",
         "niveis": [
-          1
+          1,
+          2
         ]
       },
       {
@@ -484,7 +485,8 @@
         "id": "marinha",
         "niveis": [
           1,
-          2
+          2,
+          3
         ]
       },
       {
@@ -517,7 +519,8 @@
       {
         "id": "hedionda",
         "niveis": [
-          1
+          1,
+          2
         ]
       },
       {
@@ -536,11 +539,19 @@
         "id": "silvestre",
         "niveis": [
           1,
-          2
+          2,
+          3
         ]
       },
       {
         "id": "presa",
+        "niveis": [
+          1,
+          2
+        ]
+      },
+      {
+        "id": "anatomica",
         "niveis": [
           1
         ]
