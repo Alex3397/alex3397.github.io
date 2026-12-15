@@ -1,9 +1,0 @@
-{
-  "nome": "Munições (Caixa/Cartucho)",
-  "descricao": "Recarrega armas de fogo.",
-  "categoria": "municao",
-  "empilhavel": true,
-  "peso": 0.5,
-  "largura": 1,
-  "altura": 1
-}
