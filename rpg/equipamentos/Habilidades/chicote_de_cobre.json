@@ -1,0 +1,28 @@
+{
+  "quantidadeDadosDano": 5,
+  "nome": "Chicote de cobre ",
+  "descricao": "Cobre é um bom condutor, amplia a potência do choque",
+  "isDano": true,
+  "isCura": false,
+  "quantidadeDadosCura": 0,
+  "tipoDados": "",
+  "bonusArmadura": 0,
+  "bonusDano": 0,
+  "bonusCura": 0,
+  "efeito": "",
+  "duracao": "",
+  "resistencia": {
+    "teste": "",
+    "dificuldade": 0
+  },
+  "bonusPericia": {
+    "nome": "",
+    "bonus": 0
+  },
+  "bonusAtributo": {
+    "nome": "",
+    "bonus": 0
+  },
+  "persistente": false,
+  "custo": 5
+}
