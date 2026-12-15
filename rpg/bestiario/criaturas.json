@@ -1400,21 +1400,21 @@
     "nivel": 1,
     "descricao": "Criatura pálida e esquelética de múltiplos membros com garras afiadas e cauda longa, envolta em uma aura rosada entre sigilos profanos. Move-se em silêncio e deixa o cheiro metálico de sangue e incenso queimado.",
     "fraqueza": "Luz intensa ou purificação sobre os sigilos ao redor enfraquece sua emboscada.",
-    "vida": 42,
+    "vida": 90,
     "armadura": 8,
     "atributos": {
-      "fisico": 2,
-      "mente": 2,
-      "emocao": 2
+      "fisico": 6,
+      "mente": 4,
+      "emocao": 4
     },
     "pericias": {
-      "acrobacia": 2,
-      "atletismo": 2,
-      "bruxaria": 2,
-      "furtividade": 2,
-      "luta": 2,
+      "acrobacia": 4,
+      "atletismo": 4,
+      "bruxaria": 4,
+      "furtividade": 4,
+      "luta": 6,
       "pontaria": 2,
-      "vigor": 2
+      "vigor": 4
     },
     "habilidades": [
       {
