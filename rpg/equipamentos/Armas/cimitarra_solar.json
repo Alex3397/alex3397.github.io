@@ -6,7 +6,9 @@
   "alcance": "Corpo a corpo",
   "propriedades": [
     "Versátil",
-    "Canalizadora"
+    "Canalizadora",
+    "Precisa",
+    "Rápida"
   ],
   "propriedadesPossiveis": [],
   "porcentagemRouboVida": 0,
