@@ -196,6 +196,12 @@ function criarAssistenteFicha({ formulario, botao, obterDados, aplicarDados, car
     };
   }
 
+  function limparRascunhoAssistente() {
+    iniciarRascunho();
+    const zerar = (obj) => Object.fromEntries(Object.keys(obj).map((k) => [k, 2]));
+    Object.assign(rascunho, { nome: "", classe: "", subclasse: "", atributos: zerar(rascunho.atributos), pericias: zerar(rascunho.pericias), habilidades: [], armas: [], rituais: [] });
+  }
+
   const arquetipo = () => D.arquetipoDaClasse(rascunho.classe) || undefined;
 
   function habilidadeDoPoder(poder) {
@@ -217,7 +223,8 @@ function criarAssistenteFicha({ formulario, botao, obterDados, aplicarDados, car
       el("label", { className: "assistente-tema" }, el("span", { texto: "Tema dos nomes e descrições" }), selecao([["", "Qualquer tema (aleatório)"], ...Object.entries(D.TEMAS)], tema, (v) => { tema = v; })),
       el("p", { className: "assistente-nota", texto: `Nível atual: ${rascunho.nivel}. Os valores seguem os pontos disponíveis nesse nível.` }),
       botaoAcao("Sortear personagem completo", () => { sortearTudo(); passo = 6; renderizar(); }, "assistente-primario"),
-      botaoAcao("Descartar rascunho e recomeçar", () => { limparRascunho(); iniciarRascunho(); tema = ""; renderizar(); }),
+      botaoAcao("Importar dados da ficha", () => { limparRascunho(); iniciarRascunho(); renderizar(); }),
+      botaoAcao("Limpar dados do assistente", () => { limparRascunho(); limparRascunhoAssistente(); tema = ""; renderizar(); }),
       el("label", { className: "assistente-opcao" }, el("input", { type: "checkbox", checked: preferencias.icones, onchange: (e) => { preferencias.icones = e.target.checked; salvarPreferencias(); atualizarSobreposicao(); } }), " Mostrar ícones “?” na ficha"),
       el("label", { className: "assistente-opcao" }, el("input", { type: "checkbox", checked: preferencias.destaques, onchange: (e) => { preferencias.destaques = e.target.checked; salvarPreferencias(); atualizarSobreposicao(); } }), " Destacar campos que faltam preencher"));
   }
