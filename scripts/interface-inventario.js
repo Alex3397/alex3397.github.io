@@ -229,7 +229,7 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
   let arrastando = null;
   let arrastandoChao = null;
   let versaoLeitura = 0;
-  const motorChao = chaoFicha.criar({ token: () => sessionStorage.getItem("fichas-github-token-sessao") });
+  const motorChao = chaoFicha.criar({ token: () => localStorage.getItem("fichas-github-token-sessao") });
   let itensChao = [];
   let ocupacaoChao = false;
   let versaoChao = 0;
@@ -1456,7 +1456,7 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
       atualizarChao();
       temporizadorChao = setInterval(() => {
         try {
-          const intervalo = sessionStorage.getItem("fichas-github-token-sessao") ? 20000 : 120000;
+          const intervalo = localStorage.getItem("fichas-github-token-sessao") ? 20000 : 120000;
           if (Date.now() - ultimaConsultaChao >= intervalo) atualizarChao();
         } catch (erro) {
           obter(".status-chao-inventario").textContent = `Não foi possível acessar a sessão do GitHub: ${erro.message}`;

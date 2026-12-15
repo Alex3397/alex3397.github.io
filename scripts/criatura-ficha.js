@@ -31,7 +31,7 @@
   const medidor = document.createElement("canvas").getContext("2d");
   const parametros = new URLSearchParams(location.search);
   const idCriatura = parametros.get("id");
-  const repositorio = bestiarioRepositorio.criar({ token: () => sessionStorage.getItem(chaveToken) || "" });
+  const repositorio = bestiarioRepositorio.criar({ token: () => localStorage.getItem(chaveToken) || "" });
   let criaturas = [];
   let sha = null;
   let criaturaAtual = null;
@@ -506,7 +506,7 @@
       opcional("#status-token").textContent = "Informe um token do GitHub.";
       return;
     }
-    sessionStorage.setItem(chaveToken, credencial);
+    localStorage.setItem(chaveToken, credencial);
     opcional("#token-criatura").value = "";
     opcional("#status-token").textContent = "Token guardado nesta sessão.";
   });

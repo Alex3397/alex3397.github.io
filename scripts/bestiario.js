@@ -190,7 +190,7 @@ if (typeof document !== "undefined" && document.querySelector("#lista-criaturas"
   const atualizar = $("#atualizar-bestiario");
   let criaturas = [];
   let carregado = false;
-  const repositorio = bestiarioRepositorio.criar({ token: () => sessionStorage.getItem(chaveToken) || "" });
+  const repositorio = bestiarioRepositorio.criar({ token: () => localStorage.getItem(chaveToken) || "" });
 
   function renderizar() {
     const termo = busca.value.trim().toLocaleLowerCase("pt-BR");
@@ -247,7 +247,7 @@ if (typeof document !== "undefined" && document.querySelector("#lista-criaturas"
     try {
       const credencial = campoToken.value.trim();
       if (!credencial) throw new Error("Informe um token do GitHub.");
-      sessionStorage.setItem(chaveToken, credencial);
+      localStorage.setItem(chaveToken, credencial);
       campoToken.value = "";
       statusToken.textContent = "Token guardado nesta sessão.";
     } catch (erro) {

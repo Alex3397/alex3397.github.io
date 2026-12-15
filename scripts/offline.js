@@ -59,7 +59,7 @@
     };
     let token;
     try {
-      token = sessionStorage.getItem("fichas-github-token-sessao");
+      token = localStorage.getItem("fichas-github-token-sessao");
     } catch (erro) {
       porta.close();
       porta = null;

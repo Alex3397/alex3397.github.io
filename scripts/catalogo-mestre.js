@@ -376,13 +376,13 @@ if (typeof document !== "undefined") {
     try {
       const { resultado: item, imagem } = coletarCampos(catalogoMestre.modelos[tipo.value], camposNovo);
       catalogoMestre.validar(tipo.value, item, equipamentosFicha);
-      const credencial = tokenCriacao.value.trim() || campoToken.value.trim() || sessionStorage.getItem(chaveToken);
+      const credencial = tokenCriacao.value.trim() || campoToken.value.trim() || localStorage.getItem(chaveToken);
       if (!credencial) throw new Error("Informe um token do GitHub com permissão de escrita na configuração de publicação.");
       if (!confirm(`Criar "${item.nome}" em ${tipo.value} no repositório público?`)) {
         status.textContent = "Publicação cancelada.";
         return;
       }
-      sessionStorage.setItem(chaveToken, credencial);
+      localStorage.setItem(chaveToken, credencial);
       campoToken.value = "";
       tokenCriacao.value = "";
       status.textContent = "Publicando...";
@@ -488,9 +488,9 @@ if (typeof document !== "undefined") {
       const { grupo, item, caminho } = recursoDetalhes;
       const { resultado: atualizado, imagem } = coletarCampos(item, camposDetalhes);
       catalogoMestre.validar(grupo, atualizado, equipamentosFicha);
-      const credencial = tokenDetalhes.value.trim() || campoToken.value.trim() || sessionStorage.getItem(chaveToken);
+      const credencial = tokenDetalhes.value.trim() || campoToken.value.trim() || localStorage.getItem(chaveToken);
       if (!credencial) throw new Error("Informe um token do GitHub para salvar as alterações.");
-      sessionStorage.setItem(chaveToken, credencial);
+      localStorage.setItem(chaveToken, credencial);
       campoToken.value = "";
       tokenDetalhes.value = "";
       statusDetalhes.textContent = "Verificando e publicando...";
@@ -560,9 +560,9 @@ if (typeof document !== "undefined") {
     let removido = false;
     try {
       const { grupo, item, caminho } = recursoDetalhes;
-      const credencial = tokenDetalhes.value.trim() || campoToken.value.trim() || sessionStorage.getItem(chaveToken);
+      const credencial = tokenDetalhes.value.trim() || campoToken.value.trim() || localStorage.getItem(chaveToken);
       if (!credencial) throw new Error("Informe um token do GitHub para remover o recurso.");
-      sessionStorage.setItem(chaveToken, credencial);
+      localStorage.setItem(chaveToken, credencial);
       tokenDetalhes.value = campoToken.value = "";
       statusDetalhes.textContent = "Verificando o recurso no GitHub...";
       const motor = sincronizacaoFichas.criar({ token: () => credencial, locks: navigator.locks });
@@ -765,7 +765,7 @@ if (typeof document !== "undefined") {
     const tarefa = (async () => {
       const validar = grupo === "Itens" ? inventarioFicha.itemCatalogoValido
         : ["Habilidades", "Mochilas", "Rigs"].includes(grupo) ? validoGenerico : undefined;
-      const buscar = catalogoMestre.buscarCatalogo(fetch, campoToken.value.trim() || sessionStorage.getItem(chaveToken));
+      const buscar = catalogoMestre.buscarCatalogo(fetch, campoToken.value.trim() || localStorage.getItem(chaveToken));
       const itens = await equipamentosFicha.carregarCatalogo(tipoCatalogo, buscar, validar, { atualizar });
       const novos = itens.filter((item) => grupo !== "Rituais" || equipamentosFicha.origemCatalogo(item).startsWith("Rituais/"))
         .map((item) => ({ tipo: grupo, item, caminho: equipamentosFicha.origemCatalogo(item) }));
@@ -828,13 +828,13 @@ if (typeof document !== "undefined") {
     try {
       const itens = [...selecionados.values()];
       if (!itens.length) throw new Error("Selecione ao menos um item.");
-      const credencial = campoToken.value.trim() || sessionStorage.getItem(chaveToken);
+      const credencial = campoToken.value.trim() || localStorage.getItem(chaveToken);
       if (!credencial) throw new Error("Informe um token do GitHub com permissão de escrita.");
       if (!confirm(`Publicar ${itens.length} item(ns) no chão do repositório público?`)) {
         statusChao.textContent = "Publicação cancelada.";
         return;
       }
-      sessionStorage.setItem(chaveToken, credencial);
+      localStorage.setItem(chaveToken, credencial);
       campoToken.value = "";
       statusChao.textContent = "Publicando itens no chão...";
       await chaoFicha.criar({ token: () => credencial }).adicionar(itens);
@@ -857,7 +857,7 @@ if (typeof document !== "undefined") {
     listaDisputas.inert = true;
     statusDisputas.textContent = "Carregando itens do chão...";
     try {
-      const motor = chaoFicha.criar({ token: () => campoToken.value.trim() || sessionStorage.getItem(chaveToken) });
+      const motor = chaoFicha.criar({ token: () => campoToken.value.trim() || localStorage.getItem(chaveToken) });
       const { dados } = await motor.ler();
       if (geracao !== geracaoChao) return false;
       listaDisputas.replaceChildren();
@@ -913,10 +913,10 @@ if (typeof document !== "undefined") {
             listaDisputas.inert = true;
             atualizarDisputas.disabled = limparChao.disabled = true;
             try {
-              const credencial = campoToken.value.trim() || sessionStorage.getItem(chaveToken);
+              const credencial = campoToken.value.trim() || localStorage.getItem(chaveToken);
               if (!credencial) throw new Error("Informe um token do GitHub para decidir a disputa.");
               if (!confirm(`Escolher ${pessoa.nome} para receber ${entrada.item.nome}?`)) return;
-              sessionStorage.setItem(chaveToken, credencial);
+              localStorage.setItem(chaveToken, credencial);
               campoToken.value = "";
               await motor.decidir(entrada.id, pessoa.id);
               if (await carregarDisputas()) statusDisputas.textContent = `Escolha publicada para ${pessoa.nome}.`;
@@ -948,7 +948,7 @@ if (typeof document !== "undefined") {
     }
   }
   async function removerDoChao(entradas) {
-    const credencial = campoToken.value.trim() || sessionStorage.getItem(chaveToken);
+    const credencial = campoToken.value.trim() || localStorage.getItem(chaveToken);
     if (!credencial) {
       statusDisputas.textContent = "Informe um token do GitHub para remover itens do chão.";
       return;
@@ -958,7 +958,7 @@ if (typeof document !== "undefined") {
     listaDisputas.inert = true;
     atualizarDisputas.disabled = limparChao.disabled = true;
     try {
-      sessionStorage.setItem(chaveToken, credencial);
+      localStorage.setItem(chaveToken, credencial);
       campoToken.value = "";
       const resultado = await chaoFicha.criar({ token: () => credencial }).removerDisponiveis(entradas.map((entrada) => entrada.id));
       const recolhidos = resultado.itens.filter((entrada) => entrada.retirado && entradas.some((item) => item.id === entrada.id)).length;
@@ -984,7 +984,7 @@ if (typeof document !== "undefined") {
       return;
     }
     try {
-      sessionStorage.setItem(chaveToken, credencial);
+      localStorage.setItem(chaveToken, credencial);
     } catch (erro) {
       statusToken.textContent = `Não foi possível guardar o token nesta sessão: ${erro.message}`;
       return;
