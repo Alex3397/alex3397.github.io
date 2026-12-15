@@ -261,7 +261,20 @@
   },
   "furtividadeGuardados": [],
   "assimilacoes": {
-    "cartas": []
+    "cartas": [
+      {
+        "id": "imponente",
+        "niveis": [
+          1
+        ]
+      },
+      {
+        "id": "anfibia",
+        "niveis": [
+          1
+        ]
+      }
+    ]
   },
   "retrato": "imagens/personagens/amena-coracao-55007c495c79d44d857e5d7ad9d8f7f50f7f20bd3cfc58517abf127f3f3369de.png",
   "fundo": null,
