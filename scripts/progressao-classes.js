@@ -10,11 +10,7 @@ const progressaoClasses = (() => {
   let descricoesMarcos = regras.descricoesMarcos;
   let efeitosArquetipo = regras.efeitosArquetipo;
 
-  let remotas = {};
-  const api = "https://api.github.com/repos/Alex3397/alex3397.github.io/contents/rpg/progressao/personalizadas.json";
-
-  function definir(novasRegras, classes, personalizadas = {}) {
-    remotas = personalizadas;
+  function definir(novasRegras, classes) {
     regras = novasRegras;
     ({ arquetipos, efeitosArquetipo, descricoesMarcos } = regras);
     efeitos = regras.efeitosHabilidade;
@@ -29,8 +25,7 @@ const progressaoClasses = (() => {
       return resposta.json();
     };
     const [novasRegras, indice] = await Promise.all([ler("regras"), ler("indice")]);
-    const personalizadas = await ler("personalizadas").catch(() => ({}));
-    definir(novasRegras, await Promise.all(indice.classes.map(ler)), personalizadas);
+    definir(novasRegras, await Promise.all(indice.classes.map(ler)));
   }
 
   function normalizarClasse(nome) {
@@ -44,71 +39,7 @@ const progressaoClasses = (() => {
     return Object.prototype.hasOwnProperty.call(dados, chave) ? dados[chave] : null;
   }
 
-  const chaveArmazenamento = "progressaoPersonalizada";
-  const armazenamento = () => (typeof localStorage === "undefined" ? null : localStorage);
-
-  function locais() {
-    try {
-      const salvo = JSON.parse(armazenamento()?.getItem(chaveArmazenamento) || "{}");
-      return salvo && typeof salvo === "object" && !Array.isArray(salvo) ? salvo : {};
-    } catch {
-      return {};
-    }
-  }
-
-  // Alterações locais ainda não publicadas prevalecem sobre o que está no repositório.
-  const personalizacoes = () => ({ ...remotas, ...locais() });
-
-  function personalizacao(nome) {
-    const todas = personalizacoes();
-    const chave = normalizarClasse(nome);
-    return Object.prototype.hasOwnProperty.call(todas, chave) ? todas[chave] : null;
-  }
-
-  // Salvar null (ou algo vazio) restaura a progressão e o arquétipo padrão.
-  function personalizar(nome, valor) {
-    const todas = locais();
-    const chave = normalizarClasse(nome);
-    todas[chave] = valor && (valor.arquetipo || (valor.habilidades || []).length) ? valor : null;
-    armazenamento()?.setItem(chaveArmazenamento, JSON.stringify(todas));
-  }
-
-  // Grava (ou remove, se não houver personalização local) a entrada da classe/subclasse em personalizadas.json.
-  async function publicar(nome, token, buscar = fetch) {
-    if (!token) throw new Error("Conecte seu token do GitHub para publicar a progressão.");
-    const chave = normalizarClasse(nome);
-    const cabecalhos = { Accept: "application/vnd.github+json", Authorization: `Bearer ${token}`, "X-GitHub-Api-Version": "2022-11-28" };
-    const resposta = await buscar(`${api}?ref=master`, { cache: "no-store", headers: cabecalhos });
-    let sha;
-    let atual = {};
-    if (resposta.ok) {
-      const arquivo = await resposta.json();
-      sha = arquivo.sha;
-      const bytes = Uint8Array.from(atob(arquivo.content.replace(/\s/g, "")), (c) => c.charCodeAt(0));
-      atual = JSON.parse(new TextDecoder().decode(bytes));
-    } else if (resposta.status !== 404) {
-      throw new Error(`O GitHub respondeu HTTP ${resposta.status}. Confira a permissão de escrita no repositório.`);
-    }
-    const local = locais();
-    if (Object.prototype.hasOwnProperty.call(local, chave) && local[chave]) atual[chave] = local[chave];
-    else delete atual[chave];
-    const texto = new TextEncoder().encode(`${JSON.stringify(atual, null, 2)}\n`);
-    let binario = "";
-    texto.forEach((byte) => { binario += String.fromCharCode(byte); });
-    const envio = await buscar(api, {
-      method: "PUT",
-      headers: { ...cabecalhos, "Content-Type": "application/json" },
-      body: JSON.stringify({ message: "Atualizar rpg/progressao/personalizadas.json", content: btoa(binario), branch: "master", ...(sha ? { sha } : {}) })
-    });
-    if (!envio.ok) throw new Error(`O GitHub respondeu HTTP ${envio.status}. Confira a permissão de escrita no repositório.`);
-    remotas = atual;
-    delete local[chave];
-    armazenamento()?.setItem(chaveArmazenamento, JSON.stringify(local));
-  }
-
   function arquetipo(nome) {
-    const personalizada = personalizacao(nome);
-    if (personalizada && personalizada.arquetipo) return arquetipos[personalizada.arquetipo] ? personalizada.arquetipo : null;
     const chave = normalizarClasse(nome);
     const buscar = (termo) => Object.keys(arquetipos).find((tipo) => arquetipos[tipo].includes(termo));
     return buscar(chave) || buscar(chave.split(" ")[0]) || null;
@@ -120,19 +51,9 @@ const progressaoClasses = (() => {
   }
 
   function obter(nome, classe = nome, subclasse = "") {
-    const selecionados = focos(classe, subclasse);
-    const personalizada = personalizacao(nome);
-    if (personalizada && (personalizada.habilidades || []).length) {
-      return personalizada.habilidades.map((entrada) => ({
-        nome: entrada.nome,
-        marcos: [10, 20, 30, 40, 50, 60, 70, 80, 90, 100].map((marco) => [
-          marco,
-          [(entrada.marcos || {})[marco], ...selecionados.map((foco) => efeitosArquetipo[foco][marco])].filter(Boolean).join(" ")
-        ]).filter(([, texto]) => texto)
-      }));
-    }
     const entradas = registros(nome);
     if (!entradas) return null;
+    const selecionados = focos(classe, subclasse);
     return entradas.map((entrada) => ({
       ...entrada,
       marcos: [10, 20, 30, 40, 50, 60, 70, 80, 90, 100].map((marco) => [
@@ -198,13 +119,13 @@ const progressaoClasses = (() => {
     return resultado;
   }
 
-  return { obter, habilidade, arquetipo, definir, carregar, personalizacao, publicar, personalizar, arquetiposDisponiveis: () => Object.keys(arquetipos) };
+  return { obter, habilidade, arquetipo, definir, carregar };
 })();
 
 if (typeof module !== "undefined" && module.exports) {
   const fs = require("node:fs");
   const path = require("node:path");
   const ler = (arquivo) => JSON.parse(fs.readFileSync(path.join(__dirname, "..", "rpg", "progressao", `${arquivo}.json`), "utf8"));
-  progressaoClasses.definir(ler("regras"), ler("indice").classes.map(ler), ler("personalizadas"));
+  progressaoClasses.definir(ler("regras"), ler("indice").classes.map(ler));
   module.exports = progressaoClasses;
 }
