@@ -1538,11 +1538,11 @@
           },
           "bonusPericia": {
             "nome": "Atletismo",
-            "bonus": 2
+            "bonus": 6
           },
           "bonusAtributo": {
             "nome": "Físico",
-            "bonus": 2
+            "bonus": 6
           },
           "isCura": false,
           "persistente": true
