@@ -1,0 +1,44 @@
+{
+  "classe": "vigia",
+  "subclasses": [
+    {
+      "nome": "Olhar de Vigia",
+      "base": {
+        "custo": 1,
+        "isDano": false,
+        "isCura": false,
+        "bonusPericia": { "nome": "Percepção", "bonus": 2 },
+        "bonusAtributo": { "nome": "Mente", "bonus": 1 }
+      },
+      "marcos": [
+        [10, "Percepção e Mente +2 para detectar emboscadas.", { "bonusPericia": { "bonus": 2 }, "bonusAtributo": { "bonus": 2 } }],
+        [20, "Percepção e Mente +3; aliados próximos não são surpreendidos.", { "bonusPericia": { "bonus": 3 }, "bonusAtributo": { "bonus": 3 } }],
+        [30, "Enxerga normalmente na penumbra.", {}],
+        [40, "Percepção e Mente +4; revela criaturas ocultas em alcance curto.", { "bonusPericia": { "bonus": 4 }, "bonusAtributo": { "bonus": 4 } }],
+        [50, "Nenhum inimigo tem vantagem de furtividade contra o grupo.", {}]
+      ]
+    },
+    {
+      "nome": "Disparo de Cobertura",
+      "base": {
+        "custo": 2,
+        "isDano": true,
+        "isCura": false,
+        "quantidadeDadosDano": 1,
+        "quantidadeDadosCura": 0,
+        "tipoDados": "d8",
+        "bonusDano": 2,
+        "resistencia": { "teste": "Disciplina", "dificuldade": 12 },
+        "bonusPericia": { "nome": "Pontaria", "bonus": 2 },
+        "bonusAtributo": { "nome": "Mente", "bonus": 1 }
+      },
+      "marcos": [
+        [10, "Dano +4 e dificuldade 15 para resistir ao recuo.", { "bonusDano": 4, "resistencia": { "dificuldade": 15 } }],
+        [20, "2d8; Pontaria e Mente +2.", { "quantidadeDadosDano": 2, "bonusPericia": { "bonus": 2 }, "bonusAtributo": { "bonus": 2 } }],
+        [30, "Dados d10 e dificuldade 18; um aliado adjacente ganha +2 de Defesa.", { "tipoDados": "d10", "resistencia": { "dificuldade": 18 } }],
+        [40, "Dano +8; o alvo não pode avançar no próximo turno.", { "bonusDano": 8 }],
+        [50, "4d10 +12 de dano e dificuldade 20.", { "quantidadeDadosDano": 4, "bonusDano": 12, "resistencia": { "dificuldade": 20 } }]
+      ]
+    }
+  ]
+}

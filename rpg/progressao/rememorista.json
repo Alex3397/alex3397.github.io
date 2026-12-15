@@ -1,0 +1,82 @@
+{
+  "classe": "rememorista",
+  "subclasses": [
+    {
+      "nome": "Destilar Lembrança",
+      "base": {
+        "custo": 2,
+        "isDano": false,
+        "isCura": true,
+        "quantidadeDadosDano": 0,
+        "quantidadeDadosCura": 1,
+        "tipoDados": "d8",
+        "bonusCura": 2,
+        "bonusPericia": { "nome": "Disciplina", "bonus": 2 },
+        "bonusAtributo": { "nome": "Mente", "bonus": 2 }
+      },
+      "marcos": [
+        [10, "Cura +4; o frasco concede +3 no próximo teste mental.", { "bonusCura": 4 }],
+        [20, "2d8; Disciplina e Mente +3.", { "quantidadeDadosCura": 2, "bonusPericia": { "bonus": 3 }, "bonusAtributo": { "bonus": 3 } }],
+        [30, "Dados d10; até 3 frascos ativos.", { "tipoDados": "d10" }],
+        [40, "Cura +8; o frasco também remove uma condição mental.", { "bonusCura": 8 }],
+        [50, "4d10 +10 de cura; até 4 frascos ativos.", { "quantidadeDadosCura": 4, "bonusCura": 10 }]
+      ]
+    },
+    {
+      "nome": "Bálsamo de Ecos",
+      "base": {
+        "custo": 2,
+        "isDano": false,
+        "isCura": true,
+        "quantidadeDadosDano": 0,
+        "quantidadeDadosCura": 1,
+        "tipoDados": "d10",
+        "bonusCura": 4,
+        "bonusPericia": { "nome": "Medicina", "bonus": 2 },
+        "bonusAtributo": { "nome": "Mente", "bonus": 2 }
+      },
+      "marcos": [
+        [10, "Cura +6; remove também Envenenado.", { "bonusCura": 6 }],
+        [20, "2d10; Medicina e Mente +3.", { "quantidadeDadosCura": 2, "bonusPericia": { "bonus": 3 }, "bonusAtributo": { "bonus": 3 } }],
+        [30, "Dados d12; alcance curto.", { "tipoDados": "d12" }],
+        [40, "Cura +10; remove duas condições leves.", { "bonusCura": 10 }],
+        [50, "4d12 +14 de cura em até dois alvos próximos.", { "quantidadeDadosCura": 4, "bonusCura": 14 }]
+      ]
+    },
+    {
+      "nome": "Reação Nostálgica",
+      "base": {
+        "custo": 3,
+        "isDano": false,
+        "isCura": false,
+        "resistencia": { "teste": "Mente", "dificuldade": 12 },
+        "bonusPericia": { "nome": "Enganação", "bonus": 2 },
+        "bonusAtributo": { "nome": "Emoção", "bonus": 2 }
+      },
+      "marcos": [
+        [10, "Dificuldade 15; penalidade de -3 no ataque do inimigo.", { "resistencia": { "dificuldade": 15 } }],
+        [20, "Enganação e Emoção +3.", { "bonusPericia": { "bonus": 3 }, "bonusAtributo": { "bonus": 3 } }],
+        [30, "Dificuldade 18; protege também um aliado próximo.", { "resistencia": { "dificuldade": 18 } }],
+        [40, "O inimigo que errar fica Desorientado por 2 turnos.", {}],
+        [50, "Dificuldade 20; o custo cai em 1 PD.", { "resistencia": { "dificuldade": 20 }, "custo": 2 }]
+      ]
+    },
+    {
+      "nome": "Catálogo Vivo",
+      "base": {
+        "custo": 0,
+        "isDano": false,
+        "isCura": false,
+        "bonusPericia": { "nome": "Medicina, Bruxaria, Inspecionar", "bonus": 2 },
+        "bonusAtributo": { "nome": "Mente", "bonus": 2 }
+      },
+      "marcos": [
+        [10, "Também identifica o antídoto de venenos conhecidos.", {}],
+        [20, "As perícias e Mente ganham +3.", { "bonusPericia": { "bonus": 3 }, "bonusAtributo": { "bonus": 3 } }],
+        [30, "Identifica substâncias e itens místicos como ação livre.", {}],
+        [40, "Aliados próximos recebem metade do bônus.", {}],
+        [50, "As perícias e Mente ganham +5; revela a origem completa de qualquer item.", { "bonusPericia": { "bonus": 5 }, "bonusAtributo": { "bonus": 5 } }]
+      ]
+    }
+  ]
+}
