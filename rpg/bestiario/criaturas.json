@@ -424,7 +424,7 @@
     "nome": "Máscara Interrogadora",
     "nivel": 10,
     "descricao": "Uma máscara flutuante que imita vozes de testemunhas desaparecidas.",
-    "vida": 65,
+    "vida": 168,
     "armadura": 4,
     "atributos": {
       "fisico": 8,
