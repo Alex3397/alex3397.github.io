@@ -375,14 +375,16 @@
       {
         "id": "atenta",
         "niveis": [
-          1
+          1,
+          2
         ]
       },
       {
         "id": "fauna",
         "niveis": [
           1,
-          2
+          2,
+          3
         ]
       },
       {
@@ -410,7 +412,8 @@
         "id": "alto-reflexo",
         "niveis": [
           1,
-          2
+          2,
+          3
         ]
       },
       {
@@ -422,7 +425,8 @@
       {
         "id": "gisoles-vegetal",
         "niveis": [
-          1
+          1,
+          2
         ]
       },
       {
@@ -435,7 +439,8 @@
       {
         "id": "primata",
         "niveis": [
-          1
+          1,
+          2
         ]
       },
       {
@@ -447,7 +452,8 @@
       {
         "id": "girafa",
         "niveis": [
-          1
+          1,
+          2
         ]
       },
       {
