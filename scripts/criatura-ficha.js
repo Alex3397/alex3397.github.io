@@ -779,6 +779,16 @@
       <span><button type="button" class="botao-ficha rolar-selecionados-criatura">Rolar selecionados</button>
       <button type="button" class="botao-ficha cancelar-selecao-criatura">Cancelar</button></span>`;
     document.body.append(areaDados, painel, barra);
+    // Mantém os dados guardados de Furtividade acima da barra de seleção e do resultado da rolagem.
+    const atualizarDeslocamentoFurtividade = () => {
+      const altura = [barra, painel].reduce((maior, janela) => (janela.hidden ? maior : Math.max(maior, janela.offsetHeight + 8)), 0);
+      document.documentElement.style.setProperty("--deslocamento-furtividade", `${altura}px`);
+    };
+    const observadorJanelas = new ResizeObserver(atualizarDeslocamentoFurtividade);
+    [barra, painel].forEach((janela) => {
+      observadorJanelas.observe(janela);
+      new MutationObserver(atualizarDeslocamentoFurtividade).observe(janela, { attributes: true, attributeFilter: ["hidden"] });
+    });
     const contagem = barra.querySelector(".contagem-selecao-criatura");
     const botaoRolar = barra.querySelector(".rolar-selecionados-criatura");
     // A criatura vem do bestiário compartilhado; os dados guardados ficam neste navegador, por criatura.

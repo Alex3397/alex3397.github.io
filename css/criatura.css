@@ -389,6 +389,11 @@ body:not(.modo-edicao-criatura) .ficha-criatura .nome-personagem {
   display: none;
 }
 
+/* Os dados guardados de Furtividade sobem quando a barra ou o resultado da rolagem aparecem */
+body .dados-guardados-furtividade {
+  bottom: calc(12px + var(--deslocamento-furtividade, 0px));
+}
+
 .acoes-selecao-criatura .dica-selecao {
   flex: 1 1 100%;
   margin: 0;
