@@ -195,7 +195,24 @@
       progressaoClasses.personalizar(nome, { arquetipo: seletor.value, habilidades });
       salvarEPublicar();
     });
-    formulario.append(rotuloArquetipo, blocos, novo, acoes);
+    const sincronizar = criar("button", "Sincronizar com o GitHub", "menu-ficha-dialog-cancelar editor-progressao-sincronizar");
+    sincronizar.type = "button";
+    const estado = criar("p", "", "menu-ficha-dialog-status");
+    estado.setAttribute("role", "status");
+    sincronizar.addEventListener("click", async () => {
+      sincronizar.disabled = true;
+      estado.textContent = "Sincronizando...";
+      try {
+        const { publicadas } = await progressaoClasses.sincronizar(localStorage.getItem("fichas-github-token-sessao"));
+        editar();
+        const aviso = lista.querySelector(".menu-ficha-dialog-status");
+        aviso.textContent = publicadas ? "Sincronizado: alterações locais publicadas e dados do GitHub atualizados." : "Sincronizado: dados do GitHub atualizados.";
+      } catch (erro) {
+        estado.textContent = erro.message;
+        sincronizar.disabled = false;
+      }
+    });
+    formulario.append(rotuloArquetipo, blocos, novo, acoes, sincronizar, estado);
     lista.append(formulario);
   }
 

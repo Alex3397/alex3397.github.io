@@ -5041,3 +5041,7 @@
   outline: 2px solid #dfc06c;
   outline-offset: 2px;
 }
+
+.editor-progressao-sincronizar {
+  width: 100%;
+}
