@@ -4,12 +4,12 @@ const catalogo = require("./assimilacoes-catalogo.js");
 const arte = require("./assimilacoes-arte.js");
 const assimilacoes = require("./assimilacoes-ficha.js");
 
-test("o catálogo tem 39 cartas, 13 por tipo, vinte níveis e arte para todas", () => {
+test("o catálogo tem 39 cartas, 13 por tipo, cinco níveis e arte para todas", () => {
   assert.equal(catalogo.CARTAS.length, 39);
   for (const tipo of ["evolutiva", "adaptativa", "inoportuna"]) {
     assert.equal(catalogo.CARTAS.filter((carta) => carta.tipo === tipo).length, 13);
   }
-  assert.ok(catalogo.CARTAS.every((carta) => carta.niveis.length === 20 && carta.niveis.every(Boolean)));
+  assert.ok(catalogo.CARTAS.every((carta) => carta.niveis.length === 5 && carta.niveis.every(Boolean)));
   assert.ok(catalogo.CARTAS.every((carta) => arte.ilustracao(carta.id).includes("<")));
   assert.equal(new Set(catalogo.CARTAS.map((carta) => carta.id)).size, 39);
 });
@@ -18,7 +18,7 @@ test("valida o estado persistido", () => {
   assert.equal(assimilacoes.valido(undefined), true);
   assert.equal(assimilacoes.valido({ cartas: [{ id: catalogo.CARTAS[0].id, niveis: [1, 3] }] }), true);
   assert.equal(assimilacoes.valido({ cartas: [{ id: "inexistente", niveis: [] }] }), false);
-  assert.equal(assimilacoes.valido({ cartas: [{ id: catalogo.CARTAS[0].id, niveis: [21] }] }), false);
+  assert.equal(assimilacoes.valido({ cartas: [{ id: catalogo.CARTAS[0].id, niveis: [6] }] }), false);
   const carta = { id: catalogo.CARTAS[0].id, niveis: [] };
   assert.equal(assimilacoes.valido({ cartas: [carta, carta] }), false);
 });
@@ -37,8 +37,8 @@ test("cartas ganhas sobem um nível por vez até o máximo", () => {
   assert.deepEqual(estado.cartas[0].niveis, [1]);
   estado = assimilacoes.subirNivel(estado, id);
   assert.deepEqual(estado.cartas[0].niveis, [1, 2]);
-  for (let i = 0; i < 25; i += 1) estado = assimilacoes.subirNivel(estado, id);
-  assert.deepEqual(estado.cartas[0].niveis, Array.from({ length: 20 }, (_, i) => i + 1));
+  for (let i = 0; i < 6; i += 1) estado = assimilacoes.subirNivel(estado, id);
+  assert.deepEqual(estado.cartas[0].niveis, [1, 2, 3, 4, 5]);
   assert.throws(() => assimilacoes.subirNivel(assimilacoes.vazio(), id));
 });
 
@@ -78,7 +78,7 @@ test("a pilha usa todos os dados: todas as cartas, inclusive as Inoportunas, vã
   }
 });
 
-test("calcula bônus de perícias e Vida máxima a partir do nível mais alto das cartas", () => {
+test("calcula bônus de perícias, dados e Vida máxima a partir das cartas, ignorando as condicionais sem ativação", () => {
   const estado = { cartas: [
     { id: "vigorosa", niveis: [1, 2, 3] },
     { id: "desgastada", niveis: [1] },
@@ -86,19 +86,26 @@ test("calcula bônus de perícias e Vida máxima a partir do nível mais alto da
     { id: "silvestre", niveis: [1, 2] }
   ] };
   assert.deepEqual(assimilacoes.efeitos(estado), {
-    pericias: { vigor: 2, atletismo: 3, luta: 1, sobrevivencia: 2, furtividade: 2 },
-    dados: {},
+    pericias: { vigor: 4, atletismo: 6, luta: 2 },
+    dados: { vigor: 1, atletismo: 1 },
     vida: 60
   });
-  assert.deepEqual(assimilacoes.efeitos({ cartas: [{ id: "desgastada", niveis: [1, 2, 3, 4, 5] }] }),
-    { pericias: { vigor: -5, atletismo: -5 }, dados: { vigor: -1, atletismo: -1 }, vida: -60 });
+  const ativado = assimilacoes.efeitos(estado, ["silvestre"]);
+  assert.deepEqual([ativado.pericias.sobrevivencia, ativado.pericias.furtividade, ativado.dados.sobrevivencia], [4, 4, 1]);
 });
 
-test("bônus e penalidades de dado valem para as perícias do nível em que aparecem", () => {
+test("bônus e penalidades de dado acumulam por nível e valem para as perícias de cada nível", () => {
   assert.deepEqual(assimilacoes.efeitos({ cartas: [{ id: "astuta", niveis: [1] }] }).dados, {});
   assert.deepEqual(assimilacoes.efeitos({ cartas: [{ id: "astuta", niveis: [1, 2] }] }).dados, { intuicao: 1, inspecionar: 1 });
   assert.deepEqual(assimilacoes.efeitos({ cartas: [{ id: "insegura", niveis: [1, 2] }] }).dados, { carisma: -1, enganacao: -1 });
-  const marco = assimilacoes.efeitos({ cartas: [{ id: "astuta", niveis: Array.from({ length: 10 }, (_, i) => i + 1) }] });
-  assert.deepEqual(marco.dados, { intuicao: 2, inspecionar: 2 });
-  assert.equal(marco.pericias.intuicao, 10);
+  const maximo = assimilacoes.efeitos({ cartas: [{ id: "astuta", niveis: [1, 2, 3, 4, 5] }] });
+  assert.deepEqual(maximo.dados, { intuicao: 3, inspecionar: 3 });
+  assert.equal(maximo.pericias.intuicao, 10);
+});
+
+test("lista as cartas condicionais que citam as perícias da rolagem", () => {
+  const estado = { cartas: [{ id: "anfibia", niveis: [1] }, { id: "astuta", niveis: [1] }, { id: "silvestre", niveis: [1] }] };
+  assert.deepEqual(assimilacoes.condicionais(estado, ["furtividade"]).map((carta) => carta.id), ["anfibia", "silvestre"]);
+  assert.deepEqual(assimilacoes.condicionais(estado, ["intuicao"]), []);
+  assert.deepEqual(assimilacoes.condicionais(estado, ["atletismo"]).map((carta) => carta.id), ["anfibia"]);
 });

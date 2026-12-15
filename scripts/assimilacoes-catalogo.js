@@ -10,8 +10,8 @@ const assimilacoesCatalogo = (() => {
     CARTAS.length = 0;
     lista.forEach(({ tipo, cartas }) => {
       TIPOS[tipo.id] = tipo;
-      cartas.forEach(({ id, nome, niveis }, indice) => CARTAS.push({
-        id, nome, tipo: tipo.id, niveis,
+      cartas.forEach(({ id, nome, niveis, condicao }, indice) => CARTAS.push({
+        id, nome, tipo: tipo.id, niveis, condicao,
         valor: VALORES[indice],
         simbolo: tipo.simbolo,
         naipe: tipo.naipe,
