@@ -1400,20 +1400,20 @@
     "nivel": 5,
     "descricao": "Criatura pálida e esquelética de múltiplos membros com garras afiadas e cauda longa, envolta em uma aura rosada entre sigilos profanos. Move-se em silêncio e deixa o cheiro metálico de sangue e incenso queimado.",
     "fraqueza": "Luz intensa ou purificação sobre os sigilos ao redor enfraquece sua emboscada.",
-    "vida": 96,
+    "vida": 114,
     "armadura": 8,
     "atributos": {
-      "fisico": 8,
-      "mente": 8,
+      "fisico": 10,
+      "mente": 6,
       "emocao": 2
     },
     "pericias": {
       "acrobacia": 10,
       "aptidao": 2,
-      "atletismo": 10,
-      "bruxaria": 6,
+      "atletismo": 12,
+      "bruxaria": 2,
       "disciplina": 2,
-      "furtividade": 10,
+      "furtividade": 12,
       "intimidar": 2,
       "intuicao": 2,
       "luta": 12,
@@ -1474,12 +1474,12 @@
             "dificuldade": 14
           },
           "bonusPericia": {
-            "nome": "Bruxaria",
+            "nome": "Furtividade",
             "bonus": 6
           },
           "bonusAtributo": {
             "nome": "Mente",
-            "bonus": 4
+            "bonus": 6
           },
           "isDano": false,
           "isCura": false,
