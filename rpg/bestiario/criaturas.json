@@ -1501,16 +1501,16 @@
           "tipoDados": "d4",
           "quantidadeDadosDano": 1,
           "bonusCura": 0,
-          "bonusDano": 0,
+          "bonusDano": 2,
           "bonusArmadura": 0,
           "quantidadeDadosCura": 0,
           "bonusPericia": {
             "nome": "Luta",
-            "bonus": 0
+            "bonus": 6
           },
           "bonusAtributo": {
             "nome": "Físico",
-            "bonus": 0
+            "bonus": 6
           },
           "isCura": false,
           "persistente": false
