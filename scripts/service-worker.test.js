@@ -4,6 +4,9 @@ const fs = require("node:fs");
 const vm = require("node:vm");
 const path = require("node:path");
 
+const VERSAO_ATUAL = fs.readFileSync(path.join(__dirname, "..", "service-worker.js"), "utf8")
+  .match(/const VERSAO = "([^"]+)"/)[1];
+
 function ambiente() {
   const armazenados = new Map();
   const eventos = {};
@@ -150,7 +153,7 @@ test("instala mesmo quando o CSS repete URLs de fontes", async () => {
 
 test("busca imagens decorativas no cache antes da rede e baixa quando faltam", async () => {
   const a = ambiente();
-  const cache = await a.caches.open("site-v138");
+  const cache = await a.caches.open(VERSAO_ATUAL);
   const url = "https://site.test/rpg/imagens/rituais/otimizados/ritual-01.webp";
   await cache.put(url, new Response("imagem salva"));
   async function buscar(endereco) {
