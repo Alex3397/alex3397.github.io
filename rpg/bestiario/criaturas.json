@@ -1512,6 +1512,38 @@
           "isCura": false,
           "persistente": false
         }
+      },
+      {
+        "nome": "Investida caótica",
+        "custo": "",
+        "descricao": "Investe contra o alvo de forma errática, se tornando difícil de acertar.",
+        "detalhes": {
+          "isDano": true,
+          "nome": "Investida caótica",
+          "descricao": "Investe contra o alvo de forma errática, se tornando difícil de acertar.",
+          "quantidadeDadosDano": 3,
+          "tipoDados": "d8",
+          "quantidadeDadosCura": 0,
+          "bonusArmadura": 20,
+          "bonusDano": 5,
+          "bonusCura": 0,
+          "efeito": "Derrubado",
+          "duracao": "Indefinido",
+          "resistencia": {
+            "teste": "Vigor",
+            "dificuldade": 12
+          },
+          "bonusPericia": {
+            "nome": "Atletismo",
+            "bonus": 2
+          },
+          "bonusAtributo": {
+            "nome": "Físico",
+            "bonus": 2
+          },
+          "isCura": false,
+          "persistente": false
+        }
       }
     ],
     "imagem": "imagens/bestiario/rasga-selo.webp"
