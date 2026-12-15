@@ -494,7 +494,7 @@
     "nome": "Coruja de Vidro",
     "nivel": 5,
     "descricao": "Observa investigadores através de superfícies refletoras.",
-    "vida": 30,
+    "vida": 108,
     "armadura": 3,
     "atributos": {
       "fisico": 8,
