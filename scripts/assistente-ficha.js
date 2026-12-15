@@ -184,6 +184,7 @@ function criarAssistenteFicha({ formulario, botao, obterDados, aplicarDados, car
   }
 
   // ---------- Rascunho ----------
+  const clonar = (v) => (v === undefined ? v : JSON.parse(JSON.stringify(v)));
   function iniciarRascunho() {
     const dados = obterDados();
     const num = (obj) => Object.fromEntries(Object.entries(obj).map(([k, v]) => [k, Number(v) || 2]));
@@ -191,8 +192,9 @@ function criarAssistenteFicha({ formulario, botao, obterDados, aplicarDados, car
       nome: dados.identificacao.nome, nivel: Number(dados.identificacao.nivel) || 1,
       classe: dados.identificacao.classe, subclasse: dados.identificacao.subclasse,
       atributos: num(dados.atributos), pericias: num(dados.pericias),
-      habilidades: dados.habilidades.map((h) => ({ nome: h.nome, custo: h.custo, descricao: h.descricao, detalhes: h.detalhes, ativa: h.ativa, risco: "nenhum", tipo: "dano" })),
-      armas: [], rituais: []
+      habilidades: dados.habilidades.map((h) => ({ nome: h.nome, custo: h.custo, descricao: h.descricao, detalhes: clonar(h.detalhes), ativa: h.ativa, risco: "nenhum", tipo: "dano" })),
+      armas: clonar((dados.equipamentos && dados.equipamentos.armas) || []),
+      rituais: clonar((dados.equipamentos && dados.equipamentos.rituais) || [])
     };
   }
 
@@ -411,7 +413,7 @@ function criarAssistenteFicha({ formulario, botao, obterDados, aplicarDados, car
       pendentes.length
         ? el("div", { className: "assistente-pendencias" }, el("h3", { texto: "Ainda falta" }), el("ul", {}, pendentes.map((p) => el("li", { texto: p.mensagem }))))
         : el("p", { className: "assistente-saldo ok", texto: "Nada pendente." }),
-      el("p", { className: "assistente-nota", texto: "Ao aplicar, nome, classe, atributos, perícias, habilidades e equipamentos novos substituem/entram na ficha. Armas e rituais são somados aos existentes." }));
+      el("p", { className: "assistente-nota", texto: "Ao aplicar, nome, classe, atributos, perícias, habilidades e equipamentos novos substituem/entram na ficha. Habilidades, armas e rituais da ficha são importados para o assistente e substituídos pelo resultado." }));
   }
 
   const renderizadores = [passoInicio, passoIdentidade, passoAtributos, passoPericias, passoHabilidades, passoEquipamentos, passoRevisao];
@@ -477,8 +479,7 @@ function criarAssistenteFicha({ formulario, botao, obterDados, aplicarDados, car
     });
     if (!dados.habilidades.length) throw new Error("crie ao menos uma habilidade.");
     if ([...rascunho.armas, ...rascunho.rituais].some((item) => !String(item.nome || "").trim())) throw new Error("dê um nome a todas as armas e rituais.");
-    dados.equipamentos = { ...dados.equipamentos, armas: [...(dados.equipamentos.armas || []), ...rascunho.armas],
-      rituais: [...(dados.equipamentos.rituais || []), ...rascunho.rituais] };
+    dados.equipamentos = { ...dados.equipamentos, armas: rascunho.armas, rituais: rascunho.rituais };
     await aplicarDados(dados);
     limparRascunho();
     atualizarSobreposicao();
