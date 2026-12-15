@@ -35,8 +35,8 @@
     "vigor": "20"
   },
   "recursos": {
-    "vida-atual": "740",
-    "vida-maxima": "740",
+    "vida-atual": "780",
+    "vida-maxima": "780",
     "determinacao-atual": "760",
     "determinacao-maxima": "760",
     "defesa": "35"
@@ -394,7 +394,8 @@
         "id": "esguia",
         "niveis": [
           1,
-          2
+          2,
+          3
         ]
       },
       {
@@ -430,6 +431,36 @@
       },
       {
         "id": "primata",
+        "niveis": [
+          1
+        ]
+      },
+      {
+        "id": "flora",
+        "niveis": [
+          1
+        ]
+      },
+      {
+        "id": "girafa",
+        "niveis": [
+          1
+        ]
+      },
+      {
+        "id": "vigorosa",
+        "niveis": [
+          1
+        ]
+      },
+      {
+        "id": "imponente",
+        "niveis": [
+          1
+        ]
+      },
+      {
+        "id": "preguica",
         "niveis": [
           1
         ]
