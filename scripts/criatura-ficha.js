@@ -225,8 +225,33 @@
     nome.style.height = "auto";
     nome.style.height = `${nome.scrollHeight}px`;
   }
+  const camposTexto = () => formulario.querySelectorAll(".lista-habilidades .descricao-poder textarea, .descricao-criatura textarea");
+  function ajustarAlturaTextos() {
+    camposTexto().forEach((campo) => {
+      campo.style.height = "auto";
+      campo.style.height = `${campo.scrollHeight}px`;
+    });
+  }
+  // Procura a maior fonte em que habilidades, descrição e fraqueza ainda cabem na tela sem rolagem.
+  function ajustarTextos() {
+    if (editor || !camposTexto().length) return;
+    const raiz = document.documentElement;
+    const cabe = (fonte) => {
+      raiz.style.setProperty("--fonte-texto-criatura", `${fonte}px`);
+      ajustarAlturaTextos();
+      return raiz.scrollHeight <= window.innerHeight;
+    };
+    let baixo = 9;
+    let alto = 30;
+    while (alto - baixo > 0.25) {
+      const meio = (alto + baixo) / 2;
+      if (cabe(meio)) baixo = meio; else alto = meio;
+    }
+    cabe(baixo);
+  }
   function ajustarCampos() {
     ajustarNome();
+    ajustarTextos();
   }
   nome.addEventListener("input", ajustarNome);
 
@@ -244,6 +269,7 @@
     definirAnimacao(ligar);
   });
   window.addEventListener("resize", ajustarCampos);
+  if (window.ResizeObserver) new ResizeObserver(ajustarTextos).observe(barraAcoes);
   if (document.fonts?.ready) document.fonts.ready.then(ajustarCampos);
 
   const molduraFicha = $(".ficha-moldura");
