@@ -781,7 +781,19 @@
     document.body.append(areaDados, painel, barra);
     const contagem = barra.querySelector(".contagem-selecao-criatura");
     const botaoRolar = barra.querySelector(".rolar-selecionados-criatura");
-    const rolagem = criaturaRolagem.criar({ formulario, corpo, interfaceHabilidades, painel, resultado, areaDados, animacao: () => animar });
+    // A criatura vem do bestiário compartilhado; os dados guardados ficam neste navegador, por criatura.
+    const chaveFurtividade = `criatura-furtividade-${criaturaAtual.id}`;
+    const furtividade = furtividadeGuardados.criar({
+      raiz: document.body,
+      aoAlterar: () => {
+        try { localStorage.setItem(chaveFurtividade, JSON.stringify(furtividade.coletar())); } catch { /* sem armazenamento local os dados valem só nesta sessão */ }
+      }
+    });
+    try {
+      const salvos = JSON.parse(localStorage.getItem(chaveFurtividade) || "[]");
+      if (furtividadeGuardados.valido(salvos)) furtividade.carregar(salvos);
+    } catch { /* dados guardados ilegíveis são ignorados */ }
+    const rolagem = criaturaRolagem.criar({ formulario, corpo, interfaceHabilidades, painel, resultado, areaDados, animacao: () => animar, furtividade });
     const dadosDa = (dado) => dado.querySelector(".dado-valor");
 
     function destacarBonus() {

@@ -530,6 +530,9 @@
       ? progressaoFicha.calcularDano(nivelRolagem, grupos, 0)
       : null;
     const critico = Boolean(calculoAtaque && calculoAtaque.criticos.length);
+    const dadosFurtivos = calculoAtaque ? furtividade.consumirTodos() : [];
+    const bonusFurtivo = dadosFurtivos.reduce((soma, dado) => soma + dado.valor, 0);
+    const textoFurtivo = dadosFurtivos.length ? ` + ${bonusFurtivo} (Furtividade guardada: ${dadosFurtivos.map((dado) => dado.valor).join(" + ")})` : "";
     const calculo = cenas.length ? progressaoFicha.calcularRolagem(nivelRolagem, cenas, critico) : null;
     if (calculo) calculo.indices.forEach((indice) => {
       const item = lista.children[indice];
@@ -560,10 +563,10 @@
       atualizarTeste = (bonusRitual = []) => {
         const todosBonus = [...parcelasBonus, ...bonusRitual];
         const bonusTotal = todosBonus.reduce((soma, parcela) => soma + parcela.valor, 0);
-        resultadoTeste = calculo.total + bonusTotal * (critico ? 2 : 1);
+        resultadoTeste = calculo.total + bonusTotal * (critico ? 2 : 1) + bonusFurtivo;
         const parcelas = [`${calculo.soma} (dados)`, `${calculo.bonus} (passo d${maiorPasso})`,
           ...todosBonus.map((parcela) => `${parcela.valor} (${parcela.nome})`)];
-        total.operacao.textContent = `${critico ? `(${parcelas.join(" + ")}) × 2 (crítico)` : parcelas.join(" + ")} =`;
+        total.operacao.textContent = `${critico ? `(${parcelas.join(" + ")}) × 2 (crítico)` : parcelas.join(" + ")}${textoFurtivo} =`;
         total.valor.textContent = resultadoTeste;
         atualizadoresPoderes.forEach((atualizar) => atualizar());
       };
@@ -769,8 +772,8 @@
           + (configuracao.temDano ? descreverDados("Dano do equipamento", rolagens.dano, calculoDados, configuracao.bonusDano) : "")
           + (configuracao.temCura ? descreverDados("Cura do ritual", rolagens.cura, calculoCura, configuracao.bonusCura) : "");
         const ataqueTexto = `${dano.somaDados} (dados) + ${configuracao.bonusAtaque} (ataque) + ${dano.bonusNivel} (nível)`;
-        resultadoDano.operacao.textContent = `${dano.criticos.length ? `(${ataqueTexto}) × 2 (crítico)` : ataqueTexto} + ${calculoDados.total} (dados do equipamento) + ${configuracao.bonusDano} (bônus do equipamento)${parcelasDanoHabilidades.map((parcela) => ` + ${parcela}`).join("")} =`;
-        resultadoDano.valor.textContent = dano.total + calculoDados.total + configuracao.bonusDano + danoHabilidades;
+        resultadoDano.operacao.textContent = `${dano.criticos.length ? `(${ataqueTexto}) × 2 (crítico)` : ataqueTexto} + ${calculoDados.total} (dados do equipamento) + ${configuracao.bonusDano} (bônus do equipamento)${textoFurtivo}${parcelasDanoHabilidades.map((parcela) => ` + ${parcela}`).join("")} =`;
+        resultadoDano.valor.textContent = dano.total + calculoDados.total + configuracao.bonusDano + bonusFurtivo + danoHabilidades;
         const dadosCuraTexto = rolagens.cura.dados.map((dado) => dado.valor).join(" + ") || "0";
         resultadoCura.operacao.textContent = `${calculoCura.criticos.length ? `(${dadosCuraTexto}) × 2 (crítico)` : `(${dadosCuraTexto})`} + ${configuracao.bonusCura} (bônus fixo) =`;
         resultadoCura.valor.textContent = configuracao.temCura ? calculoCura.total + configuracao.bonusCura : "";
