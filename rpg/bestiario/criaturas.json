@@ -1397,24 +1397,24 @@
   {
     "id": "rasga-selo",
     "nome": "Rasga-Selo",
-    "nivel": 5,
+    "nivel": 1,
     "descricao": "Criatura pálida e esquelética de múltiplos membros com garras afiadas e cauda longa, envolta em uma aura rosada entre sigilos profanos. Move-se em silêncio e deixa o cheiro metálico de sangue e incenso queimado.",
     "fraqueza": "Luz intensa ou purificação sobre os sigilos ao redor enfraquece sua emboscada.",
-    "vida": 52,
+    "vida": 42,
     "armadura": 8,
     "atributos": {
-      "fisico": 12,
-      "mente": 6,
-      "emocao": 4
+      "fisico": 2,
+      "mente": 2,
+      "emocao": 2
     },
     "pericias": {
-      "acrobacia": 12,
-      "atletismo": 12,
-      "bruxaria": 8,
-      "furtividade": 10,
-      "luta": 10,
+      "acrobacia": 2,
+      "atletismo": 2,
+      "bruxaria": 2,
+      "furtividade": 2,
+      "luta": 2,
       "pontaria": 2,
-      "vigor": 12
+      "vigor": 2
     },
     "habilidades": [
       {
