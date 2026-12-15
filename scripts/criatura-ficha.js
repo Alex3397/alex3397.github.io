@@ -157,65 +157,111 @@
   }
   ["nivel", "fisico", "vigor"].forEach((campo) => ["input", "change"].forEach((tipo) => formulario.elements[campo].addEventListener(tipo, atualizarVida)));
 
-  // Ao subir de nível, a edição libera pontos para aumentar atributos e perícias (+2 por ponto), como na ficha de personagem.
+  // Pontos por nível: 1 de atributo a cada 2 níveis e 3 de perícia por nível. O saldo é relativo
+  // ao que a criatura já tem; saldo negativo (ao diminuir o nível) exige devolver pontos.
+  const pontosDoNivel = (nivel) => ({ atributos: Math.floor(nivel / 2), pericias: 3 * nivel });
+  let progressaoCriatura = { reiniciar() {} };
   function ativarProgressao() {
     const painel = $(".painel-progressao");
     if (!editor || !painel) return;
     const resumo = painel.querySelector(".resumo-progressao");
-    const botaoNivel = painel.querySelector(".subir-nivel");
+    const aviso = painel.querySelector(".aviso-progressao");
+    const botaoSubir = painel.querySelector(".subir-nivel");
+    const botaoDiminuir = painel.querySelector(".diminuir-nivel");
+    const botaoRedistribuir = painel.querySelector(".redistribuir-pontos");
     const campos = [...formulario.querySelectorAll(".grade-atributos .dado-valor, .grade-pericias .dado-valor")];
-    const pontos = { atributos: 0, pericias: 0 };
     const nivelCampo = formulario.elements.nivel;
-    const totais = (nivel) => {
-      const base = (nomes) => Object.fromEntries(nomes.map((campo) => [campo, 2]));
-      const situacao = progressaoFicha.analisar(nivel, base(bestiarioRepositorio.atributos), base(bestiarioRepositorio.pericias));
-      return { atributos: situacao.atributos.total, pericias: situacao.pericias.total };
-    };
+    const pontos = { atributos: 0, pericias: 0 };
+    let nivelConfirmado = 1;
+    let modoReducao = false;
+    const nivelValido = (valor) => String(valor).trim() !== "" && Number.isSafeInteger(Number(valor)) && Number(valor) >= 1;
+
+    function mensagem(nome, saldo) {
+      return saldo < 0 ? `${nome}: reduza ${-saldo}` : `${nome}: ${saldo}`;
+    }
     function renderizar() {
-      const pendente = pontos.atributos > 0 || pontos.pericias > 0;
-      resumo.textContent = `Atributos: ${pontos.atributos} · Perícias: ${pontos.pericias}`;
-      painel.classList.toggle("tem-pontos", pendente);
+      const excesso = pontos.atributos < 0 || pontos.pericias < 0;
+      resumo.textContent = `${mensagem("Atributos", pontos.atributos)} · ${mensagem("Perícias", pontos.pericias)}`;
+      aviso.textContent = excesso ? "Reduza os valores destacados para ajustar ao nível."
+        : modoReducao ? "Use − para devolver pontos; depois selecione Alocar pontos." : "";
+      painel.classList.toggle("tem-pontos", pontos.atributos > 0 || pontos.pericias > 0);
+      painel.classList.toggle("tem-excesso", excesso);
+      botaoDiminuir.disabled = nivelConfirmado <= 1;
+      botaoRedistribuir.textContent = modoReducao ? "Alocar pontos" : "Redistribuir";
+      botaoRedistribuir.setAttribute("aria-pressed", String(modoReducao));
       campos.forEach((campo) => {
-        const atributo = Boolean(campo.closest(".grade-atributos"));
-        const controle = campo.closest(".atributo, .pericia").querySelector(".controle-progressao");
-        const disponivel = (atributo ? pontos.atributos : pontos.pericias) > 0 && Number(campo.value) < 20;
+        const grupo = campo.closest(".grade-atributos") ? "atributos" : "pericias";
+        const linha = campo.closest(".atributo, .pericia");
+        const controle = linha.querySelector(".controle-progressao");
+        const nome = campo.getAttribute("aria-label").replace(/^Valor de /, "");
+        const reduzir = pontos[grupo] < 0 || modoReducao;
+        const disponivel = reduzir ? Number(campo.value) > 2 : pontos[grupo] > 0 && Number(campo.value) < 20;
         controle.hidden = !disponivel;
-        campo.closest(".atributo, .pericia").classList.toggle("progressao-destacada", disponivel);
+        controle.textContent = reduzir ? "−" : "+";
+        controle.dataset.direcao = reduzir ? "-2" : "2";
+        controle.setAttribute("aria-label", `${reduzir ? "Reduzir" : "Aumentar"} ${nome}`);
+        linha.classList.toggle("progressao-destacada", disponivel);
       });
     }
+    function aplicarNivel(novo) {
+      const antes = pontosDoNivel(nivelConfirmado);
+      const depois = pontosDoNivel(novo);
+      pontos.atributos += depois.atributos - antes.atributos;
+      pontos.pericias += depois.pericias - antes.pericias;
+      nivelConfirmado = novo;
+      nivelCampo.value = novo;
+      nivelCampo.dispatchEvent(new Event("input", { bubbles: true }));
+      if (pontos.atributos !== 0 || pontos.pericias !== 0) painel.open = true;
+      renderizar();
+    }
     campos.forEach((campo) => {
-      const linha = campo.closest(".atributo, .pericia");
       const controle = document.createElement("button");
       controle.type = "button";
       controle.className = "controle-progressao";
       controle.hidden = true;
-      controle.textContent = "+";
-      controle.setAttribute("aria-label", `Aumentar ${campo.getAttribute("aria-label").replace(/^Valor de /, "")}`);
-      linha.append(controle);
+      campo.closest(".atributo, .pericia").append(controle);
       controle.addEventListener("click", (evento) => {
         evento.preventDefault();
         evento.stopPropagation();
         const grupo = campo.closest(".grade-atributos") ? "atributos" : "pericias";
-        if (pontos[grupo] <= 0 || Number(campo.value) >= 20) return;
-        campo.value = Number(campo.value) + 2;
+        const passo = Number(controle.dataset.direcao);
+        const valor = Number(campo.value) + passo;
+        if (valor < 2 || valor > 20 || (passo > 0 && pontos[grupo] <= 0)) return;
+        campo.value = valor;
         normalizarDado(campo);
         campo.dispatchEvent(new Event("input", { bubbles: true }));
-        pontos[grupo] -= 1;
+        pontos[grupo] -= passo / 2;
         renderizar();
       });
     });
-    botaoNivel.addEventListener("click", () => {
-      const atual = Number(nivelCampo.value);
-      if (!Number.isSafeInteger(atual) || atual < 1) return mostrar("O nível deve ser um número inteiro maior ou igual a 1.", "erro");
-      const antes = totais(atual);
-      const depois = totais(atual + 1);
-      pontos.atributos += depois.atributos - antes.atributos;
-      pontos.pericias += depois.pericias - antes.pericias;
-      nivelCampo.value = atual + 1;
-      nivelCampo.dispatchEvent(new Event("input", { bubbles: true }));
-      painel.open = true;
+    botaoSubir.addEventListener("click", () => {
+      if (!nivelValido(nivelCampo.value)) return mostrar("O nível deve ser um número inteiro maior ou igual a 1.", "erro");
+      aplicarNivel(nivelConfirmado + 1);
+    });
+    botaoDiminuir.addEventListener("click", () => {
+      if (nivelConfirmado <= 1) return;
+      if (!confirm(`Diminuir o nível de ${nivelConfirmado} para ${nivelConfirmado - 1}? Ajuste os pontos excedentes manualmente.`)) return;
+      aplicarNivel(nivelConfirmado - 1);
+    });
+    botaoRedistribuir.addEventListener("click", () => {
+      modoReducao = !modoReducao;
       renderizar();
     });
+    nivelCampo.addEventListener("change", () => {
+      if (!nivelValido(nivelCampo.value)) {
+        nivelCampo.value = nivelConfirmado;
+        return mostrar("O nível deve ser um número inteiro maior ou igual a 1.", "erro");
+      }
+      aplicarNivel(Number(nivelCampo.value));
+    });
+    progressaoCriatura = {
+      reiniciar() {
+        nivelConfirmado = nivelValido(nivelCampo.value) ? Number(nivelCampo.value) : 1;
+        pontos.atributos = pontos.pericias = 0;
+        modoReducao = false;
+        renderizar();
+      }
+    };
     renderizar();
   }
 
@@ -509,6 +555,7 @@
     atualizarImagem();
     atualizarAura();
     atualizarVida();
+    progressaoCriatura.reiniciar();
     ajustarCampos();
     document.title = `${criatura.nome || "Criatura"} | Bestiário`;
   }
