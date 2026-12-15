@@ -1,5 +1,5 @@
 const furtividadeGuardados = (() => {
-  const LIMITE = 4;
+  const LIMITE = 6;
 
   function dadoValido(dado) {
     return dado !== null && typeof dado === "object" && !Array.isArray(dado)
