@@ -88,7 +88,7 @@ test("calcula bônus de perícias, dados e Vida máxima a partir das cartas, ign
   assert.deepEqual(assimilacoes.efeitos(estado), {
     pericias: { vigor: 4, atletismo: 6, luta: 2 },
     dados: { vigor: 1, atletismo: 1 },
-    vida: 60
+    vida: 120
   });
   const ativado = assimilacoes.efeitos(estado, ["silvestre"]);
   assert.deepEqual([ativado.pericias.sobrevivencia, ativado.pericias.furtividade, ativado.dados.sobrevivencia], [4, 4, 1]);

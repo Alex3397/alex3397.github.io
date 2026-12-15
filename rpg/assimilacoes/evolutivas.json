@@ -13,7 +13,7 @@
       "niveis": [
         "+2 em Intuição e Inspecionar.",
         "+4 em Intuição e Inspecionar; ao investigar ou ler intenções, pode rolar +1 dado e descartar o menor.",
-        "+6 em Intuição e Inspecionar; reduz em 1 o custo de PD para analisar fraquezas ou pistas.",
+        "+6 em Intuição e Inspecionar; reduz em 2 o custo de PD para analisar fraquezas ou pistas.",
         "+8 em Intuição e Inspecionar; em testes de Intuição ou Inspecionar, soma Mente como bônus extra na jogada; +1 dado nessas perícias.",
         "+10 em Intuição e Inspecionar; antecipa ações hostis na cena, ganhando iniciativa/vantagem tática automática e podendo refazer 1 falha crítica por cena; +1 dado nessas perícias."
       ]
@@ -36,19 +36,19 @@
         "+2 em Percepção e Intuição.",
         "+4 em Percepção e Intuição; não pode ser surpreendida facilmente e detecta emboscadas com +1 dado.",
         "+6 em Percepção e Intuição; percebe detalhes ocultos e alterações no ambiente sem exigir teste simples.",
-        "+8 em Percepção e Intuição; soma Mente em testes de Percepção e concede +1 de bônus de acerto/leitura para aliados na cena; +1 dado nessas perícias.",
-        "+10 em Percepção e Intuição; sentidos aguçados ao extremo revelam alvos invisíveis/ocultos e garantem +2 em testes de reação e investigação; +1 dado nessas perícias."
+        "+8 em Percepção e Intuição; soma Mente em testes de Percepção e concede +2 de bônus de acerto/leitura para aliados na cena; +1 dado nessas perícias.",
+        "+10 em Percepção e Intuição; sentidos aguçados ao extremo revelam alvos invisíveis/ocultos e garantem +4 em testes de reação e investigação; +1 dado nessas perícias."
       ]
     },
     {
       "id": "vigorosa",
       "nome": "Vigorosa",
       "niveis": [
-        "+2 em Vigor e Atletismo, além de +20 de Vida máxima.",
-        "+4 em Vigor e Atletismo, e +40 de Vida máxima; resiste melhor a fadiga e exaustão; +1 dado nessas perícias.",
-        "+6 em Vigor e Atletismo, e +60 de Vida máxima; recupera +10 de Vida extra ao descansar ou receber cura.",
-        "+8 em Vigor e Atletismo, e +80 de Vida máxima; soma Físico em testes de Vigor e Atletismo; +1 dado nessas perícias.",
-        "+10 em Vigor e Atletismo, e +100 de Vida máxima; ignora penalidades de cansaço/ferimento grave e pode continuar agindo mesmo com Vida zerada até o fim do turno; +1 dado nessas perícias."
+        "+2 em Vigor e Atletismo, além de +40 de Vida máxima.",
+        "+4 em Vigor e Atletismo, e +80 de Vida máxima; resiste melhor a fadiga e exaustão; +1 dado nessas perícias.",
+        "+6 em Vigor e Atletismo, e +120 de Vida máxima; recupera +20 de Vida extra ao descansar ou receber cura.",
+        "+8 em Vigor e Atletismo, e +160 de Vida máxima; soma Físico em testes de Vigor e Atletismo; +1 dado nessas perícias.",
+        "+10 em Vigor e Atletismo, e +200 de Vida máxima; ignora penalidades de cansaço/ferimento grave e pode continuar agindo mesmo com Vida zerada até o fim do turno; +1 dado nessas perícias."
       ]
     },
     {
@@ -67,9 +67,9 @@
       "id": "pujante",
       "nome": "Pujante",
       "niveis": [
-        "+2 em Atletismo e Luta; +1 de bônus de dano físico corpo a corpo.",
-        "+4 em Atletismo e Luta; +2 de bônus de dano corpo a corpo e +1 dado em testes de força/impacto.",
-        "+6 em Atletismo e Luta; +3 de bônus de dano corpo a corpo e derruba/empurra alvos médios com mais facilidade.",
+        "+2 em Atletismo e Luta; +2 de bônus de dano físico corpo a corpo.",
+        "+4 em Atletismo e Luta; +4 de bônus de dano corpo a corpo e +1 dado em testes de força/impacto.",
+        "+6 em Atletismo e Luta; +6 de bônus de dano corpo a corpo e derruba/empurra alvos médios com mais facilidade.",
         "+8 em Atletismo e Luta; soma Físico ao dano de ataques físicos e em testes de Atletismo e Luta; +1 dado nessas perícias.",
         "+10 em Atletismo e Luta; golpes físicos causam impacto devastador, quebram barreiras/defesas e podem atingir múltiplos alvos próximos; +1 dado nessas perícias."
       ]

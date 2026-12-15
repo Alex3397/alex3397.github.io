@@ -11,11 +11,11 @@
       "id": "anatomica",
       "nome": "Anatômica",
       "niveis": [
-        "+2 em Vigor e Luta; adaptações corporais leves aumentam sua resistência física (+15 de Vida).",
-        "+4 em Vigor e Luta, e +30 de Vida; ganha +1 dado em testes físicos de esforço ou combate próximo.",
-        "+6 em Vigor e Luta, e +45 de Vida; reduz em 1 o dano físico recebido de ataques diretos.",
-        "+8 em Vigor e Luta, e +60 de Vida; soma Físico em testes de Vigor e Luta; +1 dado nessas perícias.",
-        "+10 em Vigor e Luta, e +80 de Vida; corpo moldado para o combate permite ataques mais pesados e resistência superior a ferimentos; +1 dado nessas perícias."
+        "+2 em Vigor e Luta; adaptações corporais leves aumentam sua resistência física (+30 de Vida).",
+        "+4 em Vigor e Luta, e +60 de Vida; ganha +1 dado em testes físicos de esforço ou combate próximo.",
+        "+6 em Vigor e Luta, e +90 de Vida; reduz em 2 o dano físico recebido de ataques diretos.",
+        "+8 em Vigor e Luta, e +120 de Vida; soma Físico em testes de Vigor e Luta; +1 dado nessas perícias.",
+        "+10 em Vigor e Luta, e +160 de Vida; corpo moldado para o combate permite ataques mais pesados e resistência superior a ferimentos; +1 dado nessas perícias."
       ]
     },
     {
@@ -24,7 +24,7 @@
       "niveis": [
         "+2 em Vigor e Disciplina; metabolismo mais eficiente contra frio, calor e fome.",
         "+4 em Vigor e Disciplina; ganha +1 dado para resistir a venenos, doenças, exaustão e ambientes extremos.",
-        "+6 em Vigor e Disciplina; recupera +15 de PD ou Vida extra em descansos/recuperações.",
+        "+6 em Vigor e Disciplina; recupera +30 de PD ou Vida extra em descansos/recuperações.",
         "+8 em Vigor e Disciplina; soma Físico ou Mente em testes de Vigor e Disciplina contra desgaste; +1 dado nessas perícias.",
         "+10 em Vigor e Disciplina; fisiologia otimizada permite sustentar esforços prolongados e anular 1 efeito negativo contínuo por cena; +1 dado nessas perícias."
       ]
@@ -45,11 +45,11 @@
       "id": "reptil",
       "nome": "Réptil",
       "niveis": [
-        "+2 em Vigor e Furtividade; pele reforçada concede +1 de redução de dano físico.",
-        "+4 em Vigor e Furtividade; +2 de redução de dano físico e +1 dado para se esgueirar ou esperar imóvel.",
-        "+6 em Vigor e Furtividade; +3 de redução de dano físico e alta resistência a variações bruscas de temperatura.",
+        "+2 em Vigor e Furtividade; pele reforçada concede +2 de redução de dano físico.",
+        "+4 em Vigor e Furtividade; +4 de redução de dano físico e +1 dado para se esgueirar ou esperar imóvel.",
+        "+6 em Vigor e Furtividade; +6 de redução de dano físico e alta resistência a variações bruscas de temperatura.",
         "+8 em Vigor e Furtividade; soma Físico à redução de dano/resistência em testes de Vigor e Furtividade; +1 dado nessas perícias.",
-        "+10 em Vigor e Furtividade; carapaça/pele reptiliana concede +5 de redução de dano e sangue-frio contra pânico ou intimidação; +1 dado nessas perícias."
+        "+10 em Vigor e Furtividade; carapaça/pele reptiliana concede +10 de redução de dano e sangue-frio contra pânico ou intimidação; +1 dado nessas perícias."
       ]
     },
     {
@@ -128,7 +128,7 @@
       "niveis": [
         "+2 em Percepção e Pontaria.",
         "+4 em Percepção e Pontaria; ganha +1 dado para mirar, avaliar distâncias e enxergar detalhes ao longe.",
-        "+6 em Percepção e Pontaria; ataques à distância ou de precisão ganham +2 de bônus de acerto/dano.",
+        "+6 em Percepção e Pontaria; ataques à distância ou de precisão ganham +4 de bônus de acerto/dano.",
         "+8 em Percepção e Pontaria; soma Mente ou Físico em testes de Percepção e Pontaria; +1 dado nessas perícias.",
         "+10 em Percepção e Pontaria; acuidade visual e precisão de rapina permitem acertar alvos distantes ou em movimento com margem mínima de erro; +1 dado nessas perícias."
       ]

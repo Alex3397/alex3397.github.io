@@ -12,7 +12,7 @@
       "nome": "Instável",
       "niveis": [
         "-2 em Disciplina; oscilações da mutação podem gerar pequenos lapsos de foco.",
-        "-4 em Disciplina; ao falhar em um teste de Disciplina, perde 1 PD extra; -1 dado nessas perícias.",
+        "-4 em Disciplina; ao falhar em um teste de Disciplina, perde 2 PD extra; -1 dado nessas perícias.",
         "-6 em Disciplina; sofre -1 dado ao tentar manter concentração ou resistir a efeitos mentais/emocionais.",
         "-8 em Disciplina; desconta Mente ou Emoção como penalidade em testes difíceis de Disciplina; -1 dado nessas perícias.",
         "-10 em Disciplina; instabilidade severa faz o controle oscilar constantemente, exigindo teste ou gasto de PD para evitar perder o turno/ação; -1 dado nessas perícias."
@@ -46,7 +46,7 @@
       "niveis": [
         "-2 em Disciplina e Furtividade; dificuldade para ficar parada ou aguardar sem agir.",
         "-4 em Disciplina e Furtividade; ganha -1 dado em testes de espera, emboscada ou autocontrole.",
-        "-6 em Disciplina e Furtividade; a agitação constante dificulta o descanso pleno, reduzindo em 10 a recuperação de Vida ou PD.",
+        "-6 em Disciplina e Furtividade; a agitação constante dificulta o descanso pleno, reduzindo em 20 a recuperação de Vida ou PD.",
         "-8 em Disciplina e Furtividade; desconta Emoção ou Mente ao tentar conter impulsos em cenas tensas; -1 dado nessas perícias.",
         "-10 em Disciplina e Furtividade; inquietação extrema impede agir com cautela prolongada e pode forçar reações impulsivas na cena; -1 dado nessas perícias."
       ]
@@ -56,10 +56,10 @@
       "nome": "Desgastada",
       "niveis": [
         "-2 em Vigor e Atletismo; sensação de fadiga precoce.",
-        "-4 em Vigor e Atletismo, e -15 de Vida máxima; ganha -1 dado em esforços físicos prolongados.",
-        "-6 em Vigor e Atletismo, e -30 de Vida máxima; esforços físicos intensos custam 1 PD adicional.",
-        "-8 em Vigor e Atletismo, e -45 de Vida máxima; desconta Físico em testes de Vigor e Atletismo; -1 dado nessas perícias.",
-        "-10 em Vigor e Atletismo, e -60 de Vida máxima; desgaste corporal severo limita muito a resistência física e exige descanso redobrado; -1 dado nessas perícias."
+        "-4 em Vigor e Atletismo, e -30 de Vida máxima; ganha -1 dado em esforços físicos prolongados.",
+        "-6 em Vigor e Atletismo, e -60 de Vida máxima; esforços físicos intensos custam 2 PD adicionais.",
+        "-8 em Vigor e Atletismo, e -90 de Vida máxima; desconta Físico em testes de Vigor e Atletismo; -1 dado nessas perícias.",
+        "-10 em Vigor e Atletismo, e -120 de Vida máxima; desgaste corporal severo limita muito a resistência física e exige descanso redobrado; -1 dado nessas perícias."
       ]
     },
     {
@@ -78,9 +78,9 @@
       "nome": "Sensível",
       "niveis": [
         "-2 em Vigor; maior sensibilidade a dor, impactos e estímulos bruscos.",
-        "-4 em Vigor; sofre +1 de dano extra ao ser atingida por ataques físicos ou perigos ambientais; -1 dado nessas perícias.",
-        "-6 em Vigor; sofre +2 de dano extra e ganha -1 dado para resistir a dor ou ferimentos.",
-        "-8 em Vigor; sofre +3 de dano extra e desconta Físico em testes para suportar dano; -1 dado nessas perícias.",
+        "-4 em Vigor; sofre +2 de dano extra ao ser atingida por ataques físicos ou perigos ambientais; -1 dado nessas perícias.",
+        "-6 em Vigor; sofre +4 de dano extra e ganha -1 dado para resistir a dor ou ferimentos.",
+        "-8 em Vigor; sofre +6 de dano extra e desconta Físico em testes para suportar dano; -1 dado nessas perícias.",
         "-10 em Vigor; hipersensibilidade severa faz qualquer golpe ou impacto ser muito mais punitivo, exigindo cautela máxima; -1 dado nessas perícias."
       ]
     },
