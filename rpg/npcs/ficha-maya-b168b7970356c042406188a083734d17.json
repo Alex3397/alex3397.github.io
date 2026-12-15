@@ -37,7 +37,7 @@
   "recursos": {
     "vida-atual": "740",
     "vida-maxima": "740",
-    "determinacao-atual": "750",
+    "determinacao-atual": "748",
     "determinacao-maxima": "760",
     "defesa": "60"
   },
@@ -976,6 +976,10 @@
       "5660b7fd-4799-475f-bb66-ab977892d81e",
       "4cefc406-a9d6-4bf0-a081-7afcc0006e08"
     ]
+  },
+  "furtividadeGuardados": [],
+  "assimilacoes": {
+    "cartas": []
   },
   "retrato": "imagens/npcs/maya-v-lis-c-lum-6aded7d096a050222cd6b10e8982f6a81c32a7fba4c17e5fe0930865bdf4ea21.png",
   "fundo": null,
