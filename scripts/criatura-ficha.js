@@ -141,10 +141,19 @@
   botaoAdicionar.addEventListener("click", () => listaHabilidades.append(criarHabilidade()));
   botaoRemoverHabilidade.addEventListener("click", () => listaHabilidades.lastElementChild?.remove());
 
-  // A vida atual começa cheia e nunca passa da máxima; só a máxima é publicada.
-  $("[name=vida]").addEventListener("input", (evento) => {
-    if (Number(vidaAtual.value) > Number(evento.target.value) || vidaAtual.value === "") vidaAtual.value = evento.target.value;
-  });
+  // A vida máxima é calculada (físico, vigor e nível); a vida atual começa cheia e nunca passa da máxima.
+  const campoVida = $("[name=vida]");
+  function atualizarVida() {
+    const valor = (campo) => Number(formulario.elements[campo].value);
+    const nivel = valor("nivel");
+    if (!Number.isSafeInteger(nivel) || nivel < 1) return;
+    const vidaAnterior = Number(campoVida.value);
+    campoVida.value = bestiarioRepositorio.calcularVida(nivel, valor("fisico"), valor("vigor"));
+    campoVida.readOnly = true;
+    if (!Number.isFinite(Number(vidaAtual.value)) || vidaAtual.value === "" || Number(vidaAtual.value) > Number(campoVida.value)
+        || Number(vidaAtual.value) === vidaAnterior) vidaAtual.value = campoVida.value;
+  }
+  ["nivel", "fisico", "vigor"].forEach((campo) => ["input", "change"].forEach((tipo) => formulario.elements[campo].addEventListener(tipo, atualizarVida)));
 
   const barraAcoes = $(".barra-acoes-ficha");
   const toleranciaMovimento = 8;
@@ -422,7 +431,8 @@
     formulario.elements.nivel.value = criatura.nivel;
     formulario.elements.vida.value = criatura.vida;
     vidaAtual.value = criatura.vida;
-    formulario.elements.armadura.value = criatura.armadura;
+    // A leitura mostra a armadura com o bônus de nível; a edição guarda apenas a base.
+    formulario.elements.armadura.value = editor ? criatura.armadura : bestiarioRepositorio.calcularArmadura(criatura.armadura, criatura.nivel);
     descricao.value = criatura.descricao;
     fraqueza.value = criatura.fraqueza || "";
     for (const campo of [...bestiarioRepositorio.atributos, ...bestiarioRepositorio.pericias]) {
@@ -434,6 +444,7 @@
     poderes.forEach((poder, indice) => interfaceHabilidades.carregar(poder, criatura.habilidades[indice]));
     atualizarImagem();
     atualizarAura();
+    atualizarVida();
     ajustarCampos();
     document.title = `${criatura.nome || "Criatura"} | Bestiário`;
   }

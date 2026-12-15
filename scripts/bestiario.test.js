@@ -147,3 +147,10 @@ test("envia a imagem da criatura ao repositório, reaproveitando a versão exist
   assert.match(chamadas[1].url, /\/contents\/rpg\/imagens\/bestiario\/novo\.webp$/);
   await assert.rejects(repositorio.salvarImagem("../x.webp", "AAAA"), /inválida/);
 });
+
+test("calcula vida (3× a do jogador) e armadura por nível", () => {
+  assert.equal(bestiario.calcularVida(1, 4, 6), 3 * (3 * 4 + 2 * (6 + 2)));
+  assert.equal(bestiario.calcularVida(10, 4, 6), 3 * (4 * 4 + 3 * (6 + 2)));
+  assert.equal(bestiario.calcularArmadura(3, 4), 3);
+  assert.equal(bestiario.calcularArmadura(3, 20), 7);
+});
