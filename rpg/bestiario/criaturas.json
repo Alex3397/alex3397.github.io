@@ -1420,11 +1420,11 @@
       {
         "nome": "Dilacerar",
         "custo": "",
-        "descricao": "Ataque corpo a corpo com alcance curto; desfere um golpe rápido com garras e cauda, causando 1d8+3 de dano cortante.",
+        "descricao": "Ataque corpo a corpo com alcance curto; desfere um golpe rápido com garras e cauda.",
         "detalhes": {
           "isDano": true,
           "nome": "Dilacerar",
-          "descricao": "Ataque corpo a corpo com alcance curto; desfere um golpe rápido com garras e cauda, causando 1d8+3 de dano cortante.",
+          "descricao": "Ataque corpo a corpo com alcance curto; desfere um golpe rápido com garras e cauda.",
           "quantidadeDadosDano": 1,
           "tipoDados": "d8",
           "quantidadeDadosCura": 0,
@@ -1452,11 +1452,11 @@
       {
         "nome": "Emboscada sigilosa",
         "custo": "",
-        "descricao": "Um sigilo vermelho é criado no chão perto do alvo; ao ativá-lo, teletransporta-se até a marca em um lampejo oculto e ataca de surpresa, deixando o alvo Abalado por 1 turno caso falhe no teste de resistência.",
+        "descricao": "Um sigilo vermelho é criado no chão perto do alvo; ao ativá-lo, teletransporta-se até a marca em um lampejo oculto e ataca de surpresa.",
         "detalhes": {
           "quantidadeDadosDano": 0,
           "nome": "Emboscada sigilosa",
-          "descricao": "Um sigilo vermelho é criado no chão perto do alvo; ao ativá-lo, teletransporta-se até a marca em um lampejo oculto e ataca de surpresa, deixando o alvo Abalado por 1 turno caso falhe no teste de resistência.",
+          "descricao": "Um sigilo vermelho é criado no chão perto do alvo; ao ativá-lo, teletransporta-se até a marca em um lampejo oculto e ataca de surpresa.",
           "quantidadeDadosCura": 0,
           "tipoDados": "0",
           "bonusDano": 10,
@@ -1484,11 +1484,11 @@
       {
         "nome": "Tagomizer",
         "custo": "",
-        "descricao": "Golpe varrido em alcance curto que busca derrubar o alvo; se falhar no teste de resistência, cai no chão por 1 turno.",
+        "descricao": "Golpe varrido em alcance curto que busca derrubar o alvo.",
         "detalhes": {
           "isDano": true,
           "nome": "Tagomizer",
-          "descricao": "Golpe varrido em alcance curto que busca derrubar o alvo; se falhar no teste de resistência, cai no chão por 1 turno.",
+          "descricao": "Golpe varrido em alcance curto que busca derrubar o alvo.",
           "resistencia": {
             "teste": "Vigor ou acrobacia. Jogador pode decidir.",
             "dificuldade": 12
