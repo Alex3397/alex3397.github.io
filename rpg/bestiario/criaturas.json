@@ -459,7 +459,7 @@
     "nome": "Cartógrafo Cego",
     "nivel": 20,
     "descricao": "Desenha passagens invisíveis e troca portas de lugar em sua mente.",
-    "vida": 130,
+    "vida": 240,
     "armadura": 5,
     "atributos": {
       "fisico": 8,
