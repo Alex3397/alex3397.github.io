@@ -634,7 +634,7 @@
     "nome": "Motor da Tempestade",
     "nivel": 20,
     "descricao": "Um núcleo elétrico cercado por peças que orbitam desordenadamente.",
-    "vida": 145,
+    "vida": 294,
     "armadura": 5,
     "atributos": {
       "fisico": 10,
