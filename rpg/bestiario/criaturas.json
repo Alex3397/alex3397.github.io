@@ -1434,7 +1434,7 @@
           "tipoDados": "d8",
           "quantidadeDadosCura": 0,
           "bonusArmadura": 0,
-          "bonusDano": 0,
+          "bonusDano": 2,
           "bonusCura": 0,
           "efeito": "Nenhum",
           "duracao": "Instantânea",
@@ -1444,11 +1444,11 @@
           },
           "bonusPericia": {
             "nome": "Luta",
-            "bonus": 0
+            "bonus": 2
           },
           "bonusAtributo": {
             "nome": "Físico",
-            "bonus": 0
+            "bonus": 2
           },
           "isCura": false,
           "persistente": false
@@ -1547,7 +1547,7 @@
             "bonus": 2
           },
           "isCura": false,
-          "persistente": false
+          "persistente": true
         }
       }
     ],
