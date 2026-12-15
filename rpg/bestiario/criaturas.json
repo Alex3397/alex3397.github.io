@@ -319,7 +319,7 @@
     "nome": "Mariposa do Crepúsculo",
     "nivel": 10,
     "descricao": "Uma criatura alada cujas asas deixam trilhas de poeira envelhecida.",
-    "vida": 60,
+    "vida": 168,
     "armadura": 4,
     "atributos": {
       "fisico": 8,
