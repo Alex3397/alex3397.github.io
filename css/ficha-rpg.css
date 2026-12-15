@@ -827,6 +827,16 @@
   grid-template-columns: max-content 24px max-content;
 }
 
+.ficha-pagina :is(.pericia, .atributo).progressao-destacada {
+  grid-auto-flow: column;
+  grid-template-rows: auto;
+  grid-auto-columns: max-content;
+}
+
+.ficha-pagina :is(.pericia, .atributo).progressao-destacada > .controle-progressao {
+  flex-shrink: 0;
+}
+
 .atributo.progressao-destacada .texto-atributo {
   grid-column: 3;
   grid-row: 1;
