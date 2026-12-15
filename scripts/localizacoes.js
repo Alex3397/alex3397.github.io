@@ -176,7 +176,7 @@ if (typeof document !== "undefined") {
     try {
       const imagemSelecionada = arquivo.files[0];
       localizacoes.validarArquivo(imagemSelecionada);
-      const credencial = campoToken.value.trim() || sessionStorage.getItem(chaveToken) || "";
+      const credencial = campoToken.value.trim() || localStorage.getItem(chaveToken) || "";
       if (!credencial) throw new Error("Informe um token do GitHub com permissão de escrita.");
       const url = URL.createObjectURL(imagemSelecionada);
       try {
@@ -189,7 +189,7 @@ if (typeof document !== "undefined") {
       } finally {
         URL.revokeObjectURL(url);
       }
-      sessionStorage.setItem(chaveToken, credencial);
+      localStorage.setItem(chaveToken, credencial);
       campoToken.value = "";
       await localizacoes.publicar(imagemSelecionada, credencial);
       arquivo.value = "";

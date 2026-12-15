@@ -51,7 +51,7 @@ function criarInterfaceSincronizacao({ acoes, chave, disponivel, salvar, validar
   dialogoToken.setAttribute("aria-labelledby", "titulo-conectar-github");
   dialogoToken.innerHTML = `<form class="menu-ficha-dialog-conteudo">
     <h2 id="titulo-conectar-github">Conectar ao GitHub</h2>
-    <p>Use seu próprio token com permissão de leitura e escrita de conteúdo neste repositório. Ele pode alterar todo o repositório e fica apenas nesta sessão do navegador. As fichas e imagens publicadas serão públicas.</p>
+    <p>Use seu próprio token com permissão de leitura e escrita de conteúdo neste repositório. Ele pode alterar todo o repositório e fica salvo neste dispositivo (localStorage) até ser trocado ou desconectado. As fichas e imagens publicadas serão públicas.</p>
     <label for="token-sincronizacao">Token do GitHub</label>
     <input id="token-sincronizacao" type="password" autocomplete="off" required>
     <div class="menu-ficha-dialog-acoes">
@@ -91,7 +91,7 @@ function criarInterfaceSincronizacao({ acoes, chave, disponivel, salvar, validar
 
   function token() {
     try {
-      return sessionStorage.getItem(chaveToken);
+      return localStorage.getItem(chaveToken);
     } catch (erro) {
       mostrarStatus(`Não foi possível acessar a sessão do GitHub: ${erro.message}`, "erro");
       return null;
@@ -262,7 +262,7 @@ function criarInterfaceSincronizacao({ acoes, chave, disponivel, salvar, validar
     const valor = entradaToken.value.trim();
     if (!valor) return;
     try {
-      sessionStorage.setItem(chaveToken, valor);
+      localStorage.setItem(chaveToken, valor);
       dialogoToken.close();
       atualizarBotoes();
       if (await salvar()) {
@@ -285,7 +285,7 @@ function criarInterfaceSincronizacao({ acoes, chave, disponivel, salvar, validar
   });
   desconectar.addEventListener("click", () => {
     try {
-      sessionStorage.removeItem(chaveToken);
+      localStorage.removeItem(chaveToken);
       atualizarBotoes();
       mostrarStatus("GitHub desconectado. Uma requisição já iniciada pode terminar; as fichas permanecem neste navegador.", "info");
     } catch (erro) {
