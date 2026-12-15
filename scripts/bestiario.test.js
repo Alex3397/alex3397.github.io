@@ -63,13 +63,16 @@ test("normaliza criaturas antigas e gera IDs por nome sem colisões", () => {
 
 test("valida a ficha da criatura: nível, PV e armadura manuais, perícias reduzidas e habilidades", () => {
   const base = inicial[0];
-  assert.deepEqual(Object.keys(base.pericias), bestiario.pericias);
-  assert.equal(bestiario.pericias.length, 7);
+  assert.ok(Object.keys(base.pericias).every((nome) => bestiario.pericias.includes(nome)));
+  assert.equal(bestiario.pericias.length, 20);
+  assert.doesNotThrow(() => bestiario.validar([{ ...base, pericias: { luta: 4 } }]));
+  assert.doesNotThrow(() => bestiario.validar([{ ...base, pericias: {} }]));
   const invalidar = (alteracao) => assert.throws(() => bestiario.validar([{ ...base, ...alteracao }]), /inválida/);
   invalidar({ nivel: 0 });
   invalidar({ vida: -1 });
   invalidar({ armadura: 1.5 });
-  invalidar({ pericias: { ...base.pericias, intimidar: 4 } });
+  invalidar({ pericias: { ...base.pericias, nadar: 4 } });
+  invalidar({ pericias: { ...base.pericias, luta: 5 } });
   invalidar({ atributos: { ...base.atributos, fisico: 5 } });
   invalidar({ habilidades: [{ nome: "", custo: "", descricao: "" }] });
   invalidar({ habilidades: [{ nome: "Sopro", custo: "", descricao: "", detalhes: "texto" }] });
