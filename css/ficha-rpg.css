@@ -2049,9 +2049,9 @@
 .ficha-jogavel .habilidade-selecionada::before {
   position: absolute;
   z-index: -1;
-  inset: -3px;
-  background: linear-gradient(135deg, rgba(var(--tema-principal, 75, 235, 230), 0.65), rgba(var(--tema-secundario, 75, 235, 230), 0.65));
-  filter: blur(12px);
+  inset: -6px;
+  background: linear-gradient(135deg, rgba(var(--tema-principal, 75, 235, 230), 1), rgba(var(--tema-secundario, 75, 235, 230), 1));
+  filter: blur(14px) brightness(1.3);
   content: "";
   pointer-events: none;
 }
@@ -4882,4 +4882,37 @@
 .pericia:has(input[name="disciplina"]) .nome-pericia::after {
   content: " ✦";
   font-size: 0.7em;
+}
+
+/* Dados extras ou removidos por Assimilações */
+.dado-valor.dado-assimilacao-bonus { filter: drop-shadow(0 0 2px #7dffb0) drop-shadow(0 0 6px #4caf7d) drop-shadow(0 0 12px #4caf7d); }
+.dado-valor.dado-assimilacao-penalidade { filter: drop-shadow(0 0 2px #ff8a84) drop-shadow(0 0 6px #e0463f) drop-shadow(0 0 12px #e0463f); }
+
+.lista-condicoes-assimilacao {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lista-condicoes-assimilacao label {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 10px;
+  padding: 10px;
+  border: 1px solid rgba(223, 192, 108, 0.35);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.lista-condicoes-assimilacao input {
+  grid-row: 1 / span 3;
+  align-self: center;
+  width: 20px;
+  height: 20px;
+}
+
+.lista-condicoes-assimilacao small {
+  opacity: 0.75;
 }

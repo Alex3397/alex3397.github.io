@@ -438,7 +438,60 @@
     });
   }
 
-  function jogar(botoes, habilidades = []) {
+  const normalizarNome = (nome) => nome.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  let dialogoAssimilacoes;
+  let listaCondicoes;
+  function prepararDialogoAssimilacoes() {
+    if (dialogoAssimilacoes) return;
+    dialogoAssimilacoes = document.createElement("dialog");
+    dialogoAssimilacoes.className = "menu-ficha-dialog dialogo-condicoes-assimilacao";
+    dialogoAssimilacoes.setAttribute("aria-labelledby", "titulo-condicoes-assimilacao");
+    dialogoAssimilacoes.innerHTML = '<form method="dialog" class="menu-ficha-dialog-conteudo"><button type="button" class="menu-ficha-dialog-fechar" aria-label="Cancelar rolagem">×</button><h2 id="titulo-condicoes-assimilacao">Assimilações para esta rolagem</h2><p class="menu-ficha-dialog-descricao">Marque as mutações cujas condições estão satisfeitas; seus bônus e dados entram na rolagem.</p><ul class="lista-condicoes-assimilacao"></ul><div class="menu-ficha-dialog-acoes"><button type="submit" value="jogar" class="menu-ficha-dialog-confirmar">Jogar dados</button></div></form>';
+    document.body.append(dialogoAssimilacoes);
+    listaCondicoes = dialogoAssimilacoes.querySelector("ul");
+    dialogoAssimilacoes.querySelector(".menu-ficha-dialog-fechar").addEventListener("click", () => dialogoAssimilacoes.close("cancelar"));
+    dialogoAssimilacoes.addEventListener("click", (evento) => {
+      if (evento.target === dialogoAssimilacoes) dialogoAssimilacoes.close("cancelar");
+    });
+  }
+
+  // Mutações com condição de uso (ex.: estar na água) só entram na rolagem se o jogador confirmar que a condição vale.
+  function escolherAssimilacoes(candidatas, aoConfirmar) {
+    prepararDialogoAssimilacoes();
+    listaCondicoes.replaceChildren(...candidatas.map((carta, indice) => {
+      const item = document.createElement("li");
+      const rotulo = document.createElement("label");
+      const caixa = document.createElement("input");
+      caixa.type = "checkbox";
+      caixa.value = carta.id;
+      caixa.id = `condicao-assimilacao-${indice}`;
+      const titulo = document.createElement("strong");
+      titulo.textContent = `${carta.nome} (nível ${carta.nivel})`;
+      const condicao = document.createElement("span");
+      condicao.textContent = `Condição: ${carta.condicao}`;
+      const efeito = document.createElement("small");
+      efeito.textContent = carta.texto;
+      rotulo.append(caixa, titulo, condicao, efeito);
+      item.append(rotulo);
+      return item;
+    }));
+    dialogoAssimilacoes.addEventListener("close", () => {
+      if (dialogoAssimilacoes.returnValue !== "jogar") return;
+      aoConfirmar([...listaCondicoes.querySelectorAll("input:checked")].map((caixa) => caixa.value));
+    }, { once: true });
+    dialogoAssimilacoes.returnValue = "";
+    dialogoAssimilacoes.showModal();
+  }
+
+  function jogar(botoes, habilidades = [], ativas = null, aoJogar = () => {}) {
+    if (ativas === null && !botoes.some(valorNpcOculto) && !habilidades.some(habilidadeNpcOculta)) {
+      const candidatas = assimilacoesFicha.condicionais(assimilacoes.coletar(), botoes.map((botao) => normalizarNome(botao.dataset.nome)));
+      if (candidatas.length) {
+        escolherAssimilacoes(candidatas, (ids) => { if (jogar(botoes, habilidades, ids)) aoJogar(); });
+        return "pendente";
+      }
+    }
+
     // A lógica de regras calcula os resultados; os canvases apenas apresentam os números já sorteados.
     if (botoes.some(valorNpcOculto) || habilidades.some(habilidadeNpcOculta)) {
       mostrarErro("Revele os valores selecionados do NPC antes de fazer a rolagem.");
@@ -465,11 +518,13 @@
     try {
       const carga = inventario.coletar();
       const armaduras = equipamentos.coletar();
-      const efeitosAssimilacoes = assimilacoesFicha.efeitos(assimilacoes.coletar());
+      const efeitosAssimilacoes = assimilacoesFicha.efeitos(assimilacoes.coletar(), ativas || []);
       dados.forEach((dado) => {
         dado.lados = inventarioFicha.dadoComPenalidade(dado.lados, dado.nome, carga, armaduras);
         dado.bonusArmadura = inventarioFicha.bonusArmadura(dado.nome, armaduras, carga.rig);
-        dado.bonusAssimilacao = efeitosAssimilacoes.pericias[dado.nome.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()] || 0;
+        const chave = dado.nome.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+        dado.bonusAssimilacao = efeitosAssimilacoes.pericias[chave] || 0;
+        dado.dadosAssimilacao = efeitosAssimilacoes.dados[chave] || 0;
       });
     } catch (erro) {
       mostrarErro(`Não foi possível aplicar a carga do inventário: ${erro.message}`);
@@ -507,7 +562,7 @@
     const nivelRolagem = Number(nivelPersonagem.value);
 
     dados.forEach((dado, grupo) => {
-      const quantidade = progressaoFicha.quantidadeDados(dado.lados);
+      const quantidade = Math.max(1, progressaoFicha.quantidadeDados(dado.lados) + dado.dadosAssimilacao);
       for (let indice = 1; indice <= quantidade; indice += 1) {
         const valor = Math.floor(Math.random() * dado.lados) + 1;
         const item = document.createElement("li");
@@ -516,8 +571,8 @@
         canvas.height = 120;
         canvas.setAttribute("aria-hidden", "true");
         const texto = document.createElement("span");
-        const descricao = dado.lados === 2 ? "moeda" : `${quantidade}d${dado.lados}, dado ${indice}/${quantidade}`;
-        texto.textContent = `${dado.nome} (${descricao}): ${valor}`;
+        const descricao = dado.lados === 2 && quantidade === 1 ? "moeda" : `${quantidade}d${dado.lados}, dado ${indice}/${quantidade}`;
+        texto.textContent = `${dado.nome} (${descricao}${dado.dadosAssimilacao ? `, ${dado.dadosAssimilacao > 0 ? "+" : ""}${dado.dadosAssimilacao} dado(s) de Assimilações` : ""}): ${valor}`;
         item.append(canvas, texto);
         if (dado.nome === "Furtividade") tornarGuardavel(item, dado.lados, valor);
         lista.append(item);
@@ -934,7 +989,12 @@
     if ([...habilidadesSelecionadas].some((habilidade) => consultasHabilidades.has(habilidade))) return;
     const dados = [...selecionados];
     const habilidades = [...habilidadesSelecionadas];
-    if (jogar(dados, habilidades)) {
+    const jogou = jogar(dados, habilidades, null, () => {
+      limparSelecao();
+      statusSelecao.textContent = "Dados e habilidades selecionados jogados.";
+    });
+    if (jogou === "pendente") return;
+    if (jogou) {
       limparSelecao();
       statusSelecao.textContent = "Dados e habilidades selecionados jogados.";
     } else {

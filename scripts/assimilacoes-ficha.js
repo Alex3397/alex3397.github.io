@@ -49,24 +49,52 @@ const assimilacoesFicha = (() => {
   const NOMES_BONUS = ["acrobacia", "animais", "aptidao", "atletismo", "bruxaria", "carisma", "crime", "disciplina", "enganacao", "furtividade",
     "inspecionar", "intimidar", "intuicao", "luta", "medicina", "metalurgia", "percepcao", "pontaria", "sobrevivencia", "vigor"];
 
-  // Lê o bônus (ou penalidade) numérico escrito no texto do nível mais alto de cada carta: "+N em Perícia e Perícia" e "±N de Vida".
-  function efeitos(estado) {
-    const resultado = { pericias: {}, vida: 0 };
+  const sinal = (texto) => (texto === "-" ? -1 : 1);
+  const periciasDoTexto = (segmento) => NOMES_BONUS.filter((nome) => new RegExp(`\\b${nome}\\b`).test(normalizar(segmento)));
+
+  // Cartas com condição de uso (ex.: estar na água) só entram nas perícias e dados quando ativadas na rolagem; a Vida vale sempre.
+  const textoMaximo = (possuida, carta) => carta.niveis[nivelMaximo(possuida) - 1];
+
+  // Cartas condicionais do personagem que citam alguma das perícias (nomes normalizados) no nível mais alto.
+  function condicionais(estado, pericias) {
+    if (!estado || !Array.isArray(estado.cartas)) return [];
+    return estado.cartas.flatMap((possuida) => {
+      const carta = catalogo.porId(possuida.id);
+      const cabecalho = carta && carta.condicao && /^[+-]\d+ em ([^;,.]+)/.exec(textoMaximo(possuida, carta) || "");
+      if (!cabecalho || !periciasDoTexto(cabecalho[1]).some((nome) => pericias.includes(nome))) return [];
+      return [{ id: carta.id, nome: carta.nome, condicao: carta.condicao, nivel: nivelMaximo(possuida), texto: textoMaximo(possuida, carta) }];
+    });
+  }
+
+  // Lê o bônus (ou penalidade) numérico do texto do nível mais alto de cada carta ("+N em Perícia e Perícia" e "±N de Vida")
+  // e os "±N dado(s)" de todos os níveis desbloqueados, que valem para as perícias citadas no início de cada nível.
+  function efeitos(estado, ativas = []) {
+    const resultado = { pericias: {}, dados: {}, vida: 0 };
     if (!estado || !Array.isArray(estado.cartas)) return resultado;
     estado.cartas.forEach((possuida) => {
       const carta = catalogo.porId(possuida.id);
-      const texto = carta && carta.niveis[nivelMaximo(possuida) - 1];
+      if (!carta) return;
+      const maximo = nivelMaximo(possuida);
+      const texto = carta.niveis[maximo - 1];
       if (!texto) return;
+      const vida = /([+-])(\d+) de Vida(?: máxima)?(?!\p{L})/u.exec(texto);
+      if (vida) resultado.vida += Number(vida[2]) * sinal(vida[1]);
+      if (carta.condicao && !ativas.includes(carta.id)) return;
       const pericias = /^([+-])(\d+) em ([^;,.]+)/.exec(texto);
       if (pericias) {
-        const valor = Number(pericias[2]) * (pericias[1] === "-" ? -1 : 1);
-        const segmento = normalizar(pericias[3]);
-        NOMES_BONUS.filter((nome) => new RegExp(`\\b${nome}\\b`).test(segmento)).forEach((nome) => {
+        const valor = Number(pericias[2]) * sinal(pericias[1]);
+        periciasDoTexto(pericias[3]).forEach((nome) => {
           resultado.pericias[nome] = (resultado.pericias[nome] || 0) + valor;
         });
       }
-      const vida = /([+-])(\d+) de Vida(?: máxima)?(?!\p{L})/u.exec(texto);
-      if (vida) resultado.vida += Number(vida[2]) * (vida[1] === "-" ? -1 : 1);
+      carta.niveis.slice(0, maximo).forEach((nivelTexto) => {
+        const cabecalho = /^[+-]\d+ em ([^;,.]+)/.exec(nivelTexto);
+        const dado = /([+-])(\d+) dados?(?!\p{L})/u.exec(nivelTexto);
+        if (!cabecalho || !dado) return;
+        periciasDoTexto(cabecalho[1]).forEach((nome) => {
+          resultado.dados[nome] = (resultado.dados[nome] || 0) + Number(dado[2]) * sinal(dado[1]);
+        });
+      });
     });
     return resultado;
   }
@@ -618,7 +646,7 @@ const assimilacoesFicha = (() => {
     };
   }
 
-  return { NIVEIS, efeitos, vazio, valido, adicionar, remover, subirNivel, limiarAtingido, classificarDado, rolarTeste, montarPilha, criar };
+  return { NIVEIS, efeitos, condicionais, periciasDoTexto, vazio, valido, adicionar, remover, subirNivel, limiarAtingido, classificarDado, rolarTeste, montarPilha, criar };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = assimilacoesFicha;

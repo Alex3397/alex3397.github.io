@@ -7,7 +7,7 @@
   <link rel="icon" type="image/svg+xml" href="../favicons/rpg/favicon.svg">
   <title>Ficha de Personagem Jogável | RPG</title>
   <link rel="stylesheet" href="../css/styles.css?v=18">
-  <link rel="stylesheet" href="../css/ficha-rpg.css?v=112">
+  <link rel="stylesheet" href="../css/ficha-rpg.css?v=116">
   <link rel="stylesheet" href="../css/assimilacoes.css?v=7">
   <link rel="stylesheet" href="../css/inventario-ficha.css?v=20">
   <link rel="manifest" href="../manifest.webmanifest">
@@ -285,9 +285,9 @@
   <script src="../scripts/simbolos-popups.js?v=13"></script>
   <script src="../scripts/habilidades-ficha.js?v=19"></script>
   <script src="../scripts/furtividade-guardados.js?v=2"></script>
-  <script src="../scripts/assimilacoes-catalogo.js?v=2"></script>
+  <script src="../scripts/assimilacoes-catalogo.js?v=4"></script>
   <script src="../scripts/assimilacoes-arte.js?v=1"></script>
-  <script src="../scripts/assimilacoes-ficha.js?v=10"></script>
+  <script src="../scripts/assimilacoes-ficha.js?v=12"></script>
   <script src="../scripts/equipamentos-ficha.js?v=28"></script>
   <script src="../scripts/inventario-ficha.js?v=13"></script>
   <script src="../scripts/interface-inventario.js?v=21"></script>
@@ -305,13 +305,20 @@
       direito: ["Inspecionar", "Intimidar", "Intuição", "Luta", "Medicina", "Metalurgia", "Percepção", "Pontaria", "Sobrevivência", "Vigor"]
     };
 
+    let dadosAssimilacao = () => ({});
+
     function atualizarValorDado(botao) {
       const valorInformado = Number(botao.value) || 2;
       const valor = Math.min(20, Math.max(2, Math.round((valorInformado - 2) / 2) * 2 + 2));
       botao.value = valor;
       botao.textContent = valor;
-      const descricao = valor === 2 ? "moeda" : `${progressaoFicha.quantidadeDados(valor)}d${valor}`;
+      const extra = dadosAssimilacao()[botao.name] || 0;
+      const quantidade = Math.max(1, progressaoFicha.quantidadeDados(valor) + extra);
+      const descricao = valor === 2 && quantidade === 1 ? "moeda" : `${quantidade}d${valor}`;
       botao.setAttribute("aria-label", `Jogar ${botao.dataset.nome}, ${descricao}`);
+      botao.title = extra ? `${descricao} (${extra > 0 ? "+" : ""}${extra} dado(s) de Assimilações)` : "";
+      botao.classList.toggle("dado-assimilacao-bonus", extra > 0);
+      botao.classList.toggle("dado-assimilacao-penalidade", extra < 0);
       botao.closest(".dado-pericia").dataset.lados = valor;
     }
 
@@ -935,6 +942,7 @@
       inventario.carregar(dados.inventario);
       furtividade.carregar(dados.furtividadeGuardados);
       assimilacoes.carregar(dados.assimilacoes);
+      atualizarDadosAssimilacao();
       atualizarPreviewRetrato(dados.retrato);
       fundo.atualizar(dados.fundo);
       indicadoresEstado.atualizar();
@@ -1109,7 +1117,7 @@
       raiz: document.body,
       atual: formFicha.querySelector('[name="determinacao-atual"]'),
       maximo: formFicha.querySelector('[name="determinacao-maxima"]'),
-      aoAlterar: () => { progressao.recalcularRecursos(); agendarSalvamentoFicha(); },
+      aoAlterar: () => { progressao.recalcularRecursos(); atualizarDadosAssimilacao(); agendarSalvamentoFicha(); },
       carregada: () => fichaCarregada,
       fontes: () => ["emocao", "aptidao"].map((nome) => {
         const botao = formFicha.querySelector(`[name="${nome}"]`);
@@ -1121,6 +1129,11 @@
         return preferencia ? preferencia === "ativada" : !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       }
     });
+
+    dadosAssimilacao = () => assimilacoesFicha.efeitos(assimilacoes.coletar()).dados;
+    function atualizarDadosAssimilacao() {
+      formFicha.querySelectorAll(".dado-valor").forEach(atualizarValorDado);
+    }
 
     formFicha.addEventListener("input", agendarSalvamentoFicha);
     formFicha.addEventListener("change", agendarSalvamentoFicha);
@@ -1392,7 +1405,7 @@
   <script src="../scripts/dado-3d.js?v=15"></script>
   <script src="../scripts/visualizacao-progressao.js?v=4"></script>
   <script src="../scripts/ajuda-caracteristicas.js?v=2"></script>
-  <script src="../scripts/rolagem-dados.js?v=33"></script>
+  <script src="../scripts/rolagem-dados.js?v=35"></script>
   <script src="../scripts/voltar.js?v=2"></script>
   <script src="../scripts/offline.js?v=4"></script>
 </body>
