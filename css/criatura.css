@@ -212,15 +212,15 @@ body:not(.modo-edicao-criatura) .ficha-criatura .cartao-ficha :is(input, textare
   box-sizing: border-box;
   height: auto;
   min-height: 0;
-  max-height: clamp(68px, calc(var(--altura-base-ficha) * 0.08), 150px);
-  padding: 7px 12px;
-  overflow-y: auto;
+  max-height: none;
+  padding: 4px 10px;
+  overflow-y: hidden;
   field-sizing: content;
   resize: none;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  font-size: calc(17px * var(--escala-habilidade, 1));
-  line-height: 1.45;
+  font-size: calc(13px * var(--escala-habilidade, 1));
+  line-height: 1.3;
 }
 
 .ficha-criatura .nome-personagem {
@@ -245,9 +245,9 @@ body:not(.modo-edicao-criatura) .ficha-criatura .cartao-ficha :is(input, textare
 .ficha-criatura .descricao-criatura textarea {
   min-height: 0;
   field-sizing: content;
-  max-height: clamp(48px, calc(var(--altura-base-ficha) * 0.1), 100px);
+  max-height: none;
   padding: 5px 8px;
-  overflow-y: auto;
+  overflow-y: hidden;
   font-size: clamp(13px, calc(var(--altura-base-ficha) * 0.02), 17px);
   line-height: 1.25;
   resize: none;
@@ -377,4 +377,11 @@ body:not(.modo-edicao-criatura) .ficha-criatura .cartao-ficha :is(.acionar-dado-
 /* A animação de ameaça sobrescreveria o filtro de vida baixa do retrato. */
 .ficha-criatura .cartao-ficha[data-estado-vida] .preview-retrato {
   animation: none;
+}
+
+.criaturas-sem-animacao .ficha-criatura,
+.criaturas-sem-animacao .ficha-criatura *,
+.criaturas-sem-animacao .ficha-criatura *::before,
+.criaturas-sem-animacao .ficha-criatura *::after {
+  animation: none !important;
 }

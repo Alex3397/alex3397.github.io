@@ -229,6 +229,20 @@
     ajustarNome();
   }
   nome.addEventListener("input", ajustarNome);
+
+  const botaoAnimacao = $(".alternar-animacao");
+  function definirAnimacao(ligada) {
+    document.body.classList.toggle("criaturas-sem-animacao", !ligada);
+    if (!botaoAnimacao) return;
+    botaoAnimacao.setAttribute("aria-pressed", String(ligada));
+    botaoAnimacao.textContent = ligada ? "Animação: ligada" : "Animação: desligada";
+  }
+  definirAnimacao(localStorage.getItem("criatura-animacao") !== "desligada");
+  botaoAnimacao?.addEventListener("click", () => {
+    const ligar = botaoAnimacao.getAttribute("aria-pressed") !== "true";
+    localStorage.setItem("criatura-animacao", ligar ? "ligada" : "desligada");
+    definirAnimacao(ligar);
+  });
   window.addEventListener("resize", ajustarCampos);
   if (document.fonts?.ready) document.fonts.ready.then(ajustarCampos);
 
