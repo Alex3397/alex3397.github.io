@@ -381,7 +381,8 @@
       {
         "id": "fauna",
         "niveis": [
-          1
+          1,
+          2
         ]
       },
       {
@@ -395,7 +396,8 @@
         "niveis": [
           1,
           2,
-          3
+          3,
+          4
         ]
       },
       {
@@ -458,7 +460,8 @@
         "id": "imponente",
         "niveis": [
           1,
-          2
+          2,
+          3
         ]
       },
       {
@@ -476,7 +479,8 @@
       {
         "id": "feromonios",
         "niveis": [
-          1
+          1,
+          2
         ]
       },
       {
@@ -487,6 +491,18 @@
       },
       {
         "id": "fungi",
+        "niveis": [
+          1
+        ]
+      },
+      {
+        "id": "astuta",
+        "niveis": [
+          1
+        ]
+      },
+      {
+        "id": "hedionda",
         "niveis": [
           1
         ]
