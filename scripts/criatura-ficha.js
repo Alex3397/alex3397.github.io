@@ -143,6 +143,8 @@
 
   // A vida máxima é calculada (físico, vigor e nível); a vida atual começa cheia e nunca passa da máxima.
   const campoVida = $("[name=vida]");
+  campoVida.readOnly = true;
+  campoVida.tabIndex = -1;
   function atualizarVida() {
     const valor = (campo) => Number(formulario.elements[campo].value);
     const nivel = valor("nivel");
@@ -154,6 +156,68 @@
         || Number(vidaAtual.value) === vidaAnterior) vidaAtual.value = campoVida.value;
   }
   ["nivel", "fisico", "vigor"].forEach((campo) => ["input", "change"].forEach((tipo) => formulario.elements[campo].addEventListener(tipo, atualizarVida)));
+
+  // Ao subir de nível, a edição libera pontos para aumentar atributos e perícias (+2 por ponto), como na ficha de personagem.
+  function ativarProgressao() {
+    const painel = $(".painel-progressao");
+    if (!editor || !painel) return;
+    const resumo = painel.querySelector(".resumo-progressao");
+    const botaoNivel = painel.querySelector(".subir-nivel");
+    const campos = [...formulario.querySelectorAll(".grade-atributos .dado-valor, .grade-pericias .dado-valor")];
+    const pontos = { atributos: 0, pericias: 0 };
+    const nivelCampo = formulario.elements.nivel;
+    const totais = (nivel) => {
+      const base = (nomes) => Object.fromEntries(nomes.map((campo) => [campo, 2]));
+      const situacao = progressaoFicha.analisar(nivel, base(bestiarioRepositorio.atributos), base(bestiarioRepositorio.pericias));
+      return { atributos: situacao.atributos.total, pericias: situacao.pericias.total };
+    };
+    function renderizar() {
+      const pendente = pontos.atributos > 0 || pontos.pericias > 0;
+      resumo.textContent = `Atributos: ${pontos.atributos} · Perícias: ${pontos.pericias}`;
+      painel.classList.toggle("tem-pontos", pendente);
+      campos.forEach((campo) => {
+        const atributo = Boolean(campo.closest(".grade-atributos"));
+        const controle = campo.closest(".atributo, .pericia").querySelector(".controle-progressao");
+        const disponivel = (atributo ? pontos.atributos : pontos.pericias) > 0 && Number(campo.value) < 20;
+        controle.hidden = !disponivel;
+        campo.closest(".atributo, .pericia").classList.toggle("progressao-destacada", disponivel);
+      });
+    }
+    campos.forEach((campo) => {
+      const linha = campo.closest(".atributo, .pericia");
+      const controle = document.createElement("button");
+      controle.type = "button";
+      controle.className = "controle-progressao";
+      controle.hidden = true;
+      controle.textContent = "+";
+      controle.setAttribute("aria-label", `Aumentar ${campo.getAttribute("aria-label").replace(/^Valor de /, "")}`);
+      linha.append(controle);
+      controle.addEventListener("click", (evento) => {
+        evento.preventDefault();
+        evento.stopPropagation();
+        const grupo = campo.closest(".grade-atributos") ? "atributos" : "pericias";
+        if (pontos[grupo] <= 0 || Number(campo.value) >= 20) return;
+        campo.value = Number(campo.value) + 2;
+        normalizarDado(campo);
+        campo.dispatchEvent(new Event("input", { bubbles: true }));
+        pontos[grupo] -= 1;
+        renderizar();
+      });
+    });
+    botaoNivel.addEventListener("click", () => {
+      const atual = Number(nivelCampo.value);
+      if (!Number.isSafeInteger(atual) || atual < 1) return mostrar("O nível deve ser um número inteiro maior ou igual a 1.", "erro");
+      const antes = totais(atual);
+      const depois = totais(atual + 1);
+      pontos.atributos += depois.atributos - antes.atributos;
+      pontos.pericias += depois.pericias - antes.pericias;
+      nivelCampo.value = atual + 1;
+      nivelCampo.dispatchEvent(new Event("input", { bubbles: true }));
+      painel.open = true;
+      renderizar();
+    });
+    renderizar();
+  }
 
   const barraAcoes = $(".barra-acoes-ficha");
   const toleranciaMovimento = 8;
@@ -459,7 +523,7 @@
       nivel: inteiro("nivel"),
       descricao: descricao.value.trim(),
       ...(fraqueza.value.trim() ? { fraqueza: fraqueza.value.trim() } : {}),
-      vida: inteiro("vida"),
+      vida: bestiarioRepositorio.calcularVida(inteiro("nivel"), inteiro("fisico"), inteiro("vigor")),
       armadura: inteiro("armadura"),
       atributos: Object.fromEntries(bestiarioRepositorio.atributos.map((campo) => [campo, inteiro(campo)])),
       pericias: Object.fromEntries(bestiarioRepositorio.pericias.map((campo) => [campo, inteiro(campo)])),
@@ -765,6 +829,7 @@
     definirEdicao(editor);
     botaoSalvar.disabled = true;
     try {
+      ativarProgressao();
       if (editor && !idCriatura) {
         carregamento = carregarLista();
         carregamento.catch((erro) => mostrar(`Não foi possível ler o bestiário: ${erro.message}`, "erro"));

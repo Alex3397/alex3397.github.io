@@ -20,6 +20,14 @@
     <div class="ficha-cv">
       <div class="sigilos-fundo-ficha" aria-hidden="true"></div>
       <div class="cabecalho-ficha">
+        <details class="painel-progressao" aria-label="Progressão da criatura">
+          <summary class="resumo-progressao" aria-live="polite">Atributos: 0 · Perícias: 0</summary>
+          <div class="conteudo-progressao">
+            <div class="acoes-progressao">
+              <button type="button" class="subir-nivel">Subir nível</button>
+            </div>
+          </div>
+        </details>
         <div class="controle-tela-cheia">
           <button class="botao-ficha botao-tela-cheia" type="button" aria-pressed="false">Tela cheia</button>
           <p class="status-tela-cheia" role="status" hidden></p>
@@ -85,7 +93,7 @@
                 <span class="valores-recurso">
                   <input class="valor-recurso" type="number" name="vida-atual" min="0" step="1" value="1" aria-label="Pontos de vida atuais">
                   <span aria-hidden="true">/</span>
-                  <input class="valor-recurso" type="number" name="vida" min="0" step="1" value="1" aria-label="Pontos de vida máximos">
+                  <input class="valor-recurso" type="number" name="vida" readonly tabindex="-1" min="0" step="1" value="1" aria-label="Pontos de vida máximos">
                 </span>
                 <svg class="icone-recurso" viewBox="0 0 24 24" role="img" aria-label="Vida">
                   <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1 7.8 7.8 7.8-7.8 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/>
@@ -133,8 +141,8 @@
   <script src="../scripts/progressao-classes.js?v=11"></script>
   <script src="../scripts/habilidades-ficha.js?v=19"></script>
   <script src="../scripts/tela-cheia.js?v=2"></script>
-  <script src="../scripts/bestiario.js?v=8"></script>
-  <script src="../scripts/criatura-ficha.js?v=19"></script>
+  <script src="../scripts/bestiario.js?v=9"></script>
+  <script src="../scripts/criatura-ficha.js?v=20"></script>
   <script src="../scripts/offline.js?v=4"></script>
 </body>
 </html>

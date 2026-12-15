@@ -33,9 +33,9 @@ const bestiarioRepositorio = (() => {
     return 3 * ((3 + bonus) * Number(fisico) + (2 + bonus) * (Number(vigor) + sobrevivencia));
   }
 
-  // A armadura cadastrada é a base; cada 5 níveis acrescentam +1.
+  // A armadura cadastrada é a base; cada nível acima do 1 acrescenta +1.
   function calcularArmadura(base, nivel) {
-    return Number(base) + Math.floor(Number(nivel) / 5);
+    return Number(base) + Math.max(0, Number(nivel) - 1);
   }
 
   function imagemValida(imagem) {

@@ -137,7 +137,7 @@ Ambiente: [ex.: ruínas queimadas]
 REGRAS DO SISTEMA
 - Atributos: Físico, Mente, Emoção. Perícias: Acrobacia, Atletismo, Bruxaria, Furtividade, Luta, Pontaria, Vigor.
 - Todos os atributos e perícias são números PARES de 2 a 20 (2 = fraco, 6 = bom, 10 = excelente, 20 = lendário). Todos precisam ser preenchidos; use 2 no que a criatura não usa.
-- Vida é calculada pela ficha (3× a fórmula do jogador: físico, vigor e nível; Sobrevivência = 2) e a Armadura cadastrada é a base (a ficha soma +1 a cada 5 níveis). Faixas de referência:
+- Vida é calculada pela ficha (3× a fórmula do jogador: físico, vigor e nível; Sobrevivência = 2) e a Armadura cadastrada é a base (a ficha soma +1 por nível acima do 1). Faixas de referência:
   nível 1–4: vida 12–24, armadura 0–5 | nível 5: vida 30–40, armadura 2–5 | nível 8: vida 40–55, armadura 5–10 | nível 10: vida 55–75, armadura 7–10 | nível 15: vida 90–105, armadura 8–15 | nível 20: vida 130–160, armadura 10–15 | nível 30: 220–260, armadura 12–20 | nível 50: 420–460, armadura 20–30 | nível 100: 920–1000, armadura 60–100 (do 30 ao 100, vida ≈ 10 × nível ±10 %). Interpole para outros níveis.
 - Soma dos 3 atributos: nível 1–5: 12–18 | nível 10: 16–22 | nível 15: 20–24 | nível 20: 24–28 | 30: 28–34 | 40: 34–40 | 50: 40–46 | 60: 46–52 | 70: 50–56 | 80: 54–58 | 90+: 56–60. Maior perícia: 6–8 até o nível 4, 6–12 no 5, 6–14 no 8, 8–16 do 10 ao 15 e 20 do nível 20 em diante.
 - 2 a 3 perícias fortes, 2 medianas, o resto entre 2 e 4. A perícia do ataque principal pode ser a mais alta.
