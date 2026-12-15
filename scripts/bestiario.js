@@ -32,6 +32,17 @@ const bestiarioRepositorio = (() => {
       && Array.isArray(criatura.habilidades) && criatura.habilidades.every(habilidadeValida);
   }
 
+  // Mesma fórmula da ficha de jogador, ×3. As criaturas não têm Sobrevivência: usa-se o valor mínimo (2).
+  function calcularVida(nivel, fisico, vigor, sobrevivencia = 2) {
+    const bonus = Math.floor(Number(nivel) / 10);
+    return 3 * ((3 + bonus) * Number(fisico) + (2 + bonus) * (Number(vigor) + sobrevivencia));
+  }
+
+  // A armadura cadastrada é a base; cada nível acima do 1 acrescenta +1.
+  function calcularArmadura(base, nivel) {
+    return Number(base) + Math.max(0, Number(nivel) - 1);
+  }
+
   function imagemValida(imagem) {
     if (imagem === undefined || imagem === "") return true;
     if (typeof imagem !== "string") return false;
@@ -179,7 +190,7 @@ const bestiarioRepositorio = (() => {
     return { carregar, salvar, salvarImagem };
   }
 
-  return { criar, validar, atributos, pericias, criaturaValida, imagemValida, normalizarLegado, novoId };
+  return { criar, validar, atributos, pericias, criaturaValida, calcularVida, calcularArmadura, imagemValida, normalizarLegado, novoId };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = bestiarioRepositorio;
