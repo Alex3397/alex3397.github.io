@@ -37,7 +37,7 @@
   "recursos": {
     "vida-atual": "740",
     "vida-maxima": "740",
-    "determinacao-atual": "720",
+    "determinacao-atual": "760",
     "determinacao-maxima": "760",
     "defesa": "35"
   },
@@ -93,7 +93,8 @@
         "quantidadeDadosCura": 0,
         "bonusArmadura": 0,
         "bonusCura": 0,
-        "persistente": false
+        "persistente": false,
+        "custo": 0
       },
       "nome": "Golpe Incandescente",
       "custo": "6 pd",
@@ -125,7 +126,8 @@
           "nome": "Mente",
           "bonus": 4
         },
-        "persistente": true
+        "persistente": true,
+        "custo": 0
       },
       "ativa": true,
       "nome": "Despertar Carmesim",
@@ -158,7 +160,8 @@
         "bonusArmadura": 0,
         "bonusDano": 0,
         "bonusCura": 0,
-        "persistente": true
+        "persistente": true,
+        "custo": 0
       },
       "ativa": true,
       "nome": "Imagem de Ifrit",
@@ -191,7 +194,8 @@
           "teste": "",
           "dificuldade": 0
         },
-        "persistente": false
+        "persistente": false,
+        "custo": 0
       },
       "nome": "Passo das brumas",
       "custo": "4 pd",
@@ -213,7 +217,9 @@
         },
         "propriedades": [
           "Versátil",
-          "Canalizadora"
+          "Canalizadora",
+          "Precisa",
+          "Rápida"
         ],
         "porcentagemRouboVida": 0,
         "peso": 1.5,
@@ -233,7 +239,10 @@
         },
         "propriedades": [
           "Leve",
-          "Sokar"
+          "Sokar",
+          "Versátil",
+          "Rápida",
+          "Precisa"
         ],
         "porcentagemRouboVida": 0,
         "peso": 4,
