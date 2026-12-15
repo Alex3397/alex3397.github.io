@@ -1,8 +1,8 @@
 (() => {
   const chaveToken = "fichas-github-token-sessao";
   const periciasPorLado = {
-    esquerdo: ["Acrobacia", "Atletismo", "Bruxaria", "Furtividade"],
-    direito: ["Luta", "Pontaria", "Vigor"]
+    esquerdo: ["Acrobacia", "Animais", "Aptidão", "Atletismo", "Bruxaria", "Carisma", "Crime", "Disciplina", "Enganação", "Furtividade"],
+    direito: ["Inspecionar", "Intimidar", "Intuição", "Luta", "Medicina", "Metalurgia", "Percepção", "Pontaria", "Sobrevivência", "Vigor"]
   };
   const $ = (seletor) => document.querySelector(seletor);
   const corpo = document.body;
@@ -65,6 +65,16 @@
     }, { passive: false });
   }
 
+  // No editor a perícia removida continua visível (apagada) para poder ser restaurada; não é salva na criatura.
+  function definirPericiaRemovida(linha, removida) {
+    const nomePericia = linha.querySelector(".nome-pericia").textContent;
+    linha.classList.toggle("pericia-removida", removida);
+    linha.querySelector("input").disabled = removida;
+    const botao = linha.querySelector(".alternar-pericia");
+    botao.textContent = removida ? "+" : "×";
+    botao.title = botao.ariaLabel = `${removida ? "Restaurar" : "Remover"} ${nomePericia}`;
+  }
+
   function criarPericia(rotulo) {
     const chave = rotulo.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
     const linha = document.createElement("div");
@@ -81,6 +91,14 @@
     dado.append(input);
     habilitarDado(input);
     linha.append(texto, dado);
+    if (editor) {
+      const remover = document.createElement("button");
+      remover.type = "button";
+      remover.className = "alternar-pericia";
+      remover.addEventListener("click", () => definirPericiaRemovida(linha, !linha.classList.contains("pericia-removida")));
+      linha.append(remover);
+      definirPericiaRemovida(linha, false);
+    }
     return linha;
   }
 
@@ -425,9 +443,18 @@
     formulario.elements.armadura.value = criatura.armadura;
     descricao.value = criatura.descricao;
     fraqueza.value = criatura.fraqueza || "";
-    for (const campo of [...bestiarioRepositorio.atributos, ...bestiarioRepositorio.pericias]) {
-      formulario.elements[campo].value = (criatura.atributos[campo] ?? criatura.pericias[campo]);
+    for (const campo of bestiarioRepositorio.atributos) {
+      formulario.elements[campo].value = criatura.atributos[campo];
       normalizarDado(formulario.elements[campo]);
+    }
+    for (const campo of bestiarioRepositorio.pericias) {
+      const entrada = formulario.elements[campo];
+      const linha = entrada.closest(".pericia");
+      const usada = campo in criatura.pericias;
+      entrada.value = criatura.pericias[campo] ?? 2;
+      normalizarDado(entrada);
+      if (editor) definirPericiaRemovida(linha, !usada);
+      else if (!usada) linha.remove();
     }
     const poderes = criatura.habilidades.map(criarHabilidade);
     listaHabilidades.replaceChildren(...poderes);
@@ -451,7 +478,7 @@
       vida: inteiro("vida"),
       armadura: inteiro("armadura"),
       atributos: Object.fromEntries(bestiarioRepositorio.atributos.map((campo) => [campo, inteiro(campo)])),
-      pericias: Object.fromEntries(bestiarioRepositorio.pericias.map((campo) => [campo, inteiro(campo)])),
+      pericias: Object.fromEntries(bestiarioRepositorio.pericias.filter((campo) => !formulario.elements[campo].disabled).map((campo) => [campo, inteiro(campo)])),
       habilidades: [...listaHabilidades.querySelectorAll(".poder")].map(lerHabilidade).filter((item) => item.nome || item.descricao || item.custo),
       ...(imagem ? { imagem } : {})
     };
