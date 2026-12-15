@@ -111,3 +111,45 @@ test("lê a progressão dos JSONs de rpg/progressao e cada classe do índice tem
     assert.ok(progresso.obter(classe, classe, ""));
   }
 });
+
+test("progressão e arquétipo personalizados substituem os padrões e podem ser restaurados", () => {
+  const memoria = {};
+  global.localStorage = { getItem: (k) => memoria[k] ?? null, setItem: (k, v) => { memoria[k] = v; } };
+  try {
+    progresso.personalizar("Azar", { arquetipo: "mistico", habilidades: [{ nome: "Sorte", marcos: { 10: "Rola de novo." } }] });
+    assert.equal(progresso.arquetipo("Azar"), "mistico");
+    const [habilidade] = progresso.obter("Azar", "Azar", "");
+    assert.equal(habilidade.nome, "Sorte");
+    assert.deepEqual(habilidade.marcos[0], [10, "Rola de novo. Místico: +2 à dificuldade de resistência."]);
+    progresso.personalizar("Azar", null);
+    assert.equal(progresso.obter("Azar", "Azar", ""), null);
+  } finally {
+    delete global.localStorage;
+  }
+});
+
+test("publica a personalização em personalizadas.json preservando as demais entradas", async () => {
+  const memoria = {};
+  global.localStorage = { getItem: (k) => memoria[k] ?? null, setItem: (k, v) => { memoria[k] = v; } };
+  try {
+    const existente = { outra: { arquetipo: "marcial", habilidades: [] } };
+    const conteudo = Buffer.from(JSON.stringify(existente)).toString("base64");
+    const envios = [];
+    const buscar = async (url, opcoes = {}) => {
+      if (opcoes.method === "PUT") { envios.push(JSON.parse(opcoes.body)); return { ok: true }; }
+      return { ok: true, json: async () => ({ sha: "abc", content: conteudo }) };
+    };
+    progresso.personalizar("Azar", { arquetipo: "mistico", habilidades: [] });
+    await progresso.publicar("Azar", "token", buscar);
+    const gravado = JSON.parse(Buffer.from(envios[0].content, "base64").toString());
+    assert.equal(envios[0].sha, "abc");
+    assert.deepEqual(Object.keys(gravado).sort(), ["azar", "outra"]);
+    assert.equal(progresso.arquetipo("Azar"), "mistico");
+    progresso.personalizar("Azar", null);
+    await progresso.publicar("Azar", "token", buscar);
+    assert.deepEqual(Object.keys(JSON.parse(Buffer.from(envios[1].content, "base64").toString())), ["outra"]);
+    await assert.rejects(progresso.publicar("Azar", "", buscar));
+  } finally {
+    delete global.localStorage;
+  }
+});
