@@ -179,7 +179,7 @@
     "nome": "Peregrino do Ponteiro",
     "nivel": 5,
     "descricao": "Um viajante ressecado segue passos que parecem ocorrer antes de seus movimentos.",
-    "vida": 40,
+    "vida": 102,
     "armadura": 2,
     "atributos": {
       "fisico": 6,
