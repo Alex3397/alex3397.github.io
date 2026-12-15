@@ -426,7 +426,8 @@
       {
         "id": "reptil",
         "niveis": [
-          1
+          1,
+          2
         ]
       },
       {
@@ -456,11 +457,36 @@
       {
         "id": "imponente",
         "niveis": [
-          1
+          1,
+          2
         ]
       },
       {
         "id": "preguica",
+        "niveis": [
+          1
+        ]
+      },
+      {
+        "id": "marinha",
+        "niveis": [
+          1
+        ]
+      },
+      {
+        "id": "feromonios",
+        "niveis": [
+          1
+        ]
+      },
+      {
+        "id": "fisiologica",
+        "niveis": [
+          1
+        ]
+      },
+      {
+        "id": "fungi",
         "niveis": [
           1
         ]
