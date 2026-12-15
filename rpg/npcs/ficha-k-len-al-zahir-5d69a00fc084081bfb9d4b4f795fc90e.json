@@ -371,7 +371,44 @@
   },
   "furtividadeGuardados": [],
   "assimilacoes": {
-    "cartas": []
+    "cartas": [
+      {
+        "id": "atenta",
+        "niveis": [
+          1
+        ]
+      },
+      {
+        "id": "fauna",
+        "niveis": [
+          1
+        ]
+      },
+      {
+        "id": "calcificada",
+        "niveis": [
+          1
+        ]
+      },
+      {
+        "id": "esguia",
+        "niveis": [
+          1
+        ]
+      },
+      {
+        "id": "corroida",
+        "niveis": [
+          1
+        ]
+      },
+      {
+        "id": "alto-reflexo",
+        "niveis": [
+          1
+        ]
+      }
+    ]
   },
   "retrato": "imagens/npcs/k-len-al-zahir-27f63d73cf250c51a9bd6531c9e579df619aa01c7626b56349e3acbbe035af0b.png",
   "fundo": null,
