@@ -425,9 +425,9 @@
         item.setAttribute("aria-pressed", "true");
         item.title = "Dado guardado";
       } else {
-        item.title = "Limite de 4 dados guardados atingido";
+        item.title = "Limite de 6 dados guardados atingido";
         item.setAttribute("aria-live", "polite");
-        item.querySelector("span").textContent += " (limite de 4 dados guardados atingido)";
+        item.querySelector("span").textContent += " (limite de 6 dados guardados atingido)";
       }
     };
     item.addEventListener("click", guardar);
@@ -822,7 +822,7 @@
     if (dados.some((dado) => dado.nome === "Furtividade")) {
       const dica = document.createElement("p");
       dica.className = "dica-guardar-dado";
-      dica.textContent = "Clique em um dado de Furtividade para guardá-lo (até 4).";
+      dica.textContent = "Clique em um dado de Furtividade para guardá-lo (até 6).";
       conteudo.append(dica);
     }
     conteudo.append(lista);
