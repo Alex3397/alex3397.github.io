@@ -12,7 +12,7 @@
   fechar.textContent = "×";
   const titulo = document.createElement("h2");
   titulo.tabIndex = 0;
-  titulo.title = "Mantenha pressionado para mostrar ou ocultar todos os marcos";
+  titulo.title = "Toque para mostrar ou ocultar todos os marcos; mantenha pressionado para editar a progressão";
   const lista = document.createElement("div");
   lista.className = "conteudo-habilidade";
   conteudo.append(fechar, titulo, lista);
@@ -22,6 +22,8 @@
   let completa = false;
   let temporizador;
   let pressao;
+  let longo = false;
+  const marcosEditaveis = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
 
   function cancelar() {
     clearTimeout(temporizador);
@@ -85,6 +87,96 @@
     });
   }
 
+  function criar(tag, texto, classe) {
+    const elemento = document.createElement(tag);
+    if (texto) elemento.textContent = texto;
+    if (classe) elemento.className = classe;
+    return elemento;
+  }
+
+  async function salvarEPublicar() {
+    const publicado = nome;
+    exibir();
+    const aviso = document.createElement("p");
+    aviso.textContent = "Publicando no GitHub...";
+    lista.prepend(aviso);
+    try {
+      await progressaoClasses.publicar(publicado, localStorage.getItem("fichas-github-token-sessao"));
+      aviso.textContent = "Publicado no GitHub.";
+    } catch (erro) {
+      aviso.textContent = `Salvo apenas neste dispositivo. ${erro.message}`;
+    }
+  }
+
+  function editar() {
+    const atual = progressaoClasses.personalizacao(nome) || {};
+    lista.replaceChildren();
+    const formulario = criar("form", "", "editor-progressao");
+    const rotuloArquetipo = criar("label", "Arquétipo");
+    const seletor = criar("select");
+    [["", "Padrão"], ...progressaoClasses.arquetiposDisponiveis().map((tipo) => [tipo, tipo[0].toUpperCase() + tipo.slice(1)])]
+      .forEach(([valor, texto]) => {
+        const opcao = criar("option", texto);
+        opcao.value = valor;
+        seletor.append(opcao);
+      });
+    seletor.value = atual.arquetipo || "";
+    rotuloArquetipo.append(seletor);
+    const blocos = criar("div");
+
+    function adicionar(habilidade = { nome: "", marcos: {} }) {
+      const bloco = criar("fieldset", "", "editor-progressao-habilidade");
+      const campoNome = criar("input");
+      campoNome.type = "text";
+      campoNome.placeholder = "Nome da habilidade";
+      campoNome.value = habilidade.nome;
+      campoNome.className = "editor-progressao-nome";
+      const remover = criar("button", "Remover habilidade");
+      remover.type = "button";
+      remover.addEventListener("click", () => bloco.remove());
+      bloco.append(campoNome);
+      marcosEditaveis.forEach((marco) => {
+        const rotulo = criar("label", `Nível ${marco}${marco === 100 ? "+" : ""}`);
+        const texto = criar("textarea");
+        texto.rows = 2;
+        texto.dataset.marco = String(marco);
+        texto.value = (habilidade.marcos || {})[marco] || "";
+        rotulo.append(texto);
+        bloco.append(rotulo);
+      });
+      bloco.append(remover);
+      blocos.append(bloco);
+    }
+
+    (atual.habilidades || []).forEach(adicionar);
+    if (!(atual.habilidades || []).length) adicionar();
+    const novo = criar("button", "Adicionar habilidade");
+    novo.type = "button";
+    novo.addEventListener("click", () => adicionar());
+    const salvar = criar("button", "Salvar");
+    salvar.type = "submit";
+    const restaurar = criar("button", "Restaurar padrão");
+    restaurar.type = "button";
+    restaurar.addEventListener("click", () => { progressaoClasses.personalizar(nome, null); salvarEPublicar(); });
+    const cancelar = criar("button", "Cancelar");
+    cancelar.type = "button";
+    cancelar.addEventListener("click", exibir);
+    formulario.addEventListener("submit", (evento) => {
+      evento.preventDefault();
+      const habilidades = [...blocos.querySelectorAll("fieldset")].map((bloco) => {
+        const marcos = {};
+        bloco.querySelectorAll("textarea").forEach((texto) => {
+          if (texto.value.trim()) marcos[texto.dataset.marco] = texto.value.trim();
+        });
+        return { nome: bloco.querySelector("input").value.trim(), marcos };
+      }).filter((habilidade) => habilidade.nome);
+      progressaoClasses.personalizar(nome, { arquetipo: seletor.value, habilidades });
+      salvarEPublicar();
+    });
+    formulario.append(rotuloArquetipo, blocos, novo, salvar, restaurar, cancelar);
+    lista.append(formulario);
+  }
+
   function abrir(campo) {
     if (document.body.classList.contains("ficha-npc-valores-ocultos")
       && !campo.classList.contains("valor-npc-revelado")) return;
@@ -113,9 +205,21 @@
     });
     campo.addEventListener("contextmenu", (evento) => evento.preventDefault());
   });
-  titulo.addEventListener("pointerdown", (evento) => iniciarPressao(evento, () => { completa = !completa; exibir(); }));
+  titulo.addEventListener("pointerdown", (evento) => {
+    longo = false;
+    iniciarPressao(evento, () => { longo = true; editar(); });
+  });
+  titulo.addEventListener("click", () => {
+    if (longo) { longo = false; return; }
+    completa = !completa;
+    exibir();
+  });
   titulo.addEventListener("keydown", (evento) => {
-    if (evento.key === "Enter" || evento.key === " ") { evento.preventDefault(); completa = !completa; exibir(); }
+    if (evento.key === "Enter" || evento.key === " ") {
+      evento.preventDefault();
+      if (evento.shiftKey) editar();
+      else { completa = !completa; exibir(); }
+    }
   });
   titulo.addEventListener("contextmenu", (evento) => evento.preventDefault());
   window.addEventListener("pointermove", (evento) => {

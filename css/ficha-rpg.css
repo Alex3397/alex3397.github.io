@@ -4916,3 +4916,29 @@
 .lista-condicoes-assimilacao small {
   opacity: 0.75;
 }
+
+.editor-progressao,
+.editor-progressao label,
+.editor-progressao-habilidade {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.editor-progressao-habilidade {
+  margin: 0 0 0.8rem;
+  padding: 0.6rem;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 6px;
+}
+
+.editor-progressao input,
+.editor-progressao select,
+.editor-progressao textarea {
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+}
+
+.editor-progressao button {
+  min-height: 2.5rem;
+}
