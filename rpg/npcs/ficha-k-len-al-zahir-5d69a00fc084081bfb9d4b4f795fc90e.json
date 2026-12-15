@@ -393,7 +393,8 @@
       {
         "id": "esguia",
         "niveis": [
-          1
+          1,
+          2
         ]
       },
       {
@@ -404,6 +405,31 @@
       },
       {
         "id": "alto-reflexo",
+        "niveis": [
+          1,
+          2
+        ]
+      },
+      {
+        "id": "pujante",
+        "niveis": [
+          1
+        ]
+      },
+      {
+        "id": "gisoles-vegetal",
+        "niveis": [
+          1
+        ]
+      },
+      {
+        "id": "reptil",
+        "niveis": [
+          1
+        ]
+      },
+      {
+        "id": "primata",
         "niveis": [
           1
         ]
