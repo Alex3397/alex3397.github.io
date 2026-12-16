@@ -417,15 +417,15 @@ body:not(.modo-edicao-criatura) .ficha-criatura .cartao-ficha :is(.acionar-dado-
 
 /* Sem animação as gotas ficam paradas sobre a ficha; reduz a opacidade para manter o texto legível. */
 .ficha-pagina.criaturas-sem-animacao:has(.ficha-criatura .cartao-ficha[data-estado-vida])::after {
-  opacity: 0.12;
+  opacity: 0.06;
 }
 
 .criaturas-sem-animacao .ficha-criatura .cartao-ficha[data-estado-vida]::before {
-  opacity: 0.5;
+  opacity: 0.25;
 }
 
 .criaturas-sem-animacao .ficha-criatura .cartao-ficha[data-estado-vida] .moldura-retrato.com-retrato::after {
-  opacity: 0.25;
+  opacity: 0.125;
 }
 
 .criaturas-sem-animacao .ficha-criatura,
