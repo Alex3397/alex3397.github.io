@@ -140,7 +140,7 @@
           "teste": "Nenhum",
           "dificuldade": 0
         },
-        "descricao": "Potencializa as chances de sucesso em testes que usam rapidez",
+        "descricao": "",
         "isDano": false,
         "isCura": false,
         "quantidadeDadosDano": 0,
@@ -164,7 +164,7 @@
       },
       "nome": "Som do trovão",
       "custo": "5",
-      "descricao": "Potencializa as chances de sucesso em testes que usam rapidez"
+      "descricao": ""
     },
     {
       "detalhes": {
