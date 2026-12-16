@@ -253,6 +253,31 @@
           "nome": "Emoção",
           "bonus": 1
         }
+      },
+      {
+        "nome": "",
+        "custo": 0,
+        "resistencia": null,
+        "descricao": "",
+        "isDano": false,
+        "isCura": false,
+        "quantidadeDadosDano": 0,
+        "quantidadeDadosCura": 0,
+        "tipoDados": "",
+        "tipoDadosCura": "",
+        "bonusArmadura": 0,
+        "bonusDano": 0,
+        "bonusCura": 0,
+        "efeito": "",
+        "duracao": "",
+        "bonusPericia": {
+          "nome": "",
+          "bonus": 0
+        },
+        "bonusAtributo": {
+          "nome": "",
+          "bonus": 0
+        }
       }
     ],
     "armaduras": [],
