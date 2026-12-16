@@ -27,6 +27,18 @@
   atualizar(0);
   document.body.append(controle);
 
+  // Só aparece enquanto o jogador seleciona dados para rolar.
+  const barraSelecao = ".acoes-selecao-dados:not([hidden]), .acoes-selecao-criatura:not([hidden])";
+  const atualizarVisibilidade = () => {
+    const oculto = !document.querySelector(barraSelecao);
+    // Reatribuir o mesmo valor dispararia o observador de novo, em laço infinito.
+    if (controle.hidden !== oculto) controle.hidden = oculto;
+  };
+  new MutationObserver(atualizarVisibilidade).observe(document.body, {
+    subtree: true, childList: true, attributes: true, attributeFilter: ["hidden"]
+  });
+  atualizarVisibilidade();
+
   // Cada passo mexe em um único dado da rolagem toda: soma ao maior tipo e retira do maior tipo que ainda tenha mais de 1 dado.
   function quantidades(grupos) {
     const total = grupos.map(({ base }) => base);

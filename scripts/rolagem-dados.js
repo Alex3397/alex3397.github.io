@@ -85,6 +85,7 @@
     acoesSelecao.hidden = true;
     document.body.classList.remove("selecionando-dados");
     document.body.style.removeProperty("--espaco-selecao-dados");
+    document.documentElement.style.removeProperty("--deslocamento-furtividade");
   }
 
   function atualizarEspacoSelecao() {
@@ -93,6 +94,7 @@
     const espaco = retangulo.height + window.innerHeight - retangulo.bottom + 12;
     document.body.style.setProperty("--espaco-selecao-dados", `${Math.ceil(espaco)}px`);
     document.body.classList.add("selecionando-dados");
+    document.documentElement.style.setProperty("--deslocamento-furtividade", `${Math.ceil(retangulo.height + 8)}px`);
   }
 
   window.addEventListener("resize", atualizarEspacoSelecao);
