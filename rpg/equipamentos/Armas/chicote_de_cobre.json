@@ -1,0 +1,20 @@
+{
+  "nome": "Chicote de cobre",
+  "descricao": "Arma que guarda o vazio entre as estrelas, estranhamente quente ao toque.",
+  "categoria": "Arma de projétil",
+  "pericia": "Pontaria",
+  "alcance": "Curto",
+  "propriedades": [
+    "Arremesso",
+    "Área",
+    "Rápida"
+  ],
+  "propriedadesPossiveis": [],
+  "porcentagemRouboVida": 0,
+  "peso": 2,
+  "dano": {
+    "dados": "2d6",
+    "tipo": "Contundente",
+    "bonus": 2
+  }
+}
