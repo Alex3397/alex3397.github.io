@@ -230,6 +230,9 @@ function criarIndicadoresEstado(formulario, nomesMaximo = {}, { ignorarOcultacao
         const sangrando = estado && Number(atual.value) / Number(maximo.value) < 0.25;
         if (sangrando && !("sangueRetrato" in formulario.dataset)) formulario.dataset.sangueRetrato = "";
         else if (!sangrando && "sangueRetrato" in formulario.dataset) delete formulario.dataset.sangueRetrato;
+        const extrema = estado && Number(atual.value) / Number(maximo.value) < 0.05;
+        if (extrema && !("vidaExtrema" in formulario.dataset)) formulario.dataset.vidaExtrema = "";
+        else if (!extrema && "vidaExtrema" in formulario.dataset) delete formulario.dataset.vidaExtrema;
       }
     });
   }
