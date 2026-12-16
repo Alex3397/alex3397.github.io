@@ -103,7 +103,7 @@
       "detalhes": {
         "quantidadeDadosDano": 3,
         "nome": "Chicote de cobre ",
-        "descricao": "Seu cabelo é feito com tranças de Cobre é um bom condutor, amplia a potência do choque",
+        "descricao": "Seu cabelo é feito com tranças de cobre que é um bom condutor, amplia a potência do choque",
         "isDano": true,
         "isCura": false,
         "quantidadeDadosCura": 0,
@@ -130,7 +130,7 @@
       },
       "nome": "Chicote de cobre ",
       "custo": "9",
-      "descricao": "Seu cabelo é feito com tranças de Cobre é um bom condutor, amplia a potência do choque"
+      "descricao": "Seu cabelo é feito com tranças de cobre que é um bom condutor, amplia a potência do choque"
     },
     {
       "detalhes": {
