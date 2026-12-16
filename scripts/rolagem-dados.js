@@ -886,6 +886,8 @@
           if (item.persistente === true && equipamentos.definirRitualAtivo(item.indiceRitual, true)) {
             item.ativo = true;
             encerrarRitual.hidden = false;
+            detalhesEquipamento.replaceChildren();
+            exibirDetalhesEquipamento(item);
           }
           statusRitual.textContent = item.persistente === true
             ? `Ritual ativado: ${custo} PD gasto(s). Seus bônus valem até ele ser encerrado.`
@@ -918,6 +920,8 @@
         if (!equipamentos.definirRitualAtivo(item.indiceRitual, false)) return;
         item.ativo = false;
         encerrarRitual.hidden = true;
+        detalhesEquipamento.replaceChildren();
+        exibirDetalhesEquipamento(item);
         statusRitual.textContent = `${item.nome || "Ritual"} encerrado.`;
       });
       seletor.addEventListener("change", () => atualizarDano());
