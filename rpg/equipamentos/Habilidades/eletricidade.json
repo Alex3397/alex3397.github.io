@@ -9,7 +9,7 @@
   "bonusArmadura": 0,
   "bonusDano": 5,
   "bonusCura": 5,
-  "efeito": "",
+  "efeito": "Choque, alvo fica paralisado.",
   "duracao": "",
   "resistencia": {
     "teste": "Sobrevivência, furtividade, bruxaria",
