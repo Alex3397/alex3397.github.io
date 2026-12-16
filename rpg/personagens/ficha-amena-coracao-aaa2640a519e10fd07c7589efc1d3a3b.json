@@ -214,7 +214,7 @@
         "dano": {
           "dados": "2d6",
           "tipo": "Contundente",
-          "bonus": 2
+          "bonus": 6
         },
         "propriedades": [
           "Alcance",
