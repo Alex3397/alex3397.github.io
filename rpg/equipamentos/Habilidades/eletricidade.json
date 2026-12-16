@@ -1,6 +1,6 @@
 {
   "nome": "Eletricidade",
-  "descricao": "A  peletricidade sai das mãos da personagem, precisa tocar no personagem.",
+  "descricao": "A  personagem posdeletricidade sai das mãos da personagem, precisa tocar no personagem.",
   "isDano": true,
   "isCura": true,
   "quantidadeDadosDano": 3,
