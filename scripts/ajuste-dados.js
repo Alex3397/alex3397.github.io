@@ -29,7 +29,11 @@
 
   // Só aparece enquanto o jogador seleciona dados para rolar.
   const barraSelecao = ".acoes-selecao-dados:not([hidden]), .acoes-selecao-criatura:not([hidden])";
-  const atualizarVisibilidade = () => { controle.hidden = !document.querySelector(barraSelecao); };
+  const atualizarVisibilidade = () => {
+    const oculto = !document.querySelector(barraSelecao);
+    // Reatribuir o mesmo valor dispararia o observador de novo, em laço infinito.
+    if (controle.hidden !== oculto) controle.hidden = oculto;
+  };
   new MutationObserver(atualizarVisibilidade).observe(document.body, {
     subtree: true, childList: true, attributes: true, attributeFilter: ["hidden"]
   });
