@@ -1,0 +1,27 @@
+{
+  "nome": "Miragem Estática",
+  "custo": 3,
+  "resistencia": {
+    "dificuldade": 0
+  },
+  "descricao": "Manipulando os impulsos elétricos do ambiente e a frequência cerebral de quem está por perto, cria distorções visuais e estalos ilusórios que escondem sua real posição.",
+  "isDano": false,
+  "isCura": false,
+  "quantidadeDadosDano": 0,
+  "quantidadeDadosCura": 0,
+  "tipoDados": "",
+  "bonusArmadura": 0,
+  "bonusDano": 0,
+  "bonusCura": 0,
+  "efeito": "Fica praticamente invisível para sentidos comuns e aparelhos eletrônicos enquanto não atacar. Inimigos que tentarem acertá-la erram automaticamente se falharem no teste de resistência.",
+  "duracao": "Instantâneo",
+  "bonusPericia": {
+    "nome": "Furtividade",
+    "bonus": 10
+  },
+  "bonusAtributo": {
+    "nome": "Emoção",
+    "bonus": 10
+  },
+  "tipoDadosCura": ""
+}
