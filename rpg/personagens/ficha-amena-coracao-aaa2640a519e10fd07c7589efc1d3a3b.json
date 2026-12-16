@@ -92,7 +92,7 @@
           "nome": "Mente",
           "bonus": 5
         },
-        "persistente": true,
+        "persistente": false,
         "custo": 5
       },
       "nome": "Eletricidade",
