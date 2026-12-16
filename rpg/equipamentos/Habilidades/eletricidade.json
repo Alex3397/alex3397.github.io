@@ -12,8 +12,8 @@
   "efeito": "Choque, alvo fica paralisado.",
   "duracao": "1 turno",
   "resistencia": {
-    "teste": "Sobrevivência, furtividade, bruxaria",
-    "dificuldade": 5
+    "teste": "Vigor",
+    "dificuldade": 12
   },
   "bonusPericia": {
     "nome": "Bruxaria",
