@@ -4981,8 +4981,15 @@
 .atributo:has(:is(input, button)[name="fisico"]) .texto-atributo::after,
 .pericia:has(:is(input, button)[name="vigor"]) .nome-pericia::after,
 .pericia:has(:is(input, button)[name="sobrevivencia"]) .nome-pericia::after {
-  content: " ♥";
-  font-size: 0.7em;
+  content: "";
+  display: inline-block;
+  width: 0.9em;
+  height: 0.9em;
+  margin-left: 0.3em;
+  vertical-align: -0.1em;
+  background-color: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' stroke='black' stroke-width='1.5' stroke-linejoin='round' d='M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11Z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' stroke='black' stroke-width='1.5' stroke-linejoin='round' d='M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11Z'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
 .atributo:has(:is(input, button)[name="mente"]) .texto-atributo::after,
