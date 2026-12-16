@@ -5,7 +5,7 @@
     "teste": "",
     "dificuldade": 0
   },
-  "descricao": "Detecta a presença de seres vivos num raio de 2 km",
+  "descricao": "Sua presença é o suficiente para ",
   "isDano": true,
   "isCura": false,
   "quantidadeDadosDano": 1,
