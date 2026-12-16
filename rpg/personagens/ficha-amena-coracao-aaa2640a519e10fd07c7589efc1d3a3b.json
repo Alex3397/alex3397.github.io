@@ -185,7 +185,7 @@
         "bonusArmadura": 8,
         "bonusDano": 6,
         "bonusCura": 0,
-        "efeito": "",
+        "efeito": "Expande o campo elétrico do personagem por um raio de até 2 km, funcionando como um radar eletrostático para detectar criaturas vivas, fontes de energia e massas metálicas, além de indicar posição e movimento na área. Enquanto ativo, envolve o usuário em uma película elétrica que concede Bônus de armadura e amplifica o impacto das descargas (Bônus de dano). Além disso, o ambiente carregado facilita a canalização das técnicas do personagem, reduzindo o esforço ou concedendo vantagem/bônus ao ativar suas habilidades elétricas.",
         "duracao": "A cena",
         "bonusPericia": {
           "nome": "Bruxaria ",
