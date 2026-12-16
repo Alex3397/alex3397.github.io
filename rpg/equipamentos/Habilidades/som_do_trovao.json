@@ -8,7 +8,7 @@
   "descricao": "Melhora o desempenho 2 vezes mais",
   "isDano": false,
   "isCura": false,
-  "quantidadeDadosDano": 1,
+  "quantidadeDadosDano": 0,
   "quantidadeDadosCura": 0,
   "tipoDados": "d8",
   "tipoDadosCura": "",
