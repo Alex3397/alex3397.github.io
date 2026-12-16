@@ -1,6 +1,6 @@
 {
   "nome": "Choque do trovão",
-  "descricao": "A  personagem é uma quimera entre humano e enguia elétrica, possuindo células ( eletrocitos). A energia sai das mãos da personagem, precisa tocar no personagem para surtir efeito.",
+  "descricao": "A energia sai das mãos da personagem, precisa tocar no personagem para surtir efeito.",
   "isDano": true,
   "isCura": true,
   "quantidadeDadosDano": 3,
