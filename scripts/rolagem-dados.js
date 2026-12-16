@@ -483,6 +483,12 @@
     dialogoAssimilacoes.showModal();
   }
 
+  function rotuloAjuste(ajuste, indice, quantidadeBase, quantidade) {
+    if (ajuste > 0 && indice > quantidadeBase) return ", dado extra de vantagem";
+    if (ajuste < 0 && indice === 1 && quantidade < quantidadeBase) return `, desvantagem: ${quantidadeBase - quantidade} dado(s) a menos`;
+    return "";
+  }
+
   function jogar(botoes, habilidades = [], ativas = null, aoJogar = () => {}) {
     if (ativas === null && !botoes.some(valorNpcOculto) && !habilidades.some(habilidadeNpcOculta)) {
       const candidatas = assimilacoesFicha.condicionais(assimilacoes.coletar(), botoes.map((botao) => normalizarNome(botao.dataset.nome)));
@@ -562,7 +568,9 @@
     const nivelRolagem = Number(nivelPersonagem.value);
 
     dados.forEach((dado, grupo) => {
-      const quantidade = Math.max(1, progressaoFicha.quantidadeDados(dado.lados) + dado.dadosAssimilacao + window.ajusteDados.valor());
+      const ajusteDados = window.ajusteDados.valor();
+      const quantidadeBase = Math.max(1, progressaoFicha.quantidadeDados(dado.lados) + dado.dadosAssimilacao);
+      const quantidade = Math.max(1, quantidadeBase + ajusteDados);
       for (let indice = 1; indice <= quantidade; indice += 1) {
         const valor = Math.floor(Math.random() * dado.lados) + 1;
         const item = document.createElement("li");
@@ -572,7 +580,7 @@
         canvas.setAttribute("aria-hidden", "true");
         const texto = document.createElement("span");
         const descricao = dado.lados === 2 && quantidade === 1 ? "moeda" : `${quantidade}d${dado.lados}, dado ${indice}/${quantidade}`;
-        texto.textContent = `${dado.nome} (${descricao}${dado.dadosAssimilacao ? `, ${dado.dadosAssimilacao > 0 ? "+" : ""}${dado.dadosAssimilacao} dado(s) de Assimilações` : ""}): ${valor}`;
+        texto.textContent = `${dado.nome} (${descricao}${dado.dadosAssimilacao ? `, ${dado.dadosAssimilacao > 0 ? "+" : ""}${dado.dadosAssimilacao} dado(s) de Assimilações` : ""}${rotuloAjuste(ajusteDados, indice, quantidadeBase, quantidade)}): ${valor}`;
         item.append(canvas, texto);
         if (dado.nome === "Furtividade") tornarGuardavel(item, dado.lados, valor);
         lista.append(item);

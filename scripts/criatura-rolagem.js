@@ -210,7 +210,9 @@ const criaturaRolagem = (() => {
       const nivelRolagem = Number(nivelCampo.value);
 
       dados.forEach((dado, grupo) => {
-        const quantidade = Math.max(1, progressaoFicha.quantidadeDados(dado.lados) + window.ajusteDados.valor());
+        const ajusteDados = window.ajusteDados.valor();
+        const quantidadeBase = progressaoFicha.quantidadeDados(dado.lados);
+        const quantidade = Math.max(1, quantidadeBase + ajusteDados);
         for (let indice = 1; indice <= quantidade; indice += 1) {
           const valor = Math.floor(crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32 * dado.lados) + 1;
           const item = document.createElement("li");
@@ -220,7 +222,9 @@ const criaturaRolagem = (() => {
           canvas.setAttribute("aria-hidden", "true");
           const texto = document.createElement("span");
           const descricao = dado.lados === 2 ? "moeda" : `${quantidade}d${dado.lados}, dado ${indice}/${quantidade}`;
-          texto.textContent = `${dado.nome} (${descricao}): ${valor}`;
+          const rotuloAjuste = ajusteDados > 0 && indice > quantidadeBase ? ", dado extra de vantagem"
+            : ajusteDados < 0 && indice === 1 && quantidade < quantidadeBase ? `, desvantagem: ${quantidadeBase - quantidade} dado(s) a menos` : "";
+          texto.textContent = `${dado.nome} (${descricao}${rotuloAjuste}): ${valor}`;
           item.append(canvas, texto);
           if (furtividade && dado.nome === "Furtividade") tornarGuardavel(furtividade, item, dado.lados, valor);
           lista.append(item);
