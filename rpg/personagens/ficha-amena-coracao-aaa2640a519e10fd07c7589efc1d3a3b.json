@@ -119,11 +119,11 @@
         },
         "bonusPericia": {
           "nome": "Bruxaria",
-          "bonus": 4
+          "bonus": 6
         },
         "bonusAtributo": {
           "nome": "Físico",
-          "bonus": 4
+          "bonus": 6
         },
         "persistente": false,
         "custo": 5
