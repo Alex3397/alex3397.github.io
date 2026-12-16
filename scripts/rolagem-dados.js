@@ -607,6 +607,13 @@
         const dado = dados.find((entrada) => nomes.includes(habilidadesFicha.normalizarNome(entrada.nome)));
         return bonus && dado ? [{ nome: `${poder.nome} (${dado.nome})`, valor: Number(bonus.bonus || 0) }] : [];
       }));
+      equipamentos.rituaisAtivos().forEach((ritual) => {
+        try {
+          parcelasBonus.push(...equipamentosFicha.bonusTeste(ritual, dados));
+        } catch (erro) {
+          if (!(erro instanceof equipamentosFicha.ErroDadosDano)) throw erro;
+        }
+      });
       dados.filter((dado) => dado.bonusArmadura).forEach((dado) => {
         parcelasBonus.push({ nome: `Armadura (${dado.nome})`, valor: dado.bonusArmadura });
       });
@@ -765,6 +772,18 @@
       const statusRitual = document.createElement("p");
       statusRitual.setAttribute("role", "status");
       let ritualConfirmado = null;
+      const manterRitual = document.createElement("button");
+      manterRitual.type = "button";
+      manterRitual.className = "manter-ritual";
+      manterRitual.hidden = true;
+      const encerrarRitual = document.createElement("button");
+      encerrarRitual.type = "button";
+      encerrarRitual.className = "encerrar-ritual";
+      encerrarRitual.textContent = "Encerrar ritual";
+      encerrarRitual.hidden = true;
+      const acoesRitual = document.createElement("div");
+      acoesRitual.className = "acoes-ritual";
+      acoesRitual.append(manterRitual, encerrarRitual);
 
       function atualizarCenas(cenasDano = [], animar = false) {
         pararAnimacao();
@@ -780,6 +799,9 @@
         listaDadosDano.replaceChildren();
         confirmarRitual.hidden = !item || item.tipo !== "Ritual" || ritualConfirmado === seletor.value;
         statusRitual.textContent = "";
+        manterRitual.hidden = !item || item.tipo !== "Ritual" || item.persistente !== true || ritualConfirmado !== seletor.value;
+        encerrarRitual.hidden = !item || item.tipo !== "Ritual" || !equipamentosFicha.ritualAtivo(item);
+        if (!manterRitual.hidden) manterRitual.textContent = `Manter ritual (${item.custo || 0} PD)`;
         if (!confirmarRitual.hidden) {
           resultadoDano.caixa.hidden = true;
           resultadoCura.caixa.hidden = true;
@@ -853,7 +875,8 @@
           const configuracao = equipamentosFicha.dadosRolagem(item, item.tipo);
           equipamentosFicha.interpretarDano(configuracao.dano);
           equipamentosFicha.interpretarDano(configuracao.cura);
-          const bonus = equipamentosFicha.bonusTeste(item, dados);
+          const jaAtivo = equipamentosFicha.ritualAtivo(item);
+          const bonus = jaAtivo ? [] : equipamentosFicha.bonusTeste(item, dados);
           const atual = progressaoFicha.aplicarEfeitoRecurso(sanidade.value, sanidadeMaxima.value, 0, "dano");
           if (custo > atual) throw new equipamentosFicha.ErroDadosDano(`Sanidade insuficiente: são necessários ${custo} PD.`);
           const restante = progressaoFicha.aplicarEfeitoRecurso(atual, sanidadeMaxima.value, custo, "dano");
@@ -863,14 +886,49 @@
           atualizarDano();
           sanidade.value = String(restante);
           sanidade.dispatchEvent(new Event("input", { bubbles: true }));
-          statusRitual.textContent = `Ritual confirmado: ${custo} PD gasto(s).`;
+          if (item.persistente === true && equipamentos.definirRitualAtivo(item.indiceRitual, true)) {
+            item.ativo = true;
+            encerrarRitual.hidden = false;
+            detalhesEquipamento.replaceChildren();
+            exibirDetalhesEquipamento(item);
+          }
+          statusRitual.textContent = item.persistente === true
+            ? `Ritual ativado: ${custo} PD gasto(s). Seus bônus valem até ele ser encerrado.`
+            : `Ritual confirmado: ${custo} PD gasto(s).`;
         } catch (erro) {
           if (!(erro instanceof equipamentosFicha.ErroDadosDano) && !(erro instanceof progressaoFicha.ErroRecurso)) throw erro;
           statusRitual.textContent = `Não foi possível usar o ritual: ${erro.message}`;
         }
       });
+      manterRitual.addEventListener("click", () => {
+        const item = itens[Number(seletor.value)];
+        try {
+          const custo = item.custo === undefined ? 0 : item.custo;
+          if (!Number.isSafeInteger(custo) || custo < 0) throw new equipamentosFicha.ErroDadosDano("O custo do ritual é inválido.");
+          if (valorNpcOculto(sanidade) || valorNpcOculto(sanidadeMaxima)) {
+            throw new equipamentosFicha.ErroDadosDano("Revele a sanidade atual e máxima do NPC antes de manter um ritual.");
+          }
+          const atual = progressaoFicha.aplicarEfeitoRecurso(sanidade.value, sanidadeMaxima.value, 0, "dano");
+          if (custo > atual) throw new equipamentosFicha.ErroDadosDano(`Sanidade insuficiente: são necessários ${custo} PD.`);
+          sanidade.value = String(progressaoFicha.aplicarEfeitoRecurso(atual, sanidadeMaxima.value, custo, "dano"));
+          sanidade.dispatchEvent(new Event("input", { bubbles: true }));
+          statusRitual.textContent = `Ritual mantido: ${custo} PD gasto(s).`;
+        } catch (erro) {
+          if (!(erro instanceof equipamentosFicha.ErroDadosDano) && !(erro instanceof progressaoFicha.ErroRecurso)) throw erro;
+          statusRitual.textContent = `Não foi possível manter o ritual: ${erro.message}`;
+        }
+      });
+      encerrarRitual.addEventListener("click", () => {
+        const item = itens[Number(seletor.value)];
+        if (!equipamentos.definirRitualAtivo(item.indiceRitual, false)) return;
+        item.ativo = false;
+        encerrarRitual.hidden = true;
+        detalhesEquipamento.replaceChildren();
+        exibirDetalhesEquipamento(item);
+        statusRitual.textContent = `${item.nome || "Ritual"} encerrado.`;
+      });
       seletor.addEventListener("change", () => atualizarDano());
-      secaoDano.append(titulo, label, confirmarRitual, statusRitual, detalhesDano, listaDadosDano, aplicacaoCura, detalhesEquipamento);
+      secaoDano.append(titulo, label, confirmarRitual, acoesRitual, statusRitual, detalhesDano, listaDadosDano, aplicacaoCura, detalhesEquipamento);
       conteudo.append(secaoDano);
       atualizarDano(false);
     }
