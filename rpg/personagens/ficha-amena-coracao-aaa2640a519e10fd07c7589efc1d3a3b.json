@@ -134,7 +134,7 @@
     },
     {
       "detalhes": {
-        "nome": "O so",
+        "nome": "Som do trovão",
         "custo": 5,
         "resistencia": {
           "teste": "",
@@ -161,7 +161,7 @@
           "bonus": 0
         }
       },
-      "nome": "O so",
+      "nome": "Som do trovão",
       "custo": "5",
       "descricao": "Melhora o desempenho 2 vezes mais"
     },
