@@ -753,8 +753,9 @@
     // O valor lido e salvo (value) é a Defesa base; o texto exibido soma o bônus de armadura das habilidades ativas.
     const campoDefesa = formFicha.querySelector('[name="defesa"]');
     let defesaBase = campoDefesa.value;
+    let bonusArmaduraRituais = () => 0;
     function atualizarBonusDefesaHabilidades() {
-      const total = (Number(defesaBase) || 0) + interfaceHabilidades.bonusArmaduraAtivas();
+      const total = (Number(defesaBase) || 0) + interfaceHabilidades.bonusArmaduraAtivas() + bonusArmaduraRituais();
       campoDefesa.textContent = defesaBase === "" ? "" : String(total);
     }
     Object.defineProperty(campoDefesa, "value", {
@@ -1331,6 +1332,8 @@
       aoGuardar: (tipo, indice) => inventario.guardarEquipamento(tipo, indice),
       aoAtualizarDefesa: ajustarLargurasValoresRecursos
     });
+    bonusArmaduraRituais = equipamentos.bonusArmaduraRituais;
+    atualizarBonusDefesaHabilidades();
     const inventario = criarInterfaceInventario({
       secao: document.querySelector(".secao-mochila"),
       secaoColete: document.querySelector(".secao-colete"),

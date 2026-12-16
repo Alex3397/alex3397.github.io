@@ -125,7 +125,7 @@ const equipamentosFicha = (() => {
       if (!["reducaoDano", "custo", "quantidadeDadosDano", "quantidadeDadosCura", "bonusArmadura", "bonusDano", "bonusCura"]
         .every((campo) => numero(item[campo], true))) return false;
       if (!["propriedades", "caracteristicas", "penalidades"].every((campo) => lista(item[campo]))) return false;
-      if (!["isDano", "isCura", "equipada"].every((campo) => item[campo] === undefined || typeof item[campo] === "boolean")) return false;
+      if (!["isDano", "isCura", "equipada", "persistente", "ativo"].every((campo) => item[campo] === undefined || typeof item[campo] === "boolean")) return false;
       if (tipo === "armas" && item.dano && typeof item.dano === "object"
         && (!texto(item.dano.dados) || !texto(item.dano.tipo) || !numero(item.dano.bonus, true))) return false;
       if (tipo === "rituais") {
@@ -292,6 +292,7 @@ const equipamentosFicha = (() => {
     } else incluir("Resistência", item.resistencia);
     incluir("Efeito", item.efeito);
     incluir("Duração", item.duracao);
+    if (item.persistente === true) incluir("Persistente", `${item.ativo === true ? "Ativo" : "Inativo"} (manter custa ${item.custo || 0} PD)`);
     incluir("Rodadas", item.rodadas);
     if (item.bonusArmadura) incluir("Bônus de armadura", item.bonusArmadura);
     for (const [campo, rotulo] of [["bonusPericia", "Bônus de perícia"], ["bonusAtributo", "Bônus de atributo"]]) {
@@ -299,6 +300,18 @@ const equipamentosFicha = (() => {
       if (bonus && (bonus.nome || bonus.bonus)) incluir(rotulo, [bonus.nome, `+${bonus.bonus || 0}`].filter(Boolean).join(" "));
     }
     return linhas;
+  }
+
+  // Só rituais persistentes marcados como ativos contribuem com bônus fora da própria rolagem de lançamento.
+  function ritualAtivo(item) {
+    return Boolean(item) && item.persistente === true && item.ativo === true;
+  }
+
+  function bonusArmaduraRituais(rituais) {
+    return rituais.filter(ritualAtivo).reduce((soma, item) => {
+      const bonus = Number(item.bonusArmadura);
+      return Number.isSafeInteger(bonus) && bonus > 0 ? soma + bonus : soma;
+    }, 0);
   }
 
   function bonusTeste(item, dados) {
@@ -447,7 +460,7 @@ const equipamentosFicha = (() => {
 
   return { campos, vazio, valido, compativeisColete, transicaoColete, slotArmadura, selecaoArmadurasLegada,
     definirSelecao, removerArmadura, temProtecao, resumoArmaduras,
-    interpretarDano, resumirDados, rolarDano, unificarDados, dadosCombinadosLegados, dadosRolagem,
+    ritualAtivo, bonusArmaduraRituais, interpretarDano, resumirDados, rolarDano, unificarDados, dadosCombinadosLegados, dadosRolagem,
     carregarCatalogo, invalidarCacheCatalogo, origemCatalogo: (item) => origensCatalogo.get(item), novoFormato, imagemValida, detalhesInformativos, resumoEquipamento, efeitosRitualLegado, bonusTeste, ErroDadosDano };
 })();
 
@@ -606,7 +619,7 @@ function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa
       dano: { dados: "", tipo: "", bonus: 0 }, propriedades: [], porcentagemRouboVida: 0, peso: 0, largura: 1, altura: 1 }),
     rituais: () => ({ nome: "", custo: 0, resistencia: null, descricao: "", isDano: false, isCura: false,
       quantidadeDadosDano: 0, quantidadeDadosCura: 0, tipoDados: "", tipoDadosCura: "", bonusArmadura: 0, bonusDano: 0,
-      bonusCura: 0, efeito: "", duracao: "", bonusPericia: { nome: "", bonus: 0 }, bonusAtributo: { nome: "", bonus: 0 } }),
+      bonusCura: 0, efeito: "", duracao: "", persistente: false, bonusPericia: { nome: "", bonus: 0 }, bonusAtributo: { nome: "", bonus: 0 } }),
     armaduras: () => ({ nome: "", descricao: "", categoria: "", slot: "tronco", categoriaPeso: "normal", bonusPericias: 0,
       reducaoDano: 0, caracteristicas: [], penalidades: [], peso: 0, largura: 1, altura: 1 })
   };
@@ -624,7 +637,8 @@ function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa
       ["bonusDano", "Bônus de dano", "numero"], ["bonusCura", "Bônus de cura", "numero"],
       ["bonusArmadura", "Bônus de armadura", "numero"], ["bonusPericia.nome", "Perícia beneficiada"],
       ["bonusPericia.bonus", "Bônus de perícia", "numero"], ["bonusAtributo.nome", "Atributo beneficiado"],
-      ["bonusAtributo.bonus", "Bônus de atributo", "numero"], ["efeito", "Efeito", "texto"], ["duracao", "Duração"]],
+      ["bonusAtributo.bonus", "Bônus de atributo", "numero"], ["efeito", "Efeito", "texto"], ["duracao", "Duração"],
+      ["persistente", "Persistente (manter exige gastar PD)", "booleano"]],
     armaduras: [["nome", "Nome"], ["descricao", "Descrição", "texto"], ["categoria", "Categoria"],
       ["reducaoDano", "Redução de dano / Defesa", "numero"], ["caracteristicas", "Características (uma por linha)", "lista"],
       ["penalidades", "Penalidades (uma por linha)", "lista"], ["peso", "Peso", "numero"],
@@ -1254,7 +1268,19 @@ function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa
       : colete?.equipado && colete.armaduraEmbutida ? { ...colete } : null,
     listarAtaque: () => [
       ...dados.armas.map((item) => ({ ...item, tipo: "Arma" })),
-      ...dados.rituais.map((item) => ({ ...item, tipo: "Ritual" }))
-    ]
+      ...dados.rituais.map((item, indice) => ({ ...item, tipo: "Ritual", indiceRitual: indice }))
+    ],
+    rituaisAtivos: () => dados.rituais.filter(equipamentosFicha.ritualAtivo).map((item) => ({ ...item })),
+    bonusArmaduraRituais: () => equipamentosFicha.bonusArmaduraRituais(dados.rituais),
+    definirRitualAtivo(indice, ativo) {
+      const item = dados.rituais[indice];
+      if (!item || item.persistente !== true) return false;
+      if (Boolean(item.ativo) === ativo) return true;
+      item.ativo = ativo;
+      renderizar();
+      aoAtualizarDefesa();
+      aoAlterar();
+      return true;
+    }
   };
 }
