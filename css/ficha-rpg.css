@@ -4242,6 +4242,11 @@
     line-height: 1.2;
     white-space: normal;
   }
+
+  .ficha-pagina .pericia > .nome-pericia {
+    overflow-wrap: normal;
+    white-space: nowrap;
+  }
 }
 
 @media (orientation: landscape) and (min-width: 701px) and (max-height: 600px), (any-pointer: coarse) and (orientation: landscape) and (min-width: 701px) and (max-width: 1280px) {
@@ -4973,16 +4978,16 @@
   color: #9ce0ff;
 }
 
-.atributo:has(input[name="fisico"]) .texto-atributo::after,
-.pericia:has(input[name="vigor"]) .nome-pericia::after,
-.pericia:has(input[name="sobrevivencia"]) .nome-pericia::after {
+.atributo:has(:is(input, button)[name="fisico"]) .texto-atributo::after,
+.pericia:has(:is(input, button)[name="vigor"]) .nome-pericia::after,
+.pericia:has(:is(input, button)[name="sobrevivencia"]) .nome-pericia::after {
   content: " ♥";
   font-size: 0.7em;
 }
 
-.atributo:has(input[name="mente"]) .texto-atributo::after,
-.atributo:has(input[name="emocao"]) .texto-atributo::after,
-.pericia:has(input[name="disciplina"]) .nome-pericia::after {
+.atributo:has(:is(input, button)[name="mente"]) .texto-atributo::after,
+.atributo:has(:is(input, button)[name="emocao"]) .texto-atributo::after,
+.pericia:has(:is(input, button)[name="disciplina"]) .nome-pericia::after {
   content: " ✦";
   font-size: 0.7em;
 }
