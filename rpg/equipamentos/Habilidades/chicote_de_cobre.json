@@ -16,11 +16,11 @@
     "dificuldade": 0
   },
   "bonusPericia": {
-    "nome": "L",
+    "nome": "Bruxaria",
     "bonus": 4
   },
   "bonusAtributo": {
-    "nome": "Mente",
+    "nome": "",
     "bonus": 4
   },
   "persistente": false,
