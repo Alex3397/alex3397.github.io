@@ -1,0 +1,28 @@
+{
+  "nome": "Choque do trovão",
+  "descricao": "A  personagem é uma quimera entre humano e enguia elétrica, possuindo células ( eletrocitos). A energia sai das mãos da personagem, precisa tocar no personagem para surtir efeito.",
+  "isDano": true,
+  "isCura": true,
+  "quantidadeDadosDano": 3,
+  "quantidadeDadosCura": 3,
+  "tipoDados": "d20",
+  "bonusArmadura": 0,
+  "bonusDano": 5,
+  "bonusCura": 5,
+  "efeito": "Choque, alvo fica paralisado.",
+  "duracao": "1 turno",
+  "resistencia": {
+    "teste": "Vigor",
+    "dificuldade": 12
+  },
+  "bonusPericia": {
+    "nome": "Bruxaria",
+    "bonus": 5
+  },
+  "bonusAtributo": {
+    "nome": "Mente",
+    "bonus": 5
+  },
+  "persistente": false,
+  "custo": 5
+}
