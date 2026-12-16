@@ -9,8 +9,8 @@
   "bonusArmadura": 0,
   "bonusDano": 5,
   "bonusCura": 5,
-  "efeito": "10",
-  "duracao": "2 s ",
+  "efeito": "",
+  "duracao": "",
   "resistencia": {
     "teste": "Sobrevivência, furtividade, bruxaria",
     "dificuldade": 5
