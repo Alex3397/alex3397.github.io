@@ -23,5 +23,6 @@
     "nome": "Emoção",
     "bonus": 10
   },
-  "tipoDadosCura": ""
+  "tipoDadosCura": "",
+  "persistente": true
 }
