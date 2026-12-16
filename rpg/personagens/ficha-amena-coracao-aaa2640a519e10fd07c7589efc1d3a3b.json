@@ -227,38 +227,12 @@
     ],
     "rituais": [
       {
-        "nome": "Rajada Nebular",
-        "custo": 4,
+        "nome": "Miragem Estática",
+        "custo": 3,
         "resistencia": {
-          "teste": "",
           "dificuldade": 0
         },
-        "descricao": "O personagem libera um casco rompido em uma rajada que fere tudo à frente.",
-        "isDano": true,
-        "isCura": false,
-        "quantidadeDadosDano": 1,
-        "quantidadeDadosCura": 0,
-        "tipoDados": "d12",
-        "tipoDadosCura": "",
-        "bonusArmadura": 0,
-        "bonusDano": 2,
-        "bonusCura": 0,
-        "efeito": "",
-        "duracao": "Lançamento instantâneo",
-        "bonusPericia": {
-          "nome": "Bruxaria",
-          "bonus": 2
-        },
-        "bonusAtributo": {
-          "nome": "Emoção",
-          "bonus": 1
-        }
-      },
-      {
-        "nome": "",
-        "custo": 0,
-        "resistencia": null,
-        "descricao": "",
+        "descricao": "Manipulando os impulsos elétricos do ambiente e a frequência cerebral de quem está por perto, cria distorções visuais e estalos ilusórios que escondem sua real posição.",
         "isDano": false,
         "isCura": false,
         "quantidadeDadosDano": 0,
@@ -268,15 +242,15 @@
         "bonusArmadura": 0,
         "bonusDano": 0,
         "bonusCura": 0,
-        "efeito": "",
-        "duracao": "",
+        "efeito": "Fica praticamente invisível para sentidos comuns e aparelhos eletrônicos enquanto não atacar. Inimigos que tentarem acertá-la erram automaticamente se falharem no teste de resistência.",
+        "duracao": "Instantâneo",
         "bonusPericia": {
-          "nome": "",
-          "bonus": 0
+          "nome": "Furtividade",
+          "bonus": 10
         },
         "bonusAtributo": {
-          "nome": "",
-          "bonus": 0
+          "nome": "Emoção",
+          "bonus": 10
         }
       }
     ],
