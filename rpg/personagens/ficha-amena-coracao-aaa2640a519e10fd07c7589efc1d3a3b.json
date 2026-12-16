@@ -212,7 +212,7 @@
         "pericia": "Bruxaria",
         "alcance": "Médio",
         "dano": {
-          "dados": "1d8 + 1d8 + 1d8",
+          "dados": "1d10 + 1d10 + 1d10",
           "tipo": "Contundente",
           "bonus": 6
         },
