@@ -19,11 +19,11 @@
   "duracao": "Instantâneo",
   "bonusPericia": {
     "nome": "Atletismo",
-    "bonus": 6
+    "bonus": 10
   },
   "bonusAtributo": {
     "nome": "Físico",
-    "bonus": 6
+    "bonus": 10
   },
   "persistente": true
 }
