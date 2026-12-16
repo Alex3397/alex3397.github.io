@@ -119,11 +119,11 @@
         },
         "bonusPericia": {
           "nome": "Bruxaria",
-          "bonus": 6
+          "bonus": 4
         },
         "bonusAtributo": {
           "nome": "Mente",
-          "bonus": 0
+          "bonus": 4
         },
         "persistente": false,
         "custo": 9
