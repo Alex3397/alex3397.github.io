@@ -1,0 +1,29 @@
+{
+  "nome": "domínio Tempestuoso",
+  "custo": 5,
+  "resistencia": {
+    "teste": "Nenhum",
+    "dificuldade": 0
+  },
+  "descricao": "Em um instante, a tempestade responde ao seu comando, cercando seu corpo de estática e transformando toda a área ao redor em território de caça.",
+  "isDano": false,
+  "isCura": false,
+  "quantidadeDadosDano": 0,
+  "quantidadeDadosCura": 0,
+  "tipoDados": "0",
+  "tipoDadosCura": "",
+  "bonusArmadura": 8,
+  "bonusDano": 12,
+  "bonusCura": 0,
+  "efeito": "Expande o campo elétrico do personagem por um raio de até 2 km, funcionando como um radar eletrostático para detectar criaturas vivas, fontes de energia e massas metálicas, além de indicar posição e movimento na área. Enquanto ativo, envolve o usuário em uma película elétrica que concede Bônus de armadura e amplifica o impacto das descargas (Bônus de dano). Além disso, o ambiente carregado facilita a canalização das técnicas do personagem, reduzindo o esforço ou concedendo vantagem/bônus ao ativar suas habilidades elétricas.",
+  "duracao": "A cena",
+  "bonusPericia": {
+    "nome": "Bruxaria ",
+    "bonus": 6
+  },
+  "bonusAtributo": {
+    "nome": "Emoção",
+    "bonus": 6
+  },
+  "persistente": true
+}
