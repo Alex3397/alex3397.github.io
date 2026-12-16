@@ -22,8 +22,8 @@
     "bonus": 6
   },
   "bonusAtributo": {
-    "nome": "",
-    "bonus": 0
+    "nome": "Físico",
+    "bonus": 6
   },
   "persistente": true
 }
