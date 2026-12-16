@@ -3421,6 +3421,59 @@
   outline-offset: 3px;
 }
 
+.resultado-dano .acoes-ritual {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.resultado-dano .acoes-ritual:not(:has(button:not([hidden]))) {
+  display: none;
+}
+
+.resultado-dano .manter-ritual,
+.resultado-dano .encerrar-ritual {
+  flex: 1 1 130px;
+  min-height: 40px;
+  padding: 8px 14px;
+  border-radius: 6px;
+  font: bold 15px "New Rocker", Georgia, serif;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+  transition: background 0.15s, transform 0.15s;
+}
+
+.resultado-dano .manter-ritual {
+  border: 1px solid #ffe3a1;
+  color: #24160c;
+  background: linear-gradient(135deg, #ffe7a7, #d6a64c);
+}
+
+.resultado-dano .manter-ritual:hover {
+  background: linear-gradient(135deg, #fff2cc, #ecc66f);
+}
+
+.resultado-dano .encerrar-ritual {
+  border: 1px solid #e0837a;
+  color: #ffd9d4;
+  background: linear-gradient(135deg, rgba(120, 28, 28, 0.85), rgba(60, 10, 14, 0.9));
+}
+
+.resultado-dano .encerrar-ritual:hover {
+  background: linear-gradient(135deg, rgba(150, 38, 38, 0.95), rgba(80, 14, 18, 0.95));
+}
+
+.resultado-dano .manter-ritual:active,
+.resultado-dano .encerrar-ritual:active {
+  transform: translateY(1px);
+}
+
+.resultado-dano .manter-ritual:focus-visible,
+.resultado-dano .encerrar-ritual:focus-visible {
+  outline: 2px solid #fff4d2;
+  outline-offset: 3px;
+}
+
 .aplicacao-cura {
   display: flex;
   flex-wrap: wrap;

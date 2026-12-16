@@ -781,6 +781,9 @@
       encerrarRitual.className = "encerrar-ritual";
       encerrarRitual.textContent = "Encerrar ritual";
       encerrarRitual.hidden = true;
+      const acoesRitual = document.createElement("div");
+      acoesRitual.className = "acoes-ritual";
+      acoesRitual.append(manterRitual, encerrarRitual);
 
       function atualizarCenas(cenasDano = [], animar = false) {
         pararAnimacao();
@@ -925,7 +928,7 @@
         statusRitual.textContent = `${item.nome || "Ritual"} encerrado.`;
       });
       seletor.addEventListener("change", () => atualizarDano());
-      secaoDano.append(titulo, label, confirmarRitual, manterRitual, encerrarRitual, statusRitual, detalhesDano, listaDadosDano, aplicacaoCura, detalhesEquipamento);
+      secaoDano.append(titulo, label, confirmarRitual, acoesRitual, statusRitual, detalhesDano, listaDadosDano, aplicacaoCura, detalhesEquipamento);
       conteudo.append(secaoDano);
       atualizarDano(false);
     }
