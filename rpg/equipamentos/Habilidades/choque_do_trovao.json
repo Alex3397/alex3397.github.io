@@ -7,8 +7,8 @@
   "quantidadeDadosCura": 3,
   "tipoDados": "d20",
   "bonusArmadura": 0,
-  "bonusDano": 5,
-  "bonusCura": 5,
+  "bonusDano": 6,
+  "bonusCura": 6,
   "efeito": "Choque, alvo fica paralisado.",
   "duracao": "1 turno",
   "resistencia": {
