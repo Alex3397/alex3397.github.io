@@ -58,6 +58,13 @@ test("atualiza indicadores somente para alterações dos recursos e acompanha a 
   campos["vida-atual"].value = "4";
   entrada({ target: campos["vida-atual"] });
   assert.equal("sangueRetrato" in formulario.dataset, true);
+  assert.equal("vidaExtrema" in formulario.dataset, false);
+  campos["vida-atual"].value = "0.5";
+  entrada({ target: campos["vida-atual"] });
+  assert.equal("vidaExtrema" in formulario.dataset, true);
+  campos["vida-atual"].value = "4";
+  entrada({ target: campos["vida-atual"] });
+  assert.equal("vidaExtrema" in formulario.dataset, false);
   campos["determinacao-atual"].value = "10";
   entrada({ target: campos["determinacao-atual"] });
   assert.equal(formulario.dataset.estadoSanidade, "ferido");

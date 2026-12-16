@@ -415,17 +415,43 @@ body:not(.modo-edicao-criatura) .ficha-criatura .cartao-ficha :is(.acionar-dado-
   animation: none;
 }
 
-/* Sem animação as gotas ficam paradas sobre a ficha; reduz a opacidade para manter o texto legível. */
+/* Sem animação as gotas ficam paradas em posições fixas; a opacidade sobe a 25% de vida e mais ainda abaixo de 5%. */
 .ficha-pagina.criaturas-sem-animacao:has(.ficha-criatura .cartao-ficha[data-estado-vida])::after {
   opacity: 0.06;
+  background-position: 14% 22vh, 14% calc(22vh + 83px), 39% 34vh, 39% calc(34vh + 118px), 55% 18vh, 55% calc(18vh + 98px), 72% 30vh, 72% calc(30vh + 108px), 83% 12vh, 83% calc(12vh + 98px), 94% 40vh, 94% calc(40vh + 93px), center;
+}
+
+.ficha-pagina.criaturas-sem-animacao:has(.ficha-criatura .cartao-ficha[data-estado-vida="baixo"])::after {
+  opacity: 0.5;
+}
+
+.ficha-pagina.criaturas-sem-animacao:has(.ficha-criatura .cartao-ficha[data-vida-extrema], .ficha-criatura .cartao-ficha[data-estado-vida="critico"])::after {
+  opacity: 0.85;
 }
 
 .criaturas-sem-animacao .ficha-criatura .cartao-ficha[data-estado-vida]::before {
   opacity: 0.25;
 }
 
+.criaturas-sem-animacao .ficha-criatura .cartao-ficha[data-estado-vida="baixo"]::before {
+  opacity: 0.6;
+}
+
+.criaturas-sem-animacao .ficha-criatura .cartao-ficha:is([data-vida-extrema], [data-estado-vida="critico"])::before {
+  opacity: 1;
+}
+
 .criaturas-sem-animacao .ficha-criatura .cartao-ficha[data-estado-vida] .moldura-retrato.com-retrato::after {
-  opacity: 0.125;
+  opacity: 0.3;
+  background-position: 18% 40px, 18% 108px, 46% 60px, 46% 148px, 72% 20px, 72% 98px, 0 0;
+}
+
+.criaturas-sem-animacao .ficha-criatura .cartao-ficha[data-estado-vida="baixo"] .moldura-retrato.com-retrato::after {
+  opacity: 0.65;
+}
+
+.criaturas-sem-animacao .ficha-criatura .cartao-ficha:is([data-vida-extrema], [data-estado-vida="critico"]) .moldura-retrato.com-retrato::after {
+  opacity: 1;
 }
 
 .criaturas-sem-animacao .ficha-criatura,
