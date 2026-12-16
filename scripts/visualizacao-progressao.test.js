@@ -42,9 +42,12 @@ test("alterna os marcos completos pelo título sem exibir a instrução", () => 
   assert.equal(conteudo.children.length, 3);
   campo.disparar("keydown", { key: "Enter" });
   assert.equal(dialogo.open, true);
-  assert.equal(lista.children.length, 2);
+  assert.equal(lista.children.length, 1);
+  assert.equal(lista.children[0].open, true);
+  assert.equal(lista.children[0].children.length, 2);
   titulo.disparar("keydown", { key: "Enter" });
-  assert.equal(lista.children.length, 3);
+  assert.equal(lista.children[0].open, true);
+  assert.equal(lista.children[0].children.length, 3);
   titulo.disparar("keydown", { key: " " });
-  assert.equal(lista.children.length, 2);
+  assert.equal(lista.children[0].children.length, 2);
 });

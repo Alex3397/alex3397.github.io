@@ -62,15 +62,18 @@
     }
     const nivel = Number(nivelCampo.value);
     habilidades.forEach((habilidade) => {
-      const cabecalho = document.createElement("h3");
+      const grupo = document.createElement("details");
+      grupo.className = "grupo-progressao-habilidade";
+      grupo.open = true;
+      const cabecalho = document.createElement("summary");
       cabecalho.textContent = habilidade.nome;
       cabecalho.className = "detalhe-habilidade detalhe-habilidade-amplo";
-      lista.append(cabecalho);
+      grupo.append(cabecalho);
       const visiveis = habilidade.marcos.filter(([marco]) => completa || nivel >= marco);
       if (!visiveis.length) {
         const aviso = document.createElement("p");
         aviso.textContent = "Nenhum marco alcançado.";
-        lista.append(aviso);
+        grupo.append(aviso);
       }
       visiveis.forEach(([marco, descricao]) => {
         const linha = document.createElement("p");
@@ -80,8 +83,9 @@
         const texto = document.createElement("span");
         texto.textContent = descricao;
         linha.append(rotulo, texto);
-        lista.append(linha);
+        grupo.append(linha);
       });
+      lista.append(grupo);
     });
   }
 

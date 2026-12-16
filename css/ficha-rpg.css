@@ -2521,6 +2521,11 @@
   gap: 6px;
 }
 
+.dialogo-habilidade .grupo-progressao-habilidade > summary {
+  cursor: pointer;
+  font-weight: bold;
+}
+
 .dialogo-habilidade .detalhe-habilidade {
   display: flex;
   flex-wrap: wrap;
