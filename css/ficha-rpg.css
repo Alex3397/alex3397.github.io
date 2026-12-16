@@ -5036,6 +5036,10 @@
   font-size: 13px;
 }
 
+.ajuste-dados[hidden] {
+  display: none;
+}
+
 .ajuste-dados button {
   min-width: 28px;
   min-height: 28px;
