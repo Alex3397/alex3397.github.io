@@ -36,7 +36,7 @@
   "recursos": {
     "vida-atual": "30",
     "vida-maxima": "30",
-    "determinacao-atual": "27",
+    "determinacao-atual": "22",
     "determinacao-maxima": "32",
     "defesa": "0"
   },
@@ -197,6 +197,7 @@
         },
         "persistente": true
       },
+      "ativa": true,
       "nome": "Expansão de domínio",
       "custo": "5",
       "descricao": "Em um instante, a tempestade responde ao seu comando, cercando seu corpo de estática e transformando toda a área ao redor em território de caça."
