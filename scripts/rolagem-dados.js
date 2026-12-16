@@ -562,7 +562,7 @@
     const nivelRolagem = Number(nivelPersonagem.value);
 
     dados.forEach((dado, grupo) => {
-      const quantidade = Math.max(1, progressaoFicha.quantidadeDados(dado.lados) + dado.dadosAssimilacao);
+      const quantidade = Math.max(1, progressaoFicha.quantidadeDados(dado.lados) + dado.dadosAssimilacao + window.ajusteDados.valor());
       for (let indice = 1; indice <= quantidade; indice += 1) {
         const valor = Math.floor(Math.random() * dado.lados) + 1;
         const item = document.createElement("li");

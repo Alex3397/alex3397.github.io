@@ -210,7 +210,7 @@ const criaturaRolagem = (() => {
       const nivelRolagem = Number(nivelCampo.value);
 
       dados.forEach((dado, grupo) => {
-        const quantidade = progressaoFicha.quantidadeDados(dado.lados);
+        const quantidade = Math.max(1, progressaoFicha.quantidadeDados(dado.lados) + window.ajusteDados.valor());
         for (let indice = 1; indice <= quantidade; indice += 1) {
           const valor = Math.floor(crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32 * dado.lados) + 1;
           const item = document.createElement("li");
