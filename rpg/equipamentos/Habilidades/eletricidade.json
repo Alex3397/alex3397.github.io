@@ -1,6 +1,6 @@
 {
   "nome": "Eletricidade",
-  "descricao": "A  personagem é uma quimera possui célulaseletricidade sai das mãos da personagem, precisa tocar no personagem.",
+  "descricao": "A  personagem é uma quimera entre possui célulaseletricidade sai das mãos da personagem, precisa tocar no personagem.",
   "isDano": true,
   "isCura": true,
   "quantidadeDadosDano": 3,
