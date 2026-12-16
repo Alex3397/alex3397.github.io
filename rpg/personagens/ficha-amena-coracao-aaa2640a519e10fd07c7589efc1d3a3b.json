@@ -159,7 +159,8 @@
         "bonusAtributo": {
           "nome": "",
           "bonus": 0
-        }
+        },
+        "persistente": true
       },
       "nome": "Som do trovão",
       "custo": "5",
