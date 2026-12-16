@@ -68,7 +68,7 @@
   "habilidades": [
     {
       "detalhes": {
-        "nome": "Eletricidade",
+        "nome": "Choque do trovão",
         "descricao": "A  personagem é uma quimera entre humano e enguia elétrica, possuindo células ( eletrocitos). A energia sai das mãos da personagem, precisa tocar no personagem para surtir efeito.",
         "isDano": true,
         "isCura": true,
@@ -95,14 +95,14 @@
         "persistente": false,
         "custo": 5
       },
-      "nome": "Eletricidade",
+      "nome": "Choque do trovão",
       "custo": "5",
       "descricao": "A  personagem é uma quimera entre humano e enguia elétrica, possuindo células ( eletrocitos). A energia sai das mãos da personagem, precisa tocar no personagem para surtir efeito."
     },
     {
       "detalhes": {
         "quantidadeDadosDano": 3,
-        "nome": "Chicote de cobre ",
+        "nome": "Expansão de domínio",
         "descricao": "Seu cabelo é feito com tranças de cobre que é um bom condutor e amplia a potência do choque",
         "isDano": true,
         "isCura": false,
@@ -128,13 +128,13 @@
         "persistente": false,
         "custo": 9
       },
-      "nome": "Chicote de cobre ",
+      "nome": "Expansão de domínio",
       "custo": "5",
       "descricao": "Seu cabelo é feito com tranças de cobre que é um bom condutor e amplia a potência do choque"
     },
     {
       "detalhes": {
-        "nome": "Rapidez",
+        "nome": "Passo",
         "custo": 5,
         "resistencia": {
           "teste": "",
@@ -161,7 +161,7 @@
           "bonus": 0
         }
       },
-      "nome": "Rapidez",
+      "nome": "Passo",
       "custo": "5",
       "descricao": "Melhora o desempenho 2 vezes mais"
     },
