@@ -102,7 +102,7 @@
     {
       "detalhes": {
         "quantidadeDadosDano": 3,
-        "nome": "",
+        "nome": "Pararaio",
         "descricao": "Seu cabelo é feito com tranças de cobre que é um bom condutor e amplia a potência do choque",
         "isDano": true,
         "isCura": false,
@@ -128,7 +128,7 @@
         "persistente": false,
         "custo": 9
       },
-      "nome": "",
+      "nome": "Pararaio",
       "custo": "5",
       "descricao": "Seu cabelo é feito com tranças de cobre que é um bom condutor e amplia a potência do choque"
     },
