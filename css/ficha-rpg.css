@@ -3406,11 +3406,14 @@
 }
 
 .resultado-dano {
-  display: grid;
-  gap: 8px;
+  display: block;
   margin-top: 14px;
   padding-top: 10px;
   border-top: 1px solid #dfc06c;
+}
+
+.resultado-dano > :not(summary) {
+  margin-top: 8px;
 }
 
 .resultado-dano > summary,
@@ -3419,13 +3422,27 @@
 }
 
 .resultado-dano > summary {
-  cursor: pointer;
+  display: block;
   font-size: 1.17em;
   font-weight: bold;
+  cursor: pointer;
+  list-style: none;
 }
 
-.resultado-dano[open] > summary {
-  margin-bottom: 8px;
+.resultado-dano > summary::-webkit-details-marker {
+  display: none;
+}
+
+.resultado-dano > summary::after {
+  content: "▾";
+  float: right;
+  margin-left: 8px;
+  color: #dfc06c;
+  font-size: 0.85em;
+}
+
+.resultado-dano:not([open]) > summary::after {
+  content: "▸";
 }
 
 .resultado-dano .confirmar-ritual {
