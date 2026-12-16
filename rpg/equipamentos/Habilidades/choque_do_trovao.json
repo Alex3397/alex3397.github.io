@@ -1,6 +1,6 @@
 {
   "nome": "Choque do trovão",
-  "descricao": "A energia sai das mãos da personagem, precisa tocar no personagem para surtir efeito.",
+  "descricao": "Como uma enguia a energia sai das mãos da personagem, precisa tocar no personagem para surtir efeito.",
   "isDano": true,
   "isCura": true,
   "quantidadeDadosDano": 3,
