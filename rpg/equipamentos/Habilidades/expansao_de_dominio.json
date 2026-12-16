@@ -19,11 +19,11 @@
   "duracao": "Até 3 rodadas",
   "bonusPericia": {
     "nome": "Bruxaria ",
-    "bonus": 4
+    "bonus": 6
   },
   "bonusAtributo": {
     "nome": "Emoção",
-    "bonus": 4
+    "bonus": 6
   },
   "persistente": true
 }
