@@ -19,11 +19,11 @@
   "duracao": "A cena",
   "bonusPericia": {
     "nome": "Bruxaria ",
-    "bonus": 6
+    "bonus": 10
   },
   "bonusAtributo": {
     "nome": "Emoção",
-    "bonus": 6
+    "bonus": 10
   },
   "persistente": true
 }
