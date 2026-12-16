@@ -167,7 +167,7 @@
     },
     {
       "detalhes": {
-        "nome": "Radar",
+        "nome": "Expansão ",
         "custo": 5,
         "resistencia": {
           "teste": "",
@@ -194,7 +194,7 @@
           "bonus": 1
         }
       },
-      "nome": "Radar",
+      "nome": "Expansão ",
       "custo": "5",
       "descricao": "Detecta a presença de seres vivos num raio de 2 km"
     }
