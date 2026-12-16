@@ -18,11 +18,12 @@
   "efeito": "",
   "duracao": "Até 3 rodadas",
   "bonusPericia": {
-    "nome": "Metalurgia",
-    "bonus": 2
+    "nome": "Bruxaria ",
+    "bonus": 4
   },
   "bonusAtributo": {
     "nome": "Emoção",
     "bonus": 4
-  }
+  },
+  "persistente": false
 }
