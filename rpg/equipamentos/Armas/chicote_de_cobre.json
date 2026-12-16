@@ -12,7 +12,7 @@
   "porcentagemRouboVida": 0,
   "peso": 2,
   "dano": {
-    "dados": "2d6",
+    "dados": "1d8 + 1d8 + 1d8",
     "tipo": "Contundente",
     "bonus": 6
   },
