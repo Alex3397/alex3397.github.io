@@ -141,7 +141,7 @@
           "dificuldade": 0
         },
         "descricao": "Melhora o desempenho 2 vezes mais",
-        "isDano": true,
+        "isDano": false,
         "isCura": false,
         "quantidadeDadosDano": 1,
         "quantidadeDadosCura": 0,
