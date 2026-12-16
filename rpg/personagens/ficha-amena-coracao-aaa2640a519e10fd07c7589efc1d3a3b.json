@@ -77,7 +77,7 @@
         "tipoDados": "d20",
         "bonusArmadura": 0,
         "bonusDano": 5,
-        "bonusCura": 2,
+        "bonusCura": 5,
         "efeito": "10",
         "duracao": "2 s ",
         "resistencia": {
