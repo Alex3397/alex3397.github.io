@@ -126,7 +126,7 @@
           "bonus": 4
         },
         "persistente": false,
-        "custo": 9
+        "custo": 5
       },
       "nome": "Para raio",
       "custo": "5",
@@ -205,22 +205,23 @@
     "armas": [
       {
         "nome": "Chicote de cobre",
-        "descricao": "Arma que guarda o vazio entre as estrelas, estranhamente quente ao toque.",
-        "categoria": "Arma de projétil",
-        "pericia": "Pontaria",
-        "alcance": "Curto",
+        "descricao": "Um chicote feito de cobre, feito perfeitamente para dar choque em alguém com eletricidade estática.",
+        "categoria": "Canalizadora",
+        "pericia": "Bruxaria",
+        "alcance": "Médio",
         "dano": {
           "dados": "2d6",
           "tipo": "Contundente",
           "bonus": 2
         },
         "propriedades": [
-          "Arremesso",
-          "Área",
-          "Rápida"
+          "Alcance",
+          "Precisa"
         ],
         "porcentagemRouboVida": 0,
-        "peso": 2
+        "peso": 2,
+        "largura": 2,
+        "altura": 2
       }
     ],
     "rituais": [
