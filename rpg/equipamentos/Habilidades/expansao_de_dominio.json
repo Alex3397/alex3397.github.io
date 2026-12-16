@@ -25,5 +25,5 @@
     "nome": "Emoção",
     "bonus": 4
   },
-  "persistente": false
+  "persistente": true
 }
