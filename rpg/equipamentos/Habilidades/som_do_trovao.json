@@ -2,7 +2,7 @@
   "nome": "Som do trovão",
   "custo": 5,
   "resistencia": {
-    "teste": "",
+    "teste": "Nenhum",
     "dificuldade": 0
   },
   "descricao": "Melhora o desempenho 2 vezes mais",
@@ -15,10 +15,10 @@
   "bonusArmadura": 15,
   "bonusDano": 0,
   "bonusCura": 0,
-  "efeito": "",
+  "efeito": "Potencialização",
   "duracao": "Instantâneo",
   "bonusPericia": {
-    "nome": "Aptidão",
+    "nome": "",
     "bonus": 2
   },
   "bonusAtributo": {
