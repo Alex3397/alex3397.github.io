@@ -153,8 +153,8 @@
         "efeito": "Potencialização",
         "duracao": "Instantâneo",
         "bonusPericia": {
-          "nome": "",
-          "bonus": 2
+          "nome": "Atletismo",
+          "bonus": 6
         },
         "bonusAtributo": {
           "nome": "",
