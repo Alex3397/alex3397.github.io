@@ -5,7 +5,7 @@
     "teste": "",
     "dificuldade": 0
   },
-  "descricao": "Sua presença é o suficiente para fazer seus inimigos tremerem, todas as criaturas em um raio são",
+  "descricao": "",
   "isDano": true,
   "isCura": false,
   "quantidadeDadosDano": 1,
