@@ -175,7 +175,7 @@
           "teste": "",
           "dificuldade": 0
         },
-        "descricao": "Sua presença é o suficiente para fazer seus inimigos tremerem, todas as criaturas em um raio",
+        "descricao": "Sua presença é o suficiente para fazer seus inimigos tremerem, todas as criaturas em um raio são ",
         "isDano": true,
         "isCura": false,
         "quantidadeDadosDano": 1,
@@ -199,7 +199,7 @@
       },
       "nome": "Expansão de domínio",
       "custo": "5",
-      "descricao": "Sua presença é o suficiente para fazer seus inimigos tremerem, todas as criaturas em um raio"
+      "descricao": "Sua presença é o suficiente para fazer seus inimigos tremerem, todas as criaturas em um raio são "
     }
   ],
   "equipamentos": {
