@@ -10,7 +10,7 @@
   "bonusDano": 5,
   "bonusCura": 5,
   "efeito": "Choque, alvo fica paralisado.",
-  "duracao": "",
+  "duracao": "1 turno",
   "resistencia": {
     "teste": "Sobrevivência, furtividade, bruxaria",
     "dificuldade": 5
