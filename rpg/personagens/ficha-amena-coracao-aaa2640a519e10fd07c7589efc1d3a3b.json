@@ -175,7 +175,7 @@
           "teste": "Nenhum",
           "dificuldade": 0
         },
-        "descricao": "O ar estala e o chão vibra quando você libera seu campo elétrico! Em um instante, a tempestade responde ao seu comando, cercando seu corpo de estática e transformando toda a área ao redor em território de caça.",
+        "descricao": "Em um instante, a tempestade responde ao seu comando, cercando seu corpo de estática e transformando toda a área ao redor em território de caça.",
         "isDano": false,
         "isCura": false,
         "quantidadeDadosDano": 0,
@@ -199,7 +199,7 @@
       },
       "nome": "Expansão de domínio",
       "custo": "5",
-      "descricao": "O ar estala e o chão vibra quando você libera seu campo elétrico! Em um instante, a tempestade responde ao seu comando, cercando seu corpo de estática e transformando toda a área ao redor em território de caça."
+      "descricao": "Em um instante, a tempestade responde ao seu comando, cercando seu corpo de estática e transformando toda a área ao redor em território de caça."
     }
   ],
   "equipamentos": {
