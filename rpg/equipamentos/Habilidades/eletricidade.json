@@ -1,6 +1,6 @@
 {
   "nome": "Eletricidade",
-  "descricao": "A eletricidade sai das mãos da personagem, ",
+  "descricao": "A eletricidade sai das mãos da personagem, sem precisar trocar",
   "isDano": true,
   "isCura": true,
   "quantidadeDadosDano": 3,
