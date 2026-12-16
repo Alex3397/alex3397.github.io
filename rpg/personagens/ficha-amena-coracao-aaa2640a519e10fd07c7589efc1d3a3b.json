@@ -140,7 +140,7 @@
           "teste": "Nenhum",
           "dificuldade": 0
         },
-        "descricao": "",
+        "descricao": "Como a eletricidade ",
         "isDano": false,
         "isCura": false,
         "quantidadeDadosDano": 0,
@@ -164,7 +164,7 @@
       },
       "nome": "Som do trovão",
       "custo": "5",
-      "descricao": ""
+      "descricao": "Como a eletricidade "
     },
     {
       "detalhes": {
