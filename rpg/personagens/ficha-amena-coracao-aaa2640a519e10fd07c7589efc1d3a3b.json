@@ -251,7 +251,8 @@
         "bonusAtributo": {
           "nome": "Emoção",
           "bonus": 10
-        }
+        },
+        "persistente": true
       }
     ],
     "armaduras": [],
