@@ -209,10 +209,11 @@ const criaturaRolagem = (() => {
       const cenas = [];
       const nivelRolagem = Number(nivelCampo.value);
 
+      const basesDados = dados.map((dado) => progressaoFicha.quantidadeDados(dado.lados));
+      const quantidadesDados = window.ajusteDados.quantidades(dados.map((dado, grupo) => ({ lados: dado.lados, base: basesDados[grupo] })));
       dados.forEach((dado, grupo) => {
-        const ajusteDados = window.ajusteDados.valor();
-        const quantidadeBase = progressaoFicha.quantidadeDados(dado.lados);
-        const quantidade = Math.max(1, quantidadeBase + ajusteDados);
+        const quantidadeBase = basesDados[grupo];
+        const quantidade = quantidadesDados[grupo];
         for (let indice = 1; indice <= quantidade; indice += 1) {
           const valor = Math.floor(crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32 * dado.lados) + 1;
           const item = document.createElement("li");
@@ -222,8 +223,8 @@ const criaturaRolagem = (() => {
           canvas.setAttribute("aria-hidden", "true");
           const texto = document.createElement("span");
           const descricao = dado.lados === 2 ? "moeda" : `${quantidade}d${dado.lados}, dado ${indice}/${quantidade}`;
-          const rotuloAjuste = ajusteDados > 0 && indice > quantidadeBase ? ", dado extra de vantagem"
-            : ajusteDados < 0 && indice === 1 && quantidade < quantidadeBase ? `, desvantagem: ${quantidadeBase - quantidade} dado(s) a menos` : "";
+          const rotuloAjuste = quantidade > quantidadeBase && indice > quantidadeBase ? ", dado extra de vantagem"
+            : quantidade < quantidadeBase && indice === 1 ? `, desvantagem: ${quantidadeBase - quantidade} dado(s) a menos` : "";
           texto.textContent = `${dado.nome} (${descricao}${rotuloAjuste}): ${valor}`;
           item.append(canvas, texto);
           if (furtividade && dado.nome === "Furtividade") tornarGuardavel(furtividade, item, dado.lados, valor);

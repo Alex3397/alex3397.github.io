@@ -483,9 +483,9 @@
     dialogoAssimilacoes.showModal();
   }
 
-  function rotuloAjuste(ajuste, indice, quantidadeBase, quantidade) {
-    if (ajuste > 0 && indice > quantidadeBase) return ", dado extra de vantagem";
-    if (ajuste < 0 && indice === 1 && quantidade < quantidadeBase) return `, desvantagem: ${quantidadeBase - quantidade} dado(s) a menos`;
+  function rotuloAjuste(indice, quantidadeBase, quantidade) {
+    if (quantidade > quantidadeBase && indice > quantidadeBase) return ", dado extra de vantagem";
+    if (quantidade < quantidadeBase && indice === 1) return `, desvantagem: ${quantidadeBase - quantidade} dado(s) a menos`;
     return "";
   }
 
@@ -567,10 +567,11 @@
     const cenas = [];
     const nivelRolagem = Number(nivelPersonagem.value);
 
+    const basesDados = dados.map((dado) => Math.max(1, progressaoFicha.quantidadeDados(dado.lados) + dado.dadosAssimilacao));
+    const quantidadesDados = window.ajusteDados.quantidades(dados.map((dado, grupo) => ({ lados: dado.lados, base: basesDados[grupo] })));
     dados.forEach((dado, grupo) => {
-      const ajusteDados = window.ajusteDados.valor();
-      const quantidadeBase = Math.max(1, progressaoFicha.quantidadeDados(dado.lados) + dado.dadosAssimilacao);
-      const quantidade = Math.max(1, quantidadeBase + ajusteDados);
+      const quantidadeBase = basesDados[grupo];
+      const quantidade = quantidadesDados[grupo];
       for (let indice = 1; indice <= quantidade; indice += 1) {
         const valor = Math.floor(Math.random() * dado.lados) + 1;
         const item = document.createElement("li");
@@ -580,7 +581,7 @@
         canvas.setAttribute("aria-hidden", "true");
         const texto = document.createElement("span");
         const descricao = dado.lados === 2 && quantidade === 1 ? "moeda" : `${quantidade}d${dado.lados}, dado ${indice}/${quantidade}`;
-        texto.textContent = `${dado.nome} (${descricao}${dado.dadosAssimilacao ? `, ${dado.dadosAssimilacao > 0 ? "+" : ""}${dado.dadosAssimilacao} dado(s) de Assimilações` : ""}${rotuloAjuste(ajusteDados, indice, quantidadeBase, quantidade)}): ${valor}`;
+        texto.textContent = `${dado.nome} (${descricao}${dado.dadosAssimilacao ? `, ${dado.dadosAssimilacao > 0 ? "+" : ""}${dado.dadosAssimilacao} dado(s) de Assimilações` : ""}${rotuloAjuste(indice, quantidadeBase, quantidade)}): ${valor}`;
         item.append(canvas, texto);
         if (dado.nome === "Furtividade") tornarGuardavel(item, dado.lados, valor);
         lista.append(item);

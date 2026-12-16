@@ -1,7 +1,7 @@
 // Controle flutuante para adicionar (vantagem) ou remover (desvantagem) dados das próximas rolagens.
 (() => {
   let ajuste = 0;
-  const limite = 10;
+  const limiteRemocao = 10;
   const controle = document.createElement("div");
   controle.className = "ajuste-dados";
   controle.setAttribute("role", "group");
@@ -14,7 +14,7 @@
   const valor = controle.querySelector(".ajuste-dados-valor");
 
   function atualizar(novo) {
-    ajuste = Math.max(-limite, Math.min(limite, novo));
+    ajuste = Math.max(-limiteRemocao, novo);
     valor.textContent = ajuste > 0 ? `+${ajuste}` : String(ajuste);
     controle.dataset.estado = ajuste > 0 ? "vantagem" : ajuste < 0 ? "desvantagem" : "neutro";
     controle.title = ajuste > 0 ? `Vantagem: +${ajuste} dado(s) por rolagem`
@@ -27,5 +27,22 @@
   atualizar(0);
   document.body.append(controle);
 
-  window.ajusteDados = { valor: () => ajuste };
+  // Cada passo mexe em um único dado da rolagem toda: soma ao maior tipo e retira do maior tipo que ainda tenha mais de 1 dado.
+  function quantidades(grupos) {
+    const total = grupos.map(({ base }) => base);
+    const maior = (candidatos) => candidatos.reduce((melhor, indice) =>
+      (melhor === -1 || grupos[indice].lados > grupos[melhor].lados ? indice : melhor), -1);
+    if (ajuste > 0) {
+      const alvo = maior(grupos.map((_, indice) => indice));
+      if (alvo !== -1) total[alvo] += ajuste;
+    }
+    for (let passo = 0; passo < -ajuste; passo += 1) {
+      const alvo = maior(grupos.map((_, indice) => indice).filter((indice) => total[indice] > 1));
+      if (alvo === -1) break;
+      total[alvo] -= 1;
+    }
+    return total;
+  }
+
+  window.ajusteDados = { valor: () => ajuste, quantidades };
 })();
