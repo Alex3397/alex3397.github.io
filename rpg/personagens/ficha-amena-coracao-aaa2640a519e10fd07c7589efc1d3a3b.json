@@ -172,7 +172,7 @@
         "nome": "Expansão de domínio",
         "custo": 5,
         "resistencia": {
-          "teste": "",
+          "teste": "Nenhum",
           "dificuldade": 0
         },
         "descricao": "",
@@ -182,7 +182,7 @@
         "quantidadeDadosCura": 0,
         "tipoDados": "0",
         "tipoDadosCura": "",
-        "bonusArmadura": 4,
+        "bonusArmadura": 8,
         "bonusDano": 6,
         "bonusCura": 0,
         "efeito": "",
