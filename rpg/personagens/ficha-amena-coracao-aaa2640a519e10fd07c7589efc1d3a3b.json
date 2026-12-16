@@ -267,7 +267,20 @@
   },
   "furtividadeGuardados": [],
   "assimilacoes": {
-    "cartas": []
+    "cartas": [
+      {
+        "id": "hedionda",
+        "niveis": [
+          1
+        ]
+      },
+      {
+        "id": "gisoles-vegetal",
+        "niveis": [
+          1
+        ]
+      }
+    ]
   },
   "retrato": "imagens/personagens/amena-coracao-55007c495c79d44d857e5d7ad9d8f7f50f7f20bd3cfc58517abf127f3f3369de.png",
   "fundo": null,
