@@ -175,7 +175,7 @@
           "teste": "",
           "dificuldade": 0
         },
-        "descricao": "Sua ",
+        "descricao": "",
         "isDano": true,
         "isCura": false,
         "quantidadeDadosDano": 1,
@@ -199,7 +199,7 @@
       },
       "nome": "Expansão de domínio",
       "custo": "5",
-      "descricao": "Sua "
+      "descricao": ""
     }
   ],
   "equipamentos": {
