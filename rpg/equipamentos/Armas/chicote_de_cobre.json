@@ -14,7 +14,7 @@
   "dano": {
     "dados": "2d6",
     "tipo": "Contundente",
-    "bonus": 2
+    "bonus": 6
   },
   "largura": 2,
   "altura": 2,
