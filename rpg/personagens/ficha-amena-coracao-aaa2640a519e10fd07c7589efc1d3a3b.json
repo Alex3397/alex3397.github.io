@@ -162,7 +162,6 @@
         },
         "persistente": true
       },
-      "ativa": true,
       "nome": "Som do trovão",
       "custo": "5",
       "descricao": "As células da personagem são ativadas durante um momento de tensão e faz os músculos se moverem mais rápido."
