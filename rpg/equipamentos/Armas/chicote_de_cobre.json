@@ -1,13 +1,12 @@
 {
   "nome": "Chicote de cobre",
-  "descricao": "Arma que guarda o vazio entre as estrelas, estranhamente quente ao toque.",
-  "categoria": "Arma de projétil",
-  "pericia": "Pontaria",
-  "alcance": "Curto",
+  "descricao": "Um chicote feito de cobre, feito perfeitamente para dar choque em alguém com eletricidade estática.",
+  "categoria": "Canalizadora",
+  "pericia": "Bruxaria",
+  "alcance": "Médio",
   "propriedades": [
-    "Arremesso",
-    "Área",
-    "Rápida"
+    "Alcance",
+    "Precisa"
   ],
   "propriedadesPossiveis": [],
   "porcentagemRouboVida": 0,
@@ -16,5 +15,7 @@
     "dados": "2d6",
     "tipo": "Contundente",
     "bonus": 2
-  }
+  },
+  "largura": 2,
+  "altura": 2
 }
