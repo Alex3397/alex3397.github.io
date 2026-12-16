@@ -7,7 +7,7 @@
   "quantidadeDadosCura": 0,
   "tipoDados": "d20",
   "bonusArmadura": 0,
-  "bonusDano": 0,
+  "bonusDano": 4,
   "bonusCura": 0,
   "efeito": "Ampliação",
   "duracao": "Instantâneo",
