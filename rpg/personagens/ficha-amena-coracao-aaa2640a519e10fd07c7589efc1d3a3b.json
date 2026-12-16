@@ -148,7 +148,7 @@
         "tipoDados": "d8",
         "tipoDadosCura": "",
         "bonusArmadura": 15,
-        "bonusDano": 0,
+        "bonusDano": 6,
         "bonusCura": 0,
         "efeito": "Potencialização",
         "duracao": "Instantâneo",
