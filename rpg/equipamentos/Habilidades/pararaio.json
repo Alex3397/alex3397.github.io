@@ -1,0 +1,28 @@
+{
+  "quantidadeDadosDano": 3,
+  "nome": "Pararaio",
+  "descricao": "Seu cabelo é feito com tranças de cobre que é um bom condutor e amplia a potência do choque",
+  "isDano": true,
+  "isCura": false,
+  "quantidadeDadosCura": 0,
+  "tipoDados": "d20",
+  "bonusArmadura": 0,
+  "bonusDano": 4,
+  "bonusCura": 0,
+  "efeito": "Ampliação",
+  "duracao": "Instantâneo",
+  "resistencia": {
+    "teste": "",
+    "dificuldade": 0
+  },
+  "bonusPericia": {
+    "nome": "Bruxaria",
+    "bonus": 4
+  },
+  "bonusAtributo": {
+    "nome": "Físico",
+    "bonus": 4
+  },
+  "persistente": false,
+  "custo": 5
+}
