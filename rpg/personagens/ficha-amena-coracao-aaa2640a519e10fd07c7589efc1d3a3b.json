@@ -69,7 +69,7 @@
     {
       "detalhes": {
         "nome": "Eletricidade",
-        "descricao": "A eletricidade sai das ",
+        "descricao": "A eletricidade sai das mãos da ",
         "isDano": true,
         "isCura": true,
         "quantidadeDadosDano": 3,
@@ -97,7 +97,7 @@
       },
       "nome": "Eletricidade",
       "custo": "5",
-      "descricao": "A eletricidade sai das "
+      "descricao": "A eletricidade sai das mãos da "
     },
     {
       "detalhes": {
