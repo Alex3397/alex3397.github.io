@@ -269,6 +269,14 @@
     {
       "lados": 4,
       "valor": 3
+    },
+    {
+      "lados": 4,
+      "valor": 1
+    },
+    {
+      "lados": 4,
+      "valor": 3
     }
   ],
   "assimilacoes": {
