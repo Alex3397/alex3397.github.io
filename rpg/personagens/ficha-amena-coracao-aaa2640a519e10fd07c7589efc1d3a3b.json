@@ -267,7 +267,12 @@
     "mochila": null,
     "rig": null
   },
-  "furtividadeGuardados": [],
+  "furtividadeGuardados": [
+    {
+      "lados": 4,
+      "valor": 2
+    }
+  ],
   "assimilacoes": {
     "cartas": []
   },
