@@ -3,8 +3,8 @@
   "identificacao": {
     "nome": "Amena coração ",
     "nivel": "1",
-    "classe": "",
-    "subclasse": "Médico"
+    "classe": "Médico ",
+    "subclasse": ""
   },
   "atributos": {
     "fisico": "6",
