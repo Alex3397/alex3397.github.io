@@ -102,7 +102,7 @@
     {
       "detalhes": {
         "quantidadeDadosDano": 3,
-        "nome": "Expansão de domínio",
+        "nome": "",
         "descricao": "Seu cabelo é feito com tranças de cobre que é um bom condutor e amplia a potência do choque",
         "isDano": true,
         "isCura": false,
@@ -128,7 +128,7 @@
         "persistente": false,
         "custo": 9
       },
-      "nome": "Expansão de domínio",
+      "nome": "",
       "custo": "5",
       "descricao": "Seu cabelo é feito com tranças de cobre que é um bom condutor e amplia a potência do choque"
     },
@@ -167,7 +167,7 @@
     },
     {
       "detalhes": {
-        "nome": "Expansão ",
+        "nome": "Expansão de domínio",
         "custo": 5,
         "resistencia": {
           "teste": "",
@@ -194,7 +194,7 @@
           "bonus": 1
         }
       },
-      "nome": "Expansão ",
+      "nome": "Expansão de domínio",
       "custo": "5",
       "descricao": "Detecta a presença de seres vivos num raio de 2 km"
     }
