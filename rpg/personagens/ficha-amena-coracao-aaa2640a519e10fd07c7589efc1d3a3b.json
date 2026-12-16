@@ -195,7 +195,7 @@
           "nome": "Emoção",
           "bonus": 4
         },
-        "persistente": false
+        "persistente": true
       },
       "nome": "Expansão de domínio",
       "custo": "5",
