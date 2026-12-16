@@ -2586,6 +2586,24 @@
   justify-self: start;
 }
 
+.detalhes-editaveis label:has(> input[type="checkbox"]),
+.campos-equipamento label:has(> input[type="checkbox"]) {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  grid-column: 1 / -1;
+}
+
+.detalhes-editaveis label > input[type="checkbox"],
+.campos-equipamento label > input[type="checkbox"] {
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: #dfc06c;
+}
+
 .botao-adicionar-habilidade,
 .botao-remover-habilidade {
   padding: 7px 12px;
@@ -3388,16 +3406,43 @@
 }
 
 .resultado-dano {
-  display: grid;
-  gap: 8px;
+  display: block;
   margin-top: 14px;
   padding-top: 10px;
   border-top: 1px solid #dfc06c;
 }
 
-.resultado-dano h3,
+.resultado-dano > :not(summary) {
+  margin-top: 8px;
+}
+
+.resultado-dano > summary,
 .resultado-dano p {
   margin: 0;
+}
+
+.resultado-dano > summary {
+  display: block;
+  font-size: 1.17em;
+  font-weight: bold;
+  cursor: pointer;
+  list-style: none;
+}
+
+.resultado-dano > summary::-webkit-details-marker {
+  display: none;
+}
+
+.resultado-dano > summary::after {
+  content: "▾";
+  float: right;
+  margin-left: 8px;
+  color: #dfc06c;
+  font-size: 0.85em;
+}
+
+.resultado-dano:not([open]) > summary::after {
+  content: "▸";
 }
 
 .resultado-dano .confirmar-ritual {

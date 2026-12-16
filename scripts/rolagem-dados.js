@@ -659,9 +659,10 @@
 
     const cenasHabilidades = [];
     poderes.forEach((poder) => {
-      const secao = document.createElement("section");
+      const secao = document.createElement("details");
       secao.className = "resultado-dano";
-      const titulo = document.createElement("h3");
+      secao.open = true;
+      const titulo = document.createElement("summary");
       titulo.textContent = poder.ativa ? `${poder.nome} · persistente ativa · sem custo` : `${poder.nome} · ${poder.custo} PD`;
       secao.append(titulo);
       if (poder.efetiva) {
@@ -728,9 +729,10 @@
         });
       });
 
-      const secaoDano = document.createElement("section");
+      const secaoDano = document.createElement("details");
       secaoDano.className = "resultado-dano";
-      const titulo = document.createElement("h3");
+      secaoDano.open = true;
+      const titulo = document.createElement("summary");
       titulo.textContent = critico ? "Ataque crítico!" : "Dano do ataque";
       const label = document.createElement("label");
       label.textContent = "Arma ou ritual ";
