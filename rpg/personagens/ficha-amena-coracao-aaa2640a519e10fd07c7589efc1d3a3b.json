@@ -147,7 +147,7 @@
         "quantidadeDadosCura": 0,
         "tipoDados": "d8",
         "tipoDadosCura": "",
-        "bonusArmadura": 0,
+        "bonusArmadura": 15,
         "bonusDano": 0,
         "bonusCura": 0,
         "efeito": "",
