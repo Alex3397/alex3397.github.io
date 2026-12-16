@@ -1,6 +1,6 @@
 {
   "nome": "Eletricidade",
-  "descricao": "A  personagem é uma quimera entre enguia elétrica, possuindo células ( eletrocitos). Sua energia sai das mãos da personagem, precisa tocar no personagem para ter efeito.",
+  "descricao": "A  personagem é uma quimera entre humano e enguia elétrica, possuindo células ( eletrocitos). Sua energia sai das mãos da personagem, precisa tocar no personagem para ter efeito.",
   "isDano": true,
   "isCura": true,
   "quantidadeDadosDano": 3,
