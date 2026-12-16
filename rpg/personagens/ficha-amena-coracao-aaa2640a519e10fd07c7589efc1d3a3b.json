@@ -281,6 +281,18 @@
         "niveis": [
           1
         ]
+      },
+      {
+        "id": "gisoles-vegetal",
+        "niveis": [
+          1
+        ]
+      },
+      {
+        "id": "reptil",
+        "niveis": [
+          1
+        ]
       }
     ]
   },
