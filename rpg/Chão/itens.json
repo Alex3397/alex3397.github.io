@@ -9664,6 +9664,21 @@
       "reservado": null,
       "retirado": false,
       "marcacoes": []
+    },
+    {
+      "id": "a1f880c6-8476-4599-bf58-ae9ebcbe0b36",
+      "tipo": "mochila",
+      "item": {
+        "nome": "Day Pack",
+        "descricao": "Valores provisórios: o mestre pode ajustar este modelo.",
+        "peso": 0.5,
+        "colunas": 4,
+        "linhas": 5,
+        "imagem": "imagens/mochilas/costas/Day Pack.png"
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
     }
   ]
 }
