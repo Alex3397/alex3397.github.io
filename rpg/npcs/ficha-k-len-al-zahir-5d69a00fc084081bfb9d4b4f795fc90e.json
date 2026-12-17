@@ -39,7 +39,7 @@
     "vida-maxima": "740",
     "determinacao-atual": "729",
     "determinacao-maxima": "760",
-    "defesa": "35"
+    "defesa": "50"
   },
   "dataLados": {
     "acrobacia": 20,
@@ -319,7 +319,7 @@
     "armaduraEquipada": null,
     "defesaSemArmadura": "",
     "armadurasEquipadas": {
-      "cabeca": null,
+      "cabeca": 1,
       "tronco": null,
       "pernas": 0
     }
