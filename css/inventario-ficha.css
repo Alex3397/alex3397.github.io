@@ -112,6 +112,10 @@
 }
 
 .campos-mochila,
+.acoes-catalogo-inventario[hidden] {
+  display: none;
+}
+
 .acoes-catalogo-inventario {
   display: flex;
   flex-wrap: wrap;
@@ -257,7 +261,7 @@
 
 .lista-chao {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 140px), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
   gap: 10px;
   padding: 0;
   list-style: none;
@@ -439,7 +443,7 @@
   }
 
   .area-grade-chao .lista-chao {
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 120px), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr));
   }
 }
 
@@ -481,7 +485,7 @@
   }
 
   .lista-chao {
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 76px), min(100%, 100px)));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 110px), 1fr));
     gap: 6px;
     margin: 0;
   }
@@ -491,7 +495,7 @@
   }
 
   .figura-item-chao {
-    max-height: 64px;
+    max-height: 110px;
     overflow: hidden;
   }
 }

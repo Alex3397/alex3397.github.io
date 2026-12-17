@@ -74,7 +74,6 @@ function definirImagem(elemento, origem) {
   });
 }
 function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, aplicarColete, aoAlterar, identidadeChao, origemChao, salvarAgora }) {
-  const botaoEquipamentos = secao.querySelector(".abrir-mochila-equipamentos");
   const botaoImagemMochila = secao.querySelector(".abrir-imagem-mochila");
   const imagemEquipamentos = secao.querySelector(".imagem-mochila-equipamentos");
   const semImagem = secao.querySelector(".sem-imagem-mochila");
@@ -162,7 +161,7 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
           <button type="button" class="largar-container-chao">Colocar no chão</button>
           <button type="button" class="remover-container">Remover da ficha</button>
         </div>
-        <div class="acoes-catalogo-inventario">
+        <div class="acoes-catalogo-inventario acoes-catalogo-itens">
           <button type="button" class="buscar-itens-inventario">Buscar itens no catálogo</button>
           <select class="itens-catalogo" aria-label="Item do catálogo" hidden></select>
           <label class="controle-quantidade-inventario" hidden>Quantidade
@@ -1052,8 +1051,7 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
     atalhoMochila.lastElementChild.hidden = Boolean(imagemAtalhoMochila);
     definirImagem(atalhoMochila.firstElementChild, imagemAtalhoMochila);
     atalhoMochila.setAttribute("aria-label", mochila?.equipado ? "Abrir mochila" : "Abrir mochila e itens do chão");
-    botaoEquipamentos.textContent = mochila ? `Abrir ${mochila.nome}` : "Configurar mochila";
-    botaoImagemMochila.setAttribute("aria-label", botaoEquipamentos.textContent);
+    botaoImagemMochila.setAttribute("aria-label", mochila ? `Abrir ${mochila.nome}` : "Configurar mochila");
     nomeColete.textContent = colete ? colete.nome : "Nenhum colete configurado";
     imagemColete.hidden = !colete?.imagem;
     semImagemColete.hidden = Boolean(colete?.imagem);
@@ -1473,7 +1471,8 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
     const nome = tipo === "rig" ? "Colete tático" : tipo === "bolsos" ? "Bolsos" : "Mochila";
     obter("#titulo-inventario").textContent = nome;
     obter(".fechar-inventario").setAttribute("aria-label", `Fechar ${nome.toLowerCase()}`);
-    modelo.hidden = tipo === "bolsos";
+    modelo.hidden = true;
+    obter(".acoes-catalogo-itens").hidden = tipo === "bolsos";
     obter(".aba-mochila").setAttribute("aria-pressed", String(tipo === "mochila"));
     obter(".aba-bolsos").setAttribute("aria-pressed", String(tipo === "bolsos"));
     obter(".titulo-modelo-inventario").textContent = `Configurar ${nome.toLowerCase()}`;
@@ -1520,7 +1519,6 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
       }, 20000);
     }
   }
-  botaoEquipamentos.addEventListener("click", () => abrirInventario("mochila"));
   botaoImagemMochila.addEventListener("click", () => abrirInventario("mochila"));
   botaoEquipamentosColete.addEventListener("click", () => abrirInventario("rig"));
   botaoImagemColete.addEventListener("click", () => abrirInventario("rig"));
