@@ -4,5 +4,7 @@
   "peso": 0.5,
   "colunas": 4,
   "linhas": 5,
+  "largura": 2,
+  "altura": 2,
   "imagem": "imagens/mochilas/costas/Day Pack.png"
 }
