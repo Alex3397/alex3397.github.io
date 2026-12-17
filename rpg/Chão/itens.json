@@ -9710,8 +9710,12 @@
           "Tarkov (informativo): ergonomia -3%"
         ]
       },
-      "reservado": null,
-      "retirado": false,
+      "reservado": {
+        "id": "remoto:ficha-amena-coracao-aaa2640a519e10fd07c7589efc1d3a3b.json:be6da5df-9b73-415c-a805-732b6ca2aae1",
+        "nome": "Amena coração",
+        "retrato": "imagens/personagens/amena-coracao-55007c495c79d44d857e5d7ad9d8f7f50f7f20bd3cfc58517abf127f3f3369de.png"
+      },
+      "retirado": true,
       "marcacoes": [
         {
           "id": "remoto:ficha-amena-coracao-aaa2640a519e10fd07c7589efc1d3a3b.json:be6da5df-9b73-415c-a805-732b6ca2aae1",
