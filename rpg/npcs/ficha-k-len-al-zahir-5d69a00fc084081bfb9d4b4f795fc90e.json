@@ -37,7 +37,7 @@
   "recursos": {
     "vida-atual": "740",
     "vida-maxima": "740",
-    "determinacao-atual": "729",
+    "determinacao-atual": "720",
     "determinacao-maxima": "760",
     "defesa": "50"
   },
@@ -197,6 +197,7 @@
         "custo": 0,
         "tipoDadosCura": ""
       },
+      "ativa": true,
       "nome": "Passo das brumas",
       "descricao": "Fundes-te com a névoa e as sombras das tuas tatuagens para surgir de surpresa noutro ponto da cena, ideal para reposicionar-te, escapar a cercos ou preparar o próximo golpe."
     }
