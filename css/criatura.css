@@ -442,16 +442,16 @@ body:not(.modo-edicao-criatura) .ficha-criatura .cartao-ficha :is(.acionar-dado-
 }
 
 .criaturas-sem-animacao .ficha-criatura .cartao-ficha[data-estado-vida] .moldura-retrato.com-retrato::after {
-  opacity: 0.3;
+  opacity: 0.125;
   background-position: 18% 40px, 18% 108px, 46% 60px, 46% 148px, 72% 20px, 72% 98px, 0 0;
 }
 
 .criaturas-sem-animacao .ficha-criatura .cartao-ficha[data-estado-vida="baixo"] .moldura-retrato.com-retrato::after {
-  opacity: 0.65;
+  opacity: 0.325;
 }
 
 .criaturas-sem-animacao .ficha-criatura .cartao-ficha:is([data-vida-extrema], [data-estado-vida="critico"]) .moldura-retrato.com-retrato::after {
-  opacity: 1;
+  opacity: 0.5;
 }
 
 .criaturas-sem-animacao .ficha-criatura,
