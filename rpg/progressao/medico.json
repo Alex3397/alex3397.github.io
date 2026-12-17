@@ -2,7 +2,7 @@
   "classe": "medico",
   "habilidades": [
     {
-      "nome": "Eletricidade",
+      "nome": "Terapia de Choque",
       "marcos": {
         "10": {
           "bonusDano": 2,
@@ -75,7 +75,7 @@
       }
     },
     {
-      "nome": "Chicote de cobre",
+      "nome": "Precisão Cirúrgica",
       "marcos": {
         "10": {
           "bonusDano": 2
@@ -127,7 +127,7 @@
       }
     },
     {
-      "nome": "Rapidez",
+      "nome": "Soro de Adrenalina",
       "marcos": {
         "10": {
           "bonusPericia": 2
@@ -153,7 +153,7 @@
       }
     },
     {
-      "nome": "Radar",
+      "nome": "Primeiros Socorros",
       "marcos": {
         "20": {
           "bonusAtributo": 1
