@@ -195,8 +195,9 @@
           "teste": "",
           "dificuldade": 0
         },
-        "persistente": false,
-        "custo": 0
+        "persistente": true,
+        "custo": 0,
+        "tipoDadosCura": ""
       },
       "nome": "Passo das brumas",
       "descricao": "Fundes-te com a névoa e as sombras das tuas tatuagens para surgir de surpresa noutro ponto da cena, ideal para reposicionar-te, escapar a cercos ou preparar o próximo golpe."
