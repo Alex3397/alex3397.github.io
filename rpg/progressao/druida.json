@@ -1,143 +1,103 @@
 {
   "classe": "druida",
-  "subclasses": [
+  "habilidades": [
     {
       "nome": "Círculo de Raízes",
-      "base": {
-        "custo": 3,
-        "isDano": true,
-        "isCura": false,
-        "quantidadeDadosDano": 3,
-        "quantidadeDadosCura": 0,
-        "tipoDados": "d8",
-        "bonusDano": 4,
-        "resistencia": {
-          "teste": "Vigor",
-          "dificuldade": 12
+      "marcos": {
+        "10": {
+          "bonusDano": 2,
+          "dificuldade": 3
         },
-        "bonusPericia": {
-          "nome": "Bruxaria",
-          "bonus": 2
+        "20": {
+          "quantidadeDadosDano": 1,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
         },
-        "bonusAtributo": {
-          "nome": "Mente",
-          "bonus": 2
+        "30": {
+          "dificuldade": 3,
+          "passosTipoDados": 1
+        },
+        "40": {
+          "bonusDano": 4
+        },
+        "50": {
+          "quantidadeDadosDano": 2,
+          "dificuldade": 2
+        },
+        "60": {
+          "bonusDano": 2,
+          "quantidadeDadosDano": 1,
+          "passosTipoDados": 1,
+          "dificuldade": 2,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        },
+        "70": {
+          "bonusDano": 2,
+          "quantidadeDadosDano": 1,
+          "dificuldade": 2
+        },
+        "80": {
+          "bonusDano": 2,
+          "quantidadeDadosDano": 1,
+          "passosTipoDados": 1,
+          "dificuldade": 2,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        },
+        "90": {
+          "bonusDano": 2,
+          "quantidadeDadosDano": 1,
+          "dificuldade": 2
+        },
+        "100": {
+          "bonusDano": 2,
+          "quantidadeDadosDano": 1,
+          "passosTipoDados": 1,
+          "dificuldade": 2,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
         }
-      },
-      "marcos": [
-        [
-          10,
-          "Dano +6 e dificuldade 15.",
-          {
-            "bonusDano": 6,
-            "resistencia": {
-              "dificuldade": 15
-            }
-          }
-        ],
-        [
-          20,
-          "4d8; Bruxaria e Mente +3.",
-          {
-            "quantidadeDadosDano": 4,
-            "bonusPericia": {
-              "bonus": 3
-            },
-            "bonusAtributo": {
-              "bonus": 3
-            }
-          }
-        ],
-        [
-          30,
-          "Dados d10 e dificuldade 18.",
-          {
-            "tipoDados": "d10",
-            "resistencia": {
-              "dificuldade": 18
-            }
-          }
-        ],
-        [
-          40,
-          "Dano +10; inimigos presos rolam um dado a menos para escapar.",
-          {
-            "bonusDano": 10
-          }
-        ],
-        [
-          50,
-          "6d10 e dificuldade 20.",
-          {
-            "quantidadeDadosDano": 6,
-            "resistencia": {
-              "dificuldade": 20
-            }
-          }
-        ]
-      ]
+      }
     },
     {
       "nome": "Sombrinha Escarlate",
-      "base": {
-        "custo": 1,
-        "isDano": false,
-        "isCura": false,
-        "quantidadeDadosDano": 0,
-        "quantidadeDadosCura": 0,
-        "tipoDados": "d6",
-        "bonusArmadura": 3,
-        "bonusPericia": {
-          "nome": "Disciplina",
-          "bonus": 1
+      "marcos": {
+        "10": {
+          "bonusArmadura": 2
         },
-        "bonusAtributo": {
-          "nome": "Físico",
-          "bonus": 1
+        "20": {
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        },
+        "30": {
+          "bonusArmadura": 2
+        },
+        "50": {
+          "bonusArmadura": 3
+        },
+        "60": {
+          "bonusArmadura": 2,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        },
+        "70": {
+          "bonusArmadura": 2
+        },
+        "80": {
+          "bonusArmadura": 2,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        },
+        "90": {
+          "bonusArmadura": 2
+        },
+        "100": {
+          "bonusArmadura": 2,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
         }
-      },
-      "marcos": [
-        [
-          10,
-          "Armadura +5; protege um aliado adjacente.",
-          {
-            "bonusArmadura": 5
-          }
-        ],
-        [
-          20,
-          "Disciplina e Físico +2; 1d6 de redução elemental/climática.",
-          {
-            "bonusPericia": {
-              "bonus": 2
-            },
-            "bonusAtributo": {
-              "bonus": 2
-            }
-          }
-        ],
-        [
-          30,
-          "Armadura +7; 2d8 de redução.",
-          {
-            "tipoDados": "d8",
-            "bonusArmadura": 7
-          }
-        ],
-        [
-          40,
-          "Duração de duas rodadas ou até quebrar; reflete 1d8 de dano mágico.",
-          {}
-        ],
-        [
-          50,
-          "Armadura +10; 3d10 de redução e imunidade a maldições.",
-          {
-            "tipoDados": "d10",
-            "bonusArmadura": 10
-          }
-        ]
-      ]
+      }
     }
   ]
 }

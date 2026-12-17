@@ -2358,6 +2358,26 @@
   background: transparent;
 }
 
+.progressao-chip {
+  padding: 1px 6px;
+  font-size: 11px;
+  line-height: 1.2;
+  border: 1px solid rgb(255, 216, 108);
+  border-radius: 999px;
+  background: rgb(20 18 24 / 82%);
+  color: inherit;
+  -webkit-text-fill-color: currentColor;
+  white-space: nowrap;
+  opacity: 0.9;
+}
+
+.progressao-marco-bonus {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  vertical-align: middle;
+}
+
 .lista-habilidades {
   display: grid;
   gap: 18px;

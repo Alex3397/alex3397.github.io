@@ -1,0 +1,198 @@
+{
+  "arquetipos": {
+    "marcial": [
+      "guerreiro",
+      "cacador",
+      "lutador",
+      "atirador",
+      "sayf",
+      "vigia"
+    ],
+    "mistico": [
+      "azar",
+      "druida",
+      "necromante",
+      "coveiro",
+      "ocultista",
+      "elementalista",
+      "rememorista",
+      "oya"
+    ],
+    "suporte": [
+      "boticaria",
+      "ferreiro",
+      "medico",
+      "bardo",
+      "engenheiro",
+      "alquimista"
+    ]
+  },
+  "aliasesClasses": {
+    "boticaria": [
+      "boticario",
+      "apotecaria",
+      "apotecario"
+    ],
+    "guerreiro": [
+      "guerreira"
+    ],
+    "cacador": [
+      "cacadora"
+    ],
+    "ferreiro": [
+      "ferreira"
+    ],
+    "medico": [
+      "medica"
+    ],
+    "coveiro": [
+      "coveira"
+    ],
+    "atirador": [
+      "atiradora"
+    ],
+    "lutador": [
+      "lutadora"
+    ],
+    "bardo": [
+      "barda"
+    ],
+    "engenheiro": [
+      "engenheira"
+    ]
+  },
+  "progressao": {
+    "padrao": {
+      "10": {
+        "bonusDano": 2,
+        "bonusCura": 2,
+        "bonusArmadura": 2,
+        "dificuldade": 3
+      },
+      "20": {
+        "quantidadeDadosDano": 1,
+        "quantidadeDadosCura": 1,
+        "bonusPericia": 1,
+        "bonusAtributo": 1
+      },
+      "30": {
+        "bonusDano": 2,
+        "bonusCura": 2,
+        "bonusArmadura": 2,
+        "passosTipoDados": 1,
+        "passosTipoDadosCura": 1,
+        "dificuldade": 3
+      },
+      "40": {
+        "bonusDano": 2,
+        "bonusCura": 2,
+        "bonusArmadura": 2,
+        "quantidadeDadosDano": 1,
+        "quantidadeDadosCura": 1,
+        "bonusPericia": 1,
+        "bonusAtributo": 1,
+        "custo": 1
+      },
+      "50": {
+        "bonusDano": 2,
+        "bonusCura": 2,
+        "bonusArmadura": 2,
+        "quantidadeDadosDano": 1,
+        "quantidadeDadosCura": 1,
+        "passosTipoDados": 1,
+        "passosTipoDadosCura": 1,
+        "dificuldade": 2
+      },
+      "60": {
+        "bonusDano": 2,
+        "bonusCura": 2,
+        "bonusArmadura": 2,
+        "quantidadeDadosDano": 1,
+        "quantidadeDadosCura": 1,
+        "passosTipoDados": 1,
+        "passosTipoDadosCura": 1,
+        "bonusPericia": 1,
+        "bonusAtributo": 1,
+        "dificuldade": 2
+      },
+      "70": {
+        "bonusDano": 2,
+        "bonusCura": 2,
+        "bonusArmadura": 2,
+        "quantidadeDadosDano": 1,
+        "quantidadeDadosCura": 1,
+        "dificuldade": 2
+      },
+      "80": {
+        "bonusDano": 2,
+        "bonusCura": 2,
+        "bonusArmadura": 2,
+        "quantidadeDadosDano": 1,
+        "quantidadeDadosCura": 1,
+        "passosTipoDados": 1,
+        "passosTipoDadosCura": 1,
+        "bonusPericia": 1,
+        "bonusAtributo": 1,
+        "dificuldade": 2,
+        "custo": 1
+      },
+      "90": {
+        "bonusDano": 2,
+        "bonusCura": 2,
+        "bonusArmadura": 2,
+        "quantidadeDadosDano": 1,
+        "quantidadeDadosCura": 1,
+        "dificuldade": 2
+      },
+      "100": {
+        "bonusDano": 2,
+        "bonusCura": 2,
+        "bonusArmadura": 2,
+        "quantidadeDadosDano": 1,
+        "quantidadeDadosCura": 1,
+        "passosTipoDados": 1,
+        "passosTipoDadosCura": 1,
+        "bonusPericia": 1,
+        "bonusAtributo": 1,
+        "dificuldade": 2
+      }
+    },
+    "marcial": {
+      "10": {
+        "bonusDano": 2
+      },
+      "30": {
+        "custo": 1
+      },
+      "60": {
+        "custo": 1
+      },
+      "90": {
+        "custo": 1
+      }
+    },
+    "mistico": {
+      "10": {
+        "dificuldade": 2
+      },
+      "40": {
+        "custo": 1
+      },
+      "80": {
+        "custo": 1
+      }
+    },
+    "suporte": {
+      "10": {
+        "bonusCura": 2,
+        "bonusArmadura": 2
+      },
+      "40": {
+        "custo": 1
+      },
+      "80": {
+        "custo": 1
+      }
+    }
+  }
+}

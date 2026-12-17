@@ -28,6 +28,8 @@
     pressao = null;
   }
 
+  const descreverMarco = (modificadores) => progressaoClasses.descrever(modificadores);
+
   function exibir() {
     lista.replaceChildren();
     const nivelCampo = ficha.querySelector('[name="nivel"]');
@@ -69,19 +71,25 @@
       cabecalho.textContent = habilidade.nome;
       cabecalho.className = "detalhe-habilidade detalhe-habilidade-amplo";
       grupo.append(cabecalho);
-      const visiveis = habilidade.marcos.filter(([marco]) => completa || nivel >= marco);
+      const visiveis = habilidade.marcos.filter(([, modificadores]) => descreverMarco(modificadores).length).filter(([marco]) => completa || nivel >= marco);
       if (!visiveis.length) {
         const aviso = document.createElement("p");
         aviso.textContent = "Nenhum marco alcançado.";
         grupo.append(aviso);
       }
-      visiveis.forEach(([marco, descricao]) => {
+      visiveis.forEach(([marco, modificadores]) => {
         const linha = document.createElement("p");
         linha.className = "detalhe-habilidade detalhe-habilidade-amplo";
         const rotulo = document.createElement("strong");
         rotulo.textContent = `Nível ${marco}${marco === 100 ? "+" : ""}:`;
         const texto = document.createElement("span");
-        texto.textContent = descricao;
+        texto.className = "progressao-marco-bonus";
+        descreverMarco(modificadores).forEach((bonus) => {
+          const chip = document.createElement("span");
+          chip.className = "progressao-chip";
+          chip.textContent = bonus;
+          texto.append(chip);
+        });
         linha.append(rotulo, texto);
         grupo.append(linha);
       });

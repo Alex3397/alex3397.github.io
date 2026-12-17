@@ -1,0 +1,29 @@
+{
+  "isDano": false,
+  "nome": "Maré de Infortúnio",
+  "descricao": "Espalha azar sobre um alvo, atrapalhando suas ações.",
+  "isCura": false,
+  "quantidadeDadosDano": 0,
+  "quantidadeDadosCura": 0,
+  "tipoDados": "",
+  "tipoDadosCura": "",
+  "bonusArmadura": 0,
+  "bonusDano": 0,
+  "bonusCura": 0,
+  "efeito": "O alvo que falhar na resistência sofre uma penalidade em seu próximo teste.",
+  "duracao": "Um turno",
+  "resistencia": {
+    "teste": "Emoção",
+    "dificuldade": 12
+  },
+  "bonusPericia": {
+    "nome": "Bruxaria",
+    "bonus": 2
+  },
+  "bonusAtributo": {
+    "nome": "Emoção",
+    "bonus": 1
+  },
+  "persistente": false,
+  "custo": 2
+}

@@ -1,142 +1,108 @@
 {
   "classe": "guerreiro",
-  "subclasses": [
+  "habilidades": [
     {
       "nome": "Golpe de Bigorna",
-      "base": {
-        "custo": 2,
-        "isDano": true,
-        "isCura": false,
-        "quantidadeDadosDano": 2,
-        "quantidadeDadosCura": 0,
-        "tipoDados": "d10",
-        "bonusDano": 5,
-        "resistencia": {
-          "teste": "Físico",
-          "dificuldade": 12
+      "marcos": {
+        "10": {
+          "bonusDano": 2,
+          "dificuldade": 3
         },
-        "bonusPericia": {
-          "nome": "Luta",
-          "bonus": 2
+        "20": {
+          "quantidadeDadosDano": 1,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
         },
-        "bonusAtributo": {
-          "nome": "Físico",
-          "bonus": 2
+        "30": {
+          "dificuldade": 3,
+          "passosTipoDados": 1
+        },
+        "40": {
+          "bonusDano": 4
+        },
+        "50": {
+          "bonusDano": 3,
+          "quantidadeDadosDano": 2,
+          "dificuldade": 2
+        },
+        "60": {
+          "bonusDano": 2,
+          "quantidadeDadosDano": 1,
+          "passosTipoDados": 1,
+          "dificuldade": 2,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        },
+        "70": {
+          "bonusDano": 2,
+          "quantidadeDadosDano": 1,
+          "dificuldade": 2
+        },
+        "80": {
+          "bonusDano": 2,
+          "quantidadeDadosDano": 1,
+          "passosTipoDados": 1,
+          "dificuldade": 2,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        },
+        "90": {
+          "bonusDano": 2,
+          "quantidadeDadosDano": 1,
+          "dificuldade": 2
+        },
+        "100": {
+          "bonusDano": 2,
+          "quantidadeDadosDano": 1,
+          "passosTipoDados": 1,
+          "dificuldade": 2,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
         }
-      },
-      "marcos": [
-        [
-          10,
-          "Dano +7 e dificuldade 15 para resistir à derrubada.",
-          {
-            "bonusDano": 7,
-            "resistencia": {
-              "dificuldade": 15
-            }
-          }
-        ],
-        [
-          20,
-          "3d10; Luta e Físico +3.",
-          {
-            "quantidadeDadosDano": 3,
-            "bonusPericia": {
-              "bonus": 3
-            },
-            "bonusAtributo": {
-              "bonus": 3
-            }
-          }
-        ],
-        [
-          30,
-          "Dados d12 e dificuldade 18.",
-          {
-            "tipoDados": "d12",
-            "resistencia": {
-              "dificuldade": 18
-            }
-          }
-        ],
-        [
-          40,
-          "Dano +11; o alvo derrubado perde deslocamento até o próximo turno.",
-          {
-            "bonusDano": 11
-          }
-        ],
-        [
-          50,
-          "5d12, dano +14 e dificuldade 20.",
-          {
-            "quantidadeDadosDano": 5,
-            "bonusDano": 14,
-            "resistencia": {
-              "dificuldade": 20
-            }
-          }
-        ]
-      ]
+      }
     },
     {
       "nome": "Pele Calejada",
-      "base": {
-        "custo": 0,
-        "isDano": false,
-        "isCura": false,
-        "bonusArmadura": 1,
-        "bonusPericia": {
-          "nome": "Vigor",
-          "bonus": 0
+      "marcos": {
+        "10": {
+          "bonusArmadura": 1
         },
-        "bonusAtributo": {
-          "nome": "Físico",
-          "bonus": 1
+        "20": {
+          "bonusArmadura": 1,
+          "bonusPericia": 2,
+          "bonusAtributo": 1
+        },
+        "30": {
+          "bonusArmadura": 2
+        },
+        "40": {
+          "bonusArmadura": 2
+        },
+        "50": {
+          "bonusArmadura": 3
+        },
+        "60": {
+          "bonusArmadura": 2,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        },
+        "70": {
+          "bonusArmadura": 2
+        },
+        "80": {
+          "bonusArmadura": 2,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        },
+        "90": {
+          "bonusArmadura": 2
+        },
+        "100": {
+          "bonusArmadura": 2,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
         }
-      },
-      "marcos": [
-        [
-          10,
-          "Reduz dano físico em 2 pontos.",
-          {
-            "bonusArmadura": 2
-          }
-        ],
-        [
-          20,
-          "Redução 3; Vigor e Físico +2.",
-          {
-            "bonusArmadura": 3,
-            "bonusPericia": {
-              "bonus": 2
-            },
-            "bonusAtributo": {
-              "bonus": 2
-            }
-          }
-        ],
-        [
-          30,
-          "Redução 5 contra dano físico.",
-          {
-            "bonusArmadura": 5
-          }
-        ],
-        [
-          40,
-          "Redução 7; uma vez por combate, ignora uma condição de deslocamento forçado.",
-          {
-            "bonusArmadura": 7
-          }
-        ],
-        [
-          50,
-          "Redução 10; também reduz dano de fogo em 5.",
-          {
-            "bonusArmadura": 10
-          }
-        ]
-      ]
+      }
     }
   ]
 }

@@ -7,7 +7,7 @@
   <link rel="icon" type="image/svg+xml" href="../favicons/rpg/favicon.svg">
   <title>Ficha de Personagem Jogável | RPG</title>
   <link rel="stylesheet" href="../css/styles.css?v=20">
-  <link rel="stylesheet" href="../css/ficha-rpg.css?v=129">
+  <link rel="stylesheet" href="../css/ficha-rpg.css?v=135">
   <link rel="stylesheet" href="../css/assimilacoes.css?v=10">
   <link rel="stylesheet" href="../css/inventario-ficha.css?v=23">
   <link rel="manifest" href="../manifest.webmanifest">
@@ -283,7 +283,7 @@
   <script src="../scripts/fundo-ficha.js?v=3"></script>
   <script src="../scripts/metadados-ficha.js?v=5"></script>
   <script src="../scripts/simbolos-popups.js?v=15"></script>
-  <script src="../scripts/habilidades-ficha.js?v=21"></script>
+  <script src="../scripts/habilidades-ficha.js?v=23"></script>
   <script src="../scripts/furtividade-guardados.js?v=4"></script>
   <script src="../scripts/assimilacoes-catalogo.js?v=6"></script>
   <script src="../scripts/assimilacoes-arte.js?v=3"></script>
@@ -292,7 +292,7 @@
   <script src="../scripts/inventario-ficha.js?v=15"></script>
   <script src="../scripts/interface-inventario.js?v=23"></script>
   <script src="../scripts/progressao-ficha.js?v=29"></script>
-  <script src="../scripts/progressao-classes.js?v=16"></script>
+  <script src="../scripts/progressao-classes.js?v=17"></script>
   <script src="../scripts/repositorio-fichas.js?v=9"></script>
   <script src="../scripts/sincronizacao-fichas.js?v=25"></script>
   <script src="../scripts/chao-ficha.js?v=8"></script>
@@ -818,7 +818,6 @@
         habilidades: [...listaHabilidades.querySelectorAll(".poder")].map((habilidade) => ({
           ...interfaceHabilidades.coletar(habilidade),
           nome: habilidade.querySelector(".nome-habilidade output").value,
-          custo: habilidade.querySelector(".custo-habilidade output").value,
           descricao: habilidade.querySelector(".descricao-poder output").value
         })),
         equipamentos: equipamentos.coletar(),
@@ -1406,10 +1405,10 @@
     document.addEventListener("DOMContentLoaded", carregarPersonagemSelecionado);
   </script>
   <script src="../scripts/dado-3d.js?v=16"></script>
-  <script src="../scripts/visualizacao-progressao.js?v=9"></script>
+  <script src="../scripts/visualizacao-progressao.js?v=10"></script>
   <script src="../scripts/ajuda-caracteristicas.js?v=3"></script>
   <script src="../scripts/ajuste-dados.js?v=3"></script>
-  <script src="../scripts/rolagem-dados.js?v=42"></script>
+  <script src="../scripts/rolagem-dados.js?v=43"></script>
   <script src="../scripts/voltar.js?v=3"></script>
   <script src="../scripts/offline.js?v=5"></script>
 </body>

@@ -1,0 +1,232 @@
+{
+  "classe": "oya",
+  "habilidades": [
+    {
+      "nome": "Choque do trovão",
+      "marcos": {
+        "10": {
+          "bonusDano": 2,
+          "bonusCura": 2,
+          "dificuldade": 3
+        },
+        "20": {
+          "quantidadeDadosDano": 1,
+          "quantidadeDadosCura": 1,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        },
+        "30": {
+          "bonusDano": 2,
+          "bonusCura": 2,
+          "passosTipoDados": 1,
+          "dificuldade": 3
+        },
+        "40": {
+          "bonusDano": 2,
+          "bonusCura": 2,
+          "quantidadeDadosDano": 1,
+          "quantidadeDadosCura": 1,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        },
+        "50": {
+          "bonusDano": 2,
+          "bonusCura": 2,
+          "quantidadeDadosDano": 1,
+          "quantidadeDadosCura": 1,
+          "passosTipoDados": 1,
+          "dificuldade": 2
+        },
+        "60": {
+          "bonusDano": 2,
+          "bonusCura": 2,
+          "quantidadeDadosDano": 1,
+          "quantidadeDadosCura": 1,
+          "passosTipoDados": 1,
+          "dificuldade": 2,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        },
+        "70": {
+          "bonusDano": 2,
+          "bonusCura": 2,
+          "quantidadeDadosDano": 1,
+          "quantidadeDadosCura": 1,
+          "dificuldade": 2
+        },
+        "80": {
+          "bonusDano": 2,
+          "bonusCura": 2,
+          "quantidadeDadosDano": 1,
+          "quantidadeDadosCura": 1,
+          "passosTipoDados": 1,
+          "dificuldade": 2,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        },
+        "90": {
+          "bonusDano": 2,
+          "bonusCura": 2,
+          "quantidadeDadosDano": 1,
+          "quantidadeDadosCura": 1,
+          "dificuldade": 2
+        },
+        "100": {
+          "bonusDano": 2,
+          "bonusCura": 2,
+          "quantidadeDadosDano": 1,
+          "quantidadeDadosCura": 1,
+          "passosTipoDados": 1,
+          "dificuldade": 2,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        }
+      }
+    },
+    {
+      "nome": "Para raio",
+      "marcos": {
+        "10": {
+          "bonusDano": 2
+        },
+        "20": {
+          "quantidadeDadosDano": 1,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        },
+        "30": {
+          "bonusDano": 2,
+          "passosTipoDados": 1
+        },
+        "40": {
+          "bonusDano": 2,
+          "quantidadeDadosDano": 1,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        },
+        "50": {
+          "bonusDano": 2,
+          "quantidadeDadosDano": 1,
+          "passosTipoDados": 1
+        },
+        "60": {
+          "bonusDano": 2,
+          "quantidadeDadosDano": 1,
+          "passosTipoDados": 1,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        },
+        "70": {
+          "bonusDano": 2,
+          "quantidadeDadosDano": 1
+        },
+        "80": {
+          "bonusDano": 2,
+          "quantidadeDadosDano": 1,
+          "passosTipoDados": 1,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        },
+        "90": {
+          "bonusDano": 2,
+          "quantidadeDadosDano": 1
+        },
+        "100": {
+          "bonusDano": 2,
+          "quantidadeDadosDano": 1,
+          "passosTipoDados": 1,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        }
+      }
+    },
+    {
+      "nome": "Som do trovão",
+      "marcos": {
+        "10": {
+          "bonusArmadura": 2
+        },
+        "20": {
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        },
+        "30": {
+          "bonusArmadura": 2
+        },
+        "40": {
+          "bonusArmadura": 2,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        },
+        "50": {
+          "bonusArmadura": 2
+        },
+        "60": {
+          "bonusArmadura": 2,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        },
+        "70": {
+          "bonusArmadura": 2
+        },
+        "80": {
+          "bonusArmadura": 2,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        },
+        "90": {
+          "bonusArmadura": 2
+        },
+        "100": {
+          "bonusArmadura": 2,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        }
+      }
+    },
+    {
+      "nome": "domínio Tempestuoso",
+      "marcos": {
+        "10": {
+          "bonusArmadura": 2
+        },
+        "20": {
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        },
+        "30": {
+          "bonusArmadura": 2
+        },
+        "40": {
+          "bonusArmadura": 2,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        },
+        "50": {
+          "bonusArmadura": 2
+        },
+        "60": {
+          "bonusArmadura": 2,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        },
+        "70": {
+          "bonusArmadura": 2
+        },
+        "80": {
+          "bonusArmadura": 2,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        },
+        "90": {
+          "bonusArmadura": 2
+        },
+        "100": {
+          "bonusArmadura": 2,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        }
+      }
+    }
+  ]
+}

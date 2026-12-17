@@ -1,87 +1,201 @@
 {
   "classe": "sayf",
-  "subclasses": [
+  "habilidades": [
     {
       "nome": "Golpe Incandescente",
-      "base": {
-        "custo": 6,
-        "isDano": true,
-        "isCura": false,
-        "quantidadeDadosDano": 2,
-        "quantidadeDadosCura": 0,
-        "tipoDados": "d10",
-        "bonusDano": 4,
-        "resistencia": { "teste": "Físico + vigor ou acrobacia", "dificuldade": 12 },
-        "bonusPericia": { "nome": "Bruxaria", "bonus": 2 },
-        "bonusAtributo": { "nome": "Físico", "bonus": 2 }
-      },
-      "marcos": [
-        [10, "Dano +6 e dificuldade 15 para resistir às chamas.", { "bonusDano": 6, "resistencia": { "dificuldade": 15 } }],
-        [20, "3d10; Bruxaria e Físico +3.", { "quantidadeDadosDano": 3, "bonusPericia": { "bonus": 3 }, "bonusAtributo": { "bonus": 3 } }],
-        [30, "Dados d12 e dificuldade 18; o dano de Chamas sobe para 2d10.", { "tipoDados": "d12", "resistencia": { "dificuldade": 18 } }],
-        [40, "Dano +10; o fogo ignora resistência comum a fogo.", { "bonusDano": 10 }],
-        [50, "4d12 +14 de dano e dificuldade 20.", { "quantidadeDadosDano": 4, "bonusDano": 14, "resistencia": { "dificuldade": 20 } }]
-      ]
+      "marcos": {
+        "10": {
+          "bonusDano": 2,
+          "dificuldade": 3
+        },
+        "20": {
+          "quantidadeDadosDano": 1,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        },
+        "30": {
+          "dificuldade": 3,
+          "passosTipoDados": 1
+        },
+        "40": {
+          "bonusDano": 4
+        },
+        "50": {
+          "bonusDano": 4,
+          "quantidadeDadosDano": 1,
+          "dificuldade": 2
+        },
+        "60": {
+          "bonusDano": 2,
+          "quantidadeDadosDano": 1,
+          "passosTipoDados": 1,
+          "dificuldade": 2,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        },
+        "70": {
+          "bonusDano": 2,
+          "quantidadeDadosDano": 1,
+          "dificuldade": 2
+        },
+        "80": {
+          "bonusDano": 2,
+          "quantidadeDadosDano": 1,
+          "passosTipoDados": 1,
+          "dificuldade": 2,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        },
+        "90": {
+          "bonusDano": 2,
+          "quantidadeDadosDano": 1,
+          "dificuldade": 2
+        },
+        "100": {
+          "bonusDano": 2,
+          "quantidadeDadosDano": 1,
+          "passosTipoDados": 1,
+          "dificuldade": 2,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        }
+      }
     },
     {
       "nome": "Despertar Carmesim",
-      "base": {
-        "custo": 12,
-        "isDano": true,
-        "isCura": false,
-        "quantidadeDadosDano": 2,
-        "quantidadeDadosCura": 0,
-        "tipoDados": "d10",
-        "bonusArmadura": 10,
-        "bonusDano": 6,
-        "persistente": true,
-        "bonusPericia": { "nome": "Bruxaria", "bonus": 2 },
-        "bonusAtributo": { "nome": "Mente", "bonus": 2 }
-      },
-      "marcos": [
-        [10, "Armadura +12 e dano adicional +8.", { "bonusArmadura": 12, "bonusDano": 8 }],
-        [20, "3d10; Bruxaria e Mente +3.", { "quantidadeDadosDano": 3, "bonusPericia": { "bonus": 3 }, "bonusAtributo": { "bonus": 3 } }],
-        [30, "Dados d12; o deslocamento aumenta em +4m.", { "tipoDados": "d12" }],
-        [40, "Armadura +20 e dano adicional +12.", { "bonusArmadura": 20, "bonusDano": 12 }],
-        [50, "4d12; a forma não encerra ao chegar a 0 de Vida na primeira vez por cena.", { "quantidadeDadosDano": 4 }]
-      ]
+      "marcos": {
+        "10": {
+          "bonusDano": 2,
+          "bonusArmadura": 2
+        },
+        "20": {
+          "quantidadeDadosDano": 1,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        },
+        "30": {
+          "passosTipoDados": 1
+        },
+        "40": {
+          "bonusDano": 4,
+          "bonusArmadura": 8
+        },
+        "50": {
+          "quantidadeDadosDano": 1
+        },
+        "60": {
+          "bonusDano": 2,
+          "bonusArmadura": 2,
+          "quantidadeDadosDano": 1,
+          "passosTipoDados": 1,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        },
+        "70": {
+          "bonusDano": 2,
+          "bonusArmadura": 2,
+          "quantidadeDadosDano": 1
+        },
+        "80": {
+          "bonusDano": 2,
+          "bonusArmadura": 2,
+          "quantidadeDadosDano": 1,
+          "passosTipoDados": 1,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        },
+        "90": {
+          "bonusDano": 2,
+          "bonusArmadura": 2,
+          "quantidadeDadosDano": 1
+        },
+        "100": {
+          "bonusDano": 2,
+          "bonusArmadura": 2,
+          "quantidadeDadosDano": 1,
+          "passosTipoDados": 1,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        }
+      }
     },
     {
       "nome": "Imagem de Ifrit",
-      "base": {
-        "custo": 15,
-        "isDano": false,
-        "isCura": false,
-        "persistente": true,
-        "resistencia": { "teste": "Bruxaria e Disciplina", "dificuldade": 15 },
-        "bonusPericia": { "nome": "Bruxaria", "bonus": 2 },
-        "bonusAtributo": { "nome": "Emoção", "bonus": 2 }
-      },
-      "marcos": [
-        [10, "Dificuldade 18 para sustentar a forma.", { "resistencia": { "dificuldade": 18 } }],
-        [20, "Bruxaria e Emoção +3; o clone recebe metade do bônus de Defesa extra.", { "bonusPericia": { "bonus": 3 }, "bonusAtributo": { "bonus": 3 } }],
-        [30, "Dificuldade 21; o clone tem 60% da Vida máxima.", { "resistencia": { "dificuldade": 21 } }],
-        [40, "O clone pode usar uma habilidade sua por cena.", {}],
-        [50, "Dificuldade 25; falha só concede autonomia após duas falhas seguidas.", { "resistencia": { "dificuldade": 25 } }]
-      ]
+      "marcos": {
+        "10": {
+          "dificuldade": 3
+        },
+        "20": {
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        },
+        "30": {
+          "dificuldade": 3
+        },
+        "50": {
+          "dificuldade": 4
+        },
+        "60": {
+          "dificuldade": 2,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        },
+        "70": {
+          "dificuldade": 2
+        },
+        "80": {
+          "dificuldade": 2,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        },
+        "90": {
+          "dificuldade": 2
+        },
+        "100": {
+          "dificuldade": 2,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        }
+      }
     },
     {
       "nome": "Passo das brumas",
-      "base": {
-        "custo": 4,
-        "isDano": false,
-        "isCura": false,
-        "bonusArmadura": 1,
-        "bonusPericia": { "nome": "Furtividade", "bonus": 2 },
-        "bonusAtributo": { "nome": "Emoção", "bonus": 2 }
-      },
-      "marcos": [
-        [10, "Armadura +2 após reaparecer.", { "bonusArmadura": 2 }],
-        [20, "Furtividade e Emoção +3.", { "bonusPericia": { "bonus": 3 }, "bonusAtributo": { "bonus": 3 } }],
-        [30, "Armadura +3; pode levar um aliado adjacente.", { "bonusArmadura": 3 }],
-        [40, "O alcance passa a incluir qualquer ponto visível da cena.", {}],
-        [50, "Armadura +5; o custo cai em 1 PD.", { "bonusArmadura": 5, "custo": 3 }]
-      ]
+      "marcos": {
+        "10": {
+          "bonusArmadura": 1
+        },
+        "20": {
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        },
+        "30": {
+          "bonusArmadura": 1
+        },
+        "50": {
+          "bonusArmadura": 2
+        },
+        "60": {
+          "bonusArmadura": 2,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        },
+        "70": {
+          "bonusArmadura": 2
+        },
+        "80": {
+          "bonusArmadura": 2,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        },
+        "90": {
+          "bonusArmadura": 2
+        },
+        "100": {
+          "bonusArmadura": 2,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        }
+      }
     }
   ]
 }

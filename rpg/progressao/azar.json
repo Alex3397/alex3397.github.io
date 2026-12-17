@@ -1,44 +1,94 @@
 {
   "classe": "azar",
-  "subclasses": [
+  "habilidades": [
     {
       "nome": "Maré de Infortúnio",
-      "base": {
-        "custo": 2,
-        "isDano": false,
-        "isCura": false,
-        "resistencia": { "teste": "Emoção", "dificuldade": 12 },
-        "bonusPericia": { "nome": "Bruxaria", "bonus": 2 },
-        "bonusAtributo": { "nome": "Emoção", "bonus": 1 }
-      },
-      "marcos": [
-        [10, "Dificuldade 15; o alvo sofre -2 em seu próximo teste.", { "resistencia": { "dificuldade": 15 } }],
-        [20, "Bruxaria e Emoção +2.", { "bonusPericia": { "bonus": 2 }, "bonusAtributo": { "bonus": 2 } }],
-        [30, "Dificuldade 18; afeta um segundo alvo próximo.", { "resistencia": { "dificuldade": 18 } }],
-        [40, "A penalidade passa a -4.", {}],
-        [50, "Dificuldade 20; a penalidade dura até o fim da cena.", { "resistencia": { "dificuldade": 20 } }]
-      ]
+      "marcos": {
+        "10": {
+          "dificuldade": 3
+        },
+        "20": {
+          "bonusAtributo": 1
+        },
+        "30": {
+          "dificuldade": 3
+        },
+        "50": {
+          "dificuldade": 2
+        },
+        "60": {
+          "dificuldade": 2,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        },
+        "70": {
+          "dificuldade": 2
+        },
+        "80": {
+          "dificuldade": 2,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        },
+        "90": {
+          "dificuldade": 2
+        },
+        "100": {
+          "dificuldade": 2,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        }
+      }
     },
     {
       "nome": "Golpe de Sorte Torta",
-      "base": {
-        "custo": 2,
-        "isDano": true,
-        "isCura": false,
-        "quantidadeDadosDano": 2,
-        "quantidadeDadosCura": 0,
-        "tipoDados": "d8",
-        "bonusDano": 4,
-        "bonusPericia": { "nome": "Luta", "bonus": 2 },
-        "bonusAtributo": { "nome": "Emoção", "bonus": 1 }
-      },
-      "marcos": [
-        [10, "Dano +6; críticos ocorrem com um número a menos no dado.", { "bonusDano": 6 }],
-        [20, "3d8; Luta e Emoção +2.", { "quantidadeDadosDano": 3, "bonusPericia": { "bonus": 2 }, "bonusAtributo": { "bonus": 2 } }],
-        [30, "Dados d10; pode rerrolar um dado de dano uma vez por turno.", { "tipoDados": "d10" }],
-        [40, "Dano +10; o alvo perde qualquer bônus de Defesa por sorte.", { "bonusDano": 10 }],
-        [50, "5d10 +14 de dano.", { "quantidadeDadosDano": 5, "bonusDano": 14 }]
-      ]
+      "marcos": {
+        "10": {
+          "bonusDano": 2
+        },
+        "20": {
+          "quantidadeDadosDano": 1,
+          "bonusAtributo": 1
+        },
+        "30": {
+          "passosTipoDados": 1
+        },
+        "40": {
+          "bonusDano": 4
+        },
+        "50": {
+          "bonusDano": 4,
+          "quantidadeDadosDano": 2
+        },
+        "60": {
+          "bonusDano": 2,
+          "quantidadeDadosDano": 1,
+          "passosTipoDados": 1,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        },
+        "70": {
+          "bonusDano": 2,
+          "quantidadeDadosDano": 1
+        },
+        "80": {
+          "bonusDano": 2,
+          "quantidadeDadosDano": 1,
+          "passosTipoDados": 1,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        },
+        "90": {
+          "bonusDano": 2,
+          "quantidadeDadosDano": 1
+        },
+        "100": {
+          "bonusDano": 2,
+          "quantidadeDadosDano": 1,
+          "passosTipoDados": 1,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        }
+      }
     }
   ]
 }

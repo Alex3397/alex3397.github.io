@@ -99,7 +99,7 @@ Acréscimos automáticos por nível (grau = nível ÷ 10, arredondado para baixo
 | 9 (90) | +16 | +7 | +4 | +4 | +16 |
 | 10 (100) | +18 | +8 | +5 | +5 | +18 |
 
-Um passo de dado sobe o tipo em 2 faces (d6 → d8). Dados extras e bônus fixo só entram em habilidades que causam dano ou cura; o bônus de armadura só cresce se já for maior que 0; a dificuldade só cresce com teste de resistência completo. Valores de referência: `rpg/progressao/regras.json`.
+Um passo de dado sobe o tipo em 2 faces (d6 → d8). Dados extras e bônus fixo só entram em habilidades que causam dano ou cura; o bônus de armadura só cresce se já for maior que 0; a dificuldade só cresce com teste de resistência completo. Valores de referência: `rpg/progressao/arquetipos.json`.
 
 Exemplos (valores base):
 - **Mordida** (ataque): Causa dano ✔, dados `1`, tipo `d8`, bônus de dano `2`, Perícia `Luta` com bônus `0`.

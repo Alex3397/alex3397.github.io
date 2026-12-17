@@ -505,3 +505,20 @@ test("mantém o snapshot novo quando a limpeza do anterior falha", async (t) => 
   const url = "https://raw.githubusercontent.com/Alex3397/alex3397.github.io/master/rpg/personagens/ficha-heroi.json";
   assert.equal((await (await a.offline(url)).json()).versao, "versao2");
 });
+
+test("instalação descobre as classes em arquetipos.json e guarda progressões e habilidades", async () => {
+  const a = ambiente();
+  a.definirConteudo((url) => {
+    if (url.endsWith("progressao/arquetipos.json")) return { arquetipos: { marcial: ["guerreiro", "lutador"] }, aliasesClasses: { guerreiro: ["guerreira"] } };
+    if (url.endsWith("progressao/guerreiro.json")) return { classe: "guerreiro", habilidades: [{ nome: "Golpe Forte", marcos: {} }] };
+    return { versao: "x" };
+  });
+  let instalacao;
+  a.eventos.install({ waitUntil: (p) => { instalacao = p; } });
+  await instalacao;
+  const cache = await a.caches.open(VERSAO_ATUAL);
+  assert.ok(await cache.match("https://site.test/rpg/progressao/guerreiro.json"));
+  assert.ok(await cache.match("https://site.test/rpg/equipamentos/Habilidades/golpe_forte.json"));
+  assert.ok(a.requisicoes.includes("https://site.test/rpg/progressao/lutador.json"));
+  assert.ok(!a.requisicoes.some((url) => /guerreira\.json|indice\.json|regras\.json/.test(url)));
+});

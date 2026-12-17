@@ -174,7 +174,7 @@ function criarInterfaceHabilidades(lista, jogavel) {
     const nomes = {
       resumo: "Resumo da ficha", descricao: "Descrição", custo: "Custo", resistencia: "Resistência", isDano: "Causa dano",
       isCura: "Cura", quantidadeDadosDano: "Dados de dano", quantidadeDadosCura: "Dados de cura",
-      tipoDados: "Tipo de dado", bonusArmadura: "Bônus de armadura", bonusDano: "Bônus de dano",
+      tipoDados: "Tipo de dado", tipoDadosCura: "Tipo de dado de cura", bonusArmadura: "Bônus de armadura", bonusDano: "Bônus de dano",
       bonusCura: "Bônus de cura", efeito: "Efeito", duracao: "Duração",
       bonusPericia: "Bônus de perícia", bonusAtributo: "Bônus de atributo", persistente: "Persistente (cena inteira)"
     };
@@ -215,6 +215,78 @@ function criarInterfaceHabilidades(lista, jogavel) {
   function dadosFicha(ficha) {
     return { classe: ficha.querySelector('[name="classe"]')?.value ?? "", subclasse: ficha.querySelector('[name="subclasse"]')?.value ?? "",
       nivel: ficha.querySelector('[name="nivel"]').value };
+  }
+
+  const npcOculto = () => document.body.classList.contains("ficha-npc-valores-ocultos");
+  const metadadosNpcRevelados = (ficha) => ![...ficha.querySelectorAll('.metadado-nivel :is(input, output), .metadado-classe output, .metadado-subclasse output')]
+    .some((campo) => !campo.classList.contains("valor-npc-revelado"));
+
+  // Valores efetivos da habilidade: base + modificadores numéricos da classe, da subclasse e dos arquétipos até o nível.
+  function efetivaProgressao(elemento, dados = {}, custoManual = "") {
+    const ficha = elemento.closest(".cartao-ficha");
+    const nome = campos(elemento).nome.value.trim();
+    if (!ficha || !nome) return null;
+    const texto = String(custoManual).trim();
+    const custo = /^(\d+)\s*(?:pd)?$/i.exec(texto) ? Number(/^(\d+)/.exec(texto)[1]) : /^passiv[ao]$/i.test(texto) ? 0 : texto;
+    const { classe, subclasse, nivel } = dadosFicha(ficha);
+    return progressaoClasses.habilidade(nome, classe, subclasse, nivel, { ...dados, ...(custo === "" ? {} : { custo }) });
+  }
+
+  // Custo digitado ou carregado da ficha; o texto exibido na caixa guarda o custo já escalonado pelo nível.
+  function custoBase(elemento) {
+    const campo = campos(elemento).custo;
+    return elemento.dataset && elemento.dataset.custoBase !== undefined ? elemento.dataset.custoBase : campo.value;
+  }
+
+  // Na ficha jogável, a caixa de custo passa a mostrar o custo efetivo (base + progressão de classe, subclasse e arquétipo).
+  function atualizarProgressao(elemento) {
+    try {
+      if (!jogavel || typeof progressaoClasses === "undefined" || !elemento.closest || !elemento.dataset) return;
+      const campo = campos(elemento).custo;
+      const ficha = elemento.closest(".cartao-ficha");
+      if (!campo || !ficha) return;
+      if (campo.value !== elemento.dataset.custoExibido) elemento.dataset.custoBase = campo.value;
+      const base = custoBase(elemento);
+      const { classe, subclasse, nivel } = dadosFicha(ficha);
+      const liberado = !npcOculto() || metadadosNpcRevelados(ficha);
+      const efetiva = liberado && (classe || subclasse) && progressaoFicha.nivelValido(nivel)
+        ? efetivaProgressao(elemento, detalhesParaElemento(elemento) || {}, base) : null;
+      const numero = efetiva && Number.isSafeInteger(Number(efetiva.custo)) ? Number(efetiva.custo) : null;
+      const casado = /^(\d+)(\s*pd)?$/i.exec(String(base).trim());
+      const texto = numero !== null && casado && numero > 0 ? (casado[2] ? `${numero} PD` : String(numero)) : base;
+      if (campo.value !== texto) campo.value = texto;
+      elemento.dataset.custoExibido = campo.value;
+    } catch (erro) {
+      console.warn("Não foi possível atualizar a progressão da habilidade.", erro);
+    }
+  }
+
+  function atualizarTodasProgressoes() {
+    if (lista.querySelectorAll) lista.querySelectorAll(".poder").forEach(atualizarProgressao);
+  }
+
+  let agendada = false;
+  function agendarProgressao() {
+    if (agendada) return;
+    agendada = true;
+    Promise.resolve().then(() => { agendada = false; atualizarTodasProgressoes(); });
+  }
+
+  // Recalcula quando nível, classe, subclasse, nome ou a revelação de valores de NPC mudam.
+  function observarProgressao() {
+    const ficha = lista.closest && lista.closest(".cartao-ficha");
+    if (!ficha || typeof MutationObserver === "undefined") return;
+    const observador = new MutationObserver((mutacoes) => {
+      agendarProgressao();
+    });
+    observador.observe(ficha, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["class"] });
+    observador.observe(document.body, { attributes: true, attributeFilter: ["class"] });
+    ficha.addEventListener("input", agendarProgressao);
+    ficha.addEventListener("change", agendarProgressao);
+    if (typeof progressaoClasses !== "undefined" && typeof progressaoClasses.carregar === "function") {
+      Promise.resolve(progressaoClasses.carregar()).then(atualizarTodasProgressoes, () => {});
+    }
+    agendarProgressao();
   }
 
   function pontosDeterminacao(elemento) {
@@ -299,17 +371,14 @@ function criarInterfaceHabilidades(lista, jogavel) {
     if (document.body.classList.contains("ficha-npc-valores-ocultos")
         && Object.values(entradas).some((entrada) => !entrada.classList.contains("valor-npc-revelado"))) return;
     const nome = entradas.nome.value.trim();
-    const manual = { nome, custo: entradas.custo.value, descricao: entradas.descricao.value };
+    const manual = { nome, custo: custoBase(elemento), descricao: entradas.descricao.value };
     const aplicarProgressao = (dados) => {
       if (!jogavel) return dados;
       const ficha = elemento.closest(".cartao-ficha");
       if (document.body.classList.contains("ficha-npc-valores-ocultos")
           && [...ficha.querySelectorAll('.metadado-nivel :is(input, output), .metadado-classe output, .metadado-subclasse output')]
             .some((campo) => !campo.classList.contains("valor-npc-revelado"))) return dados;
-      const custo = /^(\d+)\s*(?:pd)?$/i.exec(manual.custo.trim());
-      const valorCusto = custo ? Number(custo[1]) : /^passiv[ao]$/i.test(manual.custo.trim()) ? 0 : manual.custo;
-      const { classe, subclasse, nivel } = dadosFicha(ficha);
-      return progressaoClasses.habilidade(nome, classe, subclasse, nivel, { ...dados, custo: valorCusto });
+      return efetivaProgressao(elemento, dados, custoBase(elemento)) ?? dados;
     };
     const mostrar = (efetiva) => {
       exibirDetalhes(efetiva);
@@ -419,6 +488,7 @@ function criarInterfaceHabilidades(lista, jogavel) {
     ["quantidadeDadosDano", "Quantidade de dados de dano", "number"],
     ["quantidadeDadosCura", "Quantidade de dados de cura", "number"],
     ["tipoDados", "Tipo de dado (ex.: d6)", "text"],
+    ["tipoDadosCura", "Tipo de dado de cura (ex.: d6)", "text"],
     ["bonusArmadura", "Bônus de armadura", "number"], ["bonusDano", "Bônus de dano", "number"],
     ["bonusCura", "Bônus de cura", "number"], ["efeito", "Efeito", "text"], ["duracao", "Duração", "text"],
     ["resistencia.teste", "Teste de resistência", "text"], ["resistencia.dificuldade", "Dificuldade", "number"],
@@ -438,6 +508,7 @@ function criarInterfaceHabilidades(lista, jogavel) {
 
   function preparar(elemento) {
     const entradas = campos(elemento);
+    agendarProgressao();
     if (jogavel) {
       Object.values(entradas).forEach((entrada) => {
         entrada.title = "Clique para ver os detalhes; mantenha pressionado ou use Shift + Enter para selecionar.";
@@ -558,8 +629,12 @@ function criarInterfaceHabilidades(lista, jogavel) {
       .find((detalhes) => detalhes && habilidadesFicha.normalizarNome(detalhes.nome || "") === nome);
   }
 
+  observarProgressao();
+
   return {
     preparar,
+    atualizarProgressao: atualizarTodasProgressoes,
+    custoBase,
     estaAtiva: (elemento) => habilidadesAtivas.has(elemento),
     listarAtivas: () => [...lista.querySelectorAll(".poder")].filter((elemento) => habilidadesAtivas.has(elemento)),
     bonusArmaduraAtivas: () => habilidadesFicha.bonusArmaduraTotal([...lista.querySelectorAll(".poder")]
@@ -575,6 +650,10 @@ function criarInterfaceHabilidades(lista, jogavel) {
         }
       })),
     carregar: (elemento, dados) => {
+      if (elemento.dataset) {
+        elemento.dataset.custoBase = campos(elemento).custo.value;
+        delete elemento.dataset.custoExibido;
+      }
       if (dados.ativa === true && dados.detalhes?.persistente === true) definirAtiva(elemento, true);
       if (dados.detalhes && typeof dados.detalhes === "object" && !Array.isArray(dados.detalhes)) {
         detalhesPorElemento.set(elemento, dados.detalhes);
@@ -595,7 +674,7 @@ function criarInterfaceHabilidades(lista, jogavel) {
     coletar: (elemento) => {
       const detalhes = detalhesPorElemento.get(elemento);
       const valido = detalhes && habilidadesFicha.normalizarNome(detalhes.nome || "") === habilidadesFicha.normalizarNome(campos(elemento).nome.value);
-      return { ...(valido ? { detalhes } : {}), ...(valido && habilidadesAtivas.has(elemento) ? { ativa: true } : {}) };
+      return { custo: custoBase(elemento), ...(valido ? { detalhes } : {}), ...(valido && habilidadesAtivas.has(elemento) ? { ativa: true } : {}) };
     },
     detalhesParaRolagem: detalhesParaElemento,
     async consultarParaRolagem(elemento) {
