@@ -1471,7 +1471,7 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
     const nome = tipo === "rig" ? "Colete tático" : tipo === "bolsos" ? "Bolsos" : "Mochila";
     obter("#titulo-inventario").textContent = nome;
     obter(".fechar-inventario").setAttribute("aria-label", `Fechar ${nome.toLowerCase()}`);
-    modelo.hidden = tipo === "bolsos";
+    modelo.hidden = true;
     obter(".acoes-catalogo-itens").hidden = tipo === "bolsos";
     obter(".aba-mochila").setAttribute("aria-pressed", String(tipo === "mochila"));
     obter(".aba-bolsos").setAttribute("aria-pressed", String(tipo === "bolsos"));
