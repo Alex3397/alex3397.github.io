@@ -44,6 +44,28 @@
   object-fit: contain;
 }
 
+.atalhos-inventario-retrato img[hidden],
+.atalhos-inventario-retrato .icone-atalho-padrao[hidden] {
+  display: none;
+}
+
+.atalhos-inventario-retrato .icone-atalho-padrao {
+  display: block;
+  font-size: 34px;
+  line-height: 56px;
+  text-align: center;
+}
+
+.abas-inventario {
+  display: flex;
+  gap: 8px;
+}
+
+.abas-inventario button[aria-pressed="true"] {
+  border-color: #ffe294;
+  background: #624826;
+}
+
 .dialogo-inventario .menu-ficha-dialog-conteudo {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -678,6 +700,10 @@
   margin: 4px 0;
 }
 
+.acoes-container-inventario[hidden] {
+  display: none;
+}
+
 .acoes-container-inventario button {
   flex: 1 1 150px;
 }
@@ -744,6 +770,10 @@
 .conteudo-mochila {
   display: grid;
   gap: 14px;
+}
+
+.conteudo-mochila[hidden] {
+  display: none;
 }
 
 .mochila-descricao-exibida,

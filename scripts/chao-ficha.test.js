@@ -266,6 +266,16 @@ test("o recebimento preserva o comprovante mesmo após remover o item e recusa f
   assert.equal(dados.mochila.itens.length, 0);
 });
 
+test("recolhe itens do chão nos bolsos de ficha legada e impede excesso", () => {
+  const legado = { mochila: null, rig: null };
+  const recebido = inventario.receberDoChao(legado, { id, item: { ...item, largura: 2, altura: 2 } }, "bolsos");
+  assert.equal(recebido.bolsos.itens.length, 1);
+  assert.equal(recebido.mochila, null);
+  assert.throws(() => inventario.receberDoChao(recebido,
+    { id: "22222222-2222-4222-8222-222222222222", item }, "bolsos"), /espaço/);
+  assert.deepEqual(recebido.recebimentosChao, [id]);
+});
+
 test("publica e recolhe objetos físicos sem perder dados ou quebrar chão legado", async () => {
   const api = servidor();
   let sequencia = 0;

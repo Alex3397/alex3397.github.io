@@ -7,8 +7,12 @@ const inventarioFicha = ((equipamentos) => {
   const pesoValido = (valor) => typeof valor === "number" && Number.isFinite(valor) && valor >= 0;
   const categoriasItem = new Set(["consumivel", "municao", "ritualistico", "ferramenta", "cura", "tatico"]);
 
+  function bolsosVazios() {
+    return { nome: "Bolsos", descricao: "Espaço das roupas.", peso: 0, colunas: 2, linhas: 2, equipado: true, itens: [] };
+  }
+
   function vazio() {
-    return { mochila: null, rig: null };
+    return { mochila: null, rig: null, bolsos: bolsosVazios() };
   }
 
   function dimensoes(item) {
@@ -96,6 +100,8 @@ const inventarioFicha = ((equipamentos) => {
       || !inteiroPositivo(container.linhas) || container.linhas > 20
       || typeof container.equipado !== "boolean" || !Array.isArray(container.itens)
       || !equipamentos.imagemValida(container.imagem)
+      || (tipo === "bolsos" && (container.colunas !== 2 || container.linhas !== 2
+        || container.peso !== 0 || !container.equipado))
       || (tipo === "rig" && (typeof container.armaduraEmbutida !== "boolean"
         || !Number.isSafeInteger(container.reducaoDano) || container.reducaoDano < 0
         || (container.categoriaPeso !== undefined && !["leve", "normal", "pesada"].includes(container.categoriaPeso))
@@ -129,6 +135,7 @@ const inventarioFicha = ((equipamentos) => {
   function valido(dados) {
     return dados === undefined || Boolean(dados && typeof dados === "object" && !Array.isArray(dados)
       && validarContainer(dados.mochila, "mochila") && validarContainer(dados.rig, "rig")
+      && (dados.bolsos === undefined || (dados.bolsos !== null && validarContainer(dados.bolsos, "bolsos")))
       && (dados.recebimentosChao === undefined || (Array.isArray(dados.recebimentosChao)
         && dados.recebimentosChao.every((id) => typeof id === "string"
           && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id))
@@ -144,8 +151,8 @@ const inventarioFicha = ((equipamentos) => {
 
     if ((dados.recebimentosChao || []).includes(entrada.id)) throw new Error("Este item já foi recebido nesta ficha.");
 
-    if (!["mochila", "rig"].includes(tipoContainer)) throw new Error("Contêiner de destino inválido.");
-    const container = dados[tipoContainer];
+    if (!["mochila", "rig", "bolsos"].includes(tipoContainer)) throw new Error("Contêiner de destino inválido.");
+    const container = dados[tipoContainer] || (tipoContainer === "bolsos" ? bolsosVazios() : null);
 
     if (!container?.equipado) throw new Error(`Equipe ${tipoContainer === "rig" ? "um colete tático" : "uma mochila"} para pegar itens do chão.`);
     const modelo = structuredClone(entrada.item);
@@ -205,7 +212,7 @@ const inventarioFicha = ((equipamentos) => {
   }
 
   function adicionar(container, tipoContainer, entrada) {
-    if (!["mochila", "rig"].includes(tipoContainer) || !entrada || !entrada.item || typeof entrada.item !== "object"
+    if (!["mochila", "rig", "bolsos"].includes(tipoContainer) || !entrada || !entrada.item || typeof entrada.item !== "object"
       || Array.isArray(entrada.item) || !validarContainer(container, tipoContainer) || container === null) {
       throw new Error("O item ou o contêiner é inválido.");
     }
@@ -218,7 +225,7 @@ const inventarioFicha = ((equipamentos) => {
   }
 
   function mover(container, indice, x, y, rotacao, tipoContainer) {
-    if (!["mochila", "rig"].includes(tipoContainer) || !validarContainer(container, tipoContainer) || container === null) {
+    if (!["mochila", "rig", "bolsos"].includes(tipoContainer) || !validarContainer(container, tipoContainer) || container === null) {
       throw new Error("O contêiner é inválido.");
     }
     if (!Number.isInteger(indice) || !container.itens[indice]) throw new Error("Item não encontrado.");
@@ -228,6 +235,21 @@ const inventarioFicha = ((equipamentos) => {
     const novo = { ...container, itens };
     if (!validarContainer(novo, tipoContainer)) throw new Error("A posição do item é inválida.");
     return novo;
+  }
+
+  function transferir(dados, origem, destino, indice) {
+    if (!valido(dados) || !["mochila", "bolsos"].includes(origem)
+      || !["mochila", "bolsos"].includes(destino) || origem === destino) {
+      throw new Error("Contêiner de destino inválido.");
+    }
+    const fonte = dados[origem];
+    const alvo = dados[destino];
+    if (!fonte?.equipado || !alvo?.equipado) throw new Error("Equipe a mochila para transferir itens.");
+    const entrada = fonte.itens[indice];
+    if (!Number.isInteger(indice) || !entrada) throw new Error("Item não encontrado.");
+    const posicao = primeiraPosicao(alvo, entrada, [entrada.rotacao, !entrada.rotacao]);
+    const atualizado = adicionar(alvo, destino, { ...entrada, ...posicao });
+    return { ...dados, [origem]: { ...fonte, itens: fonte.itens.filter((_, i) => i !== indice) }, [destino]: atualizado };
   }
 
   function trocarModelo(container, modelo, tipo) {
@@ -263,10 +285,12 @@ const inventarioFicha = ((equipamentos) => {
     return { inventario, equipamentos: ativos, defesa: novaDefesa };
   }
 
-  function equiparDaMochila(dados, equipamentosAtivos, defesa, indice) {
+  function equiparDaMochila(dados, equipamentosAtivos, defesa, indice, tipoContainer = "mochila") {
     if (!valido(dados) || !equipamentos.valido(equipamentosAtivos)) throw new Error("Ficha inválida.");
-    if (!dados.mochila || !dados.mochila.equipado) throw new Error("Equipe uma mochila para acessar seus equipamentos.");
-    const entrada = dados.mochila.itens[indice];
+    if (!["mochila", "bolsos"].includes(tipoContainer)) throw new Error("Contêiner inválido.");
+    const container = dados[tipoContainer];
+    if (!container || !container.equipado) throw new Error("Equipe uma mochila para acessar seus equipamentos.");
+    const entrada = container.itens[indice];
     if (!Number.isInteger(indice) || !entrada || !["arma", "armadura"].includes(entrada.tipo)) throw new Error("Equipamento não encontrado.");
     const lista = entrada.tipo === "arma" ? "armas" : "armaduras";
     const selecao = equipamentos.selecaoArmadurasLegada(equipamentosAtivos);
@@ -287,7 +311,7 @@ const inventarioFicha = ((equipamentos) => {
       novaDefesa = String(equipamentos.resumoArmaduras(ativos, selecao, dados.rig).reducaoDano);
     }
     if (!equipamentos.valido(ativos)) throw new Error("Os dados do equipamento são inválidos.");
-    const inventario = { ...dados, mochila: { ...dados.mochila, itens: dados.mochila.itens.filter((_, i) => i !== indice) } };
+    const inventario = { ...dados, [tipoContainer]: { ...container, itens: container.itens.filter((_, i) => i !== indice) } };
     carga(inventario, ativos);
     return { inventario, equipamentos: ativos, defesa: novaDefesa };
   }
@@ -320,7 +344,7 @@ const inventarioFicha = ((equipamentos) => {
   }
 
   function resumoContainer(container, tipo) {
-    if (!["mochila", "rig"].includes(tipo) || !container || !validarContainer(container, tipo)) {
+    if (!["mochila", "rig", "bolsos"].includes(tipo) || !container || !validarContainer(container, tipo)) {
       throw new Error("O contêiner é inválido.");
     }
     const peso = somaDecimal([[container.peso, 1], ...conteudoCarga(container.itens).pesos]).peso;
@@ -333,7 +357,7 @@ const inventarioFicha = ((equipamentos) => {
     if (!valido(dados)) throw new Error("Inventário inválido.");
     if (dados === undefined) dados = vazio();
     const valores = [];
-    for (const container of [dados.mochila, dados.rig]) {
+    for (const container of [dados.mochila, dados.rig, dados.bolsos]) {
       if (!container || !container.equipado) continue;
       valores.push([container.peso, 1]);
       valores.push(...conteudoCarga(container.itens).pesos);
@@ -448,7 +472,7 @@ const inventarioFicha = ((equipamentos) => {
   }
 
   return {
-    vazio, dimensoes, itemCatalogoValido, itemChaoValido, cabe, primeiraPosicao, permitido, valido, adicionar, mover, trocarModelo, resumoContainer,
+    vazio, bolsosVazios, dimensoes, itemCatalogoValido, itemChaoValido, cabe, primeiraPosicao, permitido, valido, adicionar, mover, transferir, trocarModelo, resumoContainer,
     guardarEquipamento, equiparDaMochila, receberDoChao, equiparDoChao, visivelNoChao, carga, dadoComPenalidade, bonusArmadura,
     prepararParaChao, removerContainer, equiparEquipamentoDoChao,
   };

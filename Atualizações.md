@@ -21,6 +21,7 @@
 - [x] Mudar a moldura da ficha principal para usar os símbolos de letras ao invés do svg do currículo.
 
 ## Features
+- [x] Adicionar bolsos de roupas com grade de 2 × 2 células, independentes da mochila. Os itens dos bolsos contam para peso equipado, mas não para o volume da mochila.
 - [x] Usar as cores dos arquétipos de classe e subclasse no fundo, na moldura, nos rituais, no nome, nos destaques de habilidades e na aura do retrato. Valores ocultos de NPCs não revelam suas cores até serem exibidos.
 - [x] Colorir os sigilos da moldura conforme a classe e a subclasse; arquétipos iguais usam uma cor de contraste nos sigilos da subclasse.
 - [x] Aplicar essas cores também aos sigilos do fundo, inclusive com imagem personalizada.

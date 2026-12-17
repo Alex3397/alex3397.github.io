@@ -87,20 +87,22 @@ const sincronizacaoFichas = (() => {
     const guardados = { armas: [], armaduras: [] };
     if (dados.inventario !== undefined) {
       if (!inventario || !inventario.valido(dados.inventario)) throw new Error("O inventário da ficha é inválido.");
-      for (const [tipo, pasta] of [["mochila", "Mochilas"], ["rig", "Rigs"]]) {
+      for (const [tipo, pasta] of [["mochila", "Mochilas"], ["rig", "Rigs"], ["bolsos", null]]) {
         const container = dados.inventario[tipo];
         if (!container?.equipado) continue;
-        const modelo = { nome: container.nome, descricao: container.descricao, peso: container.peso,
-          colunas: container.colunas, linhas: container.linhas,
-          largura: container.largura === undefined ? 2 : container.largura,
-          altura: container.altura === undefined ? 2 : container.altura,
-          ...(container.imagem === undefined ? {} : { imagem: container.imagem }),
-          ...(tipo === "rig" ? { armaduraEmbutida: container.armaduraEmbutida, reducaoDano: container.reducaoDano,
-            ...(container.categoriaPeso === undefined ? {} : { categoriaPeso: container.categoriaPeso }),
-            ...(container.bonusPericias === undefined ? {} : { bonusPericias: container.bonusPericias }),
-            ...(container.penalidades === undefined ? {} : { penalidades: container.penalidades }) } : {}) };
-        inventario.trocarModelo(null, modelo, tipo);
-        adicionar(pasta, modelo);
+        if (tipo !== "bolsos") {
+          const modelo = { nome: container.nome, descricao: container.descricao, peso: container.peso,
+            colunas: container.colunas, linhas: container.linhas,
+            largura: container.largura === undefined ? 2 : container.largura,
+            altura: container.altura === undefined ? 2 : container.altura,
+            ...(container.imagem === undefined ? {} : { imagem: container.imagem }),
+            ...(tipo === "rig" ? { armaduraEmbutida: container.armaduraEmbutida, reducaoDano: container.reducaoDano,
+              ...(container.categoriaPeso === undefined ? {} : { categoriaPeso: container.categoriaPeso }),
+              ...(container.bonusPericias === undefined ? {} : { bonusPericias: container.bonusPericias }),
+              ...(container.penalidades === undefined ? {} : { penalidades: container.penalidades }) } : {}) };
+          inventario.trocarModelo(null, modelo, tipo);
+          adicionar(pasta, modelo);
+        }
         for (const entrada of container.itens) {
           if (entrada.tipo === "item") {
             if (!inventario.itemCatalogoValido(entrada.item)) {
