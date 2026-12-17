@@ -36,7 +36,7 @@
   "recursos": {
     "vida-atual": "38",
     "vida-maxima": "38",
-    "determinacao-atual": "41",
+    "determinacao-atual": "36",
     "determinacao-maxima": "46",
     "defesa": "0"
   },
@@ -163,6 +163,7 @@
         },
         "persistente": true
       },
+      "ativa": true,
       "nome": "Som do trovão",
       "descricao": "As células da personagem são ativadas durante um momento de tensão e faz os músculos se moverem mais rápido."
     },
