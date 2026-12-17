@@ -51,8 +51,8 @@
 
 .atalhos-inventario-retrato .icone-atalho-padrao {
   display: block;
-  font-size: 34px;
-  line-height: 56px;
+  font-size: 22px;
+  line-height: 28px;
   text-align: center;
 }
 
@@ -758,15 +758,18 @@
 
 .atalhos-inventario-retrato {
   z-index: 8;
-  bottom: 72px;
-  flex-direction: column;
+  left: 0;
+  bottom: 0;
+  flex-direction: row;
+  gap: 4px;
 }
 
 .atalhos-inventario-retrato button {
-  width: 64px;
-  height: 64px;
+  width: 36px;
+  height: 36px;
+  padding: 2px;
   border: 1px solid #dfc06c;
-  border-radius: 8px;
+  border-radius: 6px;
   background: rgba(16, 10, 23, 0.8);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
 }
