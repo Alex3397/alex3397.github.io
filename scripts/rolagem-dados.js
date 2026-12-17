@@ -391,7 +391,7 @@
       const nomeNormalizado = habilidadesFicha.normalizarNome(nome);
       if (nomesSelecionados.has(nomeNormalizado)) throw new Error(`A habilidade ${nome} foi selecionada mais de uma vez.`);
       nomesSelecionados.add(nomeNormalizado);
-      const custoTexto = elemento.querySelector(".custo-habilidade output").value.trim();
+      const custoTexto = String(interfaceHabilidades.custoBase(elemento)).trim();
       const custoEncontrado = /^(\d+)\s*(?:pd)?$/i.exec(custoTexto);
       const passiva = /^passiv[ao]$/i.test(custoTexto);
       if (!nome || (!custoEncontrado && !passiva)) throw new Error("Informe o nome e um custo inteiro em PD para cada habilidade selecionada.");
