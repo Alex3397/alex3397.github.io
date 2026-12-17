@@ -262,16 +262,7 @@
     "defesaSemArmadura": "0"
   },
   "inventario": {
-    "mochila": {
-      "nome": "Day Pack",
-      "descricao": "Valores provisórios: o mestre pode ajustar este modelo.",
-      "peso": 0.5,
-      "colunas": 4,
-      "linhas": 5,
-      "imagem": "imagens/mochilas/costas/Day Pack.png",
-      "equipado": true,
-      "itens": []
-    },
+    "mochila": null,
     "rig": {
       "nome": "6B45 armored rig (Assault, EMR)",
       "descricao": "Classe própria: 3; placas padrão: Front - 6, Back - 6, Sides - 6. Proteção própria: Stomach, Thorax, Back, Sides, Throat, Neck. Classe máxima usada na ficha: 6.",
