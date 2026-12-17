@@ -68,6 +68,7 @@
   },
   "habilidades": [
     {
+      "custo": "6 pd",
       "detalhes": {
         "isDano": true,
         "nome": "Golpe Incandescente",
@@ -97,10 +98,10 @@
         "custo": 0
       },
       "nome": "Golpe Incandescente",
-      "custo": "6 pd",
       "descricao": "Faz suas tatuagens brilharem e transfere o calor para o fio da espada em um corte devastador."
     },
     {
+      "custo": "12 pd",
       "detalhes": {
         "isDano": true,
         "nome": "Despertar Carmesim",
@@ -131,10 +132,10 @@
       },
       "ativa": true,
       "nome": "Despertar Carmesim",
-      "custo": "12 pd",
       "descricao": "Ativa os símbolos arcanos gravados na pele dos braços e pernas, aumentando a velocidade e o poder físico."
     },
     {
+      "custo": "15 pd",
       "detalhes": {
         "efeito": "Invoca um clone autônomo a até 3m com todos os seus Atributos, Perícias, Defesa, metade da sua Vida máxima e uma cópia ígnea da sua espada. Ele age no seu turno, lutando sozinho ou coordenando ataques com você. No início de cada turno seguinte, você deve passar em um teste de Bruxaria (para sustentar a forma) e um de Disciplina (para subjugar a vontade da entidade). Em caso de falha a entidade adquire autonomía completa, seus objetivos são desconhecidos.",
         "nome": "Imagem de Ifrit",
@@ -165,10 +166,10 @@
       },
       "ativa": true,
       "nome": "Imagem de Ifrit",
-      "custo": "15 pd",
       "descricao": "Você rompe os selos de suas tatuagens, liberando uma tempestade de brasas e fumaça que molda uma cópia física e autônoma idêntica a você."
     },
     {
+      "custo": "4 pd",
       "detalhes": {
         "quantidadeDadosDano": 0,
         "nome": "Passo das brumas",
@@ -198,7 +199,6 @@
         "custo": 0
       },
       "nome": "Passo das brumas",
-      "custo": "4 pd",
       "descricao": "Fundes-te com a névoa e as sombras das tuas tatuagens para surgir de surpresa noutro ponto da cena, ideal para reposicionar-te, escapar a cercos ou preparar o próximo golpe."
     }
   ],
