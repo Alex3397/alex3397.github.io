@@ -1,0 +1,29 @@
+{
+  "nome": "Terapia de Choque",
+  "descricao": "Intervenção rápida de controle emocional para conter crises de pânico e trauma mental.",
+  "isDano": false,
+  "isCura": true,
+  "quantidadeDadosDano": 0,
+  "quantidadeDadosCura": 1,
+  "tipoDados": "d0",
+  "tipoDadosCura": "d6",
+  "bonusArmadura": 0,
+  "bonusDano": 0,
+  "bonusCura": 2,
+  "efeito": "Estabiliza a mente e acalma um aliado",
+  "duracao": "Instantâneo",
+  "resistencia": {
+    "teste": "",
+    "dificuldade": 0
+  },
+  "bonusPericia": {
+    "nome": "Disciplina",
+    "bonus": 2
+  },
+  "bonusAtributo": {
+    "nome": "Emoção",
+    "bonus": 1
+  },
+  "persistente": false,
+  "custo": 3
+}
