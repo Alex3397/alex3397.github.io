@@ -278,15 +278,19 @@
     },
     {
       "lados": 8,
-      "valor": 1
-    },
-    {
-      "lados": 8,
       "valor": 3
     },
     {
       "lados": 8,
       "valor": 2
+    },
+    {
+      "lados": 8,
+      "valor": 7
+    },
+    {
+      "lados": 8,
+      "valor": 4
     }
   ],
   "assimilacoes": {
