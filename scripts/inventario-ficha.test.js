@@ -6,6 +6,41 @@ const equipamentos = require("./equipamentos-ficha.js");
 const modelo = (valores = {}) => ({ nome: "Mochila", descricao: "", peso: 1, colunas: 3, linhas: 3, equipado: true, itens: [], ...valores });
 const entrada = (item, valores = {}) => ({ tipo: "item", item, quantidade: 1, x: 0, y: 0, rotacao: false, ...valores });
 
+test("bolsos têm quatro células, persistem sem mochila e contam apenas para peso", () => {
+  const legado = { mochila: null, rig: null };
+  assert.equal(inventario.valido(legado), true);
+  let dados = inventario.vazio();
+  for (let i = 0; i < 4; i++) {
+    const item = entrada({ nome: `Item ${i}`, peso: 2.5 }, { x: i % 2, y: Math.floor(i / 2) });
+    dados = { ...dados, bolsos: inventario.adicionar(dados.bolsos, "bolsos", item) };
+  }
+  assert.deepEqual(inventario.resumoContainer(dados.bolsos, "bolsos"), { peso: 10, ocupadas: 4, capacidade: 4 });
+  assert.deepEqual(inventario.carga(dados), { peso: 10, passosPeso: 1, passosVolume: 0, ocupadas: 0 });
+  assert.throws(() => inventario.adicionar(dados.bolsos, "bolsos", entrada({ nome: "Excesso" })), /espaço/);
+  assert.equal(inventario.valido({ ...dados, bolsos: { ...dados.bolsos, colunas: 3 } }), false);
+  assert.equal(inventario.valido({ ...dados, bolsos: { ...dados.bolsos, equipado: false } }), false);
+  assert.equal(inventario.valido(JSON.parse(JSON.stringify(dados))), true);
+});
+
+test("transfere itens entre mochila e bolsos sem perda e permite equipar dos bolsos", () => {
+  const arma = entrada({ nome: "Faca", bonus: "1", dano: "1d6", peso: 1, largura: 1, altura: 2 }, { tipo: "arma" });
+  let dados = { ...inventario.vazio(), mochila: inventario.adicionar(modelo(), "mochila", arma) };
+  dados = inventario.transferir(dados, "mochila", "bolsos", 0);
+  assert.equal(dados.mochila.itens.length, 0);
+  assert.equal(dados.bolsos.itens[0].item.nome, "Faca");
+  assert.throws(() => inventario.transferir({ ...dados, mochila: { ...dados.mochila, equipado: false } }, "bolsos", "mochila", 0), /Equipe/);
+  const equipado = inventario.equiparDaMochila(dados, equipamentos.vazio(), "7", 0, "bolsos");
+  assert.equal(equipado.equipamentos.armas[0].nome, "Faca");
+  assert.equal(equipado.inventario.bolsos.itens.length, 0);
+  const cheia = { ...dados, mochila: inventario.adicionar(modelo({ colunas: 2, linhas: 2 }), "mochila",
+    entrada({ nome: "Grande", largura: 2, altura: 2 })) };
+  assert.throws(() => inventario.transferir(cheia, "bolsos", "mochila", 0), /espaço/);
+  assert.equal(cheia.bolsos.itens[0].item.nome, "Faca");
+  const devolvido = inventario.transferir(dados, "bolsos", "mochila", 0);
+  assert.equal(devolvido.mochila.itens[0].item.nome, "Faca");
+  assert.equal(devolvido.bolsos.itens.length, 0);
+});
+
 test("esconde retiradas recebidas ou de terceiros, preservando recuperação da própria retirada", () => {
   const personagem = { id: "ana" };
   const item = { id: "item", retirado: true, reservado: personagem };

@@ -116,6 +116,10 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
     <div class="menu-ficha-dialog-conteudo">
       <button type="button" class="menu-ficha-dialog-fechar fechar-inventario" aria-label="Fechar mochila">×</button>
       <h2 id="titulo-inventario">Mochila</h2>
+      <nav class="abas-inventario" aria-label="Espaços do inventário">
+        <button type="button" class="aba-mochila">Mochila</button>
+        <button type="button" class="aba-bolsos">Bolsos</button>
+      </nav>
       <details class="modelo-mochila">
         <summary class="titulo-modelo-inventario">Configurar mochila</summary>
         <div class="acoes-catalogo-inventario">
@@ -149,7 +153,7 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
         <p class="resumo-carga" aria-live="polite"></p>
         <details class="explicacao-carga">
           <summary>Como funcionam as penalidades?</summary>
-          <p>Peso equipado: a cada 10 kg completos, -1 passo no dado de Físico, Acrobacia, Atletismo, Furtividade, Luta, Vigor e Pontaria. Inclui os contêineres equipados, seu conteúdo e as armaduras equipadas.</p>
+          <p>Peso equipado: a cada 10 kg completos, -1 passo no dado de Físico, Acrobacia, Atletismo, Furtividade, Luta, Vigor e Pontaria. Inclui os contêineres equipados, seu conteúdo, os itens nos bolsos e as armaduras equipadas.</p>
           <p>Volume: a cada 5 células ocupadas na mochila equipada, -1 passo no dado de Acrobacia, Atletismo, Furtividade e Luta. O conteúdo do colete não conta para volume.</p>
           <p>Cada passo reduz o dado em 2 lados, até o mínimo de d2. Penalidades de peso, volume e armadura se somam quando aplicáveis. O volume de penalidade inclui os itens dentro de contêineres guardados; o espaço da grade conta apenas os itens diretamente guardados.</p>
         </details>
@@ -194,6 +198,7 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
             <button type="button" class="girar-item-inventario">Girar</button>
             <button type="button" class="usar-item-inventario">Usar</button>
             <button type="button" class="equipar-item-inventario" hidden>Equipar</button>
+            <button type="button" class="transferir-item-inventario" hidden></button>
             <label class="controle-dividir-inventario">Quantidade a separar
               <input type="number" class="quantidade-dividir-inventario" min="1" step="1" value="1">
             </label>
@@ -597,7 +602,7 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
           if (dados[tipoAtual]?.equipado) {
             const btnPegar = document.createElement("button");
             btnPegar.type = "button";
-            btnPegar.textContent = `Pegar para ${tipoAtual === "rig" ? "colete" : "mochila"}`;
+            btnPegar.textContent = `Pegar para ${tipoAtual === "rig" ? "colete" : tipoAtual === "bolsos" ? "bolsos" : "mochila"}`;
             btnPegar.addEventListener("click", async () => {
               try {
                 const itemMover = { ...structuredClone(subEntrada), x: 0, y: 0 };
@@ -625,7 +630,7 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
       const meuContainer = dados[tipoAtual];
       if (meuContainer?.itens.length) {
         const subtituloEnvio = document.createElement("h4");
-        subtituloEnvio.textContent = `Colocar item da sua ${tipoAtual === "rig" ? "colete" : "mochila"} dentro deste contêiner`;
+        subtituloEnvio.textContent = `Colocar item ${tipoAtual === "rig" ? "do colete" : tipoAtual === "bolsos" ? "dos bolsos" : "da mochila"} dentro deste contêiner`;
         const seletorEnvio = document.createElement("select");
         meuContainer.itens.forEach((it, idx) => seletorEnvio.add(new Option(`${it.item.nome} (×${it.quantidade})`, String(idx))));
         const btnEnviar = document.createElement("button");
@@ -762,6 +767,13 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
         const bloqueadoDisputa = ocupacaoChao || retiradasPendentes.has(entrada.id) || pendente === false
           || (pessoas.length > 1 && (!entrada.reservado || entrada.reservado.id !== personagem.id));
 
+        const pegarBolsos = document.createElement("button");
+        pegarBolsos.type = "button";
+        pegarBolsos.textContent = "Colocar nos bolsos";
+        pegarBolsos.disabled = bloqueadoDisputa;
+        pegarBolsos.addEventListener("click", () => enfileirarRetiradas([entrada], "bolsos"));
+        linha.append(pegarBolsos);
+
         // Botão explícito para Mochila (sempre aparece se o personagem tiver mochila equipada)
         if (dados.mochila?.equipado) {
           const pegarMochila = document.createElement("button");
@@ -842,7 +854,7 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
       } else if (minha && entrada.retirado && entrada.reservado.id === personagem.id && !recebido) {
         const recuperar = document.createElement("button");
         recuperar.type = "button";
-        recuperar.textContent = tipoAtual === "rig" ? "Recuperar item no colete" : "Recuperar item na mochila";
+        recuperar.textContent = `Recuperar item ${tipoAtual === "rig" ? "no colete" : tipoAtual === "bolsos" ? "nos bolsos" : "na mochila"}`;
         recuperar.disabled = ocupacaoChao;
         recuperar.addEventListener("click", () => agirNoChao(entrada, "pegar"));
         linha.append(recuperar);
@@ -940,7 +952,7 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
         if (!await salvarAgora()) {
           throw new Error("O item foi reservado no GitHub, mas a ficha não pôde ser salva. Tente salvar ou recuperar o item.");
         }
-        mensagem.textContent = `Item guardado ${tipoAtual === "rig" ? "no colete" : "na mochila"}.`;
+        mensagem.textContent = `Item guardado ${tipoAtual === "rig" ? "no colete" : tipoAtual === "bolsos" ? "nos bolsos" : "na mochila"}.`;
       } else if (acao === "equiparEquipamento") {
         const dadosLimpos = {
           ...dados,
@@ -1074,6 +1086,7 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
     marcarPenalidades();
     const atual = dados[tipoAtual];
     conteudo.hidden = colunaGrade.hidden = !atual;
+    obter(".acoes-container-inventario").hidden = tipoAtual === "bolsos";
     if (!atual) return;
     obter(".mochila-descricao-exibida").textContent = atual.descricao;
     const carga = inventarioFicha.carga(dados, equipamentos.coletar());
@@ -1159,6 +1172,9 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
       obter(".equipar-item-inventario").hidden = !equipamento;
       obter(".equipar-item-inventario").disabled = !atual.equipado;
       obter(".usar-item-inventario").disabled = !atual.equipado;
+      const transferir = obter(".transferir-item-inventario");
+      transferir.hidden = tipoAtual === "rig" || !dados.mochila?.equipado;
+      transferir.textContent = tipoAtual === "bolsos" ? "Transferir para mochila" : "Transferir para bolsos";
       obter(".controle-dividir-inventario").hidden = entrada.quantidade < 2;
       obter(".dividir-item-inventario").hidden = entrada.quantidade < 2;
     }
@@ -1192,8 +1208,21 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
 
   obter(".equipar-item-inventario").addEventListener("click", () => {
     try {
-      aplicarTransferencia(inventarioFicha.equiparDaMochila(dados, equipamentos.coletar(), defesa.value, selecionado));
+      aplicarTransferencia(inventarioFicha.equiparDaMochila(dados, equipamentos.coletar(), defesa.value, selecionado, tipoAtual));
       status.textContent = "";
+    } catch (erro) {
+      status.textContent = erro.message;
+    }
+  });
+
+  obter(".transferir-item-inventario").addEventListener("click", () => {
+    try {
+      dados = inventarioFicha.transferir(dados, tipoAtual, tipoAtual === "bolsos" ? "mochila" : "bolsos", selecionado);
+      versaoLeitura += 1;
+      selecionado = null;
+      status.textContent = "";
+      renderizar();
+      aoAlterar();
     } catch (erro) {
       status.textContent = erro.message;
     }
@@ -1441,14 +1470,30 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
 
   function aplicarTipo(tipo) {
     tipoAtual = tipo;
-    const nome = tipo === "rig" ? "Colete tático" : "Mochila";
+    const nome = tipo === "rig" ? "Colete tático" : tipo === "bolsos" ? "Bolsos" : "Mochila";
     obter("#titulo-inventario").textContent = nome;
     obter(".fechar-inventario").setAttribute("aria-label", `Fechar ${nome.toLowerCase()}`);
+    modelo.hidden = tipo === "bolsos";
+    obter(".aba-mochila").setAttribute("aria-pressed", String(tipo === "mochila"));
+    obter(".aba-bolsos").setAttribute("aria-pressed", String(tipo === "bolsos"));
     obter(".titulo-modelo-inventario").textContent = `Configurar ${nome.toLowerCase()}`;
     obter(".buscar-mochilas").textContent = `Buscar ${tipo === "rig" ? "coletes táticos" : "mochilas"} no catálogo`;
-    grade.setAttribute("aria-label", `Grade ${tipo === "rig" ? "do colete tático" : "da mochila"}`);
+    grade.setAttribute("aria-label", `Grade ${tipo === "rig" ? "do colete tático" : tipo === "bolsos" ? "dos bolsos" : "da mochila"}`);
     atualizarModelo();
     renderizar();
+  }
+  for (const [seletor, tipo] of [[".aba-mochila", "mochila"], [".aba-bolsos", "bolsos"]]) {
+    obter(seletor).addEventListener("click", () => {
+      if (ocupacaoChao) return;
+      versaoLeitura += 1;
+      selecionado = arrastando = arrastandoChao = null;
+      catalogo.hidden = adicionar.hidden = controleQuantidade.hidden = controleRotacao.hidden = true;
+      obter(".mochilas-catalogo").hidden = obter(".escolher-mochila").hidden = true;
+      obter(".previa-modelo-catalogo").hidden = obter(".previa-item-catalogo").hidden = true;
+      aplicarTipo(tipo);
+      status.textContent = "";
+      atualizarChao();
+    });
   }
 
   function abrirInventario(tipo) {
@@ -1479,7 +1524,7 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
   botaoImagemMochila.addEventListener("click", () => abrirInventario("mochila"));
   botaoEquipamentosColete.addEventListener("click", () => abrirInventario("rig"));
   botaoImagemColete.addEventListener("click", () => abrirInventario("rig"));
-  atalhoMochila.addEventListener("click", () => abrirInventario("mochila"));
+  atalhoMochila.addEventListener("click", () => abrirInventario(dados.mochila?.equipado ? "mochila" : "bolsos"));
   atalhoColete.addEventListener("click", () => abrirInventario("rig"));
   obter(".fechar-inventario").addEventListener("click", () => { if (!ocupacaoChao) dialogo.close(); });
   dialogo.addEventListener("cancel", (evento) => { if (ocupacaoChao) evento.preventDefault(); });
@@ -1789,6 +1834,7 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
     carregar(novos) {
       if (!inventarioFicha.valido(novos)) throw new Error("O inventário da ficha é inválido.");
       const copia = novos === undefined ? inventarioFicha.vazio() : structuredClone(novos);
+      if (copia.bolsos === undefined) copia.bolsos = inventarioFicha.bolsosVazios();
       versaoLeitura += 1;
       dados = copia;
       selecionado = null;

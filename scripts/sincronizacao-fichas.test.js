@@ -198,6 +198,9 @@ test("sincronização preserva peças modulares, colete, posições e recebiment
   const dados = ficha();
   dados.inventario = {
     mochila: null,
+    bolsos: { nome: "Bolsos", descricao: "Espaço das roupas.", peso: 0, colunas: 2, linhas: 2, equipado: true,
+      itens: [{ tipo: "item", item: { nome: "Lanterna", descricao: "Luz", categoria: "ferramenta", empilhavel: false, largura: 1, altura: 1, peso: 0.3 },
+        quantidade: 1, x: 0, y: 0, rotacao: false }] },
     rig: { nome: "Colete", descricao: "", peso: 1, colunas: 2, linhas: 3, equipado: true,
       armaduraEmbutida: true, reducaoDano: 25, categoriaPeso: "pesada", bonusPericias: 0, penalidades: ["Tarkov (informativo): giro -2%"],
       itens: [{ tipo: "item", item: { nome: "Atadura", descricao: "Cura", categoria: "cura", empilhavel: true, largura: 1, altura: 1, peso: 0.2 },
@@ -220,6 +223,8 @@ test("sincronização preserva peças modulares, colete, posições e recebiment
   assert.equal("itens" in colete, false);
   assert.equal("equipado" in colete, false);
   assert.equal(JSON.parse(a.arquivos.get("rpg/equipamentos/Itens/atadura.json").bytes.toString()).nome, "Atadura");
+  assert.equal(JSON.parse(a.arquivos.get("rpg/equipamentos/Itens/lanterna.json").bytes.toString()).nome, "Lanterna");
+  assert.equal(a.arquivos.has("rpg/equipamentos/Mochilas/bolsos.json"), false);
 });
 
 test("sincroniza contêiner equipado e equipamentos guardados sem publicar posições ou contêiner desequipado", async () => {

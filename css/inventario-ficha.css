@@ -56,6 +56,16 @@
   text-align: center;
 }
 
+.abas-inventario {
+  display: flex;
+  gap: 8px;
+}
+
+.abas-inventario button[aria-pressed="true"] {
+  border-color: #ffe294;
+  background: #624826;
+}
+
 .dialogo-inventario .menu-ficha-dialog-conteudo {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -688,6 +698,10 @@
   flex-wrap: wrap;
   gap: 8px;
   margin: 4px 0;
+}
+
+.acoes-container-inventario[hidden] {
+  display: none;
 }
 
 .acoes-container-inventario button {
