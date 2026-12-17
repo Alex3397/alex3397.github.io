@@ -130,7 +130,6 @@
         "persistente": true,
         "custo": 0
       },
-      "ativa": true,
       "nome": "Despertar Carmesim",
       "descricao": "Ativa os símbolos arcanos gravados na pele dos braços e pernas, aumentando a velocidade e o poder físico."
     },
@@ -164,7 +163,6 @@
         "persistente": true,
         "custo": 0
       },
-      "ativa": true,
       "nome": "Imagem de Ifrit",
       "descricao": "Você rompe os selos de suas tatuagens, liberando uma tempestade de brasas e fumaça que molda uma cópia física e autônoma idêntica a você."
     },
