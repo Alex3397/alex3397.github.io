@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "identificacao": {
     "nome": "Amena coração",
-    "nivel": "2",
+    "nivel": "1",
     "classe": "Médico ",
     "subclasse": "Oyá"
   },
@@ -16,12 +16,12 @@
     "animais": "2",
     "aptidao": "2",
     "atletismo": "2",
-    "bruxaria": "10",
+    "bruxaria": "8",
     "carisma": "2",
     "crime": "2",
-    "disciplina": "8",
+    "disciplina": "6",
     "enganacao": "2",
-    "furtividade": "8",
+    "furtividade": "6",
     "inspecionar": "2",
     "intimidar": "2",
     "intuicao": "2",
@@ -31,13 +31,13 @@
     "percepcao": "2",
     "pontaria": "2",
     "sobrevivencia": "4",
-    "vigor": "6"
+    "vigor": "4"
   },
   "recursos": {
-    "vida-atual": "38",
-    "vida-maxima": "38",
-    "determinacao-atual": "46",
-    "determinacao-maxima": "46",
+    "vida-atual": "34",
+    "vida-maxima": "34",
+    "determinacao-atual": "42",
+    "determinacao-maxima": "42",
     "defesa": "0"
   },
   "dataLados": {
@@ -45,12 +45,12 @@
     "animais": 2,
     "aptidao": 2,
     "atletismo": 2,
-    "bruxaria": 10,
+    "bruxaria": 8,
     "carisma": 2,
     "crime": 2,
-    "disciplina": 8,
+    "disciplina": 6,
     "enganacao": 2,
-    "furtividade": 8,
+    "furtividade": 6,
     "inspecionar": 2,
     "intimidar": 2,
     "intuicao": 2,
@@ -60,7 +60,7 @@
     "percepcao": 2,
     "pontaria": 2,
     "sobrevivencia": 4,
-    "vigor": 6,
+    "vigor": 4,
     "fisico": 6,
     "mente": 6,
     "emocao": 4
