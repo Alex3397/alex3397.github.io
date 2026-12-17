@@ -8,7 +8,7 @@
   },
   "atributos": {
     "fisico": "6",
-    "mente": "4",
+    "mente": "6",
     "emocao": "4"
   },
   "pericias": {
@@ -21,7 +21,7 @@
     "crime": "2",
     "disciplina": "6",
     "enganacao": "2",
-    "furtividade": "4",
+    "furtividade": "6",
     "inspecionar": "2",
     "intimidar": "2",
     "intuicao": "2",
@@ -36,8 +36,8 @@
   "recursos": {
     "vida-atual": "30",
     "vida-maxima": "30",
-    "determinacao-atual": "36",
-    "determinacao-maxima": "36",
+    "determinacao-atual": "42",
+    "determinacao-maxima": "42",
     "defesa": "0"
   },
   "dataLados": {
@@ -50,7 +50,7 @@
     "crime": 2,
     "disciplina": 6,
     "enganacao": 2,
-    "furtividade": 4,
+    "furtividade": 6,
     "inspecionar": 2,
     "intimidar": 2,
     "intuicao": 2,
@@ -62,7 +62,7 @@
     "sobrevivencia": 2,
     "vigor": 4,
     "fisico": 6,
-    "mente": 4,
+    "mente": 6,
     "emocao": 4
   },
   "habilidades": [
