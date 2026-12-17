@@ -1,0 +1,29 @@
+{
+  "nome": "Soro de Adrenalina",
+  "descricao": "Aplicação de composto estimulante que acelera os reflexos e a tolerância física à dor.",
+  "isDano": false,
+  "isCura": false,
+  "quantidadeDadosDano": 0,
+  "quantidadeDadosCura": 0,
+  "tipoDados": "d0",
+  "tipoDadosCura": "d0",
+  "bonusArmadura": 2,
+  "bonusDano": 0,
+  "bonusCura": 0,
+  "efeito": "Aumenta resistência física e proteção do aliado",
+  "duracao": "3 cenas",
+  "resistencia": {
+    "teste": "",
+    "dificuldade": 0
+  },
+  "bonusPericia": {
+    "nome": "Vigor",
+    "bonus": 1
+  },
+  "bonusAtributo": {
+    "nome": "Físico",
+    "bonus": 1
+  },
+  "persistente": true,
+  "custo": 3
+}
