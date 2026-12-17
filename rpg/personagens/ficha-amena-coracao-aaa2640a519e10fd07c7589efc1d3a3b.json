@@ -34,7 +34,7 @@
     "vigor": "4"
   },
   "recursos": {
-    "vida-atual": "30",
+    "vida-atual": "15",
     "vida-maxima": "30",
     "determinacao-atual": "32",
     "determinacao-maxima": "32",
@@ -67,6 +67,7 @@
   },
   "habilidades": [
     {
+      "custo": "5",
       "detalhes": {
         "nome": "Choque do trovão",
         "descricao": "Como uma enguia a energia sai das mãos da personagem, precisa tocar no personagem para surtir efeito.",
@@ -96,10 +97,10 @@
         "custo": 5
       },
       "nome": "Choque do trovão",
-      "custo": "5",
       "descricao": "Como uma enguia a energia sai das mãos da personagem, precisa tocar no personagem para surtir efeito."
     },
     {
+      "custo": "5",
       "detalhes": {
         "quantidadeDadosDano": 3,
         "nome": "Para raio",
@@ -129,10 +130,10 @@
         "custo": 5
       },
       "nome": "Para raio",
-      "custo": "5",
       "descricao": "Seu cabelo é feito com tranças de cobre que é um bom condutor e amplia a potência do choque"
     },
     {
+      "custo": "5",
       "detalhes": {
         "nome": "Som do trovão",
         "custo": 5,
@@ -163,10 +164,10 @@
         "persistente": true
       },
       "nome": "Som do trovão",
-      "custo": "5",
       "descricao": "As células da personagem são ativadas durante um momento de tensão e faz os músculos se moverem mais rápido."
     },
     {
+      "custo": "5",
       "detalhes": {
         "nome": "domínio Tempestuoso",
         "custo": 5,
@@ -197,7 +198,6 @@
         "persistente": true
       },
       "nome": "domínio Tempestuoso",
-      "custo": "5",
       "descricao": "Em um instante, a tempestade responde ao seu comando, cercando seu corpo de estática e transformando toda a área ao redor em território de caça."
     }
   ],
