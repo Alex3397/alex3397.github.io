@@ -36,7 +36,7 @@
   "recursos": {
     "vida-atual": "38",
     "vida-maxima": "38",
-    "determinacao-atual": "23",
+    "determinacao-atual": "13",
     "determinacao-maxima": "46",
     "defesa": "0"
   },
@@ -267,32 +267,7 @@
     "mochila": null,
     "rig": null
   },
-  "furtividadeGuardados": [
-    {
-      "lados": 8,
-      "valor": 8
-    },
-    {
-      "lados": 8,
-      "valor": 5
-    },
-    {
-      "lados": 8,
-      "valor": 3
-    },
-    {
-      "lados": 8,
-      "valor": 2
-    },
-    {
-      "lados": 8,
-      "valor": 7
-    },
-    {
-      "lados": 8,
-      "valor": 4
-    }
-  ],
+  "furtividadeGuardados": [],
   "assimilacoes": {
     "cartas": []
   },
