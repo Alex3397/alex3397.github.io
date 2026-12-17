@@ -19,7 +19,7 @@
     "bruxaria": "6",
     "carisma": "2",
     "crime": "2",
-    "disciplina": "6",
+    "disciplina": "4",
     "enganacao": "2",
     "furtividade": "6",
     "inspecionar": "2",
@@ -30,14 +30,14 @@
     "metalurgia": "2",
     "percepcao": "2",
     "pontaria": "2",
-    "sobrevivencia": "4",
-    "vigor": "4"
+    "sobrevivencia": "2",
+    "vigor": "2"
   },
   "recursos": {
-    "vida-atual": "34",
-    "vida-maxima": "34",
-    "determinacao-atual": "36",
-    "determinacao-maxima": "36",
+    "vida-atual": "26",
+    "vida-maxima": "26",
+    "determinacao-atual": "32",
+    "determinacao-maxima": "32",
     "defesa": "0"
   },
   "dataLados": {
@@ -48,7 +48,7 @@
     "bruxaria": 6,
     "carisma": 2,
     "crime": 2,
-    "disciplina": 6,
+    "disciplina": 4,
     "enganacao": 2,
     "furtividade": 6,
     "inspecionar": 2,
@@ -59,8 +59,8 @@
     "metalurgia": 2,
     "percepcao": 2,
     "pontaria": 2,
-    "sobrevivencia": 4,
-    "vigor": 4,
+    "sobrevivencia": 2,
+    "vigor": 2,
     "fisico": 6,
     "mente": 4,
     "emocao": 4
