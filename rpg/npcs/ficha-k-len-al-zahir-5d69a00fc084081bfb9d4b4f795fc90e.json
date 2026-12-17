@@ -37,7 +37,7 @@
   "recursos": {
     "vida-atual": "740",
     "vida-maxima": "740",
-    "determinacao-atual": "751",
+    "determinacao-atual": "740",
     "determinacao-maxima": "760",
     "defesa": "35"
   },
@@ -403,32 +403,7 @@
       "ffa992f1-57c1-452f-8fee-b7ac2108273a"
     ]
   },
-  "furtividadeGuardados": [
-    {
-      "lados": 20,
-      "valor": 17
-    },
-    {
-      "lados": 20,
-      "valor": 15
-    },
-    {
-      "lados": 20,
-      "valor": 16
-    },
-    {
-      "lados": 20,
-      "valor": 15
-    },
-    {
-      "lados": 20,
-      "valor": 1
-    },
-    {
-      "lados": 20,
-      "valor": 3
-    }
-  ],
+  "furtividadeGuardados": [],
   "assimilacoes": {
     "cartas": []
   },
