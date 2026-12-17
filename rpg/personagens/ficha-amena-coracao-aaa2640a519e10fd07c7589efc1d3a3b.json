@@ -163,7 +163,6 @@
         },
         "persistente": true
       },
-      "ativa": true,
       "nome": "Som do trovão",
       "descricao": "As células da personagem são ativadas durante um momento de tensão e faz os músculos se moverem mais rápido."
     },
@@ -198,7 +197,6 @@
         },
         "persistente": true
       },
-      "ativa": true,
       "nome": "domínio Tempestuoso",
       "descricao": "Em um instante, a tempestade responde ao seu comando, cercando seu corpo de estática e transformando toda a área ao redor em território de caça."
     }
