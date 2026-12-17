@@ -97,6 +97,14 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
     const imagem = document.createElement("img");
     imagem.alt = "";
     botao.append(imagem);
+    if (botao === atalhoMochila) {
+      const icone = document.createElement("span");
+      icone.className = "icone-atalho-padrao";
+      icone.setAttribute("aria-hidden", "true");
+      icone.textContent = "🎒";
+      icone.hidden = true;
+      botao.append(icone);
+    }
     atalhosRetrato.append(botao);
   }
   document.querySelector(".area-retrato").append(atalhosRetrato);
@@ -1027,8 +1035,11 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
     resumoEquipamentos.textContent = mochila
       ? `${resumoMochila.peso.toLocaleString("pt-BR")} kg · Espaço: ${resumoMochila.ocupadas}/${resumoMochila.capacidade} células · ${mochila.equipado ? "Equipada" : "Desequipada"} · Penalidades totais equipadas: ${penalidadesCarga}`
       : "Configure uma mochila para guardar itens.";
-    atalhoMochila.hidden = !mochila?.equipado || !mochila.imagem;
-    definirImagem(atalhoMochila.firstElementChild, atalhoMochila.hidden ? null : mochila.imagem);
+    const imagemAtalhoMochila = mochila?.equipado && mochila.imagem ? mochila.imagem : null;
+    atalhoMochila.firstElementChild.hidden = !imagemAtalhoMochila;
+    atalhoMochila.lastElementChild.hidden = Boolean(imagemAtalhoMochila);
+    definirImagem(atalhoMochila.firstElementChild, imagemAtalhoMochila);
+    atalhoMochila.setAttribute("aria-label", mochila?.equipado ? "Abrir mochila" : "Abrir mochila e itens do chão");
     botaoEquipamentos.textContent = mochila ? `Abrir ${mochila.nome}` : "Configurar mochila";
     botaoImagemMochila.setAttribute("aria-label", botaoEquipamentos.textContent);
     nomeColete.textContent = colete ? colete.nome : "Nenhum colete configurado";
