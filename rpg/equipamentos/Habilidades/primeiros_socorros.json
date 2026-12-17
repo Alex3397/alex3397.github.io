@@ -1,0 +1,29 @@
+{
+  "nome": "Primeiros Socorros",
+  "descricao": "Atendimento emergencial rápido para estancar ferimentos e estabilizar um aliado próximo.",
+  "isDano": false,
+  "isCura": true,
+  "quantidadeDadosDano": 0,
+  "quantidadeDadosCura": 1,
+  "tipoDados": "d0",
+  "tipoDadosCura": "d8",
+  "bonusArmadura": 0,
+  "bonusDano": 0,
+  "bonusCura": 3,
+  "efeito": "Recupera saúde de um aliado adjacente",
+  "duracao": "Instantâneo",
+  "resistencia": {
+    "teste": "",
+    "dificuldade": 0
+  },
+  "bonusPericia": {
+    "nome": "Sobrevivência",
+    "bonus": 1
+  },
+  "bonusAtributo": {
+    "nome": "Mente",
+    "bonus": 1
+  },
+  "persistente": false,
+  "custo": 2
+}
