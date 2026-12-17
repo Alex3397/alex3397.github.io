@@ -36,7 +36,7 @@
   "recursos": {
     "vida-atual": "38",
     "vida-maxima": "38",
-    "determinacao-atual": "46",
+    "determinacao-atual": "41",
     "determinacao-maxima": "46",
     "defesa": "0"
   },
@@ -197,6 +197,7 @@
         },
         "persistente": true
       },
+      "ativa": true,
       "nome": "domínio Tempestuoso",
       "descricao": "Em um instante, a tempestade responde ao seu comando, cercando seu corpo de estática e transformando toda a área ao redor em território de caça."
     }
