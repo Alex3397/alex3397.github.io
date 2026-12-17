@@ -34,7 +34,7 @@
     "vigor": "4"
   },
   "recursos": {
-    "vida-atual": "15",
+    "vida-atual": "1",
     "vida-maxima": "30",
     "determinacao-atual": "32",
     "determinacao-maxima": "32",
