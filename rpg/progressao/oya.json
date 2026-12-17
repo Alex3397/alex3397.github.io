@@ -187,6 +187,9 @@
     {
       "nome": "domínio Tempestuoso",
       "marcos": {
+        "1": {
+          "bonusArmadura": 1
+        },
         "10": {
           "bonusArmadura": 2
         },
