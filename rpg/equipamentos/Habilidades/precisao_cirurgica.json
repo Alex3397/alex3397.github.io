@@ -1,0 +1,29 @@
+{
+  "nome": "Precisão Cirúrgica",
+  "descricao": "Golpe cirúrgico direcionado a pontos anatômicos vulneráveis do alvo.",
+  "isDano": true,
+  "isCura": false,
+  "quantidadeDadosDano": 1,
+  "quantidadeDadosCura": 0,
+  "tipoDados": "d6",
+  "tipoDadosCura": "d0",
+  "bonusArmadura": 0,
+  "bonusDano": 2,
+  "bonusCura": 0,
+  "efeito": "Causa dano perfurante em ponto vital",
+  "duracao": "Instantâneo",
+  "resistencia": {
+    "teste": "Vigor",
+    "dificuldade": 13
+  },
+  "bonusPericia": {
+    "nome": "Luta",
+    "bonus": 1
+  },
+  "bonusAtributo": {
+    "nome": "Mente",
+    "bonus": 2
+  },
+  "persistente": false,
+  "custo": 2
+}
