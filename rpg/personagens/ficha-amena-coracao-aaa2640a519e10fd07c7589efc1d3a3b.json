@@ -262,8 +262,29 @@
     "defesaSemArmadura": ""
   },
   "inventario": {
-    "mochila": null,
-    "rig": null
+    "mochila": {
+      "nome": "Day Pack",
+      "descricao": "Valores provisórios: o mestre pode ajustar este modelo.",
+      "peso": 0.5,
+      "colunas": 4,
+      "linhas": 5,
+      "imagem": "imagens/mochilas/costas/Day Pack.png",
+      "equipado": true,
+      "itens": []
+    },
+    "rig": null,
+    "bolsos": {
+      "nome": "Bolsos",
+      "descricao": "Espaço das roupas.",
+      "peso": 0,
+      "colunas": 2,
+      "linhas": 2,
+      "equipado": true,
+      "itens": []
+    },
+    "recebimentosChao": [
+      "a1f880c6-8476-4599-bf58-ae9ebcbe0b36"
+    ]
   },
   "furtividadeGuardados": [],
   "assimilacoes": {
