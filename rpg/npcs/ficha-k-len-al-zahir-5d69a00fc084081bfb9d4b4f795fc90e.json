@@ -296,6 +296,20 @@
         "largura": 2,
         "altura": 3,
         "imagem": "imagens/armadura/pernas/Ocultista Leve.png"
+      },
+      {
+        "nome": "",
+        "descricao": "",
+        "categoria": "",
+        "slot": "tronco",
+        "categoriaPeso": "normal",
+        "bonusPericias": 0,
+        "reducaoDano": 0,
+        "caracteristicas": [],
+        "penalidades": [],
+        "peso": 0,
+        "largura": 1,
+        "altura": 1
       }
     ],
     "armaduraEquipada": null,
