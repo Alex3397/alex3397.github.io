@@ -16,7 +16,8 @@
       "ocultista",
       "elementalista",
       "rememorista",
-      "oya"
+      "oya",
+      "ojubo"
     ],
     "suporte": [
       "boticaria",
@@ -24,7 +25,8 @@
       "medico",
       "bardo",
       "engenheiro",
-      "alquimista"
+      "alquimista",
+      "iyawo"
     ]
   },
   "aliasesClasses": {
