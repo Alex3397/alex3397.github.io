@@ -1,31 +1,58 @@
 const progressaoClasses = (() => {
   const normalizar = (texto) => String(texto || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
     .toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
-  // Os dados vêm de rpg/progressao/*.json (indice.json, regras.json e um arquivo por classe).
+  // Os dados vêm de rpg/progressao/arquetipos.json (arquetipos, aliasesClasses e modificadores por marco) e de um arquivo
+  // numérico por classe ou subclasse. O valor base de cada habilidade vem de rpg/equipamentos/Habilidades/.
   const dados = {};
-  let regras = { arquetipos: {}, efeitosArquetipo: {}, descricoesMarcos: {}, efeitosHabilidade: {}, aliasesClasses: {},
-    graus: { bonusFixo: [0], bonusTeste: [0], bonusDificuldade: [0], bonusDados: [0], passosDado: [0] } };
-  let arquetipos = regras.arquetipos;
-  let efeitos = regras.efeitosHabilidade;
-  let descricoesMarcos = regras.descricoesMarcos;
-  let efeitosArquetipo = regras.efeitosArquetipo;
+  let regras = { arquetipos: {}, aliasesClasses: {}, progressao: {} };
+  const carregamentos = new Map();
+  // Ordem em que os modificadores numéricos são descritos.
+  const chaves = ["custo", "bonusDano", "bonusCura", "bonusArmadura", "quantidadeDadosDano", "quantidadeDadosCura",
+    "passosTipoDados", "passosTipoDadosCura", "bonusPericia", "bonusAtributo", "dificuldade"];
 
-  function definir(novasRegras, classes) {
-    regras = novasRegras;
-    ({ arquetipos, efeitosArquetipo, descricoesMarcos } = regras);
-    efeitos = regras.efeitosHabilidade;
-    Object.keys(dados).forEach((chave) => delete dados[chave]);
-    classes.forEach(({ classe, subclasses }) => { dados[classe] = subclasses; });
+  const arquivoHabilidade = (nome) => normalizar(nome).replace(/ /g, "_");
+
+  // Nomes canônicos (um arquivo cada) listados nos arquétipos; sinônimos ficam em aliasesClasses e não geram arquivos.
+  function classesCanonicas(fonte = regras) {
+    return [...new Set(Object.values(fonte.arquetipos || {}).flat().map(normalizar).filter(Boolean))];
   }
 
-  async function carregar(base = "../rpg/progressao/") {
-    const ler = async (arquivo) => {
-      const resposta = await fetch(`${base}${arquivo}.json`);
-      if (!resposta.ok) throw new Error(`Não foi possível carregar a progressão (${arquivo}).`);
-      return resposta.json();
-    };
-    const [novasRegras, indice] = await Promise.all([ler("regras"), ler("indice")]);
-    definir(novasRegras, await Promise.all(indice.classes.map(ler)));
+  function definir(novasRegras, classes) {
+    regras = { arquetipos: {}, aliasesClasses: {}, progressao: {}, ...novasRegras };
+    Object.keys(dados).forEach((chave) => delete dados[chave]);
+    classes.forEach(({ classe, habilidades }) => { dados[normalizar(classe)] = habilidades || []; });
+  }
+
+  async function carregar(base = "../rpg/progressao/", baseHabilidades = `${base}../equipamentos/Habilidades/`) {
+    const chave = `${base}|${baseHabilidades}`;
+    if (!carregamentos.has(chave)) {
+      const tarefa = (async () => {
+        const ler = async (url, opcional) => {
+          try {
+            const resposta = await fetch(url);
+            if (!resposta.ok) throw new Error(`Não foi possível carregar a progressão (${url}).`);
+            return await resposta.json();
+          } catch (erro) {
+            // Classes listadas sem arquivo próprio e habilidades ainda não cadastradas não impedem o carregamento.
+            if (opcional) return null;
+            throw erro;
+          }
+        };
+        const novasRegras = await ler(`${base}arquetipos.json`, false);
+        const classes = (await Promise.all(classesCanonicas(novasRegras).map(async (classe) => {
+          const arquivo = await ler(`${base}${classe}.json`, true);
+          if (!arquivo || !Array.isArray(arquivo.habilidades)) return null;
+          const habilidades = await Promise.all(arquivo.habilidades.map(async (habilidade) => ({
+            ...habilidade, base: await ler(`${baseHabilidades}${arquivoHabilidade(habilidade.nome)}.json`, true) || {}
+          })));
+          return { classe: arquivo.classe || classe, habilidades };
+        }))).filter(Boolean);
+        definir(novasRegras, classes);
+      })();
+      carregamentos.set(chave, tarefa);
+      tarefa.catch(() => carregamentos.delete(chave));
+    }
+    return carregamentos.get(chave);
   }
 
   function normalizarClasse(nome) {
@@ -41,27 +68,54 @@ const progressaoClasses = (() => {
 
   function arquetipo(nome) {
     const chave = normalizarClasse(nome);
+    const arquetipos = regras.arquetipos || {};
     const buscar = (termo) => Object.keys(arquetipos).find((tipo) => arquetipos[tipo].includes(termo));
     return buscar(chave) || buscar(chave.split(" ")[0]) || null;
   }
 
+  const focos = (classe, subclasse) => [classe, subclasse].map(arquetipo).filter(Boolean);
+  const tabelaArquetipo = (foco) => (regras.progressao || {})[foco] || {};
 
-  function focos(classe, subclasse) {
-    return [classe, subclasse].map(arquetipo).filter(Boolean);
+  // Soma os modificadores de todas as tabelas até o nível informado.
+  function somar(tabelas, nivel) {
+    const limite = Number.isFinite(Number(nivel)) ? Number(nivel) : 0;
+    const total = {};
+    for (const tabela of tabelas) {
+      for (const [marco, modificadores] of Object.entries(tabela || {})) {
+        if (Number(marco) > limite) continue;
+        for (const [chave, valor] of Object.entries(modificadores)) total[chave] = (total[chave] || 0) + Number(valor);
+      }
+    }
+    return total;
+  }
+
+  function localizar(nome, classe, subclasse) {
+    return [...(registros(classe) || []), ...(registros(subclasse) || [])]
+      .find((entrada) => normalizar(entrada.nome) === normalizar(nome)) || null;
+  }
+
+  // Modificadores numéricos concedidos em cada marco: os da habilidade na classe/subclasse mais os dos arquétipos.
+  function marcosDe(tabelaHabilidade, classe, subclasse) {
+    const tabelas = [tabelaHabilidade, ...focos(classe, subclasse).map(tabelaArquetipo)];
+    const marcos = [...new Set(tabelas.flatMap((tabela) => Object.keys(tabela)))].map(Number).sort((a, b) => a - b);
+    return marcos.map((marco) => {
+      const total = {};
+      for (const tabela of tabelas) {
+        for (const [chave, valor] of Object.entries(tabela[marco] || {})) total[chave] = (total[chave] || 0) + Number(valor);
+      }
+      return [marco, total];
+    });
   }
 
   function obter(nome, classe = nome, subclasse = "") {
     const entradas = registros(nome);
     if (!entradas) return null;
-    const selecionados = focos(classe, subclasse);
-    return entradas.map((entrada) => ({
-      ...entrada,
-      marcos: [10, 20, 30, 40, 50, 60, 70, 80, 90, 100].map((marco) => [
-        marco,
-        [descricoesMarcos[marco], ...selecionados.map((foco) => efeitosArquetipo[foco][marco]).filter(Boolean),
-          (efeitos[normalizar(entrada.nome)] || {})[marco]].filter(Boolean).join(" ")
-      ])
-    }));
+    return entradas.map((entrada) => ({ nome: entrada.nome, marcos: marcosDe(entrada.marcos || {}, classe, subclasse) }));
+  }
+
+  function marcosHabilidade(nome, classe, subclasse) {
+    const entrada = localizar(nome, classe, subclasse);
+    return marcosDe(entrada ? entrada.marcos || {} : tabelaArquetipo("padrao"), classe, subclasse);
   }
 
   function combinar(destino, alteracoes) {
@@ -72,60 +126,113 @@ const progressaoClasses = (() => {
     return destino;
   }
 
-  function habilidade(nome, classe, subclasse, nivel, detalhes) {
-    const referencia = [...(registros(classe) || []), ...(registros(subclasse) || [])]
-      .find((entrada) => normalizar(entrada.nome) === normalizar(nome));
-    if (!referencia && !detalhes) return null;
-    const resultado = combinar(structuredClone(referencia ? referencia.base : {}), detalhes || {});
-    resultado.nome = nome;
-    const grau = Math.min(10, Math.max(0, Math.floor(Number(nivel) / 10)));
-    const { bonusFixo: fixos, bonusTeste: testes, bonusDificuldade: dificuldades, bonusDados: quantidades, passosDado } = regras.graus;
-    const bonusFixo = fixos[grau] || 0;
-    const bonusTeste = testes[grau] || 0;
-    const bonusDificuldade = dificuldades[grau] || 0;
-    const bonusDados = quantidades[grau] || 0;
-    const passos = passosDado[grau] || 0;
-    const temArmadura = Number(resultado.bonusArmadura) > 0;
+  function aplicar(resultado, total) {
+    const valor = (chave) => total[chave] || 0;
+    const dadosDano = Number(resultado.quantidadeDadosDano) > 0 && resultado.isDano;
+    const dadosCura = Number(resultado.quantidadeDadosCura) > 0 && resultado.isCura;
     const temResistencia = resultado.resistencia && String(resultado.resistencia.teste || "").trim()
       && resultado.resistencia.dificuldade !== undefined && resultado.resistencia.dificuldade !== "";
     for (const [campo, ativo] of [["bonusDano", resultado.isDano], ["bonusCura", resultado.isCura],
-      ["bonusArmadura", temArmadura]]) {
-      if (ativo) resultado[campo] = Number(resultado[campo] || 0) + bonusFixo;
+      ["bonusArmadura", Number(resultado.bonusArmadura) > 0]]) {
+      if (ativo) resultado[campo] = Number(resultado[campo] || 0) + valor(campo);
     }
-    for (const [campo, ativo] of [["quantidadeDadosDano", resultado.isDano], ["quantidadeDadosCura", resultado.isCura]]) {
-      if (ativo && Number(resultado[campo]) > 0) resultado[campo] = Number(resultado[campo]) + bonusDados;
+    for (const [campo, ativo] of [["quantidadeDadosDano", dadosDano], ["quantidadeDadosCura", dadosCura]]) {
+      if (ativo) resultado[campo] = Number(resultado[campo]) + valor(campo);
     }
-    for (const campo of ["tipoDados", "tipoDadosCura"]) {
+    for (const [campo, passos, ativo] of [["tipoDados", valor("passosTipoDados"), dadosDano || dadosCura],
+      ["tipoDadosCura", valor("passosTipoDadosCura"), dadosCura]]) {
       const tipo = /^d(\d+)$/i.exec(resultado[campo] || "");
-      if (tipo && Number(tipo[1]) <= 20) resultado[campo] = `d${Math.min(20, Number(tipo[1]) + passos * 2)}`;
+      if (ativo && tipo && Number(tipo[1]) <= 20) resultado[campo] = `d${Math.min(20, Number(tipo[1]) + passos * 2)}`;
     }
     for (const campo of ["bonusPericia", "bonusAtributo"]) {
-      if (resultado[campo] && resultado[campo].nome) resultado[campo].bonus = Number(resultado[campo].bonus || 0) + bonusTeste;
+      if (resultado[campo] && resultado[campo].nome) resultado[campo].bonus = Number(resultado[campo].bonus || 0) + valor(campo);
     }
-    if (temResistencia) {
-      resultado.resistencia.dificuldade = Number(resultado.resistencia.dificuldade) + bonusDificuldade;
-    }
-    for (const foco of focos(classe, subclasse)) {
-      if (grau >= 1 && foco === "marcial" && resultado.isDano) resultado.bonusDano += 2;
-      if (grau >= 1 && foco === "mistico" && temResistencia) {
-        resultado.resistencia.dificuldade += 2;
-      }
-      if (grau >= 1 && foco === "suporte") {
-        if (resultado.isCura) resultado.bonusCura += 2;
-        if (temArmadura) resultado.bonusArmadura += 2;
-      }
-      if (grau >= 3 && foco === "marcial" && Number(resultado.custo) >= 2) resultado.custo = Number(resultado.custo) - 1;
+    if (temResistencia) resultado.resistencia.dificuldade = Number(resultado.resistencia.dificuldade) + valor("dificuldade");
+    const custo = Number(resultado.custo);
+    if (valor("custo") && resultado.custo !== "" && Number.isFinite(custo) && custo > 0) {
+      resultado.custo = Math.max(1, custo + valor("custo"));
     }
     return resultado;
   }
 
-  return { obter, habilidade, arquetipo, definir, carregar };
+  // Parte do objeto base da habilidade e soma, até o nível, os modificadores da classe/subclasse e dos arquétipos.
+  // Habilidades sem entrada própria (criaturas, personalizadas) usam a progressão "padrao" de arquetipos.json.
+  function habilidade(nome, classe, subclasse, nivel, detalhes) {
+    const referencia = localizar(nome, classe, subclasse);
+    if (!referencia && !detalhes) return null;
+    const resultado = combinar(structuredClone(referencia ? referencia.base || {} : {}), detalhes || {});
+    resultado.nome = nome;
+    const tabelas = [referencia ? referencia.marcos || {} : tabelaArquetipo("padrao"),
+      ...focos(classe, subclasse).map(tabelaArquetipo)];
+    return aplicar(resultado, somar(tabelas, nivel));
+  }
+
+  const sinal = (valor) => `${valor < 0 ? "−" : "+"}${Math.abs(valor)}`;
+  const plural = (valor, singular, mais) => (Math.abs(valor) === 1 ? singular : mais);
+  const rotulos = {
+    custo: (valor) => `${sinal(valor)} PD de custo`,
+    bonusDano: (valor) => `${sinal(valor)} de dano`,
+    bonusCura: (valor) => `${sinal(valor)} de cura`,
+    bonusArmadura: (valor) => `${sinal(valor)} de armadura`,
+    quantidadeDadosDano: (valor) => `${sinal(valor)} ${plural(valor, "dado", "dados")} de dano`,
+    quantidadeDadosCura: (valor) => `${sinal(valor)} ${plural(valor, "dado", "dados")} de cura`,
+    passosTipoDados: (valor) => `${sinal(valor)} ${plural(valor, "passo", "passos")} no tipo de dado`,
+    passosTipoDadosCura: (valor) => `${sinal(valor)} ${plural(valor, "passo", "passos")} no dado de cura`,
+    bonusPericia: (valor) => `${sinal(valor)} no bônus de perícia`,
+    bonusAtributo: (valor) => `${sinal(valor)} no bônus de atributo`,
+    dificuldade: (valor) => `${sinal(valor)} à dificuldade`
+  };
+
+  // Converte modificadores numéricos em textos curtos; a apresentação nunca depende de descrições nos JSONs.
+  function descrever(modificadores) {
+    return chaves.filter((chave) => Number(modificadores && modificadores[chave]))
+      .map((chave) => rotulos[chave](Number(modificadores[chave])));
+  }
+
+  // Resume os valores efetivos (já com a progressão) de uma habilidade para exibição na ficha.
+  function resumir(efetiva) {
+    if (!efetiva) return [];
+    const numero = (valor) => (valor === undefined || valor === null || valor === "" ? 0 : Number(valor)) || 0;
+    const linhas = [];
+    const custo = String(efetiva.custo ?? "").trim();
+    if (custo !== "") linhas.push(numero(custo) > 0 ? `Custo ${numero(custo)} PD` : "Passiva");
+    const rolagem = (rotulo, quantidade, tipo, bonus) => {
+      const dadosTexto = numero(quantidade) > 0 && tipo ? `${numero(quantidade)}${tipo}` : "";
+      const bonusTexto = numero(bonus) > 0 ? `+${numero(bonus)}` : "";
+      if (dadosTexto || bonusTexto) linhas.push(`${rotulo} ${[dadosTexto, bonusTexto].filter(Boolean).join(" ")}`);
+    };
+    if (efetiva.isDano) rolagem("Dano", efetiva.quantidadeDadosDano, efetiva.tipoDados, efetiva.bonusDano);
+    if (efetiva.isCura) rolagem("Cura", efetiva.quantidadeDadosCura, efetiva.tipoDadosCura || efetiva.tipoDados, efetiva.bonusCura);
+    if (numero(efetiva.bonusArmadura) > 0) linhas.push(`Armadura +${numero(efetiva.bonusArmadura)}`);
+    const resistencia = efetiva.resistencia;
+    if (resistencia && String(resistencia.teste || "").trim() && numero(resistencia.dificuldade) > 0) {
+      linhas.push(`Dificuldade ${numero(resistencia.dificuldade)}`);
+    }
+    for (const campo of ["bonusPericia", "bonusAtributo"]) {
+      const bonus = efetiva[campo];
+      if (bonus && bonus.nome && numero(bonus.bonus) > 0) linhas.push(`${bonus.nome} +${numero(bonus.bonus)}`);
+    }
+    return linhas;
+  }
+
+  return { obter, marcosHabilidade, habilidade, arquetipo, definir, carregar, descrever, resumir, arquivoHabilidade, classesCanonicas };
 })();
 
 if (typeof module !== "undefined" && module.exports) {
   const fs = require("node:fs");
   const path = require("node:path");
-  const ler = (arquivo) => JSON.parse(fs.readFileSync(path.join(__dirname, "..", "rpg", "progressao", `${arquivo}.json`), "utf8"));
-  progressaoClasses.definir(ler("regras"), ler("indice").classes.map(ler));
+  const raiz = path.join(__dirname, "..", "rpg");
+  const ler = (arquivo) => {
+    const caminho = path.join(raiz, arquivo);
+    return fs.existsSync(caminho) ? JSON.parse(fs.readFileSync(caminho, "utf8")) : null;
+  };
+  const novasRegras = ler("progressao/arquetipos.json");
+  progressaoClasses.definir(novasRegras, progressaoClasses.classesCanonicas(novasRegras).map((classe) => {
+    const arquivo = ler(`progressao/${classe}.json`);
+    if (!arquivo) return null;
+    return { classe: arquivo.classe || classe, habilidades: arquivo.habilidades.map((habilidade) => ({
+      ...habilidade, base: ler(`equipamentos/Habilidades/${progressaoClasses.arquivoHabilidade(habilidade.nome)}.json`) || {}
+    })) };
+  }).filter(Boolean));
   module.exports = progressaoClasses;
 }

@@ -1,83 +1,181 @@
 {
   "classe": "cacador",
-  "subclasses": [
+  "habilidades": [
     {
       "nome": "Tiro Marcado",
-      "base": {
-        "custo": 2,
-        "isDano": true,
-        "isCura": false,
-        "quantidadeDadosDano": 2,
-        "quantidadeDadosCura": 0,
-        "tipoDados": "d8",
-        "bonusDano": 2,
-        "bonusPericia": { "nome": "Pontaria", "bonus": 2 },
-        "bonusAtributo": { "nome": "Emoção", "bonus": 2 }
-      },
-      "marcos": [
-        [10, "Dano +4; o próximo acerto contra o alvo marcado ganha +2.", { "bonusDano": 4 }],
-        [20, "3d8; Pontaria e Emoção +3.", { "quantidadeDadosDano": 3, "bonusPericia": { "bonus": 3 }, "bonusAtributo": { "bonus": 3 } }],
-        [30, "Dados d10; a marca dura até o fim da cena.", { "tipoDados": "d10" }],
-        [40, "Dano +8; aliados também ganham +2 contra o alvo marcado.", { "bonusDano": 8 }],
-        [50, "5d10 +12 de dano; a marca revela o alvo mesmo oculto.", { "quantidadeDadosDano": 5, "bonusDano": 12 }]
-      ]
+      "marcos": {
+        "10": {
+          "bonusDano": 2
+        },
+        "20": {
+          "quantidadeDadosDano": 1,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        },
+        "30": {
+          "passosTipoDados": 1
+        },
+        "40": {
+          "bonusDano": 4
+        },
+        "50": {
+          "bonusDano": 4,
+          "quantidadeDadosDano": 2
+        },
+        "60": {
+          "bonusDano": 2,
+          "quantidadeDadosDano": 1,
+          "passosTipoDados": 1,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        },
+        "70": {
+          "bonusDano": 2,
+          "quantidadeDadosDano": 1
+        },
+        "80": {
+          "bonusDano": 2,
+          "quantidadeDadosDano": 1,
+          "passosTipoDados": 1,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        },
+        "90": {
+          "bonusDano": 2,
+          "quantidadeDadosDano": 1
+        },
+        "100": {
+          "bonusDano": 2,
+          "quantidadeDadosDano": 1,
+          "passosTipoDados": 1,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        }
+      }
     },
     {
       "nome": "Disparo de Presságio",
-      "base": {
-        "custo": 2,
-        "isDano": true,
-        "isCura": false,
-        "quantidadeDadosDano": 2,
-        "quantidadeDadosCura": 0,
-        "tipoDados": "d8",
-        "bonusDano": 2,
-        "resistencia": { "teste": "Vigor", "dificuldade": 12 },
-        "bonusPericia": { "nome": "Pontaria", "bonus": 2 },
-        "bonusAtributo": { "nome": "Emoção", "bonus": 2 }
-      },
-      "marcos": [
-        [10, "Dano +4 e dificuldade 15 para resistir à desorientação.", { "bonusDano": 4, "resistencia": { "dificuldade": 15 } }],
-        [20, "3d8; Pontaria e Emoção +3.", { "quantidadeDadosDano": 3, "bonusPericia": { "bonus": 3 }, "bonusAtributo": { "bonus": 3 } }],
-        [30, "Dados d10 e dificuldade 18; a desorientação dura 2 turnos.", { "tipoDados": "d10", "resistencia": { "dificuldade": 18 } }],
-        [40, "Dano +8; o alvo desorientado sofre -2 em testes de ataque.", { "bonusDano": 8 }],
-        [50, "5d10 +12 de dano e dificuldade 20.", { "quantidadeDadosDano": 5, "bonusDano": 12, "resistencia": { "dificuldade": 20 } }]
-      ]
+      "marcos": {
+        "10": {
+          "bonusDano": 2,
+          "dificuldade": 3
+        },
+        "20": {
+          "quantidadeDadosDano": 1,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        },
+        "30": {
+          "dificuldade": 3,
+          "passosTipoDados": 1
+        },
+        "40": {
+          "bonusDano": 4
+        },
+        "50": {
+          "bonusDano": 4,
+          "quantidadeDadosDano": 2,
+          "dificuldade": 2
+        },
+        "60": {
+          "bonusDano": 2,
+          "quantidadeDadosDano": 1,
+          "passosTipoDados": 1,
+          "dificuldade": 2,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        },
+        "70": {
+          "bonusDano": 2,
+          "quantidadeDadosDano": 1,
+          "dificuldade": 2
+        },
+        "80": {
+          "bonusDano": 2,
+          "quantidadeDadosDano": 1,
+          "passosTipoDados": 1,
+          "dificuldade": 2,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        },
+        "90": {
+          "bonusDano": 2,
+          "quantidadeDadosDano": 1,
+          "dificuldade": 2
+        },
+        "100": {
+          "bonusDano": 2,
+          "quantidadeDadosDano": 1,
+          "passosTipoDados": 1,
+          "dificuldade": 2,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        }
+      }
     },
     {
       "nome": "Passo Etéreo",
-      "base": {
-        "custo": 2,
-        "isDano": false,
-        "isCura": false,
-        "bonusPericia": { "nome": "Furtividade", "bonus": 2 },
-        "bonusAtributo": { "nome": "Emoção", "bonus": 2 }
-      },
-      "marcos": [
-        [10, "O alcance do deslocamento aumenta em uma categoria.", {}],
-        [20, "Furtividade e Emoção +3.", { "bonusPericia": { "bonus": 3 }, "bonusAtributo": { "bonus": 3 } }],
-        [30, "Pode levar um aliado adjacente junto.", {}],
-        [40, "Não provoca ataques de oportunidade ao se reposicionar.", {}],
-        [50, "Furtividade e Emoção +5; pode usar como reação a um ataque.", { "bonusPericia": { "bonus": 5 }, "bonusAtributo": { "bonus": 5 } }]
-      ]
+      "marcos": {
+        "20": {
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        },
+        "50": {
+          "bonusPericia": 2,
+          "bonusAtributo": 2
+        },
+        "60": {
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        },
+        "80": {
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        },
+        "100": {
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        }
+      }
     },
     {
       "nome": "Manto de Cinzas",
-      "base": {
-        "custo": 4,
-        "isDano": false,
-        "isCura": false,
-        "bonusArmadura": 10,
-        "bonusPericia": { "nome": "Furtividade", "bonus": 2 },
-        "bonusAtributo": { "nome": "Emoção", "bonus": 2 }
-      },
-      "marcos": [
-        [10, "Armadura +12 até o fim da cena.", { "bonusArmadura": 12 }],
-        [20, "Furtividade e Emoção +3.", { "bonusPericia": { "bonus": 3 }, "bonusAtributo": { "bonus": 3 } }],
-        [30, "Armadura +16; o custo cai em 1 PD.", { "bonusArmadura": 16, "custo": 3 }],
-        [40, "Atacantes sofrem -2 para acertar o portador.", {}],
-        [50, "Armadura +22; protege também um aliado adjacente.", { "bonusArmadura": 22 }]
-      ]
+      "marcos": {
+        "10": {
+          "bonusArmadura": 2
+        },
+        "20": {
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        },
+        "30": {
+          "bonusArmadura": 4
+        },
+        "50": {
+          "bonusArmadura": 6
+        },
+        "60": {
+          "bonusArmadura": 2,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        },
+        "70": {
+          "bonusArmadura": 2
+        },
+        "80": {
+          "bonusArmadura": 2,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        },
+        "90": {
+          "bonusArmadura": 2
+        },
+        "100": {
+          "bonusArmadura": 2,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        }
+      }
     }
   ]
 }

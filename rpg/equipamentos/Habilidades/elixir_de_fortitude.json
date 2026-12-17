@@ -1,0 +1,29 @@
+{
+  "isDano": false,
+  "nome": "Elixir de Fortitude",
+  "descricao": "Prepara um elixir que endurece o corpo de quem o bebe.",
+  "isCura": false,
+  "quantidadeDadosDano": 0,
+  "quantidadeDadosCura": 0,
+  "tipoDados": "",
+  "tipoDadosCura": "",
+  "bonusArmadura": 2,
+  "bonusDano": 0,
+  "bonusCura": 0,
+  "efeito": "Concede bônus de armadura temporário.",
+  "duracao": "Um turno",
+  "resistencia": {
+    "teste": "",
+    "dificuldade": 0
+  },
+  "bonusPericia": {
+    "nome": "Medicina",
+    "bonus": 2
+  },
+  "bonusAtributo": {
+    "nome": "Mente",
+    "bonus": 1
+  },
+  "persistente": false,
+  "custo": 2
+}

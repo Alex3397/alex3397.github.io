@@ -2298,7 +2298,8 @@
   .metadado-subclasse :is(input, output),
   .nome-habilidade :is(textarea, output),
   .custo-habilidade :is(input, output),
-  .descricao-poder :is(textarea, output)
+  .descricao-poder :is(textarea, output),
+  .progressao-habilidade output
 ):not(.valor-npc-revelado) {
   --cor-texto-borrao: #f7f5ef;
   color: transparent !important;
@@ -2316,7 +2317,8 @@
   .grade-pericias .dado-valor,
   .metadado-classe :is(input, output),
   .nome-habilidade :is(textarea, output),
-  .custo-habilidade :is(input, output)
+  .custo-habilidade :is(input, output),
+  .progressao-habilidade output
 ):not(.valor-npc-revelado) {
   --cor-texto-borrao: #17191a;
 }
@@ -2356,6 +2358,48 @@
   gap: 5px;
   border: 0;
   background: transparent;
+}
+
+.progressao-habilidade {
+  width: 0;
+  min-width: 100%;
+}
+
+.progressao-habilidade[hidden] {
+  display: none;
+}
+
+.poder .progressao-habilidade > .progressao-habilidade-valores {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 2px 0 0;
+  color: #f7f5ef;
+  font-size: 11px;
+  line-height: 1.2;
+}
+
+.progressao-chip {
+  padding: 1px 6px;
+  border: 1px solid rgb(255, 216, 108);
+  border-radius: 999px;
+  background: rgb(20 18 24 / 82%);
+  color: inherit;
+  -webkit-text-fill-color: currentColor;
+  white-space: nowrap;
+  opacity: 0.9;
+}
+
+.progressao-chip.progressao-marco {
+  border-style: dashed;
+  cursor: help;
+}
+
+.progressao-marco-bonus {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  vertical-align: middle;
 }
 
 .lista-habilidades {

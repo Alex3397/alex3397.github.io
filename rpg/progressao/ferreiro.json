@@ -1,119 +1,83 @@
 {
   "classe": "ferreiro",
-  "subclasses": [
+  "habilidades": [
     {
       "nome": "Reparo Rápido",
-      "base": {
-        "custo": 0,
-        "isDano": false,
-        "isCura": false,
-        "bonusArmadura": 1,
-        "bonusPericia": {
-          "nome": "Metalurgia",
-          "bonus": 2
+      "marcos": {
+        "10": {
+          "bonusArmadura": 1
         },
-        "bonusAtributo": {
-          "nome": "Mente",
-          "bonus": 1
+        "20": {
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        },
+        "30": {
+          "bonusArmadura": 2
+        },
+        "50": {
+          "bonusArmadura": 2
+        },
+        "60": {
+          "bonusArmadura": 2,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        },
+        "70": {
+          "bonusArmadura": 2
+        },
+        "80": {
+          "bonusArmadura": 2,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        },
+        "90": {
+          "bonusArmadura": 2
+        },
+        "100": {
+          "bonusArmadura": 2,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
         }
-      },
-      "marcos": [
-        [
-          10,
-          "Durante descanso curto, concede +2 à arma ou armadura de um aliado no próximo combate.",
-          {
-            "bonusArmadura": 2
-          }
-        ],
-        [
-          20,
-          "Pode reforçar dois aliados; Metalurgia +3 e Mente +2.",
-          {
-            "bonusPericia": {
-              "bonus": 3
-            },
-            "bonusAtributo": {
-              "bonus": 2
-            }
-          }
-        ],
-        [
-          30,
-          "O reforço concede +4 e pode reparar equipamento danificado.",
-          {
-            "bonusArmadura": 4
-          }
-        ],
-        [
-          40,
-          "Pode reforçar três aliados; uma peça recupera suas condições de uso.",
-          {}
-        ],
-        [
-          50,
-          "O reforço concede +6 e dura até o fim do próximo combate.",
-          {
-            "bonusArmadura": 6
-          }
-        ]
-      ]
+      }
     },
     {
       "nome": "Postura Inabalável",
-      "base": {
-        "custo": 0,
-        "isDano": false,
-        "isCura": false,
-        "bonusArmadura": 2,
-        "bonusPericia": {
-          "nome": "Vigor",
-          "bonus": 1
+      "marcos": {
+        "10": {
+          "bonusArmadura": 1
         },
-        "bonusAtributo": {
-          "nome": "Físico",
-          "bonus": 1
+        "20": {
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        },
+        "30": {
+          "bonusArmadura": 2
+        },
+        "50": {
+          "bonusArmadura": 3
+        },
+        "60": {
+          "bonusArmadura": 2,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        },
+        "70": {
+          "bonusArmadura": 2
+        },
+        "80": {
+          "bonusArmadura": 2,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        },
+        "90": {
+          "bonusArmadura": 2
+        },
+        "100": {
+          "bonusArmadura": 2,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
         }
-      },
-      "marcos": [
-        [
-          10,
-          "Armadura +3 enquanto mantiver a postura.",
-          {
-            "bonusArmadura": 3
-          }
-        ],
-        [
-          20,
-          "Vigor e Físico +2 contra deslocamento e intimidação.",
-          {
-            "bonusPericia": {
-              "bonus": 2
-            },
-            "bonusAtributo": {
-              "bonus": 2
-            }
-          }
-        ],
-        [
-          30,
-          "Armadura +5; um aliado adjacente recebe metade do bônus.",
-          {
-            "bonusArmadura": 5
-          }
-        ],
-        [
-          40,
-          "Uma vez por combate, resiste a um empurrão ou agarrão sem teste.",
-          {}
-        ],
-        [
-          50,
-          "Armadura +8; protege até dois aliados adjacentes.",
-          {
-            "bonusArmadura": 8
-          }
-        ]
-      ]
+      }
     }
   ]
 }

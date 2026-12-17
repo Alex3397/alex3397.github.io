@@ -1,0 +1,29 @@
+{
+  "isDano": false,
+  "nome": "Olhar de Vigia",
+  "descricao": "Mantém os sentidos em alerta para perceber ameaças antes dos demais.",
+  "isCura": false,
+  "quantidadeDadosDano": 0,
+  "quantidadeDadosCura": 0,
+  "tipoDados": "",
+  "tipoDadosCura": "",
+  "bonusArmadura": 0,
+  "bonusDano": 0,
+  "bonusCura": 0,
+  "efeito": "Concede bônus em testes de percepção.",
+  "duracao": "A cena",
+  "resistencia": {
+    "teste": "",
+    "dificuldade": 0
+  },
+  "bonusPericia": {
+    "nome": "Percepção",
+    "bonus": 2
+  },
+  "bonusAtributo": {
+    "nome": "Mente",
+    "bonus": 1
+  },
+  "persistente": false,
+  "custo": 1
+}

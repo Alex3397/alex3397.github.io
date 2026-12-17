@@ -29,7 +29,10 @@ test("alterna os marcos completos pelo título sem exibir a instrução", () => 
   const contexto = {
     document: { body, querySelector: () => ficha, createElement: () => new Elemento() },
     window: { addEventListener() {} },
-    progressaoClasses: { obter: () => [{ nome: "Habilidade", marcos: [[1, "Inicial"], [10, "Avançado"]] }] },
+    progressaoClasses: {
+      obter: () => [{ nome: "Habilidade", marcos: [[1, { bonusDano: 1 }], [10, { bonusDano: 2 }]] }],
+      descrever: (modificadores) => Object.values(modificadores).map((valor) => `+${valor}`)
+    },
     progressaoFicha: { nivelValido: () => true },
     simbolosPopups: { sortear() {} },
     setTimeout, clearTimeout
