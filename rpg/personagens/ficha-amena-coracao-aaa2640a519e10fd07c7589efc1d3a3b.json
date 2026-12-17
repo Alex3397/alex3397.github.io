@@ -275,6 +275,18 @@
     {
       "lados": 8,
       "valor": 5
+    },
+    {
+      "lados": 8,
+      "valor": 1
+    },
+    {
+      "lados": 8,
+      "valor": 3
+    },
+    {
+      "lados": 8,
+      "valor": 2
     }
   ],
   "assimilacoes": {
