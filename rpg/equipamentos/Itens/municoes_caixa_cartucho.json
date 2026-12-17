@@ -1,9 +1,10 @@
 {
-  "nome": "Munições (Caixa/Cartucho)",
+  "nome": "Munição",
   "descricao": "Recarrega armas de fogo.",
   "categoria": "municao",
   "empilhavel": true,
   "peso": 0.5,
   "largura": 1,
-  "altura": 1
+  "altura": 1,
+  "imagem": "imagens/itens/catalogo/recurso-cbf3e0a708fe6a93cb673fcdaca690338a2e8245b86638ea2454ad6d240837ba.jpg"
 }
