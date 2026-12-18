@@ -1869,7 +1869,8 @@
     "id": "susurros",
     "nome": "Susurros",
     "nivel": 1,
-    "descricao": "",
+    "descricao": "Enxame de crânios gélidos envoltos em chama azul-turquesa e tentáculos segmentados que se movem em harmonia cega. Funcionam como a vanguarda física do Nekroklang, para cercar, rasgar e desgastar alvos em conjunto — sem depender de habilidades próprias para pressionar o campo.",
+    "fraqueza": "Som dissonante, luz intensa ou calor forte quebram a coerência do bando, reduzem a eficácia das investidas físicas e desalinham a ligação com o Nekroklang, travando o reforço coordenado até ao fim do turno seguinte.",
     "vida": 72,
     "armadura": 0,
     "atributos": {
