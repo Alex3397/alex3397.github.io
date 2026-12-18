@@ -18,8 +18,8 @@
   "efeito": "Imobiliza ou atrasa o alvo se ele falhar na resistência.",
   "duracao": "Até 3 rodadas",
   "bonusPericia": {
-    "nome": "",
-    "bonus": 1
+    "nome": "Bruxaria",
+    "bonus": 6
   },
   "bonusAtributo": {
     "nome": "",
