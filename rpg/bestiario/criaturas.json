@@ -1707,5 +1707,28 @@
       }
     ],
     "imagem": "imagens/bestiario/arauto-dos-susurros.webp"
+  },
+  {
+    "id": "nekroklang",
+    "nome": "Nekroklang",
+    "nivel": 5,
+    "descricao": "",
+    "vida": 132,
+    "armadura": 15,
+    "atributos": {
+      "fisico": 8,
+      "mente": 10,
+      "emocao": 8
+    },
+    "pericias": {
+      "bruxaria": 14,
+      "disciplina": 10,
+      "furtividade": 8,
+      "pontaria": 8,
+      "sobrevivencia": 8,
+      "vigor": 8
+    },
+    "habilidades": [],
+    "imagem": "imagens/bestiario/nekroklang.webp"
   }
 ]
