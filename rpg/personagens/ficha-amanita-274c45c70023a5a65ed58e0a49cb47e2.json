@@ -190,7 +190,7 @@
         "efeito": "Cria uma presença aliada que age no turno do usuário.",
         "duracao": "Indefinida",
         "bonusPericia": {
-          "nome": "Intuição",
+          "nome": "",
           "bonus": 2
         },
         "bonusAtributo": {
