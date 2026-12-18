@@ -230,10 +230,10 @@
     ],
     "rituais": [
       {
-        "nome": "",
+        "nome": "Removedor de Sílabas",
         "custo": 0,
         "resistencia": null,
-        "descricao": "",
+        "descricao": "O enfeitica",
         "isDano": false,
         "isCura": false,
         "quantidadeDadosDano": 0,
