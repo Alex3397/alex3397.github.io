@@ -1,0 +1,28 @@
+{
+  "nome": "Sopro do Pomar Podre",
+  "custo": 4,
+  "resistencia": {
+    "teste": "",
+    "dificuldade": 0
+  },
+  "descricao": "Usa um mofo que sussurra para fechar feridas e devolver o fôlego de um aliado próximo.",
+  "isDano": false,
+  "isCura": true,
+  "quantidadeDadosDano": 0,
+  "quantidadeDadosCura": 1,
+  "tipoDados": "d10",
+  "bonusArmadura": 0,
+  "bonusDano": 0,
+  "bonusCura": 3,
+  "efeito": "",
+  "duracao": "Próximo turno",
+  "bonusPericia": {
+    "nome": "Bruxaria",
+    "bonus": 1
+  },
+  "bonusAtributo": {
+    "nome": "Mente",
+    "bonus": 1
+  },
+  "tipoDadosCura": "d10"
+}
