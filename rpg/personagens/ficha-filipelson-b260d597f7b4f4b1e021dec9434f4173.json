@@ -246,7 +246,7 @@
         "bonusArmadura": 0,
         "bonusDano": 0,
         "bonusCura": 0,
-        "efeito": "Não vai poder usar sílabas nas palavras por 10minutos",
+        "efeito": "Não vai poder usar coanas palavras por 10minutos",
         "duracao": "10 minutos reais",
         "persistente": true,
         "bonusPericia": {
