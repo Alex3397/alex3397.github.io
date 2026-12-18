@@ -1,0 +1,286 @@
+{
+  "schemaVersion": 1,
+  "identificacao": {
+    "nome": "AMANITA",
+    "nivel": "1",
+    "classe": "druida",
+    "subclasse": "guia florestal"
+  },
+  "atributos": {
+    "fisico": "4",
+    "mente": "6",
+    "emocao": "4"
+  },
+  "pericias": {
+    "acrobacia": "2",
+    "animais": "4",
+    "aptidao": "2",
+    "atletismo": "2",
+    "bruxaria": "2",
+    "carisma": "2",
+    "crime": "2",
+    "disciplina": "2",
+    "enganacao": "4",
+    "furtividade": "2",
+    "inspecionar": "4",
+    "intimidar": "2",
+    "intuicao": "2",
+    "luta": "2",
+    "medicina": "2",
+    "metalurgia": "2",
+    "percepcao": "4",
+    "pontaria": "2",
+    "sobrevivencia": "4",
+    "vigor": "2"
+  },
+  "recursos": {
+    "vida-atual": "24",
+    "vida-maxima": "24",
+    "determinacao-atual": "34",
+    "determinacao-maxima": "34",
+    "defesa": "0"
+  },
+  "dataLados": {
+    "acrobacia": 2,
+    "animais": 4,
+    "aptidao": 2,
+    "atletismo": 2,
+    "bruxaria": 2,
+    "carisma": 2,
+    "crime": 2,
+    "disciplina": 2,
+    "enganacao": 4,
+    "furtividade": 2,
+    "inspecionar": 4,
+    "intimidar": 2,
+    "intuicao": 2,
+    "luta": 2,
+    "medicina": 2,
+    "metalurgia": 2,
+    "percepcao": 4,
+    "pontaria": 2,
+    "sobrevivencia": 4,
+    "vigor": 2,
+    "fisico": 4,
+    "mente": 6,
+    "emocao": 4
+  },
+  "habilidades": [
+    {
+      "custo": "3",
+      "detalhes": {
+        "nome": "Rajada do Moinho",
+        "custo": 3,
+        "resistencia": {
+          "teste": "",
+          "dificuldade": 0
+        },
+        "descricao": "Canaliza o pasto doente em um ataque brutal contra um alvo ao alcance.",
+        "isDano": true,
+        "isCura": false,
+        "quantidadeDadosDano": 1,
+        "quantidadeDadosCura": 0,
+        "tipoDados": "d12",
+        "tipoDadosCura": "",
+        "bonusArmadura": 0,
+        "bonusDano": 2,
+        "bonusCura": 0,
+        "efeito": "",
+        "duracao": "Instantâneo",
+        "bonusPericia": {
+          "nome": "Bruxaria",
+          "bonus": 1
+        },
+        "bonusAtributo": {
+          "nome": "",
+          "bonus": 0
+        }
+      },
+      "nome": "Rajada do Moinho",
+      "descricao": "Canaliza o pasto doente em um ataque brutal contra um alvo ao alcance."
+    },
+    {
+      "custo": "5",
+      "detalhes": {
+        "nome": "Grilhão da Hera",
+        "custo": 5,
+        "resistencia": {
+          "teste": "Intimidar",
+          "dificuldade": 12
+        },
+        "descricao": "O personagem faz um mofo que sussurra dobrar o ambiente e cercar o inimigo.",
+        "isDano": true,
+        "isCura": false,
+        "quantidadeDadosDano": 2,
+        "quantidadeDadosCura": 0,
+        "tipoDados": "d8",
+        "tipoDadosCura": "",
+        "bonusArmadura": 0,
+        "bonusDano": 4,
+        "bonusCura": 0,
+        "efeito": "Imobiliza ou atrasa o alvo se ele falhar na resistência.",
+        "duracao": "Até 3 rodadas",
+        "bonusPericia": {
+          "nome": "Disciplina",
+          "bonus": 1
+        },
+        "bonusAtributo": {
+          "nome": "",
+          "bonus": 0
+        }
+      },
+      "nome": "Grilhão da Hera",
+      "descricao": "O personagem faz um mofo que sussurra dobrar o ambiente e cercar o inimigo."
+    },
+    {
+      "custo": "5",
+      "detalhes": {
+        "nome": "Postura da Raiz",
+        "custo": 5,
+        "resistencia": {
+          "teste": "",
+          "dificuldade": 0
+        },
+        "descricao": "Ergue um mofo que sussurra como barreira, reduzindo o dano que o personagem ou um aliado recebe.",
+        "isDano": false,
+        "isCura": false,
+        "quantidadeDadosDano": 0,
+        "quantidadeDadosCura": 0,
+        "tipoDados": "",
+        "tipoDadosCura": "",
+        "bonusArmadura": 9,
+        "bonusDano": 0,
+        "bonusCura": 0,
+        "efeito": "Reduz o dano recebido pelo alvo enquanto a proteção durar.",
+        "duracao": "Até o fim da cena",
+        "bonusPericia": {
+          "nome": "Intuição",
+          "bonus": 2
+        },
+        "bonusAtributo": {
+          "nome": "Mente",
+          "bonus": 1
+        }
+      },
+      "nome": "Postura da Raiz",
+      "descricao": "Ergue um mofo que sussurra como barreira, reduzindo o dano que o personagem ou um aliado recebe."
+    },
+    {
+      "custo": "5",
+      "detalhes": {
+        "nome": "Convite Fúngico",
+        "custo": 5,
+        "resistencia": {
+          "teste": "Enganação",
+          "dificuldade": 12
+        },
+        "descricao": "Dá forma a o pasto doente, que obedece ao personagem enquanto durar a invocação.",
+        "isDano": true,
+        "isCura": false,
+        "quantidadeDadosDano": 1,
+        "quantidadeDadosCura": 0,
+        "tipoDados": "d12",
+        "tipoDadosCura": "",
+        "bonusArmadura": 0,
+        "bonusDano": 2,
+        "bonusCura": 0,
+        "efeito": "Cria uma presença aliada que age no turno do usuário.",
+        "duracao": "Até 3 rodadas",
+        "bonusPericia": {
+          "nome": "Intuição",
+          "bonus": 2
+        },
+        "bonusAtributo": {
+          "nome": "",
+          "bonus": 0
+        }
+      },
+      "nome": "Convite Fúngico",
+      "descricao": "Dá forma a o pasto doente, que obedece ao personagem enquanto durar a invocação."
+    }
+  ],
+  "equipamentos": {
+    "armas": [
+      {
+        "nome": "Foice do Esporo",
+        "descricao": "Arma que guarda o pasto doente, estranhamente quente ao toque.",
+        "categoria": "Arma corpo a corpo",
+        "pericia": "Luta",
+        "alcance": "Corpo a corpo",
+        "dano": {
+          "dados": "1d10",
+          "tipo": "Contundente",
+          "bonus": 2
+        },
+        "propriedades": [
+          "Versátil"
+        ],
+        "porcentagemRouboVida": 0,
+        "peso": 1.7
+      }
+    ],
+    "rituais": [
+      {
+        "nome": "Sopro do Pomar Podre",
+        "custo": 4,
+        "resistencia": {
+          "teste": "",
+          "dificuldade": 0
+        },
+        "descricao": "Usa um mofo que sussurra para fechar feridas e devolver o fôlego de um aliado próximo.",
+        "isDano": false,
+        "isCura": true,
+        "quantidadeDadosDano": 0,
+        "quantidadeDadosCura": 1,
+        "tipoDados": "d10",
+        "tipoDadosCura": "d10",
+        "bonusArmadura": 0,
+        "bonusDano": 0,
+        "bonusCura": 3,
+        "efeito": "",
+        "duracao": "Próximo turno",
+        "bonusPericia": {
+          "nome": "Bruxaria",
+          "bonus": 1
+        },
+        "bonusAtributo": {
+          "nome": "Mente",
+          "bonus": 1
+        }
+      }
+    ],
+    "armaduras": [],
+    "armaduraEquipada": null,
+    "defesaSemArmadura": ""
+  },
+  "inventario": {
+    "mochila": null,
+    "rig": null,
+    "bolsos": {
+      "nome": "Bolsos",
+      "descricao": "Espaço das roupas.",
+      "peso": 0,
+      "colunas": 2,
+      "linhas": 2,
+      "equipado": true,
+      "itens": []
+    }
+  },
+  "furtividadeGuardados": [],
+  "assimilacoes": {
+    "cartas": [
+      {
+        "id": "hedionda",
+        "niveis": [
+          1
+        ]
+      }
+    ]
+  },
+  "retrato": "imagens/personagens/amanita-bea5dd94239660052c441856589aea67b7c9b25ecc0745b26db81042c550421e.png",
+  "fundo": null,
+  "origemRepositorio": {
+    "pasta": "Personagens",
+    "arquivo": "ficha-amanita-274c45c70023a5a65ed58e0a49cb47e2.json"
+  }
+}
