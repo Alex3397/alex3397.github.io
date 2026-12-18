@@ -235,7 +235,7 @@
         "isDano": false,
         "isCura": true,
         "quantidadeDadosDano": 0,
-        "quantidadeDadosCura": 1,
+        "quantidadeDadosCura": 4,
         "tipoDados": "d10",
         "tipoDadosCura": "d10",
         "bonusArmadura": 0,
