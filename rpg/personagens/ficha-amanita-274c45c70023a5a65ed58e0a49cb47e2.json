@@ -196,7 +196,8 @@
         "bonusAtributo": {
           "nome": "",
           "bonus": 0
-        }
+        },
+        "persistente": true
       },
       "nome": "Convite Fúngico",
       "descricao": "Dá forma a o pasto doente, que obedece ao personagem enquanto durar a invocação."
