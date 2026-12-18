@@ -156,7 +156,7 @@
         "efeito": "Reduz o dano recebido pelo alvo enquanto a proteção durar.",
         "duracao": "Até o fim da cena",
         "bonusPericia": {
-          "nome": "",
+          "nome": "Furtiva",
           "bonus": 2
         },
         "bonusAtributo": {
