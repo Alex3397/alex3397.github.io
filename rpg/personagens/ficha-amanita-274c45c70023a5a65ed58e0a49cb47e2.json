@@ -117,7 +117,7 @@
         "tipoDados": "d8",
         "tipoDadosCura": "",
         "bonusArmadura": 0,
-        "bonusDano": 4,
+        "bonusDano": 6,
         "bonusCura": 0,
         "efeito": "Imobiliza ou atrasa o alvo se ele falhar na resistência.",
         "duracao": "Até 3 rodadas",
