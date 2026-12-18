@@ -1550,5 +1550,49 @@
       }
     ],
     "imagem": "imagens/bestiario/rasga-selo.webp"
+  },
+  {
+    "id": "arauto-dos-susurros",
+    "nome": "Arauto dos Susurros",
+    "nivel": 1,
+    "descricao": "Uma criatura de postura pesada que raramente avança para o combate direto. Sua carapaça branca rachada funciona como um relicário de chama azul, de onde ela desprende pequenos espectros tentaculares para cercar os alvos. Quando pressionada, usa o próprio núcleo como bateria de longo alcance, disparando rajadas frias por cima da linha de frente que ela mesma montou.",
+    "vida": 42,
+    "armadura": 20,
+    "atributos": {
+      "fisico": 2,
+      "mente": 2,
+      "emocao": 2
+    },
+    "pericias": {
+      "bruxaria": 8,
+      "disciplina": 2,
+      "furtividade": 2,
+      "percepcao": 4,
+      "pontaria": 6,
+      "vigor": 2
+    },
+    "habilidades": [
+      {
+        "nome": "Gestar sussuro",
+        "custo": "",
+        "descricao": "Materializa 1 ou 2 criaturas pequenas a partir da fenda azul (limitadas a um teto de enxame na cena)."
+      },
+      {
+        "nome": "Salva de Brasa Gélida",
+        "custo": "",
+        "descricao": "Disparo de artilharia à distância. Atinge uma área pequena ou um alvo marcado pelos espectros, causando dano físico e mental."
+      },
+      {
+        "nome": "Descarga do Relicário",
+        "custo": "",
+        "descricao": "Sobrecarrega seu núcleo para realizar um disparo que atinge uma área maior de um alvo já conhecido."
+      },
+      {
+        "nome": "Consagração sepulcral",
+        "custo": "",
+        "descricao": "O Arauto dos Sussurros entra em gestação terminal por 5 turnos, consumindo a própria carapaça, o hospedeiro colapsa e morre para dar à luz Nekroklang."
+      }
+    ],
+    "imagem": "imagens/bestiario/arauto-dos-susurros.webp"
   }
 ]
