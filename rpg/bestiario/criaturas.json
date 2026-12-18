@@ -1864,5 +1864,27 @@
       }
     ],
     "imagem": "imagens/bestiario/nekroklang.webp"
+  },
+  {
+    "id": "susurros",
+    "nome": "Susurros",
+    "nivel": 1,
+    "descricao": "",
+    "vida": 72,
+    "armadura": 0,
+    "atributos": {
+      "fisico": 4,
+      "mente": 2,
+      "emocao": 2
+    },
+    "pericias": {
+      "acrobacia": 4,
+      "atletismo": 4,
+      "furtividade": 6,
+      "luta": 6,
+      "percepcao": 6,
+      "vigor": 4
+    },
+    "habilidades": []
   }
 ]
