@@ -14,8 +14,8 @@
   "bonusArmadura": 0,
   "bonusDano": 0,
   "bonusCura": 0,
-  "efeito": "",
-  "duracao": "",
+  "efeito": "Não vai poder usar sílabas nas palavras por 10minutos",
+  "duracao": "10 minutos reais",
   "bonusPericia": {
     "nome": "",
     "bonus": 0
