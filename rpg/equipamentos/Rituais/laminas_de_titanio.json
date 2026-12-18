@@ -14,8 +14,8 @@
   "bonusArmadura": 0,
   "bonusDano": 0,
   "bonusCura": 0,
-  "efeito": "",
-  "duracao": "",
+  "efeito": "Cortam (inclusive diamantes)",
+  "duracao": "Enquanto estiverem na parábola",
   "bonusPericia": {
     "nome": "",
     "bonus": 0
