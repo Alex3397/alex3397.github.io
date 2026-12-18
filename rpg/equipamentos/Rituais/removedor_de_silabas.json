@@ -1,6 +1,6 @@
 {
   "nome": "Removedor de Sílabas",
-  "custo": 0,
+  "custo": 2,
   "resistencia": null,
   "descricao": "O enfeitiçado não vai poder usar sílabas no mundo real por 10 minutos",
   "isDano": false,
