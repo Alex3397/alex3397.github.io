@@ -6,9 +6,9 @@
     "dificuldade": 12
   },
   "descricao": "Dá forma a o pasto doente, que obedece ao personagem enquanto durar a invocação.",
-  "isDano": true,
+  "isDano": false,
   "isCura": false,
-  "quantidadeDadosDano": 1,
+  "quantidadeDadosDano": 0,
   "quantidadeDadosCura": 0,
   "tipoDados": "d12",
   "tipoDadosCura": "",
