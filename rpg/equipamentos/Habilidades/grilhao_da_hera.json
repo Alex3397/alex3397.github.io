@@ -2,7 +2,7 @@
   "nome": "Grilhão da Hera",
   "custo": 5,
   "resistencia": {
-    "teste": "Intimidar",
+    "teste": "",
     "dificuldade": 12
   },
   "descricao": "O personagem faz um mofo que sussurra, e se dobra ao redor do alvo e do ambiente para cercar e sufocar o inimigo.",
