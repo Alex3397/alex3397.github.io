@@ -262,7 +262,7 @@
         "nome": "Lâminas de Titânio",
         "custo": 0,
         "resistencia": null,
-        "descricao": "",
+        "descricao": "Cortam ",
         "isDano": false,
         "isCura": false,
         "quantidadeDadosDano": 0,
