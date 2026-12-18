@@ -161,7 +161,7 @@
         },
         "bonusAtributo": {
           "nome": "Emoção",
-          "bonus": 1
+          "bonus": 8
         },
         "persistente": true
       },
