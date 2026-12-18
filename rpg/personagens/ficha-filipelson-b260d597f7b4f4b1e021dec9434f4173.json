@@ -230,7 +230,7 @@
     ],
     "rituais": [
       {
-        "nome": "Removedor de Sílabas",
+        "nome": "Removedor de Consoante",
         "custo": 2,
         "resistencia": {
           "teste": "?",
