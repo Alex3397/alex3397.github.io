@@ -101,37 +101,37 @@
       "descricao": "Disparo preciso que força o alvo a recuar e protege os aliados."
     },
     {
-      "custo": "5 PD",
+      "custo": "2 PD",
       "detalhes": {
-        "nome": "Rapidez",
-        "custo": 5,
+        "nome": "Tiro Marcado",
+        "descricao": "Disparo preciso em alvo à distância; marca o inimigo com um traço oculto, facilitando o próximo acerto contra ele.",
+        "isDano": true,
+        "isCura": false,
+        "quantidadeDadosDano": 2,
+        "quantidadeDadosCura": 0,
+        "tipoDados": "d8",
+        "bonusArmadura": 0,
+        "bonusDano": 2,
+        "bonusCura": 0,
+        "efeito": "Marcado",
+        "duracao": "Indefinido",
         "resistencia": {
           "teste": "",
           "dificuldade": 0
         },
-        "descricao": "Melhora o desempenho 2 vezes mais",
-        "isDano": true,
-        "isCura": false,
-        "quantidadeDadosDano": 1,
-        "quantidadeDadosCura": 0,
-        "tipoDados": "d8",
-        "tipoDadosCura": "",
-        "bonusArmadura": 0,
-        "bonusDano": 0,
-        "bonusCura": 0,
-        "efeito": "",
-        "duracao": "Instantâneo",
         "bonusPericia": {
-          "nome": "Aptidão",
+          "nome": "Pontaria",
           "bonus": 2
         },
         "bonusAtributo": {
-          "nome": "",
-          "bonus": 0
-        }
+          "nome": "Emoção",
+          "bonus": 2
+        },
+        "persistente": false,
+        "custo": 2
       },
-      "nome": "Rapidez",
-      "descricao": "Melhora o desempenho 2 vezes mais"
+      "nome": "Tiro Marcado",
+      "descricao": "Disparo preciso em alvo à distância; marca o inimigo com um traço oculto, facilitando o próximo acerto contra ele."
     },
     {
       "custo": "5 PD",
