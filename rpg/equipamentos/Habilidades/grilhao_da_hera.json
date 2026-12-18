@@ -18,7 +18,7 @@
   "efeito": "Imobiliza ou atrasa o alvo se ele falhar na resistência.",
   "duracao": "Até 3 rodadas",
   "bonusPericia": {
-    "nome": "Disciplina",
+    "nome": "",
     "bonus": 1
   },
   "bonusAtributo": {
