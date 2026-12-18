@@ -1575,7 +1575,35 @@
       {
         "nome": "Gestar sussuro",
         "custo": "",
-        "descricao": "Materializa 1 ou 2 criaturas pequenas a partir da fenda azul (limitadas a um teto de enxame na cena)."
+        "descricao": "Materializa 1 ou 2 criaturas pequenas a partir da fenda azul (limitadas a um teto de enxame na cena).",
+        "detalhes": {
+          "duracao": "1 turno",
+          "nome": "Gestar sussuro",
+          "descricao": "Materializa 1 ou 2 criaturas pequenas a partir da fenda azul (limitadas a um teto de enxame na cena).",
+          "efeito": "Cria 1 sussurro a cada 5 pontos na rolagem de bruxaria.",
+          "isDano": false,
+          "isCura": false,
+          "quantidadeDadosDano": 0,
+          "quantidadeDadosCura": 0,
+          "tipoDados": "",
+          "tipoDadosCura": "",
+          "bonusArmadura": 0,
+          "bonusDano": 0,
+          "bonusCura": 0,
+          "resistencia": {
+            "teste": "",
+            "dificuldade": 0
+          },
+          "bonusPericia": {
+            "nome": "Bruxaria",
+            "bonus": 4
+          },
+          "bonusAtributo": {
+            "nome": "Mente",
+            "bonus": 4
+          },
+          "persistente": false
+        }
       },
       {
         "nome": "Salva de Brasa Gélida",
