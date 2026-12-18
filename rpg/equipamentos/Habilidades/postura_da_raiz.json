@@ -1,0 +1,28 @@
+{
+  "nome": "Postura da Raiz",
+  "custo": 5,
+  "resistencia": {
+    "teste": "",
+    "dificuldade": 0
+  },
+  "descricao": "Ergue um mofo que sussurra como barreira, reduzindo o dano que o personagem ou um aliado recebe.",
+  "isDano": false,
+  "isCura": false,
+  "quantidadeDadosDano": 0,
+  "quantidadeDadosCura": 0,
+  "tipoDados": "",
+  "tipoDadosCura": "",
+  "bonusArmadura": 9,
+  "bonusDano": 0,
+  "bonusCura": 0,
+  "efeito": "Reduz o dano recebido pelo alvo enquanto a proteção durar.",
+  "duracao": "Até o fim da cena",
+  "bonusPericia": {
+    "nome": "Intuição",
+    "bonus": 2
+  },
+  "bonusAtributo": {
+    "nome": "Mente",
+    "bonus": 1
+  }
+}
