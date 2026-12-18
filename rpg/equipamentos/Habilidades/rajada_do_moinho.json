@@ -2,27 +2,28 @@
   "nome": "Rajada do Moinho",
   "custo": 3,
   "resistencia": {
-    "teste": "",
-    "dificuldade": 0
+    "teste": "Acrobacia ou Vigor",
+    "dificuldade": 14
   },
   "descricao": "Canaliza o pasto doente em um ataque brutal contra um alvo ao alcance.",
   "isDano": true,
   "isCura": false,
-  "quantidadeDadosDano": 1,
+  "quantidadeDadosDano": 2,
   "quantidadeDadosCura": 0,
-  "tipoDados": "d12",
+  "tipoDados": "d8",
   "tipoDadosCura": "",
   "bonusArmadura": 0,
-  "bonusDano": 2,
+  "bonusDano": 6,
   "bonusCura": 0,
-  "efeito": "",
+  "efeito": "infecta o alvo com esporos que marcam o alvo para o pasto doente atacar. ",
   "duracao": "Instantâneo",
   "bonusPericia": {
     "nome": "Bruxaria",
-    "bonus": 1
+    "bonus": 6
   },
   "bonusAtributo": {
-    "nome": "",
-    "bonus": 0
-  }
+    "nome": "Mente",
+    "bonus": 6
+  },
+  "persistente": false
 }
