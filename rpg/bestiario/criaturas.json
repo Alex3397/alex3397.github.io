@@ -1713,6 +1713,7 @@
     "nome": "Nekroklang",
     "nivel": 5,
     "descricao": "Entidade espectral nascida da gestação terminal do Arauto dos Sussurros, erguida sobre uma mortalha azul-turquesa rasgada e tentáculos com ventosas. O crânio em chamas frias e as costelas expostas projetam uma presença psíquica densa, onde os Sussurros orbitam como relés de som — amplificando o eco de tudo o que já morreu na cena antes de rasgar os alvos com garras longas.",
+    "fraqueza": "Ressonância dissonante e ruptura do coro: efeitos sónicos, luz concentrada ou calor intenso quebram a coerência da chama turquesa e desalinham a linha de Bruxaria que governa os Sussurros. Enquanto o efeito persistir, a defesa/armadura da criatura cai, os Sussurros perdem coordenação para investidas físicas e Nekroklang não consegue reabsorver ou reforçar o enxame até ao fim do turno seguinte.",
     "vida": 132,
     "armadura": 15,
     "atributos": {
@@ -1732,22 +1733,134 @@
       {
         "nome": "Sisma de Brasa Gélida",
         "custo": "",
-        "descricao": "Rajada à distância (Bruxaria); chama gélida corrosiva (50% Físico / 50% Mental), marca o alvo para os Sussurros."
+        "descricao": "Rajada à distância (Bruxaria); chama gélida corrosiva (50% Físico / 50% Mental), marca o alvo para os Sussurros.",
+        "detalhes": {
+          "isDano": true,
+          "nome": "Sisma de Brasa Gélida",
+          "descricao": "Rajada à distância (Bruxaria); chama gélida corrosiva (50% Físico / 50% Mental), marca o alvo para os Sussurros.",
+          "quantidadeDadosDano": 4,
+          "tipoDados": "d6",
+          "bonusDano": 6,
+          "duracao": "Instantânea",
+          "resistencia": {
+            "teste": "Vigor ou Disciplina",
+            "dificuldade": 16
+          },
+          "bonusPericia": {
+            "nome": "Bruxaria",
+            "bonus": 6
+          },
+          "bonusAtributo": {
+            "nome": "Mente",
+            "bonus": 6
+          },
+          "efeito": "Dispara uma onda sísmica envolta em chama paradoxalmente gélida: o dano total se divide em 50% Físico e 50% Mental (sem causar ignição), corrói matéria, carapaças e proteções no impacto — reduzindo a armadura/defesa do alvo — e impõe choque térmico que marca o alvo para os ataques físicos dos Sussurros. Se houver ao menos um Sussurro ativo próximo ao ponto de impacto, o eco amplifica a marca, aumentando a precisão ou a pressão do próximo avanço do enxame contra ele.",
+          "isCura": false,
+          "quantidadeDadosCura": 0,
+          "tipoDadosCura": "",
+          "bonusArmadura": 0,
+          "bonusCura": 0,
+          "persistente": false
+        }
       },
       {
         "nome": "Regência dos Sussurros",
         "custo": "",
-        "descricao": "Comando à distância (Bruxaria); ordena investidas físicas dos Sussurros escalando pela ressonância da criatura."
+        "descricao": "Comando à distância (Bruxaria); ordena investidas físicas dos Sussurros escalando pela ressonância da criatura.",
+        "detalhes": {
+          "persistente": true,
+          "nome": "Regência dos Sussurros",
+          "descricao": "Comando à distância (Bruxaria); ordena investidas físicas dos Sussurros escalando pela ressonância da criatura.",
+          "isDano": true,
+          "isCura": false,
+          "quantidadeDadosDano": 0,
+          "quantidadeDadosCura": 0,
+          "tipoDados": "",
+          "tipoDadosCura": "",
+          "bonusArmadura": 15,
+          "bonusDano": 6,
+          "bonusCura": 0,
+          "efeito": "Comando à distância ancorado em Bruxaria que impõe uma cadência ritual sobre os Sussurros ativos, forçando-os a avançar, envolver e executar ataques físicos coordenados (investidas, mordidas ou constrição com tentáculos) contra os alvos do campo. A ressonância de Nekroklang governa a ofensiva do enxame — convertendo a coesão psíquica em precisão e pressão física — e, se o alvo estiver marcado por Sisma de Brasa Gélida, os Sussurros exploram as fissuras abertas pela corrosão gélida para ampliar o impacto e dificultar a fuga ou a defesa imediata. Caso não haja Sussurros ativos, o comando se dissipa em um eco estéril sem efeito físico.",
+          "duracao": "Indefinida",
+          "resistencia": {
+            "teste": "",
+            "dificuldade": 0
+          },
+          "bonusPericia": {
+            "nome": "Bruxaria",
+            "bonus": 2
+          },
+          "bonusAtributo": {
+            "nome": "Mente",
+            "bonus": 2
+          }
+        }
       },
       {
         "nome": "Sudário de Eco Gélido",
         "custo": "",
-        "descricao": "Aura; corrói defesas e impõe penalidade em testes nos alvos ao redor, reforçando a linha dos Sussurros."
+        "descricao": "Aura; corrói defesas e impõe penalidade em testes nos alvos ao redor, reforçando a linha dos Sussurros.",
+        "detalhes": {
+          "isDano": true,
+          "nome": "Sudário de Eco Gélido ",
+          "descricao": "Aura; corrói defesas e impõe penalidade em testes nos alvos ao redor, reforçando a linha dos Sussurros.",
+          "quantidadeDadosDano": 2,
+          "tipoDados": "d8",
+          "bonusArmadura": 4,
+          "bonusDano": 2,
+          "duracao": "Indefinida",
+          "bonusAtributo": {
+            "nome": "Mente",
+            "bonus": 6
+          },
+          "bonusPericia": {
+            "bonus": 6,
+            "nome": "Bruxaria"
+          },
+          "resistencia": {
+            "dificuldade": 12,
+            "teste": "Vigor ou Disciplina"
+          },
+          "efeito": "Aura de Bruxaria centrada em Nekroklang que estende a mortalha azul-turquesa e o eco dos Sussurros sobre a área circundante, drenando o calor ambiente sem gerar chamas. Inimigos que entram, começam ou encerram o turno dentro da zona sofrem corrosão progressiva — com dano dividido em 50% Físico e 50% Mental — que enfraquece armaduras, escudos e defesas, além de impor penalidade em testes de resistência sob a pressão psíquica do coro. Em contrapartida, os Sussurros ativos dentro do sudário ganham estabilidade e precisão para suas investidas físicas, amplificando a coordenação do enxame enquanto a aura se mantiver ativa.",
+          "persistente": true,
+          "isCura": false,
+          "quantidadeDadosCura": 0,
+          "tipoDadosCura": "",
+          "bonusCura": 0
+        }
       },
       {
         "nome": "Réquiem Turquesa",
         "custo": "",
-        "descricao": "Detona os Sussurros causando dano em área (físico e mental) e remove reações/recua quem falhar."
+        "descricao": "Detona os Sussurros causando dano em área (físico e mental) e remove reações/recua quem falhar.",
+        "detalhes": {
+          "isDano": true,
+          "nome": "Réquiem Turquesa",
+          "descricao": "Detona os Sussurros causando dano em área (físico e mental) e remove reações/recua quem falhar.",
+          "efeito": "Culminância em aura e alcance ancorada em Bruxaria que expande a ressonância de Nekroklang num pulso fúnebre, forçando os Sussurros ativos a convergir sobre os alvos marcados em investidas físicas simultâneas. A detonação combina choque térmico e corrosão gélida — dividindo o dano em 50% Físico e 50% Mental sem ignição — e enfraquece defesas na área; alvos que falharem no teste de resistência perdem reações ou são forçados a recuar sob o impacto do coro. Os Sussurros consumidos na convergência se dissipam no eco e precisam ser reabastecidos antes de novas investidas coordenadas.",
+          "resistencia": {
+            "teste": "Vigor ou Disciplina",
+            "dificuldade": 12
+          },
+          "duracao": "Instantânea",
+          "bonusPericia": {
+            "nome": "Bruxaria",
+            "bonus": 6
+          },
+          "bonusAtributo": {
+            "nome": "Mente",
+            "bonus": 6
+          },
+          "bonusDano": 4,
+          "tipoDados": "d4",
+          "quantidadeDadosDano": 2,
+          "isCura": false,
+          "quantidadeDadosCura": 0,
+          "tipoDadosCura": "",
+          "bonusArmadura": 0,
+          "bonusCura": 0,
+          "persistente": false
+        }
       }
     ],
     "imagem": "imagens/bestiario/nekroklang.webp"
