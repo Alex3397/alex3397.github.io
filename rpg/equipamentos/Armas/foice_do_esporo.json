@@ -1,0 +1,18 @@
+{
+  "nome": "Foice do Esporo",
+  "descricao": "Arma que guarda o pasto doente, estranhamente quente ao toque.",
+  "categoria": "Arma corpo a corpo",
+  "pericia": "Luta",
+  "alcance": "Corpo a corpo",
+  "propriedades": [
+    "Versátil"
+  ],
+  "propriedadesPossiveis": [],
+  "porcentagemRouboVida": 0,
+  "peso": 1.7,
+  "dano": {
+    "dados": "1d10",
+    "tipo": "Contundente",
+    "bonus": 2
+  }
+}
