@@ -188,7 +188,7 @@
         "bonusDano": 2,
         "bonusCura": 0,
         "efeito": "Cria uma presença aliada que age no turno do usuário.",
-        "duracao": "Até 3 rodadas",
+        "duracao": "Até 3 rodada",
         "bonusPericia": {
           "nome": "Intuição",
           "bonus": 2
