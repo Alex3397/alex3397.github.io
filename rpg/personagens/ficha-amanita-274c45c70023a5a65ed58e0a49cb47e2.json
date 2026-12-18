@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "identificacao": {
-    "nome": "AMANITA",
+    "nome": "AMANITA s. mycelium",
     "nivel": "1",
     "classe": "druida",
     "subclasse": "guia florestal"
@@ -287,7 +287,7 @@
       }
     ]
   },
-  "retrato": "imagens/personagens/amanita-bea5dd94239660052c441856589aea67b7c9b25ecc0745b26db81042c550421e.png",
+  "retrato": "imagens/personagens/amanita-s-mycelium-bea5dd94239660052c441856589aea67b7c9b25ecc0745b26db81042c550421e.png",
   "fundo": null,
   "origemRepositorio": {
     "pasta": "Personagens",
