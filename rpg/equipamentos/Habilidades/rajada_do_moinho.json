@@ -1,0 +1,28 @@
+{
+  "nome": "Rajada do Moinho",
+  "custo": 3,
+  "resistencia": {
+    "teste": "",
+    "dificuldade": 0
+  },
+  "descricao": "Canaliza o pasto doente em um ataque brutal contra um alvo ao alcance.",
+  "isDano": true,
+  "isCura": false,
+  "quantidadeDadosDano": 1,
+  "quantidadeDadosCura": 0,
+  "tipoDados": "d12",
+  "tipoDadosCura": "",
+  "bonusArmadura": 0,
+  "bonusDano": 2,
+  "bonusCura": 0,
+  "efeito": "",
+  "duracao": "Instantâneo",
+  "bonusPericia": {
+    "nome": "Bruxaria",
+    "bonus": 1
+  },
+  "bonusAtributo": {
+    "nome": "",
+    "bonus": 0
+  }
+}
