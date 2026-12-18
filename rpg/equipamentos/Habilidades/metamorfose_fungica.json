@@ -1,0 +1,29 @@
+{
+  "nome": "Metamorfose Fúngica",
+  "custo": 5,
+  "resistencia": {
+    "teste": "",
+    "dificuldade": 0
+  },
+  "descricao": "Se funde aos esporos presentes no chão, se permitindo mover através do chão.",
+  "isDano": false,
+  "isCura": false,
+  "quantidadeDadosDano": 0,
+  "quantidadeDadosCura": 0,
+  "tipoDados": "",
+  "tipoDadosCura": "",
+  "bonusArmadura": 9,
+  "bonusDano": 0,
+  "bonusCura": 0,
+  "efeito": "Reduz o dano recebido pelo alvo enquanto a proteção durar.",
+  "duracao": "Até o fim da cena",
+  "bonusPericia": {
+    "nome": "Intuição",
+    "bonus": 2
+  },
+  "bonusAtributo": {
+    "nome": "Mente",
+    "bonus": 1
+  },
+  "persistente": false
+}
