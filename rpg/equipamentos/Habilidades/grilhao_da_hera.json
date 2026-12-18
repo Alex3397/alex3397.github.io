@@ -8,7 +8,7 @@
   "descricao": "O personagem faz um mofo que sussurra, e se dobra ao redor do alvo e do ambiente para cercar e sufocar o inimigo.",
   "isDano": true,
   "isCura": false,
-  "quantidadeDadosDano": 2,
+  "quantidadeDadosDano": 3,
   "quantidadeDadosCura": 0,
   "tipoDados": "d8",
   "tipoDadosCura": "",
