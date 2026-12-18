@@ -162,7 +162,8 @@
         "bonusAtributo": {
           "nome": "Mente",
           "bonus": 1
-        }
+        },
+        "persistente": false
       },
       "nome": "Postura da Raiz",
       "descricao": "Ergue um mofo que sussurra como barreira, reduzindo o dano que o personagem ou um aliado recebe."
