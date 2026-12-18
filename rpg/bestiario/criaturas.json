@@ -1712,7 +1712,7 @@
     "id": "nekroklang",
     "nome": "Nekroklang",
     "nivel": 5,
-    "descricao": "",
+    "descricao": "Entidade espectral nascida da gestação terminal do Arauto dos Sussurros, erguida sobre uma mortalha azul-turquesa rasgada e tentáculos com ventosas. O crânio em chamas frias e as costelas expostas projetam uma presença psíquica densa, onde os Sussurros orbitam como relés de som — amplificando o eco de tudo o que já morreu na cena antes de rasgar os alvos com garras longas.",
     "vida": 132,
     "armadura": 15,
     "atributos": {
@@ -1728,7 +1728,28 @@
       "sobrevivencia": 8,
       "vigor": 8
     },
-    "habilidades": [],
+    "habilidades": [
+      {
+        "nome": "Sisma de Brasa Gélida",
+        "custo": "",
+        "descricao": "Rajada à distância (Bruxaria); chama gélida corrosiva (50% Físico / 50% Mental), marca o alvo para os Sussurros."
+      },
+      {
+        "nome": "Regência dos Sussurros",
+        "custo": "",
+        "descricao": "Comando à distância (Bruxaria); ordena investidas físicas dos Sussurros escalando pela ressonância da criatura."
+      },
+      {
+        "nome": "Sudário de Eco Gélido",
+        "custo": "",
+        "descricao": "Aura; corrói defesas e impõe penalidade em testes nos alvos ao redor, reforçando a linha dos Sussurros."
+      },
+      {
+        "nome": "Réquiem Turquesa",
+        "custo": "",
+        "descricao": "Detona os Sussurros causando dano em área (físico e mental) e remove reações/recua quem falhar."
+      }
+    ],
     "imagem": "imagens/bestiario/nekroklang.webp"
   }
 ]
