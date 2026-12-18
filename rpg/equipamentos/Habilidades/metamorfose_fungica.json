@@ -19,10 +19,10 @@
   "duracao": "Até o fim da cena",
   "bonusPericia": {
     "nome": "Furtividade",
-    "bonus": 2
+    "bonus": 10
   },
   "bonusAtributo": {
-    "nome": "Emoc",
+    "nome": "Emoção",
     "bonus": 1
   },
   "persistente": true
