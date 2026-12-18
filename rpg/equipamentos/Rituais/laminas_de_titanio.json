@@ -1,7 +1,9 @@
 {
   "nome": "Lâminas de Titânio",
-  "custo": 0,
-  "resistencia": null,
+  "custo": 3,
+  "resistencia": {
+    "teste": "Não estar com diamantes"
+  },
   "descricao": "Cortam até diamante",
   "isDano": false,
   "isCura": false,
