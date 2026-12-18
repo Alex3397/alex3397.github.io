@@ -1,0 +1,28 @@
+{
+  "nome": "Convite Fúngico",
+  "custo": 5,
+  "resistencia": {
+    "teste": "Enganação",
+    "dificuldade": 12
+  },
+  "descricao": "Dá forma a o pasto doente, que obedece ao personagem enquanto durar a invocação.",
+  "isDano": true,
+  "isCura": false,
+  "quantidadeDadosDano": 1,
+  "quantidadeDadosCura": 0,
+  "tipoDados": "d12",
+  "tipoDadosCura": "",
+  "bonusArmadura": 0,
+  "bonusDano": 2,
+  "bonusCura": 0,
+  "efeito": "Cria uma presença aliada que age no turno do usuário.",
+  "duracao": "Até 3 rodadas",
+  "bonusPericia": {
+    "nome": "Intuição",
+    "bonus": 2
+  },
+  "bonusAtributo": {
+    "nome": "",
+    "bonus": 0
+  }
+}
