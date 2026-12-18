@@ -1556,6 +1556,7 @@
     "nome": "Arauto dos Susurros",
     "nivel": 3,
     "descricao": "Uma criatura de postura pesada que raramente avança para o combate direto. Sua carapaça branca rachada funciona como um relicário de chama azul, de onde ela desprende pequenos espectros tentaculares para cercar os alvos. Quando pressionada, usa o próprio núcleo como bateria de longo alcance, disparando rajadas frias por cima da linha de frente que ela mesma montou.",
+    "fraqueza": "Choque térmico e luz concentrada: fogo intenso, calor extremo ou radiação/magia de purificação desregulam o equilíbrio entre a combustão da carapaça e a corrosão gélida. Reduz a defesa do núcleo, atrasa a Consagração Sepulcral em 1 turno por impacto relevante e, se o golpe final explorar este gatilho durante a gestação, interrompe o ritual — fazendo o Arauto morrer sem invocar Nekroklang.",
     "vida": 42,
     "armadura": 20,
     "atributos": {
@@ -1608,17 +1609,101 @@
       {
         "nome": "Salva de Brasa Gélida",
         "custo": "",
-        "descricao": "Disparo de artilharia à distância. Atinge uma área pequena ou um alvo marcado pelos espectros, causando dano físico e mental."
+        "descricao": "Disparo de artilharia à distância. Atinge uma área pequena ou um alvo marcado pelos espectros, causando dano físico e mental.",
+        "detalhes": {
+          "isDano": true,
+          "nome": "Salva de Brasa Gélida",
+          "descricao": "Disparo de artilharia à distância. Atinge uma área pequena ou um alvo marcado pelos espectros, causando dano físico e mental.",
+          "quantidadeDadosDano": 3,
+          "tipoDados": "d6",
+          "bonusDano": 6,
+          "duracao": "1 turno",
+          "isCura": false,
+          "quantidadeDadosCura": 0,
+          "tipoDadosCura": "",
+          "bonusArmadura": 0,
+          "bonusCura": 0,
+          "efeito": "Chama paradoxalmente gélida: divide o dano total em 50% Físico e 50% Mental (arredondando conforme a regra da mesa). Não causa ignição; em vez disso, corrói matéria, carapaças e equipamentos no impacto, reduzindo a proteção/armadura do alvo por 1 turno e aplicando choque térmico entorpecente em alvos marcados pelos Sussurros.",
+          "resistencia": {
+            "teste": "Vigor ou Disciplina",
+            "dificuldade": 14
+          },
+          "bonusPericia": {
+            "nome": "Bruxaria",
+            "bonus": 6
+          },
+          "bonusAtributo": {
+            "nome": "Mente",
+            "bonus": 6
+          },
+          "persistente": false
+        }
       },
       {
         "nome": "Descarga do Relicário",
         "custo": "",
-        "descricao": "Sobrecarrega seu núcleo para realizar um disparo que atinge uma área maior de um alvo já conhecido."
+        "descricao": "Sobrecarrega seu núcleo para realizar um disparo que atinge uma área maior de um alvo já conhecido.",
+        "detalhes": {
+          "isDano": true,
+          "nome": "Descarga do Relicário",
+          "descricao": "Sobrecarrega seu núcleo para realizar um disparo que atinge uma área maior de um alvo já conhecido.",
+          "quantidadeDadosDano": 6,
+          "tipoDados": "d8",
+          "bonusDano": 8,
+          "duracao": "2 turnos",
+          "resistencia": {
+            "teste": "Vigor ou Disciplina.",
+            "dificuldade": 16
+          },
+          "bonusPericia": {
+            "nome": "Bruxaria",
+            "bonus": 8
+          },
+          "bonusAtributo": {
+            "nome": "Mente",
+            "bonus": 8
+          },
+          "isCura": false,
+          "quantidadeDadosCura": 0,
+          "tipoDadosCura": "",
+          "bonusArmadura": 0,
+          "bonusCura": 0,
+          "efeito": "Chama paradoxalmente gélida: divide o dano total em 50% Físico e 50% Mental (arredondando conforme a regra da mesa). Não causa ignição; em vez disso, corrói matéria, carapaças e equipamentos no impacto, reduzindo a proteção/armadura do alvo por 1 turno e aplicando choque térmico entorpecente em alvos marcados pelos Sussurros.",
+          "persistente": false
+        }
       },
       {
         "nome": "Consagração sepulcral",
         "custo": "",
-        "descricao": "O Arauto dos Sussurros entra em gestação terminal por 5 turnos, consumindo a própria carapaça, o hospedeiro colapsa e morre para dar à luz Nekroklang."
+        "descricao": "O Arauto dos Sussurros entra em gestação terminal por 5 turnos, consumindo a própria carapaça, o hospedeiro colapsa e morre para dar à luz Nekroklang.",
+        "detalhes": {
+          "persistente": true,
+          "nome": "Consagração sepulcral",
+          "descricao": "O Arauto dos Sussurros entra em gestação terminal por 5 turnos, consumindo a própria carapaça, o hospedeiro colapsa e morre para dar à luz Nekroklang.",
+          "duracao": "5 turnos.",
+          "efeito": "Gestação ritual de 5 turnos em que a carapaça do Arauto dos Sussurros começa a pegar fogo e se corrói sob a chama gélida, consumindo os Sussurros ativos para emitir a cada turno um pulso corrosivo (50% Físico / 50% Mental, reduzindo armadura/defesa); ao fim do 5º turno, o hospedeiro colapsa e morre para dar à luz Nekroklang em cena. Calor ou luz intensa podem atrasar ou interromper a gestação, cancelando o nascimento.",
+          "isDano": true,
+          "quantidadeDadosCura": 3,
+          "tipoDados": "d4",
+          "bonusArmadura": 15,
+          "bonusDano": 2,
+          "resistencia": {
+            "teste": "Vigor ou Disciplina.",
+            "dificuldade": 14
+          },
+          "bonusPericia": {
+            "nome": "Bruxaria",
+            "bonus": 2
+          },
+          "bonusAtributo": {
+            "nome": "Mente",
+            "bonus": 2
+          },
+          "isCura": false,
+          "quantidadeDadosDano": 0,
+          "tipoDadosCura": "",
+          "bonusCura": 0
+        }
       }
     ],
     "imagem": "imagens/bestiario/arauto-dos-susurros.webp"
