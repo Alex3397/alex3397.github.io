@@ -2,10 +2,11 @@
   "nome": "Lâminas de Titânio",
   "custo": 3,
   "resistencia": {
-    "teste": "Não estar com diamantes é uma vantagem"
+    "teste": "Não estar com diamantes é uma vantagem",
+    "dificuldade": 1
   },
   "descricao": "Cortam até diamante",
-  "isDano": false,
+  "isDano": true,
   "isCura": false,
   "quantidadeDadosDano": 0,
   "quantidadeDadosCura": 0,
