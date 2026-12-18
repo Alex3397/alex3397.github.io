@@ -13,7 +13,7 @@
   "tipoDados": "",
   "tipoDadosCura": "",
   "bonusArmadura": 0,
-  "bonusDano": 2,
+  "bonusDano": 0,
   "bonusCura": 0,
   "efeito": "Cria uma presença aliada que age no turno do usuário.",
   "duracao": "Indefinida",
@@ -23,7 +23,7 @@
   },
   "bonusAtributo": {
     "nome": "Mente",
-    "bonus": 0
+    "bonus": 6
   },
   "persistente": true
 }
