@@ -2,7 +2,7 @@
   "nome": "Lâminas de Titânio",
   "custo": 0,
   "resistencia": null,
-  "descricao": "Cortam ",
+  "descricao": "Cortam até diamante",
   "isDano": false,
   "isCura": false,
   "quantidadeDadosDano": 0,
