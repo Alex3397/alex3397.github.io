@@ -22,8 +22,8 @@
     "bonus": 6
   },
   "bonusAtributo": {
-    "nome": "",
-    "bonus": 0
+    "nome": "Mente",
+    "bonus": 8
   },
   "persistente": false
 }
