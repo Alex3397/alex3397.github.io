@@ -8,7 +8,7 @@
   "descricao": "O enfeitiçado não vai poder usar sílabas no mundo real por 10 minutos",
   "isDano": false,
   "isCura": false,
-  "quantidadeDadosDano": 0,
+  "quantidadeDadosDano": 2,
   "quantidadeDadosCura": 0,
   "tipoDados": "",
   "bonusArmadura": 0,
