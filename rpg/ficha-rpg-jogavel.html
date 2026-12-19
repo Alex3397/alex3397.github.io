@@ -864,7 +864,7 @@
       if (!validarGrupoCampos(dados.recursos, ".grade-recursos")) return false;
 
       const dadosDosDados = [...formFicha.querySelectorAll(".grade-atributos .dado-valor, .grade-pericias .dado-valor")];
-      const valoresLadosPermitidos = [4, 6, 8, 10, 12, 14, 16, 18, 20];
+      const valoresLadosPermitidos = [2, 4, 6, 8, 10, 12, 14, 16, 18, 20];
       if (!ehObjeto(dados.dataLados) || Object.keys(dados.dataLados).length !== dadosDosDados.length) return false;
       if (!dadosDosDados.every((botao) => valoresLadosPermitidos.includes(dados.dataLados[botao.name]))) return false;
 
