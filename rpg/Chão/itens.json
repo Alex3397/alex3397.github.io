@@ -9777,7 +9777,12 @@
       },
       "reservado": null,
       "retirado": false,
-      "marcacoes": []
+      "marcacoes": [
+        {
+          "id": "local-2b68cb369d30e36acd4414f8d06341cd:c7121b63-bc06-4f18-980b-a3ecbde5ef2f",
+          "nome": "Brock"
+        }
+      ]
     },
     {
       "id": "d1ecbacb-b40f-4262-984f-69dc76844077",
@@ -9852,7 +9857,12 @@
       },
       "reservado": null,
       "retirado": false,
-      "marcacoes": []
+      "marcacoes": [
+        {
+          "id": "local-2b68cb369d30e36acd4414f8d06341cd:c7121b63-bc06-4f18-980b-a3ecbde5ef2f",
+          "nome": "Brock"
+        }
+      ]
     },
     {
       "id": "098df7be-eea5-4590-910a-c1b74485146f",
