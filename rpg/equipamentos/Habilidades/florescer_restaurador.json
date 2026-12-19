@@ -1,0 +1,29 @@
+{
+  "efeito": "Cura sobre mim e aliados.",
+  "nome": "Florescer Restaurador",
+  "descricao": "As pétalas em sua cabeça brilham intensamente e soltam uma luz suave e acolhedora sobre você ou um aliado próximo. A energia floral fecha ferimentos leves, alivia o cansaço e restaura parte dos pontos de vida (ou remove algum efeito negativo, como veneno).",
+  "isDano": false,
+  "isCura": true,
+  "quantidadeDadosDano": 0,
+  "quantidadeDadosCura": 3,
+  "tipoDados": "",
+  "tipoDadosCura": "d8",
+  "bonusArmadura": 0,
+  "bonusDano": 0,
+  "bonusCura": 6,
+  "duracao": "",
+  "resistencia": {
+    "teste": "",
+    "dificuldade": 0
+  },
+  "bonusPericia": {
+    "nome": "Disciplina",
+    "bonus": 4
+  },
+  "bonusAtributo": {
+    "nome": "Mente",
+    "bonus": 4
+  },
+  "persistente": false,
+  "custo": 3
+}
