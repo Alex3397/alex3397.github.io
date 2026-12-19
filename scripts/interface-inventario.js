@@ -154,7 +154,7 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
           <summary>Como funcionam as penalidades?</summary>
           <p>Peso equipado: a cada 10 kg completos, -1 passo no dado de Físico, Acrobacia, Atletismo, Furtividade, Luta, Vigor e Pontaria. Inclui os contêineres equipados, seu conteúdo, os itens nos bolsos e as armaduras equipadas.</p>
           <p>Volume: a cada 5 células ocupadas na mochila equipada, -1 passo no dado de Acrobacia, Atletismo, Furtividade e Luta. O conteúdo do colete não conta para volume.</p>
-          <p>Cada passo reduz o dado em 2 lados, até o mínimo de d2. Penalidades de peso, volume e armadura se somam quando aplicáveis. O volume de penalidade inclui os itens dentro de contêineres guardados; o espaço da grade conta apenas os itens diretamente guardados.</p>
+          <p>Cada passo reduz o dado em 2 lados, até o mínimo de d4. Penalidades de peso, volume e armadura se somam quando aplicáveis. O volume de penalidade inclui os itens dentro de contêineres guardados; o espaço da grade conta apenas os itens diretamente guardados.</p>
         </details>
         <div class="acoes-container-inventario">
           <button type="button" class="alternar-mochila"></button>
