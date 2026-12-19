@@ -9609,6 +9609,10 @@
           "id": "remoto:ficha-amanita-274c45c70023a5a65ed58e0a49cb47e2.json:a6aad787-83eb-4c5f-81b6-4e1016517b5e",
           "nome": "AMANITA s. mycelium",
           "retrato": "imagens/personagens/amanita-bea5dd94239660052c441856589aea67b7c9b25ecc0745b26db81042c550421e.png"
+        },
+        {
+          "id": "local-b260d597f7b4f4b1e021dec9434f4173:c66088d1-8c99-4a67-9d03-6f7605447b12",
+          "nome": "Filipelson"
         }
       ]
     },
@@ -9685,7 +9689,12 @@
       },
       "reservado": null,
       "retirado": false,
-      "marcacoes": []
+      "marcacoes": [
+        {
+          "id": "local-b260d597f7b4f4b1e021dec9434f4173:c66088d1-8c99-4a67-9d03-6f7605447b12",
+          "nome": "Filipelson"
+        }
+      ]
     },
     {
       "id": "47d2f443-9096-4ad0-ad2e-ad48ed78c3c4",
@@ -9782,7 +9791,12 @@
       },
       "reservado": null,
       "retirado": false,
-      "marcacoes": []
+      "marcacoes": [
+        {
+          "id": "local-b260d597f7b4f4b1e021dec9434f4173:c66088d1-8c99-4a67-9d03-6f7605447b12",
+          "nome": "Filipelson"
+        }
+      ]
     },
     {
       "id": "1fdab6df-a07c-4d1d-a50a-bca7c3a98568",
@@ -9843,7 +9857,12 @@
       },
       "reservado": null,
       "retirado": false,
-      "marcacoes": []
+      "marcacoes": [
+        {
+          "id": "local-b260d597f7b4f4b1e021dec9434f4173:c66088d1-8c99-4a67-9d03-6f7605447b12",
+          "nome": "Filipelson"
+        }
+      ]
     },
     {
       "id": "dfc371b3-4f5f-4ca7-97d5-bbecded93163",
