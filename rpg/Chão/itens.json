@@ -9918,7 +9918,13 @@
       },
       "reservado": null,
       "retirado": false,
-      "marcacoes": []
+      "marcacoes": [
+        {
+          "id": "remoto:ficha-aurelia-0d47dc748709c9cac1ba68d23752ad6c.json:be6da5df-9b73-415c-a805-732b6ca2aae1",
+          "nome": "Aurelia",
+          "retrato": "imagens/personagens/aurelia-6346a10a9ec1495bcbba8bf0130070e2837243d58de2262bf9f920c04ac6a258.png"
+        }
+      ]
     },
     {
       "id": "718d3479-b559-4552-8fb6-b4d294a00490",
