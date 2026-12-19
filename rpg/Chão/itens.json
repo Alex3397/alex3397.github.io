@@ -10543,7 +10543,13 @@
       },
       "reservado": null,
       "retirado": false,
-      "marcacoes": []
+      "marcacoes": [
+        {
+          "id": "remoto:ficha-amena-coracao-aaa2640a519e10fd07c7589efc1d3a3b.json:be6da5df-9b73-415c-a805-732b6ca2aae1",
+          "nome": "Amena coração",
+          "retrato": "imagens/personagens/amena-coracao-55007c495c79d44d857e5d7ad9d8f7f50f7f20bd3cfc58517abf127f3f3369de.png"
+        }
+      ]
     },
     {
       "id": "ebd07ecc-4780-4193-a0b0-07660a21da08",
@@ -10566,7 +10572,13 @@
       },
       "reservado": null,
       "retirado": false,
-      "marcacoes": []
+      "marcacoes": [
+        {
+          "id": "remoto:ficha-amena-coracao-aaa2640a519e10fd07c7589efc1d3a3b.json:be6da5df-9b73-415c-a805-732b6ca2aae1",
+          "nome": "Amena coração",
+          "retrato": "imagens/personagens/amena-coracao-55007c495c79d44d857e5d7ad9d8f7f50f7f20bd3cfc58517abf127f3f3369de.png"
+        }
+      ]
     },
     {
       "id": "fef7cc40-24eb-40d7-a028-dafbcccf2288",
@@ -10591,7 +10603,13 @@
       },
       "reservado": null,
       "retirado": false,
-      "marcacoes": []
+      "marcacoes": [
+        {
+          "id": "remoto:ficha-amena-coracao-aaa2640a519e10fd07c7589efc1d3a3b.json:be6da5df-9b73-415c-a805-732b6ca2aae1",
+          "nome": "Amena coração",
+          "retrato": "imagens/personagens/amena-coracao-55007c495c79d44d857e5d7ad9d8f7f50f7f20bd3cfc58517abf127f3f3369de.png"
+        }
+      ]
     },
     {
       "id": "deaaefa9-676a-4c6c-abcc-aafc6a470fc7",
@@ -10608,7 +10626,13 @@
       },
       "reservado": null,
       "retirado": false,
-      "marcacoes": []
+      "marcacoes": [
+        {
+          "id": "remoto:ficha-amena-coracao-aaa2640a519e10fd07c7589efc1d3a3b.json:be6da5df-9b73-415c-a805-732b6ca2aae1",
+          "nome": "Amena coração",
+          "retrato": "imagens/personagens/amena-coracao-55007c495c79d44d857e5d7ad9d8f7f50f7f20bd3cfc58517abf127f3f3369de.png"
+        }
+      ]
     },
     {
       "id": "82e85e10-3837-4d07-a771-795c001480cc",
