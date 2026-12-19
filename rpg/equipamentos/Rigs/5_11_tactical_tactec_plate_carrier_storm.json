@@ -11,5 +11,7 @@
   "bonusPericias": 0,
   "penalidades": [
     "Tarkov (informativo): movimento -1%"
-  ]
+  ],
+  "largura": 2,
+  "altura": 2
 }
