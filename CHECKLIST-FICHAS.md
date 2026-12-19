@@ -109,7 +109,7 @@ Antes de começar, exporte cópias das fichas. Para testar escrita no GitHub, us
 - [x] Transferir armas e armaduras entre o inventário e os slots ativos, verificando espaço ao desequipar.
 - [x] Permitir equipar e desequipar mochila e colete independentemente; restringir o colete a munição, cura e utilidades táticas que caibam na grade e oferecer acesso rápido.
 - [x] Aplicar a compatibilidade com armaduras: colete sem armadura embutida pode ser usado sobre uma armadura; colete blindado ocupa o tronco e permite peças de cabeça e pernas.
-- [x] Somar os pesos dos contêineres equipados e seus conteúdos; reduzir um passo em Físico, Acrobacia, Atletismo, Furtividade, Luta, Vigor e Pontaria a cada 10 kg completos, até o mínimo de d2, sem alterar dados de dano.
+- [x] Somar os pesos dos contêineres equipados e seus conteúdos; reduzir um passo em Físico, Acrobacia, Atletismo, Furtividade, Luta, Vigor e Pontaria a cada 10 kg completos, até o mínimo de d4, sem alterar dados de dano.
 - [x] Reduzir um passo em Furtividade, Luta, Acrobacia e Atletismo a cada cinco células ocupadas na mochila equipada; o colete não aplica penalidade de volume.
 - [ ] Persistir contêineres, itens e posições no IndexedDB, na exportação JSON e na sincronização com o GitHub. **Mochila, colete, itens, posições, peças modulares e comprovantes verificados na exportação; publicação simulada também verificada. Validação real do GitHub pendente.**
 - [ ] Validar os fluxos de inventário, compatibilidade com fichas antigas e uso em desktop e dispositivos de toque.

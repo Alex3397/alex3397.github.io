@@ -286,8 +286,8 @@
   <script src="../scripts/assimilacoes-arte.js?v=4"></script>
   <script src="../scripts/assimilacoes-ficha.js?v=15"></script>
   <script src="../scripts/equipamentos-ficha.js?v=32"></script>
-  <script src="../scripts/inventario-ficha.js?v=17"></script>
-  <script src="../scripts/interface-inventario.js?v=25"></script>
+  <script src="../scripts/inventario-ficha.js?v=18"></script>
+  <script src="../scripts/interface-inventario.js?v=26"></script>
   <script src="../scripts/progressao-ficha.js?v=30"></script>
   <script src="../scripts/progressao-classes.js?v=18"></script>
   <script src="../scripts/repositorio-fichas.js?v=10"></script>
@@ -864,7 +864,7 @@
       if (!validarGrupoCampos(dados.recursos, ".grade-recursos")) return false;
 
       const dadosDosDados = [...formFicha.querySelectorAll(".grade-atributos .dado-valor, .grade-pericias .dado-valor")];
-      const valoresLadosPermitidos = [4, 6, 8, 10, 12, 14, 16, 18, 20];
+      const valoresLadosPermitidos = [2, 4, 6, 8, 10, 12, 14, 16, 18, 20];
       if (!ehObjeto(dados.dataLados) || Object.keys(dados.dataLados).length !== dadosDosDados.length) return false;
       if (!dadosDosDados.every((botao) => valoresLadosPermitidos.includes(dados.dataLados[botao.name]))) return false;
 

@@ -387,7 +387,7 @@ const inventarioFicha = ((equipamentos) => {
       : equipamentos.resumoArmaduras(equipamentosAtivos, equipamentos.selecaoArmadurasLegada(equipamentosAtivos), dados?.rig);
     const passos = (periciasPeso.has(chave) ? passosPeso : 0) + (periciasVolume.has(chave) ? passosVolume : 0)
       + (periciasArmadura.has(chave) && resumo ? resumo.passosPenalidade : 0);
-    return Math.max(2, lados - 2 * passos);
+    return Math.max(4, lados - 2 * passos);
   }
 
   function bonusArmadura(nome, equipamentosAtivos, rig) {

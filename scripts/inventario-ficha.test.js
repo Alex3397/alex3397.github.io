@@ -99,7 +99,7 @@ test("calcula peso exato nos limiares, volume e penalidades apenas de itens equi
   const dados = { mochila, rig: null };
   assert.deepEqual(inventario.carga(dados), { peso: 10, passosPeso: 1, passosVolume: 1, ocupadas: 5 });
   assert.equal(inventario.dadoComPenalidade(10, "Furtividade", dados), 6);
-  assert.equal(inventario.dadoComPenalidade(4, "Físico", dados), 2);
+  assert.equal(inventario.dadoComPenalidade(4, "Físico", dados), 4);
   assert.equal(inventario.dadoComPenalidade(10, "Mente", dados), 10);
   assert.deepEqual(inventario.carga({ mochila: { ...mochila, equipado: false }, rig: null }),
     { peso: 0, passosPeso: 0, passosVolume: 0, ocupadas: 0 });
