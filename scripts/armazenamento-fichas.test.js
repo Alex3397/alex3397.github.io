@@ -79,3 +79,13 @@ test("aguarda o bloqueio de sincronização antes de excluir", async () => {
   await exclusao;
   assert.equal(fichas.has("id"), false);
 });
+
+test("eleva valores antigos abaixo de 4 ao carregar uma ficha", () => {
+  const { armazenamento } = ambiente();
+  const dados = armazenamento.migrarPericiaOficio({
+    atributos: { fisico: "2", mente: "6" }, pericias: { luta: "2", crime: "" }, dataLados: { fisico: 2, mente: 6 }
+  });
+  assert.deepEqual(JSON.parse(JSON.stringify(dados)), {
+    atributos: { fisico: "4", mente: "6" }, pericias: { luta: "4", crime: "" }, dataLados: { fisico: 4, mente: 6 }
+  });
+});

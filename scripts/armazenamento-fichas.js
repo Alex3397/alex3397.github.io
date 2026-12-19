@@ -19,6 +19,15 @@ const armazenamentoFichas = (() => {
       if (dados.dataLados.oficio === undefined) dados.dataLados.oficio = dados.dataLados.metalurgia;
       delete dados.dataLados.metalurgia;
     }
+    // Fichas antigas guardavam valores 2; o mínimo atual de atributos, perícias e dados é 4.
+    for (const grupo of [dados.atributos, dados.pericias, dados.dataLados]) {
+      if (!grupo || typeof grupo !== "object") continue;
+      for (const [chave, valor] of Object.entries(grupo)) {
+        if (valor !== "" && Number.isFinite(Number(valor)) && Number(valor) < 4) {
+          grupo[chave] = typeof valor === "string" ? "4" : 4;
+        }
+      }
+    }
     return dados;
   }
 

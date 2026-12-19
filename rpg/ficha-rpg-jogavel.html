@@ -275,7 +275,7 @@
   <!-- Dependências compartilhadas devem carregar antes do script da página e manter a mesma ordem na ficha editável. -->
   <script src="../scripts/moldura-simbolos.js?v=8"></script>
   <script src="../scripts/tela-cheia.js?v=4"></script>
-  <script src="../scripts/armazenamento-fichas.js?v=8"></script>
+  <script src="../scripts/armazenamento-fichas.js?v=9"></script>
   <script src="../scripts/retrato-ficha.js?v=6"></script>
   <script src="../scripts/fundo-ficha.js?v=4"></script>
   <script src="../scripts/metadados-ficha.js?v=6"></script>
@@ -864,7 +864,7 @@
       if (!validarGrupoCampos(dados.recursos, ".grade-recursos")) return false;
 
       const dadosDosDados = [...formFicha.querySelectorAll(".grade-atributos .dado-valor, .grade-pericias .dado-valor")];
-      const valoresLadosPermitidos = [2, 4, 6, 8, 10, 12, 14, 16, 18, 20];
+      const valoresLadosPermitidos = [4, 6, 8, 10, 12, 14, 16, 18, 20];
       if (!ehObjeto(dados.dataLados) || Object.keys(dados.dataLados).length !== dadosDosDados.length) return false;
       if (!dadosDosDados.every((botao) => valoresLadosPermitidos.includes(dados.dataLados[botao.name]))) return false;
 
