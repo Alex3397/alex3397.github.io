@@ -1045,7 +1045,7 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
     const resumoMochila = mochila && inventarioFicha.resumoContainer(mochila, "mochila");
     resumoEquipamentos.textContent = mochila
       ? `${resumoMochila.peso.toLocaleString("pt-BR")} kg · Espaço: ${resumoMochila.ocupadas}/${resumoMochila.capacidade} células · ${mochila.equipado ? "Equipada" : "Desequipada"} · Penalidades totais equipadas: ${penalidadesCarga}`
-      : "Configure uma mochila para guardar itens.";
+      : "";
     const imagemAtalhoMochila = mochila?.equipado && mochila.imagem ? mochila.imagem : null;
     atalhoMochila.firstElementChild.hidden = !imagemAtalhoMochila;
     atalhoMochila.lastElementChild.hidden = Boolean(imagemAtalhoMochila);
@@ -1059,10 +1059,11 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
     const resumoRig = colete && inventarioFicha.resumoContainer(colete, "rig");
     resumoColete.textContent = colete
       ? `${resumoRig.peso.toLocaleString("pt-BR")} kg · Espaço: ${resumoRig.ocupadas}/${resumoRig.capacidade} células · ${colete.equipado ? "Equipado" : "Desequipado"}${colete.armaduraEmbutida ? ` · Redução de Dano: ${colete.reducaoDano} · Armadura ${colete.categoriaPeso || "normal"}${colete.categoriaPeso === "leve" ? ` · Bônus de perícias: +${colete.bonusPericias || 0}` : colete.categoriaPeso === "pesada" ? " · Penalidade: -1 passo" : ""}` : ""} · Penalidades totais equipadas: ${penalidadesCarga}`
-      : "Configure um colete tático para guardar itens.";
+      : "";
     atalhoColete.hidden = !colete?.equipado || !colete.imagem;
     definirImagem(atalhoColete.firstElementChild, atalhoColete.hidden ? null : colete.imagem);
     botaoEquipamentosColete.textContent = colete ? `Abrir ${colete.nome}` : "Configurar colete tático";
+    botaoEquipamentosColete.hidden = !colete;
     botaoImagemColete.setAttribute("aria-label", botaoEquipamentosColete.textContent);
     acessoRapido.replaceChildren();
     const acessoDialogo = obter(".acesso-rapido-dialogo");
