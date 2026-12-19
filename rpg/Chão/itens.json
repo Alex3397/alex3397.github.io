@@ -10047,7 +10047,10 @@
         "altura": 2,
         "imagem": "imagens/itens/catalogo/recurso-bb06a568c279f431dadad4501871797941e89719e7757db2f3582357ef38c518.jpg"
       },
-      "reservado": null,
+      "reservado": {
+        "id": "local-0d47dc748709c9cac1ba68d23752ad6c:9d1509fc-60c2-48dd-b8f7-a54be3d6dd5a",
+        "nome": "Aurelia"
+      },
       "retirado": false,
       "marcacoes": [
         {
