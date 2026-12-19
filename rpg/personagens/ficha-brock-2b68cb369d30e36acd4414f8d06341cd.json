@@ -38,7 +38,7 @@
     "vida-maxima": "34",
     "determinacao-atual": "24",
     "determinacao-maxima": "32",
-    "defesa": ""
+    "defesa": "35"
   },
   "dataLados": {
     "acrobacia": 2,
@@ -264,7 +264,12 @@
       }
     ],
     "armaduraEquipada": null,
-    "defesaSemArmadura": ""
+    "defesaSemArmadura": "",
+    "armadurasEquipadas": {
+      "cabeca": 0,
+      "tronco": null,
+      "pernas": 1
+    }
   },
   "inventario": {
     "mochila": null,
