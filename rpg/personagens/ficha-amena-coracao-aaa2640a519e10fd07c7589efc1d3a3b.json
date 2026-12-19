@@ -38,7 +38,7 @@
     "vida-maxima": "48",
     "determinacao-atual": "62",
     "determinacao-maxima": "62",
-    "defesa": "15"
+    "defesa": "44"
   },
   "dataLados": {
     "acrobacia": 4,
@@ -275,6 +275,22 @@
         "largura": 2,
         "altura": 2,
         "imagem": "imagens/armadura/capacetes/Capacete (17).png"
+      },
+      {
+        "nome": "Proteção de pernas Leve",
+        "descricao": "Valores provisórios: o mestre pode ajustar este modelo.",
+        "categoria": "Armadura leve",
+        "equipada": false,
+        "reducaoDano": 4,
+        "caracteristicas": [],
+        "penalidades": [],
+        "peso": 2,
+        "slot": "pernas",
+        "categoriaPeso": "leve",
+        "bonusPericias": 3,
+        "largura": 2,
+        "altura": 3,
+        "imagem": "imagens/armadura/pernas/Leve.png"
       }
     ],
     "armaduraEquipada": null,
@@ -282,7 +298,7 @@
     "armadurasEquipadas": {
       "cabeca": 0,
       "tronco": null,
-      "pernas": null
+      "pernas": 1
     }
   },
   "inventario": {
@@ -296,7 +312,23 @@
       "equipado": true,
       "itens": []
     },
-    "rig": null,
+    "rig": {
+      "nome": "5.11 Tactical TacTec plate carrier (Ranger Green)",
+      "descricao": "Classe própria: 3; placas padrão: Front - 5, Back - 5. Proteção própria: Thorax, Back. Classe máxima usada na ficha: 5.",
+      "peso": 2.35,
+      "colunas": 2,
+      "linhas": 4,
+      "armaduraEmbutida": true,
+      "reducaoDano": 25,
+      "imagem": "imagens/mochilas/rigs/Rig (3).png",
+      "categoriaPeso": "pesada",
+      "bonusPericias": 0,
+      "penalidades": [
+        "Tarkov (informativo): movimento -1%"
+      ],
+      "equipado": true,
+      "itens": []
+    },
     "bolsos": {
       "nome": "Bolsos",
       "descricao": "Espaço das roupas.",
@@ -311,7 +343,9 @@
       "118fd81d-3c88-4f01-8c42-27a95a5ff53e",
       "79f08c48-ba79-49ea-9623-514ad5972b1a",
       "deaaefa9-676a-4c6c-abcc-aafc6a470fc7",
-      "fef7cc40-24eb-40d7-a028-dafbcccf2288"
+      "fef7cc40-24eb-40d7-a028-dafbcccf2288",
+      "ebd07ecc-4780-4193-a0b0-07660a21da08",
+      "0667706c-3b7c-4f0a-8ca5-1e9f7a51fac0"
     ]
   },
   "furtividadeGuardados": [],
