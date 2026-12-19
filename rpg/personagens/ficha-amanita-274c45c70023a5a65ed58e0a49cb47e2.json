@@ -38,7 +38,7 @@
     "vida-maxima": "24",
     "determinacao-atual": "29",
     "determinacao-maxima": "34",
-    "defesa": "30"
+    "defesa": "55"
   },
   "dataLados": {
     "acrobacia": 2,
@@ -300,7 +300,23 @@
   },
   "inventario": {
     "mochila": null,
-    "rig": null,
+    "rig": {
+      "nome": "5.11 Tactical TacTec plate carrier (Storm)",
+      "descricao": "Classe própria: 3; placas padrão: Front - 5, Back - 5. Proteção própria: Thorax, Back. Classe máxima usada na ficha: 5.",
+      "peso": 2.35,
+      "colunas": 2,
+      "linhas": 3,
+      "armaduraEmbutida": true,
+      "reducaoDano": 25,
+      "imagem": "imagens/mochilas/rigs/Rig (2).png",
+      "categoriaPeso": "pesada",
+      "bonusPericias": 0,
+      "penalidades": [
+        "Tarkov (informativo): movimento -1%"
+      ],
+      "equipado": true,
+      "itens": []
+    },
     "bolsos": {
       "nome": "Bolsos",
       "descricao": "Espaço das roupas.",
@@ -367,7 +383,8 @@
       "47d2f443-9096-4ad0-ad2e-ad48ed78c3c4",
       "1b0a0c47-884d-498a-a729-2f526b54af11",
       "57d8a9c2-df9c-46e0-a874-2b6d13283d61",
-      "8ca12e78-fbce-4b6e-842e-00b50a72fddc"
+      "8ca12e78-fbce-4b6e-842e-00b50a72fddc",
+      "5863a285-e73e-4262-9ce5-6baa83e18470"
     ]
   },
   "furtividadeGuardados": [],
