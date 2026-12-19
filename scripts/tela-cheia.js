@@ -1,5 +1,5 @@
 (() => {
-  const controle = document.querySelector(".controle-tela-cheia, .controle-tela-cheia-menu-ficha, .controle-tela-cheia-ficha-editavel");
+  const controle = document.querySelector(".controle-tela-cheia, .controle-tela-cheia-menu-ficha, .controle-tela-cheia-ficha-editavel, .controle-tela-cheia-localizacoes");
   const botao = controle.querySelector(".botao-tela-cheia");
   const status = controle.querySelector(".status-tela-cheia");
 

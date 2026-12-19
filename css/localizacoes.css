@@ -70,7 +70,22 @@ body {
 .acoes-localizacoes {
   display: flex;
   flex-wrap: wrap;
+  align-items: flex-start;
   gap: 10px;
+}
+
+.controle-tela-cheia-localizacoes {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.status-tela-cheia {
+  max-width: 240px;
+  margin: 0;
+  color: #f3efe8;
+  font-size: 0.85em;
+  text-align: right;
 }
 
 #dialogo-cenario {
