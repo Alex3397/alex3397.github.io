@@ -38,7 +38,7 @@
     "vida-maxima": "24",
     "determinacao-atual": "29",
     "determinacao-maxima": "34",
-    "defesa": "0"
+    "defesa": "10"
   },
   "dataLados": {
     "acrobacia": 2,
@@ -253,9 +253,31 @@
         }
       }
     ],
-    "armaduras": [],
+    "armaduras": [
+      {
+        "nome": "Ocultista Leve",
+        "descricao": "Valores provisórios: o mestre pode ajustar este modelo.",
+        "categoria": "Armadura leve",
+        "slot": "pernas",
+        "categoriaPeso": "leve",
+        "bonusPericias": 3,
+        "equipada": false,
+        "reducaoDano": 10,
+        "caracteristicas": [],
+        "penalidades": [],
+        "peso": 2,
+        "largura": 2,
+        "altura": 3,
+        "imagem": "imagens/armadura/pernas/Ocultista Leve.png"
+      }
+    ],
     "armaduraEquipada": null,
-    "defesaSemArmadura": ""
+    "defesaSemArmadura": "0",
+    "armadurasEquipadas": {
+      "cabeca": null,
+      "tronco": null,
+      "pernas": 0
+    }
   },
   "inventario": {
     "mochila": null,
@@ -288,7 +310,8 @@
       ]
     },
     "recebimentosChao": [
-      "d903430d-e597-428c-8625-9cbbc2cb4da0"
+      "d903430d-e597-428c-8625-9cbbc2cb4da0",
+      "47d2f443-9096-4ad0-ad2e-ad48ed78c3c4"
     ]
   },
   "furtividadeGuardados": [],
