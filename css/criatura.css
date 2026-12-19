@@ -14,13 +14,13 @@
 
 /* Agressiva: respingos de sangue e garras caóticas, mais rápidos e opacos, e um brilho que pulsa. */
 .ficha-criatura .com-retrato .envoltoria-retrato::before {
-  -webkit-mask-image: url("../rpg/imagens/rituais/aura-carnificina.svg?v=4");
-  mask-image: url("../rpg/imagens/rituais/aura-carnificina.svg?v=4");
+  -webkit-mask-image: url("../rpg/imagens/rituais/aura-carnificina.svg?v=5");
+  mask-image: url("../rpg/imagens/rituais/aura-carnificina.svg?v=5");
 }
 
 .ficha-criatura .com-retrato .envoltoria-retrato::after {
-  -webkit-mask-image: url("../rpg/imagens/rituais/aura-garras.svg?v=4");
-  mask-image: url("../rpg/imagens/rituais/aura-garras.svg?v=4");
+  -webkit-mask-image: url("../rpg/imagens/rituais/aura-garras.svg?v=5");
+  mask-image: url("../rpg/imagens/rituais/aura-garras.svg?v=5");
 }
 
 .ficha-criatura.com-retrato .envoltoria-retrato::before,
