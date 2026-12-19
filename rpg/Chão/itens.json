@@ -9970,8 +9970,12 @@
         "altura": 1,
         "imagem": "imagens/itens/catalogo/recurso-20e3bb8e6fed4838890622e193aa08c42a9795f175df9b01ef7f4529cb71dc43.jpg"
       },
-      "reservado": null,
-      "retirado": false,
+      "reservado": {
+        "id": "remoto:ficha-amanita-274c45c70023a5a65ed58e0a49cb47e2.json:a6aad787-83eb-4c5f-81b6-4e1016517b5e",
+        "nome": "AMANITA s. mycelium",
+        "retrato": "imagens/personagens/amanita-bea5dd94239660052c441856589aea67b7c9b25ecc0745b26db81042c550421e.png"
+      },
+      "retirado": true,
       "marcacoes": [
         {
           "id": "remoto:ficha-amanita-274c45c70023a5a65ed58e0a49cb47e2.json:a6aad787-83eb-4c5f-81b6-4e1016517b5e",
