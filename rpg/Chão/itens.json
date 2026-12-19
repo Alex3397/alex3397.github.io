@@ -9949,8 +9949,12 @@
         "altura": 3,
         "imagem": "imagens/armadura/pernas/Normal.png"
       },
-      "reservado": null,
-      "retirado": false,
+      "reservado": {
+        "id": "remoto:ficha-filipelson-b260d597f7b4f4b1e021dec9434f4173.json:be6da5df-9b73-415c-a805-732b6ca2aae1",
+        "nome": "Filipelson",
+        "retrato": "imagens/personagens/filipelson-15917e72260daecbc56f244e5fa74578dc39e53f67a12110f58c18bf1c83ee6a.png"
+      },
+      "retirado": true,
       "marcacoes": [
         {
           "id": "remoto:ficha-filipelson-b260d597f7b4f4b1e021dec9434f4173.json:be6da5df-9b73-415c-a805-732b6ca2aae1",
