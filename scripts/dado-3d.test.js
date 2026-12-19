@@ -102,3 +102,64 @@ test("mantém dados anteriores parados quando apenas o dano é animado", () => {
   assert.notDeepEqual(inicio[3], fim[3]);
   parar();
 });
+
+test("limita o custo do efeito crítico e interrompe sua animação ao limpar", () => {
+  let limpezas = 0;
+  let tracos = 0;
+  let medicoes = 0;
+  let quadro;
+  let cancelado = false;
+  const contextoCanvas = {
+    setTransform() {}, clearRect() { limpezas++; }, beginPath() {}, moveTo() {}, lineTo() {},
+    stroke() { tracos++; }, fillRect() {},
+    createRadialGradient() { return { addColorStop() {} }; }
+  };
+  const tela = { getContext: () => contextoCanvas, remove() { this.removida = true; } };
+  const area = {
+    getBoundingClientRect: () => ({ width: 800, height: 600 }),
+    append(elemento) { this.filho = elemento; }
+  };
+  const ficha = { style: { transform: "scale(1)" } };
+  const janela = { devicePixelRatio: 3 };
+  const contexto = vm.createContext({
+    window: janela, document: { createElement: () => tela }, Math,
+    requestAnimationFrame: (funcao) => { quadro = funcao; return 1; },
+    cancelAnimationFrame: () => { cancelado = true; }
+  });
+  vm.runInContext(fs.readFileSync(path.join(__dirname, "dado-3d.js"), "utf8"), contexto);
+  const parar = janela.iniciarRaiosCritico(area, [{
+    x: 200, y: 200, raio: 40, cor: "255, 205, 70",
+    posicao: () => { medicoes++; return { x: 200, y: 200, raio: 40 }; }
+  }], ficha);
+
+  assert.equal(tela.width, 800);
+  assert.equal(tela.height, 600);
+  quadro(1000);
+  quadro(1016);
+  assert.equal(limpezas, 1);
+  quadro(1040);
+  assert.equal(limpezas, 2);
+  tracos = 0;
+  quadro(2000);
+  assert.ok(tracos > 0 && tracos < 150);
+  assert.equal(medicoes, 3);
+  const ultimoQuadro = quadro;
+  parar();
+  assert.ok(cancelado);
+  assert.ok(tela.removida);
+  assert.equal(ficha.style.transform, "scale(1)");
+  ultimoQuadro(2040);
+  assert.equal(limpezas, 3);
+});
+
+test("não inicia o efeito crítico quando movimento reduzido está ativado", () => {
+  const contexto = vm.createContext({
+    window: { matchMedia: () => ({ matches: true }) },
+    document: { createElement() { throw new Error("não deve criar canvas"); } },
+    Math
+  });
+  vm.runInContext(fs.readFileSync(path.join(__dirname, "dado-3d.js"), "utf8"), contexto);
+  const parar = contexto.window.iniciarRaiosCritico({ append() {} }, [{ x: 0, y: 0 }]);
+  assert.equal(typeof parar, "function");
+  parar();
+});
