@@ -9755,6 +9755,185 @@
       "reservado": null,
       "retirado": false,
       "marcacoes": []
+    },
+    {
+      "id": "d1ecbacb-b40f-4262-984f-69dc76844077",
+      "tipo": "rig",
+      "item": {
+        "nome": "5.11 Tactical TacTec plate carrier (Storm)",
+        "descricao": "Classe própria: 3; placas padrão: Front - 5, Back - 5. Proteção própria: Thorax, Back. Classe máxima usada na ficha: 5.",
+        "peso": 2.35,
+        "colunas": 2,
+        "linhas": 3,
+        "armaduraEmbutida": true,
+        "reducaoDano": 25,
+        "imagem": "imagens/mochilas/rigs/Rig (2).png",
+        "categoriaPeso": "pesada",
+        "bonusPericias": 0,
+        "penalidades": [
+          "Tarkov (informativo): movimento -1%"
+        ]
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "1fdab6df-a07c-4d1d-a50a-bca7c3a98568",
+      "tipo": "rig",
+      "item": {
+        "nome": "5.11 Tactical TacTec plate carrier (Storm)",
+        "descricao": "Classe própria: 3; placas padrão: Front - 5, Back - 5. Proteção própria: Thorax, Back. Classe máxima usada na ficha: 5.",
+        "peso": 2.35,
+        "colunas": 2,
+        "linhas": 3,
+        "armaduraEmbutida": true,
+        "reducaoDano": 25,
+        "imagem": "imagens/mochilas/rigs/Rig (2).png",
+        "categoriaPeso": "pesada",
+        "bonusPericias": 0,
+        "penalidades": [
+          "Tarkov (informativo): movimento -1%"
+        ]
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "41559ceb-d494-4c01-813d-9b0cdecefb79",
+      "tipo": "rig",
+      "item": {
+        "nome": "5.11 Tactical TacTec plate carrier (Storm)",
+        "descricao": "Classe própria: 3; placas padrão: Front - 5, Back - 5. Proteção própria: Thorax, Back. Classe máxima usada na ficha: 5.",
+        "peso": 2.35,
+        "colunas": 2,
+        "linhas": 3,
+        "armaduraEmbutida": true,
+        "reducaoDano": 25,
+        "imagem": "imagens/mochilas/rigs/Rig (2).png",
+        "categoriaPeso": "pesada",
+        "bonusPericias": 0,
+        "penalidades": [
+          "Tarkov (informativo): movimento -1%"
+        ]
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "098df7be-eea5-4590-910a-c1b74485146f",
+      "quantidade": 3,
+      "item": {
+        "nome": "Munição",
+        "descricao": "Recarrega armas de fogo.",
+        "categoria": "municao",
+        "empilhavel": true,
+        "peso": 0.5,
+        "largura": 1,
+        "altura": 1,
+        "imagem": "imagens/itens/catalogo/recurso-cbf3e0a708fe6a93cb673fcdaca690338a2e8245b86638ea2454ad6d240837ba.jpg"
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "dfc371b3-4f5f-4ca7-97d5-bbecded93163",
+      "item": {
+        "nome": "Lanterna Tática / Lampião",
+        "descricao": "Ilumina ambientes escuros, anulando penalidades de visão.",
+        "categoria": "ferramenta",
+        "empilhavel": false,
+        "peso": 0.7,
+        "largura": 1,
+        "altura": 2,
+        "imagem": "imagens/itens/catalogo/recurso-173451f721dfe3d65f9b71c6462a59723e606421b30d6f346624a3b7a7d0b4d9.jpg"
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "f09b2c43-ddf6-42b4-93a3-84ad9becb042",
+      "item": {
+        "nome": "Kit Médico Avançado",
+        "descricao": "Tratamento completo para ferimentos graves e condições críticas.",
+        "categoria": "cura",
+        "empilhavel": false,
+        "peso": 3.5,
+        "largura": 2,
+        "altura": 2,
+        "imagem": "imagens/itens/catalogo/recurso-bb06a568c279f431dadad4501871797941e89719e7757db2f3582357ef38c518.jpg"
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "1b0a0c47-884d-498a-a729-2f526b54af11",
+      "item": {
+        "nome": "Granada de Fumaça/Clarão",
+        "descricao": "Cria cobertura visual para fuga ou furtividade, ou desorienta inimigos.",
+        "categoria": "tatico",
+        "empilhavel": true,
+        "peso": 0.4,
+        "largura": 1,
+        "altura": 1,
+        "imagem": "imagens/itens/catalogo/recurso-20e3bb8e6fed4838890622e193aa08c42a9795f175df9b01ef7f4529cb71dc43.jpg"
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "a9c1b442-3355-45e8-9ee3-0033c3bf6d50",
+      "item": {
+        "nome": "Granada de Fragmentação / Incendiária",
+        "descricao": "Causa dano explosivo em área.",
+        "categoria": "tatico",
+        "empilhavel": true,
+        "peso": 0.5,
+        "largura": 1,
+        "altura": 1,
+        "imagem": "imagens/itens/catalogo/recurso-5874d8d71d8b6a3beab871d6784a422be533915c1404e7d8994e616a6b87ae58.jpg"
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "d903430d-e597-428c-8625-9cbbc2cb4da0",
+      "item": {
+        "nome": "Calmante / Sedativo Leve",
+        "descricao": "Recupera pontos de Determinação ou Sanidade ou reduz efeitos de pânico.",
+        "categoria": "cura",
+        "empilhavel": true,
+        "peso": 0.1,
+        "largura": 1,
+        "altura": 1,
+        "imagem": "imagens/itens/catalogo/recurso-f5ea56f8d1283ff4218d4369fd3c407c197f51073b23ca0c782f3effaaab9066.jpg"
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "57d8a9c2-df9c-46e0-a874-2b6d13283d61",
+      "item": {
+        "nome": "Caixa de Primeiros Socorros",
+        "descricao": "Cura moderada de Vida e estabilização de aliados caídos.",
+        "categoria": "cura",
+        "empilhavel": false,
+        "peso": 1.5,
+        "largura": 1,
+        "altura": 2,
+        "imagem": "imagens/itens/catalogo/recurso-1d197fa25f9f4498d8a28c134fd5a61fef71f9935dd5c24dc0dda97099d01f35.jpg"
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
     }
   ]
 }
