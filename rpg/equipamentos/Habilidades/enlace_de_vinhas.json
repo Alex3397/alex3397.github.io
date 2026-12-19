@@ -1,0 +1,29 @@
+{
+  "efeito": "O alvo fica paralisado.",
+  "nome": "Enlace de Vinhas",
+  "descricao": "As plantas enroladas no seu cajado se estendem magicamente como chicotes verdes e se prendem ao redor das pernas de um alvo ou a um objeto distante. Pode ser usada para imobilizar um inimigo no lugar, desarmá-lo ou até mesmo puxar itens fora de alcance.",
+  "isDano": true,
+  "isCura": false,
+  "quantidadeDadosDano": 3,
+  "quantidadeDadosCura": 0,
+  "tipoDados": "d8",
+  "tipoDadosCura": "",
+  "bonusArmadura": 0,
+  "bonusDano": 4,
+  "bonusCura": 0,
+  "duracao": "Indefinida",
+  "resistencia": {
+    "teste": "Vigor, acrobacia ou atletismo.",
+    "dificuldade": 14
+  },
+  "bonusPericia": {
+    "nome": "Luta",
+    "bonus": 4
+  },
+  "bonusAtributo": {
+    "nome": "Físico",
+    "bonus": 4
+  },
+  "persistente": false,
+  "custo": 3
+}
