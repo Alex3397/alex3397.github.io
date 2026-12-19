@@ -4,14 +4,14 @@
   "peso": 2.35,
   "colunas": 2,
   "linhas": 3,
+  "largura": 2,
+  "altura": 2,
+  "imagem": "imagens/mochilas/rigs/Rig (2).png",
   "armaduraEmbutida": true,
   "reducaoDano": 25,
-  "imagem": "imagens/mochilas/rigs/Rig (2).png",
   "categoriaPeso": "pesada",
   "bonusPericias": 0,
   "penalidades": [
     "Tarkov (informativo): movimento -1%"
-  ],
-  "largura": 2,
-  "altura": 2
+  ]
 }
