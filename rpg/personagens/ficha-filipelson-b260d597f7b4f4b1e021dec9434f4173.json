@@ -290,12 +290,15 @@
       },
       {
         "nome": "Suco de Laranja ou Copo de Coca Cola",
-        "custo": 0,
-        "resistencia": null,
+        "custo": 2,
+        "resistencia": {
+          "teste": "1",
+          "dificuldade": 0
+        },
         "descricao": "Enfeitiçado terá que buscar um copo de suco de laranja ou de coca cola na cozinha e trazer",
-        "isDano": false,
+        "isDano": true,
         "isCura": false,
-        "quantidadeDadosDano": 0,
+        "quantidadeDadosDano": 1,
         "quantidadeDadosCura": 0,
         "tipoDados": "",
         "tipoDadosCura": "",
