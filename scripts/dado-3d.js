@@ -504,22 +504,31 @@
           preencherRadial(x, y, 190, cor, 0.6 * intensidade);
         }
 
-        // Depois do impacto o dado fica eletrificado: arcos curtos saltam da superfície e mudam a cada instante.
+        // Depois do impacto o dado fica eletrificado: arcos giram em órbita ao redor dele, com o traçado tremendo a cada instante.
         const eletrificacao = t < 120 ? 0 : Math.max(0, 1 - (t - 120) / (DURACAO_EFEITO - 120));
         if (eletrificacao > 0) {
-          if (t >= impacto.proximoArco) {
-            impacto.proximoArco = t + 45 + Math.random() * 50;
-            impacto.arcos = Array.from({ length: 5 + Math.floor(Math.random() * 4) }, () => {
-              const angulo = Math.random() * Math.PI * 2;
-              const inicioArco = raio * (0.55 + Math.random() * 0.35);
-              const comprimento = raio * (0.8 + Math.random() * 1.3);
-              const sx = x + Math.cos(angulo) * inicioArco;
-              const sy = y + Math.sin(angulo) * inicioArco;
-              const desvioAngulo = angulo + (Math.random() - 0.5) * 1.1;
-              const arco = tracadoIrregular(sx, sy, sx + Math.cos(desvioAngulo) * comprimento, sy + Math.sin(desvioAngulo) * comprimento, comprimento * 0.6, 4);
-              return { pontos: arco, largura: 0.5 + Math.random() * 0.5 };
-            });
+          if (!impacto.orbitas) {
+            impacto.orbitas = Array.from({ length: 4 }, (_, i) => ({
+              inicio: Math.random() * Math.PI * 2,
+              velocidade: (i % 2 ? -1 : 1) * (5 + Math.random() * 5),
+              extensao: 0.9 + Math.random() * 1.3,
+              raioOrbita: raio * (0.95 + Math.random() * 0.55),
+              inclinacao: 0.75 + Math.random() * 0.25
+            }));
           }
+          if (t >= impacto.proximoArco) {
+            impacto.proximoArco = t + 40 + Math.random() * 40;
+            impacto.tremor = impacto.orbitas.map(() => Array.from({ length: 19 }, () => (Math.random() - 0.5) * raio * 0.45));
+          }
+          impacto.arcos = impacto.orbitas.map((orbita, i) => {
+            const base = orbita.inicio + (orbita.velocidade * t) / 1000;
+            const pontos = impacto.tremor[i].map((desvio, k, lista) => {
+              const angulo = base + (orbita.extensao * k) / (lista.length - 1);
+              const r = orbita.raioOrbita + desvio;
+              return [x + Math.cos(angulo) * r, y + Math.sin(angulo) * r * orbita.inclinacao];
+            });
+            return { pontos, largura: 0.7 + (i % 2) * 0.3 };
+          });
           const oscilacao = 0.7 + 0.3 * Math.random();
           [[14, 0.14], [6, 0.35]].forEach(([fator, alfa]) => {
             ctx.strokeStyle = `rgba(${cor}, ${alfa * eletrificacao * oscilacao})`;
