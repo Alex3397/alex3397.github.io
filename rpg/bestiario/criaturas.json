@@ -8,13 +8,13 @@
     "armadura": 2,
     "atributos": {
       "fisico": 6,
-      "mente": 2,
+      "mente": 4,
       "emocao": 4
     },
     "pericias": {
       "acrobacia": 6,
       "atletismo": 6,
-      "bruxaria": 2,
+      "bruxaria": 4,
       "furtividade": 6,
       "luta": 6,
       "pontaria": 6,
@@ -43,13 +43,13 @@
     "armadura": 3,
     "atributos": {
       "fisico": 8,
-      "mente": 2,
+      "mente": 4,
       "emocao": 4
     },
     "pericias": {
       "acrobacia": 4,
       "atletismo": 8,
-      "bruxaria": 2,
+      "bruxaria": 4,
       "furtividade": 4,
       "luta": 8,
       "pontaria": 4,
@@ -78,13 +78,13 @@
     "armadura": 3,
     "atributos": {
       "fisico": 8,
-      "mente": 2,
+      "mente": 4,
       "emocao": 4
     },
     "pericias": {
       "acrobacia": 8,
       "atletismo": 6,
-      "bruxaria": 2,
+      "bruxaria": 4,
       "furtividade": 8,
       "luta": 6,
       "pontaria": 8,
@@ -433,10 +433,10 @@
     },
     "pericias": {
       "acrobacia": 8,
-      "atletismo": 2,
+      "atletismo": 4,
       "bruxaria": 8,
       "furtividade": 8,
-      "luta": 2,
+      "luta": 4,
       "pontaria": 8,
       "vigor": 6
     },
@@ -533,13 +533,13 @@
     "armadura": 3,
     "atributos": {
       "fisico": 8,
-      "mente": 2,
+      "mente": 4,
       "emocao": 6
     },
     "pericias": {
       "acrobacia": 8,
       "atletismo": 4,
-      "bruxaria": 2,
+      "bruxaria": 4,
       "furtividade": 8,
       "luta": 4,
       "pontaria": 8,
@@ -709,12 +709,12 @@
     "atributos": {
       "fisico": 6,
       "mente": 6,
-      "emocao": 2
+      "emocao": 4
     },
     "pericias": {
       "acrobacia": 6,
       "atletismo": 6,
-      "bruxaria": 2,
+      "bruxaria": 4,
       "furtividade": 4,
       "luta": 6,
       "pontaria": 8,
@@ -744,12 +744,12 @@
     "atributos": {
       "fisico": 6,
       "mente": 6,
-      "emocao": 2
+      "emocao": 4
     },
     "pericias": {
       "acrobacia": 6,
       "atletismo": 6,
-      "bruxaria": 2,
+      "bruxaria": 4,
       "furtividade": 4,
       "luta": 6,
       "pontaria": 8,
@@ -779,12 +779,12 @@
     "atributos": {
       "fisico": 6,
       "mente": 6,
-      "emocao": 2
+      "emocao": 4
     },
     "pericias": {
       "acrobacia": 6,
       "atletismo": 6,
-      "bruxaria": 2,
+      "bruxaria": 4,
       "furtividade": 4,
       "luta": 6,
       "pontaria": 8,
@@ -814,12 +814,12 @@
     "atributos": {
       "fisico": 6,
       "mente": 6,
-      "emocao": 2
+      "emocao": 4
     },
     "pericias": {
       "acrobacia": 6,
       "atletismo": 6,
-      "bruxaria": 2,
+      "bruxaria": 4,
       "furtividade": 4,
       "luta": 6,
       "pontaria": 8,
@@ -849,12 +849,12 @@
     "atributos": {
       "fisico": 6,
       "mente": 6,
-      "emocao": 2
+      "emocao": 4
     },
     "pericias": {
       "acrobacia": 6,
       "atletismo": 6,
-      "bruxaria": 2,
+      "bruxaria": 4,
       "furtividade": 4,
       "luta": 6,
       "pontaria": 8,
@@ -884,12 +884,12 @@
     "atributos": {
       "fisico": 6,
       "mente": 6,
-      "emocao": 2
+      "emocao": 4
     },
     "pericias": {
       "acrobacia": 6,
       "atletismo": 6,
-      "bruxaria": 2,
+      "bruxaria": 4,
       "furtividade": 4,
       "luta": 6,
       "pontaria": 8,
@@ -919,12 +919,12 @@
     "atributos": {
       "fisico": 6,
       "mente": 6,
-      "emocao": 2
+      "emocao": 4
     },
     "pericias": {
       "acrobacia": 6,
       "atletismo": 6,
-      "bruxaria": 2,
+      "bruxaria": 4,
       "furtividade": 4,
       "luta": 6,
       "pontaria": 8,
@@ -954,12 +954,12 @@
     "atributos": {
       "fisico": 6,
       "mente": 6,
-      "emocao": 2
+      "emocao": 4
     },
     "pericias": {
       "acrobacia": 6,
       "atletismo": 6,
-      "bruxaria": 2,
+      "bruxaria": 4,
       "furtividade": 4,
       "luta": 6,
       "pontaria": 8,
@@ -989,12 +989,12 @@
     "atributos": {
       "fisico": 6,
       "mente": 6,
-      "emocao": 2
+      "emocao": 4
     },
     "pericias": {
       "acrobacia": 6,
       "atletismo": 6,
-      "bruxaria": 2,
+      "bruxaria": 4,
       "furtividade": 4,
       "luta": 6,
       "pontaria": 8,
@@ -1024,12 +1024,12 @@
     "atributos": {
       "fisico": 6,
       "mente": 6,
-      "emocao": 2
+      "emocao": 4
     },
     "pericias": {
       "acrobacia": 6,
       "atletismo": 6,
-      "bruxaria": 2,
+      "bruxaria": 4,
       "furtividade": 4,
       "luta": 6,
       "pontaria": 8,
@@ -1059,12 +1059,12 @@
     "atributos": {
       "fisico": 6,
       "mente": 6,
-      "emocao": 2
+      "emocao": 4
     },
     "pericias": {
       "acrobacia": 6,
       "atletismo": 6,
-      "bruxaria": 2,
+      "bruxaria": 4,
       "furtividade": 4,
       "luta": 6,
       "pontaria": 8,
@@ -1094,12 +1094,12 @@
     "atributos": {
       "fisico": 6,
       "mente": 6,
-      "emocao": 2
+      "emocao": 4
     },
     "pericias": {
       "acrobacia": 6,
       "atletismo": 6,
-      "bruxaria": 2,
+      "bruxaria": 4,
       "furtividade": 4,
       "luta": 6,
       "pontaria": 8,
@@ -1124,12 +1124,12 @@
     "atributos": {
       "fisico": 6,
       "mente": 6,
-      "emocao": 2
+      "emocao": 4
     },
     "pericias": {
       "acrobacia": 6,
       "atletismo": 6,
-      "bruxaria": 2,
+      "bruxaria": 4,
       "furtividade": 4,
       "luta": 6,
       "pontaria": 8,
@@ -1159,12 +1159,12 @@
     "atributos": {
       "fisico": 6,
       "mente": 6,
-      "emocao": 2
+      "emocao": 4
     },
     "pericias": {
       "acrobacia": 6,
       "atletismo": 6,
-      "bruxaria": 2,
+      "bruxaria": 4,
       "furtividade": 4,
       "luta": 6,
       "pontaria": 8,
@@ -1194,12 +1194,12 @@
     "atributos": {
       "fisico": 6,
       "mente": 6,
-      "emocao": 2
+      "emocao": 4
     },
     "pericias": {
       "acrobacia": 6,
       "atletismo": 6,
-      "bruxaria": 2,
+      "bruxaria": 4,
       "furtividade": 4,
       "luta": 6,
       "pontaria": 8,
@@ -1229,12 +1229,12 @@
     "atributos": {
       "fisico": 6,
       "mente": 6,
-      "emocao": 2
+      "emocao": 4
     },
     "pericias": {
       "acrobacia": 6,
       "atletismo": 6,
-      "bruxaria": 2,
+      "bruxaria": 4,
       "furtividade": 4,
       "luta": 6,
       "pontaria": 8,
@@ -1264,12 +1264,12 @@
     "atributos": {
       "fisico": 6,
       "mente": 6,
-      "emocao": 2
+      "emocao": 4
     },
     "pericias": {
       "acrobacia": 6,
       "atletismo": 6,
-      "bruxaria": 2,
+      "bruxaria": 4,
       "furtividade": 4,
       "luta": 6,
       "pontaria": 8,
@@ -1299,12 +1299,12 @@
     "atributos": {
       "fisico": 6,
       "mente": 6,
-      "emocao": 2
+      "emocao": 4
     },
     "pericias": {
       "acrobacia": 6,
       "atletismo": 6,
-      "bruxaria": 2,
+      "bruxaria": 4,
       "furtividade": 4,
       "luta": 6,
       "pontaria": 8,
@@ -1334,12 +1334,12 @@
     "atributos": {
       "fisico": 6,
       "mente": 6,
-      "emocao": 2
+      "emocao": 4
     },
     "pericias": {
       "acrobacia": 6,
       "atletismo": 6,
-      "bruxaria": 2,
+      "bruxaria": 4,
       "furtividade": 4,
       "luta": 6,
       "pontaria": 8,
@@ -1369,12 +1369,12 @@
     "atributos": {
       "fisico": 6,
       "mente": 6,
-      "emocao": 2
+      "emocao": 4
     },
     "pericias": {
       "acrobacia": 6,
       "atletismo": 6,
-      "bruxaria": 2,
+      "bruxaria": 4,
       "furtividade": 4,
       "luta": 6,
       "pontaria": 8,
@@ -1404,20 +1404,20 @@
     "armadura": 8,
     "atributos": {
       "fisico": 8,
-      "mente": 2,
+      "mente": 4,
       "emocao": 8
     },
     "pericias": {
       "acrobacia": 10,
       "aptidao": 2,
       "atletismo": 12,
-      "disciplina": 2,
+      "disciplina": 4,
       "furtividade": 12,
-      "intimidar": 2,
+      "intimidar": 4,
       "luta": 12,
-      "percepcao": 2,
-      "sobrevivencia": 2,
-      "vigor": 2
+      "percepcao": 4,
+      "sobrevivencia": 4,
+      "vigor": 4
     },
     "habilidades": [
       {
@@ -1560,9 +1560,9 @@
     "vida": 42,
     "armadura": 20,
     "atributos": {
-      "fisico": 2,
-      "mente": 4,
-      "emocao": 2
+      "fisico": 4,
+      "mente": 6,
+      "emocao": 4
     },
     "pericias": {
       "bruxaria": 10,
@@ -1570,7 +1570,7 @@
       "furtividade": 6,
       "percepcao": 4,
       "pontaria": 8,
-      "vigor": 2
+      "vigor": 4
     },
     "habilidades": [
       {
@@ -1874,9 +1874,9 @@
     "vida": 72,
     "armadura": 0,
     "atributos": {
-      "fisico": 4,
-      "mente": 2,
-      "emocao": 2
+      "fisico": 6,
+      "mente": 4,
+      "emocao": 4
     },
     "pericias": {
       "acrobacia": 4,
