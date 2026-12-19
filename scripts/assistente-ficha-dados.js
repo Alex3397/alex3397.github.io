@@ -57,16 +57,16 @@ const assistenteFichaDados = (() => {
   const BONUS_VALOR = [0, 1, 2, 2, 3, 3, 4, 4, 5, 6];
   function dadosDoValor(valor) {
     const v = Number(valor);
-    if (!progressao.valorValido(v)) throw new Error("O valor deve ser par, entre 2 e 20.");
+    if (!progressao.valorValido(v)) throw new Error("O valor deve ser par, entre 4 e 20.");
     const quantidade = Math.floor(v / 4) + 1;
     const bonus = BONUS_VALOR[v / 2 - 1];
     return { quantidade, lados: v, bonus, texto: `${quantidade}d${v}` };
   }
 
-  function periciasBase(valor = 2) {
+  function periciasBase(valor = 4) {
     return Object.fromEntries(PERICIAS.map(({ chave }) => [chave, valor]));
   }
-  function atributosBase(valor = 2) {
+  function atributosBase(valor = 4) {
     return Object.fromEntries(ATRIBUTOS.map(({ chave }) => [chave, valor]));
   }
 
@@ -75,7 +75,7 @@ const assistenteFichaDados = (() => {
     return {
       passosAtributos: situacao.atributos.total,
       passosPericias: situacao.pericias.total,
-      tetoPericia: Number(nivel) === 1 ? 6 : 20,
+      tetoPericia: Number(nivel) === 1 ? 10 : 20,
       tetoAtributo: 20,
       grau: Math.min(10, Math.floor(Number(nivel) / 10)),
       maioresDados: Math.min(5, Math.max(2, Math.floor(Number(nivel) / 10))),
@@ -84,10 +84,10 @@ const assistenteFichaDados = (() => {
   }
 
   function distribuir(chaves, passos, tetoValor, aleatorio = Math.random, pesos = {}) {
-    const valores = Object.fromEntries(chaves.map((chave) => [chave, 2]));
-    const maximo = (tetoValor - 2) / 2;
+    const valores = Object.fromEntries(chaves.map((chave) => [chave, 4]));
+    const maximo = (tetoValor - 4) / 2;
     for (let gasto = 0; gasto < passos; gasto += 1) {
-      const candidatas = chaves.filter((chave) => (valores[chave] - 2) / 2 < maximo);
+      const candidatas = chaves.filter((chave) => (valores[chave] - 4) / 2 < maximo);
       if (!candidatas.length) break;
       const total = candidatas.reduce((soma, chave) => soma + (pesos[chave] || 1), 0);
       let sorteio = aleatorio() * total;
@@ -458,7 +458,7 @@ const assistenteFichaDados = (() => {
     nivel: campo("Nível", "O quanto o personagem evoluiu. Todo personagem novo começa no nível 1.",
       "Define os passos de atributo e perícia, o bônus de nível no dano, o grau das habilidades e a Vida/Determinação.",
       "O painel de progressão mostra os passos que ainda restam e recalcula Vida e Determinação.",
-      "Passos de atributo = min(27, 4 + piso(nível/3)); perícias = min(180, 5 + 2×(nível−1)). A cada 10 níveis (grau) sobem o multiplicador de Vida/Determinação, o bônus de dano e a evolução das habilidades. No nível 1 nenhuma perícia passa de 6.",
+      "Passos de atributo = min(27, 5 + piso(nível/3)); perícias = min(180, 10 + 2×(nível−1)). A cada 10 níveis (grau) sobem o multiplicador de Vida/Determinação, o bônus de dano e a evolução das habilidades. No nível 1 nenhuma perícia passa de 10.",
       ["Comece pelo nível 1, a menos que o Mestre peça outro."]),
     classe: campo("Classe", "A vocação do personagem.",
       "Define o arquétipo (marcial, místico ou suporte) e as habilidades de classe.",
@@ -477,22 +477,22 @@ const assistenteFichaDados = (() => {
       ["Mostre uma marca da história: um traje rasgado, um implante, algo que cresce onde não devia."]),
     fisico: campo("Físico", "Força, resistência, rapidez, saúde geral, altura e peso.",
       "Teste de tudo que depende do corpo.",
-      "Valor par de 2 a 20 que define os dados rolados (2 = 1d2, 4 = 2d4, 6 = 2d6, 8 = 3d8, 10 = 3d10, 12 = 4d12, 14 = 4d14, 16 = 5d16, 18 = 5d18, 20 = 6d20) e o bônus fixo.",
+      "Valor par de 4 a 20 que define os dados rolados (4 = 2d4, 6 = 2d6, 8 = 3d8, 10 = 3d10, 12 = 4d12, 14 = 4d14, 16 = 5d16, 18 = 5d18, 20 = 6d20) e o bônus fixo.",
       "É o principal multiplicador da Vida: Vida = (3+B)×Físico + (2+B)×(Vigor + Sobrevivência), com B = piso(nível/10).",
-      ["Um personagem marcial costuma gastar 2 ou 3 passos aqui.", "Se o personagem é frágil, deixe 2 e invista em Mente ou Emoção."]),
+      ["Um personagem marcial costuma gastar 2 ou 3 pontos aqui.", "Se o personagem é frágil, mantenha 4 e invista em Mente ou Emoção."]),
     mente: campo("Mente", "Resolver problemas complexos, entender estruturas lógicas e sociais, memória e rapidez de raciocínio sob pressão.",
       "Testes de raciocínio, ritual e investigação.",
-      "Valor par de 2 a 20; define os dados rolados como os demais atributos.",
+      "Valor par de 4 a 20; define os dados rolados como os demais atributos.",
       "Entra na Determinação: (3+B)×(Mente + Emoção) + (2+B)×Disciplina.",
       ["Personagens místicos e de suporte costumam investir em Mente."]),
     emocao: campo("Emoção", "Manter a compostura sob estresse, entender sentimentos e ter autocontrole.",
       "Testes de calma, empatia e autocontrole.",
-      "Valor par de 2 a 20; define os dados rolados como os demais atributos.",
+      "Valor par de 4 a 20; define os dados rolados como os demais atributos.",
       "Entra na Determinação junto com a Mente. Determinação é a reserva usada por habilidades e rituais, e também mede a sanidade do personagem.",
       ["Se o personagem será exposto a criaturas cósmicas, uma Emoção maior ajuda a resistir."]),
     pericias: campo("Perícias", "As 20 especialidades do personagem.",
       "Cada teste rola atributo + perícia e soma os maiores dados.",
-      "Todas começam em 2. No nível 1 você tem 5 passos e nenhuma perícia passa de 6.",
+      "Todas começam em 4. No nível 1 você tem 10 passos e nenhuma perícia passa de 10.",
       "Vigor e Sobrevivência alimentam a Vida; Disciplina alimenta a Determinação. Pontaria, Luta e Bruxaria geram ataques com cálculo de dano.",
       ["Distribua poucos passos em muitas perícias para um personagem versátil, ou concentre para um especialista."]),
     vida: campo("Vida", "O quanto de dano físico o personagem aguenta.",
@@ -643,7 +643,7 @@ const assistenteFichaDados = (() => {
     const [resumo, serve] = PERICIAS_AJUDA[chave];
     const alimenta = { vigor: "Soma na Vida.", sobrevivencia: "Soma na Vida.", disciplina: "Soma na Determinação." }[chave];
     AJUDA[`pericia:${chave}`] = campo(nome, resumo, serve,
-      "Valor par de 2 a 20 que define os dados rolados junto com o atributo.",
+      "Valor par de 4 a 20 que define os dados rolados junto com o atributo.",
       alimenta || (["luta", "pontaria", "bruxaria"].includes(chave) ? "Rolagens desta perícia geram cálculo de dano." : "Entra apenas nos testes."));
   });
 

@@ -518,7 +518,7 @@
     const invalido = dados.find((dado) => !dado.valido);
     if (invalido) {
       const mensagem = document.createElement("p");
-      mensagem.textContent = `${invalido.nome}: o valor do dado deve ser par entre 2 e 20.`;
+      mensagem.textContent = `${invalido.nome}: o valor do dado deve ser par entre 4 e 20.`;
       mostrarResultado(mensagem);
       return false;
     }

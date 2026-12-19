@@ -4,18 +4,18 @@ Resumo de todas as contas feitas pela ficha. Fontes: `scripts/progressao-ficha.j
 
 ## 1. Dados de atributos e perícias
 
-Valor par de 2 a 20. Quantidade de dados: `piso(valor / 4) + 1`; valor 2 é uma moeda (1d2).
+Valor par de 4 a 20. Quantidade de dados: `piso(valor / 4) + 1`.
 
-| Valor | 2 | 4 | 6 | 8 | 10 | 12 | 14 | 16 | 18 | 20 |
-|---|---|---|---|---|---|---|---|---|---|---|
-| Rolagem | 1d2 | 2d4 | 2d6 | 3d8 | 3d10 | 4d12 | 4d14 | 5d16 | 5d18 | 6d20 |
-| Bônus | +0 | +1 | +2 | +2 | +3 | +3 | +4 | +4 | +5 | +6 |
+| Valor | 4 | 6 | 8 | 10 | 12 | 14 | 16 | 18 | 20 |
+|---|---|---|---|---|---|---|---|---|---|
+| Rolagem | 2d4 | 2d6 | 3d8 | 3d10 | 4d12 | 4d14 | 5d16 | 5d18 | 6d20 |
+| Bônus | +1 | +2 | +2 | +3 | +3 | +4 | +4 | +5 | +6 |
 
 ## 2. Passos disponíveis
 
-- Atributos: `min(27, 4 + piso(nível / 3))`
-- Perícias: `min(180, 5 + 2 × (nível − 1))`
-- Gasto de um grupo: soma de `(valor − 2) / 2`. A ficha marca irregularidade se o gasto passa do total ou se, no nível 1, uma perícia passa de 6.
+- Atributos: `min(27, 5 + piso(nível / 3))`
+- Perícias: `min(180, 10 + 2 × (nível − 1))`
+- Gasto de um grupo: soma de `(valor − 4) / 2`. A ficha marca irregularidade se o gasto passa do total ou se, no nível 1, uma perícia passa de 10.
 
 ## 3. Vida e Determinação
 

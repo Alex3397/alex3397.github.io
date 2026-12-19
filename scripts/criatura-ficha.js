@@ -45,8 +45,8 @@
   }
 
   function normalizarDado(input) {
-    const informado = Number(input.value) || 2;
-    const valor = Math.min(20, Math.max(2, Math.round((informado - 2) / 2) * 2 + 2));
+    const informado = Number(input.value) || 4;
+    const valor = Math.min(20, Math.max(4, Math.round((informado - 4) / 2) * 2 + 4));
     input.value = valor;
     input.closest(".dado-pericia").dataset.lados = valor;
   }
@@ -57,7 +57,7 @@
       if (evento.deltaY === 0) return;
       normalizarDado(input);
       const atual = Number(input.value);
-      const novo = Math.min(20, Math.max(2, atual + (evento.deltaY < 0 ? 2 : -2)));
+      const novo = Math.min(20, Math.max(4, atual + (evento.deltaY < 0 ? 2 : -2)));
       if (novo === atual) return;
       evento.preventDefault();
       input.value = novo;
@@ -84,9 +84,9 @@
     texto.textContent = rotulo;
     const dado = document.createElement("span");
     dado.className = "dado-pericia";
-    dado.dataset.lados = "2";
+    dado.dataset.lados = "4";
     const input = document.createElement("input");
-    Object.assign(input, { className: "valor-pericia dado-valor", type: "number", name: chave, min: "2", max: "20", step: "2", value: "2" });
+    Object.assign(input, { className: "valor-pericia dado-valor", type: "number", name: chave, min: "4", max: "20", step: "2", value: "4" });
     input.setAttribute("aria-label", `Valor de ${rotulo}`);
     dado.append(input);
     habilitarDado(input);
@@ -213,7 +213,7 @@
         const controle = linha.querySelector(".controle-progressao");
         const nome = campo.getAttribute("aria-label").replace(/^Valor de /, "");
         const reduzir = pontos[grupo] < 0 || modoReducao;
-        const disponivel = reduzir ? Number(campo.value) > 2 : pontos[grupo] > 0 && Number(campo.value) < 20;
+        const disponivel = reduzir ? Number(campo.value) > 4 : pontos[grupo] > 0 && Number(campo.value) < 20;
         controle.hidden = !disponivel;
         controle.textContent = reduzir ? "−" : "+";
         controle.dataset.direcao = reduzir ? "-2" : "2";
@@ -244,7 +244,7 @@
         const grupo = campo.closest(".grade-atributos") ? "atributos" : "pericias";
         const passo = Number(controle.dataset.direcao);
         const valor = Number(campo.value) + passo;
-        if (valor < 2 || valor > 20 || (passo > 0 && pontos[grupo] <= 0)) return;
+        if (valor < 4 || valor > 20 || (passo > 0 && pontos[grupo] <= 0)) return;
         campo.value = valor;
         normalizarDado(campo);
         campo.dispatchEvent(new Event("input", { bubbles: true }));

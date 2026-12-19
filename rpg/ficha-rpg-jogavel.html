@@ -88,15 +88,15 @@
           <div class="grade-status">
             <div class="grade-atributos">
               <div class="atributo">
-                <span class="dado-pericia" data-lados="2"><button class="valor-atributo dado-valor" type="button" name="fisico" value="2" data-nome="Físico" aria-label="Jogar Físico, moeda">2</button></span>
+                <span class="dado-pericia" data-lados="4"><button class="valor-atributo dado-valor" type="button" name="fisico" value="4" data-nome="Físico" aria-label="Jogar Físico, 2d4">4</button></span>
                 <span class="texto-atributo" aria-hidden="true"><span>F</span><span>í</span><span>s</span><span>i</span><span>c</span><span>o</span></span>
               </div>
               <div class="atributo">
-                <span class="dado-pericia" data-lados="2"><button class="valor-atributo dado-valor" type="button" name="mente" value="2" data-nome="Mente" aria-label="Jogar Mente, moeda">2</button></span>
+                <span class="dado-pericia" data-lados="4"><button class="valor-atributo dado-valor" type="button" name="mente" value="4" data-nome="Mente" aria-label="Jogar Mente, 2d4">4</button></span>
                 <span class="texto-atributo" aria-hidden="true"><span>M</span><span>e</span><span>n</span><span>t</span><span>e</span></span>
               </div>
               <div class="atributo">
-                <span class="dado-pericia" data-lados="2"><button class="valor-atributo dado-valor" type="button" name="emocao" value="2" data-nome="Emoção" aria-label="Jogar Emoção, moeda">2</button></span>
+                <span class="dado-pericia" data-lados="4"><button class="valor-atributo dado-valor" type="button" name="emocao" value="4" data-nome="Emoção" aria-label="Jogar Emoção, 2d4">4</button></span>
                 <span class="texto-atributo" aria-hidden="true"><span>E</span><span>m</span><span>o</span><span>ç</span><span>ã</span><span>o</span></span>
               </div>
             </div>
@@ -305,13 +305,13 @@
     let dadosAssimilacao = () => ({});
 
     function atualizarValorDado(botao) {
-      const valorInformado = Number(botao.value) || 2;
-      const valor = Math.min(20, Math.max(2, Math.round((valorInformado - 2) / 2) * 2 + 2));
+      const valorInformado = Number(botao.value) || 4;
+      const valor = Math.min(20, Math.max(4, Math.round((valorInformado - 4) / 2) * 2 + 4));
       botao.value = valor;
       botao.textContent = valor;
       const extra = dadosAssimilacao()[botao.name] || 0;
       const quantidade = Math.max(1, progressaoFicha.quantidadeDados(valor) + extra);
-      const descricao = valor === 2 && quantidade === 1 ? "moeda" : `${quantidade}d${valor}`;
+      const descricao = `${quantidade}d${valor}`;
       botao.setAttribute("aria-label", `Jogar ${botao.dataset.nome}, ${descricao}`);
       botao.title = extra ? `${descricao} (${extra > 0 ? "+" : ""}${extra} dado(s) de Assimilações)` : "";
       botao.classList.toggle("dado-assimilacao-bonus", extra > 0);
@@ -864,7 +864,7 @@
       if (!validarGrupoCampos(dados.recursos, ".grade-recursos")) return false;
 
       const dadosDosDados = [...formFicha.querySelectorAll(".grade-atributos .dado-valor, .grade-pericias .dado-valor")];
-      const valoresLadosPermitidos = [2, 4, 6, 8, 10, 12, 14, 16, 18, 20];
+      const valoresLadosPermitidos = [4, 6, 8, 10, 12, 14, 16, 18, 20];
       if (!ehObjeto(dados.dataLados) || Object.keys(dados.dataLados).length !== dadosDosDados.length) return false;
       if (!dadosDosDados.every((botao) => valoresLadosPermitidos.includes(dados.dataLados[botao.name]))) return false;
 

@@ -194,7 +194,7 @@ const criaturaRolagem = (() => {
         };
       });
       const invalido = dados.find((dado) => !dado.valido);
-      if (invalido) return mostrarErro(`${invalido.nome}: o valor do dado deve ser par entre 2 e 20.`);
+      if (invalido) return mostrarErro(`${invalido.nome}: o valor do dado deve ser par entre 4 e 20.`);
       if (!progressaoFicha.nivelValido(nivelCampo.value)) return mostrarErro("O nível deve ser um número inteiro maior ou igual a 1 para jogar os dados.");
 
       let poderes;

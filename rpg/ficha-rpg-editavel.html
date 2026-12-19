@@ -253,8 +253,8 @@
     };
 
     function atualizarValorDado(input) {
-      const valorInformado = Number(input.value) || 2;
-      const valor = Math.min(20, Math.max(2, Math.round((valorInformado - 2) / 2) * 2 + 2));
+      const valorInformado = Number(input.value) || 4;
+      const valor = Math.min(20, Math.max(4, Math.round((valorInformado - 4) / 2) * 2 + 4));
       input.value = valor;
       input.closest(".dado-pericia").dataset.lados = valor;
     }
@@ -266,7 +266,7 @@
         atualizarValorDado(input);
         const valorAtual = Number(input.value);
         const incremento = event.deltaY < 0 ? 2 : -2;
-        const novoValor = Math.min(20, Math.max(2, valorAtual + incremento));
+        const novoValor = Math.min(20, Math.max(4, valorAtual + incremento));
         if (novoValor === valorAtual) return;
 
         event.preventDefault();
@@ -287,16 +287,16 @@
 
       const dado = document.createElement("span");
       dado.className = "dado-pericia";
-      dado.dataset.lados = "2";
+      dado.dataset.lados = "4";
 
       const input = document.createElement("input");
       input.className = "valor-pericia dado-valor";
       input.type = "number";
       input.name = chave;
-      input.min = "2";
+      input.min = "4";
       input.max = "20";
       input.step = "2";
-      input.value = "2";
+      input.value = "4";
       input.setAttribute("aria-label", `Valor de ${nome}`);
       dado.append(input);
 
@@ -593,7 +593,7 @@
       if (!validarGrupoCampos(dados.recursos, ".grade-recursos")) return false;
 
       const dadosDosDados = [...formFicha.querySelectorAll(".grade-atributos .dado-pericia input, .grade-pericias .dado-pericia input")];
-      const valoresLadosPermitidos = [2, 4, 6, 8, 10, 12, 14, 16, 18, 20];
+      const valoresLadosPermitidos = [4, 6, 8, 10, 12, 14, 16, 18, 20];
       if (!ehObjeto(dados.dataLados) || Object.keys(dados.dataLados).length !== dadosDosDados.length) return false;
       if (!dadosDosDados.every((input) => valoresLadosPermitidos.includes(dados.dataLados[input.name]))) return false;
 
@@ -770,7 +770,7 @@
       origemRepositorio = null;
       formFicha.reset();
       formFicha.querySelectorAll(".grade-atributos .dado-valor, .grade-pericias .dado-valor").forEach((input) => {
-        input.value = "2";
+        input.value = "4";
         atualizarValorDado(input);
       });
       recriarHabilidades(Array.from({ length: 4 }, () => ({ nome: "", custo: "", descricao: "" })));

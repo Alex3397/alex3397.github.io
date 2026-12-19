@@ -16,7 +16,7 @@ const progressaoFicha = (() => {
 
   function valorValido(valor) {
     const numero = Number(valor);
-    return String(valor).trim() !== "" && Number.isInteger(numero) && numero >= 2 && numero <= 20 && numero % 2 === 0;
+    return String(valor).trim() !== "" && Number.isInteger(numero) && numero >= 4 && numero <= 20 && numero % 2 === 0;
   }
 
   function estadoRecurso(atual, maximo) {
@@ -39,21 +39,22 @@ const progressaoFicha = (() => {
   }
 
   function quantidadeDados(valor) {
-    if (!valorValido(valor)) throw new Error("O valor do dado deve ser par entre 2 e 20.");
+    if (!valorValido(valor)) throw new Error("O valor do dado deve ser par entre 4 e 20.");
     return Math.floor(Number(valor) / 4) + 1;
   }
 
   function calcularRolagem(nivel, dados, critico = false) {
     if (!nivelValido(nivel)) throw new Error("O nível deve ser um número inteiro maior ou igual a 1.");
     if (!Array.isArray(dados) || dados.length === 0 || dados.some(({ lados, valor }) =>
-      !valorValido(lados) || !Number.isInteger(valor) || valor < 1 || valor > Number(lados))) {
+      !Number.isInteger(lados) || lados < 2 || lados > 20 || lados % 2 !== 0
+      || !Number.isInteger(valor) || valor < 1 || valor > Number(lados))) {
       throw new Error("Os resultados dos dados são inválidos.");
     }
 
     // O bônus é aplicado uma vez pelo maior tipo; índices preservam a ordem original para destacar os resultados.
     const bonusPorPasso = [0, 1, 2, 2, 3, 3, 4, 4, 5, 6];
     const maiorPasso = Math.max(...dados.map((dado) => Number(dado.lados)));
-    const bonus = bonusPorPasso[maiorPasso / 2 - 1];
+    const bonus = maiorPasso === 2 ? 0 : bonusPorPasso[maiorPasso / 2 - 1];
     const quantidade = Math.min(5, Math.max(2, Math.floor(Number(nivel) / 10)));
     const indices = dados.map((dado, indice) => indice)
       .sort((a, b) => dados[b].valor - dados[a].valor || a - b)
@@ -134,18 +135,18 @@ const progressaoFicha = (() => {
     if (!nivelValido(nivel)) throw new Error("O nível deve ser um número inteiro maior ou igual a 1.");
     const valores = [...Object.values(atributos), ...Object.values(pericias)];
     if (valores.some((valor) => !valorValido(valor))) {
-      throw new Error("Atributos e perícias devem ter valores pares entre 2 e 20.");
+      throw new Error("Atributos e perícias devem ter valores pares entre 4 e 20.");
     }
 
-    // Os pontos partem de valores 2; altere estes limites junto às regras e aos testes de progressão.
+    // Os pontos partem de valores 4; altere estes limites junto às regras e aos testes de progressão.
     const numeroNivel = Number(nivel);
-    const gastos = (grupo) => Object.values(grupo).reduce((total, valor) => total + (Number(valor) - 2) / 2, 0);
-    const totalAtributos = Math.min(27, 4 + Math.floor(numeroNivel / 3));
-    const totalPericias = Math.min(180, 5 + 2 * (numeroNivel - 1));
+    const gastos = (grupo) => Object.values(grupo).reduce((total, valor) => total + (Number(valor) - 4) / 2, 0);
+    const totalAtributos = Math.min(27, 5 + Math.floor(numeroNivel / 3));
+    const totalPericias = Math.min(180, 10 + 2 * (numeroNivel - 1));
     const gastoAtributos = gastos(atributos);
     const gastoPericias = gastos(pericias);
     const periciasAcimaDoLimite = numeroNivel === 1
-      ? Object.keys(pericias).filter((nome) => Number(pericias[nome]) > 6)
+      ? Object.keys(pericias).filter((nome) => Number(pericias[nome]) > 10)
       : [];
     return {
       nivel: numeroNivel,
@@ -393,7 +394,7 @@ function criarInterfaceProgressao({ formulario, chave, atualizarDado, agendarSal
     painel.classList.toggle("tem-pontos", situacao.atributos.restantes > 0 || situacao.pericias.restantes > 0);
     painel.classList.toggle("tem-excesso", situacao.irregular);
     aviso.textContent = situacao.irregular
-      ? `Ajuste os valores destacados. ${situacao.periciasAcimaDoLimite.length ? "No nível 1, perícias não podem passar de 6. " : ""}O backup original está disponível abaixo.`
+      ? `Ajuste os valores destacados. ${situacao.periciasAcimaDoLimite.length ? "No nível 1, perícias não podem passar de 10. " : ""}O backup original está disponível abaixo.`
       : modoReducao ? "Use − para devolver pontos; depois selecione Alocar pontos." : "";
     redistribuir.textContent = modoReducao ? "Alocar pontos" : "Redistribuir";
     redistribuir.setAttribute("aria-pressed", String(modoReducao));
@@ -404,8 +405,8 @@ function criarInterfaceProgressao({ formulario, chave, atualizarDado, agendarSal
       const excessoLimite = !atributo && situacao.periciasAcimaDoLimite.length > 0;
       const valor = Number(campo.value);
       const deveReduzir = grupo.restantes < 0 || excessoLimite;
-      const podeReduzir = valor > 2 && (grupo.restantes < 0 || !excessoLimite || valor > 6);
-      const podeAumentar = grupo.restantes > 0 && !excessoLimite && valor < (atributo || situacao.nivel > 1 ? 20 : 6);
+      const podeReduzir = valor > 4 && (grupo.restantes < 0 || !excessoLimite || valor > 10);
+      const podeAumentar = grupo.restantes > 0 && !excessoLimite && valor < (atributo || situacao.nivel > 1 ? 20 : 10);
       const reduzir = deveReduzir || modoReducao;
       const controle = campo.closest(".atributo, .pericia").querySelector(".controle-progressao");
       const disponivel = reduzir ? podeReduzir : podeAumentar;
@@ -424,7 +425,7 @@ function criarInterfaceProgressao({ formulario, chave, atualizarDado, agendarSal
     const atributo = Boolean(campo.closest(".grade-atributos"));
     const grupo = atributo ? situacao.atributos : situacao.pericias;
     if (valor > anterior && (grupo.restantes < (valor - anterior) / 2
-        || (!atributo && (situacao.periciasAcimaDoLimite.length || (situacao.nivel === 1 && valor > 6))))) {
+        || (!atributo && (situacao.periciasAcimaDoLimite.length || (situacao.nivel === 1 && valor > 10))))) {
       throw new Error("Não há pontos disponíveis para esse aumento ou o limite da perícia foi atingido.");
     }
     campo.value = valor;
