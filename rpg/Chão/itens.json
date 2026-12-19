@@ -9951,7 +9951,13 @@
       },
       "reservado": null,
       "retirado": false,
-      "marcacoes": []
+      "marcacoes": [
+        {
+          "id": "remoto:ficha-filipelson-b260d597f7b4f4b1e021dec9434f4173.json:be6da5df-9b73-415c-a805-732b6ca2aae1",
+          "nome": "Filipelson",
+          "retrato": "imagens/personagens/filipelson-15917e72260daecbc56f244e5fa74578dc39e53f67a12110f58c18bf1c83ee6a.png"
+        }
+      ]
     },
     {
       "id": "4246bc55-6d05-4f0c-9c87-a9d50995378d",
@@ -9973,7 +9979,13 @@
       },
       "reservado": null,
       "retirado": false,
-      "marcacoes": []
+      "marcacoes": [
+        {
+          "id": "remoto:ficha-filipelson-b260d597f7b4f4b1e021dec9434f4173.json:be6da5df-9b73-415c-a805-732b6ca2aae1",
+          "nome": "Filipelson",
+          "retrato": "imagens/personagens/filipelson-15917e72260daecbc56f244e5fa74578dc39e53f67a12110f58c18bf1c83ee6a.png"
+        }
+      ]
     }
   ]
 }
