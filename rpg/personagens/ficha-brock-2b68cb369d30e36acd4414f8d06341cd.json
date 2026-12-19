@@ -34,8 +34,8 @@
     "vigor": "4"
   },
   "recursos": {
-    "vida-atual": "34",
-    "vida-maxima": "34",
+    "vida-atual": "74",
+    "vida-maxima": "74",
     "determinacao-atual": "0",
     "determinacao-maxima": "32",
     "defesa": "35"
@@ -289,7 +289,20 @@
   },
   "furtividadeGuardados": [],
   "assimilacoes": {
-    "cartas": []
+    "cartas": [
+      {
+        "id": "vigorosa",
+        "niveis": [
+          1
+        ]
+      },
+      {
+        "id": "pujante",
+        "niveis": [
+          1
+        ]
+      }
+    ]
   },
   "retrato": "imagens/personagens/brock-96fd2847e83fbe3651edef82c90573384ee29703fc1d4fe5c8e8f5390f7f1d33.png",
   "fundo": null,
