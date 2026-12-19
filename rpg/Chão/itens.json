@@ -9668,83 +9668,6 @@
       ]
     },
     {
-      "id": "178dffea-334e-48d5-9937-db170bd13355",
-      "tipo": "armadura",
-      "item": {
-        "nome": "Diamond Age NeoSteel High Cut helmet (Orange Stains)",
-        "descricao": "Classe máxima de Tarkov: 4. Proteção: Head top, Nape.",
-        "categoria": "Armadura normal",
-        "slot": "cabeca",
-        "categoriaPeso": "normal",
-        "bonusPericias": 0,
-        "equipada": false,
-        "reducaoDano": 20,
-        "caracteristicas": [],
-        "penalidades": [
-          "Tarkov (informativo): giro -1%",
-          "Tarkov (informativo): ergonomia -1%"
-        ],
-        "peso": 1.2,
-        "largura": 2,
-        "altura": 2,
-        "imagem": "imagens/armadura/capacetes/Capacete (14).png"
-      },
-      "reservado": {
-        "id": "local-b260d597f7b4f4b1e021dec9434f4173:c66088d1-8c99-4a67-9d03-6f7605447b12",
-        "nome": "Filipelson"
-      },
-      "retirado": false,
-      "marcacoes": [
-        {
-          "id": "local-b260d597f7b4f4b1e021dec9434f4173:c66088d1-8c99-4a67-9d03-6f7605447b12",
-          "nome": "Filipelson"
-        },
-        {
-          "id": "local-2b68cb369d30e36acd4414f8d06341cd:c7121b63-bc06-4f18-980b-a3ecbde5ef2f",
-          "nome": "Brock"
-        }
-      ]
-    },
-    {
-      "id": "cdb8fcbb-421c-42d1-a83e-ccf6c0d6cdb2",
-      "tipo": "armadura",
-      "item": {
-        "nome": "Pesada",
-        "descricao": "Valores provisórios: o mestre pode ajustar este modelo.",
-        "categoria": "Armadura pesada",
-        "slot": "pernas",
-        "categoriaPeso": "pesada",
-        "bonusPericias": 0,
-        "equipada": false,
-        "reducaoDano": 30,
-        "caracteristicas": [],
-        "penalidades": [],
-        "peso": 5,
-        "largura": 2,
-        "altura": 3,
-        "imagem": "imagens/armadura/pernas/Pesada.png"
-      },
-      "reservado": {
-        "id": "local-b260d597f7b4f4b1e021dec9434f4173:c66088d1-8c99-4a67-9d03-6f7605447b12",
-        "nome": "Filipelson"
-      },
-      "retirado": false,
-      "marcacoes": [
-        {
-          "id": "local-b260d597f7b4f4b1e021dec9434f4173:c66088d1-8c99-4a67-9d03-6f7605447b12",
-          "nome": "Filipelson"
-        },
-        {
-          "id": "local-0d47dc748709c9cac1ba68d23752ad6c:9d1509fc-60c2-48dd-b8f7-a54be3d6dd5a",
-          "nome": "Aurelia"
-        },
-        {
-          "id": "local-2b68cb369d30e36acd4414f8d06341cd:c7121b63-bc06-4f18-980b-a3ecbde5ef2f",
-          "nome": "Brock"
-        }
-      ]
-    },
-    {
       "id": "47d2f443-9096-4ad0-ad2e-ad48ed78c3c4",
       "tipo": "armadura",
       "item": {
@@ -9774,145 +9697,6 @@
           "id": "remoto:ficha-amanita-274c45c70023a5a65ed58e0a49cb47e2.json:a6aad787-83eb-4c5f-81b6-4e1016517b5e",
           "nome": "AMANITA s. mycelium",
           "retrato": "imagens/personagens/amanita-bea5dd94239660052c441856589aea67b7c9b25ecc0745b26db81042c550421e.png"
-        }
-      ]
-    },
-    {
-      "id": "82a648c1-c243-41a5-8601-fe968d2e6f86",
-      "tipo": "armadura",
-      "item": {
-        "nome": "Normal",
-        "descricao": "Valores provisórios: o mestre pode ajustar este modelo.",
-        "categoria": "Armadura normal",
-        "slot": "pernas",
-        "categoriaPeso": "normal",
-        "bonusPericias": 0,
-        "equipada": false,
-        "reducaoDano": 25,
-        "caracteristicas": [],
-        "penalidades": [],
-        "peso": 3,
-        "largura": 2,
-        "altura": 3,
-        "imagem": "imagens/armadura/pernas/Normal.png"
-      },
-      "reservado": {
-        "id": "local-2b68cb369d30e36acd4414f8d06341cd:c7121b63-bc06-4f18-980b-a3ecbde5ef2f",
-        "nome": "Brock"
-      },
-      "retirado": false,
-      "marcacoes": [
-        {
-          "id": "local-b260d597f7b4f4b1e021dec9434f4173:c66088d1-8c99-4a67-9d03-6f7605447b12",
-          "nome": "Filipelson"
-        },
-        {
-          "id": "local-2b68cb369d30e36acd4414f8d06341cd:c7121b63-bc06-4f18-980b-a3ecbde5ef2f",
-          "nome": "Brock"
-        }
-      ]
-    },
-    {
-      "id": "020d8e9d-4748-499a-8b19-cfff384d5fa8",
-      "tipo": "armadura",
-      "item": {
-        "nome": "Normal",
-        "descricao": "Valores provisórios: o mestre pode ajustar este modelo.",
-        "categoria": "Armadura normal",
-        "slot": "pernas",
-        "categoriaPeso": "normal",
-        "bonusPericias": 0,
-        "equipada": false,
-        "reducaoDano": 25,
-        "caracteristicas": [],
-        "penalidades": [],
-        "peso": 3,
-        "largura": 2,
-        "altura": 3,
-        "imagem": "imagens/armadura/pernas/Normal.png"
-      },
-      "reservado": null,
-      "retirado": false,
-      "marcacoes": [
-        {
-          "id": "local-2b68cb369d30e36acd4414f8d06341cd:c7121b63-bc06-4f18-980b-a3ecbde5ef2f",
-          "nome": "Brock"
-        },
-        {
-          "id": "local-b260d597f7b4f4b1e021dec9434f4173:c66088d1-8c99-4a67-9d03-6f7605447b12",
-          "nome": "Filipelson"
-        }
-      ]
-    },
-    {
-      "id": "d1ecbacb-b40f-4262-984f-69dc76844077",
-      "tipo": "rig",
-      "item": {
-        "nome": "5.11 Tactical TacTec plate carrier (Storm)",
-        "descricao": "Classe própria: 3; placas padrão: Front - 5, Back - 5. Proteção própria: Thorax, Back. Classe máxima usada na ficha: 5.",
-        "peso": 2.35,
-        "colunas": 2,
-        "linhas": 3,
-        "armaduraEmbutida": true,
-        "reducaoDano": 25,
-        "imagem": "imagens/mochilas/rigs/Rig (2).png",
-        "categoriaPeso": "pesada",
-        "bonusPericias": 0,
-        "penalidades": [
-          "Tarkov (informativo): movimento -1%"
-        ]
-      },
-      "reservado": {
-        "id": "local-b260d597f7b4f4b1e021dec9434f4173:c66088d1-8c99-4a67-9d03-6f7605447b12",
-        "nome": "Filipelson"
-      },
-      "retirado": false,
-      "marcacoes": [
-        {
-          "id": "local-b260d597f7b4f4b1e021dec9434f4173:c66088d1-8c99-4a67-9d03-6f7605447b12",
-          "nome": "Filipelson"
-        },
-        {
-          "id": "local-0d47dc748709c9cac1ba68d23752ad6c:9d1509fc-60c2-48dd-b8f7-a54be3d6dd5a",
-          "nome": "Aurelia"
-        },
-        {
-          "id": "local-2b68cb369d30e36acd4414f8d06341cd:c7121b63-bc06-4f18-980b-a3ecbde5ef2f",
-          "nome": "Brock"
-        }
-      ]
-    },
-    {
-      "id": "1fdab6df-a07c-4d1d-a50a-bca7c3a98568",
-      "tipo": "rig",
-      "item": {
-        "nome": "5.11 Tactical TacTec plate carrier (Storm)",
-        "descricao": "Classe própria: 3; placas padrão: Front - 5, Back - 5. Proteção própria: Thorax, Back. Classe máxima usada na ficha: 5.",
-        "peso": 2.35,
-        "colunas": 2,
-        "linhas": 3,
-        "armaduraEmbutida": true,
-        "reducaoDano": 25,
-        "imagem": "imagens/mochilas/rigs/Rig (2).png",
-        "categoriaPeso": "pesada",
-        "bonusPericias": 0,
-        "penalidades": [
-          "Tarkov (informativo): movimento -1%"
-        ]
-      },
-      "reservado": {
-        "id": "local-2b68cb369d30e36acd4414f8d06341cd:c7121b63-bc06-4f18-980b-a3ecbde5ef2f",
-        "nome": "Brock"
-      },
-      "retirado": false,
-      "marcacoes": [
-        {
-          "id": "local-b260d597f7b4f4b1e021dec9434f4173:c66088d1-8c99-4a67-9d03-6f7605447b12",
-          "nome": "Filipelson"
-        },
-        {
-          "id": "local-2b68cb369d30e36acd4414f8d06341cd:c7121b63-bc06-4f18-980b-a3ecbde5ef2f",
-          "nome": "Brock"
         }
       ]
     },
@@ -9947,35 +9731,6 @@
       ]
     },
     {
-      "id": "098df7be-eea5-4590-910a-c1b74485146f",
-      "quantidade": 3,
-      "item": {
-        "nome": "Munição",
-        "descricao": "Recarrega armas de fogo.",
-        "categoria": "municao",
-        "empilhavel": true,
-        "peso": 0.5,
-        "largura": 1,
-        "altura": 1,
-        "imagem": "imagens/itens/catalogo/recurso-cbf3e0a708fe6a93cb673fcdaca690338a2e8245b86638ea2454ad6d240837ba.jpg"
-      },
-      "reservado": {
-        "id": "local-b260d597f7b4f4b1e021dec9434f4173:c66088d1-8c99-4a67-9d03-6f7605447b12",
-        "nome": "Filipelson"
-      },
-      "retirado": false,
-      "marcacoes": [
-        {
-          "id": "local-b260d597f7b4f4b1e021dec9434f4173:c66088d1-8c99-4a67-9d03-6f7605447b12",
-          "nome": "Filipelson"
-        },
-        {
-          "id": "local-2b68cb369d30e36acd4414f8d06341cd:c7121b63-bc06-4f18-980b-a3ecbde5ef2f",
-          "nome": "Brock"
-        }
-      ]
-    },
-    {
       "id": "dfc371b3-4f5f-4ca7-97d5-bbecded93163",
       "item": {
         "nome": "Lanterna Tática / Lampião",
@@ -9996,34 +9751,6 @@
         {
           "id": "local-0d47dc748709c9cac1ba68d23752ad6c:9d1509fc-60c2-48dd-b8f7-a54be3d6dd5a",
           "nome": "Aurelia"
-        }
-      ]
-    },
-    {
-      "id": "f09b2c43-ddf6-42b4-93a3-84ad9becb042",
-      "item": {
-        "nome": "Kit Médico Avançado",
-        "descricao": "Tratamento completo para ferimentos graves e condições críticas.",
-        "categoria": "cura",
-        "empilhavel": false,
-        "peso": 3.5,
-        "largura": 2,
-        "altura": 2,
-        "imagem": "imagens/itens/catalogo/recurso-bb06a568c279f431dadad4501871797941e89719e7757db2f3582357ef38c518.jpg"
-      },
-      "reservado": {
-        "id": "local-0d47dc748709c9cac1ba68d23752ad6c:9d1509fc-60c2-48dd-b8f7-a54be3d6dd5a",
-        "nome": "Aurelia"
-      },
-      "retirado": false,
-      "marcacoes": [
-        {
-          "id": "local-0d47dc748709c9cac1ba68d23752ad6c:9d1509fc-60c2-48dd-b8f7-a54be3d6dd5a",
-          "nome": "Aurelia"
-        },
-        {
-          "id": "local-2b68cb369d30e36acd4414f8d06341cd:c7121b63-bc06-4f18-980b-a3ecbde5ef2f",
-          "nome": "Brock"
         }
       ]
     },
@@ -10050,38 +9777,6 @@
           "id": "remoto:ficha-amanita-274c45c70023a5a65ed58e0a49cb47e2.json:a6aad787-83eb-4c5f-81b6-4e1016517b5e",
           "nome": "AMANITA s. mycelium",
           "retrato": "imagens/personagens/amanita-bea5dd94239660052c441856589aea67b7c9b25ecc0745b26db81042c550421e.png"
-        }
-      ]
-    },
-    {
-      "id": "a9c1b442-3355-45e8-9ee3-0033c3bf6d50",
-      "item": {
-        "nome": "Granada de Fragmentação / Incendiária",
-        "descricao": "Causa dano explosivo em área.",
-        "categoria": "tatico",
-        "empilhavel": true,
-        "peso": 0.5,
-        "largura": 1,
-        "altura": 1,
-        "imagem": "imagens/itens/catalogo/recurso-5874d8d71d8b6a3beab871d6784a422be533915c1404e7d8994e616a6b87ae58.jpg"
-      },
-      "reservado": {
-        "id": "local-b260d597f7b4f4b1e021dec9434f4173:c66088d1-8c99-4a67-9d03-6f7605447b12",
-        "nome": "Filipelson"
-      },
-      "retirado": false,
-      "marcacoes": [
-        {
-          "id": "local-0d47dc748709c9cac1ba68d23752ad6c:9d1509fc-60c2-48dd-b8f7-a54be3d6dd5a",
-          "nome": "Aurelia"
-        },
-        {
-          "id": "local-2b68cb369d30e36acd4414f8d06341cd:c7121b63-bc06-4f18-980b-a3ecbde5ef2f",
-          "nome": "Brock"
-        },
-        {
-          "id": "local-b260d597f7b4f4b1e021dec9434f4173:c66088d1-8c99-4a67-9d03-6f7605447b12",
-          "nome": "Filipelson"
         }
       ]
     },
@@ -10134,45 +9829,6 @@
           "id": "remoto:ficha-amanita-274c45c70023a5a65ed58e0a49cb47e2.json:a6aad787-83eb-4c5f-81b6-4e1016517b5e",
           "nome": "AMANITA s. mycelium",
           "retrato": "imagens/personagens/amanita-bea5dd94239660052c441856589aea67b7c9b25ecc0745b26db81042c550421e.png"
-        }
-      ]
-    },
-    {
-      "id": "888f0d2f-e5bb-4eaf-ad50-e915c0e9ccf0",
-      "tipo": "armadura",
-      "item": {
-        "nome": "DevTac Ronin Respirator (Eternal Green)",
-        "descricao": "Classe máxima de Tarkov: 4. Proteção: Head top, Nape, Eyes, Jaws, Face, Ears.",
-        "categoria": "Armadura normal",
-        "slot": "cabeca",
-        "categoriaPeso": "normal",
-        "bonusPericias": 0,
-        "equipada": false,
-        "reducaoDano": 20,
-        "caracteristicas": [],
-        "penalidades": [
-          "Tarkov (informativo): movimento -1%",
-          "Tarkov (informativo): giro -2%",
-          "Tarkov (informativo): ergonomia -1%"
-        ],
-        "peso": 2.65,
-        "largura": 2,
-        "altura": 2,
-        "imagem": "imagens/armadura/capacetes/Capacete (7).png"
-      },
-      "reservado": {
-        "id": "local-2b68cb369d30e36acd4414f8d06341cd:c7121b63-bc06-4f18-980b-a3ecbde5ef2f",
-        "nome": "Brock"
-      },
-      "retirado": false,
-      "marcacoes": [
-        {
-          "id": "local-b260d597f7b4f4b1e021dec9434f4173:c66088d1-8c99-4a67-9d03-6f7605447b12",
-          "nome": "Filipelson"
-        },
-        {
-          "id": "local-2b68cb369d30e36acd4414f8d06341cd:c7121b63-bc06-4f18-980b-a3ecbde5ef2f",
-          "nome": "Brock"
         }
       ]
     },
@@ -10241,85 +9897,6 @@
           "retrato": "imagens/personagens/amanita-bea5dd94239660052c441856589aea67b7c9b25ecc0745b26db81042c550421e.png"
         }
       ]
-    },
-    {
-      "id": "848f4f55-3b19-4932-b93d-e0c9ab827f99",
-      "item": {
-        "nome": "Granada de Fragmentação / Incendiária",
-        "descricao": "Causa dano explosivo em área.",
-        "categoria": "tatico",
-        "empilhavel": true,
-        "peso": 0.5,
-        "largura": 1,
-        "altura": 1,
-        "imagem": "imagens/itens/catalogo/recurso-5874d8d71d8b6a3beab871d6784a422be533915c1404e7d8994e616a6b87ae58.jpg"
-      },
-      "reservado": {
-        "id": "local-b260d597f7b4f4b1e021dec9434f4173:c66088d1-8c99-4a67-9d03-6f7605447b12",
-        "nome": "Filipelson"
-      },
-      "retirado": false,
-      "marcacoes": [
-        {
-          "id": "local-b260d597f7b4f4b1e021dec9434f4173:c66088d1-8c99-4a67-9d03-6f7605447b12",
-          "nome": "Filipelson"
-        },
-        {
-          "id": "local-2b68cb369d30e36acd4414f8d06341cd:c7121b63-bc06-4f18-980b-a3ecbde5ef2f",
-          "nome": "Brock"
-        }
-      ]
-    },
-    {
-      "id": "e9ffae80-cf3e-4457-b09c-5fc7d647b47c",
-      "tipo": "rig",
-      "item": {
-        "nome": "5.11 Tactical TacTec plate carrier (Storm)",
-        "descricao": "Classe própria: 3; placas padrão: Front - 5, Back - 5. Proteção própria: Thorax, Back. Classe máxima usada na ficha: 5.",
-        "peso": 2.35,
-        "colunas": 2,
-        "linhas": 3,
-        "armaduraEmbutida": true,
-        "reducaoDano": 25,
-        "imagem": "imagens/mochilas/rigs/Rig (2).png",
-        "categoriaPeso": "pesada",
-        "bonusPericias": 0,
-        "penalidades": [
-          "Tarkov (informativo): movimento -1%"
-        ],
-        "largura": 2,
-        "altura": 2
-      },
-      "reservado": null,
-      "retirado": false,
-      "marcacoes": [
-        {
-          "id": "local-2b68cb369d30e36acd4414f8d06341cd:c7121b63-bc06-4f18-980b-a3ecbde5ef2f",
-          "nome": "Brock"
-        }
-      ]
-    },
-    {
-      "id": "b622ed39-60bf-492c-9739-84702f676b6f",
-      "tipo": "rig",
-      "item": {
-        "nome": "5.11 Tactical TacTec plate carrier (Storm)",
-        "descricao": "Classe própria: 3; placas padrão: Front - 5, Back - 5. Proteção própria: Thorax, Back. Classe máxima usada na ficha: 5.",
-        "peso": 2.35,
-        "colunas": 2,
-        "linhas": 3,
-        "armaduraEmbutida": true,
-        "reducaoDano": 25,
-        "imagem": "imagens/mochilas/rigs/Rig (2).png",
-        "categoriaPeso": "pesada",
-        "bonusPericias": 0,
-        "penalidades": [
-          "Tarkov (informativo): movimento -1%"
-        ]
-      },
-      "reservado": null,
-      "retirado": false,
-      "marcacoes": []
     }
   ]
 }
