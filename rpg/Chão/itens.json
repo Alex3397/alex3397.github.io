@@ -9897,6 +9897,28 @@
           "retrato": "imagens/personagens/amanita-bea5dd94239660052c441856589aea67b7c9b25ecc0745b26db81042c550421e.png"
         }
       ]
+    },
+    {
+      "id": "80b2b72b-9bc2-4493-a7f2-b4fa2d7eeac6",
+      "tipo": "rig",
+      "item": {
+        "nome": "5.11 Tactical TacTec plate carrier (Storm)",
+        "descricao": "Classe própria: 3; placas padrão: Front - 5, Back - 5. Proteção própria: Thorax, Back. Classe máxima usada na ficha: 5.",
+        "peso": 2.35,
+        "colunas": 2,
+        "linhas": 3,
+        "armaduraEmbutida": true,
+        "reducaoDano": 25,
+        "imagem": "imagens/mochilas/rigs/Rig (2).png",
+        "categoriaPeso": "pesada",
+        "bonusPericias": 0,
+        "penalidades": [
+          "Tarkov (informativo): movimento -1%"
+        ]
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
     }
   ]
 }
