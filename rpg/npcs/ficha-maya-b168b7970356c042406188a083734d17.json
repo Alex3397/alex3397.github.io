@@ -37,7 +37,7 @@
   "recursos": {
     "vida-atual": "740",
     "vida-maxima": "740",
-    "determinacao-atual": "748",
+    "determinacao-atual": "742",
     "determinacao-maxima": "760",
     "defesa": "60"
   },
@@ -68,6 +68,7 @@
   },
   "habilidades": [
     {
+      "custo": "2 pd",
       "detalhes": {
         "nome": "Destilar Lembrança",
         "descricao": "Sela uma emoção em até 2 frascos ativos. Beber ou quebrar recupera 1d8 + Emoção de Sanidade/Mente ou dá +2 no próximo teste mental.",
@@ -95,10 +96,10 @@
         }
       },
       "nome": "Destilar Lembrança",
-      "custo": "2 pd",
       "descricao": "Sela uma emoção em até 2 frascos ativos. Beber ou quebrar recupera 1d8 + Emoção de Sanidade/Mente ou dá +2 no próximo teste mental."
     },
     {
+      "custo": "2 pd",
       "detalhes": {
         "isCura": true,
         "nome": "Bálsamo de Ecos",
@@ -126,10 +127,10 @@
         "isDano": false
       },
       "nome": "Bálsamo de Ecos",
-      "custo": "2 pd",
       "descricao": "Ação padrão. Aplica em você ou aliado adjacente para curar 1d10 + Mente de Vida e remover Sangrando ou Enjoado."
     },
     {
+      "custo": "3 pd",
       "detalhes": {
         "efeito": "Inimigo sofre -2 no ataque contra você ou aliado próximo; se errar, fica Desorientado por 1 turno.",
         "nome": "Reação Nostálgica",
@@ -157,10 +158,10 @@
         "isCura": false
       },
       "nome": "Reação Nostálgica",
-      "custo": "3 pd",
       "descricao": "Reação a um ataque próximo. Estoura uma ampola que impõe -2 no ataque do inimigo; se ele errar, fica Desorientado até o fim do turno."
     },
     {
+      "custo": "passiva",
       "detalhes": {
         "quantidadeDadosDano": 0,
         "nome": "Catálogo Vivo",
@@ -188,7 +189,6 @@
         "isCura": false
       },
       "nome": "Catálogo Vivo",
-      "custo": "passiva",
       "descricao": "Concede +2 em Medicina, Bruxaria e Inspecionar para identificar substâncias, venenos, doenças ou a origem de itens místicos."
     }
   ],
@@ -975,7 +975,16 @@
       "de476667-9f0e-4017-97f0-3225f10a07c9",
       "5660b7fd-4799-475f-bb66-ab977892d81e",
       "4cefc406-a9d6-4bf0-a081-7afcc0006e08"
-    ]
+    ],
+    "bolsos": {
+      "nome": "Bolsos",
+      "descricao": "Espaço das roupas.",
+      "peso": 0,
+      "colunas": 2,
+      "linhas": 2,
+      "equipado": true,
+      "itens": []
+    }
   },
   "furtividadeGuardados": [],
   "assimilacoes": {
