@@ -1,0 +1,16 @@
+{
+  "nome": "Padrão",
+  "descricao": "Valores provisórios: o mestre pode ajustar este modelo.",
+  "categoria": "Armadura normal",
+  "equipada": false,
+  "reducaoDano": 15,
+  "caracteristicas": [],
+  "penalidades": [],
+  "peso": 3,
+  "slot": "pernas",
+  "categoriaPeso": "normal",
+  "bonusPericias": 0,
+  "largura": 2,
+  "altura": 3,
+  "imagem": "imagens/armadura/pernas/Padrão.png"
+}
