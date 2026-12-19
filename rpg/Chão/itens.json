@@ -10059,6 +10059,444 @@
           "retrato": "imagens/personagens/brock-96fd2847e83fbe3651edef82c90573384ee29703fc1d4fe5c8e8f5390f7f1d33.png"
         }
       ]
+    },
+    {
+      "id": "432f68ce-e20a-42af-a7c3-0c6f60d97a1b",
+      "quantidade": 5,
+      "item": {
+        "nome": "Analgésicos / Estimulante",
+        "descricao": "Ignoram penalidades de ferimento por algumas rodadas ou concedem Vida temporária.",
+        "categoria": "cura",
+        "empilhavel": true,
+        "peso": 0.1,
+        "largura": 1,
+        "altura": 1,
+        "imagem": "imagens/itens/catalogo/recurso-06ec1c5ab5a6910a72daf75600225dad7f5897d9891bd6555fff163f538b88a6.jpg"
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "f8c92675-20fc-4360-a5e2-c393c0404fba",
+      "quantidade": 5,
+      "item": {
+        "nome": "Ataduras",
+        "descricao": "Estancam sangramento e recuperam uma pequena quantidade de Vida.",
+        "categoria": "cura",
+        "empilhavel": true,
+        "peso": 0.2,
+        "largura": 1,
+        "altura": 1,
+        "imagem": "imagens/itens/catalogo/recurso-a330ad46b04b3117789ea4bd17a6f9a97c4d10756a00c1f80a60ef50de5c7140.jpg"
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "3d132260-5b57-4954-8efc-9eca67b19336",
+      "item": {
+        "nome": "Caixa de Primeiros Socorros",
+        "descricao": "Cura moderada de Vida e estabilização de aliados caídos.",
+        "categoria": "cura",
+        "empilhavel": false,
+        "peso": 1.5,
+        "largura": 1,
+        "altura": 2,
+        "imagem": "imagens/itens/catalogo/recurso-1d197fa25f9f4498d8a28c134fd5a61fef71f9935dd5c24dc0dda97099d01f35.jpg"
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "273ba566-d3b7-4d1c-a48f-582a863baf4f",
+      "item": {
+        "nome": "Caixa de Primeiros Socorros",
+        "descricao": "Cura moderada de Vida e estabilização de aliados caídos.",
+        "categoria": "cura",
+        "empilhavel": false,
+        "peso": 1.5,
+        "largura": 1,
+        "altura": 2,
+        "imagem": "imagens/itens/catalogo/recurso-1d197fa25f9f4498d8a28c134fd5a61fef71f9935dd5c24dc0dda97099d01f35.jpg"
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "f1bbfda7-ea59-456e-9bc2-8045a258b115",
+      "item": {
+        "nome": "Caixa de Primeiros Socorros",
+        "descricao": "Cura moderada de Vida e estabilização de aliados caídos.",
+        "categoria": "cura",
+        "empilhavel": false,
+        "peso": 1.5,
+        "largura": 1,
+        "altura": 2,
+        "imagem": "imagens/itens/catalogo/recurso-1d197fa25f9f4498d8a28c134fd5a61fef71f9935dd5c24dc0dda97099d01f35.jpg"
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "545627b8-e621-4ff2-a494-eaa590e2533c",
+      "quantidade": 5,
+      "item": {
+        "nome": "Calmante / Sedativo Leve",
+        "descricao": "Recupera pontos de Determinação ou Sanidade ou reduz efeitos de pânico.",
+        "categoria": "cura",
+        "empilhavel": true,
+        "peso": 0.1,
+        "largura": 1,
+        "altura": 1,
+        "imagem": "imagens/itens/catalogo/recurso-f5ea56f8d1283ff4218d4369fd3c407c197f51073b23ca0c782f3effaaab9066.jpg"
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "016e670a-e0c3-458f-ace9-62c95c2e2374",
+      "item": {
+        "nome": "Diário de Campo / Lupa de Investigação",
+        "descricao": "Concede vantagem ou bônus em testes de investigação e análise de pistas.",
+        "categoria": "ferramenta",
+        "empilhavel": false,
+        "peso": 0.6,
+        "largura": 1,
+        "altura": 2,
+        "imagem": "imagens/itens/catalogo/recurso-81918968752afe8c55bc17c6683cb367402ee46913701f89f29355fd4f922f08.jpg"
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "bab0a1d6-4ad3-4e8b-8e41-67e4b845b906",
+      "item": {
+        "nome": "Diário de Campo / Lupa de Investigação",
+        "descricao": "Concede vantagem ou bônus em testes de investigação e análise de pistas.",
+        "categoria": "ferramenta",
+        "empilhavel": false,
+        "peso": 0.6,
+        "largura": 1,
+        "altura": 2,
+        "imagem": "imagens/itens/catalogo/recurso-81918968752afe8c55bc17c6683cb367402ee46913701f89f29355fd4f922f08.jpg"
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "ce207ec5-6c81-488b-8ac9-79f943afc402",
+      "quantidade": 3,
+      "item": {
+        "nome": "Granada de Fragmentação / Incendiária",
+        "descricao": "Causa dano explosivo em área.",
+        "categoria": "tatico",
+        "empilhavel": true,
+        "peso": 0.5,
+        "largura": 1,
+        "altura": 1,
+        "imagem": "imagens/itens/catalogo/recurso-5874d8d71d8b6a3beab871d6784a422be533915c1404e7d8994e616a6b87ae58.jpg"
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "5d53bd75-5957-47c0-b53b-9fefce7fb22c",
+      "quantidade": 3,
+      "item": {
+        "nome": "Granada de Fumaça/Clarão",
+        "descricao": "Cria cobertura visual para fuga ou furtividade, ou desorienta inimigos.",
+        "categoria": "tatico",
+        "empilhavel": true,
+        "peso": 0.4,
+        "largura": 1,
+        "altura": 1,
+        "imagem": "imagens/itens/catalogo/recurso-20e3bb8e6fed4838890622e193aa08c42a9795f175df9b01ef7f4529cb71dc43.jpg"
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "a1d414a8-9459-427f-af35-c40702b0210a",
+      "item": {
+        "nome": "Lanterna Tática / Lampião",
+        "descricao": "Ilumina ambientes escuros, anulando penalidades de visão.",
+        "categoria": "ferramenta",
+        "empilhavel": false,
+        "peso": 0.7,
+        "largura": 1,
+        "altura": 2,
+        "imagem": "imagens/itens/catalogo/recurso-173451f721dfe3d65f9b71c6462a59723e606421b30d6f346624a3b7a7d0b4d9.jpg"
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "d15b3469-f03a-4d9c-891d-0013e1216eba",
+      "item": {
+        "nome": "Lanterna Tática / Lampião",
+        "descricao": "Ilumina ambientes escuros, anulando penalidades de visão.",
+        "categoria": "ferramenta",
+        "empilhavel": false,
+        "peso": 0.7,
+        "largura": 1,
+        "altura": 2,
+        "imagem": "imagens/itens/catalogo/recurso-173451f721dfe3d65f9b71c6462a59723e606421b30d6f346624a3b7a7d0b4d9.jpg"
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "343991c1-489b-4f04-8eb5-943923123b2b",
+      "quantidade": 5,
+      "item": {
+        "nome": "Munição",
+        "descricao": "Recarrega armas de fogo.",
+        "categoria": "municao",
+        "empilhavel": true,
+        "peso": 0.5,
+        "largura": 1,
+        "altura": 1,
+        "imagem": "imagens/itens/catalogo/recurso-cbf3e0a708fe6a93cb673fcdaca690338a2e8245b86638ea2454ad6d240837ba.jpg"
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "122b26c9-8f40-4f9d-aece-df22e14bf17f",
+      "item": {
+        "nome": "Pedra de Amolar / Kit de Manutenção",
+        "descricao": "Repara armas danificadas ou garante bônus temporário de dano.",
+        "categoria": "ferramenta",
+        "empilhavel": false,
+        "peso": 0.8,
+        "largura": 1,
+        "altura": 2,
+        "imagem": "imagens/itens/catalogo/recurso-1bfb07dbc1dca89a9d1e059cbbe6ce6ab2bb20f7f262e841e6c1341e228edd2c.jpg"
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "56f1fdbe-e6ad-46bc-97bd-f99c993de64c",
+      "item": {
+        "nome": "Pedra de Amolar / Kit de Manutenção",
+        "descricao": "Repara armas danificadas ou garante bônus temporário de dano.",
+        "categoria": "ferramenta",
+        "empilhavel": false,
+        "peso": 0.8,
+        "largura": 1,
+        "altura": 2,
+        "imagem": "imagens/itens/catalogo/recurso-1bfb07dbc1dca89a9d1e059cbbe6ce6ab2bb20f7f262e841e6c1341e228edd2c.jpg"
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "3675313c-9845-4092-a897-a6c633830215",
+      "item": {
+        "nome": "Placa de Reforço Balístico",
+        "descricao": "Repara pontos de proteção da armadura durante uma pausa.",
+        "categoria": "tatico",
+        "empilhavel": false,
+        "peso": 2.5,
+        "largura": 2,
+        "altura": 2,
+        "imagem": "imagens/itens/catalogo/recurso-cc8b68f4fe6c809367886b076cabafc033758594cff0814b6373143ef26a5775.jpg"
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "09eee78a-8a16-4371-b6ed-25389f5e3b2a",
+      "item": {
+        "nome": "Placa de Reforço Balístico",
+        "descricao": "Repara pontos de proteção da armadura durante uma pausa.",
+        "categoria": "tatico",
+        "empilhavel": false,
+        "peso": 2.5,
+        "largura": 2,
+        "altura": 2,
+        "imagem": "imagens/itens/catalogo/recurso-cc8b68f4fe6c809367886b076cabafc033758594cff0814b6373143ef26a5775.jpg"
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "1061f217-8a23-4736-9fb2-ece8c187eae2",
+      "item": {
+        "nome": "Placa de Reforço Balístico",
+        "descricao": "Repara pontos de proteção da armadura durante uma pausa.",
+        "categoria": "tatico",
+        "empilhavel": false,
+        "peso": 2.5,
+        "largura": 2,
+        "altura": 2,
+        "imagem": "imagens/itens/catalogo/recurso-cc8b68f4fe6c809367886b076cabafc033758594cff0814b6373143ef26a5775.jpg"
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "50b601a4-d915-468c-8842-c441d86b0a72",
+      "item": {
+        "nome": "Placa de Reforço Balístico",
+        "descricao": "Repara pontos de proteção da armadura durante uma pausa.",
+        "categoria": "tatico",
+        "empilhavel": false,
+        "peso": 2.5,
+        "largura": 2,
+        "altura": 2,
+        "imagem": "imagens/itens/catalogo/recurso-cc8b68f4fe6c809367886b076cabafc033758594cff0814b6373143ef26a5775.jpg"
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "2a7101c9-570c-4741-a60e-29e6f9048bbd",
+      "item": {
+        "nome": "Ração de Emergência e Cantil",
+        "descricao": "Necessários para descansos longos e recuperação entre cenas.",
+        "categoria": "consumivel",
+        "empilhavel": false,
+        "peso": 1.2,
+        "largura": 1,
+        "altura": 2,
+        "imagem": "imagens/itens/catalogo/recurso-95302a0baa34d70112d3f70a2f4812ce2db70c0a70cf3636a243c344eb7c1421.jpg"
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "1254cb59-da66-4aac-a029-4a8e6c9caba9",
+      "item": {
+        "nome": "Ração de Emergência e Cantil",
+        "descricao": "Necessários para descansos longos e recuperação entre cenas.",
+        "categoria": "consumivel",
+        "empilhavel": false,
+        "peso": 1.2,
+        "largura": 1,
+        "altura": 2,
+        "imagem": "imagens/itens/catalogo/recurso-95302a0baa34d70112d3f70a2f4812ce2db70c0a70cf3636a243c344eb7c1421.jpg"
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "ef0d7fe7-0bbc-4047-b7f8-138e8fe66413",
+      "item": {
+        "nome": "Ração de Emergência e Cantil",
+        "descricao": "Necessários para descansos longos e recuperação entre cenas.",
+        "categoria": "consumivel",
+        "empilhavel": false,
+        "peso": 1.2,
+        "largura": 1,
+        "altura": 2,
+        "imagem": "imagens/itens/catalogo/recurso-95302a0baa34d70112d3f70a2f4812ce2db70c0a70cf3636a243c344eb7c1421.jpg"
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "f1e10b3c-58a5-4796-8992-505c352fbe35",
+      "item": {
+        "nome": "Ração de Emergência e Cantil",
+        "descricao": "Necessários para descansos longos e recuperação entre cenas.",
+        "categoria": "consumivel",
+        "empilhavel": false,
+        "peso": 1.2,
+        "largura": 1,
+        "altura": 2,
+        "imagem": "imagens/itens/catalogo/recurso-95302a0baa34d70112d3f70a2f4812ce2db70c0a70cf3636a243c344eb7c1421.jpg"
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "cfe21691-4161-42be-94ae-f68713012c6c",
+      "item": {
+        "nome": "Rádio Comunicador / Sinalizador",
+        "descricao": "Comunicação à distância com o grupo ou pedido de resgate.",
+        "categoria": "tatico",
+        "empilhavel": false,
+        "peso": 0.5,
+        "largura": 1,
+        "altura": 2,
+        "imagem": "imagens/itens/catalogo/recurso-ef4a69f7cd9a7e40a1a966672c6476a0601e00b7a7256c65c0e92ee69649beb2.jpg"
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "8ea11e1e-4ceb-4cb1-9266-46b34da36483",
+      "item": {
+        "nome": "Rádio Comunicador / Sinalizador",
+        "descricao": "Comunicação à distância com o grupo ou pedido de resgate.",
+        "categoria": "tatico",
+        "empilhavel": false,
+        "peso": 0.5,
+        "largura": 1,
+        "altura": 2,
+        "imagem": "imagens/itens/catalogo/recurso-ef4a69f7cd9a7e40a1a966672c6476a0601e00b7a7256c65c0e92ee69649beb2.jpg"
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "df55fb07-8960-4ace-b24f-1cffb037b7ab",
+      "item": {
+        "nome": "Rádio Comunicador / Sinalizador",
+        "descricao": "Comunicação à distância com o grupo ou pedido de resgate.",
+        "categoria": "tatico",
+        "empilhavel": false,
+        "peso": 0.5,
+        "largura": 1,
+        "altura": 2,
+        "imagem": "imagens/itens/catalogo/recurso-ef4a69f7cd9a7e40a1a966672c6476a0601e00b7a7256c65c0e92ee69649beb2.jpg"
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "2638f3ce-a5d7-420e-bf14-7db8a42d2298",
+      "item": {
+        "nome": "Rádio Comunicador / Sinalizador",
+        "descricao": "Comunicação à distância com o grupo ou pedido de resgate.",
+        "categoria": "tatico",
+        "empilhavel": false,
+        "peso": 0.5,
+        "largura": 1,
+        "altura": 2,
+        "imagem": "imagens/itens/catalogo/recurso-ef4a69f7cd9a7e40a1a966672c6476a0601e00b7a7256c65c0e92ee69649beb2.jpg"
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
     }
   ]
 }
