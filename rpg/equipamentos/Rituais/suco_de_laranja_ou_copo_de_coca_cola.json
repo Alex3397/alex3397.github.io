@@ -2,7 +2,7 @@
   "nome": "Suco de Laranja ou Copo de Coca Cola",
   "custo": 0,
   "resistencia": null,
-  "descricao": "Enfeitiçado terá que ",
+  "descricao": "Enfeitiçado terá que buscar um copo de suco de laranja ou de coca cola na cozinha e trazer",
   "isDano": false,
   "isCura": false,
   "quantidadeDadosDano": 0,
