@@ -934,10 +934,6 @@
   animation: batida-coracao 1.7s ease-in-out infinite;
 }
 
-.cartao-ficha[data-estado-vida="baixo"] {
-  animation: tremor-batida 1.7s ease-in-out infinite;
-}
-
 .cartao-ficha[data-estado-vida="baixo"]::before {
   background: radial-gradient(ellipse, transparent 38%, rgba(95, 0, 9, 0.72) 100%);
   box-shadow: inset 0 0 65px 22px rgba(140, 0, 12, 0.75);
@@ -950,11 +946,6 @@
 
 .cartao-ficha[data-estado-vida="critico"] {
   --animacao-texto-vida: apagar-textos 4s ease-in-out infinite;
-  animation: tremor-agonia 3s ease-in-out infinite;
-}
-
-.ficha-pagina .ficha-cv:has(.cartao-ficha[data-estado-vida="critico"]) {
-  animation: tremor-batida 1.7s ease-in-out infinite;
 }
 
 .cartao-ficha[data-estado-vida="critico"]::before {
@@ -1116,11 +1107,7 @@
 }
 
 .cartao-ficha[data-estado-sanidade="colapso"] :is(.coluna-dados, .coluna-poderes) {
-  animation: var(--animacao-texto-vida, none), var(--animacao-texto-sanidade, none), tremor-colapso 0.45s ease-in-out infinite;
-}
-
-.cartao-ficha[data-estado-sanidade="colapso"] .area-retrato {
-  animation: tremor-colapso 0.45s ease-in-out infinite;
+  animation: var(--animacao-texto-vida, none), var(--animacao-texto-sanidade, none);
 }
 
 .cartao-ficha[data-estado-sanidade="colapso"] .area-retrato:has(.moldura-retrato.com-retrato)::before {
@@ -1158,20 +1145,6 @@
   12% { transform: scale(1.32); }
   24% { transform: scale(1.08); }
   32% { transform: scale(1.22); }
-}
-
-@keyframes tremor-batida {
-  0%, 28%, 100% { transform: translate(0); filter: brightness(1); }
-  8% { transform: translate(-2px, 1px) scale(0.997); filter: brightness(0.92); }
-  14% { transform: translate(2px, -1px) scale(1.003); filter: brightness(1.1); }
-  20% { transform: translate(-1px, 0); filter: brightness(1.03); }
-}
-
-@keyframes tremor-agonia {
-  0%, 25%, 55%, 100% { transform: translate(0); }
-  8%, 62% { transform: translate(-3px, 2px); }
-  14%, 70% { transform: translate(3px, -2px); }
-  20%, 76% { transform: translate(-2px, -1px); }
 }
 
 @keyframes vinheta-batida {
@@ -1230,14 +1203,6 @@
   0%, 24%, 53%, 82%, 100% { transform: translate(0); }
   25%, 54%, 83% { transform: translateX(-5px); }
   27%, 56%, 85% { transform: translateX(5px); }
-}
-
-@keyframes tremor-colapso {
-  0%, 100% { transform: translate(0); }
-  15% { transform: translate(-8px, 5px) rotate(-0.4deg); }
-  35% { transform: translate(8px, -5px) rotate(0.4deg); }
-  55% { transform: translate(-7px, -4px) rotate(-0.3deg); }
-  75% { transform: translate(7px, 4px) rotate(0.3deg); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1437,6 +1402,7 @@
   -webkit-mask: url("../rpg/imagens/rituais/aura-raios.svg?v=10") center / 100% 100% no-repeat;
   mask: url("../rpg/imagens/rituais/aura-raios.svg?v=10") center / 100% 100% no-repeat;
   opacity: calc(0.7 * var(--intensidade-aura, 0));
+  will-change: opacity;
   animation: raios-aura 8s linear infinite;
 }
 
@@ -1448,15 +1414,15 @@
 }
 
 @keyframes raios-aura {
-  0%, 100% { transform: scale(0.98); filter: brightness(0.7); }
-  6% { transform: scale(1.02); filter: brightness(1.2); }
-  10% { transform: scale(1); filter: brightness(0.5); }
-  16% { transform: scale(1.03) translateX(4px); filter: brightness(1.6); }
-  22% { transform: scale(1.01); filter: brightness(0.8); }
-  42% { transform: scale(1.03) translateX(-3px); filter: brightness(1.2); }
-  58% { transform: scale(1.05); filter: brightness(1.4); }
-  84% { transform: scale(1); filter: brightness(0.6); }
-  92% { transform: scale(1.04) translateX(3px); filter: brightness(1.5); }
+  0%, 100% { opacity: calc(0.45 * var(--intensidade-aura, 0)); }
+  6% { opacity: calc(0.8 * var(--intensidade-aura, 0)); }
+  10% { opacity: calc(0.3 * var(--intensidade-aura, 0)); }
+  16% { opacity: var(--intensidade-aura, 0); }
+  22% { opacity: calc(0.5 * var(--intensidade-aura, 0)); }
+  42% { opacity: calc(0.8 * var(--intensidade-aura, 0)); }
+  58% { opacity: calc(0.95 * var(--intensidade-aura, 0)); }
+  84% { opacity: calc(0.4 * var(--intensidade-aura, 0)); }
+  92% { opacity: var(--intensidade-aura, 0); }
 }
 
 .preview-retrato {
