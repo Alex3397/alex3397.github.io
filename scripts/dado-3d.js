@@ -504,7 +504,6 @@
       };
     });
 
-    const transformacaoOriginal = ficha && ficha.style ? ficha.style.transform : "";
     const preencherRadial = (x, y, raio, cor, alfa, nucleo = cor) => {
       if (alfa <= 0.003) return;
       const gradiente = ctx.createRadialGradient(x, y, 0, x, y, raio);
@@ -517,18 +516,12 @@
     // Dois clarões seguidos, como a descarga de um raio real.
     const clarao = (t) => (t < 90 ? 1 : t < 150 ? 0.25 : t < 270 ? 1 : Math.max(0, 1 - (t - 270) / 260));
     let inicio;
-    let ultimoQuadro;
     let quadro;
     let ativo = true;
 
     const quadroEfeito = (instante) => {
       if (!ativo) return;
       if (inicio === undefined) inicio = instante;
-      if (ultimoQuadro !== undefined && instante - ultimoQuadro < 1000 / 30) {
-        quadro = requestAnimationFrame(quadroEfeito);
-        return;
-      }
-      ultimoQuadro = instante;
       const t = instante - inicio;
       ctx.setTransform(escala, 0, 0, escala, 0, 0);
       ctx.clearRect(0, 0, largura, altura);
@@ -599,14 +592,6 @@
         ctx.fillRect(0, 0, largura, altura);
       }
 
-      if (ficha && ficha.style) {
-        const decaimento = Math.max(0, 1 - t / 750);
-        if (decaimento > 0) {
-          const forca = 6 * decaimento * decaimento;
-          ficha.style.transform = `translate(${((Math.random() - 0.5) * 2 * forca).toFixed(1)}px, ${((Math.random() - 0.5) * 2 * forca).toFixed(1)}px) rotate(${((Math.random() - 0.5) * 0.6 * decaimento).toFixed(2)}deg)`;
-        } else if (ficha.style.transform !== transformacaoOriginal) ficha.style.transform = transformacaoOriginal;
-      }
-
       quadro = requestAnimationFrame(quadroEfeito);
     };
     quadro = requestAnimationFrame(quadroEfeito);
@@ -614,7 +599,6 @@
       ativo = false;
       cancelAnimationFrame(quadro);
       tela.remove?.();
-      if (ficha && ficha.style) ficha.style.transform = transformacaoOriginal;
     };
   };
   window.iniciarRaiosCritico = iniciarRaios;
