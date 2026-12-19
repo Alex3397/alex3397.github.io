@@ -34,10 +34,10 @@
     "vigor": "6"
   },
   "recursos": {
-    "vida-atual": "61",
-    "vida-maxima": "74",
-    "determinacao-atual": "8",
-    "determinacao-maxima": "32",
+    "vida-atual": "75",
+    "vida-maxima": "88",
+    "determinacao-atual": "24",
+    "determinacao-maxima": "48",
     "defesa": "35"
   },
   "dataLados": {
