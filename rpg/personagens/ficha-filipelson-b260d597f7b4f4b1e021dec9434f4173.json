@@ -292,7 +292,7 @@
         "nome": "Suco de Laranja ou Copo de Coca Cola",
         "custo": 0,
         "resistencia": null,
-        "descricao": "Enfeitiçado",
+        "descricao": "Enfeitiçado terá que ",
         "isDano": false,
         "isCura": false,
         "quantidadeDadosDano": 0,
