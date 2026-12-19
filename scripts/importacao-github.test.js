@@ -17,8 +17,9 @@ function ambiente(remoto, locais = {}, obrigatorio = false) {
     async listar() { return [...lista].map((id) => ({ id })); },
     async ler(id) { return structuredClone(dados.get(id)); },
     async salvar(id, valor, listar) { dados.set(id, structuredClone(valor)); if (listar) lista.add(id); },
-    async substituirVersaoRemota(id, anterior, novo, meta) {
+    async substituirVersaoRemota(id, anterior, novo, meta, opcoes) {
       dados.set(`backups:${id}`, anterior);
+      dados.set(`opcoes:${id}`, opcoes);
       dados.set(id, structuredClone(novo));
       dados.set(`sincronizacao:${id}`, structuredClone(meta));
     }
@@ -57,7 +58,7 @@ test("preserva alterações locais, exceto quando o JSON do GitHub marca os dado
   resumo = await ambienteTeste.motor.importarTudo();
   assert.equal(resumo.atualizadas, 1);
   assert.equal(ambienteTeste.dados.get(id).identificacao.nome, "Maya");
-  assert.equal(ambienteTeste.dados.get(`backups:${id}`).identificacao.nome, "Maya local");
+  assert.deepEqual(ambienteTeste.dados.get(`opcoes:${id}`), { apagarBackups: true });
 });
 
 test("atualiza silenciosamente cópias locais sem alterações desde a última importação", async () => {

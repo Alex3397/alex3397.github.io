@@ -530,7 +530,8 @@ const sincronizacaoFichas = (() => {
           });
           const motivo = meta.sha && meta.fingerprint ? "alterada" : "sem-referencia";
           // Com o marcador ativo no GitHub (rpg/usar-dados-github.json), a versão remota é obrigatória e dispensa a decisão do usuário.
-          const decisao = marcador && await marcador.obrigatorio({ buscar, token }) ? "importar" : await escolher({ id, origem: meta.origem, local: dados, remoto: remoto.dados, motivo });
+          const forcado = Boolean(marcador && await marcador.obrigatorio({ buscar, token }));
+          const decisao = forcado ? "importar" : await escolher({ id, origem: meta.origem, local: dados, remoto: remoto.dados, motivo });
           if (decisao === "importar") {
             await substituir(id, async () => {
               const copia = { ...remoto.dados, retrato: await baixarRetrato(remoto.dados.retrato), origemRepositorio: meta.origem };
@@ -543,7 +544,7 @@ const sincronizacaoFichas = (() => {
                 ativo: true, origem: meta.origem, sha: remoto.sha,
                 fingerprint: await fingerprint(copia), confirmada: true,
                 retratos: /^imagensPersonagens\//i.test(remoto.dados.retrato || "") ? 0 : 2
-              });
+              }, { apagarBackups: forcado });
             });
             avisar("A ficha do GitHub foi importada. A versão local anterior foi guardada nos backups.");
             return;

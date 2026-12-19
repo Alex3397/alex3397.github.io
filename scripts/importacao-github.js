@@ -78,7 +78,8 @@ const importacaoGithub = (() => {
           continue;
         }
         await armazenamento.substituirVersaoRemota(alvo.id, alvo.dados, novo,
-          alvo.meta ? { ...alvo.meta, sha: info.sha, fingerprint: metaBase.fingerprint, bloqueado: false } : metaBase);
+          alvo.meta ? { ...alvo.meta, sha: info.sha, fingerprint: metaBase.fingerprint, bloqueado: false } : metaBase,
+          { apagarBackups: true });
         resumo.atualizadas += 1;
       }
     }
