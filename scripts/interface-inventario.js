@@ -729,7 +729,10 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
       const infoItem = document.createElement("span");
       const peso = Number(entrada.item.peso);
       infoItem.textContent = Number.isFinite(peso) && peso > 0 ? `${peso.toLocaleString("pt-BR")} kg` : "";
-      resumo.append(nomeItem, infoItem);
+      const descricaoItem = document.createElement("p");
+      descricaoItem.className = "descricao-item-chao";
+      descricaoItem.textContent = entrada.item.descricao || "";
+      resumo.append(nomeItem, descricaoItem, infoItem);
       linha.append(figura, resumo);
       linha.classList.toggle("item-chao-escolhido", Boolean(minha));
 
