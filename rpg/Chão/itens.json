@@ -10497,6 +10497,21 @@
       "reservado": null,
       "retirado": false,
       "marcacoes": []
+    },
+    {
+      "id": "79f08c48-ba79-49ea-9623-514ad5972b1a",
+      "tipo": "mochila",
+      "item": {
+        "nome": "3V G Paratus",
+        "descricao": "Valores provisórios: o mestre pode ajustar este modelo.",
+        "peso": 1,
+        "colunas": 5,
+        "linhas": 8,
+        "imagem": "imagens/mochilas/costas/3V G Paratus.png"
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
     }
   ]
 }
