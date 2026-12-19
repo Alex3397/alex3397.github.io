@@ -9608,6 +9608,10 @@
         {
           "id": "local-0d47dc748709c9cac1ba68d23752ad6c:9d1509fc-60c2-48dd-b8f7-a54be3d6dd5a",
           "nome": "Aurelia"
+        },
+        {
+          "id": "local-2b68cb369d30e36acd4414f8d06341cd:c7121b63-bc06-4f18-980b-a3ecbde5ef2f",
+          "nome": "Brock"
         }
       ]
     },
@@ -9639,6 +9643,10 @@
         {
           "id": "local-b260d597f7b4f4b1e021dec9434f4173:c66088d1-8c99-4a67-9d03-6f7605447b12",
           "nome": "Filipelson"
+        },
+        {
+          "id": "local-2b68cb369d30e36acd4414f8d06341cd:c7121b63-bc06-4f18-980b-a3ecbde5ef2f",
+          "nome": "Brock"
         }
       ]
     },
@@ -9675,6 +9683,10 @@
           "id": "remoto:ficha-amanita-274c45c70023a5a65ed58e0a49cb47e2.json:a6aad787-83eb-4c5f-81b6-4e1016517b5e",
           "nome": "AMANITA s. mycelium",
           "retrato": "imagens/personagens/amanita-bea5dd94239660052c441856589aea67b7c9b25ecc0745b26db81042c550421e.png"
+        },
+        {
+          "id": "local-2b68cb369d30e36acd4414f8d06341cd:c7121b63-bc06-4f18-980b-a3ecbde5ef2f",
+          "nome": "Brock"
         }
       ]
     },
@@ -9707,6 +9719,10 @@
         {
           "id": "local-0d47dc748709c9cac1ba68d23752ad6c:9d1509fc-60c2-48dd-b8f7-a54be3d6dd5a",
           "nome": "Aurelia"
+        },
+        {
+          "id": "local-2b68cb369d30e36acd4414f8d06341cd:c7121b63-bc06-4f18-980b-a3ecbde5ef2f",
+          "nome": "Brock"
         }
       ]
     },
@@ -9768,6 +9784,10 @@
         {
           "id": "local-b260d597f7b4f4b1e021dec9434f4173:c66088d1-8c99-4a67-9d03-6f7605447b12",
           "nome": "Filipelson"
+        },
+        {
+          "id": "local-2b68cb369d30e36acd4414f8d06341cd:c7121b63-bc06-4f18-980b-a3ecbde5ef2f",
+          "nome": "Brock"
         }
       ]
     },
@@ -9831,6 +9851,10 @@
         {
           "id": "local-0d47dc748709c9cac1ba68d23752ad6c:9d1509fc-60c2-48dd-b8f7-a54be3d6dd5a",
           "nome": "Aurelia"
+        },
+        {
+          "id": "local-2b68cb369d30e36acd4414f8d06341cd:c7121b63-bc06-4f18-980b-a3ecbde5ef2f",
+          "nome": "Brock"
         }
       ]
     },
@@ -9858,6 +9882,10 @@
         {
           "id": "local-b260d597f7b4f4b1e021dec9434f4173:c66088d1-8c99-4a67-9d03-6f7605447b12",
           "nome": "Filipelson"
+        },
+        {
+          "id": "local-2b68cb369d30e36acd4414f8d06341cd:c7121b63-bc06-4f18-980b-a3ecbde5ef2f",
+          "nome": "Brock"
         }
       ]
     },
@@ -9910,6 +9938,10 @@
         {
           "id": "local-b260d597f7b4f4b1e021dec9434f4173:c66088d1-8c99-4a67-9d03-6f7605447b12",
           "nome": "Filipelson"
+        },
+        {
+          "id": "local-2b68cb369d30e36acd4414f8d06341cd:c7121b63-bc06-4f18-980b-a3ecbde5ef2f",
+          "nome": "Brock"
         }
       ]
     },
@@ -9955,6 +9987,10 @@
         {
           "id": "local-0d47dc748709c9cac1ba68d23752ad6c:9d1509fc-60c2-48dd-b8f7-a54be3d6dd5a",
           "nome": "Aurelia"
+        },
+        {
+          "id": "local-2b68cb369d30e36acd4414f8d06341cd:c7121b63-bc06-4f18-980b-a3ecbde5ef2f",
+          "nome": "Brock"
         }
       ]
     },
@@ -10094,6 +10130,10 @@
         {
           "id": "local-b260d597f7b4f4b1e021dec9434f4173:c66088d1-8c99-4a67-9d03-6f7605447b12",
           "nome": "Filipelson"
+        },
+        {
+          "id": "local-2b68cb369d30e36acd4414f8d06341cd:c7121b63-bc06-4f18-980b-a3ecbde5ef2f",
+          "nome": "Brock"
         }
       ]
     },
@@ -10117,7 +10157,12 @@
       },
       "reservado": null,
       "retirado": false,
-      "marcacoes": []
+      "marcacoes": [
+        {
+          "id": "local-2b68cb369d30e36acd4414f8d06341cd:c7121b63-bc06-4f18-980b-a3ecbde5ef2f",
+          "nome": "Brock"
+        }
+      ]
     },
     {
       "id": "10d6d44a-6404-4f69-854d-bca8d47b0a50",
@@ -10133,7 +10178,12 @@
       },
       "reservado": null,
       "retirado": false,
-      "marcacoes": []
+      "marcacoes": [
+        {
+          "id": "local-2b68cb369d30e36acd4414f8d06341cd:c7121b63-bc06-4f18-980b-a3ecbde5ef2f",
+          "nome": "Brock"
+        }
+      ]
     },
     {
       "id": "848f4f55-3b19-4932-b93d-e0c9ab827f99",
@@ -10153,6 +10203,10 @@
         {
           "id": "local-b260d597f7b4f4b1e021dec9434f4173:c66088d1-8c99-4a67-9d03-6f7605447b12",
           "nome": "Filipelson"
+        },
+        {
+          "id": "local-2b68cb369d30e36acd4414f8d06341cd:c7121b63-bc06-4f18-980b-a3ecbde5ef2f",
+          "nome": "Brock"
         }
       ]
     },
@@ -10178,7 +10232,12 @@
       },
       "reservado": null,
       "retirado": false,
-      "marcacoes": []
+      "marcacoes": [
+        {
+          "id": "local-2b68cb369d30e36acd4414f8d06341cd:c7121b63-bc06-4f18-980b-a3ecbde5ef2f",
+          "nome": "Brock"
+        }
+      ]
     }
   ]
 }
