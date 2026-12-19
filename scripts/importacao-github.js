@@ -143,7 +143,7 @@ const importacaoGithub = (() => {
       <progress class="progresso-importacao-github" hidden></progress>
       <p class="menu-ficha-dialog-status" role="status" aria-live="polite" tabindex="0"></p>
       <div class="menu-ficha-dialog-acoes">
-        <button type="button" class="menu-ficha-dialog-cancelar">Agora não</button>
+        <button type="button" class="menu-ficha-dialog-cancelar" hidden>Fechar</button>
         <button type="submit" class="menu-ficha-dialog-confirmar">Importar</button>
       </div>
     </form>`;
@@ -173,8 +173,7 @@ const importacaoGithub = (() => {
       campo.hidden = false;
       confirmar.hidden = false;
       confirmar.disabled = false;
-      cancelar.disabled = false;
-      cancelar.textContent = "Agora não";
+      cancelar.hidden = true;
       descricao.textContent = "Para baixar todos os personagens e NPCs do GitHub ao abrir o aplicativo, informe seu token com permissão de leitura neste repositório. Ele fica salvo somente neste dispositivo.";
       status.textContent = mensagem;
       entrada.value = "";
@@ -189,7 +188,7 @@ const importacaoGithub = (() => {
       importando = true;
       campo.hidden = true;
       confirmar.hidden = true;
-      cancelar.disabled = true;
+      cancelar.hidden = true;
       progresso.hidden = false;
       progresso.removeAttribute("value");
       descricao.textContent = "Baixando os dados dos personagens do GitHub. Não feche o aplicativo até terminar.";
@@ -203,7 +202,7 @@ const importacaoGithub = (() => {
         sessao.setItem(chaveSessao, "1");
         descricao.textContent = "Importação concluída.";
         status.textContent = resumirTexto(resumo);
-        cancelar.textContent = "Fechar";
+        cancelar.hidden = false;
       } catch (erro) {
         if (erro.status === 401 || erro.status === 403) {
           try { localStorage.removeItem(chaveToken); } catch (falha) { /* o token inválido será substituído */ }
@@ -214,21 +213,19 @@ const importacaoGithub = (() => {
         }
         descricao.textContent = "Não foi possível concluir a importação.";
         status.textContent = `${erro.message} Os dados locais foram preservados.`;
-        cancelar.textContent = "Fechar";
+        cancelar.hidden = false;
       }
       progresso.hidden = true;
       importando = false;
-      cancelar.disabled = false;
     }
 
     cancelar.addEventListener("click", () => {
       if (importando) return;
-      sessao.setItem(chaveSessao, "1");
       dialogo.close();
     });
+    // Enquanto o token não for informado e a importação não terminar, a janela não pode ser dispensada.
     dialogo.addEventListener("cancel", (evento) => {
-      if (importando) evento.preventDefault();
-      else sessao.setItem(chaveSessao, "1");
+      if (importando || cancelar.hidden) evento.preventDefault();
     });
     formulario.addEventListener("submit", (evento) => {
       evento.preventDefault();
