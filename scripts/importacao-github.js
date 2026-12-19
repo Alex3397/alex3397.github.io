@@ -50,11 +50,10 @@ const importacaoGithub = (() => {
       })));
     }
 
-    async function importarArquivo(pasta, tipo, info, locais, resumo) {
+    async function importarArquivo(pasta, tipo, info, locais, resumo, obrigatorio) {
       const remoto = await baixarFicha(info);
-      const obrigatorio = marcador.obrigatorio(remoto);
       const origem = { pasta, arquivo: info.name };
-      const novo = { ...marcador.remover(remoto), origemRepositorio: origem };
+      const novo = { ...remoto, origemRepositorio: origem };
       const idPadrao = `remoto:${tipo}${info.name}`;
       const metaBase = { ativo: false, origem, sha: info.sha, fingerprint: await fingerprint(novo), confirmada: true };
       const alvos = locais.filter((local) => local.id === idPadrao || (local.dados && (
@@ -79,7 +78,8 @@ const importacaoGithub = (() => {
           continue;
         }
         await armazenamento.substituirVersaoRemota(alvo.id, alvo.dados, novo,
-          alvo.meta ? { ...alvo.meta, sha: info.sha, fingerprint: metaBase.fingerprint, bloqueado: false } : metaBase);
+          alvo.meta ? { ...alvo.meta, sha: info.sha, fingerprint: metaBase.fingerprint, bloqueado: false } : metaBase,
+          { apagarBackups: true });
         resumo.atualizadas += 1;
       }
     }
@@ -94,12 +94,13 @@ const importacaoGithub = (() => {
           listas.push(...(lista || []).filter((arquivo) => arquivo.type === "file" && arquivoValido(arquivo.name)
             && /^[a-f0-9]{40}$/i.test(arquivo.sha)).map((arquivo) => [pasta, tipo, arquivo]));
         }
+        const obrigatorio = await marcador.obrigatorio({ buscar, token });
         const locais = await fichasLocais();
         let feitas = 0;
         for (const [pasta, tipo, arquivo] of listas) {
           aoProgredir(feitas, listas.length);
           try {
-            await importarArquivo(pasta, tipo, arquivo, locais, resumo);
+            await importarArquivo(pasta, tipo, arquivo, locais, resumo, obrigatorio);
           } catch (erro) {
             resumo.erros.push(`${arquivo.name}: ${erro.message}`);
           }
@@ -143,7 +144,7 @@ const importacaoGithub = (() => {
       <progress class="progresso-importacao-github" hidden></progress>
       <p class="menu-ficha-dialog-status" role="status" aria-live="polite" tabindex="0"></p>
       <div class="menu-ficha-dialog-acoes">
-        <button type="button" class="menu-ficha-dialog-cancelar">Agora não</button>
+        <button type="button" class="menu-ficha-dialog-cancelar" hidden>Fechar</button>
         <button type="submit" class="menu-ficha-dialog-confirmar">Importar</button>
       </div>
     </form>`;
@@ -173,8 +174,7 @@ const importacaoGithub = (() => {
       campo.hidden = false;
       confirmar.hidden = false;
       confirmar.disabled = false;
-      cancelar.disabled = false;
-      cancelar.textContent = "Agora não";
+      cancelar.hidden = true;
       descricao.textContent = "Para baixar todos os personagens e NPCs do GitHub ao abrir o aplicativo, informe seu token com permissão de leitura neste repositório. Ele fica salvo somente neste dispositivo.";
       status.textContent = mensagem;
       entrada.value = "";
@@ -189,7 +189,7 @@ const importacaoGithub = (() => {
       importando = true;
       campo.hidden = true;
       confirmar.hidden = true;
-      cancelar.disabled = true;
+      cancelar.hidden = true;
       progresso.hidden = false;
       progresso.removeAttribute("value");
       descricao.textContent = "Baixando os dados dos personagens do GitHub. Não feche o aplicativo até terminar.";
@@ -203,7 +203,7 @@ const importacaoGithub = (() => {
         sessao.setItem(chaveSessao, "1");
         descricao.textContent = "Importação concluída.";
         status.textContent = resumirTexto(resumo);
-        cancelar.textContent = "Fechar";
+        cancelar.hidden = false;
       } catch (erro) {
         if (erro.status === 401 || erro.status === 403) {
           try { localStorage.removeItem(chaveToken); } catch (falha) { /* o token inválido será substituído */ }
@@ -214,21 +214,19 @@ const importacaoGithub = (() => {
         }
         descricao.textContent = "Não foi possível concluir a importação.";
         status.textContent = `${erro.message} Os dados locais foram preservados.`;
-        cancelar.textContent = "Fechar";
+        cancelar.hidden = false;
       }
       progresso.hidden = true;
       importando = false;
-      cancelar.disabled = false;
     }
 
     cancelar.addEventListener("click", () => {
       if (importando) return;
-      sessao.setItem(chaveSessao, "1");
       dialogo.close();
     });
+    // Enquanto o token não for informado e a importação não terminar, a janela não pode ser dispensada.
     dialogo.addEventListener("cancel", (evento) => {
-      if (importando) evento.preventDefault();
-      else sessao.setItem(chaveSessao, "1");
+      if (importando || cancelar.hidden) evento.preventDefault();
     });
     formulario.addEventListener("submit", (evento) => {
       evento.preventDefault();

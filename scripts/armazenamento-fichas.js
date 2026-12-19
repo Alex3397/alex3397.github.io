@@ -132,7 +132,7 @@ const armazenamentoFichas = (() => {
       });
       return novoHistorico;
     },
-    substituirVersaoRemota(id, anterior, dados, metadados) {
+    substituirVersaoRemota(id, anterior, dados, metadados, { apagarBackups = false } = {}) {
       return executar(["fichas", "personagens"], "readwrite", (tx) => {
         const fichas = tx.objectStore("fichas");
         const atual = fichas.get(id);
@@ -149,9 +149,13 @@ const armazenamentoFichas = (() => {
               tx.abort();
               return;
             }
-            fichas.put([...(historico.result || []), {
-              data: new Date().toISOString(), ficha: anterior, motivo: "antes da importação do GitHub"
-            }], `backups-progressao:${id}`);
+            if (apagarBackups) {
+              fichas.delete(`backups-progressao:${id}`);
+            } else {
+              fichas.put([...(historico.result || []), {
+                data: new Date().toISOString(), ficha: anterior, motivo: "antes da importação do GitHub"
+              }], `backups-progressao:${id}`);
+            }
             fichas.put(dados, id);
             fichas.put(metadados, `sincronizacao:${id}`);
             fichas.delete(`nivel-manual:${id}`);
