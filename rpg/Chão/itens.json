@@ -9579,6 +9579,176 @@
           "retrato": "imagens/personagens/amena-coracao-55007c495c79d44d857e5d7ad9d8f7f50f7f20bd3cfc58517abf127f3f3369de.png"
         }
       ]
+    },
+    {
+      "id": "8ca12e78-fbce-4b6e-842e-00b50a72fddc",
+      "tipo": "armadura",
+      "item": {
+        "nome": "Diamond Age NeoSteel High Cut helmet (Orange Stains)",
+        "descricao": "Classe máxima de Tarkov: 4. Proteção: Head top, Nape.",
+        "categoria": "Armadura normal",
+        "slot": "cabeca",
+        "categoriaPeso": "normal",
+        "bonusPericias": 0,
+        "equipada": false,
+        "reducaoDano": 20,
+        "caracteristicas": [],
+        "penalidades": [
+          "Tarkov (informativo): giro -1%",
+          "Tarkov (informativo): ergonomia -1%"
+        ],
+        "peso": 1.2,
+        "largura": 2,
+        "altura": 2,
+        "imagem": "imagens/armadura/capacetes/Capacete (14).png"
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "0e8734d5-7ec2-4562-883c-7271a035189e",
+      "tipo": "armadura",
+      "item": {
+        "nome": "Diamond Age NeoSteel High Cut helmet (Orange Stains)",
+        "descricao": "Classe máxima de Tarkov: 4. Proteção: Head top, Nape.",
+        "categoria": "Armadura normal",
+        "slot": "cabeca",
+        "categoriaPeso": "normal",
+        "bonusPericias": 0,
+        "equipada": false,
+        "reducaoDano": 20,
+        "caracteristicas": [],
+        "penalidades": [
+          "Tarkov (informativo): giro -1%",
+          "Tarkov (informativo): ergonomia -1%"
+        ],
+        "peso": 1.2,
+        "largura": 2,
+        "altura": 2,
+        "imagem": "imagens/armadura/capacetes/Capacete (14).png"
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "178dffea-334e-48d5-9937-db170bd13355",
+      "tipo": "armadura",
+      "item": {
+        "nome": "Diamond Age NeoSteel High Cut helmet (Orange Stains)",
+        "descricao": "Classe máxima de Tarkov: 4. Proteção: Head top, Nape.",
+        "categoria": "Armadura normal",
+        "slot": "cabeca",
+        "categoriaPeso": "normal",
+        "bonusPericias": 0,
+        "equipada": false,
+        "reducaoDano": 20,
+        "caracteristicas": [],
+        "penalidades": [
+          "Tarkov (informativo): giro -1%",
+          "Tarkov (informativo): ergonomia -1%"
+        ],
+        "peso": 1.2,
+        "largura": 2,
+        "altura": 2,
+        "imagem": "imagens/armadura/capacetes/Capacete (14).png"
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "cdb8fcbb-421c-42d1-a83e-ccf6c0d6cdb2",
+      "tipo": "armadura",
+      "item": {
+        "nome": "Pesada",
+        "descricao": "Valores provisórios: o mestre pode ajustar este modelo.",
+        "categoria": "Armadura pesada",
+        "slot": "pernas",
+        "categoriaPeso": "pesada",
+        "bonusPericias": 0,
+        "equipada": false,
+        "reducaoDano": 30,
+        "caracteristicas": [],
+        "penalidades": [],
+        "peso": 5,
+        "largura": 2,
+        "altura": 3,
+        "imagem": "imagens/armadura/pernas/Pesada.png"
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "47d2f443-9096-4ad0-ad2e-ad48ed78c3c4",
+      "tipo": "armadura",
+      "item": {
+        "nome": "Ocultista Leve",
+        "descricao": "Valores provisórios: o mestre pode ajustar este modelo.",
+        "categoria": "Armadura leve",
+        "slot": "pernas",
+        "categoriaPeso": "leve",
+        "bonusPericias": 3,
+        "equipada": false,
+        "reducaoDano": 10,
+        "caracteristicas": [],
+        "penalidades": [],
+        "peso": 2,
+        "largura": 2,
+        "altura": 3,
+        "imagem": "imagens/armadura/pernas/Ocultista Leve.png"
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "82a648c1-c243-41a5-8601-fe968d2e6f86",
+      "tipo": "armadura",
+      "item": {
+        "nome": "Normal",
+        "descricao": "Valores provisórios: o mestre pode ajustar este modelo.",
+        "categoria": "Armadura normal",
+        "slot": "pernas",
+        "categoriaPeso": "normal",
+        "bonusPericias": 0,
+        "equipada": false,
+        "reducaoDano": 25,
+        "caracteristicas": [],
+        "penalidades": [],
+        "peso": 3,
+        "largura": 2,
+        "altura": 3,
+        "imagem": "imagens/armadura/pernas/Normal.png"
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "020d8e9d-4748-499a-8b19-cfff384d5fa8",
+      "tipo": "armadura",
+      "item": {
+        "nome": "Normal",
+        "descricao": "Valores provisórios: o mestre pode ajustar este modelo.",
+        "categoria": "Armadura normal",
+        "slot": "pernas",
+        "categoriaPeso": "normal",
+        "bonusPericias": 0,
+        "equipada": false,
+        "reducaoDano": 25,
+        "caracteristicas": [],
+        "penalidades": [],
+        "peso": 3,
+        "largura": 2,
+        "altura": 3,
+        "imagem": "imagens/armadura/pernas/Normal.png"
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
     }
   ]
 }
