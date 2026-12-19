@@ -9,7 +9,7 @@
   },
   "atributos": {
     "fisico": "8",
-    "mente": "8",
+    "mente": "10",
     "emocao": "8"
   },
   "pericias": {
@@ -37,8 +37,8 @@
   "recursos": {
     "vida-atual": "42",
     "vida-maxima": "42",
-    "determinacao-atual": "55",
-    "determinacao-maxima": "60",
+    "determinacao-atual": "81",
+    "determinacao-maxima": "86",
     "defesa": "25"
   },
   "dataLados": {
@@ -62,12 +62,13 @@
     "pontaria": 6,
     "sobrevivencia": 10,
     "vigor": 10,
-    "fisico": 10,
+    "fisico": 8,
     "mente": 10,
-    "emocao": 10
+    "emocao": 8
   },
   "habilidades": [
     {
+      "custo": "2 PD",
       "detalhes": {
         "nome": "Infusão de Ervas",
         "custo": 2,
@@ -96,10 +97,10 @@
         }
       },
       "nome": "Infusão de Ervas",
-      "custo": "2 PD",
       "descricao": "Prepara uma decoção com ervas para curar ferimentos ou remover condições negativas"
     },
     {
+      "custo": "1 PD",
       "detalhes": {
         "nome": "Sombrinha Escarlate",
         "custo": 1,
@@ -128,10 +129,10 @@
         }
       },
       "nome": "Sombrinha Escarlate",
-      "custo": "1 PD",
       "descricao": "Abre seu guarda-chuva como um escudo reduzindo dano ou protegendo contra efeitos climáticos e maldições"
     },
     {
+      "custo": "2 PD",
       "detalhes": {
         "nome": "Esporos Soníferos",
         "custo": 2,
@@ -160,10 +161,10 @@
         }
       },
       "nome": "Esporos Soníferos",
-      "custo": "2 PD",
       "descricao": "Solta esporos de fungos em uma área à curta distância, os próximos ficam tontos, envenenados e adormecem. Falham nos testes de resistência"
     },
     {
+      "custo": "3 PD",
       "detalhes": {
         "nome": "Circulo de Raízes",
         "custo": 3,
@@ -192,7 +193,6 @@
         }
       },
       "nome": "Circulo de Raízes",
-      "custo": "3 PD",
       "descricao": "Desenha um sigilo no solo fazendo as raízes e vinhas brotarem. Prende e estrangula inimigos enquanto o ritual estiver ativo"
     }
   ],
@@ -223,7 +223,16 @@
   },
   "inventario": {
     "mochila": null,
-    "rig": null
+    "rig": null,
+    "bolsos": {
+      "nome": "Bolsos",
+      "descricao": "Espaço das roupas.",
+      "peso": 0,
+      "colunas": 2,
+      "linhas": 2,
+      "equipado": true,
+      "itens": []
+    }
   },
   "furtividadeGuardados": [],
   "assimilacoes": {
