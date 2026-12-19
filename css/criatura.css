@@ -484,3 +484,8 @@ body:not(.modo-edicao-criatura) .ficha-criatura .cartao-ficha :is(.acionar-dado-
   padding-inline: 0;
   field-sizing: content;
 }
+
+.ficha-moldura.ficha-criatura {
+  width: 100%;
+  max-width: none;
+}
