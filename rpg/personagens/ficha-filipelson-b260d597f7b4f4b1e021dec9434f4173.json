@@ -306,8 +306,8 @@
         "bonusDano": 0,
         "bonusCura": 0,
         "efeito": "Vai ter que buscar um suco ou de coca cola (Faz o L)",
-        "duracao": "Tempo de ",
-        "persistente": false,
+        "duracao": "Tempo de ida e volta até a cozinha",
+        "persistente": true,
         "bonusPericia": {
           "nome": "",
           "bonus": 0
