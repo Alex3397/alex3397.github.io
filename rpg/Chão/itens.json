@@ -9888,8 +9888,11 @@
         "altura": 2,
         "imagem": "imagens/itens/catalogo/recurso-173451f721dfe3d65f9b71c6462a59723e606421b30d6f346624a3b7a7d0b4d9.jpg"
       },
-      "reservado": null,
-      "retirado": false,
+      "reservado": {
+        "id": "local-0d47dc748709c9cac1ba68d23752ad6c:9d1509fc-60c2-48dd-b8f7-a54be3d6dd5a",
+        "nome": "Aurelia"
+      },
+      "retirado": true,
       "marcacoes": [
         {
           "id": "local-0d47dc748709c9cac1ba68d23752ad6c:9d1509fc-60c2-48dd-b8f7-a54be3d6dd5a",
