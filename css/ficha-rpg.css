@@ -1970,7 +1970,7 @@
 }
 
 .ficha-pagina .atributo:has([name="mente"]),
-.ficha-pagina .pericia:has([name="bruxaria"], [name="disciplina"], [name="inspecionar"], [name="medicina"], [name="metalurgia"], [name="percepcao"]) {
+.ficha-pagina .pericia:has([name="bruxaria"], [name="disciplina"], [name="inspecionar"], [name="medicina"], [name="oficio"], [name="percepcao"]) {
   --brilho-caracteristica: #78dcff;
 }
 

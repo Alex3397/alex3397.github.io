@@ -120,7 +120,7 @@ test("classifica sanidade em um ponto e zero sem alterar a validação de recurs
 const atributos = { fisico: "2", mente: "2", emocao: "2" };
 const nomesPericias = [
   "acrobacia", "animais", "aptidao", "atletismo", "bruxaria", "carisma", "crime", "disciplina", "enganacao", "furtividade",
-  "inspecionar", "intimidar", "intuicao", "luta", "medicina", "metalurgia", "percepcao", "pontaria", "sobrevivencia", "vigor"
+  "inspecionar", "intimidar", "intuicao", "luta", "medicina", "oficio", "percepcao", "pontaria", "sobrevivencia", "vigor"
 ];
 const pericias = Object.fromEntries(nomesPericias.map((nome) => [nome, "2"]));
 

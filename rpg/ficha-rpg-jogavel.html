@@ -299,7 +299,7 @@
     // Os nomes também definem as chaves persistidas; mudanças exigem compatibilidade com fichas antigas e a ficha editável.
     const pericias = {
       esquerdo: ["Acrobacia", "Animais", "Aptidão", "Atletismo", "Bruxaria", "Carisma", "Crime", "Disciplina", "Enganação", "Furtividade"],
-      direito: ["Inspecionar", "Intimidar", "Intuição", "Luta", "Medicina", "Metalurgia", "Percepção", "Pontaria", "Sobrevivência", "Vigor"]
+      direito: ["Inspecionar", "Intimidar", "Intuição", "Luta", "Medicina", "Ofício", "Percepção", "Pontaria", "Sobrevivência", "Vigor"]
     };
 
     let dadosAssimilacao = () => ({});
@@ -1237,7 +1237,9 @@
       try {
         const nivelManual = await armazenamentoFichas.ler(`nivel-manual:${chaveBanco}`);
         if (atual !== verificacaoNivel || nivelManual === Number(nivelPersonagem.value)) return;
-        const dados = await repositorioFichas.ler(origem.pasta, origem.arquivo, undefined, { exigirAtual: true });
+        const dados = armazenamentoFichas.migrarPericiaOficio(
+          await repositorioFichas.ler(origem.pasta, origem.arquivo, undefined, { exigirAtual: true })
+        );
         if (atual !== verificacaoNivel) return;
         await atualizarNivelRepositorio(dados, atual);
       } catch (erro) {
@@ -1284,6 +1286,7 @@
         const dadosRemotos = await repositorioFichas.ler(pastaPersonagem, arquivoPersonagem, () => {
           mostrarStatusFicha("Conexão direta indisponível; tentando pela API do GitHub.");
         });
+        armazenamentoFichas.migrarPericiaOficio(dadosRemotos);
         if (!validarDadosFicha(dadosRemotos)) {
           throw new Error("A ficha do repositório não corresponde ao formato esperado.");
         }
@@ -1291,7 +1294,7 @@
         let dadosParaPreencher = dadosRemotos;
         const fichaLocal = localStorage.getItem(chaveFicha);
         if (fichaLocal) {
-          const dadosLocais = JSON.parse(fichaLocal);
+          const dadosLocais = armazenamentoFichas.migrarPericiaOficio(JSON.parse(fichaLocal));
           if (!validarDadosFicha(dadosLocais)) {
             throw new Error("Os dados salvos localmente para este personagem são inválidos.");
           }

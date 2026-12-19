@@ -249,7 +249,7 @@
     // Os nomes também definem as chaves persistidas; mudanças exigem compatibilidade com fichas antigas e a ficha jogável.
     const pericias = {
       esquerdo: ["Acrobacia", "Animais", "Aptidão", "Atletismo", "Bruxaria", "Carisma", "Crime", "Disciplina", "Enganação", "Furtividade"],
-      direito: ["Inspecionar", "Intimidar", "Intuição", "Luta", "Medicina", "Metalurgia", "Percepção", "Pontaria", "Sobrevivência", "Vigor"]
+      direito: ["Inspecionar", "Intimidar", "Intuição", "Luta", "Medicina", "Ofício", "Percepção", "Pontaria", "Sobrevivência", "Vigor"]
     };
 
     function atualizarValorDado(input) {
@@ -738,6 +738,7 @@
         // Migra o rascunho legado somente após gravá-lo no IndexedDB, preservando-o se a gravação falhar.
         const fichaAntiga = dados ? null : localStorage.getItem(chaveFicha);
         if (fichaAntiga) dados = JSON.parse(fichaAntiga);
+        if (dados) dados = armazenamentoFichas.migrarPericiaOficio(dados);
         if (!dados) {
           await progressao.preparar(coletarDadosFicha());
           progressao.inicializarRecursos();

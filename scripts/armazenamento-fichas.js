@@ -9,6 +9,18 @@ const armazenamentoFichas = (() => {
     ...(dados.tipoFicha === "npc" || dados.origemRepositorio?.pasta === "NPCs" || id.startsWith("remoto:npc:")
       ? { npc: true } : {})
   });
+  function migrarPericiaOficio(dados) {
+    if (!dados || typeof dados !== "object") return dados;
+    if (dados.pericias?.metalurgia !== undefined) {
+      if (dados.pericias.oficio === undefined) dados.pericias.oficio = dados.pericias.metalurgia;
+      delete dados.pericias.metalurgia;
+    }
+    if (dados.dataLados?.metalurgia !== undefined) {
+      if (dados.dataLados.oficio === undefined) dados.dataLados.oficio = dados.dataLados.metalurgia;
+      delete dados.dataLados.metalurgia;
+    }
+    return dados;
+  }
 
   function abrir() {
     if (!abertura) {
@@ -48,6 +60,7 @@ const armazenamentoFichas = (() => {
   }
 
   return {
+    migrarPericiaOficio,
     ler(id) {
       return executar(["fichas"], "readonly", (tx) => {
         const fichas = tx.objectStore("fichas");
@@ -59,7 +72,7 @@ const armazenamentoFichas = (() => {
           };
         }
         return pedido;
-      });
+      }).then(migrarPericiaOficio);
     },
     listar() {
       return executar(["personagens"], "readonly", (tx) => tx.objectStore("personagens").getAll());

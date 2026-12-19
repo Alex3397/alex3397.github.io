@@ -15,7 +15,7 @@ Cada passo soma +2 ao valor (2 → 4 → … → 20). Um passo gasto é `(valor 
 
 ## Perícias
 
-Acrobacia, Animais, Aptidão, Atletismo, Bruxaria, Carisma, Crime, Disciplina, Enganação, Furtividade, Inspecionar, Intimidar, Intuição, Luta, Medicina, Metalurgia, Percepção, Pontaria, Sobrevivência e Vigor.
+Acrobacia, Animais, Aptidão, Atletismo, Bruxaria, Carisma, Crime, Disciplina, Enganação, Furtividade, Inspecionar, Intimidar, Intuição, Luta, Medicina, Ofício, Percepção, Pontaria, Sobrevivência e Vigor.
 
 ## Exemplo (nível 1)
 
