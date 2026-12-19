@@ -36,7 +36,7 @@
   "recursos": {
     "vida-atual": "24",
     "vida-maxima": "24",
-    "determinacao-atual": "26",
+    "determinacao-atual": "21",
     "determinacao-maxima": "34",
     "defesa": "55"
   },
@@ -165,6 +165,7 @@
         },
         "persistente": true
       },
+      "ativa": true,
       "nome": "Metamorfose Fúngica",
       "descricao": "Se funde aos esporos presentes no chão, se permitindo mover através do chão."
     },
