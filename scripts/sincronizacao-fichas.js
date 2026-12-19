@@ -529,11 +529,11 @@ const sincronizacaoFichas = (() => {
             data: new Date().toISOString(), local: dados, remoto: remoto.dados, sha: remoto.sha
           });
           const motivo = meta.sha && meta.fingerprint ? "alterada" : "sem-referencia";
-          // Com o marcador no GitHub, a versão remota é obrigatória e dispensa a decisão do usuário.
-          const decisao = marcador?.obrigatorio(remoto.dados) ? "importar" : await escolher({ id, origem: meta.origem, local: dados, remoto: remoto.dados, motivo });
+          // Com o marcador ativo no GitHub (rpg/usar-dados-github.json), a versão remota é obrigatória e dispensa a decisão do usuário.
+          const decisao = marcador && await marcador.obrigatorio({ buscar, token }) ? "importar" : await escolher({ id, origem: meta.origem, local: dados, remoto: remoto.dados, motivo });
           if (decisao === "importar") {
             await substituir(id, async () => {
-              const copia = { ...(marcador ? marcador.remover(remoto.dados) : remoto.dados), retrato: await baixarRetrato(remoto.dados.retrato), origemRepositorio: meta.origem };
+              const copia = { ...remoto.dados, retrato: await baixarRetrato(remoto.dados.retrato), origemRepositorio: meta.origem };
               if (!validar(copia)) throw new Error("A ficha remota é inválida; nenhuma versão foi substituída.");
               const ultima = await metadadosArquivo(arquivo);
               if (!ultima || ultima.type !== "file" || ultima.sha !== remoto.sha) {
@@ -549,7 +549,7 @@ const sincronizacaoFichas = (() => {
             return;
           }
           if (decisao === "remoto") {
-            const copia = { ...(marcador ? marcador.remover(remoto.dados) : remoto.dados), retrato: await baixarRetrato(remoto.dados.retrato), origemRepositorio: meta.origem };
+            const copia = { ...remoto.dados, retrato: await baixarRetrato(remoto.dados.retrato), origemRepositorio: meta.origem };
             const novoId = armazenamento.novoId();
             await armazenamento.escolherVersaoRemota(id, novoId, copia, {
               ativo: true, origem: meta.origem, sha: remoto.sha,

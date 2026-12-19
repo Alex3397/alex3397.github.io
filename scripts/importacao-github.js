@@ -50,11 +50,10 @@ const importacaoGithub = (() => {
       })));
     }
 
-    async function importarArquivo(pasta, tipo, info, locais, resumo) {
+    async function importarArquivo(pasta, tipo, info, locais, resumo, obrigatorio) {
       const remoto = await baixarFicha(info);
-      const obrigatorio = marcador.obrigatorio(remoto);
       const origem = { pasta, arquivo: info.name };
-      const novo = { ...marcador.remover(remoto), origemRepositorio: origem };
+      const novo = { ...remoto, origemRepositorio: origem };
       const idPadrao = `remoto:${tipo}${info.name}`;
       const metaBase = { ativo: false, origem, sha: info.sha, fingerprint: await fingerprint(novo), confirmada: true };
       const alvos = locais.filter((local) => local.id === idPadrao || (local.dados && (
@@ -94,12 +93,13 @@ const importacaoGithub = (() => {
           listas.push(...(lista || []).filter((arquivo) => arquivo.type === "file" && arquivoValido(arquivo.name)
             && /^[a-f0-9]{40}$/i.test(arquivo.sha)).map((arquivo) => [pasta, tipo, arquivo]));
         }
+        const obrigatorio = await marcador.obrigatorio({ buscar, token });
         const locais = await fichasLocais();
         let feitas = 0;
         for (const [pasta, tipo, arquivo] of listas) {
           aoProgredir(feitas, listas.length);
           try {
-            await importarArquivo(pasta, tipo, arquivo, locais, resumo);
+            await importarArquivo(pasta, tipo, arquivo, locais, resumo, obrigatorio);
           } catch (erro) {
             resumo.erros.push(`${arquivo.name}: ${erro.message}`);
           }

@@ -10,7 +10,7 @@ const ficha = (nome, extra = {}) => ({ schemaVersion: 1, identificacao: { nome, 
 const arquivo = "ficha-maya-0123456789abcdef0123456789abcdef.json";
 const sha = "a".repeat(40);
 
-function ambiente(remoto, locais = {}) {
+function ambiente(remoto, locais = {}, obrigatorio = false) {
   const dados = new Map(Object.entries(locais));
   const lista = new Set(Object.keys(locais).filter((id) => !id.startsWith("sincronizacao:")));
   const armazenamento = {
@@ -25,6 +25,7 @@ function ambiente(remoto, locais = {}) {
   };
   const buscar = async (url) => {
     const resposta = (corpo, status = 200) => ({ ok: status < 400, status, json: async () => corpo });
+    if (url.includes("usar-dados-github.json")) return resposta({ usarDadosGithub: obrigatorio });
     if (url.includes("/contents/rpg/personagens")) return resposta([{ type: "file", name: arquivo, sha }]);
     if (url.includes("/contents/rpg/npcs")) return resposta(null, 404);
     if (url.includes(`/git/blobs/${sha}`)) {
@@ -35,17 +36,16 @@ function ambiente(remoto, locais = {}) {
   return { dados, motor: importacao.criar({ armazenamento, buscar, token: () => "t", locks: null, marcador }) };
 }
 
-test("baixa fichas novas do GitHub sem o marcador", async () => {
-  const { dados, motor } = ambiente(ficha("Maya", { [marcador.campo]: true }));
+test("baixa fichas novas do GitHub", async () => {
+  const { dados, motor } = ambiente(ficha("Maya"));
   const resumo = await motor.importarTudo();
   assert.equal(resumo.novas, 1);
   const salva = dados.get(`remoto:${arquivo}`);
   assert.equal(salva.identificacao.nome, "Maya");
-  assert.equal(marcador.campo in salva, false);
   assert.equal(dados.get(`sincronizacao:remoto:${arquivo}`).sha, sha);
 });
 
-test("preserva alterações locais, exceto quando o GitHub marca os dados como obrigatórios", async () => {
+test("preserva alterações locais, exceto quando o JSON do GitHub marca os dados como obrigatórios", async () => {
   const id = `remoto:${arquivo}`;
   const local = ficha("Maya local", { origemRepositorio: { pasta: "Personagens", arquivo } });
   let ambienteTeste = ambiente(ficha("Maya"), { [id]: local });
@@ -53,7 +53,7 @@ test("preserva alterações locais, exceto quando o GitHub marca os dados como o
   assert.deepEqual(resumo.mantidas, ["Maya"]);
   assert.equal(ambienteTeste.dados.get(id).identificacao.nome, "Maya local");
 
-  ambienteTeste = ambiente(ficha("Maya", { [marcador.campo]: true }), { [id]: local });
+  ambienteTeste = ambiente(ficha("Maya"), { [id]: local }, true);
   resumo = await ambienteTeste.motor.importarTudo();
   assert.equal(resumo.atualizadas, 1);
   assert.equal(ambienteTeste.dados.get(id).identificacao.nome, "Maya");
