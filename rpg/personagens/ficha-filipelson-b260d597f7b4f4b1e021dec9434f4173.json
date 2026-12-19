@@ -318,36 +318,7 @@
         }
       }
     ],
-    "armaduras": [
-      {
-        "nome": "",
-        "descricao": "",
-        "categoria": "",
-        "slot": "tronco",
-        "categoriaPeso": "normal",
-        "bonusPericias": 0,
-        "reducaoDano": 0,
-        "caracteristicas": [],
-        "penalidades": [],
-        "peso": 0,
-        "largura": 1,
-        "altura": 1
-      },
-      {
-        "nome": "",
-        "descricao": "",
-        "categoria": "",
-        "slot": "tronco",
-        "categoriaPeso": "normal",
-        "bonusPericias": 0,
-        "reducaoDano": 0,
-        "caracteristicas": [],
-        "penalidades": [],
-        "peso": 0,
-        "largura": 1,
-        "altura": 1
-      }
-    ],
+    "armaduras": [],
     "armaduraEquipada": null,
     "defesaSemArmadura": "",
     "armadurasEquipadas": {
