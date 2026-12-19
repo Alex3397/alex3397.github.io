@@ -470,3 +470,17 @@ body:not(.modo-edicao-criatura) .ficha-criatura .cartao-ficha :is(.acionar-dado-
 .ficha-criatura .barra-acoes-ficha .status-ficha:empty {
   display: none;
 }
+
+/* Vida de três dígitos não cabia nos 64px fixos da ficha; os campos passam a acompanhar o conteúdo. */
+.ficha-pagina .ficha-criatura .recurso-vida .valores-recurso {
+  width: max-content;
+  min-width: 0;
+}
+
+.ficha-pagina .ficha-criatura .recurso-vida .valores-recurso > .valor-recurso {
+  width: 4ch;
+  min-width: 4ch;
+  flex: 0 0 auto;
+  padding-inline: 0;
+  field-sizing: content;
+}
