@@ -2068,10 +2068,81 @@
   position: absolute;
   z-index: -1;
   inset: -3px;
-  background: linear-gradient(135deg, rgba(var(--tema-principal, 75, 235, 230), 0.65), rgba(var(--tema-secundario, 75, 235, 230), 0.65));
-  filter: blur(12px);
+  background: linear-gradient(135deg, rgba(var(--tema-principal, 75, 235, 230), 1), rgba(var(--tema-secundario, 75, 235, 230), 1));
+  box-shadow: 0 0 10px 3px rgba(var(--tema-principal, 75, 235, 230), 0.9), 0 0 24px 8px rgba(var(--tema-secundario, 75, 235, 230), 0.7);
+  filter: blur(8px);
   content: "";
   pointer-events: none;
+  animation: pulso-habilidade 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes pulso-habilidade {
+  from { opacity: 0.85; inset: -3px; }
+  to { opacity: 1; inset: -6px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ficha-jogavel :is(.pericia, .atributo).bonus-habilidade-destacado::before { animation: none; }
+}
+
+.efeito-critico {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.efeito-critico path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+}
+
+.efeito-critico .rachadura-brilho {
+  filter: blur(3px) drop-shadow(0 0 8px var(--cor-critico));
+  animation: rachar 1.8s ease-out forwards;
+}
+
+.efeito-critico .rachadura-nucleo {
+  animation: rachar 1.8s ease-out forwards;
+}
+
+.efeito-critico .raio-brilho {
+  filter: blur(2px) drop-shadow(0 0 10px var(--cor-critico));
+  animation: raio 0.9s ease-out forwards;
+}
+
+.efeito-critico .raio-nucleo {
+  animation: raio 0.9s ease-out forwards;
+}
+
+@keyframes rachar {
+  0% { opacity: 1; stroke-dashoffset: 1; }
+  25% { opacity: 1; stroke-dashoffset: 0; }
+  75% { opacity: 1; stroke-dashoffset: 0; }
+  100% { opacity: 0; stroke-dashoffset: 0; }
+}
+
+@keyframes raio {
+  0% { opacity: 1; stroke-dashoffset: 1; }
+  20% { opacity: 1; stroke-dashoffset: 0; }
+  35% { opacity: 0.2; stroke-dashoffset: 0; }
+  50% { opacity: 1; stroke-dashoffset: 0; }
+  100% { opacity: 0; stroke-dashoffset: 0; }
+}
+
+.tela-tremendo {
+  animation: tremer-tela 0.6s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+@keyframes tremer-tela {
+  10%, 90% { transform: translate(-2px, 1px); }
+  20%, 80% { transform: translate(5px, -3px); }
+  30%, 50%, 70% { transform: translate(-9px, 4px); }
+  40%, 60% { transform: translate(9px, -4px); }
 }
 
 .ficha-jogavel .dado-selecionado .dado-valor {
@@ -3662,6 +3733,8 @@
   .area-animacao-dados canvas.dado-critico-cura {
     animation: none;
   }
+
+  .efeito-critico path { animation-duration: 0.01s !important; }
 }
 
 .alternar-animacao-dados {
