@@ -38,7 +38,7 @@
     "vida-maxima": "48",
     "determinacao-atual": "62",
     "determinacao-maxima": "62",
-    "defesa": "0"
+    "defesa": "15"
   },
   "dataLados": {
     "acrobacia": 4,
@@ -257,9 +257,33 @@
         "ativo": true
       }
     ],
-    "armaduras": [],
+    "armaduras": [
+      {
+        "nome": "DevTac Ronin ballistic helmet (Prototype)",
+        "descricao": "Classe máxima de Tarkov: 3. Proteção: Nape, Head top, Ears, Eyes, Jaws.",
+        "categoria": "Armadura normal",
+        "slot": "cabeca",
+        "categoriaPeso": "normal",
+        "bonusPericias": 0,
+        "equipada": false,
+        "reducaoDano": 15,
+        "caracteristicas": [],
+        "penalidades": [
+          "Tarkov (informativo): ergonomia -1%"
+        ],
+        "peso": 1.382,
+        "largura": 2,
+        "altura": 2,
+        "imagem": "imagens/armadura/capacetes/Capacete (17).png"
+      }
+    ],
     "armaduraEquipada": null,
-    "defesaSemArmadura": "0"
+    "defesaSemArmadura": "0",
+    "armadurasEquipadas": {
+      "cabeca": 0,
+      "tronco": null,
+      "pernas": null
+    }
   },
   "inventario": {
     "mochila": {
@@ -286,7 +310,8 @@
       "a1f880c6-8476-4599-bf58-ae9ebcbe0b36",
       "118fd81d-3c88-4f01-8c42-27a95a5ff53e",
       "79f08c48-ba79-49ea-9623-514ad5972b1a",
-      "deaaefa9-676a-4c6c-abcc-aafc6a470fc7"
+      "deaaefa9-676a-4c6c-abcc-aafc6a470fc7",
+      "fef7cc40-24eb-40d7-a028-dafbcccf2288"
     ]
   },
   "furtividadeGuardados": [],
