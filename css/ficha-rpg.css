@@ -2067,11 +2067,36 @@
 .ficha-jogavel :is(.pericia, .atributo).bonus-habilidade-destacado::before {
   position: absolute;
   z-index: -1;
-  inset: -3px;
-  background: linear-gradient(135deg, rgba(var(--tema-principal, 75, 235, 230), 0.65), rgba(var(--tema-secundario, 75, 235, 230), 0.65));
-  filter: blur(12px);
+  inset: -4px -8px;
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  border-radius: 12px;
+  background:
+    radial-gradient(ellipse at 50% 50%, rgba(255, 255, 255, 0.28), transparent 70%),
+    linear-gradient(135deg, rgba(var(--tema-principal, 75, 235, 230), 0.4), rgba(var(--tema-secundario, 75, 235, 230), 0.4));
+  box-shadow:
+    inset 0 0 14px rgba(255, 255, 255, 0.45),
+    inset 0 0 28px rgba(var(--tema-principal, 75, 235, 230), 0.7),
+    0 0 6px rgba(255, 255, 255, 0.8),
+    0 0 18px 2px rgba(var(--tema-principal, 75, 235, 230), 0.95),
+    0 0 38px 8px rgba(var(--tema-secundario, 75, 235, 230), 0.6);
   content: "";
   pointer-events: none;
+  animation: pulso-habilidade 1.4s ease-in-out infinite alternate;
+}
+
+@keyframes pulso-habilidade {
+  from { opacity: 0.8; transform: scale(0.99); }
+  to { opacity: 1; transform: scale(1.03); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ficha-jogavel :is(.pericia, .atributo).bonus-habilidade-destacado::before { animation: none; }
+}
+
+.area-animacao-dados canvas.efeito-critico {
+  width: 100%;
+  height: 100%;
+  filter: none;
 }
 
 .ficha-jogavel .dado-selecionado .dado-valor {
