@@ -136,9 +136,8 @@ test("limita o custo do efeito crítico e interrompe sua animação ao limpar", 
   assert.equal(tela.height, 600);
   quadro(1000);
   quadro(1016);
-  assert.equal(limpezas, 1);
-  quadro(1040);
   assert.equal(limpezas, 2);
+  assert.equal(ficha.style.transform, "scale(1)");
   tracos = 0;
   quadro(2000);
   assert.ok(tracos > 0 && tracos < 150);
