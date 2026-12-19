@@ -36,7 +36,7 @@
   "recursos": {
     "vida-atual": "24",
     "vida-maxima": "24",
-    "determinacao-atual": "24",
+    "determinacao-atual": "19",
     "determinacao-maxima": "34",
     "defesa": "55"
   },
@@ -199,6 +199,7 @@
         },
         "persistente": true
       },
+      "ativa": true,
       "nome": "Convite Fúngico",
       "descricao": "Dá forma a o pasto doente, que obedece ao personagem enquanto durar a invocação."
     }
