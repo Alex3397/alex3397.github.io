@@ -117,6 +117,7 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
       <h2 id="titulo-inventario">Mochila</h2>
       <nav class="abas-inventario" aria-label="Espaços do inventário">
         <button type="button" class="aba-mochila">Mochila</button>
+        <button type="button" class="aba-rig">Colete</button>
         <button type="button" class="aba-bolsos">Bolsos</button>
         <button type="button" class="aba-chao">Chão</button>
       </nav>
@@ -193,6 +194,11 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
           </div>
         </div>
         <div class="coluna-grade-inventario" hidden>
+          <div class="barra-visao-inventario">
+            <span class="resumo-visao-inventario" aria-live="polite"></span>
+            <button type="button" class="alternar-visao-inventario">Ver grade</button>
+          </div>
+          <ul class="lista-itens-inventario" aria-label="Itens guardados"></ul>
           <div class="grade-inventario" aria-label="Grade da mochila"></div>
           <div class="acoes-item-inventario" hidden>
             <h3 class="nome-item-inventario"></h3>
@@ -200,7 +206,10 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
             <button type="button" class="girar-item-inventario">Girar</button>
             <button type="button" class="usar-item-inventario">Usar</button>
             <button type="button" class="equipar-item-inventario" hidden>Equipar</button>
-            <button type="button" class="transferir-item-inventario" hidden></button>
+            <label class="mover-para-inventario" hidden>Mover para
+              <select class="destino-mover-inventario"></select>
+            </label>
+            <button type="button" class="transferir-item-inventario" hidden>Mover</button>
             <label class="controle-dividir-inventario">Quantidade a separar
               <input type="number" class="quantidade-dividir-inventario" min="1" step="1" value="1">
             </label>
@@ -1205,6 +1214,51 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
       habilitarArrasteToqueItem(botao, indice);
       grade.append(botao);
     });
+    const listaItens = obter(".lista-itens-inventario");
+    listaItens.replaceChildren();
+    atual.itens.forEach((item, indice) => {
+      const linha = document.createElement("li");
+      const botaoLinha = document.createElement("button");
+      botaoLinha.type = "button";
+      botaoLinha.className = "linha-item-inventario";
+      botaoLinha.setAttribute("aria-pressed", String(selecionado === indice));
+      const figura = document.createElement("span");
+      figura.className = "figura-linha-inventario";
+      if (item.item.imagem) {
+        const imagem = document.createElement("img");
+        imagem.src = item.item.imagem;
+        imagem.alt = "";
+        figura.append(imagem);
+      }
+      const texto = document.createElement("span");
+      texto.className = "texto-linha-inventario";
+      const nome = document.createElement("strong");
+      nome.textContent = `${item.item.nome}${item.quantidade > 1 ? ` ×${item.quantidade}` : ""}`;
+      const descricao = document.createElement("span");
+      descricao.textContent = item.item.descricao || "";
+      const peso = document.createElement("small");
+      peso.textContent = `${(Number(item.item.peso) * item.quantidade).toLocaleString("pt-BR")} kg`;
+      texto.append(nome, descricao, peso);
+      botaoLinha.append(figura, texto);
+      botaoLinha.addEventListener("click", () => {
+        selecionado = selecionado === indice ? null : indice;
+        status.textContent = "";
+        renderizar();
+      });
+      linha.append(botaoLinha);
+      if (selecionado === indice) linha.append(acoes);
+      listaItens.append(linha);
+    });
+    if (!atual.itens.length) {
+      const vazio = document.createElement("li");
+      vazio.className = "lista-itens-vazia";
+      vazio.textContent = "Nenhum item guardado aqui.";
+      listaItens.append(vazio);
+    }
+    obter(".resumo-visao-inventario").textContent = `${resumoAtual.ocupadas}/${resumoAtual.capacidade} células · ${resumoAtual.peso.toLocaleString("pt-BR")} kg`;
+    if (dialogo.classList.contains("ver-grade")) {
+      colunaGrade.append(acoes);
+    }
     const entrada = atual.itens[selecionado];
     acoes.hidden = !entrada;
     if (entrada) {
@@ -1216,8 +1270,19 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
       obter(".equipar-item-inventario").disabled = !atual.equipado;
       obter(".usar-item-inventario").disabled = !atual.equipado;
       const transferir = obter(".transferir-item-inventario");
-      transferir.hidden = tipoAtual === "rig" || !dados.mochila?.equipado;
-      transferir.textContent = tipoAtual === "bolsos" ? "Transferir para mochila" : "Transferir para bolsos";
+      const destinoMover = obter(".destino-mover-inventario");
+      const nomesContainer = { mochila: "Mochila", rig: "Colete", bolsos: "Bolsos" };
+      const destinos = ["mochila", "rig", "bolsos"].filter((tipo) => tipo !== tipoAtual && dados[tipo]?.equipado
+        && (tipo !== "rig" || inventarioFicha.permitido("rig", entrada)));
+      destinoMover.replaceChildren(...destinos.map((tipo) => {
+        const opcao = document.createElement("option");
+        const resumoDestino = inventarioFicha.resumoContainer(dados[tipo], tipo);
+        opcao.value = tipo;
+        opcao.textContent = `${nomesContainer[tipo]} (${resumoDestino.capacidade - resumoDestino.ocupadas} livres)`;
+        return opcao;
+      }));
+      transferir.hidden = !atual.equipado || !destinos.length;
+      obter(".mover-para-inventario").hidden = transferir.hidden;
       obter(".controle-dividir-inventario").hidden = entrada.quantidade < 2;
       obter(".dividir-item-inventario").hidden = entrada.quantidade < 2;
     }
@@ -1260,7 +1325,9 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
 
   obter(".transferir-item-inventario").addEventListener("click", () => {
     try {
-      dados = inventarioFicha.transferir(dados, tipoAtual, tipoAtual === "bolsos" ? "mochila" : "bolsos", selecionado);
+      const destino = obter(".destino-mover-inventario").value;
+      dados = inventarioFicha.transferir(dados, tipoAtual, destino, selecionado);
+      if (destino === "rig" || tipoAtual === "rig") aplicarColete(dados.rig);
       versaoLeitura += 1;
       selecionado = null;
       status.textContent = "";
@@ -1511,6 +1578,12 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
     });
   }
 
+  obter(".alternar-visao-inventario").addEventListener("click", () => {
+    const grade = dialogo.classList.toggle("ver-grade");
+    obter(".alternar-visao-inventario").textContent = grade ? "Ver lista" : "Ver grade";
+    renderizar();
+  });
+
   function aplicarTipo(tipo) {
     tipoAtual = tipo;
     const nome = tipo === "rig" ? "Colete tático" : tipo === "bolsos" ? "Bolsos" : "Mochila";
@@ -1519,6 +1592,7 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
     modelo.hidden = true;
     obter(".acoes-catalogo-itens").hidden = tipo === "bolsos";
     obter(".aba-mochila").setAttribute("aria-pressed", String(tipo === "mochila" && !modoChao));
+    obter(".aba-rig").setAttribute("aria-pressed", String(tipo === "rig" && !modoChao));
     obter(".aba-bolsos").setAttribute("aria-pressed", String(tipo === "bolsos" && !modoChao));
     obter(".aba-chao").setAttribute("aria-pressed", String(modoChao));
     dialogo.classList.toggle("modo-chao", modoChao);
@@ -1529,7 +1603,7 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
     atualizarModelo();
     renderizar();
   }
-  for (const [seletor, tipo] of [[".aba-mochila", "mochila"], [".aba-bolsos", "bolsos"]]) {
+  for (const [seletor, tipo] of [[".aba-mochila", "mochila"], [".aba-rig", "rig"], [".aba-bolsos", "bolsos"]]) {
     obter(seletor).addEventListener("click", () => {
       if (ocupacaoChao) return;
       versaoLeitura += 1;
