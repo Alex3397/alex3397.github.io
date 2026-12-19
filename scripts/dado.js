@@ -84,7 +84,7 @@ function raiosCriticos(dados) {
     if (typeof window.iniciarRaiosCritico !== "function") return;
     var area = document.getElementById("raios");
     var impactos = dados.filter(function (a) { return a.c }).map(function (a) {
-        return { x: a.x, y: a.y, raio: 44 * a.s, cor: hexParaRgb(temaAtual.c1), realce: hexParaRgb(temaAtual.c2) };
+        return { x: a.x, y: a.y, raio: 44 * a.s, cor: hexParaRgb(temaAtual.c1) };
     });
     if (impactos.length) pararRaios = window.iniciarRaiosCritico(area, impactos, null);
 }
