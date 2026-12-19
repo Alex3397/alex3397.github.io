@@ -270,12 +270,7 @@
       "itens": []
     }
   },
-  "furtividadeGuardados": [
-    {
-      "lados": 2,
-      "valor": 2
-    }
-  ],
+  "furtividadeGuardados": [],
   "assimilacoes": {
     "cartas": [
       {
