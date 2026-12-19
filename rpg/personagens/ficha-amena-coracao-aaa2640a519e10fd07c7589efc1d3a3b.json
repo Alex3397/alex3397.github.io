@@ -7,7 +7,7 @@
     "subclasse": "Oyá"
   },
   "atributos": {
-    "fisico": "6",
+    "fisico": "8",
     "mente": "8",
     "emocao": "6"
   },
@@ -34,8 +34,8 @@
     "vigor": "4"
   },
   "recursos": {
-    "vida-atual": "20",
-    "vida-maxima": "20",
+    "vida-atual": "40",
+    "vida-maxima": "40",
     "determinacao-atual": "42",
     "determinacao-maxima": "42",
     "defesa": "0"
@@ -61,7 +61,7 @@
     "pontaria": 4,
     "sobrevivencia": 4,
     "vigor": 4,
-    "fisico": 6,
+    "fisico": 8,
     "mente": 8,
     "emocao": 6
   },
