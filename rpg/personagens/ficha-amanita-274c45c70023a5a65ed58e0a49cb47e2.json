@@ -267,8 +267,29 @@
       "colunas": 2,
       "linhas": 2,
       "equipado": true,
-      "itens": []
-    }
+      "itens": [
+        {
+          "tipo": "item",
+          "item": {
+            "nome": "Calmante / Sedativo Leve",
+            "descricao": "Recupera pontos de Determinação ou Sanidade ou reduz efeitos de pânico.",
+            "categoria": "cura",
+            "empilhavel": true,
+            "peso": 0.1,
+            "largura": 1,
+            "altura": 1,
+            "imagem": "imagens/itens/catalogo/recurso-f5ea56f8d1283ff4218d4369fd3c407c197f51073b23ca0c782f3effaaab9066.jpg"
+          },
+          "quantidade": 1,
+          "x": 0,
+          "y": 0,
+          "rotacao": false
+        }
+      ]
+    },
+    "recebimentosChao": [
+      "d903430d-e597-428c-8625-9cbbc2cb4da0"
+    ]
   },
   "furtividadeGuardados": [],
   "assimilacoes": {
