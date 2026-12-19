@@ -10155,6 +10155,30 @@
           "nome": "Filipelson"
         }
       ]
+    },
+    {
+      "id": "e9ffae80-cf3e-4457-b09c-5fc7d647b47c",
+      "tipo": "rig",
+      "item": {
+        "nome": "5.11 Tactical TacTec plate carrier (Storm)",
+        "descricao": "Classe própria: 3; placas padrão: Front - 5, Back - 5. Proteção própria: Thorax, Back. Classe máxima usada na ficha: 5.",
+        "peso": 2.35,
+        "colunas": 2,
+        "linhas": 3,
+        "armaduraEmbutida": true,
+        "reducaoDano": 25,
+        "imagem": "imagens/mochilas/rigs/Rig (2).png",
+        "categoriaPeso": "pesada",
+        "bonusPericias": 0,
+        "penalidades": [
+          "Tarkov (informativo): movimento -1%"
+        ],
+        "largura": 2,
+        "altura": 2
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
     }
   ]
 }
