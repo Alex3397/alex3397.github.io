@@ -306,12 +306,30 @@
           "x": 0,
           "y": 0,
           "rotacao": false
+        },
+        {
+          "tipo": "item",
+          "item": {
+            "nome": "Granada de Fumaça/Clarão",
+            "descricao": "Cria cobertura visual para fuga ou furtividade, ou desorienta inimigos.",
+            "categoria": "tatico",
+            "empilhavel": true,
+            "peso": 0.4,
+            "largura": 1,
+            "altura": 1,
+            "imagem": "imagens/itens/catalogo/recurso-20e3bb8e6fed4838890622e193aa08c42a9795f175df9b01ef7f4529cb71dc43.jpg"
+          },
+          "quantidade": 1,
+          "x": 1,
+          "y": 0,
+          "rotacao": false
         }
       ]
     },
     "recebimentosChao": [
       "d903430d-e597-428c-8625-9cbbc2cb4da0",
-      "47d2f443-9096-4ad0-ad2e-ad48ed78c3c4"
+      "47d2f443-9096-4ad0-ad2e-ad48ed78c3c4",
+      "1b0a0c47-884d-498a-a729-2f526b54af11"
     ]
   },
   "furtividadeGuardados": [],
