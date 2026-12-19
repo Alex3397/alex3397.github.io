@@ -1,0 +1,320 @@
+{
+  "schemaVersion": 1,
+  "identificacao": {
+    "nome": "Aurelia",
+    "nivel": "1",
+    "classe": "Plan",
+    "subclasse": ""
+  },
+  "atributos": {
+    "fisico": "6",
+    "mente": "6",
+    "emocao": "2"
+  },
+  "pericias": {
+    "acrobacia": "2",
+    "animais": "2",
+    "aptidao": "2",
+    "atletismo": "2",
+    "bruxaria": "2",
+    "carisma": "2",
+    "crime": "2",
+    "disciplina": "4",
+    "enganacao": "2",
+    "furtividade": "2",
+    "inspecionar": "2",
+    "intimidar": "2",
+    "intuicao": "2",
+    "luta": "6",
+    "medicina": "2",
+    "metalurgia": "2",
+    "percepcao": "2",
+    "pontaria": "2",
+    "sobrevivencia": "4",
+    "vigor": "4"
+  },
+  "recursos": {
+    "vida-atual": "34",
+    "vida-maxima": "34",
+    "determinacao-atual": "1",
+    "determinacao-maxima": "32",
+    "defesa": "24"
+  },
+  "dataLados": {
+    "acrobacia": 2,
+    "animais": 2,
+    "aptidao": 2,
+    "atletismo": 2,
+    "bruxaria": 2,
+    "carisma": 2,
+    "crime": 2,
+    "disciplina": 4,
+    "enganacao": 2,
+    "furtividade": 2,
+    "inspecionar": 2,
+    "intimidar": 2,
+    "intuicao": 2,
+    "luta": 6,
+    "medicina": 2,
+    "metalurgia": 2,
+    "percepcao": 2,
+    "pontaria": 2,
+    "sobrevivencia": 4,
+    "vigor": 4,
+    "fisico": 6,
+    "mente": 6,
+    "emocao": 2
+  },
+  "habilidades": [
+    {
+      "custo": "3",
+      "detalhes": {
+        "nome": "Espinhos da Raiz Rubra",
+        "descricao": "Você golpeia o chão com o seu cajado de vinhas e faz brotar uma saraivada de raízes retorcidas e espinhos afiados na direção de um inimigo. O ataque foca totalmente em causar dano físico/mágico direto, podendo perfurar armaduras leves com a força da natureza selvagem.",
+        "isDano": true,
+        "isCura": false,
+        "quantidadeDadosDano": 2,
+        "quantidadeDadosCura": 0,
+        "tipoDados": "d8",
+        "tipoDadosCura": "",
+        "bonusArmadura": 0,
+        "bonusDano": 4,
+        "bonusCura": 0,
+        "efeito": "O alvo tem a armadura rasgada.",
+        "duracao": "Indefinida",
+        "resistencia": {
+          "teste": "Vigor",
+          "dificuldade": 12
+        },
+        "bonusPericia": {
+          "nome": "Luta",
+          "bonus": 2
+        },
+        "bonusAtributo": {
+          "nome": "Físico",
+          "bonus": 2
+        },
+        "persistente": false
+      },
+      "nome": "Espinhos da Raiz Rubra",
+      "descricao": "Você golpeia o chão com o seu cajado de vinhas e faz brotar uma saraivada de raízes retorcidas e espinhos afiados na direção de um inimigo. O ataque foca totalmente em causar dano físico/mágico direto, podendo perfurar armaduras leves com a força da natureza selvagem."
+    },
+    {
+      "custo": "2",
+      "detalhes": {
+        "efeito": "Efeito de camuflagem em si.",
+        "nome": "Nuvem de Pólen Cintilante",
+        "descricao": "Você bate suas asas com força, liberando uma nuvem densa de esporos e poeira luminosa ao seu redor. A neblina ofusca a visão e desorienta os inimigos próximos por alguns instantes, permitindo que você levante voo e recuo rapidamente para um local seguro sem sofrer ataques de oportunidade.",
+        "isDano": false,
+        "isCura": false,
+        "quantidadeDadosDano": 0,
+        "quantidadeDadosCura": 0,
+        "tipoDados": "",
+        "tipoDadosCura": "",
+        "bonusArmadura": 10,
+        "bonusDano": 0,
+        "bonusCura": 0,
+        "duracao": "",
+        "resistencia": {
+          "teste": "",
+          "dificuldade": 0
+        },
+        "bonusPericia": {
+          "nome": "Furtividade",
+          "bonus": 4
+        },
+        "bonusAtributo": {
+          "nome": "Físico",
+          "bonus": 4
+        },
+        "persistente": true
+      },
+      "nome": "Nuvem de Pólen Cintilante",
+      "descricao": "Você bate suas asas com força, liberando uma nuvem densa de esporos e poeira luminosa ao seu redor. A neblina ofusca a visão e desorienta os inimigos próximos por alguns instantes, permitindo que você levante voo e recuo rapidamente para um local seguro sem sofrer ataques de oportunidade."
+    },
+    {
+      "custo": "3",
+      "detalhes": {
+        "efeito": "Cura sobre mim e aliados.",
+        "nome": "Florescer Restaurador",
+        "descricao": "As pétalas em sua cabeça brilham intensamente e soltam uma luz suave e acolhedora sobre você ou um aliado próximo. A energia floral fecha ferimentos leves, alivia o cansaço e restaura parte dos pontos de vida (ou remove algum efeito negativo, como veneno).",
+        "isDano": false,
+        "isCura": true,
+        "quantidadeDadosDano": 0,
+        "quantidadeDadosCura": 3,
+        "tipoDados": "",
+        "tipoDadosCura": "d8",
+        "bonusArmadura": 0,
+        "bonusDano": 0,
+        "bonusCura": 6,
+        "duracao": "",
+        "resistencia": {
+          "teste": "",
+          "dificuldade": 0
+        },
+        "bonusPericia": {
+          "nome": "Disciplina",
+          "bonus": 4
+        },
+        "bonusAtributo": {
+          "nome": "Mente",
+          "bonus": 4
+        },
+        "persistente": false
+      },
+      "nome": "Florescer Restaurador",
+      "descricao": "As pétalas em sua cabeça brilham intensamente e soltam uma luz suave e acolhedora sobre você ou um aliado próximo. A energia floral fecha ferimentos leves, alivia o cansaço e restaura parte dos pontos de vida (ou remove algum efeito negativo, como veneno)."
+    },
+    {
+      "custo": "3",
+      "detalhes": {
+        "efeito": "O alvo fica paralisado.",
+        "nome": "Enlace de Vinhas",
+        "descricao": "As plantas enroladas no seu cajado se estendem magicamente como chicotes verdes e se prendem ao redor das pernas de um alvo ou a um objeto distante. Pode ser usada para imobilizar um inimigo no lugar, desarmá-lo ou até mesmo puxar itens fora de alcance.",
+        "isDano": true,
+        "isCura": false,
+        "quantidadeDadosDano": 3,
+        "quantidadeDadosCura": 0,
+        "tipoDados": "d8",
+        "tipoDadosCura": "",
+        "bonusArmadura": 0,
+        "bonusDano": 4,
+        "bonusCura": 0,
+        "duracao": "Indefinida",
+        "resistencia": {
+          "teste": "Vigor, acrobacia ou atletismo.",
+          "dificuldade": 14
+        },
+        "bonusPericia": {
+          "nome": "Luta",
+          "bonus": 4
+        },
+        "bonusAtributo": {
+          "nome": "Físico",
+          "bonus": 4
+        },
+        "persistente": false
+      },
+      "nome": "Enlace de Vinhas",
+      "descricao": "As plantas enroladas no seu cajado se estendem magicamente como chicotes verdes e se prendem ao redor das pernas de um alvo ou a um objeto distante. Pode ser usada para imobilizar um inimigo no lugar, desarmá-lo ou até mesmo puxar itens fora de alcance."
+    }
+  ],
+  "equipamentos": {
+    "armas": [
+      {
+        "nome": "Leque de Lâminas Ocultas",
+        "descricao": " Parece apenas um acessório comum de viagem ou dança, concedendo +2 em testes de Crime ou Enganação para escondê-la. Também pode ser usada como foco para conjurar rituais.\n",
+        "categoria": "Leve",
+        "pericia": "Crime",
+        "alcance": "Corpo a corpo",
+        "propriedades": [],
+        "propriedadesPossiveis": [],
+        "porcentagemRouboVida": 0,
+        "peso": 0.5,
+        "dano": {
+          "dados": "1d6",
+          "tipo": "Cortante",
+          "bonus": 2
+        },
+        "largura": 1,
+        "altura": 2
+      }
+    ],
+    "rituais": [],
+    "armaduras": [
+      {
+        "nome": "Diamond Age NeoSteel High Cut helmet (Orange Stains)",
+        "descricao": "Classe máxima de Tarkov: 4. Proteção: Head top, Nape.",
+        "categoria": "Armadura normal",
+        "slot": "cabeca",
+        "categoriaPeso": "normal",
+        "bonusPericias": 0,
+        "equipada": false,
+        "reducaoDano": 20,
+        "caracteristicas": [],
+        "penalidades": [
+          "Tarkov (informativo): giro -1%",
+          "Tarkov (informativo): ergonomia -1%"
+        ],
+        "peso": 1.2,
+        "largura": 2,
+        "altura": 2,
+        "imagem": "imagens/armadura/capacetes/Capacete (14).png"
+      },
+      {
+        "nome": "Proteção de pernas Leve",
+        "descricao": "Valores provisórios: o mestre pode ajustar este modelo.",
+        "categoria": "Armadura leve",
+        "equipada": false,
+        "reducaoDano": 4,
+        "caracteristicas": [],
+        "penalidades": [],
+        "peso": 2,
+        "slot": "pernas",
+        "categoriaPeso": "leve",
+        "bonusPericias": 3,
+        "largura": 2,
+        "altura": 3,
+        "imagem": "imagens/armadura/pernas/Leve.png"
+      }
+    ],
+    "armaduraEquipada": null,
+    "defesaSemArmadura": "",
+    "armadurasEquipadas": {
+      "cabeca": 0,
+      "tronco": null,
+      "pernas": 1
+    }
+  },
+  "inventario": {
+    "mochila": null,
+    "rig": null,
+    "bolsos": {
+      "nome": "Bolsos",
+      "descricao": "Espaço das roupas.",
+      "peso": 0,
+      "colunas": 2,
+      "linhas": 2,
+      "equipado": true,
+      "itens": [
+        {
+          "tipo": "item",
+          "item": {
+            "nome": "Lanterna Tática / Lampião",
+            "descricao": "Ilumina ambientes escuros, anulando penalidades de visão.",
+            "categoria": "ferramenta",
+            "empilhavel": false,
+            "peso": 0.7,
+            "largura": 1,
+            "altura": 2,
+            "imagem": "imagens/itens/catalogo/recurso-173451f721dfe3d65f9b71c6462a59723e606421b30d6f346624a3b7a7d0b4d9.jpg"
+          },
+          "quantidade": 1,
+          "x": 0,
+          "y": 0,
+          "rotacao": false
+        }
+      ]
+    },
+    "recebimentosChao": [
+      "dfc371b3-4f5f-4ca7-97d5-bbecded93163"
+    ]
+  },
+  "furtividadeGuardados": [],
+  "assimilacoes": {
+    "cartas": [
+      {
+        "id": "gisoles-vegetal",
+        "niveis": [
+          1
+        ]
+      }
+    ]
+  },
+  "retrato": "imagens/personagens/aurelia-6346a10a9ec1495bcbba8bf0130070e2837243d58de2262bf9f920c04ac6a258.png",
+  "fundo": null,
+  "origemRepositorio": {
+    "pasta": "Personagens",
+    "arquivo": "ficha-aurelia-0d47dc748709c9cac1ba68d23752ad6c.json"
+  }
+}
