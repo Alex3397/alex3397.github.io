@@ -36,7 +36,7 @@
   "recursos": {
     "vida-atual": "32",
     "vida-maxima": "32",
-    "determinacao-atual": "22",
+    "determinacao-atual": "20",
     "determinacao-maxima": "22",
     "defesa": "20"
   },
@@ -256,7 +256,8 @@
         "bonusAtributo": {
           "nome": "",
           "bonus": 0
-        }
+        },
+        "ativo": true
       },
       {
         "nome": "Lâminas de Titânio",
