@@ -9606,10 +9606,6 @@
       "retirado": false,
       "marcacoes": [
         {
-          "id": "local-b260d597f7b4f4b1e021dec9434f4173:c66088d1-8c99-4a67-9d03-6f7605447b12",
-          "nome": "Filipelson"
-        },
-        {
           "id": "local-0d47dc748709c9cac1ba68d23752ad6c:9d1509fc-60c2-48dd-b8f7-a54be3d6dd5a",
           "nome": "Aurelia"
         }
@@ -9675,7 +9671,12 @@
       },
       "reservado": null,
       "retirado": false,
-      "marcacoes": []
+      "marcacoes": [
+        {
+          "id": "local-b260d597f7b4f4b1e021dec9434f4173:c66088d1-8c99-4a67-9d03-6f7605447b12",
+          "nome": "Filipelson"
+        }
+      ]
     },
     {
       "id": "cdb8fcbb-421c-42d1-a83e-ccf6c0d6cdb2",
@@ -9795,6 +9796,10 @@
         {
           "id": "local-2b68cb369d30e36acd4414f8d06341cd:c7121b63-bc06-4f18-980b-a3ecbde5ef2f",
           "nome": "Brock"
+        },
+        {
+          "id": "local-b260d597f7b4f4b1e021dec9434f4173:c66088d1-8c99-4a67-9d03-6f7605447b12",
+          "nome": "Filipelson"
         }
       ]
     },
