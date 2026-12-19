@@ -141,8 +141,8 @@ const progressaoFicha = (() => {
     // Os pontos partem de valores 4; altere estes limites junto às regras e aos testes de progressão.
     const numeroNivel = Number(nivel);
     const gastos = (grupo) => Object.values(grupo).reduce((total, valor) => total + (Number(valor) - 4) / 2, 0);
-    const totalAtributos = Math.min(27, 5 + Math.floor(numeroNivel / 3));
-    const totalPericias = Math.min(180, 10 + 2 * (numeroNivel - 1));
+    const totalAtributos = Math.min(24, 5 + Math.floor(numeroNivel / 3));
+    const totalPericias = Math.min(160, 10 + 2 * (numeroNivel - 1));
     const gastoAtributos = gastos(atributos);
     const gastoPericias = gastos(pericias);
     const periciasAcimaDoLimite = numeroNivel === 1

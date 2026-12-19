@@ -240,10 +240,10 @@ test("calcula pontos iniciais, marcos e limites de progressão", () => {
   assert.equal(progressao.analisar(3, atributos, pericias).atributos.total, 6);
   assert.equal(progressao.analisar(50, atributos, pericias).pericias.total, 108);
   assert.equal(progressao.analisar(50, atributos, pericias).atributos.total, 21);
-  assert.equal(progressao.analisar(61, atributos, pericias).atributos.total, 25);
-  assert.equal(progressao.analisar(69, atributos, pericias).atributos.total, 27);
-  assert.equal(progressao.analisar(100, atributos, pericias).pericias.total, 180);
-  assert.equal(progressao.analisar(100, atributos, pericias).atributos.total, 27);
+  assert.equal(progressao.analisar(61, atributos, pericias).atributos.total, 24);
+  assert.equal(progressao.analisar(69, atributos, pericias).atributos.total, 24);
+  assert.equal(progressao.analisar(100, atributos, pericias).pericias.total, 160);
+  assert.equal(progressao.analisar(100, atributos, pericias).atributos.total, 24);
 });
 
 test("identifica excesso de pontos e limite de perícia no nível 1", () => {

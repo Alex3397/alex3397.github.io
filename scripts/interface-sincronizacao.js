@@ -51,9 +51,9 @@ function criarInterfaceSincronizacao({ acoes, chave, disponivel, salvar, validar
   dialogoToken.setAttribute("aria-labelledby", "titulo-conectar-github");
   dialogoToken.innerHTML = `<form class="menu-ficha-dialog-conteudo">
     <h2 id="titulo-conectar-github">Conectar ao GitHub</h2>
-    <p>Use seu próprio token com permissão de leitura e escrita de conteúdo neste repositório. Ele pode alterar todo o repositório e fica salvo neste dispositivo (localStorage) até ser trocado ou desconectado. As fichas e imagens publicadas serão públicas.</p>
-    <label for="token-sincronizacao">Token do GitHub</label>
-    <input id="token-sincronizacao" type="password" autocomplete="off" required>
+    <p class="menu-ficha-dialog-descricao">Use seu próprio token com permissão de leitura e escrita de conteúdo neste repositório. Ele pode alterar todo o repositório e fica salvo neste dispositivo (localStorage) até ser trocado ou desconectado. As fichas e imagens publicadas serão públicas.</p>
+    <label class="menu-ficha-select-label" for="token-sincronizacao">Token do GitHub</label>
+    <input id="token-sincronizacao" class="entrada-token-github" type="password" autocomplete="off" spellcheck="false" placeholder="Cole o token aqui" required>
     <div class="menu-ficha-dialog-acoes">
       <button type="button" class="cancelar-token menu-ficha-dialog-cancelar">Cancelar</button>
       <button type="submit" class="menu-ficha-dialog-confirmar">Conectar</button>
@@ -252,6 +252,7 @@ function criarInterfaceSincronizacao({ acoes, chave, disponivel, salvar, validar
       return;
     }
     entradaToken.value = "";
+    if (typeof simbolosPopups !== "undefined") simbolosPopups.sortear(dialogoToken);
     dialogoToken.showModal();
     entradaToken.focus();
   });
