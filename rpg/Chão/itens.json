@@ -9919,6 +9919,29 @@
       "reservado": null,
       "retirado": false,
       "marcacoes": []
+    },
+    {
+      "id": "718d3479-b559-4552-8fb6-b4d294a00490",
+      "tipo": "armadura",
+      "item": {
+        "nome": "Proteção de Pernas Normal",
+        "descricao": "Valores provisórios: o mestre pode ajustar este modelo.",
+        "categoria": "Armadura normal",
+        "slot": "pernas",
+        "categoriaPeso": "normal",
+        "bonusPericias": 0,
+        "equipada": false,
+        "reducaoDano": 25,
+        "caracteristicas": [],
+        "penalidades": [],
+        "peso": 3,
+        "largura": 2,
+        "altura": 3,
+        "imagem": "imagens/armadura/pernas/Normal.png"
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
     }
   ]
 }
