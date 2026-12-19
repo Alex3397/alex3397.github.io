@@ -38,7 +38,7 @@
     "vida-maxima": "32",
     "determinacao-atual": "22",
     "determinacao-maxima": "22",
-    "defesa": ""
+    "defesa": "20"
   },
   "dataLados": {
     "acrobacia": 2,
@@ -318,11 +318,31 @@
         }
       }
     ],
-    "armaduras": [],
+    "armaduras": [
+      {
+        "nome": "Diamond Age NeoSteel High Cut helmet (Orange Stains)",
+        "descricao": "Classe máxima de Tarkov: 4. Proteção: Head top, Nape.",
+        "categoria": "Armadura normal",
+        "slot": "cabeca",
+        "categoriaPeso": "normal",
+        "bonusPericias": 0,
+        "equipada": false,
+        "reducaoDano": 20,
+        "caracteristicas": [],
+        "penalidades": [
+          "Tarkov (informativo): giro -1%",
+          "Tarkov (informativo): ergonomia -1%"
+        ],
+        "peso": 1.2,
+        "largura": 2,
+        "altura": 2,
+        "imagem": "imagens/armadura/capacetes/Capacete (14).png"
+      }
+    ],
     "armaduraEquipada": null,
     "defesaSemArmadura": "",
     "armadurasEquipadas": {
-      "cabeca": null,
+      "cabeca": 0,
       "tronco": null,
       "pernas": null
     }
@@ -338,7 +358,10 @@
       "linhas": 2,
       "equipado": true,
       "itens": []
-    }
+    },
+    "recebimentosChao": [
+      "0e8734d5-7ec2-4562-883c-7271a035189e"
+    ]
   },
   "furtividadeGuardados": [],
   "assimilacoes": {
