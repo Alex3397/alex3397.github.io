@@ -117,26 +117,26 @@ test("classifica sanidade em um ponto e zero sem alterar a validação de recurs
   }
 });
 
-const atributos = { fisico: "2", mente: "2", emocao: "2" };
+const atributos = { fisico: "4", mente: "4", emocao: "4" };
 const nomesPericias = [
   "acrobacia", "animais", "aptidao", "atletismo", "bruxaria", "carisma", "crime", "disciplina", "enganacao", "furtividade",
   "inspecionar", "intimidar", "intuicao", "luta", "medicina", "metalurgia", "percepcao", "pontaria", "sobrevivencia", "vigor"
 ];
-const pericias = Object.fromEntries(nomesPericias.map((nome) => [nome, "2"]));
+const pericias = Object.fromEntries(nomesPericias.map((nome) => [nome, "4"]));
 
 test("calcula a quantidade de dados de cada passo da escala", () => {
-  const quantidades = [1, 2, 2, 3, 3, 4, 4, 5, 5, 6];
+  const quantidades = [2, 2, 3, 3, 4, 4, 5, 5, 6];
   quantidades.forEach((quantidade, indice) => {
-    assert.equal(progressao.quantidadeDados((indice + 1) * 2), quantidade);
+    assert.equal(progressao.quantidadeDados((indice + 2) * 2), quantidade);
   });
-  assert.throws(() => progressao.quantidadeDados(3), /par entre 2 e 20/);
-  assert.throws(() => progressao.quantidadeDados(22), /par entre 2 e 20/);
+  assert.throws(() => progressao.quantidadeDados(3), /par entre 4 e 20/);
+  assert.throws(() => progressao.quantidadeDados(22), /par entre 4 e 20/);
 });
 
 test("aplica o bônus de cada passo apenas uma vez", () => {
-  const bonus = [0, 1, 2, 2, 3, 3, 4, 4, 5, 6];
+  const bonus = [1, 2, 2, 3, 3, 4, 4, 5, 6];
   bonus.forEach((esperado, indice) => {
-    const lados = (indice + 1) * 2;
+    const lados = (indice + 2) * 2;
     const dados = Array.from({ length: progressao.quantidadeDados(lados) }, () => ({ lados, valor: 1 }));
     const resultado = progressao.calcularRolagem(1, dados);
     assert.equal(resultado.bonus, esperado);
@@ -166,8 +166,8 @@ test("soma os dois maiores resultados empatados no nível inicial e aplica o bô
   ];
   assert.deepEqual(progressao.calcularRolagem(1, dados), { indices: [0, 1], soma: 24, bonus: 4, total: 28 });
   assert.deepEqual(progressao.calcularRolagem(1, dados, true), { indices: [0, 1], soma: 24, bonus: 4, total: 56 });
-  assert.deepEqual(progressao.calcularRolagem(1, [{ lados: 2, valor: 2 }]), {
-    indices: [0], soma: 2, bonus: 0, total: 2
+  assert.deepEqual(progressao.calcularRolagem(1, [{ lados: 4, valor: 4 }]), {
+    indices: [0], soma: 4, bonus: 1, total: 5
   });
 });
 
@@ -176,8 +176,8 @@ test("combina dados de passos diferentes, preserva empates e limita a soma aos d
     { lados: 20, valor: 1 }, { lados: 6, valor: 6 }, { lados: 8, valor: 6 }, { lados: 4, valor: 3 }
   ];
   assert.deepEqual(progressao.calcularRolagem(10, dados), { indices: [1, 2], soma: 12, bonus: 6, total: 18 });
-  assert.deepEqual(progressao.calcularRolagem(50, [{ lados: 2, valor: 2 }]), {
-    indices: [0], soma: 2, bonus: 0, total: 2
+  assert.deepEqual(progressao.calcularRolagem(50, [{ lados: 4, valor: 4 }]), {
+    indices: [0], soma: 4, bonus: 1, total: 5
   });
   assert.throws(() => progressao.calcularRolagem(0, dados), /nível/i);
   assert.throws(() => progressao.calcularRolagem(1, []), /inválidos/);
@@ -193,9 +193,9 @@ test("calcula o dano com os dois maiores dados de cada grupo e os bônus da arma
     maiores: [[0, 1], [0, 1]], somaDados: 32, bonusNivel: 1, bonusEquipamento: 4,
     criticos: [], danoBase: 37, total: 37
   });
-  const moeda = progressao.calcularDano(60, [[{ lados: 2, valor: 2 }]], 0);
-  assert.equal(moeda.total, 8);
-  assert.deepEqual(moeda.maiores, [[0]]);
+  const dadoMinimo = progressao.calcularDano(60, [[{ lados: 4, valor: 4 }]], 0);
+  assert.equal(dadoMinimo.total, 10);
+  assert.deepEqual(dadoMinimo.maiores, [[0]]);
   assert.throws(() => progressao.calcularDano(1, grupos, -1), /bônus/i);
 });
 
@@ -234,24 +234,24 @@ test("identifica críticos dos dados de dano separadamente e respeita a faixa de
 });
 
 test("calcula pontos iniciais, marcos e limites de progressão", () => {
-  assert.deepEqual(progressao.analisar(1, atributos, pericias).atributos, { total: 4, gastos: 0, restantes: 4 });
-  assert.equal(progressao.analisar(1, atributos, pericias).pericias.restantes, 5);
-  assert.equal(progressao.analisar(2, atributos, pericias).pericias.total, 7);
-  assert.equal(progressao.analisar(3, atributos, pericias).atributos.total, 5);
-  assert.equal(progressao.analisar(50, atributos, pericias).pericias.total, 103);
-  assert.equal(progressao.analisar(50, atributos, pericias).atributos.total, 20);
-  assert.equal(progressao.analisar(61, atributos, pericias).atributos.total, 24);
+  assert.deepEqual(progressao.analisar(1, atributos, pericias).atributos, { total: 5, gastos: 0, restantes: 5 });
+  assert.equal(progressao.analisar(1, atributos, pericias).pericias.restantes, 10);
+  assert.equal(progressao.analisar(2, atributos, pericias).pericias.total, 12);
+  assert.equal(progressao.analisar(3, atributos, pericias).atributos.total, 6);
+  assert.equal(progressao.analisar(50, atributos, pericias).pericias.total, 108);
+  assert.equal(progressao.analisar(50, atributos, pericias).atributos.total, 21);
+  assert.equal(progressao.analisar(61, atributos, pericias).atributos.total, 25);
   assert.equal(progressao.analisar(69, atributos, pericias).atributos.total, 27);
   assert.equal(progressao.analisar(100, atributos, pericias).pericias.total, 180);
   assert.equal(progressao.analisar(100, atributos, pericias).atributos.total, 27);
 });
 
 test("identifica excesso de pontos e limite de perícia no nível 1", () => {
-  const analise = progressao.analisar(1, { ...atributos, fisico: "12" }, { ...pericias, bruxaria: "8" });
+  const analise = progressao.analisar(1, { ...atributos, fisico: "16" }, { ...pericias, bruxaria: "12" });
   assert.equal(analise.atributos.restantes, -1);
   assert.deepEqual(analise.periciasAcimaDoLimite, ["bruxaria"]);
   assert.equal(analise.irregular, true);
-  assert.equal(progressao.analisar(2, atributos, { ...pericias, bruxaria: "8" }).irregular, false);
+  assert.equal(progressao.analisar(2, atributos, { ...pericias, bruxaria: "12" }).irregular, false);
   assert.throws(() => progressao.analisar(0, atributos, pericias), /nível/i);
   assert.throws(() => progressao.analisar(1, atributos, { ...pericias, bruxaria: "3" }), /pares/);
 });
@@ -270,10 +270,10 @@ test("atualiza somente o nível local com o valor válido do repositório", () =
 });
 
 test("recalcula vida e sanidade nos marcos de nível", () => {
-  assert.deepEqual(progressao.calcularRecursos(1, atributos, pericias), { vida: 14, determinacao: 16 });
-  assert.deepEqual(progressao.calcularRecursos(9, atributos, pericias), { vida: 14, determinacao: 16 });
-  assert.deepEqual(progressao.calcularRecursos(10, atributos, pericias), { vida: 20, determinacao: 22 });
-  assert.deepEqual(progressao.calcularRecursos(20, atributos, pericias), { vida: 26, determinacao: 28 });
+  assert.deepEqual(progressao.calcularRecursos(1, atributos, pericias), { vida: 28, determinacao: 32 });
+  assert.deepEqual(progressao.calcularRecursos(9, atributos, pericias), { vida: 28, determinacao: 32 });
+  assert.deepEqual(progressao.calcularRecursos(10, atributos, pericias), { vida: 40, determinacao: 44 });
+  assert.deepEqual(progressao.calcularRecursos(20, atributos, pericias), { vida: 52, determinacao: 56 });
   assert.deepEqual(progressao.calcularRecursos(1, { fisico: "8", mente: "12", emocao: "12" }, {
     ...pericias, vigor: "14", sobrevivencia: "14", disciplina: "8"
   }), { vida: 80, determinacao: 88 });
@@ -335,7 +335,7 @@ test("diminui nível com backup e permite corrigir pontos excedentes manualmente
   const painel = { ...elemento(), open: true, querySelector: (nome) => partes[nome] };
   const nivel = { ...elemento(), value: "2" };
   const atributosTeste = { ...atributos };
-  const periciasTeste = { ...pericias, acrobacia: "6", animais: "6", aptidao: "6", atletismo: "6" };
+  const periciasTeste = { ...pericias, acrobacia: "16", animais: "16", aptidao: "16", atletismo: "16" };
   const campos = [...Object.entries(atributosTeste), ...Object.entries(periciasTeste)].map(([name, value]) => {
     const controle = elemento();
     const linha = { append() {}, querySelector: () => controle, classList: { toggle() {} } };
@@ -380,7 +380,7 @@ test("diminui nível com backup e permite corrigir pontos excedentes manualmente
   await partes[".diminuir-nivel"].eventos.click();
   assert.equal(nivel.value, 1);
   assert.equal(formulario.style["--intensidade-aura"], progressao.intensidadeAura(1));
-  assert.match(partes[".resumo-progressao"].textContent, /Perícias: reduza 3/);
+  assert.match(partes[".resumo-progressao"].textContent, /Perícias: reduza 14/);
   assert.equal(partes[".diminuir-nivel"].disabled, true);
   assert.equal(salvos.get("nivel-manual:npc"), 1);
   assert.equal(salvos.get("backups-progressao:npc")[0].ficha.identificacao.nivel, "2");

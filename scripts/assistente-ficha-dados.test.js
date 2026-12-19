@@ -18,7 +18,7 @@ function gerador(semente = 1) {
 }
 
 test("converte o valor de atributo ou perícia nos dados e bônus da ficha", () => {
-  assert.deepEqual(dados.dadosDoValor(2), { quantidade: 1, lados: 2, bonus: 0, texto: "1d2" });
+  assert.deepEqual(dados.dadosDoValor(4), { quantidade: 2, lados: 4, bonus: 1, texto: "2d4" });
   assert.equal(dados.dadosDoValor(8).texto, "3d8");
   assert.equal(dados.dadosDoValor(20).bonus, 6);
   assert.throws(() => dados.dadosDoValor(5));
@@ -33,7 +33,7 @@ test("o sorteio respeita os passos e o teto de perícia do nível", () => {
     assert.equal(situacao.atributos.restantes, 0);
     assert.equal(situacao.pericias.restantes, 0);
     assert.equal(situacao.irregular, false);
-    assert.ok(Math.max(...Object.values(pericias)) <= 6);
+    assert.ok(Math.max(...Object.values(pericias)) <= 10);
   }
   const nivel50 = dados.sortearPericias(50, gerador(3));
   assert.equal(progressao.analisar(50, dados.sortearAtributos(50, gerador(4)), nivel50).irregular, false);
