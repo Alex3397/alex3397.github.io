@@ -9700,11 +9700,6 @@
           "nome": "Filipelson"
         },
         {
-          "id": "remoto:ficha-amanita-274c45c70023a5a65ed58e0a49cb47e2.json:a6aad787-83eb-4c5f-81b6-4e1016517b5e",
-          "nome": "AMANITA s. mycelium",
-          "retrato": "imagens/personagens/amanita-bea5dd94239660052c441856589aea67b7c9b25ecc0745b26db81042c550421e.png"
-        },
-        {
           "id": "local-2b68cb369d30e36acd4414f8d06341cd:c7121b63-bc06-4f18-980b-a3ecbde5ef2f",
           "nome": "Brock"
         }
@@ -9746,11 +9741,6 @@
         {
           "id": "local-2b68cb369d30e36acd4414f8d06341cd:c7121b63-bc06-4f18-980b-a3ecbde5ef2f",
           "nome": "Brock"
-        },
-        {
-          "id": "remoto:ficha-amanita-274c45c70023a5a65ed58e0a49cb47e2.json:a6aad787-83eb-4c5f-81b6-4e1016517b5e",
-          "nome": "AMANITA s. mycelium",
-          "retrato": "imagens/personagens/amanita-bea5dd94239660052c441856589aea67b7c9b25ecc0745b26db81042c550421e.png"
         }
       ]
     },
@@ -9819,11 +9809,6 @@
         {
           "id": "local-2b68cb369d30e36acd4414f8d06341cd:c7121b63-bc06-4f18-980b-a3ecbde5ef2f",
           "nome": "Brock"
-        },
-        {
-          "id": "remoto:ficha-amanita-274c45c70023a5a65ed58e0a49cb47e2.json:a6aad787-83eb-4c5f-81b6-4e1016517b5e",
-          "nome": "AMANITA s. mycelium",
-          "retrato": "imagens/personagens/amanita-bea5dd94239660052c441856589aea67b7c9b25ecc0745b26db81042c550421e.png"
         }
       ]
     },
@@ -9846,11 +9831,7 @@
         "altura": 3,
         "imagem": "imagens/armadura/pernas/Normal.png"
       },
-      "reservado": {
-        "id": "remoto:ficha-amanita-274c45c70023a5a65ed58e0a49cb47e2.json:a6aad787-83eb-4c5f-81b6-4e1016517b5e",
-        "nome": "AMANITA s. mycelium",
-        "retrato": "imagens/personagens/amanita-bea5dd94239660052c441856589aea67b7c9b25ecc0745b26db81042c550421e.png"
-      },
+      "reservado": null,
       "retirado": false,
       "marcacoes": [
         {
@@ -9860,11 +9841,6 @@
         {
           "id": "local-b260d597f7b4f4b1e021dec9434f4173:c66088d1-8c99-4a67-9d03-6f7605447b12",
           "nome": "Filipelson"
-        },
-        {
-          "id": "remoto:ficha-amanita-274c45c70023a5a65ed58e0a49cb47e2.json:a6aad787-83eb-4c5f-81b6-4e1016517b5e",
-          "nome": "AMANITA s. mycelium",
-          "retrato": "imagens/personagens/amanita-bea5dd94239660052c441856589aea67b7c9b25ecc0745b26db81042c550421e.png"
         }
       ]
     },
@@ -9903,11 +9879,6 @@
         {
           "id": "local-2b68cb369d30e36acd4414f8d06341cd:c7121b63-bc06-4f18-980b-a3ecbde5ef2f",
           "nome": "Brock"
-        },
-        {
-          "id": "remoto:ficha-amanita-274c45c70023a5a65ed58e0a49cb47e2.json:a6aad787-83eb-4c5f-81b6-4e1016517b5e",
-          "nome": "AMANITA s. mycelium",
-          "retrato": "imagens/personagens/amanita-bea5dd94239660052c441856589aea67b7c9b25ecc0745b26db81042c550421e.png"
         }
       ]
     },
@@ -9942,11 +9913,6 @@
         {
           "id": "local-2b68cb369d30e36acd4414f8d06341cd:c7121b63-bc06-4f18-980b-a3ecbde5ef2f",
           "nome": "Brock"
-        },
-        {
-          "id": "remoto:ficha-amanita-274c45c70023a5a65ed58e0a49cb47e2.json:a6aad787-83eb-4c5f-81b6-4e1016517b5e",
-          "nome": "AMANITA s. mycelium",
-          "retrato": "imagens/personagens/amanita-bea5dd94239660052c441856589aea67b7c9b25ecc0745b26db81042c550421e.png"
         }
       ]
     },
@@ -10006,11 +9972,6 @@
         {
           "id": "local-2b68cb369d30e36acd4414f8d06341cd:c7121b63-bc06-4f18-980b-a3ecbde5ef2f",
           "nome": "Brock"
-        },
-        {
-          "id": "remoto:ficha-amanita-274c45c70023a5a65ed58e0a49cb47e2.json:a6aad787-83eb-4c5f-81b6-4e1016517b5e",
-          "nome": "AMANITA s. mycelium",
-          "retrato": "imagens/personagens/amanita-bea5dd94239660052c441856589aea67b7c9b25ecc0745b26db81042c550421e.png"
         }
       ]
     },
@@ -10063,11 +10024,6 @@
         {
           "id": "local-2b68cb369d30e36acd4414f8d06341cd:c7121b63-bc06-4f18-980b-a3ecbde5ef2f",
           "nome": "Brock"
-        },
-        {
-          "id": "remoto:ficha-amanita-274c45c70023a5a65ed58e0a49cb47e2.json:a6aad787-83eb-4c5f-81b6-4e1016517b5e",
-          "nome": "AMANITA s. mycelium",
-          "retrato": "imagens/personagens/amanita-bea5dd94239660052c441856589aea67b7c9b25ecc0745b26db81042c550421e.png"
         }
       ]
     },
@@ -10126,11 +10082,6 @@
         {
           "id": "local-b260d597f7b4f4b1e021dec9434f4173:c66088d1-8c99-4a67-9d03-6f7605447b12",
           "nome": "Filipelson"
-        },
-        {
-          "id": "remoto:ficha-amanita-274c45c70023a5a65ed58e0a49cb47e2.json:a6aad787-83eb-4c5f-81b6-4e1016517b5e",
-          "nome": "AMANITA s. mycelium",
-          "retrato": "imagens/personagens/amanita-bea5dd94239660052c441856589aea67b7c9b25ecc0745b26db81042c550421e.png"
         }
       ]
     },
@@ -10222,11 +10173,6 @@
         {
           "id": "local-2b68cb369d30e36acd4414f8d06341cd:c7121b63-bc06-4f18-980b-a3ecbde5ef2f",
           "nome": "Brock"
-        },
-        {
-          "id": "remoto:ficha-amanita-274c45c70023a5a65ed58e0a49cb47e2.json:a6aad787-83eb-4c5f-81b6-4e1016517b5e",
-          "nome": "AMANITA s. mycelium",
-          "retrato": "imagens/personagens/amanita-bea5dd94239660052c441856589aea67b7c9b25ecc0745b26db81042c550421e.png"
         }
       ]
     },
@@ -10321,11 +10267,6 @@
         {
           "id": "local-2b68cb369d30e36acd4414f8d06341cd:c7121b63-bc06-4f18-980b-a3ecbde5ef2f",
           "nome": "Brock"
-        },
-        {
-          "id": "remoto:ficha-amanita-274c45c70023a5a65ed58e0a49cb47e2.json:a6aad787-83eb-4c5f-81b6-4e1016517b5e",
-          "nome": "AMANITA s. mycelium",
-          "retrato": "imagens/personagens/amanita-bea5dd94239660052c441856589aea67b7c9b25ecc0745b26db81042c550421e.png"
         }
       ]
     },
@@ -10355,11 +10296,6 @@
         {
           "id": "local-2b68cb369d30e36acd4414f8d06341cd:c7121b63-bc06-4f18-980b-a3ecbde5ef2f",
           "nome": "Brock"
-        },
-        {
-          "id": "remoto:ficha-amanita-274c45c70023a5a65ed58e0a49cb47e2.json:a6aad787-83eb-4c5f-81b6-4e1016517b5e",
-          "nome": "AMANITA s. mycelium",
-          "retrato": "imagens/personagens/amanita-bea5dd94239660052c441856589aea67b7c9b25ecc0745b26db81042c550421e.png"
         }
       ]
     }
