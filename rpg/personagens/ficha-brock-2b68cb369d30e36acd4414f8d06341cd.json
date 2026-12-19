@@ -1,0 +1,232 @@
+{
+  "schemaVersion": 1,
+  "identificacao": {
+    "nome": "Brock",
+    "nivel": "1",
+    "classe": "",
+    "subclasse": ""
+  },
+  "atributos": {
+    "fisico": "6",
+    "mente": "4",
+    "emocao": "4"
+  },
+  "pericias": {
+    "acrobacia": "2",
+    "animais": "2",
+    "aptidao": "2",
+    "atletismo": "4",
+    "bruxaria": "2",
+    "carisma": "2",
+    "crime": "2",
+    "disciplina": "4",
+    "enganacao": "2",
+    "furtividade": "2",
+    "inspecionar": "2",
+    "intimidar": "2",
+    "intuicao": "2",
+    "luta": "4",
+    "medicina": "2",
+    "metalurgia": "2",
+    "percepcao": "2",
+    "pontaria": "2",
+    "sobrevivencia": "4",
+    "vigor": "4"
+  },
+  "recursos": {
+    "vida-atual": "34",
+    "vida-maxima": "34",
+    "determinacao-atual": "32",
+    "determinacao-maxima": "32",
+    "defesa": ""
+  },
+  "dataLados": {
+    "acrobacia": 2,
+    "animais": 2,
+    "aptidao": 2,
+    "atletismo": 4,
+    "bruxaria": 2,
+    "carisma": 2,
+    "crime": 2,
+    "disciplina": 4,
+    "enganacao": 2,
+    "furtividade": 2,
+    "inspecionar": 2,
+    "intimidar": 2,
+    "intuicao": 2,
+    "luta": 4,
+    "medicina": 2,
+    "metalurgia": 2,
+    "percepcao": 2,
+    "pontaria": 2,
+    "sobrevivencia": 4,
+    "vigor": 4,
+    "fisico": 6,
+    "mente": 4,
+    "emocao": 4
+  },
+  "habilidades": [
+    {
+      "custo": "12 PD",
+      "detalhes": {
+        "isDano": true,
+        "nome": "Despertar Carmesim",
+        "descricao": "Ativa os símbolos arcanos gravados na pele dos braços e pernas, aumentando a velocidade e o poder físico.",
+        "isCura": false,
+        "quantidadeDadosDano": 4,
+        "quantidadeDadosCura": 0,
+        "tipoDados": "d12",
+        "bonusArmadura": 30,
+        "bonusDano": 16,
+        "bonusCura": 0,
+        "efeito": "Seus ataques corpo a corpo causam dano mágico/elemental adicional e seu deslocamento aumenta em +3m.",
+        "duracao": "A cena.",
+        "resistencia": {
+          "teste": "",
+          "dificuldade": 0
+        },
+        "bonusPericia": {
+          "nome": "Bruxaria",
+          "bonus": 4
+        },
+        "bonusAtributo": {
+          "nome": "Mente",
+          "bonus": 4
+        },
+        "persistente": true,
+        "custo": 12
+      },
+      "nome": "Despertar Carmesim",
+      "descricao": "Ativa os símbolos arcanos gravados na pele dos braços e pernas, aumentando a velocidade e o poder físico."
+    },
+    {
+      "custo": "2 PD",
+      "detalhes": {
+        "isCura": false,
+        "nome": "Passo das Dunas",
+        "descricao": "Usa sua agilidade e roupas leves para deslizar pelo campo de batalha sem ser atingido",
+        "isDano": false,
+        "quantidadeDadosDano": 0,
+        "quantidadeDadosCura": 0,
+        "tipoDados": "",
+        "bonusArmadura": 0,
+        "bonusDano": 0,
+        "bonusCura": 0,
+        "efeito": "Ignora terreno difícil e não provoca ataques de oportunidade ao se mover neste turno.",
+        "duracao": "Instantâneo",
+        "resistencia": {
+          "teste": "",
+          "dificuldade": 0
+        },
+        "bonusPericia": {
+          "nome": "Acrobacia, Atletismo, Bruxaria",
+          "bonus": 4
+        },
+        "bonusAtributo": {
+          "nome": "Físico, Mente",
+          "bonus": 4
+        },
+        "custo": 2
+      },
+      "nome": "Passo das Dunas",
+      "descricao": "Usa sua agilidade e roupas leves para deslizar pelo campo de batalha sem ser atingido"
+    },
+    {
+      "custo": "2 PD",
+      "detalhes": {
+        "isDano": false,
+        "nome": "Elixir de Fortitude",
+        "descricao": "Prepara um elixir que endurece o corpo de quem o bebe.",
+        "isCura": false,
+        "quantidadeDadosDano": 0,
+        "quantidadeDadosCura": 0,
+        "tipoDados": "",
+        "tipoDadosCura": "",
+        "bonusArmadura": 2,
+        "bonusDano": 0,
+        "bonusCura": 0,
+        "efeito": "Concede bônus de armadura temporário.",
+        "duracao": "Um turno",
+        "resistencia": {
+          "teste": "",
+          "dificuldade": 0
+        },
+        "bonusPericia": {
+          "nome": "Medicina",
+          "bonus": 2
+        },
+        "bonusAtributo": {
+          "nome": "Mente",
+          "bonus": 1
+        },
+        "persistente": false,
+        "custo": 2
+      },
+      "nome": "Elixir de Fortitude",
+      "descricao": "Prepara um elixir que endurece o corpo de quem o bebe."
+    },
+    {
+      "custo": "6 PD",
+      "detalhes": {
+        "isDano": true,
+        "nome": "Golpe Incandescente",
+        "descricao": "Faz suas tatuagens brilharem e transfere o calor para o fio da espada em um corte devastador.",
+        "quantidadeDadosDano": 3,
+        "tipoDados": "d12",
+        "bonusDano": 4,
+        "efeito": "O alvo fica em Chamas (sofre 1d10 de dano no início do próximo turno).",
+        "duracao": "3 turnos",
+        "resistencia": {
+          "teste": "Físico + vigor ou acrobacia",
+          "dificuldade": 16
+        },
+        "bonusPericia": {
+          "nome": "Bruxaria",
+          "bonus": 4
+        },
+        "bonusAtributo": {
+          "nome": "Físico",
+          "bonus": 4
+        },
+        "isCura": false,
+        "quantidadeDadosCura": 0,
+        "bonusArmadura": 0,
+        "bonusCura": 0,
+        "persistente": false,
+        "custo": 6
+      },
+      "nome": "Golpe Incandescente",
+      "descricao": "Faz suas tatuagens brilharem e transfere o calor para o fio da espada em um corte devastador."
+    }
+  ],
+  "equipamentos": {
+    "armas": [],
+    "rituais": [],
+    "armaduras": [],
+    "armaduraEquipada": null,
+    "defesaSemArmadura": ""
+  },
+  "inventario": {
+    "mochila": null,
+    "rig": null,
+    "bolsos": {
+      "nome": "Bolsos",
+      "descricao": "Espaço das roupas.",
+      "peso": 0,
+      "colunas": 2,
+      "linhas": 2,
+      "equipado": true,
+      "itens": []
+    }
+  },
+  "furtividadeGuardados": [],
+  "assimilacoes": {
+    "cartas": []
+  },
+  "retrato": null,
+  "fundo": null,
+  "origemRepositorio": {
+    "pasta": "Personagens",
+    "arquivo": "ficha-brock-2b68cb369d30e36acd4414f8d06341cd.json"
+  }
+}
