@@ -380,7 +380,6 @@
   }
 
   const CORES_CRITICO = { critico: "255, 205, 70", dano: "255, 60, 40", cura: "70, 235, 120" };
-  const DURACAO_EFEITO = 2000;
 
   // Deslocamento do ponto médio gera o traçado irregular e fractal de raios.
   const tracadoIrregular = (x1, y1, x2, y2, deslocamento, iteracoes) => {
@@ -435,9 +434,58 @@
     }
   };
 
-  const efeitoCritico = (cenas, area, ficha) => {
-    const criticos = cenas.filter((cena) => cena.critico);
-    if (!criticos.length || typeof area.append !== "function") return () => {};
+  // Lê a cor do arquétipo (ou a paleta da foto da criatura) aplicada na moldura da ficha como "r, g, b".
+  const corDoTema = (elemento, variavel, padrao) => {
+    if (!elemento || !window.getComputedStyle) return padrao;
+    const valor = String(window.getComputedStyle(elemento).getPropertyValue(variavel) || "").trim();
+    return /^\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}$/.test(valor) ? valor : padrao;
+  };
+
+  // Núcleo do raio: a própria cor do tema clareada, para o raio não parecer branco.
+  const clarear = (cor, fator = 0.5) => cor.split(",").map((v) => Math.round(Number(v) + (255 - Number(v)) * fator)).join(", ");
+
+  // Anel de raios no estilo "bola de plasma": várias fitas irregulares formam um círculo, com farpas e ramificações curtas.
+  const criarAnel = (x, y, raio, cor) => {
+    const fitas = Array.from({ length: 5 }, (_, i) => {
+      const passos = 56 + Math.floor(Math.random() * 16);
+      const inicio = Math.random() * Math.PI * 2;
+      const extensao = i < 3 ? Math.PI * 2 : 1.2 + Math.random() * 2.4;
+      const base = raio * (0.9 + Math.random() * 0.2);
+      let desvio = 0;
+      const pontos = Array.from({ length: passos + 1 }, (_, k) => {
+        desvio = desvio * 0.5 + (Math.random() - 0.5) * raio * 0.3;
+        const angulo = inicio + (extensao * k) / passos;
+        const r = base + desvio;
+        return [x + Math.cos(angulo) * r, y + Math.sin(angulo) * r, angulo, r];
+      });
+      if (extensao >= Math.PI * 2) pontos[passos] = [...pontos[0]];
+      return { pontos, largura: i < 3 ? 1 : 0.6 };
+    });
+    const ramos = [];
+    fitas.forEach(({ pontos }) => {
+      for (let k = 2; k < pontos.length - 2; k += 3 + Math.floor(Math.random() * 5)) {
+        const [px, py, angulo] = pontos[k];
+        const tangente = angulo + Math.PI / 2 + (Math.random() - 0.5) * 1.2;
+        const radial = Math.atan2(py - y, px - x) + (Math.random() - 0.5) * 1.6 + (Math.random() < 0.5 ? 0 : Math.PI);
+        const alvo = Math.random() < 0.5 ? radial : tangente;
+        const comprimento = raio * (0.1 + Math.random() * 0.3);
+        ramos.push({
+          pontos: tracadoIrregular(px, py, px + Math.cos(alvo) * comprimento, py + Math.sin(alvo) * comprimento, comprimento * 0.7, 3),
+          largura: 0.3 + Math.random() * 0.2
+        });
+      }
+    });
+    return [...fitas, ...ramos];
+  };
+
+  const posicionarAnel = (anel, x, y, raio) => anel.map(({ pontos, largura }) => ({
+    pontos: pontos.map(([px, py]) => [x + px * raio, y + py * raio]),
+    largura
+  }));
+
+  // impactos: [{ x, y, cor: "r, g, b", raio (do dado), posicao?: () => ({ x, y, raio }) }]; o efeito dura até a função retornada ser chamada; os raios caem do topo e depois o dado fica cercado pelo anel elétrico.
+  const iniciarRaios = (area, impactosBase, ficha) => {
+    if (!impactosBase.length || typeof area.append !== "function") return () => {};
     if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return () => {};
     const caixaArea = area.getBoundingClientRect();
     const largura = caixaArea.width || window.innerWidth;
@@ -451,24 +499,21 @@
     if (!ctx) return () => {};
     area.append(tela);
 
-    const impactos = criticos.map((cena) => {
-      const caixa = cena.canvasFicha.getBoundingClientRect();
-      const x = caixa.left - caixaArea.left + caixa.width / 2;
-      const y = caixa.top - caixaArea.top + caixa.height / 2;
-      const cor = CORES_CRITICO[cena.dano ? "dano" : cena.cura ? "cura" : "critico"];
-      const origemX = x + (Math.random() - 0.5) * 160;
+    const impactos = impactosBase.map((base) => {
+      const origemX = base.x + (Math.random() - 0.5) * 160;
       return {
-        x, y, cor, raio: caixa.width * 0.5,
-        raios: [criarRaio(origemX, -20, x, y), criarRaio(origemX + (Math.random() - 0.5) * 60, -20, x, y)],
-        arcos: [], proximoArco: 0
+        ...base,
+        nucleo: clarear(base.cor, 0.45),
+        raios: [criarRaio(origemX, -20, base.x, base.y), criarRaio(origemX + (Math.random() - 0.5) * 60, -20, base.x, base.y)],
+        proximoAnel: 0, anel: [], pulso: null, proximoPulso: 1100 + Math.random() * 600
       };
     });
 
-    const transformacaoOriginal = ficha.style ? ficha.style.transform : "";
-    const preencherRadial = (x, y, raio, cor, alfa) => {
+    const transformacaoOriginal = ficha && ficha.style ? ficha.style.transform : "";
+    const preencherRadial = (x, y, raio, cor, alfa, nucleo = cor) => {
       if (alfa <= 0.003) return;
       const gradiente = ctx.createRadialGradient(x, y, 0, x, y, raio);
-      gradiente.addColorStop(0, `rgba(255, 255, 255, ${alfa})`);
+      gradiente.addColorStop(0, `rgba(${nucleo}, ${alfa})`);
       gradiente.addColorStop(0.25, `rgba(${cor}, ${alfa * 0.8})`);
       gradiente.addColorStop(1, `rgba(${cor}, 0)`);
       ctx.fillStyle = gradiente;
@@ -489,65 +534,71 @@
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
 
-      impactos.forEach((impacto, indice) => {
-        const { cor, x, y, raio } = impacto;
+      impactos.forEach((impacto) => {
+        if (impacto.posicao) Object.assign(impacto, impacto.posicao() || {});
+        const { cor, nucleo, x, y, raio } = impacto;
         const intensidade = clarao(t);
         ctx.globalCompositeOperation = "lighter";
         if (intensidade > 0.02) {
           const conjunto = impacto.raios[t < 130 ? 0 : 1];
-          [[22, 0.1], [11, 0.25], [5, 0.6]].forEach(([fator, alfa]) => {
+          [[26, 0.18], [13, 0.4], [6, 0.75]].forEach(([fator, alfa]) => {
             ctx.strokeStyle = `rgba(${cor}, ${alfa * intensidade})`;
             conjunto.forEach(({ pontos, largura: peso }) => desenharTraco(ctx, pontos, 1, () => fator * peso));
           });
-          ctx.strokeStyle = `rgba(255, 255, 255, ${intensidade})`;
+          ctx.strokeStyle = `rgba(${nucleo}, ${intensidade})`;
           conjunto.forEach(({ pontos, largura: peso }) => desenharTraco(ctx, pontos, 1, () => 2.4 * peso + 0.5));
-          preencherRadial(x, y, 190, cor, 0.6 * intensidade);
+          preencherRadial(x, y, 190, cor, 0.6 * intensidade, nucleo);
         }
 
-        // Depois do impacto o dado fica eletrificado: arcos giram em órbita ao redor dele, com o traçado tremendo a cada instante.
-        const eletrificacao = t < 120 ? 0 : Math.max(0, 1 - (t - 120) / (DURACAO_EFEITO - 120));
+        // Depois do impacto o dado fica eletrificado até a rolagem ser substituída: o anel toca a borda do dado, é refeito a cada instante
+        // e, de vez em quando, encolhe e se expande para fora do dado.
+        const eletrificacao = t < 120 ? 0 : Math.min(1, (t - 120) / 250);
         if (eletrificacao > 0) {
-          if (!impacto.orbitas) {
-            impacto.orbitas = Array.from({ length: 4 }, (_, i) => ({
-              inicio: Math.random() * Math.PI * 2,
-              velocidade: (i % 2 ? -1 : 1) * (5 + Math.random() * 5),
-              extensao: 0.9 + Math.random() * 1.3,
-              raioOrbita: raio * (0.95 + Math.random() * 0.55),
-              inclinacao: 0.75 + Math.random() * 0.25
-            }));
+          if (t >= impacto.proximoAnel) {
+            impacto.proximoAnel = t + 55 + Math.random() * 45;
+            impacto.anel = criarAnel(0, 0, 1, cor);
           }
-          if (t >= impacto.proximoArco) {
-            impacto.proximoArco = t + 40 + Math.random() * 40;
-            impacto.tremor = impacto.orbitas.map(() => Array.from({ length: 19 }, () => (Math.random() - 0.5) * raio * 0.45));
+          if (!impacto.pulso && t >= impacto.proximoPulso) {
+            impacto.pulso = { inicio: t, duracao: 500 + Math.random() * 300, alcance: 1.5 + Math.random() * 0.7 };
           }
-          impacto.arcos = impacto.orbitas.map((orbita, i) => {
-            const base = orbita.inicio + (orbita.velocidade * t) / 1000;
-            const pontos = impacto.tremor[i].map((desvio, k, lista) => {
-              const angulo = base + (orbita.extensao * k) / (lista.length - 1);
-              const r = orbita.raioOrbita + desvio;
-              return [x + Math.cos(angulo) * r, y + Math.sin(angulo) * r * orbita.inclinacao];
+          let escalaBase = 1;
+          let onda = null;
+          if (impacto.pulso) {
+            const u = (t - impacto.pulso.inicio) / impacto.pulso.duracao;
+            if (u >= 1) {
+              impacto.pulso = null;
+              impacto.proximoPulso = t + 700 + Math.random() * 1800;
+            } else if (u < 0.25) escalaBase = 1 - 0.16 * Math.sin((u / 0.25) * Math.PI / 2);
+            else {
+              const v = (u - 0.25) / 0.75;
+              escalaBase = 0.84 + 0.16 * Math.min(1, v * 2);
+              onda = { k: 0.84 + (impacto.pulso.alcance - 0.84) * v ** 1.4, alfa: 1 - v };
+            }
+          }
+          const oscilacao = 0.75 + 0.25 * Math.random();
+          const desenharAnel = (k, intensidade) => {
+            const anel = posicionarAnel(impacto.anel, x, y, raio * k);
+            [[18, 0.18], [8, 0.45], [4, 0.7]].forEach(([fator, alfa]) => {
+              ctx.strokeStyle = `rgba(${cor}, ${alfa * intensidade})`;
+              anel.forEach(({ pontos, largura: peso }) => desenharTraco(ctx, pontos, 1, () => fator * peso));
             });
-            return { pontos, largura: 0.7 + (i % 2) * 0.3 };
-          });
-          const oscilacao = 0.7 + 0.3 * Math.random();
-          [[14, 0.14], [6, 0.35]].forEach(([fator, alfa]) => {
-            ctx.strokeStyle = `rgba(${cor}, ${alfa * eletrificacao * oscilacao})`;
-            impacto.arcos.forEach(({ pontos, largura: peso }) => desenharTraco(ctx, pontos, 1, () => fator * peso));
-          });
-          ctx.strokeStyle = `rgba(255, 255, 255, ${0.95 * eletrificacao * oscilacao})`;
-          impacto.arcos.forEach(({ pontos, largura: peso }) => desenharTraco(ctx, pontos, 1, () => 2.2 * peso + 0.4));
-          preencherRadial(x, y, raio * 1.9, cor, 0.55 * eletrificacao * oscilacao);
+            ctx.strokeStyle = `rgba(${nucleo}, ${0.95 * intensidade})`;
+            anel.forEach(({ pontos, largura: peso }) => desenharTraco(ctx, pontos, 1, () => 1.8 * peso + 0.3));
+          };
+          desenharAnel(escalaBase, eletrificacao * oscilacao);
+          if (onda) desenharAnel(onda.k, eletrificacao * oscilacao * onda.alfa * 0.85);
+          preencherRadial(x, y, raio * 2.2, cor, (0.2 + (onda ? 0.15 * onda.alfa : 0)) * eletrificacao * oscilacao, cor);
         }
       });
 
       const clarao0 = clarao(t);
       if (clarao0 > 0.02) {
         ctx.globalCompositeOperation = "lighter";
-        ctx.fillStyle = `rgba(255, 255, 255, ${0.18 * clarao0})`;
+        ctx.fillStyle = `rgba(${impactos[0].nucleo}, ${0.14 * clarao0})`;
         ctx.fillRect(0, 0, largura, altura);
       }
 
-      if (ficha.style) {
+      if (ficha && ficha.style) {
         const decaimento = Math.max(0, 1 - t / 750);
         if (decaimento > 0) {
           const forca = 14 * decaimento * decaimento;
@@ -555,15 +606,36 @@
         } else ficha.style.transform = transformacaoOriginal;
       }
 
-      if (t < DURACAO_EFEITO) quadro = requestAnimationFrame(quadroEfeito);
-      else tela.remove?.();
+      quadro = requestAnimationFrame(quadroEfeito);
     };
     quadro = requestAnimationFrame(quadroEfeito);
     return () => {
       ativo = false;
       cancelAnimationFrame(quadro);
-      if (ficha.style) ficha.style.transform = transformacaoOriginal;
+      tela.remove?.();
+      if (ficha && ficha.style) ficha.style.transform = transformacaoOriginal;
     };
+  };
+  window.iniciarRaiosCritico = iniciarRaios;
+
+  const efeitoCritico = (cenas, area, ficha) => {
+    const criticos = cenas.filter((cena) => cena.critico);
+    if (!criticos.length || typeof area.append !== "function") return () => {};
+    const caixaArea = area.getBoundingClientRect();
+    const principal = corDoTema(ficha, "--tema-principal", null);
+    const medir = (cena) => {
+      const caixa = cena.canvasFicha.getBoundingClientRect();
+      return {
+        x: caixa.left - caixaArea.left + caixa.width / 2,
+        y: caixa.top - caixaArea.top + caixa.height / 2,
+        raio: caixa.width * (43 / 120)
+      };
+    };
+    return iniciarRaios(area, criticos.map((cena) => ({
+      ...medir(cena),
+      posicao: () => medir(cena),
+      cor: principal || CORES_CRITICO[cena.dano ? "dano" : cena.cura ? "cura" : "critico"]
+    })), ficha);
   };
 
   window.animarDados3D = (dados, comAnimacao, { area, ficha, painel, somenteDano = false, confinar = false }) => {
