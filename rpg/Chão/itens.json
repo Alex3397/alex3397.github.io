@@ -10522,6 +10522,161 @@
           "retrato": "imagens/personagens/amena-coracao-55007c495c79d44d857e5d7ad9d8f7f50f7f20bd3cfc58517abf127f3f3369de.png"
         }
       ]
+    },
+    {
+      "id": "0667706c-3b7c-4f0a-8ca5-1e9f7a51fac0",
+      "tipo": "rig",
+      "item": {
+        "nome": "5.11 Tactical TacTec plate carrier (Ranger Green)",
+        "descricao": "Classe própria: 3; placas padrão: Front - 5, Back - 5. Proteção própria: Thorax, Back. Classe máxima usada na ficha: 5.",
+        "peso": 2.35,
+        "colunas": 2,
+        "linhas": 4,
+        "armaduraEmbutida": true,
+        "reducaoDano": 25,
+        "imagem": "imagens/mochilas/rigs/Rig (3).png",
+        "categoriaPeso": "pesada",
+        "bonusPericias": 0,
+        "penalidades": [
+          "Tarkov (informativo): movimento -1%"
+        ]
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "ebd07ecc-4780-4193-a0b0-07660a21da08",
+      "tipo": "armadura",
+      "item": {
+        "nome": "Proteção de pernas Leve",
+        "descricao": "Valores provisórios: o mestre pode ajustar este modelo.",
+        "categoria": "Armadura leve",
+        "equipada": false,
+        "reducaoDano": 4,
+        "caracteristicas": [],
+        "penalidades": [],
+        "peso": 2,
+        "slot": "pernas",
+        "categoriaPeso": "leve",
+        "bonusPericias": 3,
+        "largura": 2,
+        "altura": 3,
+        "imagem": "imagens/armadura/pernas/Leve.png"
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "fef7cc40-24eb-40d7-a028-dafbcccf2288",
+      "tipo": "armadura",
+      "item": {
+        "nome": "DevTac Ronin ballistic helmet (Prototype)",
+        "descricao": "Classe máxima de Tarkov: 3. Proteção: Nape, Head top, Ears, Eyes, Jaws.",
+        "categoria": "Armadura normal",
+        "slot": "cabeca",
+        "categoriaPeso": "normal",
+        "bonusPericias": 0,
+        "equipada": false,
+        "reducaoDano": 15,
+        "caracteristicas": [],
+        "penalidades": [
+          "Tarkov (informativo): ergonomia -1%"
+        ],
+        "peso": 1.382,
+        "largura": 2,
+        "altura": 2,
+        "imagem": "imagens/armadura/capacetes/Capacete (17).png"
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "deaaefa9-676a-4c6c-abcc-aafc6a470fc7",
+      "tipo": "mochila",
+      "item": {
+        "nome": "Gunslinger",
+        "descricao": "Valores provisórios: o mestre pode ajustar este modelo.",
+        "peso": 1,
+        "colunas": 5,
+        "linhas": 5,
+        "largura": 2,
+        "altura": 2,
+        "imagem": "imagens/mochilas/costas/Gunslinger.png"
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "82e85e10-3837-4d07-a771-795c001480cc",
+      "tipo": "mochila",
+      "item": {
+        "nome": "Gunslinger",
+        "descricao": "Valores provisórios: o mestre pode ajustar este modelo.",
+        "peso": 1,
+        "colunas": 5,
+        "linhas": 5,
+        "largura": 2,
+        "altura": 2,
+        "imagem": "imagens/mochilas/costas/Gunslinger.png"
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "be070a5a-c2ff-417f-bcb6-a769b70bf852",
+      "tipo": "mochila",
+      "item": {
+        "nome": "Gunslinger",
+        "descricao": "Valores provisórios: o mestre pode ajustar este modelo.",
+        "peso": 1,
+        "colunas": 5,
+        "linhas": 5,
+        "largura": 2,
+        "altura": 2,
+        "imagem": "imagens/mochilas/costas/Gunslinger.png"
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "19cedc7b-4b23-41f3-b6fd-137fd73fe8ff",
+      "tipo": "mochila",
+      "item": {
+        "nome": "Gunslinger",
+        "descricao": "Valores provisórios: o mestre pode ajustar este modelo.",
+        "peso": 1,
+        "colunas": 5,
+        "linhas": 5,
+        "largura": 2,
+        "altura": 2,
+        "imagem": "imagens/mochilas/costas/Gunslinger.png"
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "c3138891-368a-480c-a7d5-fdc1069ec281",
+      "tipo": "mochila",
+      "item": {
+        "nome": "Gunslinger",
+        "descricao": "Valores provisórios: o mestre pode ajustar este modelo.",
+        "peso": 1,
+        "colunas": 5,
+        "linhas": 5,
+        "largura": 2,
+        "altura": 2,
+        "imagem": "imagens/mochilas/costas/Gunslinger.png"
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
     }
   ]
 }
