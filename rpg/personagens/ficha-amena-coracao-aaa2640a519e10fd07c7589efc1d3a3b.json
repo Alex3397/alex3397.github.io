@@ -262,7 +262,16 @@
     "defesaSemArmadura": "0"
   },
   "inventario": {
-    "mochila": null,
+    "mochila": {
+      "nome": "Gunslinger",
+      "descricao": "Valores provisórios: o mestre pode ajustar este modelo.",
+      "peso": 1,
+      "colunas": 5,
+      "linhas": 5,
+      "imagem": "imagens/mochilas/costas/Gunslinger.png",
+      "equipado": true,
+      "itens": []
+    },
     "rig": null,
     "bolsos": {
       "nome": "Bolsos",
@@ -276,7 +285,8 @@
     "recebimentosChao": [
       "a1f880c6-8476-4599-bf58-ae9ebcbe0b36",
       "118fd81d-3c88-4f01-8c42-27a95a5ff53e",
-      "79f08c48-ba79-49ea-9623-514ad5972b1a"
+      "79f08c48-ba79-49ea-9623-514ad5972b1a",
+      "deaaefa9-676a-4c6c-abcc-aafc6a470fc7"
     ]
   },
   "furtividadeGuardados": [],
