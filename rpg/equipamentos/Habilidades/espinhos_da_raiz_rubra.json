@@ -1,0 +1,29 @@
+{
+  "nome": "Espinhos da Raiz Rubra",
+  "descricao": "Você golpeia o chão com o seu cajado de vinhas e faz brotar uma saraivada de raízes retorcidas e espinhos afiados na direção de um inimigo. O ataque foca totalmente em causar dano físico/mágico direto, podendo perfurar armaduras leves com a força da natureza selvagem.",
+  "isDano": true,
+  "isCura": false,
+  "quantidadeDadosDano": 2,
+  "quantidadeDadosCura": 0,
+  "tipoDados": "d8",
+  "tipoDadosCura": "",
+  "bonusArmadura": 0,
+  "bonusDano": 4,
+  "bonusCura": 0,
+  "efeito": "O alvo tem a armadura rasgada.",
+  "duracao": "Indefinida",
+  "resistencia": {
+    "teste": "Vigor",
+    "dificuldade": 12
+  },
+  "bonusPericia": {
+    "nome": "Luta",
+    "bonus": 2
+  },
+  "bonusAtributo": {
+    "nome": "Físico",
+    "bonus": 2
+  },
+  "persistente": false,
+  "custo": 3
+}
