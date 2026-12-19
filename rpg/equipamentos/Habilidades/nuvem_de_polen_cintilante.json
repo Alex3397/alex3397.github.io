@@ -1,0 +1,29 @@
+{
+  "efeito": "Efeito de camuflagem em si.",
+  "nome": "Nuvem de Pólen Cintilante",
+  "descricao": "Você bate suas asas com força, liberando uma nuvem densa de esporos e poeira luminosa ao seu redor. A neblina ofusca a visão e desorienta os inimigos próximos por alguns instantes, permitindo que você levante voo e recuo rapidamente para um local seguro sem sofrer ataques de oportunidade.",
+  "isDano": false,
+  "isCura": false,
+  "quantidadeDadosDano": 0,
+  "quantidadeDadosCura": 0,
+  "tipoDados": "",
+  "tipoDadosCura": "",
+  "bonusArmadura": 10,
+  "bonusDano": 0,
+  "bonusCura": 0,
+  "duracao": "",
+  "resistencia": {
+    "teste": "",
+    "dificuldade": 0
+  },
+  "bonusPericia": {
+    "nome": "Furtividade",
+    "bonus": 4
+  },
+  "bonusAtributo": {
+    "nome": "Físico",
+    "bonus": 4
+  },
+  "persistente": true,
+  "custo": 2
+}
