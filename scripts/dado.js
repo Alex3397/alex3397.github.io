@@ -1,4 +1,5 @@
-var d = [2, 4, 6, 8, 10, 12, 14, 16, 18, 20], p = 2, q = 1, x0 = 0, y0 = 0, tB = 0, cv = document.getElementById("cv"), cx = cv.getContext("2d"), tx = document.getElementById("tx"), bg = document.getElementById("bg"), cache = {}, idA = 0;
+var d = [2, 4, 6, 8, 10, 12, 14, 16, 18, 20], p = 2, q = 1, x0 = 0, y0 = 0, tB = 0, cv = document.getElementById("cv"), cx = cv.getContext("2d"), tx = document.getElementById("tx"), bg = document.getElementById("bg"), cache = {}, idA = 0, temaAtual = coresFundoPadrao(), pararRaios = function () { };
+function coresFundoPadrao() { return { c1: "#dfc06c", c2: "#56c8e5" } }
 var pals = [{ f: [.18, .39, .62], d: "#a9e3ff", b: "#133451" }, { f: [.38, .19, .55], d: "#e1c4ff", b: "#31164b" }, { f: [.63, .32, .13], d: "#ffe0a3", b: "#58300d" }, { f: [.15, .43, .37], d: "#b2ffe6", b: "#0d463c" }];
 var coresFundo = [
     { bg: "#0b0810", c1: "#dfc06c", c2: "#56c8e5", c3: "#d97be5" },
@@ -42,7 +43,7 @@ function draw(o, pr) {
     if (pr === 1) { var bw = 34 * s, bh = 22 * s, by = o.y + 34 * s; cx.fillStyle = "#520018"; cx.fillRect(o.x - bw / 2, by, bw, bh); cx.strokeStyle = cr ? "#ff8585" : "#f4d276"; cx.lineWidth = 1.8 * s; cx.strokeRect(o.x - bw / 2, by, bw, bh); cx.fillStyle = "#fff8df"; cx.font = "bold " + Math.max(10, Math.round(17 * s)) + "px Georgia"; cx.textAlign = "center"; cx.textBaseline = "middle"; cx.fillText(val, o.x, by + bh / 2) }
 }
 function iniciarFundo() {
-    var tema = coresFundo[Math.floor(Math.random() * coresFundo.length)];
+    var tema = temaAtual = coresFundo[Math.floor(Math.random() * coresFundo.length)];
     document.documentElement.style.background = tema.bg;
     document.body.style.background = tema.bg;
     tx.style.color = tema.c1;
@@ -71,15 +72,32 @@ function iniciarFundo() {
     r.send();
 }
 
+function hexParaRgb(hex) {
+    var c = hex.replace("#", "");
+    return parseInt(c.substr(0, 2), 16) + ", " + parseInt(c.substr(2, 2), 16) + ", " + parseInt(c.substr(4, 2), 16);
+}
+
+// Dados críticos soltam raios com as cores do tema sorteado para o fundo.
+function raiosCriticos(dados) {
+    pararRaios();
+    pararRaios = function () { };
+    if (typeof window.iniciarRaiosCritico !== "function") return;
+    var area = document.getElementById("raios");
+    var impactos = dados.filter(function (a) { return a.c }).map(function (a) {
+        return { x: a.x, y: a.y, raio: 44 * a.s, cor: hexParaRgb(temaAtual.c1), realce: hexParaRgb(temaAtual.c2) };
+    });
+    if (impactos.length) pararRaios = window.iniciarRaiosCritico(area, impactos, null);
+}
+
 function roll(an) {
-    cancelAnimationFrame(idA); var W = cv.width = window.innerWidth, H = cv.height = window.innerHeight, mx = W / 2, my = H / 2 + 10, rm = Math.min(W, H) / 2 - 14, l = d[p], s = q === 1 ? 1.55 : q <= 3 ? 1.1 : 0.9, rd = 40 * s, arr = [], sum = 0, cr = false;
+    cancelAnimationFrame(idA); pararRaios(); pararRaios = function () { }; var W = cv.width = window.innerWidth, H = cv.height = window.innerHeight, mx = W / 2, my = H / 2 + 10, rm = Math.min(W, H) / 2 - 14, l = d[p], s = q === 1 ? 1.55 : q <= 3 ? 1.1 : 0.9, rd = 40 * s, arr = [], sum = 0, cr = false;
     for (var k = 0; k < q; k++) { var v = Math.floor(Math.random() * l) + 1; sum += v; if (v === l) cr = true; var ap = k * Math.PI * 2 / q - Math.PI / 2, di = q === 1 ? 0 : rd * 1.35, av = Math.random() * Math.PI * 2, vl = an ? 420 : 0; arr.push({ l: l, v: an ? v : "d" + l, c: an && v === l, s: s, f: k, x: mx + Math.cos(ap) * di, y: my + Math.sin(ap) * di, vx: Math.cos(av) * vl, vy: Math.sin(av) * vl }) }
     if (!an) { tx.textContent = q + "d" + l; cx.clearRect(0, 0, W, H); for (var i = 0; i < arr.length; i++)draw(arr[i], 1); return }
     var t0 = Date.now(), u = t0; function step() {
         var now = Date.now(), dt = Math.min(.033, (now - u) / 1000); u = now; var pr = Math.min(1, (now - t0) / 950), fr = Math.pow(.25, dt);
         for (var i = 0; i < arr.length; i++) { var a = arr[i]; a.x += a.vx * dt; a.y += a.vy * dt; a.vx *= fr; a.vy *= fr; var dx = a.x - mx, dy = a.y - my, ds = Math.sqrt(dx * dx + dy * dy), lm = rm - rd; if (ds > lm && ds > 0) { var nx = dx / ds, ny = dy / ds; a.x = mx + nx * lm; a.y = my + ny * lm; var vn = a.vx * nx + a.vy * ny; if (vn > 0) { a.vx -= 1.8 * vn * nx; a.vy -= 1.8 * vn * ny } } }
         for (i = 0; i < arr.length; i++)for (var j = i + 1; j < arr.length; j++) { var b1 = arr[i], b2 = arr[j], dx = b2.x - b1.x, dy = b2.y - b1.y, ds = Math.sqrt(dx * dx + dy * dy), md = rd * 2.1; if (ds < md) { var nx = ds ? dx / ds : 1, ny = ds ? dy / ds : 0, ov = (md - ds) / 2; b1.x -= nx * ov; b1.y -= ny * ov; b2.x += nx * ov; b2.y += ny * ov; var ap = (b2.vx - b1.vx) * nx + (b2.vy - b1.vy) * ny; if (ap < 0) { var im = -.9 * ap; b1.vx -= im * nx; b1.vy -= im * ny; b2.vx += im * nx; b2.vy += im * ny } } }
-        cx.clearRect(0, 0, W, H); for (i = 0; i < arr.length; i++)draw(arr[i], pr); if (pr < 1) idA = requestAnimationFrame(step); else { tx.textContent = q + "d" + l + (q > 1 ? " = " + sum : ""); if (navigator.vibrate) navigator.vibrate(cr ? [80, 40, 80] : 35) }
+        cx.clearRect(0, 0, W, H); for (i = 0; i < arr.length; i++)draw(arr[i], pr); if (pr < 1) idA = requestAnimationFrame(step); else { tx.textContent = q + "d" + l + (q > 1 ? " = " + sum : ""); if (navigator.vibrate) navigator.vibrate(cr ? [80, 40, 80] : 35); if (cr) raiosCriticos(arr) }
     } step()
 }
 function stepD(dir) {
