@@ -17,7 +17,7 @@
   "efeito": "Melhora armas e armaduras de aliados durante descanso",
   "duracao": "Próximo combate",
   "bonusPericia": {
-    "nome": "Metalurgia",
+    "nome": "Ofício",
     "bonus": 2
   },
   "bonusAtributo": {

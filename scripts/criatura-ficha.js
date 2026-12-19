@@ -2,7 +2,7 @@
   const chaveToken = "fichas-github-token-sessao";
   const periciasPorLado = {
     esquerdo: ["Acrobacia", "Animais", "Aptidão", "Atletismo", "Bruxaria", "Carisma", "Crime", "Disciplina", "Enganação", "Furtividade"],
-    direito: ["Inspecionar", "Intimidar", "Intuição", "Luta", "Medicina", "Metalurgia", "Percepção", "Pontaria", "Sobrevivência", "Vigor"]
+    direito: ["Inspecionar", "Intimidar", "Intuição", "Luta", "Medicina", "Ofício", "Percepção", "Pontaria", "Sobrevivência", "Vigor"]
   };
   const $ = (seletor) => document.querySelector(seletor);
   const corpo = document.body;

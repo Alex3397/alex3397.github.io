@@ -15,7 +15,7 @@ Cada ponto soma +2 ao valor (4 → 6 → … → 20). Um ponto gasto é `(valor 
 
 ## Perícias
 
-Acrobacia, Animais, Aptidão, Atletismo, Bruxaria, Carisma, Crime, Disciplina, Enganação, Furtividade, Inspecionar, Intimidar, Intuição, Luta, Medicina, Metalurgia, Percepção, Pontaria, Sobrevivência e Vigor.
+Acrobacia, Animais, Aptidão, Atletismo, Bruxaria, Carisma, Crime, Disciplina, Enganação, Furtividade, Inspecionar, Intimidar, Intuição, Luta, Medicina, Ofício, Percepção, Pontaria, Sobrevivência e Vigor.
 
 ## Exemplo (nível 1)
 

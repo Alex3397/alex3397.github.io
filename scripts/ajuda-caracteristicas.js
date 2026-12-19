@@ -16,7 +16,7 @@
     intuicao: "Perceber intenções, emoções ou inconsistências no comportamento alheio.",
     luta: "Atacar e se defender em confrontos corpo a corpo.",
     medicina: "Prestar primeiros socorros, avaliar ferimentos ou tratar doenças.",
-    metalurgia: "Forjar, reparar ou avaliar objetos e estruturas de metal.",
+    oficio: "Forjar, reparar ou avaliar objetos e estruturas de metal.",
     percepcao: "Notar sons, movimentos e outros sinais do ambiente.",
     pontaria: "Acertar alvos com armas ou objetos lançados a distância.",
     sobrevivencia: "Orientar-se, rastrear, encontrar abrigo e lidar com ambientes hostis.",

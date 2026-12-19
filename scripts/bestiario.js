@@ -2,7 +2,7 @@ const bestiarioRepositorio = (() => {
   const endereco = "https://api.github.com/repos/Alex3397/alex3397.github.io/contents/rpg/bestiario/criaturas.json";
   const enderecoImagens = "https://api.github.com/repos/Alex3397/alex3397.github.io/contents/rpg/";
   const atributos = ["fisico", "mente", "emocao"];
-  const pericias = ["acrobacia", "animais", "aptidao", "atletismo", "bruxaria", "carisma", "crime", "disciplina", "enganacao", "furtividade", "inspecionar", "intimidar", "intuicao", "luta", "medicina", "metalurgia", "percepcao", "pontaria", "sobrevivencia", "vigor"];
+  const pericias = ["acrobacia", "animais", "aptidao", "atletismo", "bruxaria", "carisma", "crime", "disciplina", "enganacao", "furtividade", "inspecionar", "intimidar", "intuicao", "luta", "medicina", "oficio", "percepcao", "pontaria", "sobrevivencia", "vigor"];
   const ehObjeto = (valor) => valor !== null && typeof valor === "object" && !Array.isArray(valor);
   const inteiro = (valor, minimo) => Number.isSafeInteger(valor) && valor >= minimo;
   const dadoValido = (valor) => Number.isInteger(valor) && valor >= 4 && valor <= 20 && valor % 2 === 0;

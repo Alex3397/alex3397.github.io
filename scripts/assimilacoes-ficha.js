@@ -47,7 +47,7 @@ const assimilacoesFicha = (() => {
 
   const normalizar = (texto) => String(texto).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   const NOMES_BONUS = ["acrobacia", "animais", "aptidao", "atletismo", "bruxaria", "carisma", "crime", "disciplina", "enganacao", "furtividade",
-    "inspecionar", "intimidar", "intuicao", "luta", "medicina", "metalurgia", "percepcao", "pontaria", "sobrevivencia", "vigor"];
+    "inspecionar", "intimidar", "intuicao", "luta", "medicina", "oficio", "percepcao", "pontaria", "sobrevivencia", "vigor"];
 
   const sinal = (texto) => (texto === "-" ? -1 : 1);
   const periciasDoTexto = (segmento) => NOMES_BONUS.filter((nome) => new RegExp(`\\b${nome}\\b`).test(normalizar(segmento)));

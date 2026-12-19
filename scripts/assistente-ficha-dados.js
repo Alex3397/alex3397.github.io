@@ -20,7 +20,7 @@ const assistenteFichaDados = (() => {
     ["bruxaria", "Bruxaria"], ["carisma", "Carisma"], ["crime", "Crime"], ["disciplina", "Disciplina"],
     ["enganacao", "Enganação"], ["furtividade", "Furtividade"], ["inspecionar", "Inspecionar"],
     ["intimidar", "Intimidar"], ["intuicao", "Intuição"], ["luta", "Luta"], ["medicina", "Medicina"],
-    ["metalurgia", "Metalurgia"], ["percepcao", "Percepção"], ["pontaria", "Pontaria"],
+    ["oficio", "Ofício"], ["percepcao", "Percepção"], ["pontaria", "Pontaria"],
     ["sobrevivencia", "Sobrevivência"], ["vigor", "Vigor"]
   ].map(([chave, nome]) => ({ chave, nome }));
 
@@ -108,7 +108,7 @@ const assistenteFichaDados = (() => {
     },
     suporte: {
       atributos: { mente: 4, emocao: 3, fisico: 2 },
-      pericias: { medicina: 5, metalurgia: 4, inspecionar: 3, carisma: 3, aptidao: 4, disciplina: 4, vigor: 2, sobrevivencia: 2 }
+      pericias: { medicina: 5, oficio: 4, inspecionar: 3, carisma: 3, aptidao: 4, disciplina: 4, vigor: 2, sobrevivencia: 2 }
     }
   };
 
@@ -260,7 +260,7 @@ const assistenteFichaDados = (() => {
   const PERICIAS_POR_ARQUETIPO = {
     marcial: ["Luta", "Pontaria", "Atletismo"],
     mistico: ["Bruxaria", "Disciplina", "Intuição"],
-    suporte: ["Medicina", "Metalurgia", "Aptidão"]
+    suporte: ["Medicina", "Ofício", "Aptidão"]
   };
   const ATRIBUTO_POR_ARQUETIPO = { marcial: "Físico", mistico: "Mente", suporte: "Emoção" };
 
@@ -633,7 +633,7 @@ const assistenteFichaDados = (() => {
     intuicao: ["Perceber segundas intenções ou que algo está para acontecer.", "Detectar mentiras e emboscadas."],
     luta: ["Combate corpo a corpo.", "Ataques com armas brancas ou punhos; gera rolagem de ataque."],
     medicina: ["Cuidados médicos e primeiros socorros.", "Tratar ferimentos e doenças."],
-    metalurgia: ["Criação de equipamentos.", "Forjar, reparar e melhorar armas e armaduras."],
+    oficio: ["Criação de equipamentos.", "Forjar, reparar e melhorar armas e armaduras."],
     percepcao: ["Notar o que acontece ao redor com os sentidos.", "Ouvir passos, ver detalhes, sentir cheiros."],
     pontaria: ["Ataques à distância.", "Atirar e arremessar; gera rolagem de ataque."],
     sobrevivencia: ["Viver em ambientes hostis.", "Rastrear, achar abrigo e comida; alimenta a Vida."],
