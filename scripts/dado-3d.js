@@ -442,6 +442,9 @@
     return /^\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}$/.test(valor) ? valor : padrao;
   };
 
+  // Núcleo do raio: a própria cor do tema clareada, para o raio não parecer branco.
+  const clarear = (cor, fator = 0.5) => cor.split(",").map((v) => Math.round(Number(v) + (255 - Number(v)) * fator)).join(", ");
+
   // Anel de raios no estilo "bola de plasma": várias fitas irregulares formam um círculo, com farpas e ramificações curtas.
   const criarAnel = (x, y, raio, cor) => {
     const fitas = Array.from({ length: 5 }, (_, i) => {
@@ -497,16 +500,17 @@
       return {
         ...base,
         realce: base.realce || base.cor,
+        nucleo: clarear(base.cor, 0.45),
         raios: [criarRaio(origemX, -20, base.x, base.y), criarRaio(origemX + (Math.random() - 0.5) * 60, -20, base.x, base.y)],
         proximoAnel: 0, anel: []
       };
     });
 
     const transformacaoOriginal = ficha && ficha.style ? ficha.style.transform : "";
-    const preencherRadial = (x, y, raio, cor, alfa) => {
+    const preencherRadial = (x, y, raio, cor, alfa, nucleo = cor) => {
       if (alfa <= 0.003) return;
       const gradiente = ctx.createRadialGradient(x, y, 0, x, y, raio);
-      gradiente.addColorStop(0, `rgba(255, 255, 255, ${alfa})`);
+      gradiente.addColorStop(0, `rgba(${nucleo}, ${alfa})`);
       gradiente.addColorStop(0.25, `rgba(${cor}, ${alfa * 0.8})`);
       gradiente.addColorStop(1, `rgba(${cor}, 0)`);
       ctx.fillStyle = gradiente;
@@ -528,18 +532,18 @@
       ctx.lineJoin = "round";
 
       impactos.forEach((impacto) => {
-        const { cor, realce, x, y, raio } = impacto;
+        const { cor, realce, nucleo, x, y, raio } = impacto;
         const intensidade = clarao(t);
         ctx.globalCompositeOperation = "lighter";
         if (intensidade > 0.02) {
           const conjunto = impacto.raios[t < 130 ? 0 : 1];
-          [[22, 0.1], [11, 0.25], [5, 0.6]].forEach(([fator, alfa]) => {
+          [[26, 0.18], [13, 0.4], [6, 0.75]].forEach(([fator, alfa]) => {
             ctx.strokeStyle = `rgba(${cor}, ${alfa * intensidade})`;
             conjunto.forEach(({ pontos, largura: peso }) => desenharTraco(ctx, pontos, 1, () => fator * peso));
           });
-          ctx.strokeStyle = `rgba(255, 255, 255, ${intensidade})`;
+          ctx.strokeStyle = `rgba(${nucleo}, ${intensidade})`;
           conjunto.forEach(({ pontos, largura: peso }) => desenharTraco(ctx, pontos, 1, () => 2.4 * peso + 0.5));
-          preencherRadial(x, y, 190, cor, 0.6 * intensidade);
+          preencherRadial(x, y, 190, cor, 0.6 * intensidade, nucleo);
         }
 
         // Depois do impacto o dado fica eletrificado: o anel de raios é refeito a cada instante, parecendo vivo.
@@ -550,20 +554,20 @@
             impacto.anel = criarAnel(x, y, raio * 1.1, cor);
           }
           const oscilacao = 0.75 + 0.25 * Math.random();
-          [[16, 0.1, cor], [7, 0.3, cor], [3.5, 0.45, realce]].forEach(([fator, alfa, tom]) => {
+          [[18, 0.18, cor], [8, 0.45, cor], [4, 0.7, cor]].forEach(([fator, alfa, tom]) => {
             ctx.strokeStyle = `rgba(${tom}, ${alfa * eletrificacao * oscilacao})`;
             impacto.anel.forEach(({ pontos, largura: peso }) => desenharTraco(ctx, pontos, 1, () => fator * peso));
           });
-          ctx.strokeStyle = `rgba(255, 255, 255, ${0.95 * eletrificacao * oscilacao})`;
+          ctx.strokeStyle = `rgba(${nucleo}, ${0.95 * eletrificacao * oscilacao})`;
           impacto.anel.forEach(({ pontos, largura: peso }) => desenharTraco(ctx, pontos, 1, () => 1.8 * peso + 0.3));
-          preencherRadial(x, y, raio * 1.9, cor, 0.16 * eletrificacao * oscilacao);
+          preencherRadial(x, y, raio * 1.9, cor, 0.22 * eletrificacao * oscilacao, cor);
         }
       });
 
       const clarao0 = clarao(t);
       if (clarao0 > 0.02) {
         ctx.globalCompositeOperation = "lighter";
-        ctx.fillStyle = `rgba(255, 255, 255, ${0.18 * clarao0})`;
+        ctx.fillStyle = `rgba(${impactos[0].nucleo}, ${0.14 * clarao0})`;
         ctx.fillRect(0, 0, largura, altura);
       }
 
