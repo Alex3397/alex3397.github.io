@@ -10,7 +10,7 @@
   "isCura": false,
   "quantidadeDadosDano": 1,
   "quantidadeDadosCura": 0,
-  "tipoDados": "",
+  "tipoDados": "d8",
   "bonusArmadura": 0,
   "bonusDano": 0,
   "bonusCura": 0,
@@ -24,6 +24,6 @@
     "nome": "",
     "bonus": 0
   },
-  "tipoDadosCura": "",
+  "tipoDadosCura": "d8",
   "persistente": false
 }
