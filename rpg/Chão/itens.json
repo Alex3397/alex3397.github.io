@@ -9803,7 +9803,10 @@
         "altura": 3,
         "imagem": "imagens/armadura/pernas/Normal.png"
       },
-      "reservado": null,
+      "reservado": {
+        "id": "local-2b68cb369d30e36acd4414f8d06341cd:c7121b63-bc06-4f18-980b-a3ecbde5ef2f",
+        "nome": "Brock"
+      },
       "retirado": false,
       "marcacoes": [
         {
