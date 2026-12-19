@@ -315,7 +315,25 @@
         "Tarkov (informativo): movimento -1%"
       ],
       "equipado": true,
-      "itens": []
+      "itens": [
+        {
+          "tipo": "item",
+          "item": {
+            "nome": "Granada de Fumaça/Clarão",
+            "descricao": "Cria cobertura visual para fuga ou furtividade, ou desorienta inimigos.",
+            "categoria": "tatico",
+            "empilhavel": true,
+            "peso": 0.4,
+            "largura": 1,
+            "altura": 1,
+            "imagem": "imagens/itens/catalogo/recurso-20e3bb8e6fed4838890622e193aa08c42a9795f175df9b01ef7f4529cb71dc43.jpg"
+          },
+          "quantidade": 1,
+          "x": 0,
+          "y": 0,
+          "rotacao": false
+        }
+      ]
     },
     "bolsos": {
       "nome": "Bolsos",
@@ -384,7 +402,8 @@
       "1b0a0c47-884d-498a-a729-2f526b54af11",
       "57d8a9c2-df9c-46e0-a874-2b6d13283d61",
       "8ca12e78-fbce-4b6e-842e-00b50a72fddc",
-      "5863a285-e73e-4262-9ce5-6baa83e18470"
+      "5863a285-e73e-4262-9ce5-6baa83e18470",
+      "10d6d44a-6404-4f69-854d-bca8d47b0a50"
     ]
   },
   "furtividadeGuardados": [],
