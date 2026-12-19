@@ -45,7 +45,7 @@ test("ativa a tela cheia e restaura o controle quando o navegador sai dela", asy
 });
 
 test("encontra os controles do menu e da ficha editável", async () => {
-  for (const classe of ["controle-tela-cheia-menu-ficha", "controle-tela-cheia-ficha-editavel"]) {
+  for (const classe of ["controle-tela-cheia-menu-ficha", "controle-tela-cheia-ficha-editavel", "controle-tela-cheia-localizacoes"]) {
     const a = ambiente(classe);
     await a.eventos.click();
     assert.equal(a.documento.fullscreenElement, a.documento.documentElement);
