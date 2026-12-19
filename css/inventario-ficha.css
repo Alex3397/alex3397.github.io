@@ -836,7 +836,7 @@
 
 .dialogo-inventario.modo-chao .item-chao {
   display: grid;
-  grid-template-columns: 120px minmax(0, 1fr);
+  grid-template-columns: 180px minmax(0, 1fr);
   align-items: start;
   gap: 4px 10px;
   padding: 6px;
@@ -847,8 +847,8 @@
 }
 
 .dialogo-inventario.modo-chao .figura-item-chao {
-  width: 120px;
-  max-height: 120px;
+  width: 180px;
+  max-height: 180px;
   font-size: 11px;
 }
 
