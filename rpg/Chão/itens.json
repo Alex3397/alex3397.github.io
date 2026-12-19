@@ -9646,7 +9646,10 @@
         "altura": 2,
         "imagem": "imagens/armadura/capacetes/Capacete (14).png"
       },
-      "reservado": null,
+      "reservado": {
+        "id": "local-b260d597f7b4f4b1e021dec9434f4173:c66088d1-8c99-4a67-9d03-6f7605447b12",
+        "nome": "Filipelson"
+      },
       "retirado": false,
       "marcacoes": [
         {
