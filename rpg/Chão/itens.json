@@ -10280,7 +10280,7 @@
         "nome": "AMANITA s. mycelium",
         "retrato": "imagens/personagens/amanita-bea5dd94239660052c441856589aea67b7c9b25ecc0745b26db81042c550421e.png"
       },
-      "retirado": false,
+      "retirado": true,
       "marcacoes": [
         {
           "id": "local-2b68cb369d30e36acd4414f8d06341cd:c7121b63-bc06-4f18-980b-a3ecbde5ef2f",
