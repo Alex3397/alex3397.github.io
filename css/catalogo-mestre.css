@@ -9,7 +9,7 @@ body {
   background:
     linear-gradient(rgba(8, 7, 12, 0.78), rgba(8, 7, 12, 0.78)),
     radial-gradient(ellipse at 20% 20%, rgba(130, 12, 31, 0.2), transparent 45%),
-    url("../rpg/imagens/rituais/fundo-moldura.webp?v=6") center / 1000px 1000px,
+    url("../rpg/imagens/rituais/fundo-moldura.webp?v=7") center / 1000px 1000px,
     #08070c;
   font: 16px/1.5 "New Rocker", Georgia, serif;
 }
