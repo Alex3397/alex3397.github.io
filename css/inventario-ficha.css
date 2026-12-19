@@ -814,3 +814,207 @@
   border-color: #ffe294;
   box-shadow: 0 0 0 2px rgba(255, 226, 148, 0.7), 0 0 18px rgba(255, 226, 148, 0.45);
 }
+
+/* Aba Chão: lista compacta e barra fixa de retirada */
+.dialogo-inventario:not(.modo-chao) :is(.controles-chao-inventario, .secao-chao-inventario, .barra-pegar-chao) {
+  display: none;
+}
+
+.dialogo-inventario.modo-chao :is(.conteudo-mochila, .coluna-grade-inventario, .modelo-mochila, .acesso-rapido-dialogo) {
+  display: none;
+}
+
+.dialogo-inventario.modo-chao .secao-chao-inventario {
+  max-height: none;
+  overflow: visible;
+}
+
+.dialogo-inventario.modo-chao .lista-chao {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+
+.dialogo-inventario.modo-chao .item-chao {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  align-items: start;
+  gap: 4px 10px;
+  padding: 6px;
+}
+
+.dialogo-inventario.modo-chao .item-chao > :not(.figura-item-chao, .resumo-item-chao) {
+  grid-column: 1 / -1;
+}
+
+.dialogo-inventario.modo-chao .figura-item-chao {
+  width: 180px;
+  max-height: 180px;
+  font-size: 11px;
+}
+
+.descricao-item-chao {
+  margin: 2px 0;
+  font-size: 13px;
+  line-height: 1.3;
+}
+
+.descricao-item-chao:empty {
+  display: none;
+}
+
+.resumo-item-chao {
+  display: grid;
+  min-width: 0;
+}
+
+.resumo-item-chao span:empty {
+  display: none;
+}
+
+.item-chao-escolhido {
+  border-color: #ffe294;
+  background: #3a2d22;
+}
+
+.item-chao-escolhido .resumo-item-chao strong::before {
+  content: "✓ ";
+  color: #ffe294;
+}
+
+.opcoes-item-chao > button {
+  width: 100%;
+  margin-top: 4px;
+}
+
+.mais-acoes-chao {
+  flex: 1 1 100%;
+}
+
+.mais-acoes-chao > button {
+  margin: 4px 4px 0 0;
+}
+
+.barra-pegar-chao {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid #dfc06c;
+  border-radius: 8px;
+  background: #1a1320;
+}
+
+.barra-pegar-chao label {
+  display: flex;
+  flex: 1 1 140px;
+  align-items: center;
+  gap: 6px;
+}
+
+.barra-pegar-chao .pegar-tudo-chao {
+  flex: 1 1 160px;
+  min-height: 44px;
+}
+
+/* Lista de itens guardados (visão padrão) e grade opcional */
+.dialogo-inventario:not(.ver-grade) .grade-inventario,
+.dialogo-inventario.ver-grade .lista-itens-inventario {
+  display: none;
+}
+
+.barra-visao-inventario {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.lista-itens-inventario {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.linha-item-inventario {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+  width: 100%;
+  padding: 6px;
+  text-align: left;
+}
+
+.linha-item-inventario[aria-pressed="true"] {
+  border-color: #ffe294;
+  background: #3a2d22;
+}
+
+.figura-linha-inventario {
+  display: grid;
+  width: 96px;
+  height: 96px;
+  place-items: center;
+}
+
+.figura-linha-inventario img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.texto-linha-inventario {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.texto-linha-inventario span:empty {
+  display: none;
+}
+
+.lista-itens-inventario .acoes-item-inventario {
+  margin-top: 4px;
+}
+
+.mover-para-inventario {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mover-para-inventario[hidden] {
+  display: none;
+}
+
+.lista-itens-vazia {
+  padding: 12px;
+  text-align: center;
+}
+
+.dialogo-inventario:not(.ver-grade) .area-grade-chao:has(.coluna-grade-inventario:not([hidden])) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.dialogo-inventario:not(.ver-grade) .coluna-grade-inventario {
+  width: 100%;
+}
+
+.linha-item-inventario {
+  height: auto;
+  min-height: 108px;
+  overflow: hidden;
+}
+
+.dialogo-inventario:not(.ver-grade) .girar-item-inventario {
+  display: none;
+}

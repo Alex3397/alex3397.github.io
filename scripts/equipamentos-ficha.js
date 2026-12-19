@@ -1164,7 +1164,7 @@ function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa
       renderizar();
       aoAlterar();
     });
-    secao.append(titulo, lista, adicionar, catalogo, opcoes, previa, incluir);
+    secao.append(titulo, lista, opcoes, previa, incluir);
     raiz.querySelector(".grupos-equipamentos").append(secao);
   });
 

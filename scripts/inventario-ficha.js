@@ -238,13 +238,13 @@ const inventarioFicha = ((equipamentos) => {
   }
 
   function transferir(dados, origem, destino, indice) {
-    if (!valido(dados) || !["mochila", "bolsos"].includes(origem)
-      || !["mochila", "bolsos"].includes(destino) || origem === destino) {
+    if (!valido(dados) || !["mochila", "bolsos", "rig"].includes(origem)
+      || !["mochila", "bolsos", "rig"].includes(destino) || origem === destino) {
       throw new Error("Contêiner de destino inválido.");
     }
     const fonte = dados[origem];
     const alvo = dados[destino];
-    if (!fonte?.equipado || !alvo?.equipado) throw new Error("Equipe a mochila para transferir itens.");
+    if (!fonte?.equipado || !alvo?.equipado) throw new Error("Equipe o contêiner de origem e o de destino para transferir itens.");
     const entrada = fonte.itens[indice];
     if (!Number.isInteger(indice) || !entrada) throw new Error("Item não encontrado.");
     const posicao = primeiraPosicao(alvo, entrada, [entrada.rotacao, !entrada.rotacao]);
