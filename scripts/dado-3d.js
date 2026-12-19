@@ -379,74 +379,182 @@
     }
   }
 
-  const CORES_CRITICO = { critico: "#ffd700", dano: "#ff2a2a", cura: "#39e46b" };
-  const NS_SVG = "http://www.w3.org/2000/svg";
+  const CORES_CRITICO = { critico: "255, 205, 70", dano: "255, 60, 40", cura: "70, 235, 120" };
+  const DURACAO_EFEITO = 2000;
 
-  // Caminho irregular a partir do centro; usado para raios e rachaduras.
-  const caminhoIrregular = (x, y, angulo, comprimento, passos, desvio) => {
-    let pontos = `M${x.toFixed(1)} ${y.toFixed(1)}`;
-    for (let i = 1; i <= passos; i += 1) {
-      const distancia = (comprimento * i) / passos;
-      const lateral = (Math.random() - 0.5) * desvio;
-      const px = x + Math.cos(angulo) * distancia + Math.cos(angulo + Math.PI / 2) * lateral;
-      const py = y + Math.sin(angulo) * distancia + Math.sin(angulo + Math.PI / 2) * lateral;
-      pontos += ` L${px.toFixed(1)} ${py.toFixed(1)}`;
+  // Deslocamento do ponto médio gera o traçado irregular e fractal de raios.
+  const tracadoIrregular = (x1, y1, x2, y2, deslocamento, iteracoes) => {
+    let pontos = [[x1, y1], [x2, y2]];
+    let desvio = deslocamento;
+    for (let i = 0; i < iteracoes; i += 1) {
+      const novos = [];
+      for (let j = 0; j < pontos.length - 1; j += 1) {
+        const [ax, ay] = pontos[j];
+        const [bx, by] = pontos[j + 1];
+        const comprimento = Math.hypot(bx - ax, by - ay) || 1;
+        const lado = (Math.random() - 0.5) * desvio;
+        novos.push([ax, ay], [(ax + bx) / 2 - ((by - ay) / comprimento) * lado, (ay + by) / 2 + ((bx - ax) / comprimento) * lado]);
+      }
+      novos.push(pontos[pontos.length - 1]);
+      pontos = novos;
+      desvio /= 2;
     }
     return pontos;
   };
 
-  const criarTraco = (svg, d, cor, largura, classe, atraso) => {
-    const traco = document.createElementNS(NS_SVG, "path");
-    traco.setAttribute("d", d);
-    traco.setAttribute("stroke", cor);
-    traco.setAttribute("stroke-width", largura);
-    traco.setAttribute("class", classe);
-    traco.style.animationDelay = `${atraso}s`;
-    traco.setAttribute("pathLength", "1");
-    svg.append(traco);
+  const criarRaio = (x1, y1, x2, y2) => {
+    const principal = tracadoIrregular(x1, y1, x2, y2, Math.hypot(x2 - x1, y2 - y1) * 0.35, 7);
+    const trechos = [{ pontos: principal, largura: 1 }];
+    for (let i = 8; i < principal.length - 4; i += 5 + Math.floor(Math.random() * 9)) {
+      const [px, py] = principal[i];
+      const direcao = Math.atan2(y2 - y1, x2 - x1) + (Math.random() < 0.5 ? -1 : 1) * (0.35 + Math.random() * 0.7);
+      const comprimento = 50 + Math.random() * 140;
+      const ramo = tracadoIrregular(px, py, px + Math.cos(direcao) * comprimento, py + Math.sin(direcao) * comprimento, comprimento * 0.4, 5);
+      trechos.push({ pontos: ramo, largura: 0.45 });
+      if (Math.random() < 0.4) {
+        const [sx, sy] = ramo[Math.floor(ramo.length / 2)];
+        const sub = direcao + (Math.random() - 0.5) * 1.2;
+        trechos.push({ pontos: tracadoIrregular(sx, sy, sx + Math.cos(sub) * comprimento * 0.5, sy + Math.sin(sub) * comprimento * 0.5, comprimento * 0.2, 4), largura: 0.25 });
+      }
+    }
+    return trechos;
+  };
+
+  // Cada traço é desenhado em poucos trechos de largura decrescente; shadowBlur é evitado por ser caro a cada quadro.
+  const desenharTraco = (ctx, pontos, fracao, larguraDe) => {
+    const total = Math.max(1, Math.floor((pontos.length - 1) * fracao));
+    const trechos = Math.min(3, total);
+    for (let k = 0; k < trechos; k += 1) {
+      const de = Math.floor((total * k) / trechos);
+      const ate = Math.floor((total * (k + 1)) / trechos);
+      ctx.lineWidth = larguraDe((de + ate) / 2 / (pontos.length - 1));
+      ctx.beginPath();
+      ctx.moveTo(pontos[de][0], pontos[de][1]);
+      for (let i = de + 1; i <= ate; i += 1) ctx.lineTo(pontos[i][0], pontos[i][1]);
+      ctx.stroke();
+    }
   };
 
   const efeitoCritico = (cenas, area, ficha) => {
     const criticos = cenas.filter((cena) => cena.critico);
-    if (!criticos.length) return;
-    const svg = document.createElementNS(NS_SVG, "svg");
-    svg.setAttribute("class", "efeito-critico");
-    svg.setAttribute("width", "100%");
-    svg.setAttribute("height", "100%");
-    const areaCaixa = area.getBoundingClientRect();
-    criticos.forEach((cena) => {
+    if (!criticos.length || typeof area.append !== "function") return () => {};
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return () => {};
+    const caixaArea = area.getBoundingClientRect();
+    const largura = caixaArea.width || window.innerWidth;
+    const altura = caixaArea.height || window.innerHeight;
+    const escala = Math.min(window.devicePixelRatio || 1, 2);
+    const tela = document.createElement("canvas");
+    tela.className = "efeito-critico";
+    tela.width = largura * escala;
+    tela.height = altura * escala;
+    const ctx = tela.getContext("2d");
+    if (!ctx) return () => {};
+    area.append(tela);
+
+    const impactos = criticos.map((cena) => {
       const caixa = cena.canvasFicha.getBoundingClientRect();
-      const x = caixa.left - areaCaixa.left + caixa.width / 2;
-      const y = caixa.top - areaCaixa.top + caixa.height / 2;
+      const x = caixa.left - caixaArea.left + caixa.width / 2;
+      const y = caixa.top - caixaArea.top + caixa.height / 2;
       const cor = CORES_CRITICO[cena.dano ? "dano" : cena.cura ? "cura" : "critico"];
-      svg.style.setProperty("--cor-critico", cor);
-      const grupo = document.createElementNS(NS_SVG, "g");
-      grupo.style.setProperty("--cor-critico", cor);
-      svg.append(grupo);
-      const rachaduras = 9 + Math.floor(Math.random() * 4);
-      for (let i = 0; i < rachaduras; i += 1) {
-        const angulo = (Math.PI * 2 * i) / rachaduras + (Math.random() - 0.5) * 0.4;
-        const d = caminhoIrregular(x, y + 16, angulo, 140 + Math.random() * 160, 8, 34);
-        criarTraco(grupo, d, cor, 7, "rachadura-brilho", Math.random() * 0.12);
-        criarTraco(grupo, d, "#120b08", 2.5, "rachadura-nucleo", Math.random() * 0.12);
-      }
-      const raios = 7 + Math.floor(Math.random() * 4);
-      for (let i = 0; i < raios; i += 1) {
-        const angulo = Math.random() * Math.PI * 2;
-        const d = caminhoIrregular(x, y, angulo, 110 + Math.random() * 170, 7, 50);
-        const atraso = Math.random() * 0.35;
-        criarTraco(grupo, d, cor, 6, "raio-brilho", atraso);
-        criarTraco(grupo, d, "#ffffff", 2, "raio-nucleo", atraso);
-      }
+      const origemX = x + (Math.random() - 0.5) * 160;
+      return {
+        x, y, cor, raio: caixa.width * 0.5,
+        raios: [criarRaio(origemX, -20, x, y), criarRaio(origemX + (Math.random() - 0.5) * 60, -20, x, y)],
+        arcos: [], proximoArco: 0
+      };
     });
-    area.append(svg);
-    const alvo = ficha;
-    if (alvo && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      alvo.classList.remove("tela-tremendo");
-      void alvo.offsetWidth;
-      alvo.classList.add("tela-tremendo");
-      setTimeout(() => alvo.classList.remove("tela-tremendo"), 700);
-    }
+
+    const transformacaoOriginal = ficha.style ? ficha.style.transform : "";
+    const preencherRadial = (x, y, raio, cor, alfa) => {
+      if (alfa <= 0.003) return;
+      const gradiente = ctx.createRadialGradient(x, y, 0, x, y, raio);
+      gradiente.addColorStop(0, `rgba(255, 255, 255, ${alfa})`);
+      gradiente.addColorStop(0.25, `rgba(${cor}, ${alfa * 0.8})`);
+      gradiente.addColorStop(1, `rgba(${cor}, 0)`);
+      ctx.fillStyle = gradiente;
+      ctx.fillRect(x - raio, y - raio, raio * 2, raio * 2);
+    };
+    // Dois clarões seguidos, como a descarga de um raio real.
+    const clarao = (t) => (t < 90 ? 1 : t < 150 ? 0.25 : t < 270 ? 1 : Math.max(0, 1 - (t - 270) / 260));
+    let inicio;
+    let quadro;
+    let ativo = true;
+
+    const quadroEfeito = (instante) => {
+      if (!ativo) return;
+      if (inicio === undefined) inicio = instante;
+      const t = instante - inicio;
+      ctx.setTransform(escala, 0, 0, escala, 0, 0);
+      ctx.clearRect(0, 0, largura, altura);
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+
+      impactos.forEach((impacto, indice) => {
+        const { cor, x, y, raio } = impacto;
+        const intensidade = clarao(t);
+        ctx.globalCompositeOperation = "lighter";
+        if (intensidade > 0.02) {
+          const conjunto = impacto.raios[t < 130 ? 0 : 1];
+          [[22, 0.1], [11, 0.25], [5, 0.6]].forEach(([fator, alfa]) => {
+            ctx.strokeStyle = `rgba(${cor}, ${alfa * intensidade})`;
+            conjunto.forEach(({ pontos, largura: peso }) => desenharTraco(ctx, pontos, 1, () => fator * peso));
+          });
+          ctx.strokeStyle = `rgba(255, 255, 255, ${intensidade})`;
+          conjunto.forEach(({ pontos, largura: peso }) => desenharTraco(ctx, pontos, 1, () => 2.4 * peso + 0.5));
+          preencherRadial(x, y, 190, cor, 0.6 * intensidade);
+        }
+
+        // Depois do impacto o dado fica eletrificado: arcos curtos saltam da superfície e mudam a cada instante.
+        const eletrificacao = t < 120 ? 0 : Math.max(0, 1 - (t - 120) / (DURACAO_EFEITO - 120));
+        if (eletrificacao > 0) {
+          if (t >= impacto.proximoArco) {
+            impacto.proximoArco = t + 45 + Math.random() * 50;
+            impacto.arcos = Array.from({ length: 5 + Math.floor(Math.random() * 4) }, () => {
+              const angulo = Math.random() * Math.PI * 2;
+              const inicioArco = raio * (0.55 + Math.random() * 0.35);
+              const comprimento = raio * (0.8 + Math.random() * 1.3);
+              const sx = x + Math.cos(angulo) * inicioArco;
+              const sy = y + Math.sin(angulo) * inicioArco;
+              const desvioAngulo = angulo + (Math.random() - 0.5) * 1.1;
+              const arco = tracadoIrregular(sx, sy, sx + Math.cos(desvioAngulo) * comprimento, sy + Math.sin(desvioAngulo) * comprimento, comprimento * 0.6, 4);
+              return { pontos: arco, largura: 0.5 + Math.random() * 0.5 };
+            });
+          }
+          const oscilacao = 0.7 + 0.3 * Math.random();
+          [[14, 0.14], [6, 0.35]].forEach(([fator, alfa]) => {
+            ctx.strokeStyle = `rgba(${cor}, ${alfa * eletrificacao * oscilacao})`;
+            impacto.arcos.forEach(({ pontos, largura: peso }) => desenharTraco(ctx, pontos, 1, () => fator * peso));
+          });
+          ctx.strokeStyle = `rgba(255, 255, 255, ${0.95 * eletrificacao * oscilacao})`;
+          impacto.arcos.forEach(({ pontos, largura: peso }) => desenharTraco(ctx, pontos, 1, () => 2.2 * peso + 0.4));
+          preencherRadial(x, y, raio * 1.9, cor, 0.55 * eletrificacao * oscilacao);
+        }
+      });
+
+      const clarao0 = clarao(t);
+      if (clarao0 > 0.02) {
+        ctx.globalCompositeOperation = "lighter";
+        ctx.fillStyle = `rgba(255, 255, 255, ${0.18 * clarao0})`;
+        ctx.fillRect(0, 0, largura, altura);
+      }
+
+      if (ficha.style) {
+        const decaimento = Math.max(0, 1 - t / 750);
+        if (decaimento > 0) {
+          const forca = 14 * decaimento * decaimento;
+          ficha.style.transform = `translate(${((Math.random() - 0.5) * 2 * forca).toFixed(1)}px, ${((Math.random() - 0.5) * 2 * forca).toFixed(1)}px) rotate(${((Math.random() - 0.5) * 0.6 * decaimento).toFixed(2)}deg)`;
+        } else ficha.style.transform = transformacaoOriginal;
+      }
+
+      if (t < DURACAO_EFEITO) quadro = requestAnimationFrame(quadroEfeito);
+      else tela.remove?.();
+    };
+    quadro = requestAnimationFrame(quadroEfeito);
+    return () => {
+      ativo = false;
+      cancelAnimationFrame(quadro);
+      if (ficha.style) ficha.style.transform = transformacaoOriginal;
+    };
   };
 
   window.animarDados3D = (dados, comAnimacao, { area, ficha, painel, somenteDano = false, confinar = false }) => {
@@ -486,6 +594,7 @@
     let ultimoInstante;
     let quadro;
     let efeitoExibido = false;
+    let pararEfeito = () => {};
     let progressoAtual = duracao ? 0 : 1;
     const reposicionar = () => posicionarDados(cenas, area, ficha, painel, confinar);
     const observadorTamanho = new ResizeObserver(reposicionar);
@@ -523,13 +632,13 @@
       if (progressoAtual < 1) quadro = requestAnimationFrame(animar);
       else if (duracao && !efeitoExibido) {
         efeitoExibido = true;
-        efeitoCritico(cenas, area, ficha);
+        pararEfeito = efeitoCritico(cenas, area, ficha);
       }
     }
     quadro = requestAnimationFrame(animar);
     return () => {
       cancelAnimationFrame(quadro);
-      ficha.classList?.remove("tela-tremendo");
+      pararEfeito();
       cenas.forEach((cena) => desenhar(cena.contexto, cena, 1, cena.fase));
       window.removeEventListener("resize", reposicionar);
       window.removeEventListener("scroll", reposicionar, true);
