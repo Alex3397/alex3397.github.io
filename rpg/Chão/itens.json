@@ -10026,6 +10026,29 @@
           "retrato": "imagens/personagens/brock-96fd2847e83fbe3651edef82c90573384ee29703fc1d4fe5c8e8f5390f7f1d33.png"
         }
       ]
+    },
+    {
+      "id": "22db3c8c-b5e5-430b-9792-c8976ccd8cce",
+      "tipo": "armadura",
+      "item": {
+        "nome": "Proteção de Pernas Normal",
+        "descricao": "Valores provisórios: o mestre pode ajustar este modelo.",
+        "categoria": "Armadura normal",
+        "slot": "pernas",
+        "categoriaPeso": "normal",
+        "bonusPericias": 0,
+        "equipada": false,
+        "reducaoDano": 25,
+        "caracteristicas": [],
+        "penalidades": [],
+        "peso": 3,
+        "largura": 2,
+        "altura": 3,
+        "imagem": "imagens/armadura/pernas/Normal.png"
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
     }
   ]
 }
