@@ -545,6 +545,43 @@
   font: inherit;
 }
 
+.menu-ficha-dialog .entrada-token-github {
+  width: 100%;
+  min-height: 46px;
+  padding: 8px 12px;
+  border: 1px solid rgba(223, 192, 108, 0.58);
+  border-radius: 2px;
+  color: #f3efe8;
+  background: #20282d;
+  font: inherit;
+}
+
+.menu-ficha-dialog .entrada-token-github::placeholder {
+  color: #8d8a83;
+}
+
+.campo-token-github {
+  display: grid;
+  gap: 6px;
+}
+
+.campo-token-github[hidden],
+.dialogo-importacao-github [hidden] {
+  display: none;
+}
+
+.progresso-importacao-github {
+  width: 100%;
+  height: 10px;
+  accent-color: #dfc06c;
+}
+
+.dialogo-importacao-github .menu-ficha-dialog-status {
+  height: auto;
+  min-height: 3.5em;
+  max-height: 40vh;
+}
+
 .menu-ficha-dialog select:focus-visible,
 .menu-ficha-dialog button:focus-visible,
 .menu-ficha-dialog input:focus-visible {

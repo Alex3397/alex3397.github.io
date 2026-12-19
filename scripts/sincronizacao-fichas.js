@@ -219,7 +219,7 @@ const sincronizacaoFichas = (() => {
     return { itens: [...unicos.values()], perdas: [...new Set(perdas)] };
   }
 
-  function criar({ armazenamento, buscar = fetch, token, escolher, confirmarNova, converterPng, validar, avisar, locks, equipamentos = typeof equipamentosFicha !== "undefined" ? equipamentosFicha : null, substituir = (_id, operacao) => operacao() }) {
+  function criar({ armazenamento, buscar = fetch, token, escolher, confirmarNova, converterPng, validar, avisar, locks, equipamentos = typeof equipamentosFicha !== "undefined" ? equipamentosFicha : null, marcador = typeof marcadorGithub !== "undefined" ? marcadorGithub : typeof module !== "undefined" && module.exports ? require("./marcador-github.js") : null, substituir = (_id, operacao) => operacao() }) {
     function caminho(origem) {
       if (!origem || !pasta[origem.pasta] || !/^ficha-[a-z0-9-]+\.json$/i.test(origem.arquivo)) {
         throw new Error("O destino da ficha no repositório é inválido.");
@@ -529,10 +529,11 @@ const sincronizacaoFichas = (() => {
             data: new Date().toISOString(), local: dados, remoto: remoto.dados, sha: remoto.sha
           });
           const motivo = meta.sha && meta.fingerprint ? "alterada" : "sem-referencia";
-          const decisao = await escolher({ id, origem: meta.origem, local: dados, remoto: remoto.dados, motivo });
+          // Com o marcador no GitHub, a versão remota é obrigatória e dispensa a decisão do usuário.
+          const decisao = marcador?.obrigatorio(remoto.dados) ? "importar" : await escolher({ id, origem: meta.origem, local: dados, remoto: remoto.dados, motivo });
           if (decisao === "importar") {
             await substituir(id, async () => {
-              const copia = { ...remoto.dados, retrato: await baixarRetrato(remoto.dados.retrato), origemRepositorio: meta.origem };
+              const copia = { ...(marcador ? marcador.remover(remoto.dados) : remoto.dados), retrato: await baixarRetrato(remoto.dados.retrato), origemRepositorio: meta.origem };
               if (!validar(copia)) throw new Error("A ficha remota é inválida; nenhuma versão foi substituída.");
               const ultima = await metadadosArquivo(arquivo);
               if (!ultima || ultima.type !== "file" || ultima.sha !== remoto.sha) {
@@ -548,7 +549,7 @@ const sincronizacaoFichas = (() => {
             return;
           }
           if (decisao === "remoto") {
-            const copia = { ...remoto.dados, retrato: await baixarRetrato(remoto.dados.retrato), origemRepositorio: meta.origem };
+            const copia = { ...(marcador ? marcador.remover(remoto.dados) : remoto.dados), retrato: await baixarRetrato(remoto.dados.retrato), origemRepositorio: meta.origem };
             const novoId = armazenamento.novoId();
             await armazenamento.escolherVersaoRemota(id, novoId, copia, {
               ativo: true, origem: meta.origem, sha: remoto.sha,

@@ -13,8 +13,8 @@ Valor par de 4 a 20. Quantidade de dados: `piso(valor / 4) + 1`.
 
 ## 2. Passos disponíveis
 
-- Atributos: `min(27, 5 + piso(nível / 3))`
-- Perícias: `min(180, 10 + 2 × (nível − 1))`
+- Atributos: `min(24, 5 + piso(nível / 3))`
+- Perícias: `min(160, 10 + 2 × (nível − 1))`
 - Gasto de um grupo: soma de `(valor − 4) / 2`. A ficha marca irregularidade se o gasto passa do total ou se, no nível 1, uma perícia passa de 10.
 
 ## 3. Vida e Determinação
