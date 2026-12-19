@@ -426,14 +426,14 @@
       const rachaduras = 9 + Math.floor(Math.random() * 4);
       for (let i = 0; i < rachaduras; i += 1) {
         const angulo = (Math.PI * 2 * i) / rachaduras + (Math.random() - 0.5) * 0.4;
-        const d = caminhoIrregular(x, y + 16, angulo, 90 + Math.random() * 110, 7, 26);
+        const d = caminhoIrregular(x, y + 16, angulo, 140 + Math.random() * 160, 8, 34);
         criarTraco(grupo, d, cor, 7, "rachadura-brilho", Math.random() * 0.12);
         criarTraco(grupo, d, "#120b08", 2.5, "rachadura-nucleo", Math.random() * 0.12);
       }
       const raios = 7 + Math.floor(Math.random() * 4);
       for (let i = 0; i < raios; i += 1) {
         const angulo = Math.random() * Math.PI * 2;
-        const d = caminhoIrregular(x, y, angulo, 70 + Math.random() * 120, 6, 40);
+        const d = caminhoIrregular(x, y, angulo, 110 + Math.random() * 170, 7, 50);
         const atraso = Math.random() * 0.35;
         criarTraco(grupo, d, cor, 6, "raio-brilho", atraso);
         criarTraco(grupo, d, "#ffffff", 2, "raio-nucleo", atraso);
