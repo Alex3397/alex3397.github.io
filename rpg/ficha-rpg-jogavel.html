@@ -286,10 +286,11 @@
   <script src="../scripts/assimilacoes-arte.js?v=6"></script>
   <script src="../scripts/assimilacoes-ficha.js?v=18"></script>
   <script src="../scripts/equipamentos-ficha.js?v=34"></script>
-  <script src="../scripts/inventario-ficha.js?v=21"></script>
-  <script src="../scripts/interface-inventario.js?v=28"></script>
+  <script src="../scripts/inventario-ficha.js?v=22"></script>
+  <script src="../scripts/interface-inventario.js?v=29"></script>
   <script src="../scripts/progressao-ficha.js?v=32"></script>
   <script src="../scripts/progressao-classes.js?v=20"></script>
+  <script src="../scripts/simulacao-combate.js?v=1"></script>
   <script src="../scripts/repositorio-fichas.js?v=12"></script>
   <script src="../scripts/marcador-github.js?v=4"></script>
   <script src="../scripts/sincronizacao-fichas.js?v=32"></script>
@@ -1343,7 +1344,21 @@
       aoAlterar: agendarSalvamentoFicha,
       identidadeChao: () => chaoFicha.identidade(chaveBanco, nomePersonagem.textContent, localStorage, retratoBase64),
       origemChao: () => origemRepositorio,
-      salvarAgora: salvarDadosFicha
+      salvarAgora: salvarDadosFicha,
+      pergaminhos: {
+        determinacao: () => Number(formFicha.elements["determinacao-atual"].value) || 0,
+        gastarDeterminacao: (custo) => {
+          const campo = formFicha.elements["determinacao-atual"];
+          campo.value = String(Math.max(0, (Number(campo.value) || 0) - custo));
+          campo.dispatchEvent(new Event("input", { bubbles: true }));
+        },
+        rolarInspecionar: () => {
+          const resolucao = simulacaoCombate.resolver({ nome: nomePersonagem.textContent, tipo: "Personagem", dados: coletarDadosFicha() },
+            { tipo: "Teste", atributo: "mente", pericia: "inspecionar", dano: "", bonusDano: 0, cura: "", bonusCura: 0, ataque: false });
+          const dadosRolados = resolucao.dados.map((d) => `d${d.lados}:${d.valor}`).join(" ");
+          return { total: resolucao.teste.total, texto: `Mente + Inspecionar (${dadosRolados})` };
+        }
+      }
     });
     const progressao = criarInterfaceProgressao({
       formulario: formFicha,

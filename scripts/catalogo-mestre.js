@@ -43,7 +43,13 @@ const catalogoMestre = (() => {
     }));
   }
 
-  const tiposChao = { Itens: "item", Armas: "arma", Armaduras: "armadura", Mochilas: "mochila", Rigs: "rig" };
+  const tiposChao = { Itens: "item", Armas: "arma", Armaduras: "armadura", Mochilas: "mochila", Rigs: "rig", Rituais: "pergaminho" };
+
+  // Rituais vão ao chão como pergaminhos (1x1); os demais recursos seguem como estão.
+  function itemParaChao(grupo, item) {
+    if (grupo !== "Rituais" || !item) return item;
+    return { nome: `Pergaminho: ${item.nome}`, descricao: item.descricao || "", peso: 0.1, largura: 1, altura: 1, ritual: structuredClone(item) };
+  }
 
   function detalhes(tipo, item, equipamentos) {
     const linhas = equipamentos.detalhesInformativos(item);
@@ -115,7 +121,7 @@ const catalogoMestre = (() => {
       return buscar(endereco, { ...opcoes, headers: { ...opcoes.headers, Authorization: `Bearer ${token}` }, redirect: "error" });
     };
   }
-  return { modelos, validar, grupos, agrupar, detalhes, tiposChao, buscarCatalogo };
+  return { modelos, validar, grupos, agrupar, detalhes, tiposChao, itemParaChao, buscarCatalogo };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = catalogoMestre;
@@ -210,7 +216,7 @@ if (typeof document !== "undefined") {
   function selecionar(grupo, item, caminho, marcado, quantidade = 1) {
     if (marcado) {
       const qtd = Number.isSafeInteger(quantidade) && quantidade > 0 ? quantidade : 1;
-      selecionados.set(caminho, { tipo: catalogoMestre.tiposChao[grupo], item, quantidade: qtd });
+      selecionados.set(caminho, { tipo: catalogoMestre.tiposChao[grupo], item: catalogoMestre.itemParaChao(grupo, item), quantidade: qtd });
     } else {
       selecionados.delete(caminho);
     }
@@ -420,7 +426,7 @@ if (typeof document !== "undefined") {
     camposDetalhes = [];
     adicionarCampos(sincronizacaoFichas.semPreco(item), conteudoDetalhes, grupo, camposDetalhes);
     const tipo = catalogoMestre.tiposChao[grupo];
-    const valido = tipo && inventarioFicha.itemChaoValido(tipo, item);
+    const valido = tipo && inventarioFicha.itemChaoValido(tipo, catalogoMestre.itemParaChao(grupo, item));
 
     let campoQtdChao = dialogoDetalhes.querySelector(".campo-qtd-chao-detalhes");
     if (!campoQtdChao) {
@@ -440,7 +446,7 @@ if (typeof document !== "undefined") {
       if (selecionados.has(caminho)) selecionar(grupo, recursoDetalhes.item, caminho, true, lerQuantidade());
     };
     selecionarDetalhes.hidden = !valido;
-    avisoDetalhes.textContent = !tipo ? "Habilidades e rituais não são objetos físicos."
+    avisoDetalhes.textContent = !tipo ? "Habilidades não são objetos físicos."
       : !valido ? "Este recurso não possui dados válidos para ser enviado ao chão." : "";
     selecionarDetalhes.textContent = selecionados.has(caminho) ? "Remover da seleção" : "Selecionar para o chão";
     selecionarDetalhes.onclick = () => {
@@ -517,7 +523,7 @@ if (typeof document !== "undefined") {
 
       if (selecionados.has(caminho)) {
         const tipoChao = catalogoMestre.tiposChao[grupo];
-        if (tipoChao && inventarioFicha.itemChaoValido(tipoChao, atualizado)) selecionados.set(caminho, { tipo: tipoChao, item: atualizado });
+        if (tipoChao && inventarioFicha.itemChaoValido(tipoChao, catalogoMestre.itemParaChao(grupo, atualizado))) selecionados.set(caminho, { tipo: tipoChao, item: catalogoMestre.itemParaChao(grupo, atualizado) });
         else selecionados.delete(caminho);
       }
 
@@ -641,7 +647,7 @@ if (typeof document !== "undefined") {
       detalhes.textContent = atributos.join(" · ");
       conteudo.append(detalhes);
     }
-    if (catalogoMestre.tiposChao[grupo] && inventarioFicha.itemChaoValido(catalogoMestre.tiposChao[grupo], item)) {
+    if (catalogoMestre.tiposChao[grupo] && inventarioFicha.itemChaoValido(catalogoMestre.tiposChao[grupo], catalogoMestre.itemParaChao(grupo, item))) {
       const linhaChao = document.createElement("div");
       linhaChao.className = "linha-selecionar-chao";
       linhaChao.style.display = "flex";
@@ -777,7 +783,7 @@ if (typeof document !== "undefined") {
       for (const [caminho, selecionado] of selecionados) {
         if (selecionado.tipo !== catalogoMestre.tiposChao[grupo]) continue;
         const recurso = disponiveis.get(caminho);
-        if (recurso && inventarioFicha.itemChaoValido(selecionado.tipo, recurso.item)) selecionados.set(caminho, { tipo: selecionado.tipo, item: recurso.item });
+        if (recurso && inventarioFicha.itemChaoValido(selecionado.tipo, catalogoMestre.itemParaChao(grupo, recurso.item))) selecionados.set(caminho, { tipo: selecionado.tipo, item: catalogoMestre.itemParaChao(grupo, recurso.item) });
         else { selecionados.delete(caminho); descartados++; }
       }
       statusCatalogo.textContent = `${recursos.length} recurso(s) carregado(s).${descartados ? ` ${descartados} seleção(ões) removida(s) por não estarem no catálogo atualizado.` : ""}`;

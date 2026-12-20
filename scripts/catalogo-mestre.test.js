@@ -128,3 +128,13 @@ test("cada imagem de armadura, mochila e colete tem um modelo publicável e sele
     }
   }
 });
+
+test("ritual vai ao chão como pergaminho válido", () => {
+  const inventario = require("./inventario-ficha.js");
+  const ritual = { nome: "Mãos Sepulcrais", custo: 3, descricao: "x", isDano: true, isCura: false, quantidadeDadosDano: 3, quantidadeDadosCura: 0, tipoDados: "d12", tipoDadosCura: "", bonusArmadura: 0, bonusDano: 0, bonusCura: 0, efeito: "", duracao: "", persistente: false };
+  const item = catalogo.itemParaChao("Rituais", ritual);
+  assert.equal(catalogo.tiposChao.Rituais, "pergaminho");
+  assert.equal(item.nome, "Pergaminho: Mãos Sepulcrais");
+  assert.equal(inventario.itemChaoValido("pergaminho", item), true);
+  assert.equal(catalogo.itemParaChao("Itens", { nome: "a" }).nome, "a");
+});

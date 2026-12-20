@@ -53,7 +53,21 @@
         return fonte ? chaoFicha.identidade(idFichaLocal(fonte), fonte.nome, localStorage, fonte.dados?.retrato) : null;
       },
       origemChao: () => fonteAtual()?.dados?.origemRepositorio || null,
-      salvarAgora: async () => { await gravarFicha(true); return true; }
+      salvarAgora: async () => { await gravarFicha(true); return true; },
+      pergaminhos: {
+        determinacao: () => estado.personagem?.determinacao || 0,
+        gastarDeterminacao: (custo) => atualizar(solo.gastarDeterminacao(estado, custo)),
+        rolarInspecionar: () => {
+          const fonte = fonteAtual();
+          if (!fonte) throw new Error("Escolha uma ficha.");
+          const resolucao = equipamentoSolo.resolver(fonte, { tipo: "Teste", atributo: "mente", pericia: "inspecionar", dano: "", bonusDano: 0,
+            cura: "", bonusCura: 0, ataque: true });
+          return { total: resolucao.teste.total, texto: solo.textoTeste(resolucao, "Mente + Inspecionar", Number.NaN) };
+        },
+        aoAnalisar: (rolagem, custo) => atualizar(solo.registrar(estado, "teste", `${rolagem.texto} · custo de aprender: ${custo} PD`)),
+        aoUsar: (ritual, custo) => atualizar(solo.registrar(estado, "acao", `${estado.personagem.nome} usou o pergaminho de ${ritual.nome} (${custo} PD).`)),
+        aoAprender: (ritual, custo) => atualizar(solo.registrar(estado, "acao", `${estado.personagem.nome} aprendeu o ritual ${ritual.nome} (${custo} PD).`))
+      }
     });
   }
 
