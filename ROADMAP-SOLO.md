@@ -129,6 +129,16 @@ Levantamento do formato real das fichas (`schemaVersion` 1) e do que o solo aind
 - [ ] Teste de paridade: a mesma rolagem (mesma semente) na ficha e no solo dá o mesmo resultado, para atributos, perícias, ataques, rituais, habilidades e armaduras.
 - [ ] Playtest guiado cobrindo cada linha do inventário de integração e registro das lacunas encontradas.
 
+## Fase 3.7 – Pergaminhos de ritual (modo solo e ficha)
+Vale para o modo solo e para fora dele (ficha jogável, catálogo do mestre e chão). Reaproveitar `inventario-ficha.js`, `chao-ficha.js`, `interface-inventario.js` e `equipamentos-ficha.js`.
+- [x] Lógica: tipo de item `pergaminho` (item com um `ritual` completo) aceito pelo chão e pelos contêineres; `usarPergaminho` e `aprenderPergaminho` (`inventario-ficha.js`) consomem o pergaminho; aprender recusa ritual já conhecido.
+- [ ] Rituais podem virar pergaminhos no chão: no catálogo do mestre (`catalogo-mestre.js`) publicar um ritual como pergaminho, e no solo/ficha largar no chão um pergaminho feito a partir de um ritual.
+- [ ] Interface do inventário (`interface-inventario.js`): exibir o pergaminho com o nome do ritual e os botões "Usar" e "Aprender"; ambos gastam o pergaminho. Os dois funcionam na ficha jogável e no solo.
+- [ ] Usar: lança o ritual uma vez com as rolagens e regras da ficha (`simulacao-combate.js`/`rolagem-dados.js`), no solo com registro no diário. A regra de custo em PD para ritual lançado por pergaminho ainda precisa ser definida.
+- [ ] Aprender: o ritual entra em `equipamentos.rituais` da ficha (jogável ou NPC) e é gravado; ritual já conhecido não consome o pergaminho.
+- [ ] Geradores de loot do solo incluem pergaminhos dos rituais do catálogo.
+- [ ] Testes de uso e de aprendizado de ponta a ponta (chão → mochila → ficha) e atualização de `rpg/solo/INTEGRACAO.md`.
+
 ## Fase 4 – Campanha
 - [ ] Persistência de campanha: mundo, NPCs, ficha e progressão.
 - [ ] Missões, masmorras e ameaças prontas.

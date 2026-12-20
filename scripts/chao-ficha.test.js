@@ -368,3 +368,27 @@ test("equipa contêiner do chão sem sobrescrever outro e respeita armadura do t
   assert.equal(inventario.equiparDoChao(vazio, rig, equipamentos.vazio()).rig.equipado, true);
   assert.equal(vazio.rig, null);
 });
+
+test("pergaminho de ritual vai ao chão e usar ou aprender consome o pergaminho", async () => {
+  const ritual = { nome: "Mãos Sepulcrais", custo: 3, descricao: "x", isDano: true, isCura: false, quantidadeDadosDano: 3, quantidadeDadosCura: 0, tipoDados: "d12", tipoDadosCura: "", bonusArmadura: 0, bonusDano: 0, bonusCura: 0, efeito: "", duracao: "", persistente: false };
+  const pergaminho = { nome: "Pergaminho: Mãos Sepulcrais", descricao: "", peso: 0.1, largura: 1, altura: 1, ritual };
+  assert.equal(inventario.itemChaoValido("pergaminho", pergaminho), true);
+  assert.equal(inventario.itemChaoValido("pergaminho", { ...pergaminho, ritual: { ...ritual, nome: "" } }), false);
+  assert.equal(inventario.itemChaoValido("pergaminho", { ...pergaminho, ritual: undefined }), false);
+  const api = servidor();
+  const motor = chao.criar({ buscar: api.buscar, token: () => "teste", gerarId: () => id });
+  await motor.adicionar([{ tipo: "pergaminho", item: pergaminho }]);
+  const entrada = (await motor.ler()).dados.itens[0];
+  const dados = { mochila: { nome: "Mochila", descricao: "", peso: 1, colunas: 2, linhas: 2, equipado: true, itens: [] }, rig: null };
+  const comPergaminho = inventario.receberDoChao(dados, entrada);
+  assert.equal(inventario.valido(comPergaminho), true);
+  const usado = inventario.usarPergaminho(comPergaminho, "mochila", 0);
+  assert.equal(usado.ritual.nome, "Mãos Sepulcrais");
+  assert.equal(usado.inventario.mochila.itens.length, 0);
+  const ativos = equipamentos.vazio();
+  const aprendido = inventario.aprenderPergaminho(comPergaminho, ativos, "mochila", 0);
+  assert.deepEqual(aprendido.equipamentos.rituais.map((r) => r.nome), ["Mãos Sepulcrais"]);
+  assert.equal(aprendido.inventario.mochila.itens.length, 0);
+  assert.throws(() => inventario.aprenderPergaminho(comPergaminho, aprendido.equipamentos, "mochila", 0), /já conhece/);
+  assert.equal(comPergaminho.mochila.itens.length, 1);
+});

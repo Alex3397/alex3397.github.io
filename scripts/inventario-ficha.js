@@ -33,10 +33,25 @@ const inventarioFicha = ((equipamentos) => {
       && equipamentos.imagemValida(item.imagem));
   }
 
+  // Um pergaminho guarda um ritual completo; usar ou aprender consome o pergaminho.
+  function pergaminhoValido(item) {
+    const { ritual, ...resto } = item;
+    if (typeof item.nome !== "string" || !item.nome.trim() || !ritual || typeof ritual !== "object" || Array.isArray(ritual)) return false;
+    try {
+      dimensoes(resto);
+      return typeof ritual.nome === "string" && ritual.nome.trim() !== ""
+        && equipamentos.valido({ ...equipamentos.vazio(), rituais: [ritual] });
+    } catch (erro) {
+      if (!(erro instanceof Error)) throw erro;
+      return false;
+    }
+  }
+
   function itemChaoValido(tipo, item) {
     if (tipo === "item") return itemCatalogoValido(item);
     if (!item || typeof item !== "object" || Array.isArray(item)) return false;
     try {
+      if (tipo === "pergaminho") return pergaminhoValido(item);
       if (tipo === "arma" || tipo === "armadura") {
         const grupo = tipo === "arma" ? "armas" : "armaduras";
         dimensoes(item);
@@ -110,7 +125,7 @@ const inventarioFicha = ((equipamentos) => {
           || !container.penalidades.every((valor) => typeof valor === "string")))))) return false;
     for (let i = 0; i < container.itens.length; i++) {
       const entrada = container.itens[i];
-      if (!entrada || typeof entrada !== "object" || !["item", "arma", "armadura", "mochila", "rig"].includes(entrada.tipo)
+      if (!entrada || typeof entrada !== "object" || !["item", "arma", "armadura", "mochila", "rig", "pergaminho"].includes(entrada.tipo)
         || !entrada.item || typeof entrada.item !== "object" || Array.isArray(entrada.item)
         || typeof entrada.item.nome !== "string" || !entrada.item.nome.trim()
         || (entrada.item.descricao !== undefined && typeof entrada.item.descricao !== "string")
@@ -119,7 +134,7 @@ const inventarioFicha = ((equipamentos) => {
         || typeof entrada.rotacao !== "boolean" || !inteiroPositivo(entrada.quantidade)
         || (entrada.quantidade > 1 && entrada.item.empilhavel !== true)
         || !permitido(tipo, entrada)
-        || (["mochila", "rig"].includes(entrada.tipo) && !itemChaoValido(entrada.tipo, entrada.item))) return false;
+        || (["mochila", "rig", "pergaminho"].includes(entrada.tipo) && !itemChaoValido(entrada.tipo, entrada.item))) return false;
       try {
         const normalizado = dimensoes(entrada.item);
         if (normalizado.largura !== entrada.item.largura || normalizado.altura !== entrada.item.altura
@@ -426,6 +441,33 @@ const inventarioFicha = ((equipamentos) => {
     return { tipo, item: clone, ...(quantidade > 1 ? { quantidade } : {}) };
   }
 
+  function entradaPergaminho(dados, tipoContainer, indice) {
+    if (!valido(dados) || !["mochila", "rig", "bolsos"].includes(tipoContainer)) throw new Error("Contêiner inválido.");
+    const entrada = dados[tipoContainer]?.itens?.[indice];
+    if (!dados[tipoContainer]?.equipado || entrada?.tipo !== "pergaminho") throw new Error("Pergaminho não encontrado no contêiner equipado.");
+    return entrada;
+  }
+
+  function semEntrada(dados, tipoContainer, indice) {
+    const container = dados[tipoContainer];
+    return { ...dados, [tipoContainer]: { ...container, itens: container.itens.filter((_, i) => i !== indice) } };
+  }
+
+  // Usar: gasta o pergaminho e devolve o ritual para ser lançado agora.
+  function usarPergaminho(dados, tipoContainer, indice) {
+    const entrada = entradaPergaminho(dados, tipoContainer, indice);
+    return { inventario: semEntrada(dados, tipoContainer, indice), ritual: structuredClone(entrada.item.ritual) };
+  }
+
+  // Aprender: gasta o pergaminho e acrescenta o ritual à ficha, sem repetir um ritual já conhecido.
+  function aprenderPergaminho(dados, equipamentosAtivos, tipoContainer, indice) {
+    const entrada = entradaPergaminho(dados, tipoContainer, indice);
+    const ritual = structuredClone(entrada.item.ritual);
+    const conhecidos = equipamentosAtivos?.rituais || [];
+    if (conhecidos.some((r) => r.nome === ritual.nome)) throw new Error(`Este personagem já conhece o ritual ${ritual.nome}.`);
+    return { inventario: semEntrada(dados, tipoContainer, indice), equipamentos: { ...equipamentosAtivos, rituais: [...conhecidos, ritual] }, ritual };
+  }
+
   function removerContainer(dados, tipo) {
     if (!valido(dados) || !["mochila", "rig"].includes(tipo)) throw new Error("Contêiner inválido.");
     return { ...dados, [tipo]: null };
@@ -493,7 +535,7 @@ const inventarioFicha = ((equipamentos) => {
   return {
     vazio, bolsosVazios, dimensoes, itemCatalogoValido, itemChaoValido, cabe, primeiraPosicao, permitido, valido, adicionar, mover, transferir, trocarModelo, resumoContainer,
     guardarEquipamento, equiparDaMochila, receberDoChao, equiparDoChao, visivelNoChao, carga, dadoComPenalidade, bonusArmadura,
-    prepararParaChao, removerContainer, equiparEquipamentoDoChao,
+    prepararParaChao, removerContainer, equiparEquipamentoDoChao, usarPergaminho, aprenderPergaminho, pergaminhoValido,
   };
 })(typeof module !== "undefined" && module.exports ? require("./equipamentos-ficha.js") : equipamentosFicha);
 
