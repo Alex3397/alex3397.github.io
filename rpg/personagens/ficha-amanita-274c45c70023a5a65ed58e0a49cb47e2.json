@@ -73,7 +73,9 @@
         "custo": 3,
         "resistencia": {
           "teste": "Acrobacia ou Vigor",
-          "dificuldade": 14
+          "dificuldade": 14,
+          "atributo": "",
+          "pericia": "acrobacia"
         },
         "descricao": "Canaliza o pasto doente em um ataque brutal contra um alvo ao alcance.",
         "isDano": true,
@@ -95,7 +97,9 @@
           "nome": "Mente",
           "bonus": 6
         },
-        "persistente": false
+        "persistente": false,
+        "alcance": 4,
+        "duracaoRodadas": 0
       },
       "nome": "Rajada do Moinho",
       "descricao": "Canaliza o pasto doente em um ataque brutal contra um alvo ao alcance."
@@ -107,7 +111,9 @@
         "custo": 5,
         "resistencia": {
           "teste": "Vigor ou Luta",
-          "dificuldade": 16
+          "dificuldade": 16,
+          "atributo": "",
+          "pericia": "luta"
         },
         "descricao": "O personagem faz um mofo que sussurra, e se dobra ao redor do alvo e do ambiente para cercar e sufocar o inimigo.",
         "isDano": true,
@@ -129,7 +135,9 @@
           "nome": "Mente",
           "bonus": 8
         },
-        "persistente": false
+        "persistente": false,
+        "alcance": 4,
+        "duracaoRodadas": 3
       },
       "nome": "Grilhão da Hera",
       "descricao": "O personagem faz um mofo que sussurra, e se dobra ao redor do alvo e do ambiente para cercar e sufocar o inimigo."
@@ -141,7 +149,9 @@
         "custo": 5,
         "resistencia": {
           "teste": "",
-          "dificuldade": 0
+          "dificuldade": 0,
+          "atributo": "",
+          "pericia": ""
         },
         "descricao": "Se funde aos esporos presentes no chão, se permitindo mover através do chão.",
         "isDano": false,
@@ -163,7 +173,9 @@
           "nome": "Emoção",
           "bonus": 8
         },
-        "persistente": true
+        "persistente": true,
+        "alcance": 0,
+        "duracaoRodadas": 0
       },
       "nome": "Metamorfose Fúngica",
       "descricao": "Se funde aos esporos presentes no chão, se permitindo mover através do chão."
@@ -175,7 +187,9 @@
         "custo": 5,
         "resistencia": {
           "teste": "Enganação",
-          "dificuldade": 12
+          "dificuldade": 12,
+          "atributo": "",
+          "pericia": "enganacao"
         },
         "descricao": "Dá forma a o pasto doente, que obedece ao personagem enquanto durar a invocação.",
         "isDano": false,
@@ -197,7 +211,9 @@
           "nome": "Mente",
           "bonus": 6
         },
-        "persistente": true
+        "persistente": true,
+        "alcance": 0,
+        "duracaoRodadas": 0
       },
       "nome": "Convite Fúngico",
       "descricao": "Dá forma a o pasto doente, que obedece ao personagem enquanto durar a invocação."
