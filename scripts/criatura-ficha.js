@@ -14,6 +14,7 @@
   const nome = $(".nome-personagem");
   const descricao = $("[name=descricao]");
   const fraqueza = $("[name=fraqueza]");
+  const chefe = $("[name=chefe]");
   const status = $(".status-ficha");
   const botaoSalvar = opcional(".botao-salvar-criatura");
   const botaoRemover = opcional(".botao-remover-criatura");
@@ -331,6 +332,7 @@
   function definirEdicao(editando) {
     corpo.classList.toggle("modo-edicao-criatura", editando);
     camposEditaveis().forEach((campo) => { campo.readOnly = !editando; });
+    chefe.disabled = !editando;
     botaoImagem.disabled = !editando;
   }
 
@@ -577,6 +579,7 @@
     atualizarArmadura();
     descricao.value = criatura.descricao;
     fraqueza.value = criatura.fraqueza || "";
+    chefe.checked = criatura.chefe === true;
     for (const campo of bestiarioRepositorio.atributos) {
       formulario.elements[campo].value = criatura.atributos[campo];
       normalizarDado(formulario.elements[campo]);
@@ -612,6 +615,7 @@
       nivel: inteiro("nivel"),
       descricao: descricao.value.trim(),
       ...(fraqueza.value.trim() ? { fraqueza: fraqueza.value.trim() } : {}),
+      ...(chefe.checked ? { chefe: true } : {}),
       vida: bestiarioRepositorio.calcularVida(inteiro("nivel"), inteiro("fisico"), inteiro("vigor")),
       armadura: inteiro("armadura"),
       atributos: Object.fromEntries(bestiarioRepositorio.atributos.map((campo) => [campo, inteiro(campo)])),

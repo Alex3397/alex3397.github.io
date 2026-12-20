@@ -334,6 +334,16 @@ const geradoresSolo = (() => {
   }
 
   // --- Criatura paranormal ---
+  const semBase = (chefe, total) => (chefe && total
+    ? "Nenhuma criatura do bestiário está marcada como chefe: marque uma em “Pode ser chefe”."
+    : "Sem bestiário carregado: invente a base.");
+
+  function escolherBase(c, bestiario, chefes, nivel, querChefe) {
+    if (querChefe) return chefes.length ? maisProxima(chefes, nivel, c.rng) : null;
+    const comuns = bestiario.filter((b) => b.chefe !== true);
+    return comuns.length ? maisProxima(comuns, nivel, c.rng) : null;
+  }
+
   function maisProxima(bestiario, nivel, rng) {
     const menor = Math.min(...bestiario.map((b) => Math.abs(b.nivel - nivel)));
     return escolher(rng, bestiario.filter((b) => Math.abs(b.nivel - nivel) === menor));
@@ -343,8 +353,9 @@ const geradoresSolo = (() => {
     const c = contexto(tabelas, opcoes);
     const nivel = limitar(opcoes.nivel, 1, 100, 5);
     const bestiario = criaturasDoBestiario(opcoes);
-    const base = bestiario.length ? maisProxima(bestiario, nivel, c.rng) : null;
-    c.campo("base", "Base do bestiário", base ? `${base.nome} (nível ${base.nivel}, PV ${base.vida ?? "?"})` : "Sem bestiário carregado: invente a base.");
+    const chefes = bestiario.filter((b) => b.chefe === true);
+    const base = escolherBase(c, bestiario, chefes, nivel, opcoes.chefe);
+    c.campo("base", opcoes.chefe ? "Chefe do bestiário" : "Base do bestiário", base ? `${base.nome} (nível ${base.nivel}, PV ${base.vida ?? "?"})` : semBase(opcoes.chefe, bestiario.length));
     c.campo("nivel", "Nível", String(nivel));
     c.campo("origem", "Origem (NHP)", `Servo de uma NHP: ${c.rolar("nhps", "natureza").toLowerCase()}`);
     c.campo("mutacao", "Mutação", c.rolar("criaturas-extras", "mutacao"));
@@ -399,17 +410,26 @@ const geradoresSolo = (() => {
     const orcamento = Math.max(1, Math.round(nivel * (1 + c.rng())));
     const lista = [];
     let gasto = 0;
-    if (bestiario.length) {
+    const comuns = bestiario.filter((b) => b.chefe !== true);
+    let avisoChefe = "";
+    if (opcoes.chefe) {
+      const chefe = escolherBase(c, bestiario, bestiario.filter((b) => b.chefe === true), nivel, true);
+      if (chefe) {
+        lista.push(chefe);
+        gasto += chefe.nivel;
+      } else avisoChefe = semBase(true, bestiario.length);
+    }
+    if (comuns.length && gasto < orcamento) {
       for (let i = 0; i < 6 && gasto < orcamento; i++) {
-        const abaixo = bestiario.filter((b) => b.nivel <= Math.max(orcamento - gasto, Math.min(...bestiario.map((x) => x.nivel))));
-        const base = escolher(c.rng, abaixo.length ? abaixo : bestiario);
+        const abaixo = comuns.filter((b) => b.nivel <= Math.max(orcamento - gasto, Math.min(...comuns.map((x) => x.nivel))));
+        const base = escolher(c.rng, abaixo.length ? abaixo : comuns);
         lista.push(base);
         gasto += base.nivel;
       }
     }
     const resumo = lista.length ? [...lista.reduce((m, b) => m.set(b.nome, (m.get(b.nome) || 0) + 1), new Map())].map(([n, q]) => `${q}× ${n}`).join(", ") : "Sem bestiário carregado: use a tabela de inimigos.";
     c.campo("nivel", "Nível do personagem", String(nivel));
-    c.campo("criaturas", "Criaturas", resumo);
+    c.campo("criaturas", "Criaturas", avisoChefe ? `${avisoChefe} ${resumo}` : resumo);
     c.campo("ameaca", "Soma de níveis", `${gasto} (alvo ${orcamento})`);
     c.campo("comportamento", "Comportamento", c.rolar("comportamento-criaturas"));
     c.campo("onde", "Onde", c.rolar("locais"));

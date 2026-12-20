@@ -157,6 +157,31 @@ test("encontro e criatura usam o bestiário perto do nível pedido", () => {
   assert.ok(e.campos.find((x) => x.chave === "criaturas").texto.includes("×"));
 });
 
+test("chefes só saem de criaturas marcadas e as demais nunca são chefes", () => {
+  const geradores = require("./geradores-solo.js");
+  const tabelas = carregarTabelas();
+  const b = bestiario();
+  const sem = geradores.gerar("encontro", tabelas, { semente: 4, nivel: 10, bestiario: b, chefe: true });
+  assert.match(sem.campos.find((x) => x.chave === "criaturas").texto, /marcada como chefe/);
+  const marcado = b.map((x, i) => (i === 0 ? { ...x, chefe: true } : x));
+  for (let semente = 1; semente <= 20; semente++) {
+    const e = geradores.gerar("encontro", tabelas, { semente, nivel: 10, bestiario: marcado, chefe: true });
+    assert.ok(e.campos.find((x) => x.chave === "criaturas").texto.includes(`1× ${marcado[0].nome}`));
+    const comum = geradores.gerar("criatura", tabelas, { semente, nivel: 10, bestiario: marcado });
+    assert.ok(!comum.campos[0].texto.startsWith(marcado[0].nome));
+    const c = geradores.gerar("criatura", tabelas, { semente, nivel: 10, bestiario: marcado, chefe: true });
+    assert.ok(c.campos[0].texto.startsWith(marcado[0].nome));
+  }
+});
+
+test("o bestiário aceita a marcação de chefe apenas como booleano", () => {
+  const bes = require("./bestiario.js");
+  const base = bestiario()[0];
+  assert.ok(bes.criaturaValida({ ...base, chefe: true }));
+  assert.ok(bes.criaturaValida(base));
+  assert.ok(!bes.criaturaValida({ ...base, chefe: "sim" }));
+});
+
 test("o catálogo de loot do solo está em dia com rpg/equipamentos", () => {
   assert.deepEqual(catalogoLoot(), require("./gerar-loot-catalogo.js").catalogo());
 });

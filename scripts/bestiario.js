@@ -27,6 +27,7 @@ const bestiarioRepositorio = (() => {
       && ["nome"].every((campo) => typeof criatura[campo] === "string" && criatura[campo].trim())
       && typeof criatura.descricao === "string"
       && (criatura.fraqueza === undefined || typeof criatura.fraqueza === "string")
+      && (criatura.chefe === undefined || typeof criatura.chefe === "boolean")
       && inteiro(criatura.nivel, 1) && inteiro(criatura.vida, 0) && inteiro(criatura.armadura, 0)
       && grupoValido(criatura.atributos, atributos) && periciasValidas(criatura.pericias)
       && Array.isArray(criatura.habilidades) && criatura.habilidades.every(habilidadeValida);

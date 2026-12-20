@@ -61,6 +61,17 @@
   margin: 10px 0 0;
 }
 
+.ficha-criatura .chefe-criatura {
+  grid-template-columns: auto 1fr;
+  align-items: center;
+}
+
+.ficha-criatura .chefe-criatura input {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--tema-principal, #ff4a2e);
+}
+
 .ficha-criatura .descricao-criatura span {
   color: #ffffff;
   font-family: "New Rocker", Georgia, "Times New Roman", serif;

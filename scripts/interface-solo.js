@@ -518,7 +518,7 @@
   }
 
   const camposDoGerador = { calabouco: ["forma", "tema", "qtd"], ruinas: ["qtd"], sonhos: ["qtd"], viagem: ["qtd"], loot: ["qtd"],
-    criatura: ["nivel"], encontro: ["nivel"] };
+    criatura: ["nivel", "chefe"], encontro: ["nivel", "chefe"] };
   const rotuloQtd = { calabouco: "Salas (3 a 20)", ruinas: "Andares (1 a 8)", sonhos: "Camadas (1 a 7)", viagem: "Etapas (1 a 8)", loot: "Achados (1 a 10)" };
   const opcaoQtd = { calabouco: "salas", ruinas: "andares", sonhos: "camadas", viagem: "etapas", loot: "quantidade" };
 
@@ -531,6 +531,7 @@
       $("gerador-forma-caixa").hidden = $("gerador-tema-caixa").hidden = !usa.includes("forma");
       $("gerador-qtd-caixa").hidden = !usa.includes("qtd");
       $("gerador-nivel-caixa").hidden = !usa.includes("nivel");
+      $("gerador-chefe-caixa").hidden = !usa.includes("chefe");
       $("gerador-qtd-rotulo").textContent = rotuloQtd[tipo.value] || "Quantidade";
     };
     tipo.addEventListener("change", mostrarOpcoes);
@@ -571,7 +572,7 @@
         }
         const fonte = fonteAtual();
         const nivel = Number($("gerador-nivel").value) || Number(fonte?.dados?.identificacao?.nivel) || 5;
-        const opcoes = { semente: $("gerador-semente").value, travados, nivel, forma: $("gerador-forma").value, tema: $("gerador-tema").value,
+        const opcoes = { semente: $("gerador-semente").value, travados, nivel, chefe: $("gerador-chefe").checked, forma: $("gerador-forma").value, tema: $("gerador-tema").value,
           [opcaoQtd[id] || "quantidade"]: $("gerador-qtd").value,
           pontas: [...(estado.fios || []), ...(estado.npcs || []), ...(estado.locais || [])] };
         if (["nhp", "criatura", "encontro"].includes(id)) opcoes.bestiario = await carregarExterno("bestiario", "bestiario/criaturas.json");

@@ -208,3 +208,7 @@ Regras de validação:
 - Atributos e perícias: todos obrigatórios, valores pares de 2 a 20.
 - `habilidades`: lista de `{ nome, custo, descricao, detalhes? }`; `nome` obrigatório, `custo` pode ser vazio. `detalhes` é um objeto opcional, com o mesmo formato dos detalhes de habilidades da ficha de personagem (gerado pelo botão **Detalhes** do editor).
 - `fraqueza` e `imagem` são opcionais. `imagem`: caminho `imagens/...` (png, jpg, webp ou gif) ou URL HTTPS.
+
+## Criaturas chefes
+
+Na ficha de edição, marque **Pode ser chefe** para que a criatura possa ser sorteada como chefe. O campo `chefe` (booleano) é opcional; criaturas sem ele contam como não chefe. No modo solo, os geradores de criatura e de encontro só escolhem chefes entre as criaturas marcadas, e as criaturas marcadas não aparecem nos sorteios comuns.
