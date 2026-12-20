@@ -615,6 +615,7 @@
     const chaveBanco = idLocal || `remoto:${fichaNPC ? "npc:" : ""}${arquivoPersonagem}`;
     let retratoBase64 = null;
     let origemRepositorio = null;
+    let origemSolo = null;
     let verificacaoNivel = 0;
     let temporizadorSalvamento;
     let filaSalvamento = Promise.resolve();
@@ -827,7 +828,8 @@
         assimilacoes: assimilacoes.coletar(),
         retrato: retratoBase64,
         fundo: fundo.obter(),
-        origemRepositorio
+        origemRepositorio,
+        ...(origemSolo ? { origemSolo } : {})
       };
     }
 
@@ -858,6 +860,7 @@
       if (!equipamentosFicha.compativeisColete(dados.inventario?.rig, dados.equipamentos?.armaduraEquipada)) return false;
       try { inventarioFicha.carga(dados.inventario, dados.equipamentos); } catch { return false; }
       if (dados.origemRepositorio != null && !repositorioFichas.origemValida(dados.origemRepositorio)) return false;
+      if (dados.origemSolo != null && !(ehObjeto(dados.origemSolo) && typeof dados.origemSolo.id === "string")) return false;
 
       const identificacaoValida = ["nome", "nivel", "classe", "subclasse"].every((campo) => {
         return typeof dados.identificacao[campo] === "string";
@@ -922,6 +925,7 @@
       verificacaoNivel += 1;
       avisoNivelRepositorio.hidden = true;
       origemRepositorio = dados.origemRepositorio || null;
+      origemSolo = dados.origemSolo || null;
       nomePersonagem.textContent = dados.identificacao.nome;
       nivelPersonagem.value = dados.identificacao.nivel;
       classePersonagem.value = dados.identificacao.classe;

@@ -534,3 +534,36 @@ test("a recompensa da missão inclui um item do catálogo destinado ao chão", (
   assert.equal(m.campos.find((c) => c.chave === "itemRecompensa").texto, m.itens[0].nome);
   assert.deepEqual(geradores.gerar("missao", carregarTabelas(), { semente: 3 }).itens, []);
 });
+
+test("NPC gerado vira uma ficha completa e o solo acompanha as mudanças feitas nela", () => {
+  const geradores = require("./geradores-solo.js");
+  const gerada = require("./ficha-gerada.js");
+  const retrato = require("./retrato-procedural.js");
+  const progressao = require("./progressao-ficha.js");
+  const r = geradores.gerar("npc", carregarTabelas(), { semente: 11 });
+  const svg = retrato.svg(r.semente, { marca: "chifres" });
+  assert.equal(svg, retrato.svg(r.semente, { marca: "chifres" }));
+  assert.match(svg, /^<svg/);
+  const ficha = gerada.criarFichaNpc(r.campos, { semente: r.semente, nivel: 7, retrato: retrato.dataUrlSvg(svg), id: "abc" });
+  assert.equal(ficha.tipoFicha, "npc");
+  assert.equal(require("./retrato-ficha.js").valido(ficha.retrato), true);
+  const situacao = progressao.analisar(7, ficha.atributos, ficha.pericias);
+  assert.equal(situacao.irregular, false);
+  assert.equal(situacao.atributos.restantes, 0);
+  assert.equal(situacao.pericias.restantes, 0);
+  assert.equal(ficha.recursos["vida-maxima"], String(progressao.calcularRecursos(7, ficha.atributos, ficha.pericias).vida));
+  assert.equal(Object.keys(ficha.dataLados).length, 23);
+  assert.deepEqual(gerada.criarFichaNpc(r.campos, { semente: r.semente, nivel: 7, id: "abc" }).pericias, ficha.pericias);
+
+  let e = solo.registrarCriado(solo.novoEstado(), gerada.resumo(ficha));
+  assert.equal(e.criados.length, 1);
+  assert.ok(e.npcs.includes(ficha.identificacao.nome));
+  assert.equal(solo.sincronizarCriados(e, [ficha]), e);
+  const editada = { ...ficha, identificacao: { ...ficha.identificacao, nome: "Nome Novo", nivel: "8" } };
+  const depois = solo.sincronizarCriados(e, [editada]);
+  assert.equal(depois.criados[0].nome, "Nome Novo");
+  assert.equal(depois.criados[0].nivel, 8);
+  assert.ok(depois.npcs.includes("Nome Novo") && !depois.npcs.includes(ficha.identificacao.nome));
+  assert.match(depois.entradas.at(-1).texto, /nível/);
+  assert.doesNotThrow(() => solo.validar(depois));
+});

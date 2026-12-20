@@ -2,6 +2,7 @@ const solo = (() => {
   const assimilacoes = typeof assimilacoesFicha !== "undefined" ? assimilacoesFicha : require("./assimilacoes-ficha.js");
   const furtividade = typeof furtividadeGuardados !== "undefined" ? furtividadeGuardados : require("./furtividade-guardados.js");
   const progressao = typeof progressaoFicha !== "undefined" ? progressaoFicha : require("./progressao-ficha.js");
+  const geradas = typeof fichaGerada !== "undefined" ? fichaGerada : require("./ficha-gerada.js");
   const chave = "solo-local-v1";
   const chances = {
     "quase-impossivel": { nome: "Quase impossível", limite: 4 },
@@ -115,6 +116,13 @@ const solo = (() => {
       && Array.isArray(m.marcas) && m.marcas.length <= mapa.maxMarcas && m.marcas.every(marca);
   }
 
+  const maxCriados = 300;
+  function criadosValidos(lista) {
+    return Array.isArray(lista) && lista.length <= maxCriados && lista.every((c) => c && typeof c === "object"
+      && typeof c.id === "string" && c.id && typeof c.nome === "string" && typeof c.tipo === "string"
+      && Number.isSafeInteger(c.nivel) && c.nivel >= 1);
+  }
+
   function validar(estado) {
     if (!estado || estado.versao !== 1 || !Number.isSafeInteger(estado.caos) || estado.caos < 1 || estado.caos > 9
       || !Number.isSafeInteger(estado.cena) || estado.cena < 1
@@ -129,6 +137,7 @@ const solo = (() => {
       || (estado.chaoLocal !== undefined && (!estado.chaoLocal || typeof estado.chaoLocal !== "object" || Array.isArray(estado.chaoLocal)
         || Object.values(estado.chaoLocal).some((l) => typeof l !== "string" || l.length > 120)))
       || (estado.ajuste !== undefined && (!Number.isSafeInteger(estado.ajuste) || estado.ajuste < -10 || estado.ajuste > 20))
+      || (estado.criados !== undefined && !criadosValidos(estado.criados))
       || (estado.horas !== undefined && (!Number.isSafeInteger(estado.horas) || estado.horas < 0))
       || (estado.usados !== undefined && (!estado.usados || typeof estado.usados !== "object" || Array.isArray(estado.usados)
         || Object.values(estado.usados).some((n) => !Number.isSafeInteger(n) || n < 0)))
@@ -214,6 +223,46 @@ const solo = (() => {
     const novo = comPersonagem(estado, { nivel, vidaMaxima, determinacaoMaxima, vida, determinacao });
     const texto = `${p.nome} subiu para o nível ${nivel}: PV máximo ${vidaMaxima} (${vidaMaxima - p.vidaMaxima >= 0 ? "+" : ""}${vidaMaxima - p.vidaMaxima}), PD máximo ${determinacaoMaxima} (${determinacaoMaxima - p.determinacaoMaxima >= 0 ? "+" : ""}${determinacaoMaxima - p.determinacaoMaxima}). Distribua os pontos novos na ficha jogável.`;
     return registrar(novo, "nota", texto);
+  }
+
+  // Fichas criadas pelo solo (NPCs, NHPs, criaturas…): o solo guarda um resumo, e a ficha salva é a fonte da verdade.
+  function registrarCriado(estado, resumo) {
+    validar(estado);
+    const criados = (estado.criados || []).filter((c) => c.id !== resumo.id);
+    if (criados.length >= maxCriados) throw new Error("Há fichas criadas demais no diário.");
+    const novo = { ...estado, criados: [...criados, resumo], npcs: estado.npcs.includes(resumo.nome) ? estado.npcs : [...estado.npcs, resumo.nome].slice(-maxLista) };
+    return registrar(novo, "nota", `Ficha criada: ${resumo.nome} (${resumo.tipo}, nível ${resumo.nivel}${resumo.classe ? `, ${resumo.classe}` : ""}). Ela foi salva como as fichas feitas à mão.`);
+  }
+
+  // Traz para o solo o que mudou nas fichas criadas nele depois de editadas ou sincronizadas (nome, nível, PV, PD).
+  // `fontes` liga o id de cada criado à fonte da ficha, para atualizar o personagem jogado quando ele for um deles.
+  function sincronizarCriados(estado, fichas, fontes = {}) {
+    validar(estado);
+    if (!estado.criados?.length) return estado;
+    let novo = estado;
+    let alterado = false;
+    const criados = estado.criados.map((antigo) => {
+      const ficha = fichas.find((f) => f?.origemSolo?.id === antigo.id);
+      if (!ficha) return antigo;
+      const atual = geradas.resumo(ficha);
+      const mudou = JSON.stringify(atual) !== JSON.stringify(antigo);
+      if (!mudou) return antigo;
+      alterado = true;
+      if (atual.nome !== antigo.nome) {
+        novo = { ...novo, npcs: novo.npcs.map((n) => (n === antigo.nome ? atual.nome : n)) };
+        novo = registrar(novo, "nota", `A ficha de ${antigo.nome} foi alterada: agora se chama ${atual.nome}.`);
+      }
+      if (atual.nivel !== antigo.nivel) novo = registrar(novo, "nota", `${atual.nome} mudou de nível na ficha: ${antigo.nivel} → ${atual.nivel}.`);
+      if (novo.personagem && fontes[antigo.id] && novo.personagem.fonte === fontes[antigo.id]) {
+        const p = novo.personagem;
+        const vidaMaxima = atual.vidaMaxima;
+        const determinacaoMaxima = atual.determinacaoMaxima;
+        novo = { ...novo, personagem: { ...p, nome: atual.nome, nivel: atual.nivel, vidaMaxima, determinacaoMaxima,
+          vida: Math.min(p.vida, vidaMaxima), determinacao: Math.min(p.determinacao, determinacaoMaxima) } };
+      }
+      return atual;
+    });
+    return alterado ? { ...novo, criados } : estado;
   }
 
   // Guarda só um resumo da ficha; a ficha original nunca é alterada pelo modo solo.
@@ -517,7 +566,7 @@ const solo = (() => {
     return linhas.join("\n");
   }
 
-  return { chave, resumoPersonagem, definirPersonagem, receberDano, receberCura, gastarDeterminacao, perderDeterminacao, dificuldadeControle: 14, semControle, recuperarControle, alternarAtivo, subirNivel, interpretarDuracao, mapa, posicaoNoMapa, marcasDoLocal, moverNoMapa, desenharRitual, definirAjuste, guardarFurtividade, descartarFurtividade, modificadoresRolagem, concluirRolagem, rouboDeVida, definirLocal, visivelNoLocal, marcarChao, resumoSessao, definirCenario, descansos, descansar, usarItem, ajustarRecurso, definirAssimilacoes, aplicarNaFicha, descontarUsados, ativosDaFicha, textoTeste, chances, oraculo, testarCaos, rolarTabela, novoEstado, validar, registrar,
+  return { chave, resumoPersonagem, definirPersonagem, receberDano, receberCura, gastarDeterminacao, perderDeterminacao, dificuldadeControle: 14, semControle, recuperarControle, alternarAtivo, subirNivel, registrarCriado, sincronizarCriados, interpretarDuracao, mapa, posicaoNoMapa, marcasDoLocal, moverNoMapa, desenharRitual, definirAjuste, guardarFurtividade, descartarFurtividade, modificadoresRolagem, concluirRolagem, rouboDeVida, definirLocal, visivelNoLocal, marcarChao, resumoSessao, definirCenario, descansos, descansar, usarItem, ajustarRecurso, definirAssimilacoes, aplicarNaFicha, descontarUsados, ativosDaFicha, textoTeste, chances, oraculo, testarCaos, rolarTabela, novoEstado, validar, registrar,
     adicionarItem, removerItem, encerrarCena, proximaCena, paraMarkdown };
 })();
 

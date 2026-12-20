@@ -27,6 +27,7 @@
     agendarGravacaoFicha();
   }
 
+  let sincronizarCriadasInicial = null;
   let interfaceEquipamentos = null;
   let interfaceInventario = null;
   let interfaceCarregadaPara = null;
@@ -234,6 +235,7 @@
     desenharPericias();
     desenhar();
     desenharAcoes();
+    if (sincronizarCriadasInicial) await sincronizarCriadasInicial();
   }
 
   function desenharPericias() {
@@ -657,7 +659,50 @@
       }));
       $("gerar-salvar").disabled = $("gerar-exportar").disabled = false;
       $("gerar-chao").hidden = !r.itens?.length;
+      $("gerar-ficha").hidden = r.id !== "npc";
+      const retrato = $("gerar-retrato");
+      retrato.hidden = r.id !== "npc";
+      if (r.id === "npc") retrato.src = retratoProcedural.dataUrlSvg(retratoProcedural.svg(r.semente, { marca: r.campos.find((c) => c.chave === "marca")?.texto }));
     }
+
+    $("gerar-ficha").addEventListener("click", async () => {
+      if (ultimo?.id !== "npc") return;
+      try {
+        const nivel = Number($("gerador-nivel").value) || Number(fonteAtual()?.dados?.identificacao?.nivel) || 3;
+        const marca = ultimo.campos.find((c) => c.chave === "marca")?.texto;
+        const retrato = await retratoProcedural.paraPng(retratoProcedural.svg(ultimo.semente, { marca }));
+        const ficha = fichaGerada.criarFichaNpc(ultimo.campos, { semente: ultimo.semente, nivel, retrato, id: armazenamentoFichas.novoId() });
+        const idFicha = armazenamentoFichas.novoId();
+        await armazenamentoFichas.salvar(idFicha, ficha, true);
+        fontes.set(`local:${idFicha}`, { id: `local:${idFicha}`, nome: ficha.identificacao.nome, dados: ficha, tipo: "NPC" });
+        desenharSeletorFichas();
+        atualizar(solo.registrar(solo.registrarCriado(estado, fichaGerada.resumo(ficha)), "nota", `História do NPC: atitude ${ficha.origemSolo.atitude.toLowerCase()}; segredo: ${ficha.origemSolo.segredo}`));
+        $("gerar-ficha").hidden = true;
+        aviso("Ficha de NPC salva; ela aparece no menu de fichas como se fosse sua.");
+      } catch (erro) { aviso(`Não foi possível salvar a ficha: ${erro.message}`); }
+    });
+
+    // Traz para o solo as mudanças feitas nas fichas criadas por ele (editor da ficha ou sincronização).
+    async function sincronizarCriadas() {
+      if (!estado.criados?.length || typeof armazenamentoFichas === "undefined") return;
+      try {
+        const fichas = [];
+        const ligacao = {};
+        for (const item of await armazenamentoFichas.listar()) {
+          const dados = await armazenamentoFichas.ler(item.id);
+          if (!dados?.origemSolo?.id) continue;
+          fichas.push(dados);
+          ligacao[dados.origemSolo.id] = `local:${item.id}`;
+          const fonte = fontes.get(`local:${item.id}`);
+          if (fonte) { fonte.dados = dados; fonte.nome = dados.identificacao.nome; }
+        }
+        const novo = solo.sincronizarCriados(estado, fichas, ligacao);
+        if (novo !== estado) { desenharSeletorFichas(); atualizar(novo); }
+      } catch { /* sem acesso ao armazenamento: tenta de novo no próximo foco */ }
+    }
+    window.addEventListener("focus", sincronizarCriadas);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) sincronizarCriadas(); });
+    sincronizarCriadasInicial = sincronizarCriadas;
 
     $("gerar").addEventListener("click", async () => {
       const id = tipo.value;

@@ -501,6 +501,7 @@
     // Dados exclusivos da ficha jogável preservados para que a edição não os apague.
     let dadosJogaveis = {};
     let origemRepositorio = null;
+    let origemSolo = null;
     let temporizadorSalvamento;
     let filaSalvamento = Promise.resolve();
     let sincronizacao;
@@ -554,7 +555,8 @@
         ...dadosJogaveis,
         retrato: retratoBase64,
         fundo: fundo.obter(),
-        origemRepositorio
+        origemRepositorio,
+        ...(origemSolo ? { origemSolo } : {})
       };
     }
 
@@ -585,6 +587,7 @@
       if (!equipamentosFicha.compativeisColete(dados.inventario?.rig, dados.equipamentos?.armaduraEquipada)) return false;
       try { inventarioFicha.carga(dados.inventario, dados.equipamentos); } catch { return false; }
       if (dados.origemRepositorio != null && !repositorioFichas.origemValida(dados.origemRepositorio)) return false;
+      if (dados.origemSolo != null && !(ehObjeto(dados.origemSolo) && typeof dados.origemSolo.id === "string")) return false;
 
       const identificacaoValida = ["nome", "nivel", "classe", "subclasse"].every((campo) => {
         return typeof dados.identificacao[campo] === "string";
@@ -646,6 +649,7 @@
 
     function preencherDadosFicha(dados) {
       origemRepositorio = dados.origemRepositorio || null;
+      origemSolo = dados.origemSolo || null;
       nomePersonagem.value = dados.identificacao.nome;
       nivelPersonagem.value = dados.identificacao.nivel;
       classePersonagem.value = dados.identificacao.classe;
