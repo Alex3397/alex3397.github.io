@@ -268,7 +268,7 @@ if (typeof document !== "undefined") {
       const opcoes = chave === "condicao" ? [["", "Nenhuma"], ["lento", "Lento (metade do movimento)"], ["imobilizado", "Imobilizado (sem movimento)"],
         ["atordoado", "Atordoado (perde o turno)"], ["cego", "Cego (alcance máximo 1)"], ["silenciado", "Silenciado (sem habilidades e rituais)"], ["desarmado", "Desarmado (sem armas)"],
         ["amedrontado", "Amedrontado (dado de medo d20)"], ["enfraquecido", "Enfraquecido (−2 no dano)"],
-    ["derribado", "Derribado (metade do movimento, alcance 1)"],
+    ["derrubado", "Derrubado (metade do movimento, alcance 1)"],
     ["vulneravel", "Vulnerável (ignora a armadura)"],
     ["sangrando", "Sangrando (−2 PV por turno)"],
     ["em chamas", "Em chamas (−3 PV por turno)"]]

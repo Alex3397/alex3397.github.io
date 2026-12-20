@@ -77,7 +77,7 @@
           "atributo": "fisico",
           "pericia": ""
         },
-        "descricao": "Você desfere um ataque pesado com duas mãos. Se acertar, o alvo sofre dano extra e precisa passar em um teste de Físico para não ser derribado",
+        "descricao": "Você desfere um ataque pesado com duas mãos. Se acertar, o alvo sofre dano extra e precisa passar em um teste de Físico para não ser derrubado",
         "isDano": true,
         "isCura": false,
         "quantidadeDadosDano": 2,
@@ -86,7 +86,7 @@
         "bonusArmadura": 0,
         "bonusDano": 5,
         "bonusCura": 0,
-        "efeito": "Causa dano e pode derribar o alvo",
+        "efeito": "Causa dano e pode derrubar o alvo",
         "duracao": "Instantâneo",
         "bonusPericia": {
           "nome": "Luta",
@@ -98,11 +98,11 @@
         },
         "alcance": 4,
         "duracaoRodadas": 0,
-        "condicao": "derribado"
+        "condicao": "derrubado"
       },
       "nome": "Golpe de Bigorna",
       "custo": "5 PD",
-      "descricao": "Você desfere um ataque pesado com duas mãos. Se acertar, o alvo sofre dano extra e precisa passar em um teste de Físico para não ser derribado"
+      "descricao": "Você desfere um ataque pesado com duas mãos. Se acertar, o alvo sofre dano extra e precisa passar em um teste de Físico para não ser derrubado"
     },
     {
       "detalhes": {

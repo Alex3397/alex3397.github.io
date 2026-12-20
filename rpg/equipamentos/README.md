@@ -204,7 +204,7 @@ Cada arquivo de habilidade ou ritual segue esta estrutura:
 - **Circuito de Raízes** - Ritual que prende e causa dano contínuo (3 PD)
 
 ### Thrain Forja-Éterea (Guerreiro/Ferreiro)
-- **Golpe de Bigorna** - Ataque pesado que pode derribar (5 PD)
+- **Golpe de Bigorna** - Ataque pesado que pode derrubar (5 PD)
 - **Pele Calejada** - Habilidade passiva de redução de dano
 - **Reparo Rápido** - Habilidade passiva de manutenção de equipamento
 - **Postura Inabalável** - Habilidade passiva de resistência

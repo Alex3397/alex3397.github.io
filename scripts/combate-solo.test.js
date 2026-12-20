@@ -194,7 +194,7 @@ test("penalidadesDe indica medo e enfraquecimento", () => {
   assert.deepEqual(combate.penalidadesDe({}), { medo: false, dano: 0 });
 });
 
-test("vulnerável ignora a armadura, sangrando fere no início do turno e derribado limita movimento e alcance", () => {
+test("vulnerável ignora a armadura, sangrando fere no início do turno e derrubado limita movimento e alcance", () => {
   const com = (tipo) => {
     const base = combate.iniciar({ jogador, inimigos: [{ ...goblin, vida: 20, vidaMaxima: 20, defesa: 4 }] });
     return { ...base, combatentes: base.combatentes.map((x) => x.id === "inimigo-1" ? { ...x, condicoes: [{ tipo, rodadas: 2, origem: "x" }] } : x) };
@@ -206,7 +206,7 @@ test("vulnerável ignora a armadura, sangrando fere no início do turno e derrib
   assert.equal(c.combatentes[1].vida, 18);
   c = combate.finalizarTurno(com("em chamas"));
   assert.equal(c.combatentes[1].vida, 17);
-  assert.equal(combate.movimentoDe(com("derribado").combatentes[1]), 3);
-  const eu = { id: "x", movimento: 6, condicoes: [{ tipo: "derribado", rodadas: 1, origem: "x" }] };
+  assert.equal(combate.movimentoDe(com("derrubado").combatentes[1]), 3);
+  const eu = { id: "x", movimento: 6, condicoes: [{ tipo: "derrubado", rodadas: 1, origem: "x" }] };
   assert.equal(combate.alcanceEfetivo(eu, tiro), 1);
 });

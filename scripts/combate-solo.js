@@ -42,13 +42,13 @@ const combateSolo = (() => {
       && Number.isSafeInteger(f.defesa) && f.defesa >= 0 && Number.isSafeInteger(f.nivel) && f.nivel >= 1;
   }
 
-  const tiposCondicao = ["lento", "imobilizado", "atordoado", "cego", "silenciado", "desarmado", "amedrontado", "enfraquecido", "derribado", "vulneravel", "sangrando", "em chamas"];
+  const tiposCondicao = ["lento", "imobilizado", "atordoado", "cego", "silenciado", "desarmado", "amedrontado", "enfraquecido", "derrubado", "vulneravel", "sangrando", "em chamas"];
   const condicaoValida = (k) => k && tiposCondicao.includes(k.tipo) && Number.isSafeInteger(k.rodadas) && k.rodadas >= 1 && k.rodadas <= 100 && typeof k.origem === "string";
 
   // Lento: metade do movimento (arredondado para baixo). Imobilizado: não se move. Atordoado: perde o turno.
   // Cego: alcance máximo de 1 casa. Silenciado: sem habilidades e rituais. Desarmado: sem armas.
   // Amedrontado: rola um d20 de medo e invalida os dados com valor menor. Enfraquecido: −2 no dano causado.
-  // Derribado: metade do movimento e alcance 1. Vulnerável: ignora a armadura. Sangrando (2 PV) e em chamas (3 PV) ferem no início do turno.
+  // Derrubado: metade do movimento e alcance 1. Vulnerável: ignora a armadura. Sangrando (2 PV) e em chamas (3 PV) ferem no início do turno.
   const penalidadesDe = (eu) => ({ medo: tem(eu, "amedrontado"), dano: tem(eu, "enfraquecido") ? 2 : 0 });
   const danoPorTurno = { sangrando: 2, "em chamas": 3 };
   const tem = (eu, tipo) => (eu.condicoes || []).some((k) => k.tipo === tipo);
@@ -59,12 +59,12 @@ const combateSolo = (() => {
   }
   function alcanceEfetivo(eu, acao) {
     const a = alcance(acao);
-    return a !== null && a > 1 && (tem(eu, "cego") || tem(eu, "derribado")) ? 1 : a;
+    return a !== null && a > 1 && (tem(eu, "cego") || tem(eu, "derrubado")) ? 1 : a;
   }
   function movimentoDe(eu) {
     const tipos = (eu.condicoes || []).map((k) => k.tipo);
     if (tipos.includes("imobilizado")) return 0;
-    return tipos.includes("lento") || tipos.includes("derribado") ? Math.floor(eu.movimento / 2) : eu.movimento;
+    return tipos.includes("lento") || tipos.includes("derrubado") ? Math.floor(eu.movimento / 2) : eu.movimento;
   }
 
   function efeitoValido(e) {
