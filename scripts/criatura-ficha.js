@@ -41,6 +41,9 @@
   let criaturas = [];
   let sha = null;
   let criaturaAtual = null;
+  // Ao editar ou ler uma fase, criaturaAtual é a ficha da fase (com id sintético) e paiFase é o chefe que a contém.
+  let paiFase = null;
+  let indiceFase = -1;
   let ocupado = false;
   let contadorHabilidades = 0;
   const interfaceHabilidades = criarInterfaceHabilidades(listaHabilidades, !editor);
@@ -342,9 +345,12 @@
   }
 
   function atualizarLinks() {
-    const alvo = criaturaAtual ? `criatura.html?id=${encodeURIComponent(criaturaAtual.id)}` : "bestiario.html";
+    const consulta = paiFase
+      ? `id=${encodeURIComponent(paiFase.id)}${indiceFase < (paiFase.fases || []).length ? `&fase=${indiceFase + 2}` : ""}`
+      : criaturaAtual && `id=${encodeURIComponent(criaturaAtual.id)}`;
+    const alvo = consulta ? `criatura.html?${consulta}` : "bestiario.html";
     if (voltarFicha) voltarFicha.href = alvo;
-    if (criaturaAtual) document.querySelectorAll(".editar-ficha").forEach((editar) => { editar.href = `criatura-editar.html?id=${encodeURIComponent(criaturaAtual.id)}`; });
+    if (consulta) document.querySelectorAll(".editar-ficha").forEach((editar) => { editar.href = `criatura-editar.html?${consulta}`; });
   }
 
   // Na leitura nada pode ser selecionado nem abrir o menu de texto do celular; os toques caem nos contêineres, então o bloqueio é global.
@@ -585,25 +591,33 @@
     return item;
   }
 
-  function adicionarFase(idSelecionado = "") {
-    const numero = listaFases.children.length + 2;
-    if (!editor) {
-      const alvo = criaturas.find((item) => item.id === idSelecionado);
+  // As fases são fichas guardadas dentro do chefe; cada uma abre na própria página, com ?fase=N (a fase 1 é o chefe).
+  let fasesChefe = [];
+  const paginaCriatura = editor ? "criatura-editar.html" : "criatura.html";
+
+  function desenharFases() {
+    listaFases.replaceChildren(...fasesChefe.map((fase, indice) => {
       const item = document.createElement("li");
-      item.textContent = alvo ? `${alvo.nome} (nível ${alvo.nivel})` : `Criatura removida (${idSelecionado})`;
-      listaFases.append(item);
-      return;
-    }
-    const seletor = document.createElement("select");
-    seletor.setAttribute("aria-label", `Criatura da fase ${numero}`);
-    seletor.append(new Option("Escolha uma criatura", ""));
-    for (const alvo of criaturas.filter((item) => item.id !== criaturaAtual?.id)) seletor.append(new Option(`${alvo.nome} (nível ${alvo.nivel})`, alvo.id));
-    seletor.value = idSelecionado;
-    if (seletor.value !== idSelecionado) {
-      seletor.append(new Option(`Criatura não encontrada (${idSelecionado})`, idSelecionado));
-      seletor.value = idSelecionado;
-    }
-    listaFases.append(linhaRemovivel([seletor], `Remover fase ${numero}`, () => {}));
+      const texto = `Fase ${indice + 2}: ${fase.nome} (nível ${fase.nivel})`;
+      if (criaturaAtual && !paiFase) {
+        const link = document.createElement("a");
+        link.href = `${paginaCriatura}?id=${encodeURIComponent(criaturaAtual.id)}&fase=${indice + 2}`;
+        link.textContent = texto;
+        item.append(link);
+      } else item.textContent = texto;
+      if (editor) {
+        const remover = document.createElement("button");
+        remover.type = "button";
+        remover.textContent = "Remover";
+        remover.setAttribute("aria-label", `Remover fase ${indice + 2}`);
+        remover.addEventListener("click", () => { fasesChefe.splice(indice, 1); desenharFases(); });
+        item.append(remover);
+      }
+      return item;
+    }));
+    botaoFase.disabled = !criaturaAtual || fasesChefe.length >= 10;
+    botaoFase.title = criaturaAtual ? "" : "Salve o chefe antes de adicionar fases.";
+    atualizarSecaoChefe();
   }
 
   const rotulosTipo = { item: "Itens", arma: "Armas", ritual: "Rituais" };
@@ -644,7 +658,7 @@
   }
 
   function lerFases() {
-    return [...new Set([...listaFases.querySelectorAll("select")].map((s) => s.value).filter(Boolean))];
+    return fasesChefe;
   }
 
   function lerRecompensas() {
@@ -655,19 +669,20 @@
   }
 
   function atualizarSecaoChefe() {
-    secaoChefe.hidden = !chefe.checked || (!editor && !listaFases.children.length && !listaRecompensas.children.length);
+    secaoChefe.hidden = paiFase || !chefe.checked || (!editor && !fasesChefe.length && !listaRecompensas.children.length);
     botaoFase.hidden = botaoRecompensa.hidden = !editor;
   }
 
   function preencherChefe(criatura) {
-    listaFases.replaceChildren();
     listaRecompensas.replaceChildren();
-    (criatura.fases || []).forEach(adicionarFase);
+    fasesChefe = structuredClone(criatura.fases || []);
     (criatura.recompensas || []).forEach(adicionarRecompensa);
-    atualizarSecaoChefe();
+    desenharFases();
   }
 
-  botaoFase.addEventListener("click", () => adicionarFase());
+  botaoFase.addEventListener("click", () => {
+    if (criaturaAtual) location.href = `criatura-editar.html?id=${encodeURIComponent(criaturaAtual.id)}&fase=nova`;
+  });
   botaoRecompensa.addEventListener("click", () => adicionarRecompensa());
   chefe.addEventListener("change", atualizarSecaoChefe);
 
@@ -768,7 +783,7 @@
     }
     let id;
     try {
-      id = bestiarioRepositorio.novoId(dados.nome, criaturas, criaturaAtual?.id);
+      id = paiFase ? criaturaAtual.id : bestiarioRepositorio.novoId(dados.nome, criaturas, criaturaAtual?.id);
     } catch (erro) {
       mostrar(erro.message, "erro");
       return;
@@ -788,11 +803,19 @@
       }
     }
     const criatura = { ...dados, id, ...(imagemPublicada ? { imagem: imagemPublicada } : {}) };
-    if (!bestiarioRepositorio.criaturaValida(criatura)) {
+    const { id: _, ...conteudoFase } = criatura;
+    if (!bestiarioRepositorio.criaturaValida(criatura) || (paiFase && !bestiarioRepositorio.faseValida(conteudoFase))) {
       mostrar("Preencha nome, nível, vida e armadura com valores válidos.", "erro");
       return;
     }
-    const nova = criaturaAtual ? criaturas.map((item) => item.id === criaturaAtual.id ? criatura : item) : [...criaturas, criatura];
+    let paiAtualizado = null;
+    if (paiFase) {
+      const fases = [...(paiFase.fases || [])];
+      fases[indiceFase] = conteudoFase;
+      paiAtualizado = { ...paiFase, fases };
+    }
+    const nova = paiFase ? criaturas.map((item) => item.id === paiFase.id ? paiAtualizado : item)
+      : criaturaAtual ? criaturas.map((item) => item.id === criaturaAtual.id ? criatura : item) : [...criaturas, criatura];
     if (await publicar(nova, "Criatura publicada no GitHub.")) {
       if (imagemPendente) {
         try {
@@ -802,21 +825,25 @@
         imagemPendente = null;
       }
       criaturaAtual = criatura;
+      if (paiFase) paiFase = paiAtualizado;
       atualizarLinks();
+      desenharFases();
       botaoRemover.hidden = false;
-      history.replaceState(null, "", `?id=${encodeURIComponent(id)}`);
+      history.replaceState(null, "", paiFase ? `?id=${encodeURIComponent(paiFase.id)}&fase=${indiceFase + 2}` : `?id=${encodeURIComponent(id)}`);
     }
   });
 
   botaoRemover.addEventListener("click", async () => {
+    if (paiFase) {
+      if (ocupado || !confirm("Remover esta fase do chefe no bestiário público do GitHub?")) return;
+      const fases = (paiFase.fases || []).filter((_, indice) => indice !== indiceFase);
+      const { fases: _antigas, ...semFases } = paiFase;
+      const atualizado = fases.length ? { ...semFases, fases } : semFases;
+      if (await publicar(criaturas.map((item) => (item.id === paiFase.id ? atualizado : item)), "Fase removida.")) location.href = `criatura-editar.html?id=${encodeURIComponent(paiFase.id)}`;
+      return;
+    }
     if (ocupado || !criaturaAtual || !confirm("Remover esta criatura do bestiário público no GitHub?")) return;
-    const restantes = criaturas.filter((item) => item.id !== criaturaAtual.id).map((item) => {
-      if (!item.fases?.includes(criaturaAtual.id)) return item;
-      const { fases, ...resto } = item;
-      const mantidas = fases.filter((id) => id !== criaturaAtual.id);
-      return mantidas.length ? { ...resto, fases: mantidas } : resto;
-    });
-    if (await publicar(restantes, "Criatura removida.")) location.href = "bestiario.html";
+    if (await publicar(criaturas.filter((item) => item.id !== criaturaAtual.id), "Criatura removida.")) location.href = "bestiario.html";
   });
 
   opcional("#usar-token").addEventListener("click", () => {
@@ -1048,11 +1075,8 @@
     ({ criaturas, sha } = await repositorio.carregar());
     if (editor) {
       catalogoItens = await fetch("solo/loot-catalogo.json").then((r) => (r.ok ? r.json() : [])).catch(() => []);
-      const fases = lerFases();
       const recompensas = lerRecompensas();
-      listaFases.replaceChildren();
       listaRecompensas.replaceChildren();
-      fases.forEach(adicionarFase);
       recompensas.forEach(adicionarRecompensa);
     }
   }
@@ -1077,8 +1101,21 @@
         await carregarLista();
         criaturaAtual = criaturas.find((item) => item.id === idCriatura);
         if (!criaturaAtual) throw new Error("Criatura não encontrada no bestiário.");
+        const pedidoFase = parametros.get("fase");
+        if (pedidoFase) {
+          paiFase = criaturaAtual;
+          const nova = pedidoFase === "nova";
+          indiceFase = nova ? (paiFase.fases || []).length : Number(pedidoFase) - 2;
+          if (!paiFase.chefe || (nova && (!editor || indiceFase >= 10)) || (!nova && !paiFase.fases?.[indiceFase])) throw new Error("Fase não encontrada neste chefe.");
+          const base = nova ? { nome: "", nivel: 1, descricao: "", vida: 1, armadura: 0,
+            atributos: { fisico: 2, mente: 2, emocao: 2 },
+            pericias: Object.fromEntries(bestiarioRepositorio.pericias.map((campo) => [campo, 2])),
+            habilidades: [{ nome: "", custo: "", descricao: "" }] } : paiFase.fases[indiceFase];
+          criaturaAtual = { ...base, id: `${paiFase.id}-fase-${indiceFase + 2}` };
+          corpo.classList.add("modo-fase-chefe");
+        }
         preencher(criaturaAtual);
-        botaoRemover.hidden = false;
+        botaoRemover.hidden = paiFase && indiceFase >= (paiFase.fases || []).length;
         if (!editor) { await progressao; ativarOcultacao(); ativarRolagem(); indicadoresEstado = criarIndicadoresEstado(formulario, { vida: "vida" }, { ignorarOcultacao: true }); }
       }
       definirEdicao(editor);

@@ -22,10 +22,14 @@ const bestiarioRepositorio = (() => {
       && (habilidade.detalhes === undefined || ehObjeto(habilidade.detalhes));
   }
 
-  // Cada fase do chefe é outra criatura do bestiário (ficha própria), na ordem em que entra em combate.
+  // As fases ficam dentro da ficha do chefe (não aparecem na lista do bestiário). A fase seguinte entra quando a vida da anterior chega a zero.
+  function faseValida(fase) {
+    return ehObjeto(fase) && !["id", "chefe", "fases", "recompensas"].some((campo) => campo in fase)
+      && imagemValida(fase.imagem) && criaturaValida(fase);
+  }
+
   function fasesValidas(fases) {
-    return Array.isArray(fases) && fases.length <= 10 && new Set(fases).size === fases.length
-      && fases.every((id) => typeof id === "string" && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id));
+    return Array.isArray(fases) && fases.length <= 10 && fases.every(faseValida);
   }
 
   // Recompensa é uma referência a um item do catálogo (tipo + nome); itens não são criados na ficha da criatura.
@@ -104,11 +108,6 @@ const bestiarioRepositorio = (() => {
         throw new Error(`O bestiário contém uma criatura inválida ou um identificador duplicado${nome ? ` (${nome})` : ""}.`);
       }
       ids.add(criatura.id);
-    }
-    for (const criatura of lista) {
-      if (criatura.fases?.some((id) => id === criatura.id || !ids.has(id))) {
-        throw new Error(`O bestiário contém uma criatura inválida: as fases de ${criatura.nome} apontam para criaturas inexistentes.`);
-      }
     }
     return lista;
   }
@@ -213,7 +212,7 @@ const bestiarioRepositorio = (() => {
     return { carregar, salvar, salvarImagem };
   }
 
-  return { criar, validar, atributos, pericias, criaturaValida, calcularVida, calcularArmadura, imagemValida, normalizarLegado, novoId };
+  return { criar, validar, atributos, pericias, criaturaValida, faseValida, calcularVida, calcularArmadura, imagemValida, normalizarLegado, novoId };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = bestiarioRepositorio;

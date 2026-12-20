@@ -204,7 +204,7 @@ const geradoresSolo = (() => {
         const marcados = criaturasDoBestiario(opcoes).filter((b) => b.chefe === true);
         if (marcados.length) {
           const boss = maisProxima(marcados, limitar(opcoes.nivel, 1, 100, 5), rng);
-          const fases = fasesDoChefe(boss, criaturasDoBestiario(opcoes));
+          const fases = fasesDoChefe(boss);
           const recompensas = recompensasDoChefe(boss);
           sorteados.push(...itensDasRecompensas(boss, opcoes.catalogo));
           conteudo += ` Chefe do bestiário: ${boss.nome} (nível ${boss.nivel}).${fases ? ` ${fases}.` : ""}${recompensas ? ` Recompensas: ${recompensas}.` : ""}`;
@@ -348,9 +348,8 @@ const geradoresSolo = (() => {
     ? "Nenhuma criatura do bestiário está marcada como chefe: marque uma em “Pode ser chefe”."
     : "Sem bestiário carregado: invente a base.");
 
-  function fasesDoChefe(chefe, bestiario) {
-    return (chefe.fases || []).map((id) => bestiario.find((b) => b.id === id)).filter(Boolean)
-      .map((b, i) => `Fase ${i + 2}: ${b.nome} (nível ${b.nivel})`).join("; ");
+  function fasesDoChefe(chefe) {
+    return (chefe.fases || []).map((b, i) => `Fase ${i + 2}: ${b.nome} (nível ${b.nivel})`).join("; ");
   }
 
   function recompensasDoChefe(chefe) {
@@ -461,7 +460,7 @@ const geradoresSolo = (() => {
     c.campo("criaturas", "Criaturas", avisoChefe ? `${avisoChefe} ${resumo}` : resumo);
     const chefeEscolhido = opcoes.chefe ? lista.find((b) => b.chefe === true) : null;
     if (chefeEscolhido) {
-      const fases = fasesDoChefe(chefeEscolhido, bestiario);
+      const fases = fasesDoChefe(chefeEscolhido);
       const recompensas = recompensasDoChefe(chefeEscolhido);
       if (fases) c.campo("fases", "Fases do chefe", `Fase 1: ${chefeEscolhido.nome}; ${fases}`);
       if (recompensas) c.campo("recompensas", "Recompensas do chefe", recompensas);

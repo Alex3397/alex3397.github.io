@@ -543,3 +543,12 @@ body:not(.modo-edicao-criatura) .ficha-criatura .cartao-ficha :is(.acionar-dado-
   margin: 0;
   font-size: 14px;
 }
+
+body.modo-fase-chefe .ficha-criatura .chefe-criatura {
+  display: none;
+}
+
+body:not(.modo-edicao-criatura) .ficha-criatura .cartao-ficha .chefe-detalhes a {
+  pointer-events: auto !important;
+  color: inherit;
+}
