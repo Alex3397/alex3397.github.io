@@ -1,0 +1,28 @@
+{
+  "id": "perigos",
+  "nome": "Perigos e obstáculos",
+  "uso": "Role ao explorar, viajar ou entrar em um lugar hostil.",
+  "dado": "d20",
+  "entradas": [
+    "Armadilha antiga ainda ativa.",
+    "Terreno instável: desabamento, areia movediça ou rachadura.",
+    "Esporos tóxicos ou alucinógenos em quantidade perigosa.",
+    "Patrulha de uma facção que não gosta de visitantes.",
+    "Criatura paranormal territorial defendendo seu ninho.",
+    "Falha de suporte de vida ou pressurização.",
+    "Fenda para o mundo dos sonhos que puxa quem se aproxima.",
+    "Drone ou sistema automático hostil.",
+    "Radiação ou campo de interferência que afeta equipamentos e mente.",
+    "Ponte ou passagem destruída; é preciso contornar ou improvisar.",
+    "Servo de NHP selvagem que testa os intrusos.",
+    "Incêndio ou fogo vivo se espalhando.",
+    "Enchente súbita ou rio de lama.",
+    "Porta travada com mecanismo desconhecido.",
+    "Um companheiro ferido atrasa o grupo.",
+    "Miragem: o caminho parece existir, mas leva a outro lugar.",
+    "Enxame de pequenas criaturas famintas.",
+    "Alarme silencioso: algo ou alguém foi avisado da sua presença.",
+    "Voz familiar pede ajuda; pode ser armadilha de uma NHP.",
+    "Dois perigos ao mesmo tempo; role duas vezes."
+  ]
+}

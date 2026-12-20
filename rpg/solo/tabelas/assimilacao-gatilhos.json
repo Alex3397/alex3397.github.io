@@ -1,0 +1,52 @@
+{
+  "id": "assimilacao-gatilhos",
+  "nome": "Gatilhos de Assimilação",
+  "uso": "Role quando o personagem passar por um momento muito estressante: o estresse pode disparar uma mutação já gravada nos genes. Use o oráculo para decidir se a mutação aparece; os tipos (evolutiva, adaptativa, inoportuna) seguem as cartas em rpg/assimilacoes/.",
+  "dado": "d20",
+  "colunas": {
+    "gatilho": [
+      "Ferimento grave",
+      "Perda de um aliado",
+      "Medo extremo",
+      "Raiva incontrolável",
+      "Exaustão total",
+      "Contato com esporos de Yartsa Gunbu",
+      "Visão do mundo dos sonhos",
+      "Traição de alguém próximo",
+      "Fome ou sede prolongadas",
+      "Encontro com uma NHP",
+      "Sobrecarga sensorial",
+      "Dor emocional intensa",
+      "Pressão de tempo",
+      "Vergonha ou humilhação pública",
+      "Escolha moral impossível",
+      "Luto não resolvido",
+      "Isolamento prolongado",
+      "Ouvir a voz de um morto",
+      "Uso excessivo de uma habilidade",
+      "Alegria ou êxtase intenso"
+    ],
+    "manifestacao": [
+      "Pele, olhos ou cabelo mudam de cor",
+      "Os sentidos se aguçam de forma estranha",
+      "Força ou reflexos aumentam por um instante",
+      "Uma dor aguda acompanha a mudança",
+      "A temperatura do corpo oscila",
+      "Sons ou vozes só o personagem ouve",
+      "Pequenas estruturas crescem (espinhos, escamas, brotos)",
+      "Membros ficam dormentes ou ganham memória própria",
+      "Cheiros e sabores tornam-se intensos",
+      "Sonhos vívidos do mundo imaterial",
+      "Sangue de cor ou textura incomum",
+      "A pele reage a luz ou sombra",
+      "Uma fome súbita por esporos ou terra",
+      "Respiração e voz ficam alteradas",
+      "O corpo se regenera mais rápido",
+      "Contato com a rede YU-YALA fica perceptível",
+      "Apêndices reagem a emoções",
+      "Marcas surgem sobre a pele",
+      "A mente se abre a pensamentos alheios",
+      "Mudança discreta, só o personagem percebe"
+    ]
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "id": "comportamento-criaturas",
+  "nome": "Comportamento de criaturas",
+  "uso": "Role a cada rodada de combate sem mestre, ou ao encontrar uma criatura, para decidir o que ela faz.",
+  "dado": "d20",
+  "entradas": [
+    "Ataca o alvo mais próximo com tudo que tem.",
+    "Ataca o alvo mais ferido.",
+    "Ataca o alvo que causou mais dano.",
+    "Usa uma habilidade especial, se tiver; caso contrário, ataca.",
+    "Recua para posição melhor e ataca à distância ou em emboscada.",
+    "Tenta separar um membro do grupo.",
+    "Protege um aliado ou o ninho.",
+    "Observa e testa as defesas; faz um ataque fraco.",
+    "Tenta se comunicar à sua maneira (sons, gestos, sonhos).",
+    "Foge se estiver abaixo da metade da vida; senão ataca.",
+    "Chama reforços.",
+    "Muda de forma ou ambiente: o terreno vira vantagem dela.",
+    "Concentra-se em destruir equipamento ou mecha.",
+    "Tenta capturar em vez de matar.",
+    "Ignora os personagens e persegue outro objetivo.",
+    "Entra em fúria: ataca duas vezes, mas se expõe.",
+    "Usa o mundo dos sonhos para confundir ou assustar.",
+    "Hesita: reconhece algo em um dos personagens.",
+    "Obedece a uma ordem de sua NHP e muda de alvo.",
+    "Ação inesperada: role em Eventos."
+  ]
+}

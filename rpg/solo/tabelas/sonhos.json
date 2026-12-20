@@ -1,0 +1,28 @@
+{
+  "id": "sonhos",
+  "nome": "Mundo dos sonhos",
+  "uso": "Role quando o personagem usar o fungo ou cruzar a fronteira para o mundo imaterial. O que acontece lá afeta o mundo físico.",
+  "dado": "d20",
+  "entradas": [
+    "Uma floresta infinita onde cada árvore guarda uma lembrança.",
+    "A Terra antes da queda, vista de longe, em silêncio.",
+    "Um corredor de espelhos que mostram outras vidas.",
+    "Uma voz de morto repete uma mensagem; o personagem entende só parte dela.",
+    "O próprio lar, mas todos os rostos estão em branco.",
+    "Uma criatura paranormal que conversa com calma.",
+    "Um mar de esporos luminosos; flutuar é fácil, voltar é difícil.",
+    "A rede YU-YALA vista como raízes vivas e pulsantes.",
+    "Um tribunal onde o personagem é julgado por algo que ainda não fez.",
+    "Uma NHP se apresenta de forma aparentemente benigna.",
+    "A presença do MONISTA-1 passa, como um olhar sem olhos.",
+    "O personagem encontra uma versão mais velha de si mesmo.",
+    "Uma cidade submersa que reflete um lugar real.",
+    "Um pedido de ajuda de alguém que ainda não existe.",
+    "Todas as portas levam ao mesmo cômodo.",
+    "Uma memória que não é do personagem, mas parece ser.",
+    "O céu rasga e mostra um universo morrendo.",
+    "Um desafio: vença sem usar força.",
+    "A recompensa vem: uma pista útil sobre o problema atual.",
+    "O personagem acorda, mas algo do sonho veio junto."
+  ]
+}

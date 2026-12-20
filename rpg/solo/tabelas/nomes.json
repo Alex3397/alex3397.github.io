@@ -1,0 +1,20 @@
+{
+  "id": "nomes",
+  "nome": "Nomes",
+  "uso": "Role em cada coluna para formar um nome de pessoa ou apelido de campo. Misture à vontade; a cultura de Abya Yala é plural e de várias origens.",
+  "dado": "d20",
+  "colunas": {
+    "primeiro": [
+      "Aiyra", "Tupã", "Maia", "Yaku", "Kaori", "Thabo", "Inti", "Soraya", "Nuno", "Zuri",
+      "Tamar", "Iara", "Léo", "Anwar", "Citlali", "Dara", "Ravi", "Naomi", "Eko", "Mirela"
+    ],
+    "sobrenome": [
+      "Raízes", "do Vale", "Quiroga", "Tanaka", "Okonkwo", "Silva", "Amaru", "Haddad", "Ibarra", "Yupanqui",
+      "Moreira", "Nakamura", "Costa", "Aguirre", "Mbeki", "Lahiri", "Cardoso", "Sá", "Palomares", "Ferrão"
+    ],
+    "apelido": [
+      "Fio-de-Esporo", "Sombra Doce", "Quatro Dedos", "Raio Manso", "Cinza", "Bússola", "Vaga-Lume", "Mão Verde", "Cicatriz", "Eco",
+      "Sete Luas", "Calada", "Brasa", "Rosto Aberto", "Cometa", "Garganta de Areia", "Faísca", "Sem-Nome", "Ferrugem", "Sonho Curto"
+    ]
+  }
+}
