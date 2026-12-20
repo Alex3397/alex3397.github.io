@@ -417,7 +417,7 @@
         "descricao": "Arma de fogo de cano longo gravada com runas de contenção, feita para disparos à distância com alta precisão.",
         "categoria": "Arma de projétil",
         "pericia": "Pontaria",
-        "alcance": "Longo",
+        "alcance": 12,
         "propriedades": [
           "Duas mãos",
           "Alcance",
@@ -449,7 +449,7 @@
         "descricao": "Um chicote feito de cobre, feito perfeitamente para dar choque em alguém com eletricidade estática.",
         "categoria": "Canalizadora",
         "pericia": "Bruxaria",
-        "alcance": "Médio",
+        "alcance": 8,
         "propriedades": [
           "Alcance",
           "Precisa"
@@ -479,7 +479,7 @@
         "descricao": "Uma lâmina curva pesada e ornamentada, com um núcleo incandescente que canaliza o calor e a energia das tatuagens do portador.",
         "categoria": "Canalizadora",
         "pericia": "Luta",
-        "alcance": "Corpo a corpo",
+        "alcance": 1,
         "propriedades": [
           "Versátil",
           "Canalizadora",
@@ -511,7 +511,7 @@
         "descricao": "Lâmina forjada com a força ardente do sol e gravada com runas solares. Canaliza o calor e a energia interior de Kaelen Al-Zahir, ressoando com as suas marcas e potenciando os seus ataques mais ferozes.",
         "categoria": "Canalizadora",
         "pericia": "Luta",
-        "alcance": "Corpo a corpo",
+        "alcance": 1,
         "propriedades": [
           "Leve",
           "Sokar",
@@ -544,7 +544,7 @@
         "descricao": "Arma que guarda o pasto doente, estranhamente quente ao toque.",
         "categoria": "Arma corpo a corpo",
         "pericia": "Luta",
-        "alcance": "Corpo a corpo",
+        "alcance": 1,
         "propriedades": [
           "Versátil"
         ],
@@ -571,7 +571,7 @@
         "descricao": "Arma que guarda o vazio entre as estrelas, estranhamente quente ao toque.",
         "categoria": "Arma de projétil",
         "pericia": "Pontaria",
-        "alcance": "Curto",
+        "alcance": 4,
         "propriedades": [
           "Arremesso",
           "Área",
@@ -600,7 +600,7 @@
         "descricao": " Parece apenas um acessório comum de viagem ou dança, concedendo +2 em testes de Crime ou Enganação para escondê-la. Também pode ser usada como foco para conjurar rituais.\n",
         "categoria": "Leve",
         "pericia": "Crime",
-        "alcance": "Corpo a corpo",
+        "alcance": 1,
         "propriedades": [],
         "propriedadesPossiveis": [],
         "porcentagemRouboVida": 0,
@@ -627,7 +627,7 @@
         "descricao": "Uma pá de ferro pesada com a lâmina afiada, usada tanto para abrir covas quanto para esmagar crânios.",
         "categoria": "Amaldiçoada",
         "pericia": "Luta + Bruxaria",
-        "alcance": "Corpo a corpo.",
+        "alcance": 1,
         "propriedades": [
           "Duas mãos",
           "Pesada"

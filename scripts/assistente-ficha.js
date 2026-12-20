@@ -104,9 +104,9 @@ function criarAssistenteFicha({ formulario, botao, obterDados, aplicarDados, car
       return el("input", { type: "checkbox", checked: Boolean(valor), onchange: (e) => gravar(e.target.checked, true) });
     }
     if (def.tipo === "inteiro" || def.tipo === "decimal") {
-      const e = el("input", { type: "number", value: valor === undefined || valor === null ? "" : valor, min: def.minimo ?? 0, step: def.tipo === "decimal" ? "0.1" : "1", inputMode: "decimal" });
+      const e = el("input", { type: "number", value: valor === undefined || valor === null ? "" : valor, min: def.minimo ?? 0, ...(def.maximo !== undefined ? { max: def.maximo } : {}), step: def.tipo === "decimal" ? "0.1" : "1", inputMode: "decimal" });
       e.addEventListener("input", () => { if (e.value !== "") gravar(Number(e.value), false); });
-      e.addEventListener("change", () => gravar(e.value === "" ? 0 : Math.max(def.minimo ?? 0, Number(e.value)), true));
+      e.addEventListener("change", () => gravar(e.value === "" ? 0 : Math.min(def.maximo ?? Infinity, Math.max(def.minimo ?? 0, Number(e.value))), true));
       return e;
     }
     if (def.tipo === "opcoes") {
@@ -362,7 +362,7 @@ function criarAssistenteFicha({ formulario, botao, obterDados, aplicarDados, car
 
   function itemEmBranco(tipo) {
     return tipo === "armas"
-      ? { nome: "", descricao: "", categoria: "", pericia: "", alcance: "", dano: { dados: "", tipo: "", bonus: 0 }, propriedades: [], porcentagemRouboVida: 0, peso: 0, largura: 1, altura: 1 }
+      ? { nome: "", descricao: "", categoria: "", pericia: "", alcance: 1, dano: { dados: "", tipo: "", bonus: 0 }, propriedades: [], porcentagemRouboVida: 0, peso: 0, largura: 1, altura: 1 }
       : { nome: "", custo: 0, resistencia: null, descricao: "", isDano: false, isCura: false, quantidadeDadosDano: 0, quantidadeDadosCura: 0,
         tipoDados: "", tipoDadosCura: "", bonusArmadura: 0, bonusDano: 0, bonusCura: 0, efeito: "", duracao: "",
         bonusPericia: { nome: "", bonus: 0 }, bonusAtributo: { nome: "", bonus: 0 } };

@@ -3,7 +3,7 @@
   "descricao": "Uma espada leve que drena a vitalidade dos alvos atingidos.",
   "categoria": "Arma corpo a corpo",
   "pericia": "Luta",
-  "alcance": "Corpo a corpo",
+  "alcance": 1,
   "dano": {
     "dados": "1d6",
     "tipo": "cortante",

@@ -203,7 +203,7 @@
         "descricao": "Uma pá de ferro pesada com a lâmina afiada, usada tanto para abrir covas quanto para esmagar crânios.",
         "categoria": "Amaldiçoada",
         "pericia": "Luta + Bruxaria",
-        "alcance": "Corpo a corpo.",
+        "alcance": 1,
         "dano": {
           "dados": "1d12",
           "tipo": "Morte",

@@ -112,6 +112,17 @@ const equipamentosFicha = (() => {
       : item.isDano !== undefined || item.isCura !== undefined || item.quantidadeDadosDano !== undefined;
   }
 
+  // Converte alcances antigos em texto (Curto, Médio...) para casas; sem equivalente devolve "".
+  function alcanceEmCasas(valor) {
+    if (typeof valor === "number") return valor;
+    const t = String(valor ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    if (/^\d+$/.test(t)) return Math.min(100, Number(t));
+    if (/corpo|toque|adjacente/.test(t)) return 1;
+    if (/pessoal|si mesmo/.test(t)) return 0;
+    const nome = ["curto", "medio", "longo"].find((n) => t.includes(n));
+    return nome ? { curto: 4, medio: 8, longo: 12 }[nome] : "";
+  }
+
   function valido(dados) {
     if (dados === undefined) return true;
     if (!dados || typeof dados !== "object" || Array.isArray(dados)) return false;
@@ -283,7 +294,7 @@ const equipamentosFicha = (() => {
     incluir("Descrição", item.descricao);
     incluir("Categoria", item.categoria);
     incluir("Perícia", item.pericia);
-    incluir("Alcance", item.alcance);
+    incluir("Alcance", typeof item.alcance === "number" ? `${item.alcance} casa(s)` : item.alcance);
     if (item.dano && typeof item.dano === "object") incluir("Tipo de dano", item.dano.tipo);
     if (Array.isArray(item.propriedades) && item.propriedades.length) incluir("Propriedades", item.propriedades.join(", "));
     if (item.porcentagemRouboVida) incluir("Roubo de vida", `${item.porcentagemRouboVida}%`);
@@ -617,9 +628,9 @@ function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa
 
   // Ao acrescentar campos ao formato público, atualize modelo, camposNovos e a validação de equipamentosFicha.
   const modelos = {
-    armas: () => ({ nome: "", descricao: "", categoria: "", pericia: "", alcance: "",
+    armas: () => ({ nome: "", descricao: "", categoria: "", pericia: "", alcance: 1,
       dano: { dados: "", tipo: "", bonus: 0 }, propriedades: [], porcentagemRouboVida: 0, peso: 0, largura: 1, altura: 1 }),
-    rituais: () => ({ nome: "", custo: 0, alcance: "", resistencia: null, descricao: "", isDano: false, isCura: false,
+    rituais: () => ({ nome: "", custo: 0, alcance: 1, resistencia: null, descricao: "", isDano: false, isCura: false,
       quantidadeDadosDano: 0, quantidadeDadosCura: 0, tipoDados: "", tipoDadosCura: "", bonusArmadura: 0, bonusDano: 0,
       bonusCura: 0, efeito: "", duracao: "", persistente: false, bonusPericia: { nome: "", bonus: 0 }, bonusAtributo: { nome: "", bonus: 0 } }),
     armaduras: () => ({ nome: "", descricao: "", categoria: "", slot: "tronco", categoriaPeso: "normal", bonusPericias: 0,
@@ -627,7 +638,7 @@ function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa
   };
   const camposNovos = {
     armas: [["nome", "Nome"], ["descricao", "Descrição", "texto"], ["categoria", "Categoria"], ["pericia", "Perícia"],
-      ["alcance", "Alcance"], ["dano.dados", "Dados de dano", "dados"], ["dano.tipo", "Tipo de dano"],
+      ["alcance", "Alcance em casas (0 a 100; 0 = só em si)", "alcance"], ["dano.dados", "Dados de dano", "dados"], ["dano.tipo", "Tipo de dano"],
       ["dano.bonus", "Bônus de dano", "numero"], ["propriedades", "Propriedades (uma por linha)", "lista"],
       ["porcentagemRouboVida", "Roubo de vida (%)", "numero"], ["peso", "Peso", "numero"],
       ["largura", "Largura (células)", "dimensao"], ["altura", "Altura (células)", "dimensao"]],
@@ -956,7 +967,7 @@ function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa
             entrada.required = formato !== "numeroOpcional" && formato !== "alcance";
           }
           entrada.value = formato === "lista" && Array.isArray(obter()) ? obter().join("\n")
-            : formato === "alcance" ? (typeof obter() === "number" ? obter() : /^\d+$/.test(String(obter() ?? "")) ? Number(obter()) : "")
+            : formato === "alcance" ? alcanceEmCasas(obter())
             : (obter() === undefined || obter() === null ? (formato === "dimensao" || caminho === "peso" ? 1 : formato === "numero" ? 0 : "") : obter());
         }
         entrada.addEventListener("input", () => {

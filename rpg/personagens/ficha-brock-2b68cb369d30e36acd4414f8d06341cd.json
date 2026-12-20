@@ -206,7 +206,7 @@
         "descricao": "Uma lâmina curva pesada e ornamentada, com um núcleo incandescente que canaliza o calor e a energia das tatuagens do portador.",
         "categoria": "Canalizadora",
         "pericia": "Luta",
-        "alcance": "Corpo a corpo",
+        "alcance": 1,
         "propriedades": [
           "Versátil",
           "Canalizadora",

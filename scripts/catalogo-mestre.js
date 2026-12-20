@@ -9,7 +9,7 @@ const catalogoMestre = (() => {
   const modelos = {
     Itens: { nome: "", descricao: "", categoria: "consumivel", empilhavel: false, ...fisico },
     Armas: {
-      nome: "", descricao: "", categoria: "", pericia: "", alcance: "",
+      nome: "", descricao: "", categoria: "", pericia: "", alcance: 1,
       dano: { dados: "", tipo: "", bonus: 0 }, propriedades: [], propriedadesPossiveis: [],
       porcentagemRouboVida: 0, ...fisico
     },

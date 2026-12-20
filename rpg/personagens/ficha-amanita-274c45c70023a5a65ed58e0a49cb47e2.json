@@ -210,7 +210,7 @@
         "descricao": "Arma que guarda o pasto doente, estranhamente quente ao toque.",
         "categoria": "Arma corpo a corpo",
         "pericia": "Luta",
-        "alcance": "Corpo a corpo",
+        "alcance": 1,
         "dano": {
           "dados": "1d10",
           "tipo": "Contundente",
@@ -227,7 +227,7 @@
         "descricao": "Lâmina forjada com a força ardente do sol e gravada com runas solares. Canaliza o calor e a energia interior de Kaelen Al-Zahir, ressoando com as suas marcas e potenciando os seus ataques mais ferozes.",
         "categoria": "Canalizadora",
         "pericia": "Luta",
-        "alcance": "Corpo a corpo",
+        "alcance": 1,
         "propriedades": [
           "Leve",
           "Sokar",

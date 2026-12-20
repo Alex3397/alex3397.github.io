@@ -208,7 +208,7 @@
         "descricao": "Uma lâmina curva pesada e ornamentada, com um núcleo incandescente que canaliza o calor e a energia das tatuagens do portador.",
         "categoria": "Canalizadora",
         "pericia": "Luta",
-        "alcance": "Corpo a corpo",
+        "alcance": 1,
         "dano": {
           "dados": "1d10 + 1d10",
           "tipo": "Cortante",
@@ -230,7 +230,7 @@
         "descricao": "Lâmina forjada com a força ardente do sol e gravada com runas solares. Canaliza o calor e a energia interior de Kaelen Al-Zahir, ressoando com as suas marcas e potenciando os seus ataques mais ferozes.",
         "categoria": "Canalizadora",
         "pericia": "Luta",
-        "alcance": "Corpo a corpo",
+        "alcance": 1,
         "dano": {
           "dados": "1d20 + 1d20 + 1d20 + 1d20 + 1d20 + 1d20",
           "tipo": "Cortante",

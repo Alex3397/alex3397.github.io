@@ -3,7 +3,7 @@
   "descricao": "Um chicote feito de cobre, feito perfeitamente para dar choque em alguém com eletricidade estática.",
   "categoria": "Canalizadora",
   "pericia": "Bruxaria",
-  "alcance": "Médio",
+  "alcance": 8,
   "propriedades": [
     "Alcance",
     "Precisa"

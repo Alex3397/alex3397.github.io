@@ -127,7 +127,7 @@ const sincronizacaoFichas = (() => {
           : equipamentos.novoFormato(tipo, original);
         if (formatoAtual) {
           const modelos = {
-            armas: { nome: "", descricao: "", categoria: "", pericia: "", alcance: "",
+            armas: { nome: "", descricao: "", categoria: "", pericia: "", alcance: 1,
               propriedades: [], propriedadesPossiveis: [], porcentagemRouboVida: 0, peso: 0 },
             armaduras: { nome: "", descricao: "", categoria: "", equipada: false, reducaoDano: 0,
               caracteristicas: [], penalidades: [], peso: 0 },
@@ -142,7 +142,7 @@ const sincronizacaoFichas = (() => {
           perdas.push(original.nome);
           if (tipo === "armas") {
             item = { nome: original.nome, descricao: original.descricao || "", categoria: original.categoria || "",
-              pericia: original.pericia || "", alcance: original.alcance || "",
+              pericia: original.pericia || "", alcance: original.alcance ?? "",
               dano: { dados: equipamentos.dadosCombinadosLegados(original), tipo: "", bonus: 0 },
               propriedades: listaLegada(original.propriedades, original.nome),
               propriedadesPossiveis: listaLegada(original.propriedadesPossiveis, original.nome),

@@ -209,7 +209,7 @@
         "descricao": "Arma de fogo de cano longo gravada com runas de contenção, feita para disparos à distância com alta precisão.",
         "categoria": "Arma de projétil",
         "pericia": "Pontaria",
-        "alcance": "Longo",
+        "alcance": 12,
         "propriedades": [
           "Duas mãos",
           "Alcance",
