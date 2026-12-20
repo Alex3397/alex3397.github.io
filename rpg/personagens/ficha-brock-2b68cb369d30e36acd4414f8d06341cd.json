@@ -7,7 +7,7 @@
     "subclasse": ""
   },
   "atributos": {
-    "fisico": "8",
+    "fisico": "10",
     "mente": "6",
     "emocao": "6"
   },
@@ -19,7 +19,7 @@
     "bruxaria": "4",
     "carisma": "4",
     "crime": "4",
-    "disciplina": "6",
+    "disciplina": "10",
     "enganacao": "4",
     "furtividade": "4",
     "inspecionar": "4",
@@ -31,13 +31,13 @@
     "percepcao": "4",
     "pontaria": "4",
     "sobrevivencia": "6",
-    "vigor": "6"
+    "vigor": "8"
   },
   "recursos": {
-    "vida-atual": "75",
-    "vida-maxima": "88",
-    "determinacao-atual": "24",
-    "determinacao-maxima": "48",
+    "vida-atual": "85",
+    "vida-maxima": "98",
+    "determinacao-atual": "32",
+    "determinacao-maxima": "56",
     "defesa": "70"
   },
   "dataLados": {
@@ -48,7 +48,7 @@
     "bruxaria": 4,
     "carisma": 4,
     "crime": 4,
-    "disciplina": 6,
+    "disciplina": 10,
     "enganacao": 4,
     "furtividade": 4,
     "inspecionar": 4,
@@ -60,8 +60,8 @@
     "percepcao": 4,
     "pontaria": 4,
     "sobrevivencia": 6,
-    "vigor": 6,
-    "fisico": 8,
+    "vigor": 8,
+    "fisico": 10,
     "mente": 6,
     "emocao": 6
   },
