@@ -459,6 +459,15 @@ const inventarioFicha = ((equipamentos) => {
     return { inventario: semEntrada(dados, tipoContainer, indice), ritual: structuredClone(entrada.item.ritual) };
   }
 
+  // Usar custa o custo normal do ritual; aprender custa 10 vezes, salvo redução vinda da análise do ritual.
+  function custoUsarPergaminho(ritual) { return Math.max(0, Number(ritual?.custo) || 0); }
+  function custoAprenderPergaminho(ritual, custoAnalisado) {
+    const cheio = custoUsarPergaminho(ritual) * 10;
+    if (custoAnalisado === undefined || custoAnalisado === null) return cheio;
+    if (!Number.isInteger(custoAnalisado) || custoAnalisado < 0 || custoAnalisado > cheio) throw new Error("Custo de aprendizado inválido.");
+    return custoAnalisado;
+  }
+
   // Aprender: gasta o pergaminho e acrescenta o ritual à ficha, sem repetir um ritual já conhecido.
   function aprenderPergaminho(dados, equipamentosAtivos, tipoContainer, indice) {
     const entrada = entradaPergaminho(dados, tipoContainer, indice);
@@ -535,7 +544,7 @@ const inventarioFicha = ((equipamentos) => {
   return {
     vazio, bolsosVazios, dimensoes, itemCatalogoValido, itemChaoValido, cabe, primeiraPosicao, permitido, valido, adicionar, mover, transferir, trocarModelo, resumoContainer,
     guardarEquipamento, equiparDaMochila, receberDoChao, equiparDoChao, visivelNoChao, carga, dadoComPenalidade, bonusArmadura,
-    prepararParaChao, removerContainer, equiparEquipamentoDoChao, usarPergaminho, aprenderPergaminho, pergaminhoValido,
+    prepararParaChao, removerContainer, equiparEquipamentoDoChao, usarPergaminho, aprenderPergaminho, pergaminhoValido, custoUsarPergaminho, custoAprenderPergaminho,
   };
 })(typeof module !== "undefined" && module.exports ? require("./equipamentos-ficha.js") : equipamentosFicha);
 
