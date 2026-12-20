@@ -103,18 +103,26 @@
       </section>
 
       <section class="solo-painel solo-largo" aria-labelledby="t-gerador">
-        <h2 id="t-gerador">Gerador de calabouço</h2>
+        <h2 id="t-gerador">Geradores</h2>
+        <p>Combinam as tabelas e a Lore. A mesma semente repete o resultado; marque “Travar” para manter um trecho ao gerar de novo.</p>
         <div class="solo-linha">
-          <div><label for="gerador-forma">Forma</label>
+          <div><label for="gerador-tipo">Gerador</label><select id="gerador-tipo"></select></div>
+          <div><label for="gerador-semente">Semente (opcional)</label><input id="gerador-semente" type="number" min="1" placeholder="aleatória"></div>
+          <div id="gerador-nivel-caixa" hidden><label for="gerador-nivel">Nível do personagem</label><input id="gerador-nivel" type="number" min="1" max="100" placeholder="da ficha"></div>
+          <div id="gerador-qtd-caixa" hidden><label for="gerador-qtd" id="gerador-qtd-rotulo">Quantidade</label><input id="gerador-qtd" type="number" min="1" max="20" placeholder="aleatório"></div>
+          <div id="gerador-forma-caixa" hidden><label for="gerador-forma">Forma</label>
             <select id="gerador-forma"><option value="">Aleatória</option><option value="linear">Linear</option><option value="ramificada">Ramificada</option><option value="circular">Circular</option></select></div>
-          <div><label for="gerador-salas">Salas (3 a 20)</label><input id="gerador-salas" type="number" min="3" max="20" placeholder="aleatório"></div>
-          <div><label for="gerador-semente">Semente (repete o resultado)</label><input id="gerador-semente" type="number" min="1" placeholder="aleatória"></div>
+          <div id="gerador-tema-caixa" hidden><label for="gerador-tema">Tema</label>
+            <select id="gerador-tema"><option value="">Aleatório</option><option value="estacao">Estação recuperada</option><option value="ruina-terra">Ruína da antiga Terra</option><option value="selva">Selva viva</option><option value="sonho">Mundo dos sonhos</option></select></div>
         </div>
         <div class="solo-linha">
-          <button id="gerar-calabouco" class="principal" type="button">Gerar</button>
-          <button id="salvar-calabouco" type="button" disabled>Salvar no diário</button>
+          <button id="gerar" class="principal" type="button">Gerar</button>
+          <button id="gerar-salvar" type="button" disabled>Salvar no diário</button>
+          <button id="gerar-exportar" type="button" disabled>Exportar Markdown</button>
         </div>
-        <pre id="resultado-calabouco" class="solo-mapa" aria-live="polite"></pre>
+        <div id="resultado-mapa" class="solo-mapa" hidden></div>
+        <h3 id="resultado-titulo" hidden></h3>
+        <ul id="resultado-campos" class="solo-campos" aria-live="polite"></ul>
       </section>
 
       <section class="solo-painel" aria-labelledby="t-teste">
@@ -154,8 +162,8 @@
   <script src="../scripts/progressao-classes.js?v=20"></script>
   <script src="../scripts/simulacao-combate.js?v=1"></script>
   <script src="../scripts/solo.js?v=3"></script>
-  <script src="../scripts/geradores-solo.js?v=1"></script>
+  <script src="../scripts/geradores-solo.js?v=2"></script>
   <script src="../scripts/equipamento-solo.js?v=3"></script>
-  <script src="../scripts/interface-solo.js?v=6"></script>
+  <script src="../scripts/interface-solo.js?v=7"></script>
 </body>
 </html>

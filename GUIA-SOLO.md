@@ -96,6 +96,8 @@ Estas ideias seguem a Lore; adapte livremente.
 
 As tabelas ficam em `rpg/solo/tabelas/` (JSON; o campo `dado` indica o dado a rolar): `eventos`, `locais`, `reviravoltas` e `ganchos` (todas d20) e `npcs` (d20 por coluna: papel, atitude e segredo). Também há `clima`, `tesouros`, `perigos`, `rumores`, `sonhos`, `comportamento-criaturas` (para combate sem mestre), `nhps` (natureza, desejo e servos), `nomes` e `assimilacao-gatilhos` (gatilho e manifestação). Todas são d20. Use **eventos** quando uma cena for alterada ou interrompida, e **reviravoltas** quando o oráculo responder “mas…”.
 
+Tabelas de ambientação da Lore, todas d12 (uma coluna por rolagem): `salas` (colunas por tema: estação, ruína da antiga Terra, selva, sonho), `armadilhas`, `enigmas`, `chefes`, `inimigos`, `ruinas`, `mundo-sonhos`, `localidades`, `facoes`, `missoes`, `viagem`, `campanha` e `criaturas-extras`. No site, a página do modo solo tem **Geradores** que combinam essas tabelas: calabouço (com mapa sem texto), ruínas, mundo dos sonhos, localidade, NHP, criatura, NPC, missão, viagem, encontro, loot, reviravolta e campanha. A mesma semente repete o resultado e é possível travar partes ao gerar de novo.
+
 ## 10. Próximos passos
 
 - Página `rpg/solo.html` com oráculo, diário e rastreadores.

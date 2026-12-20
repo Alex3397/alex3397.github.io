@@ -1,7 +1,8 @@
 (() => {
   const $ = (id) => document.getElementById(id);
   const idsTabelas = ["eventos", "locais", "npcs", "reviravoltas", "ganchos", "clima", "tesouros", "perigos", "rumores",
-    "sonhos", "comportamento-criaturas", "nhps", "nomes", "assimilacao-gatilhos", "salas", "armadilhas", "enigmas", "chefes", "inimigos"];
+    "sonhos", "comportamento-criaturas", "nhps", "nomes", "assimilacao-gatilhos", "salas", "armadilhas", "enigmas", "chefes", "inimigos", "ruinas", "mundo-sonhos",
+    "localidades", "facoes", "missoes", "viagem", "campanha", "criaturas-extras"];
   const nomesListas = { fios: "Fios da trama", npcs: "NPCs", locais: "Locais" };
   const tabelas = new Map();
   const fontes = new Map();
@@ -255,6 +256,84 @@
     $("uso-tabela").textContent = tabelas.get($("tabela").value)?.uso || "";
   }
 
+  // Geradores: dados externos (bestiário e catálogo de itens) são carregados na primeira vez que forem necessários.
+  const externos = {};
+  async function carregarExterno(nome, url) {
+    if (!externos[nome]) externos[nome] = fetch(url).then((r) => (r.ok ? r.json() : [])).catch(() => []);
+    return externos[nome];
+  }
+
+  const camposDoGerador = { calabouco: ["forma", "tema", "qtd"], ruinas: ["qtd"], sonhos: ["qtd"], viagem: ["qtd"], loot: ["qtd"],
+    criatura: ["nivel"], encontro: ["nivel"] };
+  const rotuloQtd = { calabouco: "Salas (3 a 20)", ruinas: "Andares (1 a 8)", sonhos: "Camadas (1 a 7)", viagem: "Etapas (1 a 8)", loot: "Achados (1 a 10)" };
+  const opcaoQtd = { calabouco: "salas", ruinas: "andares", sonhos: "camadas", viagem: "etapas", loot: "quantidade" };
+
+  function iniciarGeradores() {
+    let ultimo = null;
+    const tipo = $("gerador-tipo");
+    tipo.replaceChildren(...Object.entries(geradoresSolo.lista).map(([id, g]) => new Option(g.nome, id)));
+    const mostrarOpcoes = () => {
+      const usa = camposDoGerador[tipo.value] || [];
+      $("gerador-forma-caixa").hidden = $("gerador-tema-caixa").hidden = !usa.includes("forma");
+      $("gerador-qtd-caixa").hidden = !usa.includes("qtd");
+      $("gerador-nivel-caixa").hidden = !usa.includes("nivel");
+      $("gerador-qtd-rotulo").textContent = rotuloQtd[tipo.value] || "Quantidade";
+    };
+    tipo.addEventListener("change", mostrarOpcoes);
+    mostrarOpcoes();
+
+    function desenharResultado(r) {
+      const mapa = $("resultado-mapa");
+      mapa.hidden = !r.mapaSvg;
+      mapa.innerHTML = r.mapaSvg || "";
+      $("resultado-titulo").hidden = false;
+      $("resultado-titulo").textContent = `${r.titulo} · semente ${r.semente}`;
+      $("resultado-campos").replaceChildren(...r.campos.map((c) => {
+        const li = document.createElement("li");
+        const rotulo = document.createElement("label");
+        rotulo.className = "solo-marca";
+        const caixa = document.createElement("input");
+        caixa.type = "checkbox";
+        caixa.dataset.chave = c.chave;
+        caixa.setAttribute("aria-label", `Travar ${c.rotulo}`);
+        const forte = document.createElement("strong");
+        forte.textContent = `${c.rotulo}: `;
+        rotulo.append(caixa, " ", forte, c.texto);
+        li.append(rotulo);
+        return li;
+      }));
+      $("gerar-salvar").disabled = $("gerar-exportar").disabled = false;
+    }
+
+    $("gerar").addEventListener("click", async () => {
+      const id = tipo.value;
+      try {
+        const travados = {};
+        if (ultimo?.id === id) {
+          for (const caixa of $("resultado-campos").querySelectorAll("input:checked")) {
+            travados[caixa.dataset.chave] = ultimo.campos.find((c) => c.chave === caixa.dataset.chave)?.texto;
+          }
+        }
+        const fonte = fonteAtual();
+        const nivel = Number($("gerador-nivel").value) || Number(fonte?.dados?.identificacao?.nivel) || 5;
+        const opcoes = { semente: $("gerador-semente").value, travados, nivel, forma: $("gerador-forma").value, tema: $("gerador-tema").value,
+          [opcaoQtd[id] || "quantidade"]: $("gerador-qtd").value,
+          pontas: [...(estado.fios || []), ...(estado.npcs || []), ...(estado.locais || [])] };
+        if (["nhp", "criatura", "encontro"].includes(id)) opcoes.bestiario = await carregarExterno("bestiario", "bestiario/criaturas.json");
+        if (id === "loot") opcoes.catalogo = await carregarExterno("catalogo", "solo/loot-catalogo.json");
+        ultimo = geradoresSolo.gerar(id, tabelas, opcoes);
+        $("gerador-semente").placeholder = String(ultimo.semente);
+        desenharResultado(ultimo);
+      } catch (erro) { aviso(`Não foi possível gerar: ${erro.message}`); }
+    });
+    $("gerar-salvar").addEventListener("click", () => {
+      if (ultimo) atualizar(solo.registrar(estado, "gerador", geradoresSolo.paraMarkdown(ultimo)));
+    });
+    $("gerar-exportar").addEventListener("click", () => {
+      if (ultimo) baixar(`${ultimo.id}-${ultimo.semente}.md`, "text/markdown", geradoresSolo.paraMarkdown(ultimo));
+    });
+  }
+
   function iniciar() {
     $("chance").replaceChildren(...Object.entries(solo.chances).map(([id, c]) => new Option(c.nome, id, false, id === "cinquenta")));
     desenhar();
@@ -386,18 +465,7 @@
     $("nova").addEventListener("click", () => {
       if (confirm("Apagar a aventura atual? Exporte antes se quiser guardá-la.")) atualizar(solo.novoEstado());
     });
-    let calabouco = null;
-    $("gerar-calabouco").addEventListener("click", () => {
-      try {
-        calabouco = geradoresSolo.calabouco(tabelas, { forma: $("gerador-forma").value, salas: $("gerador-salas").value, semente: $("gerador-semente").value });
-        $("resultado-calabouco").textContent = geradoresSolo.calaboucoParaMarkdown(calabouco).replace(/```\n?/g, "");
-        $("gerador-semente").placeholder = String(calabouco.semente);
-        $("salvar-calabouco").disabled = false;
-      } catch (erro) { aviso(`Não foi possível gerar: ${erro.message}`); }
-    });
-    $("salvar-calabouco").addEventListener("click", () => {
-      if (calabouco) atualizar(solo.registrar(estado, "gerador", geradoresSolo.calaboucoParaMarkdown(calabouco)));
-    });
+    iniciarGeradores();
     carregarTabelas();
     Promise.resolve(typeof progressaoClasses !== "undefined" ? progressaoClasses.carregar() : null).catch(() => {}).then(carregarFichas);
   }

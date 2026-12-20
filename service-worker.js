@@ -1,5 +1,5 @@
 // Atualize a versão ao alterar os recursos locais para não modificar o cache da instalação ativa.
-const VERSAO = "site-v177";
+const VERSAO = "site-v178";
 const META = "fichas-meta-v1";
 const PREFIXO = "fichas-dados-";
 const ARVORE = "https://api.github.com/repos/Alex3397/alex3397.github.io/git/trees/master?recursive=1";
@@ -15,7 +15,7 @@ const arquivos = [
   "pdfs/Brasil Ecommerce - Analise de Produtos e Pedidos.pdf", "pdfs/Open Finance - Analise Financeira.pdf",
   "certificados/Certificado Analise de dados com Python.pdf", "certificados/Certificado Excel para análise de dados.pdf",
   "certificados/Certificado Gestao de Tempo.pdf", "certificados/Certificado Power BI.pdf",
-  "rpg/assimilacoes/evolutivas.json", "rpg/assimilacoes/adaptativas.json", "rpg/assimilacoes/inoportunas.json", "rpg/progressao/arquetipos.json", "rpg/bestiario/criaturas.json", "rpg/menu-ficha.html", "rpg/ficha-rpg-editavel.html", "rpg/ficha-rpg-jogavel.html", "rpg/catalogo-mestre.html", "rpg/bestiario.html", "rpg/criatura.html", "rpg/criatura-editar.html", "rpg/localizacoes.html", "rpg/cena-combate.html", "rpg/solo.html", ...["eventos", "locais", "npcs", "reviravoltas", "ganchos", "clima", "tesouros", "perigos", "rumores", "sonhos", "comportamento-criaturas", "nhps", "nomes", "assimilacao-gatilhos", "salas", "armadilhas", "enigmas", "chefes", "inimigos"].map((id) => `rpg/solo/tabelas/${id}.json`),
+  "rpg/assimilacoes/evolutivas.json", "rpg/assimilacoes/adaptativas.json", "rpg/assimilacoes/inoportunas.json", "rpg/progressao/arquetipos.json", "rpg/bestiario/criaturas.json", "rpg/menu-ficha.html", "rpg/ficha-rpg-editavel.html", "rpg/ficha-rpg-jogavel.html", "rpg/catalogo-mestre.html", "rpg/bestiario.html", "rpg/criatura.html", "rpg/criatura-editar.html", "rpg/localizacoes.html", "rpg/cena-combate.html", "rpg/solo.html", ...["eventos", "locais", "npcs", "reviravoltas", "ganchos", "clima", "tesouros", "perigos", "rumores", "sonhos", "comportamento-criaturas", "nhps", "nomes", "assimilacao-gatilhos", "salas", "armadilhas", "enigmas", "chefes", "inimigos", "ruinas", "mundo-sonhos", "localidades", "facoes", "missoes", "viagem", "campanha", "criaturas-extras"].map((id) => `rpg/solo/tabelas/${id}.json`), "rpg/solo/loot-catalogo.json",
   ...["1000409281", "1000409282", "1000409293", "1000409302", "1000409728", "1000409781", "1000409782", "1000410980", "1000411232", "1000411233", "1000411234", "1000411235", "1000411236", "1000411237"].map((nome) => `rpg/imagens/cenarios/${nome}.jpg`),
   ...["vigia-de-cinzas", "coracao-do-brejo", "cao-da-ferida", "costureira-rubra", "arauto-da-febre",
     "peregrino-do-ponteiro", "jardineiro-do-ocaso", "eco-das-horas", "guardiao-da-ampulheta", "mariposa-do-crepusculo",

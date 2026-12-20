@@ -1,0 +1,50 @@
+{
+  "id": "viagem",
+  "nome": "Viagem e expedição",
+  "uso": "Role em cada coluna para cada etapa da viagem: o terreno, o que acontece no caminho e onde descansar. Clima e perigos vêm das outras tabelas.",
+  "dado": "d12",
+  "colunas": {
+    "rota": [
+      "Trilha de raízes pela selva vermelha.",
+      "Estrada de terra batida entre Sementes.",
+      "Rio de água morna, de barco ou a nado.",
+      "Planície aberta de grama alta.",
+      "Corredor de uma estação recuperada.",
+      "Túnel antigo sob uma ruína da Terra.",
+      "Encosta de uma montanha sobre as nuvens.",
+      "Pântano de esporos luminosos.",
+      "Linha de transporte de carga, meio abandonada.",
+      "Cume de uma árvore gigante, de ponte em ponte.",
+      "Deserto de sal sob uma tempestade de poeira.",
+      "Caminho que só aparece quando se canta."
+    ],
+    "encontro": [
+      "Uma caravana de mercadores dispostos a trocar.",
+      "Um grupo de pilotos Semeadores em treino.",
+      "Uma patrulha da UNICOM com perguntas demais.",
+      "Um animal de megafauna cruzando o caminho.",
+      "Uma criatura paranormal farejando o grupo.",
+      "Um viajante que sabe um rumor e pede algo em troca.",
+      "Uma oferenda a Ayuki deixada à beira do caminho.",
+      "Um mecha tombado que ainda pisca.",
+      "Um acampamento de Nômades da Nuvem de Sangue.",
+      "Uma criança perdida que parece conhecer o personagem.",
+      "Uma transmissão estranha pelo rádio.",
+      "Nada acontece, e isso é o mais estranho."
+    ],
+    "descanso": [
+      "Um abrigo de raízes que respira devagar.",
+      "Uma casa de uma Semente, aberta a viajantes.",
+      "Um posto de resistência da Voz da Terra Que Canta.",
+      "Uma clareira de esporos luminosos, estranhamente segura.",
+      "Uma ruína seca, com um canto sem goteira.",
+      "Uma estação de reparos abandonada.",
+      "Uma caverna morna com fungos que curam.",
+      "Um barco ancorado numa curva do rio.",
+      "Uma feitoria dos Barônios, que cobra caro.",
+      "Um acampamento de nômades que oferecem fogo.",
+      "Um local sagrado em que ninguém ousa lutar.",
+      "Lugar nenhum: é preciso dormir em turnos."
+    ]
+  }
+}

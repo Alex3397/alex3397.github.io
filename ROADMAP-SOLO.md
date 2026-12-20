@@ -25,21 +25,23 @@ Objetivo: poder jogar o sistema sozinho, com a Lore principal como pano de fundo
 
 ## Fase 3.5 – Geradores
 Geradores combinam tabelas para criar conteúdo pronto; cada um deve ter versão em papel (no guia) e botão no site.
-- [x] Gerador de calabouço/masmorra (página do solo; falta: portas trancadas e travar partes): número de salas, forma (linear, ramificada, circular), tipo de sala (combate, armadilha, enigma, tesouro, descanso, sonho), portas, chefe e saída; mapa em grade simples.
-- [ ] Gerador de ruínas e estações recuperadas (antiga Terra, cofres Massif) com andares e perigos.
-- [ ] Gerador de mundo de sonhos: camadas, símbolos e guardiões.
-- [ ] Gerador de localidade: assentamento, facção dominante, problema, NPCs e rumores.
-- [ ] Gerador de NHP e servos: natureza, desejo, cultos e criaturas derivadas.
-- [ ] Gerador de criatura paranormal: base do bestiário, nível, origem (NHP), mutação e comportamento.
-- [ ] Gerador de NPC completo: nome, papel, atitude, segredo, assimilação e a qual NHP serve.
-- [ ] Gerador de missão/contrato: cliente (órgão da União, barônios, facção), objetivo, complicação, recompensa e prazo.
-- [ ] Gerador de viagem/expedição: rota, clima, encontros, perigos e pontos de descanso.
-- [ ] Gerador de encontro balanceado por nível, com comportamento das criaturas.
-- [ ] Gerador de tesouro e loot a partir do catálogo.
-- [ ] Gerador de nomes e de reviravoltas ligadas às pontas soltas do diário.
-- [ ] Gerador de campanha: premissa, ameaça central, três atos e fios da trama.
-- [ ] Opções (semente e salvar no diário feitos no calabouço; falta travar partes e exportar): semente numérica para repetir resultados, travar partes do resultado, salvar no diário e exportar.
-- [ ] Novas tabelas de apoio: facções, missões, ruínas (feitas: salas, armadilhas, enigmas, chefes, inimigos).
+- [x] Gerador de calabouço/masmorra com mapa em SVG sem texto (ícones por tipo de sala, portas trancadas e chaves sempre alcançáveis): número de salas, forma (linear, ramificada, circular), tema (estação, ruína da antiga Terra, selva, sonho), chefe e saída.
+- [x] Gerador de ruínas e estações recuperadas (antiga Terra, cofres Massif) com andares e perigos.
+- [x] Gerador de mundo de sonhos: camadas, símbolos e guardiões.
+- [x] Gerador de localidade: assentamento, facção dominante, problema, NPCs e tradição.
+- [x] Gerador de NHP e servos: natureza, desejo, cultos e criaturas derivadas.
+- [x] Gerador de criatura paranormal: base do bestiário, nível, mutação, culto e marca.
+- [x] Gerador de NPC: nome, papel, atitude, segredo e a qual NHP serve.
+- [x] Gerador de missão/contrato: cliente, objetivo, complicação, recompensa e prazo.
+- [x] Gerador de viagem/expedição: rota, clima, encontros, perigos e pontos de descanso.
+- [x] Gerador de encontro balanceado por nível, com comportamento das criaturas.
+- [x] Gerador de tesouro e loot a partir do catálogo (`rpg/solo/loot-catalogo.json`, gerado por `scripts/gerar-loot-catalogo.js`).
+- [x] Gerador de nomes e de reviravoltas ligadas às pontas soltas do diário.
+- [x] Gerador de campanha: premissa, ameaça central e três atos.
+- [x] Opções: semente numérica, travar partes do resultado, salvar no diário e exportar em Markdown.
+- [x] Novas tabelas de apoio d12 com ambientação da Lore: ruínas, mundo dos sonhos, localidades, facções, missões, viagem, campanha, criaturas extras (e salas, armadilhas, enigmas, chefes e inimigos reescritas).
+- [ ] Versão em papel de cada gerador no guia (rolar as colunas das tabelas d12).
+- [ ] Mapa do calabouço: marcar salas visitadas e exportar a imagem.
 
 ## Fase 4 – Campanha
 - [ ] Persistência de campanha: mundo, NPCs, ficha e progressão.

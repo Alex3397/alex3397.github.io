@@ -1,0 +1,64 @@
+{
+  "id": "campanha",
+  "nome": "Campanha: ameaças, atos e fios",
+  "uso": "Role em cada coluna para montar uma campanha: ameaça central e os três atos. A premissa vem da tabela de ganchos.",
+  "dado": "d12",
+  "colunas": {
+    "ameaca": [
+      "Uma NHP selvagem que espalha sua consciência pela biosfera.",
+      "A UNICOM prepara uma ocupação de Abya Yala.",
+      "Os Barônios da Malha Verde envenenam o fungo para vender o antídoto.",
+      "Uma fissura na realidade cresce a cada noite.",
+      "Um culto serve a uma NHP e sequestra gente para o mundo dos sonhos.",
+      "Os Nômades da Nuvem de Sangue encontram uma estação cheia de armas.",
+      "A voz dos mortos pede algo que não deveria ser dado.",
+      "Um mecha experimental volta a funcionar.",
+      "Uma epidemia de mutações inoportunas se espalha.",
+      "Um Tronco inteiro rompe com os outros.",
+      "Uma entidade parece falar em nome do MONISTA-1, mas não é ele.",
+      "Uma verdade sobre a antiga Terra ameaça a paz."
+    ],
+    "ato1": [
+      "O personagem recebe um chamado ou presságio.",
+      "Uma pessoa próxima desaparece.",
+      "Um contrato aparentemente simples dá errado.",
+      "Um sonho com a ameaça se repete.",
+      "O personagem encontra um sobrevivente que sabe demais.",
+      "Uma ruína é descoberta perto de casa.",
+      "Uma transmissão de um morto chega pela rede.",
+      "Um aliado antigo pede ajuda.",
+      "A UNICOM chega a uma localidade conhecida.",
+      "Uma criatura estranha deixa rastros por toda parte.",
+      "O fungo falha onde sempre funcionou.",
+      "Alguém oferece ao personagem um poder em troca de favores."
+    ],
+    "ato2": [
+      "O personagem descobre quem o traiu.",
+      "Uma localidade amiga é atacada.",
+      "A única pista leva a uma ruína fechada.",
+      "O mundo dos sonhos dá a primeira resposta, pelo preço de uma lembrança.",
+      "Uma facção oferece uma aliança interessada.",
+      "O personagem sofre uma Assimilação em plena crise.",
+      "Uma segunda ameaça aparece e atrapalha a primeira.",
+      "Um inimigo antigo se revela como aliado improvável.",
+      "A verdade sobre o cliente do primeiro ato vem à tona.",
+      "O personagem perde um recurso importante.",
+      "Uma NHP faz uma oferta difícil de recusar.",
+      "O caminho para o confronto se abre, mas custa caro."
+    ],
+    "ato3": [
+      "Confronto direto com a ameaça, num lugar de grande carga simbólica.",
+      "Escolha entre salvar uma pessoa ou proteger um lugar.",
+      "O personagem desce ao fundo do mundo dos sonhos.",
+      "Uma negociação final com uma NHP.",
+      "Um cerco em que o personagem precisa de todas as facções.",
+      "A revelação sobre a origem da ameaça muda o objetivo.",
+      "Uma fuga por uma estação em colapso.",
+      "A decisão de destruir, controlar ou libertar o que foi encontrado.",
+      "Uma corrida contra o prazo final.",
+      "Um sacrifício que o personagem escolhe ou recusa.",
+      "O fim é adiado, mas a ameaça muda de forma.",
+      "A vitória é real, e as consequências também."
+    ]
+  }
+}

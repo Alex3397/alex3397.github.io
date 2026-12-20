@@ -1,0 +1,50 @@
+{
+  "id": "localidades",
+  "nome": "Localidades de Abya Yala",
+  "uso": "Role em cada coluna para criar uma localidade: assentamento, problema e tradição. A facção, os NPCs e os rumores vêm das outras tabelas.",
+  "dado": "d12",
+  "colunas": {
+    "assentamento": [
+      "Uma Semente: conselho local numa aldeia de arquitetura viva.",
+      "Um posto avançado de um Tronco, entre rios e raízes.",
+      "Uma vila flutuante entre árvores gigantes.",
+      "Um mercado de rua montado nos restos de uma nave.",
+      "Uma estação orbital recuperada, com uma pequena comunidade.",
+      "Um acampamento de Nômades da Nuvem de Sangue.",
+      "Uma fortificação da UNICOM em plena selva vermelha.",
+      "Uma feitoria dos Barônios da Malha Verde.",
+      "Um vilarejo de pilotos Semeadores que cultivam mechas.",
+      "Uma cidade de arquitetura viva, em constante mudança.",
+      "Um refúgio na borda do fungo, para quem busca cura.",
+      "Uma ruína habitada por gente que nunca saiu de lá."
+    ],
+    "problema": [
+      "Uma criatura paranormal ronda as plantações à noite.",
+      "A água ficou turva e o conselho discute a causa.",
+      "Um mecha cultivado adoeceu e o piloto sumiu.",
+      "Uma NHP selvagem imita a voz dos mortos pela rede.",
+      "Os Barônios querem comprar a terra de todos.",
+      "A UNICOM exige que se entregue um fugitivo.",
+      "Crianças dormem e não acordam, presas no mundo dos sonhos.",
+      "Raízes invadem a vila e ninguém sabe como cantar para pará-las.",
+      "Piratas sequestram quem sai da estrada.",
+      "Uma epidemia de mutações inoportunas.",
+      "Uma antiga transmissão atrai estranhos de longe.",
+      "Dois conselhos discordam sobre uma oferenda a Ayuki."
+    ],
+    "tradicao": [
+      "Todo ano se canta a plantação para Ayuki, de madrugada.",
+      "Os mortos têm assento à mesa nas festas.",
+      "Quem completa 25 anos faz uma vigília para a metamorfose.",
+      "Todo piloto carrega a memória de dois antepassados.",
+      "Julgamentos são rituais públicos de escuta e reparação.",
+      "Cada pessoa cumpre ciclos de cuidado, defesa, ensino, arte ou lavoura.",
+      "Histórias são dançadas e cantadas, nunca escritas.",
+      "Os edifícios são cantados antes de crescer.",
+      "As crianças aprendem a ouvir o fungo antes de falar.",
+      "Toda decisão importante espera o terceiro canto dos pássaros.",
+      "Cada casa guarda uma semente do primeiro dia no planeta.",
+      "Quem chega recebe uma tatuagem viva da etnia que o acolhe."
+    ]
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "id": "facoes",
+  "nome": "Facções e órgãos",
+  "uso": "Role para escolher uma facção, órgão ou povo que domina um lugar, contrata o personagem ou atrapalha o caminho.",
+  "dado": "d12",
+  "entradas": [
+    "A Voz da Terra Que Canta, resistência que protege as tradições.",
+    "A UNICOM, que quer restaurar a hegemonia da União.",
+    "Os Barônios da Malha Verde, mercadores nobres da flora local.",
+    "Os Nômades da Nuvem de Sangue, caçadores de espólios.",
+    "Um conselho local (Semente) de Abya Yala.",
+    "Uma rede regional de Sementes (Tronco).",
+    "O CentCom, por meio de um enviado discreto.",
+    "A Marinha da União, em patrulha.",
+    "O Departamento de Justiça e Direitos Humanos, em investigação.",
+    "Pilotos Semeadores independentes.",
+    "Piratas independentes sem bandeira.",
+    "Uma facção secreta que serve a uma NHP."
+  ]
+}

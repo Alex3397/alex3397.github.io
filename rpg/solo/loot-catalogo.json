@@ -1,0 +1,284 @@
+[
+  {
+    "tipo": "item",
+    "nome": "Amuleto / Relíquia Protetora",
+    "categoria": "ritualistico",
+    "descricao": "Concede resistência contra efeitos paranormais ou perda de Sanidade."
+  },
+  {
+    "tipo": "item",
+    "nome": "Analgésicos / Estimulante",
+    "categoria": "cura",
+    "descricao": "Ignoram penalidades de ferimento por algumas rodadas ou concedem Vida temporária."
+  },
+  {
+    "tipo": "item",
+    "nome": "Ataduras",
+    "categoria": "cura",
+    "descricao": "Estancam sangramento e recuperam uma pequena quantidade de Vida."
+  },
+  {
+    "tipo": "item",
+    "nome": "Binóculo / Luneta",
+    "categoria": "ferramenta",
+    "descricao": "Reconhecimento de área à distância sem se expor."
+  },
+  {
+    "tipo": "item",
+    "nome": "Caixa de Primeiros Socorros",
+    "categoria": "cura",
+    "descricao": "Cura moderada de Vida e estabilização de aliados caídos."
+  },
+  {
+    "tipo": "item",
+    "nome": "Calmante / Sedativo Leve",
+    "categoria": "cura",
+    "descricao": "Recupera pontos de Determinação ou Sanidade ou reduz efeitos de pânico."
+  },
+  {
+    "tipo": "item",
+    "nome": "Componentes de Ritual",
+    "categoria": "ritualistico",
+    "descricao": "Ingredientes consumíveis que reduzem o custo de Sanidade ou potencializam rituais."
+  },
+  {
+    "tipo": "item",
+    "nome": "Corda com Gancho (15m)",
+    "categoria": "ferramenta",
+    "descricao": "Essencial para escaladas, travessias e resgates."
+  },
+  {
+    "tipo": "item",
+    "nome": "Diário de Campo / Lupa de Investigação",
+    "categoria": "ferramenta",
+    "descricao": "Concede vantagem ou bônus em testes de investigação e análise de pistas."
+  },
+  {
+    "tipo": "item",
+    "nome": "Giz Ritualístico / Sal Grosso",
+    "categoria": "ritualistico",
+    "descricao": "Usado para traçar círculos de proteção ou barreiras contra entidades."
+  },
+  {
+    "tipo": "item",
+    "nome": "Granada de Fragmentação / Incendiária",
+    "categoria": "tatico",
+    "descricao": "Causa dano explosivo em área."
+  },
+  {
+    "tipo": "item",
+    "nome": "Granada de Fumaça/Clarão",
+    "categoria": "tatico",
+    "descricao": "Cria cobertura visual para fuga ou furtividade, ou desorienta inimigos."
+  },
+  {
+    "tipo": "item",
+    "nome": "Kit Médico Avançado",
+    "categoria": "cura",
+    "descricao": "Tratamento completo para ferimentos graves e condições críticas."
+  },
+  {
+    "tipo": "item",
+    "nome": "Lanterna Tática / Lampião",
+    "categoria": "ferramenta",
+    "descricao": "Ilumina ambientes escuros, anulando penalidades de visão."
+  },
+  {
+    "tipo": "item",
+    "nome": "Molho de Chaves / Gazua",
+    "categoria": "ferramenta",
+    "descricao": "Abre fechaduras trancadas sem fazer barulho."
+  },
+  {
+    "tipo": "item",
+    "nome": "Munições (Caixa/Cartucho)",
+    "categoria": "municao",
+    "descricao": "Recarrega armas de fogo."
+  },
+  {
+    "tipo": "item",
+    "nome": "Pé de Cabra / Alicate de Corte",
+    "categoria": "ferramenta",
+    "descricao": "Força portas, grades e correntes e também serve como arma improvisada."
+  },
+  {
+    "tipo": "item",
+    "nome": "Pedra de Amolar / Kit de Manutenção",
+    "categoria": "ferramenta",
+    "descricao": "Repara armas danificadas ou garante bônus temporário de dano."
+  },
+  {
+    "tipo": "item",
+    "nome": "Pergaminho / Grimório Selado",
+    "categoria": "ritualistico",
+    "descricao": "Permite conjurar um ritual específico sem tê-lo aprendido ou serve como pista."
+  },
+  {
+    "tipo": "item",
+    "nome": "Placa de Reforço Balístico / Couro",
+    "categoria": "tatico",
+    "descricao": "Repara pontos de proteção da armadura durante uma pausa."
+  },
+  {
+    "tipo": "item",
+    "nome": "Ração de Emergência e Cantil",
+    "categoria": "consumivel",
+    "descricao": "Necessários para descansos longos e recuperação entre cenas."
+  },
+  {
+    "tipo": "item",
+    "nome": "Rádio Comunicador / Sinalizador",
+    "categoria": "tatico",
+    "descricao": "Comunicação à distância com o grupo ou pedido de resgate."
+  },
+  {
+    "tipo": "arma",
+    "nome": "Carabina do Crepúsculo",
+    "categoria": "Arma de projétil",
+    "descricao": "Arma de fogo de cano longo gravada com runas de contenção, feita para disparos à distância com alta precisão."
+  },
+  {
+    "tipo": "arma",
+    "nome": "Chicote de cobre",
+    "categoria": "Canalizadora",
+    "descricao": "Um chicote feito de cobre, feito perfeitamente para dar choque em alguém com eletricidade estática."
+  },
+  {
+    "tipo": "arma",
+    "nome": "Cimitarra Solar",
+    "categoria": "Canalizadora",
+    "descricao": "Uma lâmina curva pesada e ornamentada, com um núcleo incandescente que canaliza o calor e a energia das tatuagens do portador."
+  },
+  {
+    "tipo": "arma",
+    "nome": "Flagelo Solar",
+    "categoria": "Canalizadora",
+    "descricao": "Lâmina forjada com a força ardente do sol e gravada com runas solares. Canaliza o calor e a energia interior de Kaelen Al-Zahir, ressoando com as suas marcas e potenciando os seus ataques mais ferozes."
+  },
+  {
+    "tipo": "arma",
+    "nome": "Foice do Esporo",
+    "categoria": "Arma corpo a corpo",
+    "descricao": "Arma que guarda o pasto doente, estranhamente quente ao toque."
+  },
+  {
+    "tipo": "arma",
+    "nome": "Lança do Vazio",
+    "categoria": "Arma de projétil",
+    "descricao": "Arma que guarda o vazio entre as estrelas, estranhamente quente ao toque."
+  },
+  {
+    "tipo": "arma",
+    "nome": "Leque de Lâminas Ocultas",
+    "categoria": "Leve",
+    "descricao": "Parece apenas um acessório comum de viagem ou dança, concedendo +2 em testes de Crime ou Enganação para escondê-la. Também pode ser usada como foco para conjurar rituais."
+  },
+  {
+    "tipo": "arma",
+    "nome": "Pá de Coveiro Amaldiçoada",
+    "categoria": "Amaldiçoada",
+    "descricao": "Uma pá de ferro pesada com a lâmina afiada, usada tanto para abrir covas quanto para esmagar crânios."
+  },
+  {
+    "tipo": "ritual",
+    "nome": "Elixir da Coragem Emprestada",
+    "categoria": "",
+    "descricao": "Você encanta um pequeno gole de líquido dourado com a memória de um antigo herói. Quem beber ganha +2 em testes de Luta, Pontaria e Intimidar e torna-se imune à condição Amedrontado até o fim da cena."
+  },
+  {
+    "tipo": "ritual",
+    "nome": "Explosão de Essência Pura",
+    "categoria": "",
+    "descricao": "Você arremessa um frasco sobrecarregado com energia emocional instável. Ao atingir o alvo, o frasco detona em uma onda de luz prismática, causando 2d8 + Mente de dano energético/mágico e empurrando o alvo 3 metros para trás."
+  },
+  {
+    "tipo": "ritual",
+    "nome": "Lâminas de Titânio",
+    "categoria": "",
+    "descricao": "Cortam até diamante"
+  },
+  {
+    "tipo": "ritual",
+    "nome": "Manto de Cinzas",
+    "categoria": "",
+    "descricao": "Envolve o corpo em névoa e sigilos protetores durante a cena, reforçando sua guarda."
+  },
+  {
+    "tipo": "ritual",
+    "nome": "Mãos Sepulcrais",
+    "categoria": "",
+    "descricao": ""
+  },
+  {
+    "tipo": "ritual",
+    "nome": "Miragem Estática",
+    "categoria": "",
+    "descricao": "Manipulando os impulsos elétricos do ambiente e a frequência cerebral de quem está por perto, cria distorções visuais e estalos ilusórios que escondem sua real posição."
+  },
+  {
+    "tipo": "ritual",
+    "nome": "Névoa da Melancolia",
+    "categoria": "",
+    "descricao": "Você evapora uma essência azulada que cria uma névoa densa e pesada de saudades e arrependimentos. Inimigos na área devem fazer um teste de Mente/Disciplina; se falharem, ficam Lentos (metade do deslocamento) e sofrem 1d6 + Emoção de dano mental por turno."
+  },
+  {
+    "tipo": "ritual",
+    "nome": "Rajada Nebular",
+    "categoria": "",
+    "descricao": "O personagem libera um casco rompido em uma rajada que fere tudo à frente."
+  },
+  {
+    "tipo": "ritual",
+    "nome": "Removedor de Consoante",
+    "categoria": "",
+    "descricao": "O enfeitiçado não vai poder usar consoantes no mundo real por 10 minutos"
+  },
+  {
+    "tipo": "ritual",
+    "nome": "Removedor de Sílabas",
+    "categoria": "",
+    "descricao": "O enfeitiçado não vai poder usar sílabas no mundo real por 10 minutos"
+  },
+  {
+    "tipo": "ritual",
+    "nome": "Selo da Centelha Oculta",
+    "categoria": "",
+    "descricao": "Canaliza energia em um glifo para atingir um alvo à distância com descarga."
+  },
+  {
+    "tipo": "ritual",
+    "nome": "Selo de Cinzas",
+    "categoria": "",
+    "descricao": "Você toca o solo ou projeta uma runa incandescente de suas tatuagens na direção de um inimigo. Correntes feitas de fumaça densa e brasas ardentes emergem do chão, enrolando-se nos membros do alvo para prender seus movimentos e queimar sua pele caso ele tente escapar."
+  },
+  {
+    "tipo": "ritual",
+    "nome": "Sopro do Pomar Podre",
+    "categoria": "",
+    "descricao": "Usa um mofo que sussurra para fechar feridas e devolver o fôlego de um aliado próximo."
+  },
+  {
+    "tipo": "ritual",
+    "nome": "Suco de",
+    "categoria": "",
+    "descricao": ""
+  },
+  {
+    "tipo": "ritual",
+    "nome": "Suco de Laranja ou Copo de Coca Cola",
+    "categoria": "",
+    "descricao": "Enfeitiçado terá que buscar um copo de suco de laranja ou de coca cola na cozinha e trazer"
+  },
+  {
+    "tipo": "ritual",
+    "nome": "Suco de Laranja ou Copo de Cola",
+    "categoria": "",
+    "descricao": ""
+  },
+  {
+    "tipo": "ritual",
+    "nome": "Sussurro no Vidro",
+    "categoria": "",
+    "descricao": "• \n\t• Você sopra dentro de um frasco vazio e o encosta em uma superfície, objeto ou pessoa. O vidro captura e reproduz os últimos sons ou emoções que aconteceram naquele local nas últimas 24 horas na forma de imagens distorcidas dentro do cristal."
+  }
+]

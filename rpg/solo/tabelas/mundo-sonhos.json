@@ -1,0 +1,50 @@
+{
+  "id": "mundo-sonhos",
+  "nome": "Mundo dos sonhos",
+  "uso": "Role em cada coluna para cada camada do mundo dos sonhos: o que se percebe, o símbolo que a rege e quem a guarda. O que se percebe aqui afeta o mundo físico.",
+  "dado": "d12",
+  "colunas": {
+    "camada": [
+      "Uma floresta de raízes transparentes, onde se vê o corpo dormindo.",
+      "Uma cidade que respira, com ruas de pele e luz.",
+      "Um rio de memória que corre para trás.",
+      "Uma estação espacial em ruínas, mas viva e quente.",
+      "Um campo de esporos que dançam sem vento.",
+      "Um salão de espelhos com reflexos atrasados.",
+      "Uma casa onde moram os antepassados.",
+      "Um céu cheio de transmissões de mortos.",
+      "Um jardim de flores que sussurram nomes.",
+      "Uma sala de máquinas que bate como um coração.",
+      "Um deserto onde a Terra ainda é azul no horizonte.",
+      "Uma raiz profunda, onde Ayuki parece ouvir."
+    ],
+    "simbolo": [
+      "Uma espiral que abre e fecha.",
+      "Uma semente partida ao meio.",
+      "Uma boca costurada.",
+      "Um olho de raízes.",
+      "Uma mão aberta com um fio vermelho.",
+      "Um rio sem margem.",
+      "Uma ampulheta de esporos.",
+      "Uma árvore invertida.",
+      "Uma porta sem parede.",
+      "Uma máscara com duas faces.",
+      "Uma chama azul no escuro.",
+      "Um coração em forma de engrenagem."
+    ],
+    "guardiao": [
+      "Um ancestral que pede uma oferenda de memória.",
+      "Um animal gigante feito de folhas e fumaça.",
+      "O reflexo do visitante, que quer sair.",
+      "Uma criança que sabe o nome do visitante.",
+      "Um eco de NHP que não sabe que morreu.",
+      "Uma entidade que cobra uma lembrança em troca da passagem.",
+      "Um coro de vozes, sem corpo.",
+      "Um velho de olhos de cinza que só fala em enigmas.",
+      "Uma sombra que imita quem amamos.",
+      "Um piloto antigo preso ao seu mecha.",
+      "Um fragmento do que se esqueceu.",
+      "O próprio sonho, que muda para ficar do tamanho do medo."
+    ]
+  }
+}

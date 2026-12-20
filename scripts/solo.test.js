@@ -100,21 +100,63 @@ test("teste de perícia usa as regras da ficha e compara com a dificuldade", () 
   assert.doesNotMatch(solo.textoTeste(resolucao, "Luta + Físico", 0), /DT/);
 });
 
-test("gerador de calabouço é repetível pela semente e gera mapa conectado", () => {
-  const geradores = require("./geradores-solo.js");
+function carregarTabelas() {
   const pasta = path.join(__dirname, "..", "rpg", "solo", "tabelas");
-  const tabelas = Object.fromEntries(fs.readdirSync(pasta).map((a) => [a.replace(".json", ""), JSON.parse(fs.readFileSync(path.join(pasta, a), "utf8"))]));
+  return Object.fromEntries(fs.readdirSync(pasta).map((a) => [a.replace(".json", ""), JSON.parse(fs.readFileSync(path.join(pasta, a), "utf8"))]));
+}
+const bestiario = () => JSON.parse(fs.readFileSync(path.join(__dirname, "..", "rpg", "bestiario", "criaturas.json"), "utf8"));
+const catalogoLoot = () => JSON.parse(fs.readFileSync(path.join(__dirname, "..", "rpg", "solo", "loot-catalogo.json"), "utf8"));
+
+test("calabouço é repetível pela semente, conectado, com chaves alcançáveis e mapa sem texto", () => {
+  const geradores = require("./geradores-solo.js");
+  const tabelas = carregarTabelas();
   for (const forma of ["linear", "ramificada", "circular"]) {
     for (const salas of [3, 6, 9, 20]) {
-      const a = geradores.calabouco(tabelas, { semente: 123 + salas, forma, salas });
-      assert.deepEqual(a, geradores.calabouco(tabelas, { semente: 123 + salas, forma, salas }));
-      const vistos = new Set([1]);
-      const fila = [1];
-      while (fila.length) for (const p of a.salas[fila.pop() - 1].portas) if (!vistos.has(p)) { vistos.add(p); fila.push(p); }
-      assert.equal(vistos.size, a.salas.length, `${forma} ${salas}`);
+      const a = geradores.calabouco(tabelas, { semente: 123 + salas, forma, salas, tema: "selva" });
+      assert.deepEqual(a, geradores.calabouco(tabelas, { semente: 123 + salas, forma, salas, tema: "selva" }));
+      const alcance = () => {
+        const vistos = new Set([1]);
+        const fila = [1];
+        while (fila.length) for (const p of a.salas[fila.pop() - 1].portas) if (!vistos.has(p)) { vistos.add(p); fila.push(p); }
+        return vistos;
+      };
+      assert.equal(alcance().size, a.salas.length, `${forma} ${salas}`);
       assert.equal(new Set(a.salas.map((s) => `${s.x},${s.y}`)).size, a.salas.length);
-      assert.ok(a.salas.at(-1).chefe && a.mapa.includes("C") && a.mapa.includes("E"));
+      assert.ok(a.salas.at(-1).chefe);
+      assert.ok(!/<text/.test(a.mapaSvg) && a.mapaSvg.startsWith("<svg"));
+      const chaves = a.salas.flatMap((sala) => sala.chaves.map(([x, y]) => ({ sala: sala.numero, porta: a.trancadas.find(([m, n]) => m === x && n === y) })));
+      assert.equal(chaves.length, a.trancadas.length);
+      assert.ok(geradores.resolvivel(a.salas, a.trancadas, chaves), `solucionável ${forma} ${salas}`);
     }
   }
-  assert.match(geradores.calaboucoParaMarkdown(geradores.calabouco(tabelas, { semente: 7 })), /Saída:/);
+});
+
+test("todos os geradores funcionam, repetem pela semente e respeitam campos travados", () => {
+  const geradores = require("./geradores-solo.js");
+  const tabelas = carregarTabelas();
+  const opcoes = { bestiario: bestiario(), catalogo: catalogoLoot(), pontas: ["O diário de Ana"], nivel: 10 };
+  for (const id of Object.keys(geradores.lista)) {
+    const a = geradores.gerar(id, tabelas, { ...opcoes, semente: 99 });
+    assert.deepEqual(a, geradores.gerar(id, tabelas, { ...opcoes, semente: 99 }), id);
+    assert.ok(a.campos.length > 2 && a.campos.every((c) => c.texto && !/undefined/.test(c.texto)), id);
+    const alvo = a.campos[1];
+    const b = geradores.gerar(id, tabelas, { ...opcoes, semente: 99, travados: { [alvo.chave]: "TRAVADO" } });
+    assert.equal(b.campos[1].texto, "TRAVADO");
+    assert.deepEqual(b.campos.filter((c) => c.chave !== alvo.chave), a.campos.filter((c) => c.chave !== alvo.chave), id);
+    assert.match(geradores.paraMarkdown(a), /semente 99/);
+  }
+});
+
+test("encontro e criatura usam o bestiário perto do nível pedido", () => {
+  const geradores = require("./geradores-solo.js");
+  const tabelas = carregarTabelas();
+  const b = bestiario();
+  const c = geradores.gerar("criatura", tabelas, { semente: 5, nivel: 20, bestiario: b });
+  assert.match(c.campos[0].texto, /nível 20/);
+  const e = geradores.gerar("encontro", tabelas, { semente: 5, nivel: 5, bestiario: b });
+  assert.ok(e.campos.find((x) => x.chave === "criaturas").texto.includes("×"));
+});
+
+test("o catálogo de loot do solo está em dia com rpg/equipamentos", () => {
+  assert.deepEqual(catalogoLoot(), require("./gerar-loot-catalogo.js").catalogo());
 });
