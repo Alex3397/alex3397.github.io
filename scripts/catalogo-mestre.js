@@ -1,7 +1,7 @@
 const catalogoMestre = (() => {
   const fisico = { peso: 1, largura: 1, altura: 1 };
   const ritual = {
-    nome: "", custo: 0, alcance: 1, duracaoRodadas: 0, resistencia: { atributo: "", pericia: "", dificuldade: 0 }, descricao: "",
+    nome: "", custo: 0, alcance: 1, duracaoRodadas: 0, condicao: "", resistencia: { atributo: "", pericia: "", dificuldade: 0 }, descricao: "",
     isDano: false, isCura: false, quantidadeDadosDano: 0, quantidadeDadosCura: 0,
     tipoDados: "d6", tipoDadosCura: "d6", bonusArmadura: 0, bonusDano: 0, bonusCura: 0,
     efeito: "", duracao: "", bonusPericia: { nome: "", bonus: 0 }, bonusAtributo: { nome: "", bonus: 0 }
@@ -10,7 +10,7 @@ const catalogoMestre = (() => {
     Itens: { nome: "", descricao: "", categoria: "consumivel", empilhavel: false, ...fisico },
     Armas: {
       nome: "", descricao: "", categoria: "", pericia: "", alcance: 1,
-      dano: { dados: "", tipo: "", bonus: 0 }, quantidadeDadosCura: 0, tipoDadosCura: "", bonusCura: 0, duracaoRodadas: 0,
+      dano: { dados: "", tipo: "", bonus: 0 }, quantidadeDadosCura: 0, tipoDadosCura: "", bonusCura: 0, duracaoRodadas: 0, condicao: "",
       resistencia: { atributo: "", pericia: "", dificuldade: 0 }, propriedades: [], propriedadesPossiveis: [],
       porcentagemRouboVida: 0, ...fisico
     },
@@ -232,7 +232,7 @@ if (typeof document !== "undefined") {
     largura: "Largura (células)", altura: "Altura (células)", colunas: "Colunas", linhas: "Linhas",
     categoria: "Categoria", categoriaPeso: "Categoria de peso", slot: "Espaço da armadura",
     bonusPericias: "Bônus de perícias", reducaoDano: "Redução de dano", armaduraEmbutida: "Armadura embutida",
-    duracaoRodadas: "Duração do efeito (rodadas; 0 = instantâneo)", empilhavel: "Empilhável", equipada: "Equipada", pericia: "Perícia", alcance: "Alcance",
+    duracaoRodadas: "Duração do efeito (rodadas; 0 = instantâneo)", condicao: "Condição aplicada ao alvo", empilhavel: "Empilhável", equipada: "Equipada", pericia: "Perícia", alcance: "Alcance",
     dano: "Dano", dados: "Dados", tipo: "Tipo", bonus: "Bônus",
     propriedades: "Propriedades", propriedadesPossiveis: "Propriedades possíveis", caracteristicas: "Características",
     penalidades: "Penalidades", porcentagemRouboVida: "Roubo de vida (%)", custo: "Custo",
@@ -265,7 +265,9 @@ if (typeof document !== "undefined") {
       const listaTexto = Array.isArray(valor) && valor.every((entrada) => typeof entrada === "string");
       const complexo = (Array.isArray(valor) && !listaTexto) || valor === null;
       const amplo = complexo || listaTexto || ["descricao", "imagem", "efeito", "duracao"].includes(chave);
-      const opcoes = emResistencia && chave === "atributo" ? [["", "Nenhum"], ["fisico", "Físico"], ["mente", "Mente"], ["emocao", "Emoção"]]
+      const opcoes = chave === "condicao" ? [["", "Nenhuma"], ["lento", "Lento (metade do movimento)"], ["imobilizado", "Imobilizado (sem movimento)"],
+        ["atordoado", "Atordoado (perde o turno)"], ["cego", "Cego (alcance máximo 1)"], ["silenciado", "Silenciado (sem habilidades e rituais)"], ["desarmado", "Desarmado (sem armas)"]]
+        : emResistencia && chave === "atributo" ? [["", "Nenhum"], ["fisico", "Físico"], ["mente", "Mente"], ["emocao", "Emoção"]]
         : emResistencia && chave === "pericia" ? [["", "Nenhuma"], ...["acrobacia", "animais", "aptidao", "atletismo", "bruxaria", "carisma", "crime", "disciplina", "enganacao",
           "furtividade", "inspecionar", "intimidar", "intuicao", "luta", "medicina", "oficio", "percepcao", "pontaria", "sobrevivencia", "vigor"].map((p) => [p, p.charAt(0).toUpperCase() + p.slice(1)])]
           : chave === "slot" ? [["cabeca", "Cabeça"], ["tronco", "Tronco"], ["pernas", "Pernas"]]

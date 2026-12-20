@@ -7,6 +7,8 @@ const equipamentosFicha = (() => {
   const arquivosBrutos = "https://raw.githubusercontent.com/Alex3397/alex3397.github.io/master/rpg/equipamentos";
   const origensCatalogo = new WeakMap();
   const slotsArmadura = ["cabeca", "tronco", "pernas"];
+  const condicoes = [["", "Nenhuma"], ["lento", "Lento (metade do movimento)"], ["imobilizado", "Imobilizado (sem movimento)"], ["atordoado", "Atordoado (perde o turno)"],
+    ["cego", "Cego (alcance máximo 1)"], ["silenciado", "Silenciado (sem habilidades e rituais)"], ["desarmado", "Desarmado (sem armas)"]];
   const atributosResistencia = [["fisico", "Físico"], ["mente", "Mente"], ["emocao", "Emoção"]];
   const periciasResistencia = [["acrobacia", "Acrobacia"], ["animais", "Animais"], ["aptidao", "Aptidão"], ["atletismo", "Atletismo"],
     ["bruxaria", "Bruxaria"], ["carisma", "Carisma"], ["crime", "Crime"], ["disciplina", "Disciplina"], ["enganacao", "Enganação"],
@@ -147,6 +149,7 @@ const equipamentosFicha = (() => {
       if (!["isDano", "isCura", "equipada", "persistente", "ativo"].every((campo) => item[campo] === undefined || typeof item[campo] === "boolean")) return false;
       if (tipo === "armas" && item.dano && typeof item.dano === "object"
         && (!texto(item.dano.dados) || !texto(item.dano.tipo) || !numero(item.dano.bonus, true))) return false;
+      if (item.condicao !== undefined && !condicoes.some(([valor]) => valor === item.condicao)) return false;
       if (item.duracaoRodadas !== undefined && !(Number.isSafeInteger(item.duracaoRodadas) && item.duracaoRodadas >= 0 && item.duracaoRodadas <= 100)) return false;
       if (item.resistencia && typeof item.resistencia === "object"
         && (!["teste", "atributo", "pericia"].every((campo) => texto(item.resistencia[campo])) || !numero(item.resistencia.dificuldade, true))) return false;
@@ -640,9 +643,9 @@ function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa
   // Ao acrescentar campos ao formato público, atualize modelo, camposNovos e a validação de equipamentosFicha.
   const modelos = {
     armas: () => ({ nome: "", descricao: "", categoria: "", pericia: "", alcance: 1,
-      dano: { dados: "", tipo: "", bonus: 0 }, quantidadeDadosCura: 0, tipoDadosCura: "", bonusCura: 0, duracaoRodadas: 0,
+      dano: { dados: "", tipo: "", bonus: 0 }, quantidadeDadosCura: 0, tipoDadosCura: "", bonusCura: 0, duracaoRodadas: 0, condicao: "",
       resistencia: { atributo: "", pericia: "", dificuldade: 0 }, propriedades: [], porcentagemRouboVida: 0, peso: 0, largura: 1, altura: 1 }),
-    rituais: () => ({ nome: "", custo: 0, alcance: 1, duracaoRodadas: 0, resistencia: { atributo: "", pericia: "", dificuldade: 0 }, descricao: "", isDano: false, isCura: false,
+    rituais: () => ({ nome: "", custo: 0, alcance: 1, duracaoRodadas: 0, condicao: "", resistencia: { atributo: "", pericia: "", dificuldade: 0 }, descricao: "", isDano: false, isCura: false,
       quantidadeDadosDano: 0, quantidadeDadosCura: 0, tipoDados: "", tipoDadosCura: "", bonusArmadura: 0, bonusDano: 0,
       bonusCura: 0, efeito: "", duracao: "", persistente: false, bonusPericia: { nome: "", bonus: 0 }, bonusAtributo: { nome: "", bonus: 0 } }),
     armaduras: () => ({ nome: "", descricao: "", categoria: "", slot: "tronco", categoriaPeso: "normal", bonusPericias: 0,
@@ -654,12 +657,14 @@ function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa
       ["dano.bonus", "Bônus de dano", "numero"],
       ["quantidadeDadosCura", "Quantidade de dados de cura", "numero"], ["tipoDadosCura", "Tipo de dado de cura (ex.: d6)"], ["bonusCura", "Bônus de cura", "numero"],
       ["duracaoRodadas", "Duração do efeito (rodadas; 0 = instantâneo)", "alcance"],
+      ["condicao", "Condição aplicada ao alvo", "condicao"],
       ["resistencia.atributo", "Atributo do teste de resistência", "atributo"], ["resistencia.pericia", "Perícia do teste de resistência", "pericia"],
       ["resistencia.dificuldade", "Dificuldade da resistência (0 = sem teste)", "numero"], ["propriedades", "Propriedades (uma por linha)", "lista"],
       ["porcentagemRouboVida", "Roubo de vida (%)", "numero"], ["peso", "Peso", "numero"],
       ["largura", "Largura (células)", "dimensao"], ["altura", "Altura (células)", "dimensao"]],
     rituais: [["nome", "Nome"], ["descricao", "Descrição", "texto"], ["custo", "Custo", "numero"],
       ["alcance", "Alcance em casas (0 a 100; 0 = só em si)", "alcance"],
+      ["condicao", "Condição aplicada ao alvo", "condicao"],
       ["resistencia.atributo", "Atributo do teste de resistência", "atributo"], ["resistencia.pericia", "Perícia do teste de resistência", "pericia"],
       ["resistencia.dificuldade", "Dificuldade da resistência (0 = sem teste)", "numeroOpcional"],
       ["isDano", "Causa dano", "booleano"], ["isCura", "Causa cura", "booleano"],
@@ -967,11 +972,11 @@ function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa
           camposItem.append(criarCampoDadosDano(proxy, () => { definir(proxy.dano); atualizarResumo(); aoAlterar(); }));
           return;
         }
-        if (formato === "atributo" || formato === "pericia") {
+        if (formato === "atributo" || formato === "pericia" || formato === "condicao") {
           const rotulo = document.createElement("label");
           rotulo.textContent = titulo;
           const seletor = document.createElement("select");
-          const opcoes = formato === "atributo" ? atributosResistencia : periciasResistencia;
+          const opcoes = formato === "atributo" ? atributosResistencia : formato === "condicao" ? condicoes.slice(1) : periciasResistencia;
           seletor.append(new Option("Nenhum", ""), ...opcoes.map(([valor, nome]) => new Option(nome, valor)));
           // Fichas antigas guardavam um único teste de resistência em texto.
           const legado = partes[1] === "pericia" && !obter() ? String((item.resistencia || {}).teste || "") : "";
@@ -1091,6 +1096,7 @@ function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa
     if (tipo === "rituais" && !novoFormato(tipo, item)) {
       criarCamposNovos([
         ["descricao", "Descrição", "texto"], ["custo", "Custo", "numeroOpcional"], ["alcance", "Alcance em casas (0 a 100; 0 = só em si)", "alcance"],
+        ["condicao", "Condição aplicada ao alvo", "condicao"],
         ["resistencia.atributo", "Atributo do teste de resistência", "atributo"], ["resistencia.pericia", "Perícia do teste de resistência", "pericia"],
         ["resistencia.dificuldade", "Dificuldade da resistência (0 = sem teste)", "numeroOpcional"],
         ["bonusDano", "Bônus de dano", "numeroOpcional"], ["bonusCura", "Bônus de cura", "numeroOpcional"],

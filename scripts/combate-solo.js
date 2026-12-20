@@ -42,10 +42,21 @@ const combateSolo = (() => {
       && Number.isSafeInteger(f.defesa) && f.defesa >= 0 && Number.isSafeInteger(f.nivel) && f.nivel >= 1;
   }
 
-  const tiposCondicao = ["lento", "imobilizado", "atordoado"];
+  const tiposCondicao = ["lento", "imobilizado", "atordoado", "cego", "silenciado", "desarmado"];
   const condicaoValida = (k) => k && tiposCondicao.includes(k.tipo) && Number.isSafeInteger(k.rodadas) && k.rodadas >= 1 && k.rodadas <= 100 && typeof k.origem === "string";
 
   // Lento: metade do movimento (arredondado para baixo). Imobilizado: não se move. Atordoado: perde o turno.
+  // Cego: alcance máximo de 1 casa. Silenciado: sem habilidades e rituais. Desarmado: sem armas.
+  const tem = (eu, tipo) => (eu.condicoes || []).some((k) => k.tipo === tipo);
+  function motivoBloqueio(eu, acao) {
+    if (tem(eu, "silenciado") && acao.tipo === "Habilidade") return "silenciado: não pode usar habilidades nem rituais";
+    if (tem(eu, "desarmado") && acao.tipo === "Arma") return "desarmado: não pode usar armas";
+    return "";
+  }
+  function alcanceEfetivo(eu, acao) {
+    const a = alcance(acao);
+    return a !== null && a > 1 && tem(eu, "cego") ? 1 : a;
+  }
   function movimentoDe(eu) {
     const tipos = (eu.condicoes || []).map((k) => k.tipo);
     if (tipos.includes("imobilizado")) return 0;
@@ -176,7 +187,9 @@ const combateSolo = (() => {
     const alvo = c.combatentes.find((x) => x.id === alvoId);
     if (c.agiu) throw new Error("A ação deste turno já foi usada.");
     if (!alvo || alvo.vida <= 0) throw new Error("Escolha um alvo em pé.");
-    const alcanceAcao = alcance(acao);
+    const bloqueio = motivoBloqueio(eu, acao);
+    if (bloqueio) throw new Error(`${eu.nome} está ${bloqueio}.`);
+    const alcanceAcao = alcanceEfetivo(eu, acao);
     if (alcanceAcao === null) throw new Error("Esta ação não tem alcance definido: defina o alcance no equipamento ou no ritual.");
     if (alcanceAcao === 0 && alvo.id !== eu.id) throw new Error("Essa ação só vale para quem a usa.");
     if (distancia(eu, alvo) > alcanceAcao) throw new Error(`Alvo fora de alcance (${alcanceAcao} casa(s)).`);
@@ -330,11 +343,11 @@ const combateSolo = (() => {
         `${eu.nome} hesita e baixa a guarda: talvez dê para convencê-lo.`);
     }
     const base = eu.hesitou ? { ...c, combatentes: c.combatentes.map((x) => x.id === eu.id ? { ...x, hesitou: false } : x) } : c;
-    const acoes = acoesDe(eu).filter((a) => ofensiva(a) && alcance(a) > 0);
+    const acoes = acoesDe(eu).filter((a) => ofensiva(a) && alcanceEfetivo(eu, a) > 0 && !motivoBloqueio(eu, a));
     const furia = instinto === 6 && acoes.some((a) => a.tipo === "Habilidade");
     const candidatas = furia ? acoes.filter((a) => a.tipo === "Habilidade") : acoes;
     const acao = candidatas.length ? candidatas[Math.min(candidatas.length - 1, Math.floor(rng() * candidatas.length))] : null;
-    const alcanceAcao = acao ? alcance(acao) : 1;
+    const alcanceAcao = acao ? alcanceEfetivo(eu, acao) : 1;
     let proximo = base;
     if (distancia(eu, alvo) > alcanceAcao) {
       const casa = casaDeAproximacao(base, eu, alvo, alcanceAcao);
@@ -359,7 +372,7 @@ const combateSolo = (() => {
     return linhas.join(" ");
   }
 
-  return { largura, altura, movimentoPadrao, movimentoDe, tiposCondicao, alcance, distancia, validar, iniciar, mover, usarAcao, finalizarTurno, turnoAutomatico, convencer, resultado, resumo, atual, vivos };
+  return { largura, altura, movimentoPadrao, movimentoDe, motivoBloqueio, alcanceEfetivo, tiposCondicao, alcance, distancia, validar, iniciar, mover, usarAcao, finalizarTurno, turnoAutomatico, convencer, resultado, resumo, atual, vivos };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = combateSolo;

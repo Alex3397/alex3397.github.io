@@ -179,3 +179,11 @@ test("lento reduz o movimento à metade e atordoado faz perder o turno", () => {
   assert.equal(combate.atual(d).id, "jogador");
   assert.match(d.historico.join(" "), /atordoado e perde o turno/);
 });
+
+test("cego limita o alcance a 1; silenciado e desarmado bloqueiam tipos de ação", () => {
+  const base = combate.iniciar({ jogador, inimigos: [goblin] });
+  const com = (tipo) => ({ ...base, combatentes: base.combatentes.map((x) => x.id === "jogador" ? { ...x, condicoes: [{ tipo, rodadas: 2, origem: "x" }] } : x) });
+  assert.throws(() => combate.usarAcao(com("cego"), "inimigo-1", tiro, dano(3)), /fora de alcance \(1 casa/);
+  assert.throws(() => combate.usarAcao(com("silenciado"), "inimigo-1", { ...veneno }, dano(3)), /silenciado/);
+  assert.throws(() => combate.usarAcao(com("desarmado"), "inimigo-1", tiro, dano(3)), /desarmado/);
+});

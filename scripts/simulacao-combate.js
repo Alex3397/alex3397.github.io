@@ -105,10 +105,13 @@ const simulacaoCombate = (() => {
 
   // Condição explícita (`condicao`) ou deduzida das palavras do efeito/descrição.
   function condicaoDe(detalhes, texto) {
-    if (["lento", "imobilizado", "atordoado"].includes(detalhes?.condicao)) return detalhes.condicao;
+    if (["lento", "imobilizado", "atordoado", "cego", "silenciado", "desarmado"].includes(detalhes?.condicao)) return detalhes.condicao;
     const t = normalizar(`${detalhes?.efeito || ""} ${texto || ""}`);
     if (/paralis|atordo/.test(t)) return "atordoado";
     if (/prende|imobiliz|agarra/.test(t)) return "imobilizado";
+    if (/\bceg[oa]|cegueira|ofusca/.test(t)) return "cego";
+    if (/silenci|\bmud[oa]\b|nao pode (?:falar|conjurar)/.test(t)) return "silenciado";
+    if (/desarma/.test(t)) return "desarmado";
     if (/reduz o deslocamento|desacelera|\blent[oa]\b|metade do deslocamento/.test(t)) return "lento";
     return "";
   }

@@ -222,7 +222,9 @@ function criarCombateSolo({ obterEstado, atualizar, obterFonte, obterFontes, obt
     const opcoes = acoes.map((a, i) => {
       const alcance = combateSolo.alcance(a);
       const o = new Option(`${a.nome}${a.custoPD ? ` (${a.custoPD} PD)` : ""} · ${alcance === null ? "sem alcance definido" : alcance === 0 ? "pessoal" : `alcance ${alcance}`}${a.duracao ? ` · ${a.duracao} rodada(s)` : ""}${a.resistencia ? ` · resistência ${a.resistencia.dificuldade}` : ""}`, String(i));
-      o.disabled = alcance === null;
+      const bloqueio = combateSolo.motivoBloqueio(eu.lado === "jogador" ? jogador : eu, a);
+      if (bloqueio) o.textContent += ` · ${bloqueio.split(":")[0]}`;
+      o.disabled = alcance === null || Boolean(bloqueio);
       return o;
     });
     opcoes.push(new Option("Convencer NPC (Carisma + Emoção)", "convencer"));
