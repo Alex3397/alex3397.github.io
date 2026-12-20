@@ -57,8 +57,9 @@ const simulacaoCombate = (() => {
       const config = dependencias.equipamentos.dadosRolagem(arma, "Arma");
       const pericia = normalizar(arma.pericia);
       acoes.push({ id: `arma:${acoes.length}`, tipo: "Arma", nome: arma.nome, pericia: nomesAtaque.includes(pericia) ? pericia : "luta",
-        atributo: "fisico", dano: config.dano, bonusDano: config.bonusDano, cura: config.cura, bonusCura: config.bonusCura, ataque: true, descricao: arma.categoria || "",
-        alcanceTexto: arma.alcance ?? "", duracao: inteiro(arma.duracaoRodadas), resistencia: resistenciaDe(arma.resistencia) });
+        atributo: "fisico", dano: config.dano, bonusDano: config.bonusDano, cura: config.cura, bonusCura: config.bonusCura, ataque: true, descricao: [arma.categoria, ...(Array.isArray(arma.propriedades) ? arma.propriedades : [])].filter(Boolean).join(" · "),
+        alcanceTexto: arma.alcance ?? "", duracao: inteiro(arma.duracaoRodadas), resistencia: resistenciaDe(arma.resistencia),
+        rouboVida: Array.isArray(arma.propriedades) && arma.propriedades.includes("Vampírica") ? Math.max(0, Math.min(100, inteiro(arma.porcentagemRouboVida))) : 0 });
     }
     const poderes = [...(dados.equipamentos?.rituais || []).map((detalhes) => ({ nome: detalhes.nome, detalhes })),
       ...(dados.habilidades || []).filter((h) => h.detalhes).map((h) => ({ nome: h.nome || h.detalhes.nome, detalhes: h.detalhes }))];

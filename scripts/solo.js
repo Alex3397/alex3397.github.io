@@ -357,6 +357,14 @@ const solo = (() => {
     return comPersonagem(estado, { furtividadeGuardados: furtividade.consumir(p.furtividadeGuardados || [], indice) });
   }
 
+  // Arma Vampírica: cura o portador com a porcentagem do dano causado (arredondada para baixo).
+  function rouboDeVida(estado, acao, dano) {
+    const bruto = Math.floor((Math.max(0, Number(dano) || 0) * (acao?.rouboVida || 0)) / 100);
+    if (!bruto || !estado.personagem) return estado;
+    const r = receberCura(estado, bruto);
+    return r.efetivo ? registrar(r.estado, "cura", `${acao.nome} drenou ${r.efetivo} PV (${acao.rouboVida}% do dano).`) : r.estado;
+  }
+
   // Campos extras da ação do personagem: dados extras e, em ataques, os dados de Furtividade guardados.
   function modificadoresRolagem(estado, acao) {
     const ataque = Boolean(acao) && acao.ataque === true && acao.tipo !== "Teste";
@@ -420,7 +428,7 @@ const solo = (() => {
     return linhas.join("\n");
   }
 
-  return { chave, resumoPersonagem, definirPersonagem, receberDano, receberCura, gastarDeterminacao, perderDeterminacao, dificuldadeControle: 14, semControle, recuperarControle, alternarAtivo, definirAjuste, guardarFurtividade, descartarFurtividade, modificadoresRolagem, concluirRolagem, definirLocal, visivelNoLocal, marcarChao, resumoSessao, definirCenario, descansos, descansar, usarItem, ajustarRecurso, definirAssimilacoes, aplicarNaFicha, descontarUsados, ativosDaFicha, textoTeste, chances, oraculo, testarCaos, rolarTabela, novoEstado, validar, registrar,
+  return { chave, resumoPersonagem, definirPersonagem, receberDano, receberCura, gastarDeterminacao, perderDeterminacao, dificuldadeControle: 14, semControle, recuperarControle, alternarAtivo, definirAjuste, guardarFurtividade, descartarFurtividade, modificadoresRolagem, concluirRolagem, rouboDeVida, definirLocal, visivelNoLocal, marcarChao, resumoSessao, definirCenario, descansos, descansar, usarItem, ajustarRecurso, definirAssimilacoes, aplicarNaFicha, descontarUsados, ativosDaFicha, textoTeste, chances, oraculo, testarCaos, rolarTabela, novoEstado, validar, registrar,
     adicionarItem, removerItem, encerrarCena, proximaCena, paraMarkdown };
 })();
 

@@ -123,3 +123,11 @@ test("Furtividade guardada soma ao teste e ao dano só em ataques, sem dobrar", 
   const teste = simulacao.resolver(ficha, { tipo: "Teste", pericia: "luta", ataque: true, furtivos }, sempre(0.5));
   assert.deepEqual([teste.bonusFurtivo, teste.furtivos], [0, []]);
 });
+
+test("só arma com a propriedade Vampírica carrega a porcentagem de roubo de vida", () => {
+  const com = { ...ficha, dados: { ...ficha.dados, equipamentos: { armas: [
+    { nome: "Presa", pericia: "Luta", dano: { dados: "1d6", bonus: 0 }, propriedades: ["Vampírica"], porcentagemRouboVida: 25 },
+    { nome: "Faca", pericia: "Luta", dano: { dados: "1d6", bonus: 0 }, propriedades: [], porcentagemRouboVida: 25 }] } } };
+  const acoes = simulacao.listarAcoes(com);
+  assert.deepEqual(acoes.filter((a) => a.tipo === "Arma").map((a) => a.rouboVida), [25, 0]);
+});

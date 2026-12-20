@@ -141,6 +141,8 @@ function criarCombateSolo({ obterEstado, atualizar, obterFonte, obterFontes, obt
         const resolucao = equipamentoSolo.resolver(comPenalidades(fonte, jogadorDe(c)), { ...acao, ...solo.modificadoresRolagem(base, acao) });
         base = solo.concluirRolagem(base, resolucao);
         proximo = combateSolo.usarAcao(c, alvo.id, acao, resolucao, resistirAlvo);
+        const causado = alvo.vida - (proximo.combatentes.find((o) => o.id === alvo.id)?.vida ?? alvo.vida);
+        base = solo.rouboDeVida(base, acao, causado);
       }
       pendente = null;
       if (!concluirSeFim(proximo)) gravar(proximo, base);

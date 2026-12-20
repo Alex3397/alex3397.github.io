@@ -401,3 +401,12 @@ test("dados extras: ajuste fica no estado, respeita limites e zera", () => {
   assert.equal(solo.definirAjuste(e, -99).ajuste, -10);
   assert.equal("ajuste" in solo.definirAjuste(e, 0), false);
 });
+
+test("arma Vampírica cura o portador com a porcentagem do dano causado, limitada ao máximo", () => {
+  const base = { ...solo.novoEstado(), personagem: { fonte: "x", nome: "A", nivel: 1, vida: 5, vidaMaxima: 8, determinacao: 5, determinacaoMaxima: 5, assimilacoes: { cartas: [] } } };
+  const r = solo.rouboDeVida(base, { nome: "Espada", rouboVida: 25 }, 15);
+  assert.equal(r.personagem.vida, 8);
+  assert.match(r.entradas.at(-1).texto, /drenou 3 PV \(25% do dano\)/);
+  assert.equal(solo.rouboDeVida(base, { nome: "Espada", rouboVida: 0 }, 15), base);
+  assert.equal(solo.rouboDeVida(base, { nome: "Espada", rouboVida: 10 }, 9).personagem.vida, 5);
+});
