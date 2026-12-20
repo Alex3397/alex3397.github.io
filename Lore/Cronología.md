@@ -44,23 +44,23 @@ ___
 # Fundação da União
 ### Ano 0 da União
 
-A conclusão das pequenas guerras se deu antes que outra catástrofe acontecesse, as nações que estavam em guerra decidiram cessar fogo para que não voltássemos à mais uma nova era das trevas, e então houve o acordo para cessar todas as guerras. E assim <span class="censor">a Hegemonia Imperialista se rendeu e os acordos firmados pela Ação Libertadora Mundial e a família Tokugawa (徳川)</span> estabelecem a fundação onde seria construída a União, são criados o Comitê da União e os pilares utópicos são definidos:
+A conclusão das pequenas guerras se deu antes que outra catástrofe acontecesse, as nações que estavam em guerra decidiram cessar fogo para que não voltássemos à mais uma nova era das trevas, e então houve o acordo para cessar todas as guerras. E assim <span class="censor">a Hegemonia Imperialista se rendeu e os acordos firmados pela Ação Libertadora Mundial e a família Tokugawa (徳川)</span> estabelecem a fundação da União em **Abya Yala**, o único mundo onde todos podiam viver plenamente em comunhão com um planeta que poderiam considerar seu. A Terra havia sido apenas uma proto-União. São criados o Comitê da União e os pilares utópicos são definidos:
 
 ![[Os pilares utópicos]]
 
-Com a vitória da União e a instauração do Comitê todas as tecnologias dos cofres Massif foram compartilhadas por todos os povos, provendo as capacidades necessária para terminar a regeneração do mundo que foi várias vezes destruído por guerras.<span class="censor">Obviamente, antes de entregarem as tecnologia na mão da União os Tokugawa (徳川), sabendo que a União iria compartilhar todas as tecnologias, retiraram as principais tecnologias militares e industriais para uso próprio, mantendo o segredo deles através da corrupção de agentes da União e assassinos de aluguel.</span>
+Os cofres Massif foram descobertos nas ruínas da antiga Terra e em estações espaciais recuperadas. Com a vitória da União e a instauração do Comitê, todas as tecnologias dos cofres foram trazidas a Abya Yala e compartilhadas por todos os povos, provendo as capacidades necessárias para a regeneração dos mundos que foram várias vezes destruídos por guerras.<span class="censor">Obviamente, antes de entregarem as tecnologia na mão da União os Tokugawa (徳川), sabendo que a União iria compartilhar todas as tecnologias, retiraram as principais tecnologias militares e industriais para uso próprio, mantendo o segredo deles através da corrupção de agentes da União e assassinos de aluguel.</span>
 
 ### Ano 1400 da União
 
 <span class="censor">Ao longo dos Tokugawa (徳川) foram colecionando novos aliados, expandindo sua área de influência, atritos ocorreram com a União, algumas tecnologias foram recuperadas e distribuídas ao povo, uma tecnologia bem importante para a construção e revitalização de estaleiros espaciais, guindastes de gravidade zero, foi recuperada quando um braço aliado dos Tokugawa estava tentando negociar a tecnologia para outra família de antes da fundação da União, as duas famílias foram severamente punidas, forçadas a se dissolver, trabalhar quebrando pedras sendo supervisionadas por androides e a reler toda a história da humanidade de antes da queda até a fundação da União para, em uma tentativa, ressocializar e fazer a criatura entender que quem explora outros humanos em benefício próprio abandonou sua humanidade e não merece ser reconhecido nem mesmo como animal, vale dizer que mesmo depois de tudo isso alguns ainda não entendiam ou não se importavam e voltavam aos seus velhos hábitos, aí o tratamento era diferente.</span>
 
-Com as tecnologias do cofres a União constrói bases aeroespaciais no solo e em sua órbita permitindo a futura reconstrução dos estaleiros que tinham sido desativados.
+Com as tecnologias dos cofres a União constrói bases aeroespaciais no solo de Abya Yala e em sua órbita, permitindo a futura reconstrução dos estaleiros que tinham sido desativados.
 
 Sistemas de comunicação de longo alcance são reativados. E...
 
 Morte, no instante que ligaram os aparelhos eles ouviram os gritos da velha humanidade... Milhares... Bilhões... Trilhões... A quantidade não importava, todas as mensagens eram de desespero, infinitas vozes à procura de salvação, mensagens de todas as pessoas que já morreram fora do berço da humanidade, vagando entre as estrelas e a fria vastidão do cosmos por milênios, todos os sonhos destruídos de uma ingênua humanidade voltaram para assombrar o que restava da humanidade pela ousadia de deixar suas crianças vagarem pelo vazio com falsas esperanças de prosperidade gritavam em uníssono uma horripilante dor de memórias que foram consumidas pelo tempo e pela radiação... A voz da velha humanidade tocava infinitamente para qualquer sobrevivente que possa ouvir sem nenhuma resposta... O tormento dos mortos finalmente encontrou alguém para ouvir suas lamentações, fantasmas manifestando toda sua loucura.
 
-Há milhares de anos uma humanidade morta entre as estrelas gravava seus últimos momentos de vida em mensagens SOS, agora finalmente transmitidas desde a Queda da Humanidade na terra, mais de 6 mil anos de dor e sofrimento finalmente reconhecidos. Nada serviu, desde às suplicas para deuses esquecidos, até promessas de retaliação caso não mandassem ajuda, ninguém nunca os ouviu <span class="censor">,e quem ouviu, os ignorou</span>, em meio aos gritos a União mandou respostas aos pedidos de ajuda, em uma tentativa de tentar remendar o impossível, não houve resposta.
+Há milhares de anos uma humanidade morta entre as estrelas gravava seus últimos momentos de vida em mensagens SOS, agora finalmente transmitidas desde a Queda da Humanidade na Terra, mais de 6 mil anos de dor e sofrimento finalmente reconhecidos. Nada serviu, desde às suplicas para deuses esquecidos, até promessas de retaliação caso não mandassem ajuda, ninguém nunca os ouviu <span class="censor">,e quem ouviu, os ignorou</span>, em meio aos gritos a União mandou respostas aos pedidos de ajuda, em uma tentativa de tentar remendar o impossível, não houve resposta.
 
 Muitos mundos ainda precisavam de ajuda, colônias fracassaram, guerras eclodiram em sistemas exploratórios, muitas vidas foram perdidas antes mesmo de chegar nos mundos que deveriam, os colonos da Apollo tinham criado um império galáctico e tinham acabado de resolver uma guerra interna que tinha durado anos.
 
@@ -68,7 +68,7 @@ A União percebeu que não poderia trazer os mortos de volta a vida, mas poderia
 
 ### Ano 1430 da União
 
-Uma expedição do PEU pousa na lua do Berço, Luna, e reativa instalações antigas, incluindo o estaleiro Teseu.
+Uma expedição do PEU chega a uma das estações espaciais recuperadas em órbita de Abya Yala e reativa instalações antigas, incluindo o estaleiro Teseu.
 
 São fundadas a Empreendimentos Interplanetários e a Corporação Estrela do Norte, cooperativas de trabalhadores que buscavam transportar materiais e bens pessoais para abastecer seu próprio pessoal que trabalharam na reconstrução do estaleiro.
 
@@ -90,7 +90,7 @@ Ao longo dos anos as atividades de pirataria começaram a aumentar, fazendo com 
 
 ### Ano 1700 da União
 
-A expansão dentro do Berço ocorre. A União monta expedições pelos mundos e luas do sistema do Berço, repovoando antigas estações, instalações e colônias.
+A expansão dentro do sistema de Abya Yala ocorre. A União monta expedições pelos mundos e luas do sistema, repovoando antigas estações, instalações e colônias.
 
 <span class="censor">A pirataria promovida pelos Tokugawa crescia conforme novos planetas eram repovoados, melhorando anos após ano, obviamente sempre haviam pessoas que eram mais questionadoras em relação aos ataques piratas e queriam saber para quem eles trabalhavam, mas sempre pareciam casos isolados de pessoas que achavam que a União estava chata demais, ou alegavam que a opressão da União para com seus habitantes os forçava a ter que recorrer à pirataria para poder sobrevive, isso sem falar das pessoas que realmente descobriram algo, algumas foram forçadas a se tornarem piratas, outras... Melhor nem dizer no que deu.</span>
 
@@ -109,7 +109,7 @@ ___
 
 ### Ano 2001 da União 
 
-Várias colônias da Velha Humanidade são descobertas além do Berço — algumas abandonadas, outras habitadas. O Departamento Administrativo da União (DAU) é criado para supervisionar os esforços de expansão interestelar e a reintegração de todos os enclaves redescobertos.
+Várias colônias da Velha Humanidade são descobertas além de Abya Yala — algumas abandonadas, outras habitadas. O Departamento Administrativo da União (DAU) é criado para supervisionar os esforços de expansão interestelar e a reintegração de todos os enclaves redescobertos.
 ### Ano 2800 da União 
 
 Primeiro contato com a Nova Federação, que mais tarde se tornou as Baronias Comerciais Karrakinas.
