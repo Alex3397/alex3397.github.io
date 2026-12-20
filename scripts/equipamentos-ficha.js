@@ -7,6 +7,50 @@ const equipamentosFicha = (() => {
   const arquivosBrutos = "https://raw.githubusercontent.com/Alex3397/alex3397.github.io/master/rpg/equipamentos";
   const origensCatalogo = new WeakMap();
   const slotsArmadura = ["cabeca", "tronco", "pernas"];
+  const condicoes = [["", "Nenhuma"],
+    ["lento", "Lento (metade do movimento)"],
+    ["imobilizado", "Imobilizado (sem movimento)"],
+    ["atordoado", "Atordoado (perde o turno)"],
+    ["cego", "Cego (alcance máximo 1)"],
+    ["silenciado", "Silenciado (sem habilidades e rituais)"],
+    ["desarmado", "Desarmado (sem armas)"],
+    ["amedrontado", "Amedrontado (dado de medo d20)"],
+    ["enfraquecido", "Enfraquecido (−2 no dano)"],
+    ["derrubado", "Derrubado (metade do movimento, alcance 1)"],
+    ["vulneravel", "Vulnerável (ignora a armadura)"],
+    ["sangrando", "Sangrando (−2 PV por turno)"],
+    ["em chamas", "Em chamas (−3 PV por turno)"],
+    ["envenenado", "Envenenado (−2 PV por turno)"],
+    ["abalado", "Abalado (−1 nos testes)"],
+    ["alquebrado", "Alquebrado (−2 nos testes, −1 no dano)"],
+    ["apavorado", "Apavorado (dado de medo e metade do movimento)"],
+    ["debilitado", "Debilitado (−2 nos testes e no dano)"],
+    ["fatigado", "Fatigado (metade do movimento, −1 nos testes)"],
+    ["exausto", "Exausto (metade do movimento, −2 nos testes e no dano)"],
+    ["paralisado", "Paralisado (perde o turno, sem armadura)"],
+    ["inconsciente", "Inconsciente (perde o turno, sem armadura)"],
+    ["indefeso", "Indefeso (sem armadura, −2 nos testes)"],
+    ["petrificado", "Petrificado (perde o turno, +3 de armadura)"],
+    ["confuso", "Confuso (−2 nos testes, alvo aleatório)"],
+    ["fascinado", "Fascinado (não age contra ninguém)"],
+    ["enjoado", "Enjoado (−1 nos testes e no dano)"],
+    ["doente", "Doente (−1 PV por turno, −1 nos testes)"],
+    ["ofuscado", "Ofuscado (−2 nos testes)"],
+    ["surdo", "Surdo (não ouve conversas)"],
+    ["emaranhado", "Emaranhado (metade do movimento, −2 nos testes)"],
+    ["agarrado", "Agarrado (sem movimento, −2 nos testes)"],
+    ["desprevenido", "Desprevenido (−2 de armadura)"],
+    ["regenerando", "Regenerando (+2 PV por turno)"],
+    ["protegido", "Protegido (+2 de armadura)"],
+    ["inspirado", "Inspirado (+2 nos testes)"],
+    ["acelerado", "Acelerado (+2 de movimento)"],
+    ["fortalecido", "Fortalecido (+2 no dano)"]];
+  const atributosResistencia = [["fisico", "Físico"], ["mente", "Mente"], ["emocao", "Emoção"]];
+  const periciasResistencia = [["acrobacia", "Acrobacia"], ["animais", "Animais"], ["aptidao", "Aptidão"], ["atletismo", "Atletismo"],
+    ["bruxaria", "Bruxaria"], ["carisma", "Carisma"], ["crime", "Crime"], ["disciplina", "Disciplina"], ["enganacao", "Enganação"],
+    ["furtividade", "Furtividade"], ["inspecionar", "Inspecionar"], ["intimidar", "Intimidar"], ["intuicao", "Intuição"], ["luta", "Luta"],
+    ["medicina", "Medicina"], ["oficio", "Ofício"], ["percepcao", "Percepção"], ["pontaria", "Pontaria"],
+    ["sobrevivencia", "Sobrevivência"], ["vigor", "Vigor"]];
 
   function imagemValida(imagem) {
     if (imagem === undefined) return true;
@@ -112,6 +156,17 @@ const equipamentosFicha = (() => {
       : item.isDano !== undefined || item.isCura !== undefined || item.quantidadeDadosDano !== undefined;
   }
 
+  // Converte alcances antigos em texto (Curto, Médio...) para casas; sem equivalente devolve "".
+  function alcanceEmCasas(valor) {
+    if (typeof valor === "number") return valor;
+    const t = String(valor ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    if (/^\d+$/.test(t)) return Math.min(100, Number(t));
+    if (/corpo|toque|adjacente/.test(t)) return 1;
+    if (/pessoal|si mesmo/.test(t)) return 0;
+    const nome = ["curto", "medio", "longo"].find((n) => t.includes(n));
+    return nome ? { curto: 4, medio: 8, longo: 12 }[nome] : "";
+  }
+
   function valido(dados) {
     if (dados === undefined) return true;
     if (!dados || typeof dados !== "object" || Array.isArray(dados)) return false;
@@ -120,17 +175,22 @@ const equipamentosFicha = (() => {
     const texto = (valor) => valor === undefined || typeof valor === "string";
     const lista = (valor) => valor === undefined || (Array.isArray(valor) && valor.every((entrada) => typeof entrada === "string"));
     function formatoPublico(tipo, item) {
-      if (!["categoria", "pericia", "alcance", "duracao", "tipoDados", "tipoDadosCura"].every((campo) => texto(item[campo]))) return false;
+      if (!["categoria", "pericia", "duracao", "tipoDados", "tipoDadosCura"].every((campo) => texto(item[campo]))) return false;
+      // Alcance: texto (Curto, Médio...) ou número de casas de 0 a 100.
+      if (!texto(item.alcance) && !(Number.isSafeInteger(item.alcance) && item.alcance >= 0 && item.alcance <= 100)) return false;
       if (!["peso", "porcentagemRouboVida"].every((campo) => numero(item[campo]))) return false;
       if (!["reducaoDano", "custo", "quantidadeDadosDano", "quantidadeDadosCura", "bonusArmadura", "bonusDano", "bonusCura"]
         .every((campo) => numero(item[campo], true))) return false;
-      if (!["propriedades", "caracteristicas", "penalidades"].every((campo) => lista(item[campo]))) return false;
+      if (!["propriedades", "caracteristicas", "penalidades", "condicoesPassivas", "imunidades"].every((campo) => lista(item[campo]))) return false;
+      if (["condicoesPassivas", "imunidades"].some((campo) => (item[campo] || []).some((c) => !condicoes.some(([valor]) => valor && valor === c)))) return false;
       if (!["isDano", "isCura", "equipada", "persistente", "ativo"].every((campo) => item[campo] === undefined || typeof item[campo] === "boolean")) return false;
       if (tipo === "armas" && item.dano && typeof item.dano === "object"
         && (!texto(item.dano.dados) || !texto(item.dano.tipo) || !numero(item.dano.bonus, true))) return false;
+      if (item.condicao !== undefined && !condicoes.some(([valor]) => valor === item.condicao)) return false;
+      if (item.duracaoRodadas !== undefined && !(Number.isSafeInteger(item.duracaoRodadas) && item.duracaoRodadas >= 0 && item.duracaoRodadas <= 100)) return false;
+      if (item.resistencia && typeof item.resistencia === "object"
+        && (!["teste", "atributo", "pericia"].every((campo) => texto(item.resistencia[campo])) || !numero(item.resistencia.dificuldade, true))) return false;
       if (tipo === "rituais") {
-        if (item.resistencia && typeof item.resistencia === "object"
-          && (!texto(item.resistencia.teste) || !numero(item.resistencia.dificuldade, true))) return false;
         if (!["bonusPericia", "bonusAtributo"].every((campo) => item[campo] === undefined
           || (item[campo] && typeof item[campo] === "object" && !Array.isArray(item[campo])
             && texto(item[campo].nome) && numero(item[campo].bonus, true)))) return false;
@@ -153,7 +213,7 @@ const equipamentosFicha = (() => {
         && (item.dano === undefined || typeof item.dano === "string"
           || (tipo === "armas" && item.dano && typeof item.dano === "object" && !Array.isArray(item.dano)))
         && (item.resistencia === undefined || item.resistencia === null || typeof item.resistencia === "string"
-          || (tipo === "rituais" && typeof item.resistencia === "object" && !Array.isArray(item.resistencia)))
+          || ((tipo === "rituais" || tipo === "armas") && typeof item.resistencia === "object" && !Array.isArray(item.resistencia)))
         && (item.tipoEfeito === undefined || ["dano", "cura", "ambos", "nenhum", "somente-dano", "somente-cura"].includes(item.tipoEfeito))
         && [...nomes.filter((nome) => !["nome", "bonus", "dano", "resistencia"].includes(nome)), "descricao", "cura"]
           .every((nome) => item[nome] === undefined || typeof item[nome] === "string")))) return false;
@@ -260,8 +320,9 @@ const equipamentosFicha = (() => {
         temDano: Boolean(item.isDano), temCura: Boolean(item.isCura) };
     }
     if (tipo === "Arma" && item.dano && typeof item.dano === "object") {
-      return { dano: item.dano.dados || "", cura: "", bonusAtaque: 0,
-        bonusDano: numero(item.dano.bonus), bonusCura: 0, temDano: true, temCura: false };
+      const cura = expressao(true, item.quantidadeDadosCura, item.tipoDadosCura);
+      return { dano: item.dano.dados || "", cura, bonusAtaque: 0,
+        bonusDano: numero(item.dano.bonus), bonusCura: cura ? numero(item.bonusCura) : 0, temDano: true, temCura: Boolean(cura) };
     }
     if (tipo === "Arma") {
       return { dano: dadosCombinadosLegados(item), cura: "", bonusAtaque: numero(item.bonus),
@@ -281,17 +342,20 @@ const equipamentosFicha = (() => {
     incluir("Descrição", item.descricao);
     incluir("Categoria", item.categoria);
     incluir("Perícia", item.pericia);
-    incluir("Alcance", item.alcance);
+    incluir("Alcance", typeof item.alcance === "number" ? `${item.alcance} casa(s)` : item.alcance);
     if (item.dano && typeof item.dano === "object") incluir("Tipo de dano", item.dano.tipo);
     if (Array.isArray(item.propriedades) && item.propriedades.length) incluir("Propriedades", item.propriedades.join(", "));
     if (item.porcentagemRouboVida) incluir("Roubo de vida", `${item.porcentagemRouboVida}%`);
     incluir("Custo", item.custo);
     if (item.resistencia && typeof item.resistencia === "object") {
-      const { teste, dificuldade } = item.resistencia;
-      incluir("Resistência", [teste, dificuldade === undefined ? "" : `dificuldade ${dificuldade}`].filter(Boolean).join(" · "));
+      const { teste, atributo, pericia, dificuldade } = item.resistencia;
+      const nome = (lista, chave) => (lista.find(([c]) => c === chave) || [])[1] || chave;
+      const testes = [atributo ? nome(atributosResistencia, atributo) : "", pericia ? nome(periciasResistencia, pericia) : teste].filter(Boolean).join(" + ");
+      incluir("Resistência", [testes, dificuldade === undefined ? "" : `dificuldade ${dificuldade}`].filter(Boolean).join(" · "));
     } else incluir("Resistência", item.resistencia);
     incluir("Efeito", item.efeito);
     incluir("Duração", item.duracao);
+    if (item.duracaoRodadas) incluir("Duração do efeito", `${item.duracaoRodadas} rodada(s)`);
     if (item.persistente === true) incluir("Persistente", `${item.ativo === true ? "Ativo" : "Inativo"} (manter custa ${item.custo || 0} PD)`);
     incluir("Rodadas", item.rodadas);
     if (item.bonusArmadura) incluir("Bônus de armadura", item.bonusArmadura);
@@ -615,45 +679,63 @@ function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa
 
   // Ao acrescentar campos ao formato público, atualize modelo, camposNovos e a validação de equipamentosFicha.
   const modelos = {
-    armas: () => ({ nome: "", descricao: "", categoria: "", pericia: "", alcance: "",
-      dano: { dados: "", tipo: "", bonus: 0 }, propriedades: [], porcentagemRouboVida: 0, peso: 0, largura: 1, altura: 1 }),
-    rituais: () => ({ nome: "", custo: 0, resistencia: null, descricao: "", isDano: false, isCura: false,
+    armas: () => ({ nome: "", descricao: "", categoria: "", pericia: "", alcance: 1,
+      dano: { dados: "", tipo: "", bonus: 0 }, quantidadeDadosCura: 0, tipoDadosCura: "", bonusCura: 0, duracaoRodadas: 0, condicao: "",
+      resistencia: { atributo: "", pericia: "", dificuldade: 0 }, propriedades: [], porcentagemRouboVida: 0, peso: 0, largura: 1, altura: 1 }),
+    rituais: () => ({ nome: "", custo: 0, alcance: 1, duracaoRodadas: 0, condicao: "", resistencia: { atributo: "", pericia: "", dificuldade: 0 }, descricao: "", isDano: false, isCura: false,
       quantidadeDadosDano: 0, quantidadeDadosCura: 0, tipoDados: "", tipoDadosCura: "", bonusArmadura: 0, bonusDano: 0,
       bonusCura: 0, efeito: "", duracao: "", persistente: false, bonusPericia: { nome: "", bonus: 0 }, bonusAtributo: { nome: "", bonus: 0 } }),
     armaduras: () => ({ nome: "", descricao: "", categoria: "", slot: "tronco", categoriaPeso: "normal", bonusPericias: 0,
-      reducaoDano: 0, caracteristicas: [], penalidades: [], peso: 0, largura: 1, altura: 1 })
+      reducaoDano: 0, caracteristicas: [], penalidades: [], condicoesPassivas: [], imunidades: [], peso: 0, largura: 1, altura: 1 })
   };
   const camposNovos = {
     armas: [["nome", "Nome"], ["descricao", "Descrição", "texto"], ["categoria", "Categoria"], ["pericia", "Perícia"],
-      ["alcance", "Alcance"], ["dano.dados", "Dados de dano", "dados"], ["dano.tipo", "Tipo de dano"],
-      ["dano.bonus", "Bônus de dano", "numero"], ["propriedades", "Propriedades (uma por linha)", "lista"],
+      ["alcance", "Alcance em casas (0 a 100; 0 = só em si)", "alcance"], ["dano.dados", "Dados de dano", "dados"], ["dano.tipo", "Tipo de dano"],
+      ["dano.bonus", "Bônus de dano", "numero"],
+      ["quantidadeDadosCura", "Quantidade de dados de cura", "numero"], ["tipoDadosCura", "Tipo de dado de cura (ex.: d6)"], ["bonusCura", "Bônus de cura", "numero"],
+      ["duracaoRodadas", "Duração do efeito (rodadas; 0 = instantâneo)", "alcance"],
+      ["condicao", "Condição aplicada ao alvo", "condicao"],
+      ["resistencia.atributo", "Atributo do teste de resistência", "atributo"], ["resistencia.pericia", "Perícia do teste de resistência", "pericia"],
+      ["resistencia.dificuldade", "Dificuldade da resistência (0 = sem teste)", "numero"], ["propriedades", "Propriedades", "marcas"],
       ["porcentagemRouboVida", "Roubo de vida (%)", "numero"], ["peso", "Peso", "numero"],
       ["largura", "Largura (células)", "dimensao"], ["altura", "Altura (células)", "dimensao"]],
     rituais: [["nome", "Nome"], ["descricao", "Descrição", "texto"], ["custo", "Custo", "numero"],
-      ["resistencia.teste", "Teste de resistência"], ["resistencia.dificuldade", "Dificuldade da resistência", "numeroOpcional"],
+      ["alcance", "Alcance em casas (0 a 100; 0 = só em si)", "alcance"],
+      ["condicao", "Condição aplicada ao alvo", "condicao"],
+      ["resistencia.atributo", "Atributo do teste de resistência", "atributo"], ["resistencia.pericia", "Perícia do teste de resistência", "pericia"],
+      ["resistencia.dificuldade", "Dificuldade da resistência (0 = sem teste)", "numeroOpcional"],
       ["isDano", "Causa dano", "booleano"], ["isCura", "Causa cura", "booleano"],
       ["quantidadeDadosDano", "Quantidade de dados de dano", "numero"], ["quantidadeDadosCura", "Quantidade de dados de cura", "numero"],
       ["tipoDados", "Tipo de dado de dano (ex.: d8)"], ["tipoDadosCura", "Tipo de dado de cura (vazio usa o tipo de dano)"],
       ["bonusDano", "Bônus de dano", "numero"], ["bonusCura", "Bônus de cura", "numero"],
       ["bonusArmadura", "Bônus de armadura", "numero"], ["bonusPericia.nome", "Perícia beneficiada"],
       ["bonusPericia.bonus", "Bônus de perícia", "numero"], ["bonusAtributo.nome", "Atributo beneficiado"],
-      ["bonusAtributo.bonus", "Bônus de atributo", "numero"], ["efeito", "Efeito", "texto"], ["duracao", "Duração"],
+      ["bonusAtributo.bonus", "Bônus de atributo", "numero"], ["efeito", "Efeito", "texto"], ["duracao", "Duração (texto)"], ["duracaoRodadas", "Duração do efeito (rodadas; 0 = instantâneo)", "alcance"],
       ["persistente", "Persistente (manter exige gastar PD)", "booleano"]],
     armaduras: [["nome", "Nome"], ["descricao", "Descrição", "texto"], ["categoria", "Categoria"],
-      ["reducaoDano", "Redução de dano / Defesa", "numero"], ["caracteristicas", "Características (uma por linha)", "lista"],
-      ["penalidades", "Penalidades (uma por linha)", "lista"], ["peso", "Peso", "numero"],
+      ["reducaoDano", "Redução de dano / Defesa", "numero"], ["caracteristicas", "Características", "marcas"],
+      ["penalidades", "Penalidades (uma por linha)", "lista"],
+      ["condicoesPassivas", "Condições passivas no combate", "marcas"],
+      ["imunidades", "Imune a estas condições", "marcas"], ["peso", "Peso", "numero"],
       ["largura", "Largura (células)", "dimensao"], ["altura", "Altura (células)", "dimensao"]]
   };
   const novoFormato = equipamentosFicha.novoFormato;
 
   function atualizarDefesa() {
     const selecao = selecaoAtual();
+    const textoEfeitos = (dadosFicha, sel) => {
+      const pecas = Object.values(sel).filter((i) => i !== null && dadosFicha.armaduras?.[i]).map((i) => dadosFicha.armaduras[i]);
+      const juntar = (campo) => [...new Set(pecas.flatMap((peca) => peca[campo] || []))].join(", ");
+      const passivas = juntar("condicoesPassivas");
+      const imunes = juntar("imunidades");
+      return `${passivas ? ` · Passivas: ${passivas}` : ""}${imunes ? ` · Imune a: ${imunes}` : ""}`;
+    };
     const equipada = equipamentosFicha.temProtecao(selecao, colete);
     if (defesa.tagName === "INPUT") defesa.readOnly = equipada;
     if (equipamentosFicha.valido(dados)) {
       const resumo = equipamentosFicha.resumoArmaduras(dados, selecao, colete);
       if (equipada) defesa.value = resumo.reducaoDano;
-      resumoArmaduras.textContent = `RD total: ${resumo.reducaoDano} · Bônus: +${resumo.bonusPericias} Furt/Atl/Acr/Vig · Penalidade: -${resumo.passosPenalidade} passo(s)`;
+      resumoArmaduras.textContent = `RD total: ${resumo.reducaoDano} · Bônus: +${resumo.bonusPericias} Furt/Atl/Acr/Vig · Penalidade: -${resumo.passosPenalidade} passo(s)${textoEfeitos(dados, selecao)}`;
     } else {
       resumoArmaduras.textContent = "Corrija os dados inválidos da armadura para atualizar o resumo.";
     }
@@ -936,28 +1018,54 @@ function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa
           camposItem.append(criarCampoDadosDano(proxy, () => { definir(proxy.dano); atualizarResumo(); aoAlterar(); }));
           return;
         }
+        if (formato === "atributo" || formato === "pericia" || formato === "condicao") {
+          const rotulo = document.createElement("label");
+          rotulo.textContent = titulo;
+          const seletor = document.createElement("select");
+          const opcoes = formato === "atributo" ? atributosResistencia : formato === "condicao" ? condicoes.slice(1) : periciasResistencia;
+          seletor.append(new Option("Nenhum", ""), ...opcoes.map(([valor, nome]) => new Option(nome, valor)));
+          // Fichas antigas guardavam um único teste de resistência em texto.
+          const legado = partes[1] === "pericia" && !obter() ? String((item.resistencia || {}).teste || "") : "";
+          const normal = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+          seletor.value = obter() || (opcoes.find(([, nome]) => legado && normal(nome) === normal(legado)) || [""])[0];
+          seletor.addEventListener("change", () => { definir(seletor.value); atualizarResumo(); aoAlterar(); });
+          rotulo.append(seletor);
+          camposItem.append(rotulo);
+          return;
+        }
+        const catalogo = typeof propriedadesEquipamento !== "undefined" ? propriedadesEquipamento : null;
+        if (formato === "marcas" && catalogo) {
+          const grupo = catalogo.criarSeletor({ titulo, tabela: { propriedades: catalogo.arma, caracteristicas: catalogo.armadura }[caminho] || catalogo.condicoes, atuais: obter(),
+            aoAlterar: (valor) => { definir(valor); atualizarResumo(); aoAlterar(); } });
+          grupo.classList.add("campo-equipamento-amplo");
+          camposItem.append(grupo);
+          return;
+        }
         const label = document.createElement("label");
         label.textContent = titulo;
-        if (formato === "texto" || formato === "lista") label.className = "campo-equipamento-amplo";
-        const entrada = document.createElement(formato === "texto" || formato === "lista" ? "textarea" : "input");
+        if (formato === "texto" || formato === "lista" || formato === "marcas") label.className = "campo-equipamento-amplo";
+        const entrada = document.createElement(formato === "texto" || formato === "lista" || formato === "marcas" ? "textarea" : "input");
         if (formato === "booleano") {
           entrada.type = "checkbox";
           entrada.checked = Boolean(obter());
         } else {
-          if (formato === "numero" || formato === "numeroOpcional" || formato === "dimensao") {
+          if (formato === "numero" || formato === "numeroOpcional" || formato === "dimensao" || formato === "alcance") {
             entrada.type = "number";
             entrada.min = formato === "dimensao" ? "1" : "0";
-            if (caminho.startsWith("quantidadeDados") || caminho === "porcentagemRouboVida") entrada.max = "100";
+            if (formato === "alcance") entrada.max = "100";
+            if (caminho.startsWith("quantidadeDados") || caminho === "porcentagemRouboVida" || caminho === "resistencia.dificuldade") entrada.max = "100";
             entrada.step = caminho === "peso" ? "any" : "1";
-            entrada.required = formato !== "numeroOpcional";
+            entrada.required = formato !== "numeroOpcional" && formato !== "alcance";
           }
-          entrada.value = formato === "lista" && Array.isArray(obter()) ? obter().join("\n")
+          entrada.value = (formato === "lista" || formato === "marcas") && Array.isArray(obter()) ? obter().join("\n")
+            : formato === "alcance" ? alcanceEmCasas(obter())
             : (obter() === undefined || obter() === null ? (formato === "dimensao" || caminho === "peso" ? 1 : formato === "numero" ? 0 : "") : obter());
         }
         entrada.addEventListener("input", () => {
           let valor = entrada.value;
           if (formato === "booleano") valor = entrada.checked;
-          else if (formato === "lista") valor = entrada.value.split("\n").map((linha) => linha.trim()).filter(Boolean);
+          else if (formato === "lista" || formato === "marcas") valor = entrada.value.split("\n").map((linha) => linha.trim()).filter(Boolean);
+          else if (formato === "alcance") valor = entrada.value === "" ? (caminho === "duracaoRodadas" ? 0 : "") : Math.min(100, Math.max(0, Math.trunc(Number(entrada.value))));
           else if (formato === "numero" || formato === "numeroOpcional" || formato === "dimensao") valor = entrada.value === "" ? null : Number(entrada.value);
           if (formato === "numeroOpcional" && valor === null) {
             if (partes.length === 1) delete item[partes[0]];
@@ -1041,8 +1149,10 @@ function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa
 
     if (tipo === "rituais" && !novoFormato(tipo, item)) {
       criarCamposNovos([
-        ["descricao", "Descrição", "texto"], ["custo", "Custo", "numeroOpcional"],
-        ["resistencia.teste", "Teste de resistência"], ["resistencia.dificuldade", "Dificuldade da resistência", "numeroOpcional"],
+        ["descricao", "Descrição", "texto"], ["custo", "Custo", "numeroOpcional"], ["alcance", "Alcance em casas (0 a 100; 0 = só em si)", "alcance"],
+        ["condicao", "Condição aplicada ao alvo", "condicao"],
+        ["resistencia.atributo", "Atributo do teste de resistência", "atributo"], ["resistencia.pericia", "Perícia do teste de resistência", "pericia"],
+        ["resistencia.dificuldade", "Dificuldade da resistência (0 = sem teste)", "numeroOpcional"],
         ["bonusDano", "Bônus de dano", "numeroOpcional"], ["bonusCura", "Bônus de cura", "numeroOpcional"],
         ["bonusArmadura", "Bônus de armadura", "numeroOpcional"], ["bonusPericia.nome", "Perícia beneficiada"],
         ["bonusPericia.bonus", "Bônus de perícia", "numeroOpcional"], ["bonusAtributo.nome", "Atributo beneficiado"],
@@ -1210,13 +1320,17 @@ function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa
     selecionarArmadura(slot, seletor.value === "" ? null : Number(seletor.value));
   }));
 
+  // Fichas antigas passam a usar os nomes da lista de seleção.
+  const nomesAtuais = (item, campo, tipo) => typeof propriedadesEquipamento !== "undefined" && Array.isArray(item[campo])
+    ? { ...item, [campo]: propriedadesEquipamento.atualizarNomes(item[campo], tipo) } : item;
+
   function carregar(novos, coleteSalvo = null) {
     if (!equipamentosFicha.valido(novos)) throw new Error("Os equipamentos da ficha são inválidos.");
     dados = novos === undefined ? equipamentosFicha.vazio() : {
       ...novos,
-      armas: novos.armas.map(equipamentosFicha.unificarDados),
+      armas: novos.armas.map(equipamentosFicha.unificarDados).map((arma) => nomesAtuais(arma, "propriedades", "arma")),
       rituais: novos.rituais.map(equipamentosFicha.unificarDados),
-      armaduras: novos.armaduras.map(equipamentosFicha.unificarDados)
+      armaduras: novos.armaduras.map(equipamentosFicha.unificarDados).map((armadura) => nomesAtuais(armadura, "caracteristicas", "armadura"))
     };
     colete = coleteSalvo;
     status.textContent = "";

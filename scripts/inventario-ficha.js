@@ -33,10 +33,26 @@ const inventarioFicha = ((equipamentos) => {
       && equipamentos.imagemValida(item.imagem));
   }
 
+  // Um pergaminho guarda um ritual completo; usar ou aprender consome o pergaminho.
+  function pergaminhoValido(item) {
+    const { ritual, custoAprender, ...resto } = item;
+    if (custoAprender !== undefined && (!Number.isInteger(custoAprender) || custoAprender < 0)) return false;
+    if (typeof item.nome !== "string" || !item.nome.trim() || !ritual || typeof ritual !== "object" || Array.isArray(ritual)) return false;
+    try {
+      dimensoes(resto);
+      return typeof ritual.nome === "string" && ritual.nome.trim() !== ""
+        && equipamentos.valido({ ...equipamentos.vazio(), rituais: [ritual] });
+    } catch (erro) {
+      if (!(erro instanceof Error)) throw erro;
+      return false;
+    }
+  }
+
   function itemChaoValido(tipo, item) {
     if (tipo === "item") return itemCatalogoValido(item);
     if (!item || typeof item !== "object" || Array.isArray(item)) return false;
     try {
+      if (tipo === "pergaminho") return pergaminhoValido(item);
       if (tipo === "arma" || tipo === "armadura") {
         const grupo = tipo === "arma" ? "armas" : "armaduras";
         dimensoes(item);
@@ -110,7 +126,7 @@ const inventarioFicha = ((equipamentos) => {
           || !container.penalidades.every((valor) => typeof valor === "string")))))) return false;
     for (let i = 0; i < container.itens.length; i++) {
       const entrada = container.itens[i];
-      if (!entrada || typeof entrada !== "object" || !["item", "arma", "armadura", "mochila", "rig"].includes(entrada.tipo)
+      if (!entrada || typeof entrada !== "object" || !["item", "arma", "armadura", "mochila", "rig", "pergaminho"].includes(entrada.tipo)
         || !entrada.item || typeof entrada.item !== "object" || Array.isArray(entrada.item)
         || typeof entrada.item.nome !== "string" || !entrada.item.nome.trim()
         || (entrada.item.descricao !== undefined && typeof entrada.item.descricao !== "string")
@@ -119,7 +135,7 @@ const inventarioFicha = ((equipamentos) => {
         || typeof entrada.rotacao !== "boolean" || !inteiroPositivo(entrada.quantidade)
         || (entrada.quantidade > 1 && entrada.item.empilhavel !== true)
         || !permitido(tipo, entrada)
-        || (["mochila", "rig"].includes(entrada.tipo) && !itemChaoValido(entrada.tipo, entrada.item))) return false;
+        || (["mochila", "rig", "pergaminho"].includes(entrada.tipo) && !itemChaoValido(entrada.tipo, entrada.item))) return false;
       try {
         const normalizado = dimensoes(entrada.item);
         if (normalizado.largura !== entrada.item.largura || normalizado.altura !== entrada.item.altura
@@ -140,6 +156,18 @@ const inventarioFicha = ((equipamentos) => {
         && dados.recebimentosChao.every((id) => typeof id === "string"
           && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id))
         && new Set(dados.recebimentosChao).size === dados.recebimentosChao.length)));
+  }
+
+  // Itens empilháveis iguais (mesmo modelo) somam a quantidade em vez de ocupar outro espaço.
+  function indiceEmpilhavel(container, entrada) {
+    if (entrada.tipo !== "item" || entrada.item?.empilhavel !== true) return -1;
+    const modelo = JSON.stringify(dimensoes(entrada.item));
+    return container.itens.findIndex((outro) => outro.tipo === "item" && outro.item.empilhavel === true
+      && JSON.stringify(dimensoes(outro.item)) === modelo);
+  }
+
+  function empilhar(container, indice, quantidade) {
+    return { ...container, itens: container.itens.map((outro, i) => (i === indice ? { ...outro, quantidade: outro.quantidade + quantidade } : outro)) };
   }
 
   function receberDoChao(dados, entrada, tipoContainer = "mochila", posicao = null) {
@@ -164,7 +192,11 @@ const inventarioFicha = ((equipamentos) => {
 
     const quantidadeRecebida = Number.isSafeInteger(entrada.quantidade) && entrada.quantidade > 1 ? entrada.quantidade : 1;
     const item = { tipo, item: dimensoes(modelo), quantidade: quantidadeRecebida, x: 0, y: 0, rotacao: false };
-    
+    const existente = indiceEmpilhavel(container, item);
+    if (existente >= 0) {
+      return { ...dados, [tipoContainer]: empilhar(container, existente, quantidadeRecebida), recebimentosChao: [...(dados.recebimentosChao || []), entrada.id] };
+    }
+
     Object.assign(item, posicao || primeiraPosicao(container, item, [false, true]));
     return {
       ...dados, [tipoContainer]: adicionar(container, tipoContainer, item),
@@ -247,6 +279,9 @@ const inventarioFicha = ((equipamentos) => {
     if (!fonte?.equipado || !alvo?.equipado) throw new Error("Equipe o contêiner de origem e o de destino para transferir itens.");
     const entrada = fonte.itens[indice];
     if (!Number.isInteger(indice) || !entrada) throw new Error("Item não encontrado.");
+    const existente = indiceEmpilhavel(alvo, entrada);
+    const origemSem = { ...fonte, itens: fonte.itens.filter((_, i) => i !== indice) };
+    if (existente >= 0) return { ...dados, [origem]: origemSem, [destino]: empilhar(alvo, existente, entrada.quantidade) };
     const posicao = primeiraPosicao(alvo, entrada, [entrada.rotacao, !entrada.rotacao]);
     const atualizado = adicionar(alvo, destino, { ...entrada, ...posicao });
     return { ...dados, [origem]: { ...fonte, itens: fonte.itens.filter((_, i) => i !== indice) }, [destino]: atualizado };
@@ -407,6 +442,68 @@ const inventarioFicha = ((equipamentos) => {
     return { tipo, item: clone, ...(quantidade > 1 ? { quantidade } : {}) };
   }
 
+  function entradaPergaminho(dados, tipoContainer, indice) {
+    if (!valido(dados) || !["mochila", "rig", "bolsos"].includes(tipoContainer)) throw new Error("Contêiner inválido.");
+    const entrada = dados[tipoContainer]?.itens?.[indice];
+    if (!dados[tipoContainer]?.equipado || entrada?.tipo !== "pergaminho") throw new Error("Pergaminho não encontrado no contêiner equipado.");
+    return entrada;
+  }
+
+  function semEntrada(dados, tipoContainer, indice) {
+    const container = dados[tipoContainer];
+    return { ...dados, [tipoContainer]: { ...container, itens: container.itens.filter((_, i) => i !== indice) } };
+  }
+
+  // Usar: gasta o pergaminho e devolve o ritual para ser lançado agora.
+  function usarPergaminho(dados, tipoContainer, indice) {
+    const entrada = entradaPergaminho(dados, tipoContainer, indice);
+    return { inventario: semEntrada(dados, tipoContainer, indice), ritual: structuredClone(entrada.item.ritual) };
+  }
+
+  // Usar custa o custo normal do ritual; aprender custa 10 vezes, salvo redução vinda da análise do ritual.
+  function custoUsarPergaminho(ritual) { return Math.max(0, Number(ritual?.custo) || 0); }
+  // Análise abaixo de 12 abala a mente: cada PD de custo de uso do ritual rola 1d12 de dano de sanidade (PD).
+  const limiteAnalise = 12;
+  function sanidadeAnalise(ritual, totalInspecionar, aleatorio = Math.random) {
+    const quantidade = custoUsarPergaminho(ritual);
+    if (!Number.isFinite(totalInspecionar)) throw new Error("Total de Inspecionar inválido.");
+    if (totalInspecionar >= limiteAnalise || quantidade === 0) return { falhou: totalInspecionar < limiteAnalise, dados: [], dano: 0 };
+    const dados = Array.from({ length: quantidade }, () => 1 + Math.floor(aleatorio() * 12));
+    return { falhou: true, dados, dano: dados.reduce((soma, valor) => soma + valor, 0) };
+  }
+
+  // Custo de aprender vigente: o valor salvo no pergaminho pela última análise, ou o custo cheio.
+  function custoAprenderAtual(item) {
+    const cheio = custoUsarPergaminho(item.ritual) * 10;
+    return Number.isInteger(item.custoAprender) ? Math.min(cheio, item.custoAprender) : cheio;
+  }
+
+  // A análise grava o novo custo no pergaminho; novas análises reduzem a partir do valor salvo.
+  function analisarPergaminho(dados, tipoContainer, indice, totalInspecionar) {
+    const entrada = entradaPergaminho(dados, tipoContainer, indice);
+    if (!Number.isFinite(totalInspecionar)) throw new Error("Total de Inspecionar inválido.");
+    const piso = custoUsarPergaminho(entrada.item.ritual);
+    const custoAprender = Math.max(piso, custoAprenderAtual(entrada.item) - Math.max(0, Math.floor(totalInspecionar)));
+    const itens = dados[tipoContainer].itens.map((e, i) => (i === indice ? { ...e, item: { ...e.item, custoAprender } } : e));
+    return { inventario: { ...dados, [tipoContainer]: { ...dados[tipoContainer], itens } }, custoAprender };
+  }
+
+  // Cada ponto do total da rolagem de Inspecionar (Mente + perícia) tira 1 PD, sem ficar abaixo do custo de uso.
+  function custoAprenderPergaminho(ritual, totalInspecionar = 0) {
+    const uso = custoUsarPergaminho(ritual);
+    if (!Number.isFinite(totalInspecionar)) throw new Error("Total de Inspecionar inválido.");
+    return Math.max(uso, uso * 10 - Math.max(0, Math.floor(totalInspecionar)));
+  }
+
+  // Aprender: gasta o pergaminho e acrescenta o ritual à ficha, sem repetir um ritual já conhecido.
+  function aprenderPergaminho(dados, equipamentosAtivos, tipoContainer, indice) {
+    const entrada = entradaPergaminho(dados, tipoContainer, indice);
+    const ritual = structuredClone(entrada.item.ritual);
+    const conhecidos = equipamentosAtivos?.rituais || [];
+    if (conhecidos.some((r) => r.nome === ritual.nome)) throw new Error(`Este personagem já conhece o ritual ${ritual.nome}.`);
+    return { inventario: semEntrada(dados, tipoContainer, indice), equipamentos: { ...equipamentosAtivos, rituais: [...conhecidos, ritual] }, ritual };
+  }
+
   function removerContainer(dados, tipo) {
     if (!valido(dados) || !["mochila", "rig"].includes(tipo)) throw new Error("Contêiner inválido.");
     return { ...dados, [tipo]: null };
@@ -474,7 +571,7 @@ const inventarioFicha = ((equipamentos) => {
   return {
     vazio, bolsosVazios, dimensoes, itemCatalogoValido, itemChaoValido, cabe, primeiraPosicao, permitido, valido, adicionar, mover, transferir, trocarModelo, resumoContainer,
     guardarEquipamento, equiparDaMochila, receberDoChao, equiparDoChao, visivelNoChao, carga, dadoComPenalidade, bonusArmadura,
-    prepararParaChao, removerContainer, equiparEquipamentoDoChao,
+    prepararParaChao, removerContainer, equiparEquipamentoDoChao, usarPergaminho, aprenderPergaminho, pergaminhoValido, custoUsarPergaminho, custoAprenderPergaminho, custoAprenderAtual, analisarPergaminho, sanidadeAnalise, limiteAnalise,
   };
 })(typeof module !== "undefined" && module.exports ? require("./equipamentos-ficha.js") : equipamentosFicha);
 

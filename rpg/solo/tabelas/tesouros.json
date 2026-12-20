@@ -1,0 +1,28 @@
+{
+  "id": "tesouros",
+  "nome": "Achados e tesouros",
+  "uso": "Role ao vasculhar ruínas, cofres, estações recuperadas ou corpos.",
+  "dado": "d20",
+  "entradas": [
+    "Cofre Massif lacrado, ainda funcional; precisa de código ou força para abrir.",
+    "Registro de dados da antiga Terra com um fragmento de história.",
+    "Frasco de extrato de Yartsa Gunbu; cura ou alivia uma mutação inoportuna.",
+    "Peça de mecha em bom estado, útil para reparos.",
+    "Mapa parcial de uma localização ainda não visitada.",
+    "Diário de alguém que morreu aqui; traz uma pista ou um aviso.",
+    "Kit médico de campo com poucos usos.",
+    "Objeto estranho que reage quando uma NHP está por perto.",
+    "Munição ou energia suficiente para um combate.",
+    "Semente viva de uma construção da rede YU-YALA.",
+    "Moeda ou ficha de crédito dos Barônios da Malha Verde.",
+    "Transmissor antigo que ainda recebe ruídos de vozes distantes.",
+    "Amostra genética com marcador de mutação já gravada.",
+    "Item ritual deixado por um servo de NHP.",
+    "Equipamento sofisticado, mas marcado por um dono que pode reclamá-lo.",
+    "Estoque de comida e água para alguns dias.",
+    "Documento oficial que abre portas em um órgão da União.",
+    "Fragmento de código de uma NHP selvagem, perigoso de manter.",
+    "Relíquia de grande valor, procurada por várias facções.",
+    "Nada além de poeira; mas há uma marca escondida que leva a outro lugar."
+  ]
+}

@@ -24,5 +24,6 @@
   "bonusArmadura": 0,
   "bonusCura": 0,
   "persistente": false,
-  "custo": 6
+  "custo": 6,
+  "condicao": "em chamas"
 }

@@ -1,0 +1,28 @@
+{
+  "id": "locais",
+  "nome": "Locais",
+  "uso": "Role para descobrir onde a cena acontece ou o que há no próximo lugar.",
+  "dado": "d20",
+  "entradas": [
+    "Selva vermelha densa, com raízes gigantes de Yekïti'báçu.",
+    "Uma clareira de esporos luminosos onde o ar parece vivo.",
+    "Uma cidade de arquitetura viva que respira e muda de forma.",
+    "Uma estação espacial recuperada, parcialmente reativada.",
+    "Ruínas de uma colônia da Velha Humanidade.",
+    "Um posto de resistência da Voz da Terra Que Canta, camuflado na vegetação.",
+    "Uma base ou posto da UNICOM com drones orbitais acima.",
+    "Um mercado dos Barônios da Malha Verde, nas margens da flora comercial.",
+    "Um acampamento dos Nômades da Nuvem de Sangue, cheio de mechas reciclados.",
+    "Um laboratório de cirurgia e tratamento de mutações.",
+    "Uma estação ou instalação com marcas de uma NHP selvagem.",
+    "Um local do mundo dos sonhos: o espaço físico e o metafísico se sobrepõem.",
+    "Um rio ou lago de águas escuras, território de mechas aquáticos.",
+    "Uma encosta de silício e rocha, castigada pelo ciclo geológico.",
+    "Um ancoradouro ou estaleiro de naves com poucas luzes.",
+    "Um cofre Massif escondido em ruínas ou numa estação recuperada.",
+    "Uma estufa gigante onde as árvores e o fungo são cultivados e estudados.",
+    "Uma aldeia pequena, onde todos se conhecem e o mundo parece lento.",
+    "Um posto avançado da Marinha da União ou do Departamento de Justiça e Direitos Humanos.",
+    "Um terreno de zona sem comunicação, onde nada chega de fora do planeta."
+  ]
+}

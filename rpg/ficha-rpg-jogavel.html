@@ -7,7 +7,7 @@
   <link rel="icon" type="image/svg+xml" href="../favicons/rpg/favicon.svg">
   <title>Ficha de Personagem Jogável | RPG</title>
   <link rel="stylesheet" href="../css/styles.css?v=23">
-  <link rel="stylesheet" href="../css/ficha-rpg.css?v=139">
+  <link rel="stylesheet" href="../css/ficha-rpg.css?v=141">
   <link rel="stylesheet" href="../css/assimilacoes.css?v=13">
   <link rel="stylesheet" href="../css/inventario-ficha.css?v=27">
   <link rel="manifest" href="../manifest.webmanifest">
@@ -284,15 +284,18 @@
   <script src="../scripts/furtividade-guardados.js?v=7"></script>
   <script src="../scripts/assimilacoes-catalogo.js?v=9"></script>
   <script src="../scripts/assimilacoes-arte.js?v=6"></script>
-  <script src="../scripts/assimilacoes-ficha.js?v=17"></script>
-  <script src="../scripts/equipamentos-ficha.js?v=34"></script>
-  <script src="../scripts/inventario-ficha.js?v=20"></script>
-  <script src="../scripts/interface-inventario.js?v=28"></script>
-  <script src="../scripts/progressao-ficha.js?v=32"></script>
+  <script src="../scripts/assimilacoes-ficha.js?v=18"></script>
+  <script src="../scripts/equipamentos-ficha.js?v=50"></script>
+  <script src="../scripts/inventario-ficha.js?v=23"></script>
+  <script src="../scripts/interface-inventario.js?v=32"></script>
+  <script src="../scripts/progressao-ficha.js?v=33"></script>
   <script src="../scripts/progressao-classes.js?v=20"></script>
+  <script src="../scripts/rolagem-pura.js?v=1"></script>
+  <script src="../scripts/propriedades-equipamento.js?v=4"></script>
+  <script src="../scripts/simulacao-combate.js?v=15"></script>
   <script src="../scripts/repositorio-fichas.js?v=12"></script>
   <script src="../scripts/marcador-github.js?v=4"></script>
-  <script src="../scripts/sincronizacao-fichas.js?v=32"></script>
+  <script src="../scripts/sincronizacao-fichas.js?v=33"></script>
   <script src="../scripts/chao-ficha.js?v=11"></script>
   <script src="../scripts/interface-sincronizacao.js?v=11"></script>
   <script>
@@ -612,6 +615,7 @@
     const chaveBanco = idLocal || `remoto:${fichaNPC ? "npc:" : ""}${arquivoPersonagem}`;
     let retratoBase64 = null;
     let origemRepositorio = null;
+    let origemSolo = null;
     let verificacaoNivel = 0;
     let temporizadorSalvamento;
     let filaSalvamento = Promise.resolve();
@@ -824,7 +828,8 @@
         assimilacoes: assimilacoes.coletar(),
         retrato: retratoBase64,
         fundo: fundo.obter(),
-        origemRepositorio
+        origemRepositorio,
+        ...(origemSolo ? { origemSolo } : {})
       };
     }
 
@@ -855,6 +860,7 @@
       if (!equipamentosFicha.compativeisColete(dados.inventario?.rig, dados.equipamentos?.armaduraEquipada)) return false;
       try { inventarioFicha.carga(dados.inventario, dados.equipamentos); } catch { return false; }
       if (dados.origemRepositorio != null && !repositorioFichas.origemValida(dados.origemRepositorio)) return false;
+      if (dados.origemSolo != null && !(ehObjeto(dados.origemSolo) && typeof dados.origemSolo.id === "string")) return false;
 
       const identificacaoValida = ["nome", "nivel", "classe", "subclasse"].every((campo) => {
         return typeof dados.identificacao[campo] === "string";
@@ -919,6 +925,7 @@
       verificacaoNivel += 1;
       avisoNivelRepositorio.hidden = true;
       origemRepositorio = dados.origemRepositorio || null;
+      origemSolo = dados.origemSolo || null;
       nomePersonagem.textContent = dados.identificacao.nome;
       nivelPersonagem.value = dados.identificacao.nivel;
       classePersonagem.value = dados.identificacao.classe;
@@ -1343,7 +1350,26 @@
       aoAlterar: agendarSalvamentoFicha,
       identidadeChao: () => chaoFicha.identidade(chaveBanco, nomePersonagem.textContent, localStorage, retratoBase64),
       origemChao: () => origemRepositorio,
-      salvarAgora: salvarDadosFicha
+      salvarAgora: salvarDadosFicha,
+      pergaminhos: {
+        determinacao: () => Number(formFicha.elements["determinacao-atual"].value) || 0,
+        gastarDeterminacao: (custo) => {
+          const campo = formFicha.elements["determinacao-atual"];
+          campo.value = String(Math.max(0, (Number(campo.value) || 0) - custo));
+          campo.dispatchEvent(new Event("input", { bubbles: true }));
+        },
+        perderDeterminacao: (dano) => {
+          const campo = formFicha.elements["determinacao-atual"];
+          campo.value = String(Math.max(0, (Number(campo.value) || 0) - dano));
+          campo.dispatchEvent(new Event("input", { bubbles: true }));
+        },
+        rolarInspecionar: () => {
+          const resolucao = simulacaoCombate.resolver({ nome: nomePersonagem.textContent, tipo: "Personagem", dados: coletarDadosFicha() },
+            { tipo: "Teste", atributo: "mente", pericia: "inspecionar", dano: "", bonusDano: 0, cura: "", bonusCura: 0, ataque: false });
+          const dadosRolados = resolucao.dados.map((d) => `d${d.lados}:${d.valor}`).join(" ");
+          return { total: resolucao.teste.total, texto: `Mente + Inspecionar (${dadosRolados}) = ${resolucao.teste.total}` };
+        }
+      }
     });
     const progressao = criarInterfaceProgressao({
       formulario: formFicha,

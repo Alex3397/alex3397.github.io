@@ -1,0 +1,28 @@
+{
+  "id": "reviravoltas",
+  "nome": "Reviravoltas",
+  "uso": "Role quando o oráculo responder “mas…” ou quando a história precisar de um novo ângulo.",
+  "dado": "d20",
+  "entradas": [
+    "O aliado tinha outros planos.",
+    "O inimigo na verdade é controlado por uma NHP.",
+    "O objetivo mudou de lugar ou de dono.",
+    "Algo que o personagem fez antes volta com consequências.",
+    "Uma facção rival chega antes e muda o cenário.",
+    "O ambiente reage: o planeta ou a rede YU-YALA se manifesta.",
+    "Uma mutação do personagem se ativa no pior momento.",
+    "A informação recebida estava errada ou incompleta.",
+    "A solução tem um custo: perda de algo ou alguém.",
+    "O que parecia ameaça era um pedido de ajuda.",
+    "Um NPC desconhecido sabe mais do que diz.",
+    "O local não é o que parecia: está mais perto do mundo dos sonhos.",
+    "Um objeto importante está danificado ou foi trocado.",
+    "O tempo está acabando: uma contagem regressiva começa.",
+    "Dois inimigos se enfrentam e o personagem fica no meio.",
+    "O personagem descobre que também foi manipulado.",
+    "Um aviso de Monista-1 muda a prioridade da missão.",
+    "Quem pedia ajuda era uma armadilha.",
+    "O fungo tem um efeito imprevisto.",
+    "Alguém do passado do personagem reaparece."
+  ]
+}

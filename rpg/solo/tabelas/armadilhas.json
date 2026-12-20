@@ -1,0 +1,20 @@
+{
+  "id": "armadilhas",
+  "nome": "Armadilhas",
+  "uso": "Role quando uma sala tiver armadilha. Sugestão: Percepção para notar e Reflexos, Acrobacia ou Vigor para resistir.",
+  "dado": "d12",
+  "entradas": [
+    "Esporos hipnóticos de um fungo que faz ver quem já morreu.",
+    "Piso falso sobre um poço de espinhos ou de raízes famintas.",
+    "Fio de energia que dispara o alarme e chama quem estiver por perto.",
+    "Porta que tranca atrás e libera gás enquanto a sala se enche.",
+    "Painel elétrico exposto que descarrega em quem o toca.",
+    "Raízes vivas que agarram quem pisa no centro da sala.",
+    "Névoa corrosiva que consome equipamento aos poucos.",
+    "Gravidade invertida por alguns segundos em parte da sala.",
+    "Cofre Massif ligado a um contrapeso: abrir sem o código aciona a armadilha.",
+    "Voz gravada pedindo ajuda para atrair o grupo a um beco sem saída.",
+    "Eco da mente: ouvir o próprio nome faz perder o rumo por um instante.",
+    "Cápsula de criogenia que abre quando alguém se aproxima e solta o que dormia."
+  ]
+}

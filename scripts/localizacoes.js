@@ -87,7 +87,7 @@ const localizacoes = (() => {
 
 if (typeof module !== "undefined" && module.exports) module.exports = localizacoes;
 
-if (typeof document !== "undefined") {
+if (typeof document !== "undefined" && document.querySelector("#imagem-cenario")) {
   const imagem = document.querySelector("#imagem-cenario");
   const aviso = document.querySelector("#aviso-localizacoes");
   const nome = document.querySelector("#nome-cenario");

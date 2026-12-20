@@ -1,0 +1,28 @@
+{
+  "id": "clima",
+  "nome": "Clima e ambiente",
+  "uso": "Role no início de uma cena ao ar livre ou quando o ambiente puder mudar.",
+  "dado": "d20",
+  "entradas": [
+    "Céu limpo; as luas de Abya Yala iluminam tudo com nitidez.",
+    "Névoa densa de esporos de Yartsa Gunbu; a visibilidade cai e os sonhos ficam próximos.",
+    "Chuva morna e constante; o solo vira lama e os rastros ficam fáceis de seguir.",
+    "Tempestade elétrica; equipamentos e transmissões falham.",
+    "Vento forte carregando poeira e sementes; ouvir fica difícil.",
+    "Calor úmido sufocante; esforço físico cansa mais rápido.",
+    "Frio cortante; superfícies cobertas de geada viva.",
+    "Silêncio anormal; nenhum animal ou inseto se manifesta.",
+    "Aurora sobre o horizonte, sinal de atividade metafísica intensa.",
+    "Chuva de esporos luminosos; tudo brilha em azul e verde.",
+    "Neblina fria que sussurra palavras quase compreensíveis.",
+    "Sol forte; a luz queima a pele e reflete nas construções.",
+    "Escuridão incomum; a luz parece ser absorvida.",
+    "O solo treme levemente; a rede YU-YALA se reorganiza abaixo.",
+    "Ar parado e pesado; a sensação de estar sendo observado cresce.",
+    "Brisa suave com cheiro de terra molhada; tudo parece calmo demais.",
+    "Chuva ácida leve que corrói metal e cobre aos poucos.",
+    "Nuvens baixas em formas que lembram rostos ou criaturas.",
+    "Pulso do MONISTA-1: o ar vibra e todos recebem um aviso silencioso.",
+    "Clima instável: role de novo duas vezes e combine os resultados."
+  ]
+}

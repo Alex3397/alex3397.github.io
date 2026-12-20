@@ -80,7 +80,9 @@
         "duracao": "3 turnos",
         "resistencia": {
           "teste": "Físico + vigor ou acrobacia",
-          "dificuldade": 16
+          "dificuldade": 16,
+          "atributo": "fisico",
+          "pericia": "acrobacia"
         },
         "bonusPericia": {
           "nome": "Bruxaria",
@@ -95,7 +97,10 @@
         "bonusArmadura": 0,
         "bonusCura": 0,
         "persistente": false,
-        "custo": 0
+        "custo": 0,
+        "alcance": 4,
+        "duracaoRodadas": 3,
+        "condicao": "em chamas"
       },
       "nome": "Golpe Incandescente",
       "descricao": "Faz suas tatuagens brilharem e transfere o calor para o fio da espada em um corte devastador."
@@ -117,7 +122,9 @@
         "duracao": "A cena.",
         "resistencia": {
           "teste": "",
-          "dificuldade": 0
+          "dificuldade": 0,
+          "atributo": "",
+          "pericia": ""
         },
         "bonusPericia": {
           "nome": "Bruxaria",
@@ -128,7 +135,9 @@
           "bonus": 4
         },
         "persistente": true,
-        "custo": 0
+        "custo": 0,
+        "alcance": 4,
+        "duracaoRodadas": 0
       },
       "nome": "Despertar Carmesim",
       "descricao": "Ativa os símbolos arcanos gravados na pele dos braços e pernas, aumentando a velocidade e o poder físico."
@@ -142,7 +151,9 @@
         "duracao": "A cena",
         "resistencia": {
           "teste": "Bruxaria e Disciplina",
-          "dificuldade": 25
+          "dificuldade": 25,
+          "atributo": "",
+          "pericia": "bruxaria"
         },
         "bonusPericia": {
           "nome": "Bruxaria",
@@ -161,7 +172,9 @@
         "bonusDano": 0,
         "bonusCura": 0,
         "persistente": true,
-        "custo": 0
+        "custo": 0,
+        "alcance": 0,
+        "duracaoRodadas": 0
       },
       "nome": "Imagem de Ifrit",
       "descricao": "Você rompe os selos de suas tatuagens, liberando uma tempestade de brasas e fumaça que molda uma cópia física e autônoma idêntica a você."
@@ -191,11 +204,15 @@
         "tipoDados": "",
         "resistencia": {
           "teste": "",
-          "dificuldade": 0
+          "dificuldade": 0,
+          "atributo": "",
+          "pericia": ""
         },
         "persistente": true,
         "custo": 0,
-        "tipoDadosCura": ""
+        "tipoDadosCura": "",
+        "alcance": 0,
+        "duracaoRodadas": 0
       },
       "nome": "Passo das brumas",
       "descricao": "Fundes-te com a névoa e as sombras das tuas tatuagens para surgir de surpresa noutro ponto da cena, ideal para reposicionar-te, escapar a cercos ou preparar o próximo golpe."
@@ -208,7 +225,7 @@
         "descricao": "Uma lâmina curva pesada e ornamentada, com um núcleo incandescente que canaliza o calor e a energia das tatuagens do portador.",
         "categoria": "Canalizadora",
         "pericia": "Luta",
-        "alcance": "Corpo a corpo",
+        "alcance": 1,
         "dano": {
           "dados": "1d10 + 1d10",
           "tipo": "Cortante",
@@ -230,7 +247,7 @@
         "descricao": "Lâmina forjada com a força ardente do sol e gravada com runas solares. Canaliza o calor e a energia interior de Kaelen Al-Zahir, ressoando com as suas marcas e potenciando os seus ataques mais ferozes.",
         "categoria": "Canalizadora",
         "pericia": "Luta",
-        "alcance": "Corpo a corpo",
+        "alcance": 1,
         "dano": {
           "dados": "1d20 + 1d20 + 1d20 + 1d20 + 1d20 + 1d20",
           "tipo": "Cortante",
@@ -256,7 +273,9 @@
         "custo": 5,
         "resistencia": {
           "teste": "Vigor",
-          "dificuldade": 25
+          "dificuldade": 25,
+          "atributo": "mente",
+          "pericia": "vigor"
         },
         "descricao": "Você toca o solo ou projeta uma runa incandescente de suas tatuagens na direção de um inimigo. Correntes feitas de fumaça densa e brasas ardentes emergem do chão, enrolando-se nos membros do alvo para prender seus movimentos e queimar sua pele caso ele tente escapar.",
         "isDano": true,
@@ -277,7 +296,10 @@
         "bonusAtributo": {
           "nome": "Mente",
           "bonus": 4
-        }
+        },
+        "alcance": 4,
+        "duracaoRodadas": 0,
+        "condicao": "imobilizado"
       }
     ],
     "armaduras": [

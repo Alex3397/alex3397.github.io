@@ -281,6 +281,8 @@ test("aceita formato público e calcula dados e bônus independentes", () => {
   const armadura = { nome: "Couro", equipada: false, reducaoDano: 2, caracteristicas: ["Flexível"], penalidades: [], peso: 4, preco: 25 };
   const ficha = { ...equipamentos.vazio(), armas: [arma], rituais: [ritual], armaduras: [armadura], armaduraEquipada: 0 };
   assert.equal(equipamentos.valido(ficha), true);
+  assert.equal(equipamentos.valido({ ...ficha, rituais: [{ ...ritual, alcance: 100 }] }), true);
+  assert.equal(equipamentos.valido({ ...ficha, rituais: [{ ...ritual, alcance: 101 }] }), false);
   assert.deepEqual(equipamentos.unificarDados(ficha), ficha);
   assert.deepEqual(equipamentos.dadosRolagem(arma, "Arma"), {
     dano: "1d6", cura: "", bonusAtaque: 0, bonusDano: 3, bonusCura: 0, temDano: true, temCura: false

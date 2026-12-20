@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Modo solo</title>
+  <link rel="icon" type="image/svg+xml" href="../favicons/rpg/favicon.svg">
+  <link rel="stylesheet" href="../css/ficha-rpg.css?v=141">
+  <link rel="stylesheet" href="../css/assimilacoes.css?v=13">
+  <link rel="stylesheet" href="../css/inventario-ficha.css?v=27">
+  <link rel="stylesheet" href="../css/solo.css?v=14">
+</head>
+<body class="pagina-solo">
+  <main class="solo-conteudo">
+    <a class="solo-voltar" href="menu-ficha.html">← Voltar ao menu</a>
+    <header class="solo-cabecalho">
+      <p class="solo-etiqueta">Jogue sem mestre · Offline</p>
+      <h1>Modo solo</h1>
+      <p>Faça perguntas ao oráculo, role tabelas e registre a história. Veja o <a href="../GUIA-SOLO.md">guia</a>.</p>
+    </header>
+    <p id="status-solo" role="status" aria-live="polite"></p>
+    <div class="solo-grade">
+      <section class="solo-painel" aria-labelledby="t-aventura">
+        <h2 id="t-aventura">Aventura</h2>
+        <label for="titulo">Título</label>
+        <input id="titulo" maxlength="120">
+        <label for="objetivo">Objetivo (uma frase)</label>
+        <input id="objetivo" maxlength="240">
+        <label for="local">Local atual (o chão pertence ao local)</label>
+        <input id="local" maxlength="120" list="locais-conhecidos">
+        <datalist id="locais-conhecidos"></datalist>
+        <label for="cenario">Cenário (imagem de Localizações)</label>
+        <select id="cenario"><option value="">Nenhum</option></select>
+        <img id="cenario-imagem" class="solo-cenario" alt="" hidden>
+        <p class="solo-linha">Cena <strong id="cena">1</strong> · Fator de Caos <strong id="caos">5</strong></p>
+        <button id="testar-caos" type="button">Testar caos manualmente</button>
+        <div class="solo-linha">
+          <button id="controle-sim" type="button">Fim de cena: mantive o controle (testa o caos da próxima)</button>
+          <button id="controle-nao" type="button">Fim de cena: perdi o controle</button>
+        </div>
+      </section>
+
+      <section class="solo-painel" aria-labelledby="t-descanso">
+        <h2 id="t-descanso">Descanso e downtime</h2>
+        <p>Recupera PV e PD da ficha e registra no diário. Curto: 10% em 1 h. Longo: 50% em 8 h. Completo (lugar seguro): 100% em 3 dias. Curto e longo podem ser interrompidos pelo Fator de Caos; longo e completo encerram habilidades mantidas.</p>
+        <div class="solo-linha">
+          <button id="descanso-curto" type="button" disabled>Descanso curto</button>
+          <button id="descanso-longo" type="button" disabled>Descanso longo</button>
+          <button id="descanso-completo" type="button" disabled>Descanso completo</button>
+        </div>
+        <button id="fim-sessao" type="button">Encerrar sessão (resumo no diário)</button>
+        <p id="tempo-jogo" class="solo-resultado" aria-live="polite"></p>
+      </section>
+
+      <section class="solo-painel" aria-labelledby="t-oraculo">
+        <h2 id="t-oraculo">Oráculo</h2>
+        <label for="chance">Chance de “sim”</label>
+        <select id="chance"></select>
+        <label for="pergunta">Pergunta (opcional)</label>
+        <input id="pergunta" maxlength="200">
+        <button id="perguntar" class="principal" type="button">Perguntar</button>
+        <p id="resposta-oraculo" class="solo-resultado" aria-live="polite"></p>
+      </section>
+
+      <section class="solo-painel" aria-labelledby="t-tabelas">
+        <h2 id="t-tabelas">Tabelas</h2>
+        <label for="tabela">Tabela</label>
+        <select id="tabela"></select>
+        <p id="uso-tabela"></p>
+        <button id="rolar-tabela" class="principal" type="button">Rolar</button>
+        <p id="resultado-tabela" class="solo-resultado" aria-live="polite"></p>
+      </section>
+
+      <section class="solo-painel" aria-labelledby="t-personagem">
+        <h2 id="t-personagem">Personagem</h2>
+        <label for="ficha">Ficha</label>
+        <select id="ficha"><option value="">Carregando fichas...</option></select>
+        <p id="resumo-personagem"></p>
+        <div id="recursos" class="solo-linha" hidden>
+          <label for="vida">PV</label>
+          <input id="vida" type="number" min="0">
+          <label for="determinacao">PD</label>
+          <input id="determinacao" type="number" min="0">
+        </div>
+        <button id="subir-nivel" type="button" disabled>Subir de nível</button>
+        <div id="assimilacao-solo" hidden>
+          <button id="abrir-assimilacoes" type="button">Assimilações</button>
+          <input id="assimilacao-pd" type="hidden"><input id="assimilacao-pd-max" type="hidden">
+          <p id="resumo-assimilacoes"></p>
+        </div>
+        <p class="solo-nota">As alterações (PV, PD, cartas de Assimilação e habilidades ativas) são gravadas na ficha. Fichas do repositório viram uma cópia local.</p>
+      </section>
+
+      <section class="solo-painel" aria-labelledby="t-pericia">
+        <h2 id="t-pericia">Teste da ficha</h2>
+        <label for="atributo">Atributo</label>
+        <select id="atributo"><option value="">Nenhum</option><option value="fisico">Físico</option><option value="mente">Mente</option><option value="emocao">Emoção</option></select>
+        <label for="pericia">Perícia</label>
+        <select id="pericia" disabled></select>
+        <label for="dificuldade">Dificuldade (opcional)</label>
+        <input id="dificuldade" type="number" min="0" max="99">
+        <button id="testar" class="principal" type="button" disabled>Testar</button>
+        <p id="resultado-teste" class="solo-resultado" aria-live="polite"></p>
+      </section>
+
+      <section class="solo-painel" aria-labelledby="t-dados">
+        <h2 id="t-dados">Dados extras e Furtividade</h2>
+        <label for="ajuste-dados">Vantagem (+) / desvantagem (−) nos dados</label>
+        <input id="ajuste-dados" type="number" min="-10" max="20" value="0">
+        <label class="solo-marca"><input id="dado-3d" type="checkbox" checked> Animar dados 3D</label>
+        <p id="furtividade-guardada"></p>
+        <button id="guardar-furtividade" type="button" disabled>Rolar e guardar Furtividade</button>
+        <button id="descartar-furtividade" type="button" disabled>Descartar guardados</button>
+      </section>
+
+      <section class="solo-painel" id="painel-sem-controle" aria-labelledby="t-controle" hidden>
+        <h2 id="t-controle">Sem sanidade</h2>
+        <p>Com 0 de sanidade o personagem não age por conta própria. Role uma ação aleatória; para retomar o controle (1 de sanidade), teste Mente ou Emoção com Disciplina contra a dificuldade 14.</p>
+        <button id="acao-descontrole" type="button" disabled>Ação aleatória</button>
+        <label for="atributo-controle">Atributo do teste de controle</label>
+        <select id="atributo-controle"><option value="mente">Mente</option><option value="emocao">Emoção</option></select>
+        <button id="recuperar-controle" class="principal" type="button" disabled>Retomar o controle</button>
+        <p id="resultado-controle" class="solo-resultado" aria-live="polite"></p>
+      </section>
+
+      <section class="solo-painel" aria-labelledby="t-acao">
+        <h2 id="t-acao">Ataques, armas e poderes</h2>
+        <label for="acao">Ação</label>
+        <select id="acao" disabled></select>
+        <p id="descricao-acao"></p>
+        <label class="solo-marca"><input id="gastar-pd" type="checkbox" checked> Gastar PD ao usar</label>
+        <button id="usar-acao" class="principal" type="button" disabled>Usar</button>
+        <p id="resultado-acao" class="solo-resultado" aria-live="polite"></p>
+        <button id="aplicar-cura" type="button" hidden>Aplicar cura em mim</button>
+      </section>
+
+      <section class="solo-painel solo-largo" id="painel-mapa" aria-labelledby="t-mapa">
+        <h2 id="t-mapa">Mapa de exploração</h2>
+        <p>Toque num hexágono para mover o personagem (★). Os rituais lançados fora do combate desenham o seu círculo no chão onde você está; os de cena ou combate somem no fim da cena.</p>
+        <div id="mapa-grade" class="combate-grade" role="group" aria-label="Mapa hexagonal de exploração"></div>
+        <p id="mapa-info" class="solo-resultado" aria-live="polite"></p>
+      </section>
+
+      <section class="solo-painel solo-largo" id="painel-combate" aria-labelledby="t-combate">
+        <h2 id="t-combate">Combate</h2>
+        <p>Rodadas por iniciativa (teste de Emoção e Aptidão) numa grade hexagonal. No seu turno, toque num hexágono para mover (até 6) ou numa criatura para agir, e confirme. O alcance vem da arma ou do ritual; criaturas e NPCs jogam sozinhos. Valores para playtest.</p>
+        <p id="combate-aviso" class="solo-resultado" role="alert"></p>
+        <div id="combate-preparo">
+          <div class="solo-linha">
+            <div><label for="combate-npc">NPC no combate</label><select id="combate-npc"></select></div>
+            <button id="combate-npc-aliado" type="button">Adicionar como aliado</button>
+            <button id="combate-npc-inimigo" type="button">Adicionar como inimigo</button>
+          </div>
+          <ul id="combate-npcs" class="combate-lista"></ul>
+          <button id="combate-loot" type="button" hidden>Deixar o loot do encontro no chão</button>
+          <button id="combate-iniciar" class="principal" type="button" disabled>Iniciar combate com o encontro gerado</button>
+        </div>
+        <div id="combate-ativo" hidden>
+          <p id="combate-status" class="solo-resultado" aria-live="polite"></p>
+          <div class="solo-linha">
+            <div><label for="combate-acao">Ação do turno</label><select id="combate-acao"></select></div>
+            <label class="solo-marca"><input id="combate-pd" type="checkbox" checked> Gastar PD ao usar</label>
+          </div>
+          <div class="combate-corpo">
+            <div id="combate-grade" class="combate-grade" role="group" aria-label="Grade hexagonal do combate"></div>
+            <div>
+              <h3>Combatentes</h3>
+              <ul id="combate-inimigos" class="combate-lista"></ul>
+              <h3>Registro</h3>
+              <ol id="combate-log" class="combate-lista" aria-live="polite"></ol>
+            </div>
+          </div>
+          <p id="combate-pendente" class="solo-resultado" aria-live="polite"></p>
+          <div class="solo-linha">
+            <button id="combate-confirmar-mover" class="principal" type="button" disabled>Confirmar movimento</button>
+            <button id="combate-confirmar-acao" class="principal" type="button" disabled>Confirmar ação</button>
+            <button id="combate-cancelar" type="button" disabled>Cancelar seleção</button>
+            <button id="combate-turno" type="button">Encerrar turno</button>
+            <button id="combate-fugir" type="button">Encerrar combate</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="solo-painel" aria-labelledby="t-defesa">
+        <h2 id="t-defesa">Defesa e armadura</h2>
+        <p id="resumo-defesa">Escolha um personagem.</p>
+        <ul id="pecas-armadura"></ul>
+        <fieldset id="persistentes" hidden><legend>Habilidades persistentes ativas</legend></fieldset>
+        <label for="dano-recebido">Dano recebido</label>
+        <input id="dano-recebido" type="number" min="0" max="9999">
+        <button id="receber-dano" type="button" disabled>Receber dano (armadura reduz)</button>
+      </section>
+
+      <section class="solo-painel solo-largo" aria-labelledby="t-inventario">
+        <h2 id="t-inventario">Armas, rituais, armaduras, mochila e colete</h2>
+        <p class="solo-nota">Mesma interface da ficha jogável: o que mudar aqui é gravado na ficha.</p>
+        <div class="area-retrato"></div>
+        <output id="solo-defesa" name="defesa" hidden></output>
+      <details id="painel-equipamentos-solo" class="painel-equipamentos" >
+        <summary>Armas, rituais, armaduras, mochila e colete tático</summary>
+        <div class="conteudo-equipamentos">
+          <label class="escolha-armadura">Cabeça <select class="armadura-equipada-cabeca"></select></label>
+          <label class="escolha-armadura">Tronco <select class="armadura-equipada"></select></label>
+          <label class="escolha-armadura">Pernas <select class="armadura-equipada-pernas"></select></label>
+          <p class="resumo-armaduras" aria-live="polite"></p>
+          <p>A redução de dano das peças substitui a Defesa. Ao remover a última peça, a Defesa anterior é restaurada.</p>
+          <div class="grupos-equipamentos"></div>
+          <section class="secao-equipamentos secao-mochila" aria-labelledby="titulo-mochila-equipamentos">
+            <h3 id="titulo-mochila-equipamentos">Mochila</h3>
+            <article class="item-equipamento">
+              <div class="cabecalho-equipamento">
+                <button type="button" class="imagem-equipamento abrir-imagem-mochila" aria-label="Configurar mochila">
+                  <img class="imagem-mochila-equipamentos" alt="" hidden>
+                  <span class="sem-imagem-mochila">Sem imagem</span>
+                </button>
+                <div class="identificacao-equipamento">
+                  <span class="categoria-equipamento">Mochila</span>
+                  <h4 class="nome-mochila-equipamentos">Nenhuma mochila configurada</h4>
+                  <p class="resumo-mochila-equipamentos"></p>
+                </div>
+              </div>
+            </article>
+          </section>
+          <section class="secao-equipamentos secao-colete" aria-labelledby="titulo-colete-equipamentos">
+            <h3 id="titulo-colete-equipamentos">Colete tático</h3>
+            <article class="item-equipamento">
+              <div class="cabecalho-equipamento">
+                <button type="button" class="imagem-equipamento abrir-imagem-colete" aria-label="Configurar colete tático">
+                  <img class="imagem-colete-equipamentos" alt="" hidden>
+                  <span class="sem-imagem-colete">Sem imagem</span>
+                </button>
+                <div class="identificacao-equipamento">
+                  <span class="categoria-equipamento">Colete tático</span>
+                  <h4 class="nome-colete-equipamentos">Nenhum colete configurado</h4>
+                  <p class="resumo-colete-equipamentos"></p>
+                </div>
+              </div>
+              <div class="acoes-equipamento">
+                <button type="button" class="abrir-colete-equipamentos">Configurar colete tático</button>
+              </div>
+            </article>
+            <div class="acesso-rapido-colete" aria-label="Itens de acesso rápido do colete"></div>
+          </section>
+          <p class="status-equipamentos" role="status" aria-live="polite" tabindex="0"></p>
+        </div>
+      </details>
+        <h3>Usar itens</h3>
+        <div id="inventario"><p>Escolha um personagem.</p></div>
+      </section>
+
+      <section class="solo-painel" aria-labelledby="t-chao">
+        <h2 id="t-chao">Chão do repositório</h2>
+        <p class="solo-nota">O loot fica no chão compartilhado (<code>rpg/Chão/itens.json</code>) e só vai para a mochila quando você pega. Pegar e enviar exigem um token do GitHub com permissão de escrita; itens empilháveis iguais somam na mesma pilha.</p>
+        <div class="solo-linha">
+          <label for="chao-token">Token do GitHub</label>
+          <input id="chao-token" type="password" autocomplete="off" spellcheck="false" placeholder="Cole o token aqui (fica só nesta sessão)">
+          <button id="chao-atualizar" type="button">Ver o chão</button>
+        </div>
+        <ul id="chao-lista" class="solo-campos" aria-live="polite"></ul>
+      </section>
+
+      <section class="solo-painel solo-largo" aria-labelledby="t-gerador">
+        <h2 id="t-gerador">Geradores</h2>
+        <p>Combinam as tabelas e a Lore. A mesma semente repete o resultado; marque “Travar” para manter um trecho ao gerar de novo.</p>
+        <div class="solo-linha">
+          <div><label for="gerador-tipo">Gerador</label><select id="gerador-tipo"></select></div>
+          <div><label for="gerador-semente">Semente (opcional)</label><input id="gerador-semente" type="number" min="1" placeholder="aleatória"></div>
+          <div id="gerador-nivel-caixa" hidden><label for="gerador-nivel">Nível do personagem</label><input id="gerador-nivel" type="number" min="1" max="100" placeholder="da ficha"></div>
+          <div id="gerador-chefe-caixa" hidden><label><input id="gerador-chefe" type="checkbox"> Com chefe (só criaturas marcadas)</label></div>
+          <div id="gerador-qtd-caixa" hidden><label for="gerador-qtd" id="gerador-qtd-rotulo">Quantidade</label><input id="gerador-qtd" type="number" min="1" max="20" placeholder="aleatório"></div>
+          <div id="gerador-forma-caixa" hidden><label for="gerador-forma">Forma</label>
+            <select id="gerador-forma"><option value="">Aleatória</option><option value="linear">Linear</option><option value="ramificada">Ramificada</option><option value="circular">Circular</option></select></div>
+          <div id="gerador-tema-caixa" hidden><label for="gerador-tema">Tema</label>
+            <select id="gerador-tema"><option value="">Aleatório</option><option value="estacao">Estação recuperada</option><option value="ruina-terra">Ruína da antiga Terra</option><option value="selva">Selva viva</option><option value="sonho">Mundo dos sonhos</option></select></div>
+        </div>
+        <div class="solo-linha">
+          <button id="gerar" class="principal" type="button">Gerar</button>
+          <button id="gerar-salvar" type="button" disabled>Salvar no diário</button>
+          <button id="gerar-exportar" type="button" disabled>Exportar Markdown</button>
+          <button id="gerar-chao" type="button" hidden>Enviar loot ao chão</button>
+          <button id="gerar-ficha" type="button" hidden>Salvar como ficha de NPC</button>
+        </div>
+        <img id="gerar-retrato" class="solo-retrato" alt="Retrato gerado do NPC" width="128" height="128" hidden>
+        <div id="resultado-mapa" class="solo-mapa" hidden></div>
+        <h3 id="resultado-titulo" hidden></h3>
+        <ul id="resultado-campos" class="solo-campos" aria-live="polite"></ul>
+      </section>
+
+      <section class="solo-painel" aria-labelledby="t-teste">
+        <h2 id="t-teste">Dados avulsos</h2>
+        <label for="lados">Dado</label>
+        <select id="lados"><option>4</option><option>6</option><option>8</option><option>10</option><option>12</option><option selected>20</option></select>
+        <label for="quantidade">Quantidade</label>
+        <input id="quantidade" type="number" min="1" max="20" value="1">
+        <button id="rolar-dados" type="button">Rolar dados</button>
+        <p id="resultado-dados" class="solo-resultado" aria-live="polite"></p>
+      </section>
+
+      <section class="solo-painel solo-largo" aria-labelledby="t-diario">
+        <h2 id="t-diario">Diário</h2>
+        <label for="nota">Nova anotação</label>
+        <input id="nota" maxlength="500">
+        <button id="anotar" type="button">Anotar</button>
+        <ol id="diario" class="solo-diario" aria-label="Diário"></ol>
+        <div class="solo-linha">
+          <button id="exportar-md" type="button">Exportar Markdown</button>
+          <button id="exportar-json" type="button">Exportar JSON</button>
+          <label class="solo-arquivo">Importar JSON <input id="importar" type="file" accept="application/json,.json"></label>
+          <button id="nova" type="button">Nova aventura</button>
+        </div>
+      </section>
+
+      <section class="solo-painel solo-largo" aria-labelledby="t-rastreadores">
+        <h2 id="t-rastreadores">Rastreadores</h2>
+        <div class="solo-rastreadores" id="rastreadores"></div>
+      </section>
+    </div>
+  </main>
+  <div id="area-dados" class="area-animacao-dados" aria-hidden="true" hidden></div>
+  <div id="painel-dados" hidden></div>
+  <script src="../scripts/armazenamento-fichas.js?v=12"></script>
+  <script src="../scripts/progressao-ficha.js?v=33"></script>
+  <script src="../scripts/equipamentos-ficha.js?v=50"></script>
+  <script src="../scripts/simbolos-popups.js?v=18"></script>
+  <script src="../scripts/inventario-ficha.js?v=23"></script>
+  <script src="../scripts/interface-inventario.js?v=32"></script>
+  <script src="../scripts/progressao-classes.js?v=20"></script>
+  <script src="../scripts/rolagem-pura.js?v=1"></script>
+  <script src="../scripts/propriedades-equipamento.js?v=4"></script>
+  <script src="../scripts/simulacao-combate.js?v=15"></script>
+  <script src="../scripts/assimilacoes-catalogo.js?v=9"></script>
+  <script src="../scripts/assimilacoes-arte.js?v=6"></script>
+  <script src="../scripts/assimilacoes-ficha.js?v=18"></script>
+  <script src="../scripts/sincronizacao-fichas.js?v=33"></script>
+  <script src="../scripts/chao-ficha.js?v=11"></script>
+  <script src="../scripts/dado-3d.js?v=20"></script>
+  <script src="../scripts/localizacoes.js?v=6"></script>
+  <script src="../scripts/furtividade-guardados.js?v=7"></script>
+  <script src="../scripts/retrato-procedural.js?v=1"></script>
+  <script src="../scripts/ficha-gerada.js?v=1"></script>
+  <script src="../scripts/solo.js?v=20"></script>
+  <script src="../scripts/combate-solo.js?v=16"></script>
+  <script src="../scripts/geradores-solo.js?v=15"></script>
+  <script src="../scripts/equipamento-solo.js?v=7"></script>
+  <script src="../scripts/itens-combate.js?v=2"></script>
+  <script src="../scripts/interface-combate-solo.js?v=19"></script>
+  <script src="../scripts/interface-mapa-solo.js?v=1"></script>
+  <script src="../scripts/interface-solo.js?v=38"></script>
+</body>
+</html>

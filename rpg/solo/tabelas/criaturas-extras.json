@@ -1,0 +1,50 @@
+{
+  "id": "criaturas-extras",
+  "nome": "Mutações, cultos e marcas",
+  "uso": "Role em cada coluna para criar o detalhe de uma criatura, um culto de NHP ou a marca visível de uma Assimilação em um NPC.",
+  "dado": "d12",
+  "colunas": {
+    "mutacao": [
+      "Carapaça de raízes endurecidas.",
+      "Olhos extras que acompanham o grupo.",
+      "Esporos luminosos que saem das feridas.",
+      "Voz que imita quem está por perto.",
+      "Membros longos demais, que se dobram ao contrário.",
+      "Pele translúcida que mostra rede neural em vez de veias.",
+      "Um segundo coração que bate fora do corpo.",
+      "Crescimento rápido de espinhos ao ser ferida.",
+      "Rastro de fungo no chão onde passa.",
+      "Silêncio total ao redor, que abafa os sons.",
+      "Sombra independente, que age antes do corpo.",
+      "Uma segunda forma, desperta quando ferida."
+    ],
+    "culto": [
+      "Cantam para a NHP à noite, como cantam para Ayuki.",
+      "Oferecem lembranças em troca de favores.",
+      "Usam o fungo para falar com a NHP dormindo.",
+      "Cultivam sementes com fragmentos dela.",
+      "Fazem peregrinações a lugares onde ela foi vista.",
+      "Acreditam que ela guarda os mortos.",
+      "Marcam o corpo com símbolos que ela ensinou.",
+      "Sequestram pilotos para dar a ela um corpo.",
+      "Sabotam a UNICOM em nome dela.",
+      "Espalham rumores falsos para protegê-la.",
+      "Negociam com os Barônios o que ela pede.",
+      "Não sabem que ela já os abandonou."
+    ],
+    "marca": [
+      "Veias que brilham em verde quando dorme.",
+      "Cabelos como filamentos de raízes finas.",
+      "Pele com padrões que mudam com o humor.",
+      "Olhos que refletem como os de um animal noturno.",
+      "Dedos que soltam esporos ao tocar em madeira.",
+      "Cicatrizes em espiral que doem com a chuva.",
+      "Voz com um eco que não vem de lugar algum.",
+      "Pequenas folhas brotando atrás das orelhas.",
+      "Pele fria, como a de quem dorme no fungo.",
+      "Unhas escuras como casca de árvore.",
+      "Cheiro de terra molhada, mesmo em ambientes fechados.",
+      "Nenhuma marca visível; só o olhar de quem já viu o outro mundo."
+    ]
+  }
+}

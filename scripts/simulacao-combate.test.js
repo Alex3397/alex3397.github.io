@@ -63,3 +63,71 @@ test("criaturas usam dados de dano e cura descritos nas habilidades", () => {
   const cura = simulacao.resolver(criatura, pulso, sempre(0));
   assert.deepEqual(cura.efeitos, [{ tipo: "cura", valor: 10 }]);
 });
+
+test("armas e habilidades expõem duração, resistência separada em atributo e perícia e cura de arma", () => {
+  const dados = JSON.parse(JSON.stringify(ficha.dados));
+  dados.equipamentos.armas[0] = { ...dados.equipamentos.armas[0], quantidadeDadosCura: 1, tipoDadosCura: "d4", bonusCura: 2, duracaoRodadas: 3,
+    resistencia: { atributo: "Físico", pericia: "Vigor", dificuldade: 14 } };
+  dados.equipamentos.rituais[0].resistencia = { teste: "Disciplina", dificuldade: 10 };
+  const [espada, cura] = simulacao.listarAcoes({ ...ficha, dados });
+  assert.deepEqual([espada.cura, espada.bonusCura, espada.duracao, espada.resistencia], ["1d4", 2, 3, { atributo: "fisico", pericia: "vigor", dificuldade: 14 }]);
+  assert.deepEqual([cura.resistencia.atributo, cura.resistencia.pericia], ["", "disciplina"]);
+  const teste = simulacao.resistir(ficha, { atributo: "fisico", pericia: "luta", dificuldade: 1 }, sempre(0.5));
+  assert.equal(teste.sucesso, teste.total >= 1);
+});
+
+test("habilidade de criatura com detalhes usa alcance, duração e resistência estruturados", () => {
+  const criatura = { tipo: "criatura", dados: { nome: "Vigia", nivel: 5, atributos: { fisico: 4, mente: 2, emocao: 2 }, pericias: { luta: 4 },
+    habilidades: [{ nome: "Sopro", custo: "", descricao: "causa 3d6 de dano em área curta, com resistência.",
+      detalhes: { isDano: true, isCura: false, quantidadeDadosDano: 3, tipoDados: "d6", bonusDano: 2, alcance: 6, duracaoRodadas: 2,
+        resistencia: { atributo: "fisico", pericia: "vigor", dificuldade: 15 } } }] } };
+  const acao = simulacao.listarAcoes(criatura).find((a) => a.nome === "Sopro");
+  assert.equal(acao.dano, "3d6");
+  assert.equal(acao.bonusDano, 2);
+  assert.equal(acao.alcanceTexto, 6);
+  assert.equal(acao.duracao, 2);
+  assert.equal(acao.resistencia.dificuldade, 15);
+});
+
+test("amedrontado rola um d20 de medo que invalida os dados menores; enfraquecido reduz o dano", () => {
+  const meio = () => 0.5;
+  const base = { tipo: "Criatura", nome: "Vigia", dados: { nivel: 5, atributos: { fisico: 6 }, pericias: { vigor: 6, luta: 6 } } };
+  const teste = { tipo: "Teste", atributo: "fisico", pericia: "vigor", dano: "", bonusDano: 0, cura: "", bonusCura: 0, ataque: false };
+  const normal = simulacao.resolver(base, teste, meio);
+  assert.equal(normal.medo, null);
+  const medroso = simulacao.resolver({ ...base, penalidades: { medo: true, dano: 0 } }, teste, meio);
+  assert.equal(medroso.medo.valor, 11);
+  assert.ok(medroso.medo.invalidados > 0);
+  assert.ok(medroso.teste.total < normal.teste.total);
+  assert.ok(medroso.dados.some((d) => d.tipo === "medo" && d.lados === 20));
+  const golpe = { tipo: "Habilidade", atributo: "fisico", pericia: "luta", dano: "1d6", bonusDano: 5, ataque: true };
+  const forte = simulacao.resolver(base, golpe, meio).efeitos[0].valor;
+  const fraco = simulacao.resolver({ ...base, penalidades: { medo: false, dano: 2 } }, golpe, meio).efeitos[0].valor;
+  assert.equal(fraco, forte - 2);
+});
+
+test("vantagem soma um dado ao maior tipo e desvantagem retira dados, como o controle da ficha", () => {
+  const espada = simulacao.listarAcoes(ficha).find((a) => a.nome === "Espada");
+  const testes = (ajuste) => simulacao.resolver(ficha, { ...espada, ajusteDados: ajuste }, sempre(0.5)).dados.filter((d) => d.tipo === "teste").length;
+  assert.deepEqual([testes(0), testes(2), testes(-1), testes(-99)], [6, 8, 5, 2]);
+});
+
+test("Furtividade guardada soma ao teste e ao dano só em ataques, sem dobrar", () => {
+  const espada = simulacao.listarAcoes(ficha).find((a) => a.nome === "Espada");
+  const furtivos = [{ lados: 6, valor: 3 }, { lados: 8, valor: 4 }];
+  const base = simulacao.resolver(ficha, espada, sempre(0.5));
+  const com = simulacao.resolver(ficha, { ...espada, furtivos }, sempre(0.5));
+  assert.equal(com.bonusFurtivo, 7);
+  assert.equal(com.teste.total, base.teste.total + 7);
+  assert.equal(com.efeitos[0].valor, base.efeitos[0].valor + 7);
+  const teste = simulacao.resolver(ficha, { tipo: "Teste", pericia: "luta", ataque: true, furtivos }, sempre(0.5));
+  assert.deepEqual([teste.bonusFurtivo, teste.furtivos], [0, []]);
+});
+
+test("só arma com a propriedade Vampírica carrega a porcentagem de roubo de vida", () => {
+  const com = { ...ficha, dados: { ...ficha.dados, equipamentos: { armas: [
+    { nome: "Presa", pericia: "Luta", dano: { dados: "1d6", bonus: 0 }, propriedades: ["Vampírica"], porcentagemRouboVida: 25 },
+    { nome: "Faca", pericia: "Luta", dano: { dados: "1d6", bonus: 0 }, propriedades: [], porcentagemRouboVida: 25 }] } } };
+  const acoes = simulacao.listarAcoes(com);
+  assert.deepEqual(acoes.filter((a) => a.tipo === "Arma").map((a) => a.rouboVida), [25, 0]);
+});

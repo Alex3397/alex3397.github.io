@@ -3,7 +3,7 @@
   "descricao": "Arma que guarda o vazio entre as estrelas, estranhamente quente ao toque.",
   "categoria": "Arma de projétil",
   "pericia": "Pontaria",
-  "alcance": "Curto",
+  "alcance": 4,
   "propriedades": [
     "Arremesso",
     "Área",

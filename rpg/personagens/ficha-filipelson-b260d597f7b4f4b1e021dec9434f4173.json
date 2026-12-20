@@ -84,7 +84,9 @@
         "duracao": "Instantâneo",
         "resistencia": {
           "teste": "Disciplina",
-          "dificuldade": 12
+          "dificuldade": 12,
+          "atributo": "",
+          "pericia": "disciplina"
         },
         "bonusPericia": {
           "nome": "Pontaria",
@@ -95,7 +97,9 @@
           "bonus": 1
         },
         "persistente": false,
-        "custo": 2
+        "custo": 2,
+        "alcance": 4,
+        "duracaoRodadas": 0
       },
       "nome": "Disparo de Cobertura",
       "descricao": "Disparo preciso que força o alvo a recuar e protege os aliados."
@@ -117,7 +121,9 @@
         "duracao": "Indefinido",
         "resistencia": {
           "teste": "",
-          "dificuldade": 0
+          "dificuldade": 0,
+          "atributo": "",
+          "pericia": ""
         },
         "bonusPericia": {
           "nome": "Pontaria",
@@ -128,7 +134,9 @@
           "bonus": 2
         },
         "persistente": false,
-        "custo": 2
+        "custo": 2,
+        "alcance": 4,
+        "duracaoRodadas": 0
       },
       "nome": "Tiro Marcado",
       "descricao": "Disparo preciso em alvo à distância; marca o inimigo com um traço oculto, facilitando o próximo acerto contra ele."
@@ -140,7 +148,9 @@
         "custo": 5,
         "resistencia": {
           "teste": "Nenhum",
-          "dificuldade": 0
+          "dificuldade": 0,
+          "atributo": "",
+          "pericia": ""
         },
         "descricao": "As células da personagem são ativadas durante um momento de tensão e faz os músculos se moverem mais rápido.",
         "isDano": false,
@@ -162,7 +172,9 @@
           "nome": "Físico",
           "bonus": 10
         },
-        "persistente": true
+        "persistente": true,
+        "alcance": 0,
+        "duracaoRodadas": 0
       },
       "nome": "Som do trovão",
       "descricao": "As células da personagem são ativadas durante um momento de tensão e faz os músculos se moverem mais rápido."
@@ -185,7 +197,9 @@
         "duracao": "3 cenas",
         "resistencia": {
           "teste": "",
-          "dificuldade": 0
+          "dificuldade": 0,
+          "atributo": "",
+          "pericia": ""
         },
         "bonusPericia": {
           "nome": "Vigor",
@@ -196,7 +210,9 @@
           "bonus": 1
         },
         "persistente": true,
-        "custo": 3
+        "custo": 3,
+        "alcance": 0,
+        "duracaoRodadas": 0
       },
       "nome": "Soro de Adrenalina",
       "descricao": "Aplicação de composto estimulante que acelera os reflexos e a tolerância física à dor."
@@ -209,7 +225,7 @@
         "descricao": "Arma de fogo de cano longo gravada com runas de contenção, feita para disparos à distância com alta precisão.",
         "categoria": "Arma de projétil",
         "pericia": "Pontaria",
-        "alcance": "Longo",
+        "alcance": 12,
         "propriedades": [
           "Duas mãos",
           "Alcance",

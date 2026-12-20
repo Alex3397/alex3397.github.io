@@ -208,3 +208,19 @@ Regras de validação:
 - Atributos e perícias: todos obrigatórios, valores pares de 2 a 20.
 - `habilidades`: lista de `{ nome, custo, descricao, detalhes? }`; `nome` obrigatório, `custo` pode ser vazio. `detalhes` é um objeto opcional, com o mesmo formato dos detalhes de habilidades da ficha de personagem (gerado pelo botão **Detalhes** do editor).
 - `fraqueza` e `imagem` são opcionais. `imagem`: caminho `imagens/...` (png, jpg, webp ou gif) ou URL HTTPS.
+
+## Criaturas chefes
+
+Na ficha de edição, marque **Pode ser chefe** para que a criatura possa ser sorteada como chefe. O campo `chefe` (booleano) é opcional; criaturas sem ele contam como não chefe. No modo solo, os geradores de criatura e de encontro só escolhem chefes entre as criaturas marcadas, e a sala do chefe do calabouço usa uma criatura marcada. As criaturas marcadas não aparecem nos sorteios comuns.
+
+Com a caixa marcada, a ficha mostra:
+- **Fases do chefe** (`fases`): lista de fichas completas guardadas dentro do chefe (sem `id`). Só a primeira fase, o próprio chefe, aparece na página do bestiário; as demais só são vistas e editadas pela ficha do chefe (`?id=chefe&fase=2`, `fase=3`...). Para criar, salve o chefe e use **Adicionar fase**; cada fase tem os próprios atributos, perícias, vida, armadura e habilidades (as regras de poder). A fase seguinte entra quando a vida da anterior chega a zero. Até 10 fases extras.
+- **Recompensas** (`recompensas`): itens que podem cair ao derrotar o chefe, adicionados pelo botão **Adicionar item do catálogo**: lista de `{ tipo, nome, quantidade }`, escolhida só entre os itens do catálogo (`rpg/solo/loot-catalogo.json`); não é possível criar item na ficha da criatura. Novos itens entram pelo catálogo do mestre.
+
+Os dois campos só valem em criaturas marcadas como chefe. O encontro com chefe e a sala do chefe do calabouço mostram fases e recompensas, e as recompensas podem ser deixadas no chão pelo botão do gerador.
+
+Ao clicar em "Adicionar fase" num chefe ainda não publicado, o editor pede confirmação, publica o chefe e abre a ficha da nova fase.
+
+Cada fase precisa de imagem própria (**Escolher imagem**; não pode repetir a do chefe). Na ficha de leitura do chefe, o botão **Passar de fase** abre a fase seguinte; ele some na última fase.
+
+Na cena de combate (`rpg/cena-combate.html`), ao adicionar um chefe com fases, quando a vida de uma fase chega a zero a próxima entra no mesmo lugar, com a própria ficha, imagem e vida cheia; só a última fase derrotada deixa o chefe com vida zero.

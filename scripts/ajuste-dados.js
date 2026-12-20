@@ -1,7 +1,7 @@
 // Controle flutuante para adicionar (vantagem) ou remover (desvantagem) dados das próximas rolagens.
 (() => {
   let ajuste = 0;
-  const limiteRemocao = 10;
+  const limiteRemocao = rolagemPura.LIMITE_REMOCAO;
   const controle = document.createElement("div");
   controle.className = "ajuste-dados";
   controle.setAttribute("role", "group");
@@ -39,22 +39,7 @@
   });
   atualizarVisibilidade();
 
-  // Cada passo mexe em um único dado da rolagem toda: soma ao maior tipo e retira do maior tipo que ainda tenha mais de 1 dado.
-  function quantidades(grupos) {
-    const total = grupos.map(({ base }) => base);
-    const maior = (candidatos) => candidatos.reduce((melhor, indice) =>
-      (melhor === -1 || grupos[indice].lados > grupos[melhor].lados ? indice : melhor), -1);
-    if (ajuste > 0) {
-      const alvo = maior(grupos.map((_, indice) => indice));
-      if (alvo !== -1) total[alvo] += ajuste;
-    }
-    for (let passo = 0; passo < -ajuste; passo += 1) {
-      const alvo = maior(grupos.map((_, indice) => indice).filter((indice) => total[indice] > 1));
-      if (alvo === -1) break;
-      total[alvo] -= 1;
-    }
-    return total;
-  }
+  const quantidades = (grupos) => rolagemPura.quantidadesAjustadas(grupos, ajuste);
 
   window.ajusteDados = { valor: () => ajuste, quantidades };
 })();

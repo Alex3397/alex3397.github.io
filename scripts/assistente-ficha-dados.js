@@ -167,7 +167,8 @@ const assistenteFichaDados = (() => {
     return aleatorio() < 0.2 ? `${nome}, ${escolher(dados.alcunhas, aleatorio)}` : nome;
   }
 
-  const ALCANCES = ["Corpo a corpo", "Curto", "Médio", "Longo"];
+  // Alcance em casas (0 a 100); sugestões: corpo a corpo 1, curto 4, médio 8, longo 12.
+  const ALCANCES = [1, 4, 8, 12];
   const TIPOS_DANO = ["Cortante", "Perfurante", "Contundente", "Energia", "Químico", "Fogo", "Psíquico", "Cósmico"];
   const PROPRIEDADES = ["Leve", "Pesada", "Duas mãos", "Versátil", "Alcance", "Arremesso", "Rápida", "Precisa", "Brutal",
     "Não letal", "Quebra-armadura", "Área", "Recarga", "Mágica", "Vampírica"];
@@ -290,6 +291,7 @@ const assistenteFichaDados = (() => {
       bonusCura: 0,
       efeito: "",
       duracao: escolher(DURACOES.slice(0, 3), aleatorio),
+      alcance: modelo.isDano ? 4 : modelo.isCura ? 1 : 0,
       bonusPericia: { nome: "", bonus: 0 },
       bonusAtributo: { nome: "", bonus: 0 }
     };
@@ -321,7 +323,8 @@ const assistenteFichaDados = (() => {
     }
     if (aleatorio() < 0.4) detalhes.bonusAtributo = { nome: ATRIBUTO_POR_ARQUETIPO[foco], bonus: 1 };
     if (modelo.resistencia) {
-      detalhes.resistencia = { teste: escolher(TESTES_RESISTENCIA, aleatorio), dificuldade: 12 };
+      const teste = escolher(TESTES_RESISTENCIA, aleatorio);
+      detalhes.resistencia = { teste, atributo: "", pericia: teste, dificuldade: 12 };
     }
     const avaliacao = avaliarPoder(detalhes);
     if (modelo.resistencia) detalhes.resistencia.dificuldade = dificuldadeSugerida(avaliacao.pontos);
@@ -355,7 +358,7 @@ const assistenteFichaDados = (() => {
       descricao: `Arma que guarda ${escolher(dados.fontes, aleatorio)}, ${escolher(["pesada e ruidosa", "leve e silenciosa", "estranhamente quente ao toque", "coberta de marcas que ninguém decifra"], aleatorio)}.`,
       categoria: escolher(ARMAS.categorias[pericia], aleatorio),
       pericia,
-      alcance: pericia === "Luta" ? "Corpo a corpo" : escolher(ALCANCES.slice(1), aleatorio),
+      alcance: pericia === "Luta" ? 1 : escolher(ALCANCES.slice(1), aleatorio),
       dano: { dados: `${quantidade}d${escolher([6, 8, 10, 12], aleatorio)}`, tipo: escolher(TIPOS_DANO, aleatorio), bonus: inteiro(0, 4, aleatorio) },
       propriedades,
       porcentagemRouboVida: propriedades.includes("Vampírica") ? inteiro(10, 30, aleatorio) : 0,
@@ -575,7 +578,7 @@ const assistenteFichaDados = (() => {
       ["Instantâneo, Próximo turno, Até 3 rodadas, Até o fim da cena."]),
     resistencia: campo("Resistência", "Teste que o alvo faz para evitar ou reduzir o efeito.",
       "Dar uma chance de defesa.",
-      "Informe a perícia do alvo e a dificuldade.",
+      "Informe o atributo e a perícia do alvo (testados separadamente) e a dificuldade.",
       "A dificuldade sobe com o grau (de +3 no grau 1 até +18 no grau 10) e, em místicos, +2. O assistente sugere 10 + piso(pontos/8), até 16.",
       ["Vigor para efeitos físicos; Disciplina para efeitos mentais."]),
     bonusPericia: campo("Bônus de perícia", "Bônus somado a um teste de perícia.",
@@ -682,6 +685,11 @@ const assistenteFichaDados = (() => {
       "Exibido junto ao teste de resistência.",
       "Sobe com o grau e, em místicos, +2. O assistente sugere 10 + piso(pontos/8), até 16.",
       ["10 a 16 no nível 1."]),
+    condicao: campo("Condição aplicada", "Estado que o alvo recebe quando falha na resistência (ou sempre, se não houver teste).",
+      "Controlar o alvo no combate solo sem rolar nada à mão.",
+      "Escolha pelo seletor: penalidades (lento, atordoado, cego, amedrontado com d20 de medo, enfraquecido, abalado, exausto...), dano contínuo (sangrando, em chamas, envenenado, doente) ou benefícios (regenerando, protegido, inspirado, acelerado, fortalecido). Dura o número de rodadas da duração.",
+      "Condições fortes devem custar mais PD; o assistente não altera o custo.",
+      ["Lento para freios leves, atordoado só para efeitos raros."]),
     "arma-categoria": campo("Categoria da arma", "O tipo geral da arma.",
       "Agrupar a arma por modo de uso.",
       "Texto exibido no cartão da arma.",
@@ -689,9 +697,9 @@ const assistenteFichaDados = (() => {
       ["Arma corpo a corpo, Arma de projétil, Arma de energia, Canalizadora."]),
     "arma-alcance": campo("Alcance", "A distância em que a arma atinge.",
       "Definir onde o ataque funciona.",
-      "Texto exibido no cartão da arma.",
-      "Informativo; o Mestre decide as distâncias exatas.",
-      ["Corpo a corpo para Luta; Curto, Médio ou Longo para Pontaria."]),
+      "Número exibido no cartão da arma e usado como distância no combate do modo solo.",
+      "Quantidade de casas do mapa em que o ataque funciona, de 0 a 100.",
+      ["1 para Luta; 4, 8 ou 12 para Pontaria."]),
     "arma-dano-tipo": campo("Tipo de dano", "A natureza do dano da arma.",
       "Dar identidade à arma e permitir resistências ou fraquezas.",
       "Texto exibido junto aos dados.",
@@ -753,11 +761,15 @@ const assistenteFichaDados = (() => {
     campoDef("bonusAtributo.nome", "Atributo beneficiado", "opcoes", "bonusAtributo",
       (c, a) => escolher(ATRIBUTOS.map((x) => x.nome), a), { opcoes: ATRIBUTOS.map((x) => x.nome), vazio: "Nenhum" }),
     campoDef("bonusAtributo.bonus", "Bônus de atributo", "inteiro", "bonusAtributo", (c, a) => inteiro(1, 3, a), { minimo: 0 }),
-    campoDef("resistencia.teste", "Teste de resistência", "opcoes", "resistencia", (c, a) => escolher(TESTES_RESISTENCIA, a), { opcoes: TESTES_RESISTENCIA, vazio: "Sem resistência" }),
+    campoDef("condicao", "Condição aplicada ao alvo", "opcoes", "condicao", () => "", { opcoes: ["lento", "imobilizado", "atordoado", "cego", "silenciado", "desarmado", "amedrontado", "enfraquecido", "derrubado", "vulneravel", "sangrando", "em chamas", "envenenado", "abalado", "alquebrado", "apavorado", "debilitado", "fatigado", "exausto", "paralisado", "inconsciente", "indefeso", "petrificado", "confuso", "fascinado", "enjoado", "doente", "ofuscado", "surdo", "emaranhado", "agarrado", "desprevenido", "regenerando", "protegido", "inspirado", "acelerado", "fortalecido"], vazio: "Nenhuma" }),
+    campoDef("resistencia.atributo", "Atributo do teste de resistência", "opcoes", "resistencia", () => "", { opcoes: ATRIBUTOS.map((x) => x.nome), vazio: "Nenhum" }),
+    campoDef("resistencia.pericia", "Perícia do teste de resistência", "opcoes", "resistencia", (c, a) => escolher(TESTES_RESISTENCIA, a), { opcoes: TESTES_RESISTENCIA, vazio: "Nenhuma" }),
     campoDef("resistencia.dificuldade", "Dificuldade da resistência", "inteiro", "resistencia-dificuldade",
       (c, a, item) => dificuldadeSugerida(avaliarPoder(item).pontos), { minimo: 0 }),
     campoDef("efeito", "Efeito", "texto", "efeito", (c, a, item) => escolher(EFEITOS[tipoDoPoder(item)], a), { sugestoes: Object.values(EFEITOS).flat() }),
-    campoDef("duracao", "Duração", "texto", "duracao", (c, a) => escolher(DURACOES, a), { sugestoes: DURACOES })
+    campoDef("duracao", "Duração", "texto", "duracao", (c, a) => escolher(DURACOES, a), { sugestoes: DURACOES }),
+    campoDef("duracaoRodadas", "Duração do efeito (rodadas; 0 = instantâneo)", "inteiro", "duracao", () => 0, { minimo: 0, maximo: 100 }),
+    campoDef("alcance", "Alcance (casas)", "inteiro", "arma-alcance", (c, a, item) => (item.isDano ? 4 : item.isCura ? 1 : 0), { minimo: 0, maximo: 100 })
   ];
   const campoCusto = (extras) => campoDef("custo", "Custo (PD)", "inteiro", extras.ajuda, (c, a, item) => aplicarRisco(item, c.risco || "nenhum").custo, { minimo: 0 });
   const CAMPOS_HABILIDADE = [
@@ -772,7 +784,7 @@ const assistenteFichaDados = (() => {
       `Arma que guarda ${escolher(NOMES[temaDe(c, a)].fontes, a)}, ${escolher(["pesada e ruidosa", "leve e silenciosa", "estranhamente quente ao toque", "coberta de marcas que ninguém decifra"], a)}.`),
     campoDef("pericia", "Perícia", "opcoes", "arma-pericia", (c, a) => escolher(["Luta", "Luta", "Pontaria", "Bruxaria"], a), { opcoes: ["Luta", "Pontaria", "Bruxaria"] }),
     campoDef("categoria", "Categoria", "opcoes", "arma-categoria", (c, a, item) => escolher(ARMAS.categorias[item.pericia] || CATEGORIAS_ARMA, a), { opcoes: CATEGORIAS_ARMA }),
-    campoDef("alcance", "Alcance", "opcoes", "arma-alcance", (c, a, item) => (item.pericia === "Luta" ? "Corpo a corpo" : escolher(ALCANCES.slice(1), a)), { opcoes: ALCANCES }),
+    campoDef("alcance", "Alcance (casas)", "inteiro", "arma-alcance", (c, a, item) => (item.pericia === "Luta" ? 1 : escolher(ALCANCES.slice(1), a)), { minimo: 0, maximo: 100 }),
     campoDef("dano.dados", "Dados de dano (ex.: 2d8)", "texto", "arma-dano", (c, a) => `${inteiro(1, 2, a)}d${escolher([6, 8, 10, 12], a)}`, { sugestoes: ["1d6", "1d8", "1d10", "1d12", "2d6", "2d8", "2d10"] }),
     campoDef("dano.tipo", "Tipo de dano", "opcoes", "arma-dano-tipo", (c, a) => escolher(TIPOS_DANO, a), { opcoes: TIPOS_DANO }),
     campoDef("dano.bonus", "Bônus de dano", "inteiro", "arma-bonus", (c, a) => inteiro(0, 4, a), { minimo: 0 }),

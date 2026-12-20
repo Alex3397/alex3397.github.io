@@ -1,0 +1,64 @@
+{
+  "id": "missoes",
+  "nome": "Missões e contratos",
+  "uso": "Role em cada coluna para criar uma missão: objetivo, complicação, recompensa e prazo. O cliente vem da tabela de facções.",
+  "dado": "d12",
+  "colunas": {
+    "objetivo": [
+      "Escoltar uma pessoa ou carga até outra localidade.",
+      "Recuperar um item de uma ruína da antiga Terra.",
+      "Investigar o desaparecimento de alguém.",
+      "Eliminar ou afastar uma criatura paranormal.",
+      "Negociar com uma NHP, ou calar uma NHP.",
+      "Abrir um cofre Massif e entregar o conteúdo.",
+      "Proteger uma localidade por uma noite.",
+      "Descobrir quem vende informação à UNICOM.",
+      "Entrar no mundo dos sonhos e trazer alguém de volta.",
+      "Reativar uma estação recuperada.",
+      "Plantar ou colher algo no fungo.",
+      "Mapear uma área ainda desconhecida."
+    ],
+    "complicacao": [
+      "O cliente escondeu parte da verdade.",
+      "Outro grupo persegue o mesmo objetivo.",
+      "O tempo está acabando.",
+      "O caminho foi bloqueado por um desastre.",
+      "O alvo não é o que parecia.",
+      "Um aliado trai o personagem.",
+      "A missão machuca quem o personagem queria proteger.",
+      "A NHP envolvida se oferece para ajudar, por um preço.",
+      "A área sofre um evento climático extremo.",
+      "O objeto procurado está vivo ou é consciente.",
+      "A UNICOM descobre e aparece.",
+      "Um antigo conhecido do personagem está do outro lado."
+    ],
+    "recompensa": [
+      "Créditos suficientes para uma temporada.",
+      "Um item raro do catálogo.",
+      "Um favor de uma facção.",
+      "Acesso a um lugar proibido.",
+      "Informação sobre uma ponta solta do diário.",
+      "Extrato de Yartsa Gunbu.",
+      "Um mecha ou peça em bom estado.",
+      "Um contato valioso entre os Troncos.",
+      "A gratidão de uma Semente inteira.",
+      "Uma carta de Assimilação mais fácil de controlar.",
+      "Um mapa para uma ruína ainda intocada.",
+      "Nada concreto, só a sensação de ter feito o certo."
+    ],
+    "prazo": [
+      "Até o fim do dia.",
+      "Até o amanhecer.",
+      "Três dias de viagem.",
+      "Até a próxima lua cheia.",
+      "Uma semana.",
+      "Antes da chegada de uma tempestade de esporos.",
+      "Antes de a UNICOM mover tropas.",
+      "Antes do próximo canto das plantações.",
+      "Quando o gerador aguentar.",
+      "Sem prazo, mas o rastro esfria.",
+      "Até o fim de um ciclo de cuidado.",
+      "Quando o personagem decidir, mas algo cobra."
+    ]
+  }
+}

@@ -84,7 +84,9 @@
         "duracao": "Cena",
         "resistencia": {
           "teste": "Não existe.",
-          "dificuldade": 0
+          "dificuldade": 0,
+          "atributo": "",
+          "pericia": ""
         },
         "bonusPericia": {
           "nome": "Disciplina",
@@ -93,7 +95,9 @@
         "bonusAtributo": {
           "nome": "Mente",
           "bonus": 2
-        }
+        },
+        "alcance": 1,
+        "duracaoRodadas": 0
       },
       "nome": "Destilar Lembrança",
       "descricao": "Sela uma emoção em até 2 frascos ativos. Beber ou quebrar recupera 1d8 + Emoção de Sanidade/Mente ou dá +2 no próximo teste mental."
@@ -114,7 +118,9 @@
         "duracao": "Instantânea",
         "resistencia": {
           "teste": "Não existe",
-          "dificuldade": 0
+          "dificuldade": 0,
+          "atributo": "",
+          "pericia": ""
         },
         "bonusPericia": {
           "nome": "Medicina",
@@ -124,7 +130,9 @@
           "nome": "Mente",
           "bonus": 4
         },
-        "isDano": false
+        "isDano": false,
+        "alcance": 1,
+        "duracaoRodadas": 0
       },
       "nome": "Bálsamo de Ecos",
       "descricao": "Ação padrão. Aplica em você ou aliado adjacente para curar 1d10 + Mente de Vida e remover Sangrando ou Enjoado."
@@ -144,7 +152,9 @@
         "tipoDados": "0",
         "resistencia": {
           "teste": "Mente",
-          "dificuldade": 14
+          "dificuldade": 14,
+          "atributo": "mente",
+          "pericia": ""
         },
         "bonusAtributo": {
           "nome": "Emoção",
@@ -155,7 +165,9 @@
           "bonus": 4
         },
         "isDano": false,
-        "isCura": false
+        "isCura": false,
+        "alcance": 0,
+        "duracaoRodadas": 1
       },
       "nome": "Reação Nostálgica",
       "descricao": "Reação a um ataque próximo. Estoura uma ampola que impõe -2 no ataque do inimigo; se ele errar, fica Desorientado até o fim do turno."
@@ -178,7 +190,9 @@
         },
         "resistencia": {
           "dificuldade": 0,
-          "teste": "Não existe"
+          "teste": "Não existe",
+          "atributo": "",
+          "pericia": ""
         },
         "duracao": "1 turno",
         "bonusCura": 0,
@@ -186,7 +200,9 @@
         "bonusArmadura": 0,
         "tipoDados": "0",
         "isDano": false,
-        "isCura": false
+        "isCura": false,
+        "alcance": 0,
+        "duracaoRodadas": 1
       },
       "nome": "Catálogo Vivo",
       "descricao": "Concede +2 em Medicina, Bruxaria e Inspecionar para identificar substâncias, venenos, doenças ou a origem de itens místicos."
@@ -199,7 +215,7 @@
         "descricao": " Parece apenas um acessório comum de viagem ou dança, concedendo +2 em testes de Crime ou Enganação para escondê-la. Também pode ser usada como foco para conjurar rituais.\n",
         "categoria": "Leve",
         "pericia": "Crime",
-        "alcance": "Corpo a corpo",
+        "alcance": 1,
         "dano": {
           "dados": "1d6",
           "tipo": "Cortante",
@@ -218,7 +234,9 @@
         "custo": 3,
         "resistencia": {
           "teste": "Disciplina",
-          "dificuldade": 14
+          "dificuldade": 14,
+          "atributo": "",
+          "pericia": "disciplina"
         },
         "descricao": "Você evapora uma essência azulada que cria uma névoa densa e pesada de saudades e arrependimentos. Inimigos na área devem fazer um teste de Mente/Disciplina; se falharem, ficam Lentos (metade do deslocamento) e sofrem 1d6 + Emoção de dano mental por turno.",
         "isDano": true,
@@ -239,7 +257,10 @@
         "bonusAtributo": {
           "nome": "Emoção",
           "bonus": 2
-        }
+        },
+        "alcance": 4,
+        "duracaoRodadas": 2,
+        "condicao": "lento"
       },
       {
         "nome": "Elixir da Coragem Emprestada",
@@ -264,7 +285,9 @@
         "bonusAtributo": {
           "nome": "Físico",
           "bonus": 4
-        }
+        },
+        "alcance": 1,
+        "duracaoRodadas": 0
       },
       {
         "nome": "Sussurro no Vidro",
@@ -289,14 +312,18 @@
         "bonusAtributo": {
           "nome": "Mente",
           "bonus": 4
-        }
+        },
+        "alcance": 0,
+        "duracaoRodadas": 0
       },
       {
         "nome": "Explosão de Essência Pura",
         "custo": 0,
         "resistencia": {
           "teste": "Disciplina ",
-          "dificuldade": 14
+          "dificuldade": 14,
+          "atributo": "",
+          "pericia": "disciplina"
         },
         "descricao": "Você arremessa um frasco sobrecarregado com energia emocional instável. Ao atingir o alvo, o frasco detona em uma onda de luz prismática, causando 2d8 + Mente de dano energético/mágico e empurrando o alvo 3 metros para trás.",
         "isDano": true,
@@ -317,7 +344,9 @@
         "bonusAtributo": {
           "nome": "Mente",
           "bonus": 2
-        }
+        },
+        "alcance": 4,
+        "duracaoRodadas": 0
       }
     ],
     "armaduras": [

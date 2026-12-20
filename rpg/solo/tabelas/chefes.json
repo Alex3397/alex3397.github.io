@@ -1,0 +1,20 @@
+{
+  "id": "chefes",
+  "nome": "Chefes",
+  "uso": "Role para definir o guardião final do calabouço. Ajuste ao nível do personagem e use a tabela de comportamento das criaturas.",
+  "dado": "d12",
+  "entradas": [
+    "Criatura paranormal criada por uma NHP selvagem, que acorda irritada.",
+    "Líder dos Nômades da Nuvem de Sangue, já instalado entre os espólios.",
+    "Mecha bioconsciente sem piloto, ainda cumprindo uma ordem esquecida.",
+    "Enxame de pequenas criaturas que age como uma única mente.",
+    "Fusão de corpos e máquinas, fruto de um experimento dos Barônios da Malha Verde.",
+    "Eco de alguém que morreu no lugar e repete seus últimos momentos.",
+    "Predador de esporos, alimentado pelo fungo e guiado pelo cheiro do medo.",
+    "Capitão da UNICOM que acredita guardar um segredo da União.",
+    "Servo de uma NHP que fala com a voz dos mortos de quem entra.",
+    "Duplo do personagem, formado de memória e medo.",
+    "Sobrevivente enlouquecido que jura proteger algo da antiga Terra.",
+    "Colosso que se reconstrói durante a luta; só cai quando o ambiente muda."
+  ]
+}

@@ -130,6 +130,6 @@ test("sortear um campo muda só aquele campo e todos os campos têm explicação
   });
   const ritual = dados.sortearPoder({}).detalhes;
   ritual.resistencia = null;
-  dados.sortearCampo("ritual", "resistencia.teste", ritual, {});
-  assert.ok(ritual.resistencia.teste);
+  dados.sortearCampo("ritual", "resistencia.pericia", ritual, {});
+  assert.ok(ritual.resistencia.pericia);
 });

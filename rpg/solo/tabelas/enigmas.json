@@ -1,0 +1,20 @@
+{
+  "id": "enigmas",
+  "nome": "Enigmas",
+  "uso": "Role quando uma sala exigir raciocínio. Resolva com testes de Mente ou deixe o oráculo decidir se a ideia funciona.",
+  "dado": "d12",
+  "entradas": [
+    "Painel com símbolos de Ayuki que devem ser tocados na ordem em que as raízes brotam.",
+    "Três alavancas e uma só abre a porta; as outras chamam os guardas.",
+    "Terminal que pede uma palavra ligada à estação TAU-7.",
+    "Duas portas idênticas: uma é reflexo da outra.",
+    "Mosaico de memórias quebrado, cujas peças estão em salas vizinhas.",
+    "Cofre Massif cuja senha é uma data nos diários de um morto.",
+    "Fonte de água que se acalma só num certo ritmo de canto.",
+    "Mapa estelar no teto que precisa ser alinhado com marcas no piso.",
+    "Voz gravada com três instruções, uma delas falsa.",
+    "Cristais de cores diferentes e uma inscrição ambígua do tempo da União.",
+    "Sala que apaga um símbolo a cada passo: é preciso memorizar a rota.",
+    "Um ser pacífico que só ajuda quem responder uma pergunta pessoal."
+  ]
+}

@@ -1,0 +1,170 @@
+# Guia do modo solo
+
+Jogue sozinho com um personagem da ficha, um caderno (ou documento) e dados. Você é jogador e mestre: o jogo cria a surpresa por meio de **perguntas ao oráculo**, **tabelas** e **testes da ficha**. Não roteirize o final: faça perguntas, role e reaja ao resultado, principalmente quando ele atrapalhar seus planos.
+
+> Rascunho inicial. Os números do oráculo são sugestões para playtest. Os testes usam as regras já existentes em `rpg/regras/`.
+
+## 1. Preparação
+
+1. Escolha ou crie um personagem na ficha jogável.
+2. Escolha o cenário: uma localização da Lore (`Lore/AbyaYala.md`) ou uma imagem de `Localizações`.
+3. Defina um **objetivo** em uma frase (ex.: “descobrir quem está contaminando as raízes de Yekïti'báçu”). É um ponto de partida, não um final.
+4. Anote o **Fator de Caos** inicial: **5** (de 1 a 9).
+5. Abra o diário com a primeira cena (seção 6).
+
+## 2. Ciclo de jogo
+
+1. **Cena:** descreva onde você está e o que quer fazer.
+2. **Perguntas:** quando não souber algo sobre o mundo, pergunte ao oráculo.
+3. **Ação:** se houver risco, faça um teste da ficha (seção 4) ou, havendo combate, gere um encontro e use o painel **Combate** do solo (a Cena de combate é para mestres com outros jogadores).
+4. **Consequência:** narre o resultado, dê a ele o peso que os dados indicarem.
+5. **Diário:** registre o essencial e passe para a próxima cena.
+
+## 3. Oráculo sim/não
+
+Formule a pergunta de modo que “sim” ou “não” seja uma resposta possível. Escolha a **chance** de “sim” e role **1d20** para a resposta e **1d6** para a nuance.
+
+| Chance de “sim” | Sim se o d20 for |
+| --- | --- |
+| Quase impossível | 4 ou menos |
+| Improvável | 8 ou menos |
+| 50/50 | 10 ou menos |
+| Provável | 12 ou menos |
+| Quase certo | 16 ou menos |
+
+**Nuance (d6):**
+
+| d6 | Nuance |
+| --- | --- |
+| 1–2 | **“e…”**: a resposta é ainda mais intensa |
+| 3–4 | Resposta simples |
+| 5–6 | **“mas…”**: a resposta traz uma complicação |
+
+Exemplos de resposta: “sim, e…”, “não, mas…”. A nuance é um gancho para a história: use-a, não a ignore.
+
+**Dica:** escolha a chance pelo que é razoável no mundo, não pelo que você deseja que aconteça.
+
+## 4. Testes do personagem
+
+Use as perícias e os atributos da ficha e as regras de `rpg/regras/dano, combate e testes.md` (críticos, pools de dados e dano). Quando o resultado for incerto:
+
+- Se você não souber a dificuldade, pergunte ao oráculo: **“é fácil?”**, **“é difícil?”**.
+- Sucesso apertado: o personagem consegue, mas algo complica (use um “mas…” do oráculo).
+- Falha: descreva o custo; não repita o teste sem uma mudança na situação.
+
+## 5. Caos e cenas
+
+O **Fator de Caos** mede o quanto a história está fora do seu controle.
+
+- **No início de cada cena**, role **1d10**. Se o resultado for **menor ou igual** ao Fator de Caos, a cena foi afetada:
+  - resultado **ímpar**: a cena é **alterada**; mude um elemento importante;
+  - resultado **par**: a cena é **interrompida** por um novo evento.
+- **No fim de cada cena:** se o personagem perdeu o controle, **+1** ao caos; se manteve o controle, **−1**. O Fator fica entre 1 e 9.
+
+## 6. Diário
+
+Anote, a cada cena:
+
+```md
+### Cena N — título
+- Objetivo do personagem:
+- Perguntas e respostas do oráculo:
+- Testes e resultados:
+- O que aconteceu:
+- Sentimento do personagem:
+- Fator de Caos (fim da cena):
+```
+
+Mantenha também listas curtas: **fios da trama** (objetivos em aberto), **NPCs** e **locais**.
+
+## 7. Ligação com a Lore
+
+Estas ideias seguem a Lore; adapte livremente.
+
+- **Assimilações:** o único gatilho é a sanidade baixa: quando a Determinação (PD) cai de mais de 5% para no máximo 5% do máximo, faz-se o teste de Assimilação e escolhe-se uma carta de `rpg/assimilacoes/`. O fungo de Abya Yala pode ser usado como tratamento para as inoportunas.
+- **NHPs:** criaturas paranormais não humanas vêm de NHPs; pergunte ao oráculo qual NHP está por trás de uma ameaça. NPCs e personagens humanos escolhem a quem servir e podem ser violentos, dóceis ou misteriosos.
+- **Nova localização, NPC ou criatura:** registre no diário e, se a história ficar importante, adicione à Lore ou ao bestiário.
+
+## 8. Dicas
+
+- Se uma decisão deixa a história mais divertida, ela está correta.
+- Deixe a aleatoriedade liderar e abrace o inconveniente.
+- Uma cena por sessão já conta; jogue em pequenos trechos.
+- Escrever dá peso ao mundo; registre sempre.
+
+## 9. Tabelas aleatórias
+
+As tabelas ficam em `rpg/solo/tabelas/` (JSON; o campo `dado` indica o dado a rolar): `eventos`, `locais`, `reviravoltas` e `ganchos` (todas d20) e `npcs` (d20 por coluna: papel, atitude e segredo). Também há `clima`, `tesouros`, `perigos`, `rumores`, `sonhos`, `comportamento-criaturas` (para combate sem mestre), `nhps` (natureza, desejo e servos), `nomes` e `assimilacao-gatilhos` (gatilho e manifestação). Todas são d20. Use **eventos** quando uma cena for alterada ou interrompida, e **reviravoltas** quando o oráculo responder “mas…”.
+
+Tabelas de ambientação da Lore, todas d12 (uma coluna por rolagem): `salas` (colunas por tema: estação, ruína da antiga Terra, selva, sonho), `armadilhas`, `enigmas`, `chefes`, `inimigos`, `ruinas`, `mundo-sonhos`, `localidades`, `facoes`, `missoes`, `viagem`, `campanha` e `criaturas-extras`. No site, a página do modo solo tem **Geradores** que combinam essas tabelas: calabouço (com mapa sem texto), ruínas, mundo dos sonhos, localidade, NHP, criatura, NPC, missão, viagem, encontro, loot, reviravolta e campanha. A mesma semente repete o resultado e é possível travar partes ao gerar de novo.
+
+## 10. Descanso e downtime
+
+Sanidade é a Determinação (PD). O descanso recupera **PV e PD** (mínimo 1 de cada, se faltar) e custa tempo e risco:
+
+| Tipo | Quando | PV e PD | Tempo | Custo |
+| --- | --- | --- | --- | --- |
+| Curto | respiro sem perigo imediato | 10 % do máximo | 1 h | teste de caos |
+| Longo | noite em lugar defensável | 50 % do máximo | 8 h | teste de caos; encerra habilidades mantidas |
+| Completo (downtime) | lugar seguro, com cuidados | 100 % do máximo | 3 dias | sem teste de caos; encerra habilidades mantidas |
+
+- **Teste de caos:** role 1d10 contra o Fator de Caos. Resultado par e dentro do Fator: descanso **interrompido** (recupera só metade; narre um evento da tabela de eventos). Ímpar: o local mudou, ajuste a cena.
+- Com 0 PD, qualquer descanso devolve PD e, portanto, o controle.
+- O site registra o descanso no diário e soma as horas ao tempo de jogo.
+
+## 11. Próximos passos
+
+- Modo downtime (dias sem combate, com atividades e NPCs): ver `ROADMAP-SOLO.md`.
+
+- Página `rpg/solo.html` com oráculo, diário e rastreadores.
+- Comportamento das criaturas para o combate sem mestre.
+
+## 12. Propriedades de arma e características de armadura
+
+Regras sugeridas para playtest, aplicadas pelo solo e pela cena de combate (`scripts/propriedades-equipamento.js`). Para mudar um valor, edite a tabela desse arquivo. Propriedades sem efeito numérico ficam por conta da narração.
+
+### Armas
+
+| Propriedade | Efeito |
+|---|---|
+| Leve | +1 na iniciativa. |
+| Pesada | −1 no teste e +2 de dano. |
+| Duas mãos | +2 de dano; ocupa as duas mãos. |
+| Versátil | +1 de dano (empunhadura ajustada à situação). |
+| Alcance | +1 casa de alcance. |
+| Arremesso | pode ser arremessada a até 3 casas; a arma cai no chão do alvo. |
+| Rápida | +2 na iniciativa. |
+| Precisa | +2 no teste de ataque. |
+| Brutal | +3 de dano e −1 no teste. |
+| Não letal | nunca reduz o alvo a menos de 1 PV. |
+| Quebra-armadura | ignora 2 pontos da armadura do alvo. |
+| Mágica | +1 no teste de ataque; conta como dano mágico. |
+| Canalizadora | +1 de dano; serve de foco para rituais. |
+| Área | atinge também quem está ao redor do alvo: o mestre/jogador rola o dano para cada um. |
+| Recarga | depois de atacar, gaste o próximo turno recarregando. |
+| Sokar | propriedade especial: aplique o efeito descrito na própria arma. |
+| Vampírica | cura o portador com a porcentagem do dano causado (`porcentagemRouboVida`). |
+
+Outras regras: o bônus de dano soma ao dano base (e dobra no crítico); o de teste soma ao teste de ataque; o de iniciativa usa o maior bônus entre as armas da ficha.
+
+### Armaduras
+
+| Característica | Efeito |
+|---|---|
+| Leve | peça leve: sem efeito extra além da categoria. |
+| Reforçada | +1 de redução de dano. |
+| Flexível | +1 em Acrobacia e Atletismo. |
+| Silenciosa | +1 em Furtividade. |
+| Camuflada | +1 em Furtividade. |
+| Oculta | +1 em Furtividade; não aparece à primeira vista. |
+| Impermeável | ignora chuva, lama e água: sem penalidades de clima molhado. |
+| Isolante | protege de choques e de temperaturas extremas por contato. |
+| Resistente a fogo | imune a em chamas. |
+| Resistente a frio | imune a lento. |
+| Resistente a veneno | imune a envenenado. |
+| Resistente a maldições | imune a amedrontado. |
+| Mágica | +1 de redução de dano. |
+| Absorvente | +1 de redução de dano. |
+| Regenerativa | regenera PV a cada turno (condição regenerando). |
+
+A grafia antiga "Resistência a frio" vale como "Resistente a frio". Só peças equipadas contam; bônus de redução entram na Defesa.

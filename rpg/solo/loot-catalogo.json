@@ -1,0 +1,1130 @@
+[
+  {
+    "tipo": "item",
+    "nome": "Amuleto / Relíquia Protetora",
+    "categoria": "ritualistico",
+    "descricao": "Concede resistência contra efeitos paranormais ou perda de Sanidade.",
+    "recurso": {
+      "tipo": "item",
+      "item": {
+        "nome": "Amuleto / Relíquia Protetora",
+        "descricao": "Concede resistência contra efeitos paranormais ou perda de Sanidade.",
+        "categoria": "ritualistico",
+        "empilhavel": false,
+        "peso": 0.2,
+        "largura": 1,
+        "altura": 1
+      }
+    }
+  },
+  {
+    "tipo": "item",
+    "nome": "Analgésicos / Estimulante",
+    "categoria": "cura",
+    "descricao": "Ignoram penalidades de ferimento por algumas rodadas ou concedem Vida temporária.",
+    "recurso": {
+      "tipo": "item",
+      "item": {
+        "nome": "Analgésicos / Estimulante",
+        "descricao": "Ignoram penalidades de ferimento por algumas rodadas ou concedem Vida temporária.",
+        "categoria": "cura",
+        "empilhavel": true,
+        "peso": 0.1,
+        "largura": 1,
+        "altura": 1
+      }
+    }
+  },
+  {
+    "tipo": "item",
+    "nome": "Ataduras",
+    "categoria": "cura",
+    "descricao": "Estancam sangramento e recuperam uma pequena quantidade de Vida.",
+    "recurso": {
+      "tipo": "item",
+      "item": {
+        "nome": "Ataduras",
+        "descricao": "Estancam sangramento e recuperam uma pequena quantidade de Vida.",
+        "categoria": "cura",
+        "empilhavel": true,
+        "peso": 0.2,
+        "largura": 1,
+        "altura": 1,
+        "imagem": "imagens/itens/catalogo/recurso-a330ad46b04b3117789ea4bd17a6f9a97c4d10756a00c1f80a60ef50de5c7140.jpg"
+      }
+    }
+  },
+  {
+    "tipo": "item",
+    "nome": "Binóculo / Luneta",
+    "categoria": "ferramenta",
+    "descricao": "Reconhecimento de área à distância sem se expor.",
+    "recurso": {
+      "tipo": "item",
+      "item": {
+        "nome": "Binóculo / Luneta",
+        "descricao": "Reconhecimento de área à distância sem se expor.",
+        "categoria": "ferramenta",
+        "empilhavel": false,
+        "peso": 0.8,
+        "largura": 1,
+        "altura": 2,
+        "imagem": "imagens/itens/catalogo/recurso-c491324d0b18edaa8fe482ef9bb308e128d22b5e7fd871f8ea9fd5cf4509d611.jpg"
+      }
+    }
+  },
+  {
+    "tipo": "item",
+    "nome": "Caixa de Primeiros Socorros",
+    "categoria": "cura",
+    "descricao": "Cura moderada de Vida e estabilização de aliados caídos.",
+    "recurso": {
+      "tipo": "item",
+      "item": {
+        "nome": "Caixa de Primeiros Socorros",
+        "descricao": "Cura moderada de Vida e estabilização de aliados caídos.",
+        "categoria": "cura",
+        "empilhavel": false,
+        "peso": 1.5,
+        "largura": 1,
+        "altura": 2,
+        "imagem": "imagens/itens/catalogo/recurso-1d197fa25f9f4498d8a28c134fd5a61fef71f9935dd5c24dc0dda97099d01f35.jpg"
+      }
+    }
+  },
+  {
+    "tipo": "item",
+    "nome": "Calmante / Sedativo Leve",
+    "categoria": "cura",
+    "descricao": "Recupera pontos de Determinação ou Sanidade ou reduz efeitos de pânico.",
+    "recurso": {
+      "tipo": "item",
+      "item": {
+        "nome": "Calmante / Sedativo Leve",
+        "descricao": "Recupera pontos de Determinação ou Sanidade ou reduz efeitos de pânico.",
+        "categoria": "cura",
+        "empilhavel": true,
+        "peso": 0.1,
+        "largura": 1,
+        "altura": 1,
+        "imagem": "imagens/itens/catalogo/recurso-f5ea56f8d1283ff4218d4369fd3c407c197f51073b23ca0c782f3effaaab9066.jpg"
+      }
+    }
+  },
+  {
+    "tipo": "item",
+    "nome": "Componentes de Ritual",
+    "categoria": "ritualistico",
+    "descricao": "Ingredientes consumíveis que reduzem o custo de Sanidade ou potencializam rituais.",
+    "recurso": {
+      "tipo": "item",
+      "item": {
+        "nome": "Componentes de Ritual",
+        "descricao": "Ingredientes consumíveis que reduzem o custo de Sanidade ou potencializam rituais.",
+        "categoria": "ritualistico",
+        "empilhavel": true,
+        "peso": 0.3,
+        "largura": 1,
+        "altura": 1
+      }
+    }
+  },
+  {
+    "tipo": "item",
+    "nome": "Corda com Gancho (15m)",
+    "categoria": "ferramenta",
+    "descricao": "Essencial para escaladas, travessias e resgates.",
+    "recurso": {
+      "tipo": "item",
+      "item": {
+        "nome": "Corda com Gancho (15m)",
+        "descricao": "Essencial para escaladas, travessias e resgates.",
+        "categoria": "ferramenta",
+        "empilhavel": false,
+        "peso": 3,
+        "largura": 2,
+        "altura": 2,
+        "imagem": "imagens/itens/catalogo/recurso-3e35de93f9fe15f2ddc98c63436b7d9f7cebdbf4086f961bdc2def5e27a406d1.jpg"
+      }
+    }
+  },
+  {
+    "tipo": "item",
+    "nome": "Diário de Campo / Lupa de Investigação",
+    "categoria": "ferramenta",
+    "descricao": "Concede vantagem ou bônus em testes de investigação e análise de pistas.",
+    "recurso": {
+      "tipo": "item",
+      "item": {
+        "nome": "Diário de Campo / Lupa de Investigação",
+        "descricao": "Concede vantagem ou bônus em testes de investigação e análise de pistas.",
+        "categoria": "ferramenta",
+        "empilhavel": false,
+        "peso": 0.6,
+        "largura": 1,
+        "altura": 2,
+        "imagem": "imagens/itens/catalogo/recurso-81918968752afe8c55bc17c6683cb367402ee46913701f89f29355fd4f922f08.jpg"
+      }
+    }
+  },
+  {
+    "tipo": "item",
+    "nome": "Giz Ritualístico / Sal Grosso",
+    "categoria": "ritualistico",
+    "descricao": "Usado para traçar círculos de proteção ou barreiras contra entidades.",
+    "recurso": {
+      "tipo": "item",
+      "item": {
+        "nome": "Giz Ritualístico / Sal Grosso",
+        "descricao": "Usado para traçar círculos de proteção ou barreiras contra entidades.",
+        "categoria": "ritualistico",
+        "empilhavel": true,
+        "peso": 0.5,
+        "largura": 1,
+        "altura": 1,
+        "imagem": "imagens/itens/catalogo/recurso-657b59b5ffbb463f3ceddfed17cb2131954607fe6e2ad0e0d0b3eb56a6af5b89.jpg"
+      }
+    }
+  },
+  {
+    "tipo": "item",
+    "nome": "Granada de Fragmentação / Incendiária",
+    "categoria": "tatico",
+    "descricao": "Causa dano explosivo em área.",
+    "recurso": {
+      "tipo": "item",
+      "item": {
+        "nome": "Granada de Fragmentação / Incendiária",
+        "descricao": "Causa dano explosivo em área.",
+        "categoria": "tatico",
+        "empilhavel": true,
+        "peso": 0.5,
+        "largura": 1,
+        "altura": 1
+      }
+    }
+  },
+  {
+    "tipo": "item",
+    "nome": "Granada de Fumaça/Clarão",
+    "categoria": "tatico",
+    "descricao": "Cria cobertura visual para fuga ou furtividade, ou desorienta inimigos.",
+    "recurso": {
+      "tipo": "item",
+      "item": {
+        "nome": "Granada de Fumaça/Clarão",
+        "descricao": "Cria cobertura visual para fuga ou furtividade, ou desorienta inimigos.",
+        "categoria": "tatico",
+        "empilhavel": true,
+        "peso": 0.4,
+        "largura": 1,
+        "altura": 1,
+        "imagem": "imagens/itens/catalogo/recurso-20e3bb8e6fed4838890622e193aa08c42a9795f175df9b01ef7f4529cb71dc43.jpg"
+      }
+    }
+  },
+  {
+    "tipo": "item",
+    "nome": "Kit Médico Avançado",
+    "categoria": "cura",
+    "descricao": "Tratamento completo para ferimentos graves e condições críticas.",
+    "recurso": {
+      "tipo": "item",
+      "item": {
+        "nome": "Kit Médico Avançado",
+        "descricao": "Tratamento completo para ferimentos graves e condições críticas.",
+        "categoria": "cura",
+        "empilhavel": false,
+        "peso": 3.5,
+        "largura": 2,
+        "altura": 2
+      }
+    }
+  },
+  {
+    "tipo": "item",
+    "nome": "Lanterna Tática / Lampião",
+    "categoria": "ferramenta",
+    "descricao": "Ilumina ambientes escuros, anulando penalidades de visão.",
+    "recurso": {
+      "tipo": "item",
+      "item": {
+        "nome": "Lanterna Tática / Lampião",
+        "descricao": "Ilumina ambientes escuros, anulando penalidades de visão.",
+        "categoria": "ferramenta",
+        "empilhavel": false,
+        "peso": 0.7,
+        "largura": 1,
+        "altura": 2,
+        "imagem": "imagens/itens/catalogo/recurso-173451f721dfe3d65f9b71c6462a59723e606421b30d6f346624a3b7a7d0b4d9.jpg"
+      }
+    }
+  },
+  {
+    "tipo": "item",
+    "nome": "Molho de Chaves / Gazua",
+    "categoria": "ferramenta",
+    "descricao": "Abre fechaduras trancadas sem fazer barulho.",
+    "recurso": {
+      "tipo": "item",
+      "item": {
+        "nome": "Molho de Chaves / Gazua",
+        "descricao": "Abre fechaduras trancadas sem fazer barulho.",
+        "categoria": "ferramenta",
+        "empilhavel": false,
+        "peso": 0.2,
+        "largura": 1,
+        "altura": 1,
+        "imagem": "imagens/itens/catalogo/recurso-c5456b137179d230ca7ca4a5afd6771290feafc143cf404811e85bb20c1e1cc7.jpg"
+      }
+    }
+  },
+  {
+    "tipo": "item",
+    "nome": "Munições (Caixa/Cartucho)",
+    "categoria": "municao",
+    "descricao": "Recarrega armas de fogo.",
+    "recurso": {
+      "tipo": "item",
+      "item": {
+        "nome": "Munições (Caixa/Cartucho)",
+        "descricao": "Recarrega armas de fogo.",
+        "categoria": "municao",
+        "empilhavel": true,
+        "peso": 0.5,
+        "largura": 1,
+        "altura": 1
+      }
+    }
+  },
+  {
+    "tipo": "item",
+    "nome": "Pé de Cabra / Alicate de Corte",
+    "categoria": "ferramenta",
+    "descricao": "Força portas, grades e correntes e também serve como arma improvisada.",
+    "recurso": {
+      "tipo": "item",
+      "item": {
+        "nome": "Pé de Cabra / Alicate de Corte",
+        "descricao": "Força portas, grades e correntes e também serve como arma improvisada.",
+        "categoria": "ferramenta",
+        "empilhavel": false,
+        "peso": 2.2,
+        "largura": 1,
+        "altura": 3
+      }
+    }
+  },
+  {
+    "tipo": "item",
+    "nome": "Pedra de Amolar / Kit de Manutenção",
+    "categoria": "ferramenta",
+    "descricao": "Repara armas danificadas ou garante bônus temporário de dano.",
+    "recurso": {
+      "tipo": "item",
+      "item": {
+        "nome": "Pedra de Amolar / Kit de Manutenção",
+        "descricao": "Repara armas danificadas ou garante bônus temporário de dano.",
+        "categoria": "ferramenta",
+        "empilhavel": false,
+        "peso": 0.8,
+        "largura": 1,
+        "altura": 2
+      }
+    }
+  },
+  {
+    "tipo": "item",
+    "nome": "Pergaminho / Grimório Selado",
+    "categoria": "ritualistico",
+    "descricao": "Permite conjurar um ritual específico sem tê-lo aprendido ou serve como pista.",
+    "recurso": {
+      "tipo": "item",
+      "item": {
+        "nome": "Pergaminho / Grimório Selado",
+        "descricao": "Permite conjurar um ritual específico sem tê-lo aprendido ou serve como pista.",
+        "categoria": "ritualistico",
+        "empilhavel": false,
+        "peso": 1,
+        "largura": 1,
+        "altura": 2
+      }
+    }
+  },
+  {
+    "tipo": "item",
+    "nome": "Placa de Reforço Balístico / Couro",
+    "categoria": "tatico",
+    "descricao": "Repara pontos de proteção da armadura durante uma pausa.",
+    "recurso": {
+      "tipo": "item",
+      "item": {
+        "nome": "Placa de Reforço Balístico / Couro",
+        "descricao": "Repara pontos de proteção da armadura durante uma pausa.",
+        "categoria": "tatico",
+        "empilhavel": false,
+        "peso": 2.5,
+        "largura": 2,
+        "altura": 2
+      }
+    }
+  },
+  {
+    "tipo": "item",
+    "nome": "Ração de Emergência e Cantil",
+    "categoria": "consumivel",
+    "descricao": "Necessários para descansos longos e recuperação entre cenas.",
+    "recurso": {
+      "tipo": "item",
+      "item": {
+        "nome": "Ração de Emergência e Cantil",
+        "descricao": "Necessários para descansos longos e recuperação entre cenas.",
+        "categoria": "consumivel",
+        "empilhavel": false,
+        "peso": 1.2,
+        "largura": 1,
+        "altura": 2
+      }
+    }
+  },
+  {
+    "tipo": "item",
+    "nome": "Rádio Comunicador / Sinalizador",
+    "categoria": "tatico",
+    "descricao": "Comunicação à distância com o grupo ou pedido de resgate.",
+    "recurso": {
+      "tipo": "item",
+      "item": {
+        "nome": "Rádio Comunicador / Sinalizador",
+        "descricao": "Comunicação à distância com o grupo ou pedido de resgate.",
+        "categoria": "tatico",
+        "empilhavel": false,
+        "peso": 0.5,
+        "largura": 1,
+        "altura": 2
+      }
+    }
+  },
+  {
+    "tipo": "arma",
+    "nome": "Carabina do Crepúsculo",
+    "categoria": "Arma de projétil",
+    "descricao": "Arma de fogo de cano longo gravada com runas de contenção, feita para disparos à distância com alta precisão.",
+    "recurso": {
+      "tipo": "arma",
+      "item": {
+        "nome": "Carabina do Crepúsculo",
+        "descricao": "Arma de fogo de cano longo gravada com runas de contenção, feita para disparos à distância com alta precisão.",
+        "categoria": "Arma de projétil",
+        "pericia": "Pontaria",
+        "alcance": 12,
+        "propriedades": [
+          "Duas mãos",
+          "Alcance",
+          "Recarga",
+          "Precisa"
+        ],
+        "propriedadesPossiveis": [],
+        "porcentagemRouboVida": 0,
+        "peso": 3.2,
+        "dano": {
+          "dados": "2d8",
+          "tipo": "Perfurante",
+          "bonus": 2
+        },
+        "largura": 1,
+        "altura": 4
+      }
+    }
+  },
+  {
+    "tipo": "arma",
+    "nome": "Chicote de cobre",
+    "categoria": "Canalizadora",
+    "descricao": "Um chicote feito de cobre, feito perfeitamente para dar choque em alguém com eletricidade estática.",
+    "recurso": {
+      "tipo": "arma",
+      "item": {
+        "nome": "Chicote de cobre",
+        "descricao": "Um chicote feito de cobre, feito perfeitamente para dar choque em alguém com eletricidade estática.",
+        "categoria": "Canalizadora",
+        "pericia": "Bruxaria",
+        "alcance": 8,
+        "propriedades": [
+          "Alcance",
+          "Precisa"
+        ],
+        "propriedadesPossiveis": [],
+        "porcentagemRouboVida": 0,
+        "peso": 2,
+        "dano": {
+          "dados": "1d10 + 1d10 + 1d10",
+          "tipo": "Contundente",
+          "bonus": 6
+        },
+        "largura": 2,
+        "altura": 2
+      }
+    }
+  },
+  {
+    "tipo": "arma",
+    "nome": "Cimitarra Solar",
+    "categoria": "Canalizadora",
+    "descricao": "Uma lâmina curva pesada e ornamentada, com um núcleo incandescente que canaliza o calor e a energia das tatuagens do portador.",
+    "recurso": {
+      "tipo": "arma",
+      "item": {
+        "nome": "Cimitarra Solar",
+        "descricao": "Uma lâmina curva pesada e ornamentada, com um núcleo incandescente que canaliza o calor e a energia das tatuagens do portador.",
+        "categoria": "Canalizadora",
+        "pericia": "Luta",
+        "alcance": 1,
+        "propriedades": [
+          "Versátil",
+          "Canalizadora",
+          "Precisa",
+          "Rápida"
+        ],
+        "propriedadesPossiveis": [],
+        "porcentagemRouboVida": 0,
+        "peso": 1.5,
+        "dano": {
+          "dados": "1d10 + 1d10",
+          "tipo": "Cortante",
+          "bonus": 4
+        },
+        "largura": 1,
+        "altura": 4
+      }
+    }
+  },
+  {
+    "tipo": "arma",
+    "nome": "Flagelo Solar",
+    "categoria": "Canalizadora",
+    "descricao": "Lâmina forjada com a força ardente do sol e gravada com runas solares. Canaliza o calor e a energia interior de Kaelen Al-Zahir, ressoando com as suas marcas e potenciando os seus ataques mais ferozes.",
+    "recurso": {
+      "tipo": "arma",
+      "item": {
+        "nome": "Flagelo Solar",
+        "descricao": "Lâmina forjada com a força ardente do sol e gravada com runas solares. Canaliza o calor e a energia interior de Kaelen Al-Zahir, ressoando com as suas marcas e potenciando os seus ataques mais ferozes.",
+        "categoria": "Canalizadora",
+        "pericia": "Luta",
+        "alcance": 1,
+        "propriedades": [
+          "Leve",
+          "Sokar",
+          "Versátil",
+          "Rápida",
+          "Precisa"
+        ],
+        "propriedadesPossiveis": [],
+        "porcentagemRouboVida": 0,
+        "peso": 4,
+        "dano": {
+          "dados": "1d20 + 1d20 + 1d20 + 1d20 + 1d20 + 1d20",
+          "tipo": "Cortante",
+          "bonus": 20
+        },
+        "largura": 1,
+        "altura": 3
+      }
+    }
+  },
+  {
+    "tipo": "arma",
+    "nome": "Foice do Esporo",
+    "categoria": "Arma corpo a corpo",
+    "descricao": "Arma que guarda o pasto doente, estranhamente quente ao toque.",
+    "recurso": {
+      "tipo": "arma",
+      "item": {
+        "nome": "Foice do Esporo",
+        "descricao": "Arma que guarda o pasto doente, estranhamente quente ao toque.",
+        "categoria": "Arma corpo a corpo",
+        "pericia": "Luta",
+        "alcance": 1,
+        "propriedades": [
+          "Versátil"
+        ],
+        "propriedadesPossiveis": [],
+        "porcentagemRouboVida": 0,
+        "peso": 1.7,
+        "dano": {
+          "dados": "1d10",
+          "tipo": "Contundente",
+          "bonus": 2
+        }
+      }
+    }
+  },
+  {
+    "tipo": "arma",
+    "nome": "Lança do Vazio",
+    "categoria": "Arma de projétil",
+    "descricao": "Arma que guarda o vazio entre as estrelas, estranhamente quente ao toque.",
+    "recurso": {
+      "tipo": "arma",
+      "item": {
+        "nome": "Lança do Vazio",
+        "descricao": "Arma que guarda o vazio entre as estrelas, estranhamente quente ao toque.",
+        "categoria": "Arma de projétil",
+        "pericia": "Pontaria",
+        "alcance": 4,
+        "propriedades": [
+          "Arremesso",
+          "Área",
+          "Rápida"
+        ],
+        "propriedadesPossiveis": [],
+        "porcentagemRouboVida": 0,
+        "peso": 2,
+        "dano": {
+          "dados": "2d6",
+          "tipo": "Contundente",
+          "bonus": 2
+        }
+      }
+    }
+  },
+  {
+    "tipo": "arma",
+    "nome": "Leque de Lâminas Ocultas",
+    "categoria": "Leve",
+    "descricao": "Parece apenas um acessório comum de viagem ou dança, concedendo +2 em testes de Crime ou Enganação para escondê-la. Também pode ser usada como foco para conjurar rituais.",
+    "recurso": {
+      "tipo": "arma",
+      "item": {
+        "nome": "Leque de Lâminas Ocultas",
+        "descricao": " Parece apenas um acessório comum de viagem ou dança, concedendo +2 em testes de Crime ou Enganação para escondê-la. Também pode ser usada como foco para conjurar rituais.\n",
+        "categoria": "Leve",
+        "pericia": "Crime",
+        "alcance": 1,
+        "propriedades": [],
+        "propriedadesPossiveis": [],
+        "porcentagemRouboVida": 0,
+        "peso": 0.5,
+        "dano": {
+          "dados": "1d6",
+          "tipo": "Cortante",
+          "bonus": 2
+        },
+        "largura": 1,
+        "altura": 2
+      }
+    }
+  },
+  {
+    "tipo": "arma",
+    "nome": "Pá de Coveiro Amaldiçoada",
+    "categoria": "Amaldiçoada",
+    "descricao": "Uma pá de ferro pesada com a lâmina afiada, usada tanto para abrir covas quanto para esmagar crânios.",
+    "recurso": {
+      "tipo": "arma",
+      "item": {
+        "nome": "Pá de Coveiro Amaldiçoada",
+        "descricao": "Uma pá de ferro pesada com a lâmina afiada, usada tanto para abrir covas quanto para esmagar crânios.",
+        "categoria": "Amaldiçoada",
+        "pericia": "Luta + Bruxaria",
+        "alcance": 1,
+        "propriedades": [
+          "Duas mãos",
+          "Pesada"
+        ],
+        "propriedadesPossiveis": [],
+        "porcentagemRouboVida": 0,
+        "peso": 3,
+        "dano": {
+          "dados": "1d12",
+          "tipo": "Morte",
+          "bonus": 6
+        }
+      }
+    }
+  },
+  {
+    "tipo": "ritual",
+    "nome": "Elixir da Coragem Emprestada",
+    "categoria": "",
+    "descricao": "Você encanta um pequeno gole de líquido dourado com a memória de um antigo herói. Quem beber ganha +2 em testes de Luta, Pontaria e Intimidar e torna-se imune à condição Amedrontado até o fim da cena.",
+    "recurso": {
+      "tipo": "pergaminho",
+      "item": {
+        "nome": "Pergaminho: Elixir da Coragem Emprestada",
+        "descricao": "Você encanta um pequeno gole de líquido dourado com a memória de um antigo herói. Quem beber ganha +2 em testes de Luta, Pontaria e Intimidar e torna-se imune à condição Amedrontado até o fim da cena.",
+        "peso": 0.1,
+        "largura": 1,
+        "altura": 1,
+        "ritual": {
+          "nome": "Elixir da Coragem Emprestada",
+          "custo": 2,
+          "resistencia": null,
+          "descricao": "Você encanta um pequeno gole de líquido dourado com a memória de um antigo herói. Quem beber ganha +2 em testes de Luta, Pontaria e Intimidar e torna-se imune à condição Amedrontado até o fim da cena.",
+          "isDano": false,
+          "isCura": false,
+          "quantidadeDadosDano": 0,
+          "quantidadeDadosCura": 0,
+          "tipoDados": "",
+          "bonusArmadura": 0,
+          "bonusDano": 0,
+          "bonusCura": 0,
+          "efeito": "Alcance toque. Alvo ganha +2 nas perícias listadas e imunidade à condição Amedrontado.",
+          "duracao": "Cena",
+          "bonusPericia": {
+            "nome": "Luta, Pontaria, Intimidar",
+            "bonus": 2
+          },
+          "bonusAtributo": {
+            "nome": "Físico",
+            "bonus": 4
+          },
+          "tipoDadosCura": ""
+        }
+      }
+    }
+  },
+  {
+    "tipo": "ritual",
+    "nome": "Explosão de Essência Pura",
+    "categoria": "",
+    "descricao": "Você arremessa um frasco sobrecarregado com energia emocional instável. Ao atingir o alvo, o frasco detona em uma onda de luz prismática, causando 2d8 + Mente de dano energético/mágico e empurrando o alvo 3 metros para trás.",
+    "recurso": {
+      "tipo": "pergaminho",
+      "item": {
+        "nome": "Pergaminho: Explosão de Essência Pura",
+        "descricao": "Você arremessa um frasco sobrecarregado com energia emocional instável. Ao atingir o alvo, o frasco detona em uma onda de luz prismática, causando 2d8 + Mente de dano energético/mágico e empurrando o alvo 3 metros para trás.",
+        "peso": 0.1,
+        "largura": 1,
+        "altura": 1,
+        "ritual": {
+          "nome": "Explosão de Essência Pura",
+          "custo": 0,
+          "resistencia": {
+            "teste": "Disciplina ",
+            "dificuldade": 14
+          },
+          "descricao": "Você arremessa um frasco sobrecarregado com energia emocional instável. Ao atingir o alvo, o frasco detona em uma onda de luz prismática, causando 2d8 + Mente de dano energético/mágico e empurrando o alvo 3 metros para trás.",
+          "isDano": true,
+          "isCura": false,
+          "quantidadeDadosDano": 2,
+          "quantidadeDadosCura": 0,
+          "tipoDados": "d8",
+          "bonusArmadura": 0,
+          "bonusDano": 4,
+          "bonusCura": 0,
+          "efeito": "Dano energético/mágico em área; empurra o alvo 3 metros para trás (metade do dano se passar no teste).",
+          "duracao": "Instantânea",
+          "bonusPericia": {
+            "nome": "Bruxaria",
+            "bonus": 4
+          },
+          "bonusAtributo": {
+            "nome": "Mente",
+            "bonus": 2
+          },
+          "tipoDadosCura": ""
+        }
+      }
+    }
+  },
+  {
+    "tipo": "ritual",
+    "nome": "Manto de Cinzas",
+    "categoria": "",
+    "descricao": "Envolve o corpo em névoa e sigilos protetores durante a cena, reforçando sua guarda.",
+    "recurso": {
+      "tipo": "pergaminho",
+      "item": {
+        "nome": "Pergaminho: Manto de Cinzas",
+        "descricao": "Envolve o corpo em névoa e sigilos protetores durante a cena, reforçando sua guarda.",
+        "peso": 0.1,
+        "largura": 1,
+        "altura": 1,
+        "ritual": {
+          "nome": "Manto de Cinzas",
+          "custo": 4,
+          "resistencia": {
+            "teste": "",
+            "dificuldade": 0
+          },
+          "descricao": "Envolve o corpo em névoa e sigilos protetores durante a cena, reforçando sua guarda.",
+          "isDano": false,
+          "isCura": false,
+          "quantidadeDadosDano": 0,
+          "quantidadeDadosCura": 0,
+          "tipoDados": "",
+          "bonusArmadura": 10,
+          "bonusDano": 0,
+          "bonusCura": 0,
+          "efeito": "Proteção oculta",
+          "duracao": "Até o fim da cena",
+          "bonusPericia": {
+            "nome": "Furtividade",
+            "bonus": 2
+          },
+          "bonusAtributo": {
+            "nome": "Emoção",
+            "bonus": 2
+          },
+          "tipoDadosCura": "",
+          "persistente": true
+        }
+      }
+    }
+  },
+  {
+    "tipo": "ritual",
+    "nome": "Mãos Sepulcrais",
+    "categoria": "",
+    "descricao": "Você estende a mão para o chão diante do alvo e mãos espectrais emergem da terra, agarrando-o. Quem for agarrado sofre dano de Morte e fica imobilizado enquanto o ritual durar (3 rodadas); um teste para escapar (dificuldade 16) nega o dano.",
+    "recurso": {
+      "tipo": "pergaminho",
+      "item": {
+        "nome": "Pergaminho: Mãos Sepulcrais",
+        "descricao": "Você estende a mão para o chão diante do alvo e mãos espectrais emergem da terra, agarrando-o. Quem for agarrado sofre dano de Morte e fica imobilizado enquanto o ritual durar (3 rodadas); um teste para escapar (dificuldade 16) nega o dano.",
+        "peso": 0.1,
+        "largura": 1,
+        "altura": 1,
+        "ritual": {
+          "nome": "Mãos Sepulcrais",
+          "custo": 0,
+          "resistencia": {
+            "teste": "Teste para escapar, dificuldade 16. Escapar nega o dano.",
+            "dificuldade": 0
+          },
+          "descricao": "Você estende a mão para o chão diante do alvo e mãos espectrais emergem da terra, agarrando-o. Quem for agarrado sofre dano de Morte e fica imobilizado enquanto o ritual durar (3 rodadas); um teste para escapar (dificuldade 16) nega o dano.",
+          "isDano": true,
+          "isCura": false,
+          "quantidadeDadosDano": 3,
+          "quantidadeDadosCura": 0,
+          "tipoDados": "d12",
+          "tipoDadosCura": "",
+          "bonusArmadura": 0,
+          "bonusDano": 0,
+          "bonusCura": 0,
+          "efeito": "Mãos espectrais surgem do chão e agarram o alvo, causando dano de Morte e imobilizando o alvo enquanto o ritual estiver ativo.",
+          "duracao": "Lançamento Instantâneo,  dura 3 rodadas.",
+          "bonusPericia": {
+            "nome": "",
+            "bonus": 0
+          },
+          "bonusAtributo": {
+            "nome": "",
+            "bonus": 0
+          },
+          "condicao": "imobilizado"
+        }
+      }
+    }
+  },
+  {
+    "tipo": "ritual",
+    "nome": "Miragem Estática",
+    "categoria": "",
+    "descricao": "Manipulando os impulsos elétricos do ambiente e a frequência cerebral de quem está por perto, cria distorções visuais e estalos ilusórios que escondem sua real posição.",
+    "recurso": {
+      "tipo": "pergaminho",
+      "item": {
+        "nome": "Pergaminho: Miragem Estática",
+        "descricao": "Manipulando os impulsos elétricos do ambiente e a frequência cerebral de quem está por perto, cria distorções visuais e estalos ilusórios que escondem sua real posição.",
+        "peso": 0.1,
+        "largura": 1,
+        "altura": 1,
+        "ritual": {
+          "nome": "Miragem Estática",
+          "custo": 3,
+          "resistencia": {
+            "dificuldade": 0
+          },
+          "descricao": "Manipulando os impulsos elétricos do ambiente e a frequência cerebral de quem está por perto, cria distorções visuais e estalos ilusórios que escondem sua real posição.",
+          "isDano": false,
+          "isCura": false,
+          "quantidadeDadosDano": 0,
+          "quantidadeDadosCura": 0,
+          "tipoDados": "",
+          "bonusArmadura": 0,
+          "bonusDano": 0,
+          "bonusCura": 0,
+          "efeito": "Fica praticamente invisível para sentidos comuns e aparelhos eletrônicos enquanto não atacar. Inimigos que tentarem acertá-la erram automaticamente se falharem no teste de resistência.",
+          "duracao": "Instantâneo",
+          "bonusPericia": {
+            "nome": "Furtividade",
+            "bonus": 10
+          },
+          "bonusAtributo": {
+            "nome": "Emoção",
+            "bonus": 10
+          },
+          "tipoDadosCura": "",
+          "persistente": true,
+          "ativo": true
+        }
+      }
+    }
+  },
+  {
+    "tipo": "ritual",
+    "nome": "Névoa da Melancolia",
+    "categoria": "",
+    "descricao": "Você evapora uma essência azulada que cria uma névoa densa e pesada de saudades e arrependimentos. Inimigos na área devem fazer um teste de Mente/Disciplina; se falharem, ficam Lentos (metade do deslocamento) e sofrem 1d6 + Emoção de dano mental por turno.",
+    "recurso": {
+      "tipo": "pergaminho",
+      "item": {
+        "nome": "Pergaminho: Névoa da Melancolia",
+        "descricao": "Você evapora uma essência azulada que cria uma névoa densa e pesada de saudades e arrependimentos. Inimigos na área devem fazer um teste de Mente/Disciplina; se falharem, ficam Lentos (metade do deslocamento) e sofrem 1d6 + Emoção de dano mental por turno.",
+        "peso": 0.1,
+        "largura": 1,
+        "altura": 1,
+        "ritual": {
+          "nome": "Névoa da Melancolia",
+          "custo": 3,
+          "resistencia": {
+            "teste": "Disciplina",
+            "dificuldade": 14
+          },
+          "descricao": "Você evapora uma essência azulada que cria uma névoa densa e pesada de saudades e arrependimentos. Inimigos na área devem fazer um teste de Mente/Disciplina; se falharem, ficam Lentos (metade do deslocamento) e sofrem 1d6 + Emoção de dano mental por turno.",
+          "isDano": true,
+          "isCura": false,
+          "quantidadeDadosDano": 1,
+          "quantidadeDadosCura": 0,
+          "tipoDados": "d6",
+          "bonusArmadura": 0,
+          "bonusDano": 0,
+          "bonusCura": 0,
+          "efeito": "Alcance curto. Inimigos na área ficam Lentos e sofrem dano mental por turno.",
+          "duracao": "2 rodadas",
+          "bonusPericia": {
+            "nome": "Bruxaria",
+            "bonus": 4
+          },
+          "bonusAtributo": {
+            "nome": "Emoção",
+            "bonus": 2
+          },
+          "tipoDadosCura": "",
+          "condicao": "lento"
+        }
+      }
+    }
+  },
+  {
+    "tipo": "ritual",
+    "nome": "Rajada Nebular",
+    "categoria": "",
+    "descricao": "O personagem libera um casco rompido em uma rajada que fere tudo à frente.",
+    "recurso": {
+      "tipo": "pergaminho",
+      "item": {
+        "nome": "Pergaminho: Rajada Nebular",
+        "descricao": "O personagem libera um casco rompido em uma rajada que fere tudo à frente.",
+        "peso": 0.1,
+        "largura": 1,
+        "altura": 1,
+        "ritual": {
+          "nome": "Rajada Nebular",
+          "custo": 4,
+          "resistencia": {
+            "teste": "",
+            "dificuldade": 0
+          },
+          "descricao": "O personagem libera um casco rompido em uma rajada que fere tudo à frente.",
+          "isDano": true,
+          "isCura": false,
+          "quantidadeDadosDano": 1,
+          "quantidadeDadosCura": 0,
+          "tipoDados": "d12",
+          "bonusArmadura": 0,
+          "bonusDano": 2,
+          "bonusCura": 0,
+          "efeito": "",
+          "duracao": "Lançamento instantâneo",
+          "bonusPericia": {
+            "nome": "Bruxaria",
+            "bonus": 2
+          },
+          "bonusAtributo": {
+            "nome": "Emoção",
+            "bonus": 1
+          },
+          "tipoDadosCura": ""
+        }
+      }
+    }
+  },
+  {
+    "tipo": "ritual",
+    "nome": "Selo da Centelha Oculta",
+    "categoria": "",
+    "descricao": "Canaliza energia em um glifo para atingir um alvo à distância com descarga.",
+    "recurso": {
+      "tipo": "pergaminho",
+      "item": {
+        "nome": "Pergaminho: Selo da Centelha Oculta",
+        "descricao": "Canaliza energia em um glifo para atingir um alvo à distância com descarga.",
+        "peso": 0.1,
+        "largura": 1,
+        "altura": 1,
+        "ritual": {
+          "nome": "Selo da Centelha Oculta",
+          "custo": 2,
+          "resistencia": {
+            "dificuldade": 12,
+            "teste": "Vigor"
+          },
+          "descricao": "Canaliza energia em um glifo para atingir um alvo à distância com descarga.",
+          "isDano": true,
+          "isCura": false,
+          "quantidadeDadosDano": 2,
+          "quantidadeDadosCura": 0,
+          "tipoDados": "d8",
+          "bonusArmadura": 0,
+          "bonusDano": 2,
+          "bonusCura": 0,
+          "efeito": "Choque, alvo fica paralisado.",
+          "duracao": "1 turno",
+          "bonusPericia": {
+            "nome": "Bruxaria",
+            "bonus": 2
+          },
+          "bonusAtributo": {
+            "nome": "Emoção",
+            "bonus": 2
+          },
+          "tipoDadosCura": "",
+          "condicao": "atordoado"
+        }
+      }
+    }
+  },
+  {
+    "tipo": "ritual",
+    "nome": "Selo de Cinzas",
+    "categoria": "",
+    "descricao": "Você toca o solo ou projeta uma runa incandescente de suas tatuagens na direção de um inimigo. Correntes feitas de fumaça densa e brasas ardentes emergem do chão, enrolando-se nos membros do alvo para prender seus movimentos e queimar sua pele caso ele tente escapar.",
+    "recurso": {
+      "tipo": "pergaminho",
+      "item": {
+        "nome": "Pergaminho: Selo de Cinzas",
+        "descricao": "Você toca o solo ou projeta uma runa incandescente de suas tatuagens na direção de um inimigo. Correntes feitas de fumaça densa e brasas ardentes emergem do chão, enrolando-se nos membros do alvo para prender seus movimentos e queimar sua pele caso ele tente escapar.",
+        "peso": 0.1,
+        "largura": 1,
+        "altura": 1,
+        "ritual": {
+          "nome": "Selo de Cinzas",
+          "custo": 5,
+          "resistencia": {
+            "teste": "Vigor",
+            "dificuldade": 25
+          },
+          "descricao": "Você toca o solo ou projeta uma runa incandescente de suas tatuagens na direção de um inimigo. Correntes feitas de fumaça densa e brasas ardentes emergem do chão, enrolando-se nos membros do alvo para prender seus movimentos e queimar sua pele caso ele tente escapar.",
+          "isDano": true,
+          "isCura": false,
+          "quantidadeDadosDano": 6,
+          "quantidadeDadosCura": 0,
+          "tipoDados": "d12",
+          "bonusArmadura": 0,
+          "bonusDano": 6,
+          "bonusCura": 0,
+          "efeito": "Escolha um alvo a até 9 metros. O alvo sofre 1d6+2 de dano ígneo e fica Preso por Cinzas (seu deslocamento é reduzido à metade e ele não pode usar habilidades de teleporte ou avanço rápido). Além disso, sempre que o alvo se mover ou realizar um ataque corpo a corpo enquanto estiver selado, as correntes apertam e causam 1d4 de dano de fogo automático.",
+          "duracao": "Indefinido",
+          "bonusPericia": {
+            "nome": "Bruxaria",
+            "bonus": 4
+          },
+          "bonusAtributo": {
+            "nome": "Mente",
+            "bonus": 4
+          },
+          "tipoDadosCura": "",
+          "condicao": "imobilizado"
+        }
+      }
+    }
+  },
+  {
+    "tipo": "ritual",
+    "nome": "Sopro do Pomar Podre",
+    "categoria": "",
+    "descricao": "Usa um mofo que sussurra para fechar feridas e devolver o fôlego de um aliado próximo.",
+    "recurso": {
+      "tipo": "pergaminho",
+      "item": {
+        "nome": "Pergaminho: Sopro do Pomar Podre",
+        "descricao": "Usa um mofo que sussurra para fechar feridas e devolver o fôlego de um aliado próximo.",
+        "peso": 0.1,
+        "largura": 1,
+        "altura": 1,
+        "ritual": {
+          "nome": "Sopro do Pomar Podre",
+          "custo": 4,
+          "resistencia": {
+            "teste": "",
+            "dificuldade": 0
+          },
+          "descricao": "Usa um mofo que sussurra para fechar feridas e devolver o fôlego de um aliado próximo.",
+          "isDano": false,
+          "isCura": true,
+          "quantidadeDadosDano": 0,
+          "quantidadeDadosCura": 4,
+          "tipoDados": "d10",
+          "bonusArmadura": 0,
+          "bonusDano": 0,
+          "bonusCura": 3,
+          "efeito": "",
+          "duracao": "Próximo turno",
+          "bonusPericia": {
+            "nome": "Bruxaria",
+            "bonus": 1
+          },
+          "bonusAtributo": {
+            "nome": "Mente",
+            "bonus": 1
+          },
+          "tipoDadosCura": "d10"
+        }
+      }
+    }
+  },
+  {
+    "tipo": "ritual",
+    "nome": "Sussurro no Vidro",
+    "categoria": "",
+    "descricao": "• \n\t• Você sopra dentro de um frasco vazio e o encosta em uma superfície, objeto ou pessoa. O vidro captura e reproduz os últimos sons ou emoções que aconteceram naquele local nas últimas 24 horas na forma de imagens distorcidas dentro do cristal.",
+    "recurso": {
+      "tipo": "pergaminho",
+      "item": {
+        "nome": "Pergaminho: Sussurro no Vidro",
+        "descricao": "• \n\t• Você sopra dentro de um frasco vazio e o encosta em uma superfície, objeto ou pessoa. O vidro captura e reproduz os últimos sons ou emoções que aconteceram naquele local nas últimas 24 horas na forma de imagens distorcidas dentro do cristal.",
+        "peso": 0.1,
+        "largura": 1,
+        "altura": 1,
+        "ritual": {
+          "nome": "Sussurro no Vidro",
+          "custo": 1,
+          "resistencia": null,
+          "descricao": "• \n\t• Você sopra dentro de um frasco vazio e o encosta em uma superfície, objeto ou pessoa. O vidro captura e reproduz os últimos sons ou emoções que aconteceram naquele local nas últimas 24 horas na forma de imagens distorcidas dentro do cristal.",
+          "isDano": false,
+          "isCura": false,
+          "quantidadeDadosDano": 0,
+          "quantidadeDadosCura": 0,
+          "tipoDados": "",
+          "bonusArmadura": 0,
+          "bonusDano": 0,
+          "bonusCura": 0,
+          "efeito": "Reproduz dentro de um frasco os últimos sons e emoções de um local ou objeto nas últimas 24 horas.",
+          "duracao": "Instantâneo",
+          "bonusPericia": {
+            "nome": "Inspecionar",
+            "bonus": 2
+          },
+          "bonusAtributo": {
+            "nome": "Mente",
+            "bonus": 4
+          },
+          "tipoDadosCura": ""
+        }
+      }
+    }
+  }
+]

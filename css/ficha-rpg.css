@@ -5174,3 +5174,10 @@
 
 .ajuste-dados[data-estado="vantagem"] .ajuste-dados-valor { color: #8fe08f; }
 .ajuste-dados[data-estado="desvantagem"] .ajuste-dados-valor { color: #ff9a9a; }
+
+.campo-marcas { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px 12px; margin: 0; padding: 8px; border: 1px solid #8884; border-radius: 6px; }
+.campo-marcas legend { padding: 0 6px; font-weight: bold; }
+.campo-marcas .opcao-marca { display: grid; grid-template-columns: auto 1fr; column-gap: 6px; align-items: start; padding: 4px; border-radius: 4px; cursor: pointer; }
+.campo-marcas .opcao-marca:hover { background: #8882; }
+.campo-marcas .opcao-marca input { margin-top: 3px; }
+.campo-marcas .opcao-marca small { grid-column: 2; opacity: .75; }

@@ -7,8 +7,8 @@
   <link rel="icon" type="image/svg+xml" href="../favicons/rpg/favicon.svg">
   <title>Ficha de Criatura | RPG</title>
   <link rel="stylesheet" href="../css/styles.css?v=23">
-  <link rel="stylesheet" href="../css/ficha-rpg.css?v=139">
-  <link rel="stylesheet" href="../css/criatura.css?v=40">
+  <link rel="stylesheet" href="../css/ficha-rpg.css?v=141">
+  <link rel="stylesheet" href="../css/criatura.css?v=47">
   <link rel="stylesheet" href="../css/assimilacoes.css?v=13">
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -103,6 +103,17 @@
             <span>Descrição</span>
             <textarea name="descricao" rows="3" maxlength="4000" placeholder="Descrição da criatura..."></textarea>
           </label>
+          <label class="descricao-criatura chefe-criatura">
+            <input type="checkbox" name="chefe">
+            <span>Pode ser chefe</span>
+          </label>
+          <section class="chefe-detalhes" hidden>
+            <ol class="fases-chefe"></ol>
+            <button type="button" class="adicionar-fase">Adicionar fase</button>
+            <h3>Recompensas</h3>
+            <ul class="recompensas-chefe"></ul>
+            <button type="button" class="adicionar-recompensa">Adicionar item do catálogo</button>
+          </section>
           <label class="descricao-criatura fraqueza-criatura">
             <span>Fraqueza</span>
             <textarea name="fraqueza" rows="2" maxlength="1000" placeholder="Fraqueza da criatura..."></textarea>
@@ -112,6 +123,7 @@
 
       <div id="acoes-ficha" class="barra-acoes-ficha esconder" aria-label="Ações da criatura">
         <div class="grupo-acoes-ficha">
+          <a class="botao-ficha proxima-fase" href="criatura.html" hidden>Passar de fase</a>
           <a class="botao-ficha editar-ficha" href="criatura-editar.html">Editar ficha</a>
           <a class="botao-ficha voltar-bestiario" href="bestiario.html">Voltar ao bestiário</a>
           <button class="botao-ficha alternar-animacao" type="button" aria-pressed="true">Animação: ligada</button>
@@ -159,17 +171,19 @@
 
   <script src="../scripts/moldura-simbolos.js?v=10"></script>
   <script src="../scripts/simbolos-popups.js?v=18"></script>
-  <script src="../scripts/progressao-ficha.js?v=32"></script>
+  <script src="../scripts/progressao-ficha.js?v=33"></script>
   <script src="../scripts/progressao-classes.js?v=20"></script>
   <script src="../scripts/habilidades-ficha.js?v=26"></script>
-  <script src="../scripts/equipamentos-ficha.js?v=34"></script>
+  <script src="../scripts/equipamentos-ficha.js?v=50"></script>
   <script src="../scripts/tela-cheia.js?v=7"></script>
-  <script src="../scripts/bestiario.js?v=15"></script>
+  <script src="../scripts/bestiario.js?v=19"></script>
   <script src="../scripts/dado-3d.js?v=20"></script>
   <script src="../scripts/furtividade-guardados.js?v=7"></script>
+  <script src="../scripts/rolagem-pura.js?v=1"></script>
+  <script src="../scripts/propriedades-equipamento.js?v=4"></script>
   <script src="../scripts/ajuste-dados.js?v=6"></script>
   <script src="../scripts/criatura-rolagem.js?v=14"></script>
-  <script src="../scripts/criatura-ficha.js?v=33"></script>
+  <script src="../scripts/criatura-ficha.js?v=39"></script>
   <script src="../scripts/voltar.js?v=7"></script>
   <script src="../scripts/offline.js?v=9"></script>
 </body>

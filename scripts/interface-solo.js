@@ -1,0 +1,969 @@
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const idsTabelas = ["eventos", "locais", "npcs", "reviravoltas", "ganchos", "clima", "tesouros", "perigos", "rumores",
+    "sonhos", "comportamento-criaturas", "nhps", "nomes", "assimilacao-gatilhos", "salas", "armadilhas", "enigmas", "chefes", "inimigos", "ruinas", "mundo-sonhos",
+    "localidades", "facoes", "missoes", "viagem", "campanha", "criaturas-extras"];
+  const nomesListas = { fios: "Fios da trama", npcs: "NPCs", locais: "Locais" };
+  const tabelas = new Map();
+  const fontes = new Map();
+  let estado = carregar();
+
+  function aviso(texto) { $("status-solo").textContent = texto; }
+
+  function carregar() {
+    try {
+      const salvo = localStorage.getItem(solo.chave);
+      const lido = salvo ? solo.validar(JSON.parse(salvo)) : solo.novoEstado();
+      if (lido.combate) combateSolo.validar(lido.combate);
+      return lido;
+    } catch {
+      return solo.novoEstado();
+    }
+  }
+
+  function salvar() {
+    try { localStorage.setItem(solo.chave, JSON.stringify(estado)); }
+    catch { aviso("Não foi possível salvar neste navegador."); }
+    agendarGravacaoFicha();
+  }
+
+  let sincronizarCriadasInicial = null;
+  let interfaceEquipamentos = null;
+  let interfaceInventario = null;
+  let interfaceCarregadaPara = null;
+  let inventarioAlterado = false;
+
+  // Id da ficha no IndexedDB: fichas do repositório viram `remoto:[npc:]arquivo` ao serem gravadas.
+  function idFichaLocal(fonte) {
+    if (fonte.id.startsWith("local:")) return fonte.id.slice(6);
+    const caminho = fonte.id.replace(/^snapshot:/, "");
+    return `remoto:${caminho.startsWith("rpg/npcs/") ? "npc:" : ""}${caminho.split("/").pop()}`;
+  }
+
+  // A mesma interface de equipamentos, mochila e colete da ficha jogável; as alterações voltam à ficha pelo `gravarFicha`.
+  function iniciarInterfaceInventario() {
+    const aoAlterar = () => { inventarioAlterado = true; agendarGravacaoFicha(); };
+    interfaceEquipamentos = criarInterfaceEquipamentos({
+      raiz: $("painel-equipamentos-solo"), defesa: $("solo-defesa"), aoAlterar,
+      aoGuardar: (tipo, indice) => interfaceInventario.guardarEquipamento(tipo, indice),
+      aoAtualizarDefesa: () => desenharDefesa()
+    });
+    interfaceInventario = criarInterfaceInventario({
+      secao: document.querySelector(".secao-mochila"), secaoColete: document.querySelector(".secao-colete"),
+      equipamentos: interfaceEquipamentos, defesa: $("solo-defesa"), aplicarColete: interfaceEquipamentos.aplicarColete, aoAlterar,
+      identidadeChao: () => {
+        const fonte = fonteAtual();
+        return fonte ? chaoFicha.identidade(idFichaLocal(fonte), fonte.nome, localStorage, fonte.dados?.retrato) : null;
+      },
+      origemChao: () => fonteAtual()?.dados?.origemRepositorio || null,
+      filtroChao: (entrada) => solo.visivelNoLocal(estado, entrada.id),
+      aoVerChao: (itens) => marcarChao(itens),
+      salvarAgora: async () => { await gravarFicha(true); return true; },
+      pergaminhos: {
+        determinacao: () => estado.personagem?.determinacao || 0,
+        gastarDeterminacao: (custo) => atualizar(solo.gastarDeterminacao(estado, custo)),
+        rolarInspecionar: () => {
+          const fonte = fonteAtual();
+          if (!fonte) throw new Error("Escolha uma ficha.");
+          const resolucao = equipamentoSolo.resolver(fonte, { tipo: "Teste", atributo: "mente", pericia: "inspecionar", dano: "", bonusDano: 0,
+            cura: "", bonusCura: 0, ataque: true });
+          return { total: resolucao.teste.total, texto: solo.textoTeste(resolucao, "Mente + Inspecionar", Number.NaN) };
+        },
+        perderDeterminacao: (dano) => atualizar(solo.perderDeterminacao(estado, dano)),
+        aoAnalisar: (rolagem, custo, sanidade) => atualizar(solo.registrar(estado, "teste",
+          `${rolagem.texto} · custo de aprender: ${custo} PD${sanidade?.dano ? ` · falha: −${sanidade.dano} PD de sanidade` : ""}`)),
+        aoUsar: (ritual, custo) => atualizar(solo.registrar(estado, "acao", `${estado.personagem.nome} usou o pergaminho de ${ritual.nome} (${custo} PD).`)),
+        aoAprender: (ritual, custo) => atualizar(solo.registrar(estado, "acao", `${estado.personagem.nome} aprendeu o ritual ${ritual.nome} (${custo} PD).`))
+      }
+    });
+  }
+
+  function carregarInterfaceInventario(forcar = false) {
+    const fonte = fonteAtual();
+    const chave = fonte?.dados?.inventario ? fonte.id : null;
+    if (!forcar && chave === interfaceCarregadaPara) return;
+    interfaceCarregadaPara = chave;
+    const painel = $("painel-equipamentos-solo");
+    painel.inert = !chave;
+    if (!chave) return;
+    try {
+      $("solo-defesa").value = fonte.dados.recursos?.defesa ?? "";
+      interfaceEquipamentos.carregar(fonte.dados.equipamentos, fonte.dados.inventario?.rig);
+      interfaceInventario.carregar(fonte.dados.inventario);
+    } catch (erro) {
+      interfaceCarregadaPara = null;
+      painel.inert = true;
+      aviso(`Não foi possível abrir equipamentos e mochila: ${erro.message}`);
+    }
+  }
+
+  let temporizadorFicha = null;
+  let gravacaoFicha = Promise.resolve();
+
+  function agendarGravacaoFicha() {
+    clearTimeout(temporizadorFicha);
+    temporizadorFicha = setTimeout(() => { gravacaoFicha = gravacaoFicha.then(gravarFicha); }, 400);
+  }
+
+  // Grava o que mudou no solo na ficha, pelo mesmo armazenamento da ficha jogável; fichas do repositório viram cópia local (`remoto:`).
+  async function gravarFicha(forcar = false) {
+    const fonte = fontes.get(estado.personagem?.fonte);
+    if (!fonte || typeof armazenamentoFichas === "undefined") return;
+    const instantaneo = estado;
+    try {
+      const repositorio = fonte.id.startsWith("snapshot:");
+      let id = fonte.id.slice(fonte.id.indexOf(":") + 1);
+      let base = fonte.dados;
+      if (repositorio) {
+        const arquivo = id.split("/").pop();
+        const npc = id.startsWith("rpg/npcs/");
+        id = `remoto:${npc ? "npc:" : ""}${arquivo}`;
+        base = (await armazenamentoFichas.ler(id)) || { ...fonte.dados, origemRepositorio: { pasta: npc ? "NPCs" : "Personagens", arquivo } };
+      } else {
+        base = (await armazenamentoFichas.ler(id)) || fonte.dados;
+      }
+      if (inventarioAlterado && interfaceCarregadaPara === fonte.id) {
+        base = { ...base, equipamentos: interfaceEquipamentos.coletar(), inventario: interfaceInventario.coletar() };
+      }
+      const novo = solo.aplicarNaFicha(base, instantaneo);
+      if (JSON.stringify(novo) === JSON.stringify(base) && repositorio && !forcar) return;
+      await armazenamentoFichas.salvar(id, novo, true);
+      fonte.dados = novo;
+      const mudouPelaInterface = inventarioAlterado;
+      inventarioAlterado = false;
+      estado = { ...estado, usados: solo.descontarUsados(estado.usados, instantaneo.usados) };
+      try { localStorage.setItem(solo.chave, JSON.stringify(estado)); } catch { /* o aviso já foi dado ao salvar */ }
+      desenharInventario();
+      if (!mudouPelaInterface || Object.keys(instantaneo.usados || {}).length) carregarInterfaceInventario(true);
+      if (repositorio) {
+        fontes.delete(fonte.id);
+        fontes.set(`local:${id}`, { ...fonte, id: `local:${id}` });
+        estado = { ...estado, personagem: { ...estado.personagem, fonte: `local:${id}` } };
+        fonteAssimilacao = `local:${id}`;
+        try { localStorage.setItem(solo.chave, JSON.stringify(estado)); } catch { /* o aviso já foi dado ao salvar */ }
+        desenharSeletorFichas();
+        aviso("Ficha gravada como cópia local; o arquivo do repositório não muda.");
+      } else {
+        aviso("Ficha gravada.");
+      }
+    } catch (erro) {
+      aviso(`Não foi possível gravar a ficha: ${erro.message}`);
+    }
+  }
+
+  let cancelarDados = null;
+  function animarDados(resolucao) {
+    if (cancelarDados) cancelarDados();
+    cancelarDados = null;
+    if (!$("dado-3d").checked || typeof window.animarDados3D !== "function") return;
+    const dados = (resolucao.dados || []).map((d) => ({ canvas: document.createElement("canvas"), lados: d.lados, valor: d.valor, critico: d.critico, dano: d.tipo === "dano", cura: d.tipo === "cura" }));
+    if (!dados.length) return;
+    $("area-dados").hidden = false;
+    const reduzido = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    cancelarDados = window.animarDados3D(dados, !reduzido, { ficha: document.querySelector("main"), painel: $("painel-dados"), area: $("area-dados") });
+    setTimeout(() => { if (cancelarDados) { cancelarDados(); cancelarDados = null; } }, 4500);
+  }
+  function rolarComModificadores(fonte, acao) {
+    const resolucao = equipamentoSolo.resolver(fonte, { ...acao, ...solo.modificadoresRolagem(estado, acao) });
+    animarDados(resolucao);
+    return resolucao;
+  }
+  function atualizar(novo) {
+    estado = novo;
+    salvar();
+    desenhar();
+  }
+
+  function adicionarFonte(id, dados, tipo) {
+    const nome = dados?.identificacao?.nome;
+    if (typeof nome === "string" && nome.trim() && !fontes.has(id)) fontes.set(id, { id, nome, dados, tipo });
+  }
+
+  function desenharSeletorFichas() {
+    const atual = estado.personagem?.fonte || "";
+    $("ficha").replaceChildren(new Option("Nenhum (sem ficha)", ""), ...[...fontes.values()]
+      .sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"))
+      .map((f) => new Option(`${f.nome} · ${f.tipo}`, f.id, false, f.id === atual)));
+    if (atual && !fontes.has(atual)) $("ficha").append(new Option(`${estado.personagem.nome} (ficha indisponível)`, atual, false, true));
+  }
+
+  const pastaCenarios = "../rpg/imagens/cenarios/";
+
+  function desenharCenario() {
+    const atual = estado.cenario || "";
+    const seletor = $("cenario");
+    if (atual && ![...seletor.options].some((o) => o.value === atual)) seletor.append(new Option(localizacoes.nomeLegivel(atual), atual));
+    seletor.value = atual;
+    const imagem = $("cenario-imagem");
+    imagem.hidden = !atual;
+    if (atual) { imagem.src = pastaCenarios + encodeURIComponent(atual); imagem.alt = localizacoes.nomeLegivel(atual); }
+  }
+
+  async function carregarCenarios() {
+    try {
+      const nomes = await localizacoes.listar();
+      $("cenario").replaceChildren(new Option("Nenhum", ""), ...nomes.map((n) => new Option(localizacoes.nomeLegivel(n), n)));
+      desenharCenario();
+    } catch (erro) { aviso(`Cenários indisponíveis: ${erro.message}`); }
+  }
+
+  async function carregarFichas() {
+    try {
+      for (const ficha of await armazenamentoFichas.listar()) {
+        adicionarFonte(`local:${ficha.id}`, await armazenamentoFichas.ler(ficha.id), ficha.npc ? "NPC" : "Personagem");
+      }
+      if ("caches" in window) {
+        const meta = await caches.open("fichas-meta-v1");
+        const resposta = await meta.match(new URL("../snapshot-fichas", location.href).href);
+        const snapshot = resposta ? await resposta.json() : null;
+        if (Array.isArray(snapshot?.tree) && typeof snapshot.cache === "string") {
+          const cache = await caches.open(snapshot.cache);
+          for (const item of snapshot.tree) {
+            if (item.type !== "blob" || !/^rpg\/(personagens|npcs)\/ficha-[a-z0-9-]+\.json$/i.test(item.path)) continue;
+            const npc = item.path.startsWith("rpg/npcs/");
+            const arquivo = item.path.split("/").pop();
+            if (fontes.has(`local:remoto:${npc ? "npc:" : ""}${arquivo}`)) continue;
+            const salvo = await cache.match(`https://raw.githubusercontent.com/Alex3397/alex3397.github.io/master/${item.path}`);
+            if (salvo) adicionarFonte(`snapshot:${item.path}`, await salvo.json(), npc ? "NPC" : "Personagem");
+          }
+        }
+      }
+    } catch (erro) {
+      aviso(`Não foi possível ler todas as fichas: ${erro.message}`);
+    }
+    desenharSeletorFichas();
+    desenharPericias();
+    desenhar();
+    desenharAcoes();
+    if (sincronizarCriadasInicial) await sincronizarCriadasInicial();
+  }
+
+  function desenharPericias() {
+    const fonte = fontes.get(estado.personagem?.fonte);
+    const select = $("pericia");
+    const anterior = select.value;
+    const pericias = fonte ? Object.keys(simulacaoCombate.perfil(fonte).pericias).sort((a, b) => a.localeCompare(b, "pt-BR")) : [];
+    select.replaceChildren(...pericias.map((p) => new Option(p.charAt(0).toUpperCase() + p.slice(1), p)));
+    if (pericias.includes(anterior)) select.value = anterior;
+    select.disabled = $("testar").disabled = !fonte;
+  }
+
+  let assimilacao = null;
+  let fonteAssimilacao = null;
+
+  const nomesCartas = (cartas) => cartas.map((c) => `${assimilacoesCatalogo.porId(c.id)?.nome || c.id} (nível ${Math.max(...c.niveis)})`).join(", ") || "nenhuma";
+
+  // Reaproveita a gaveta e o teste de Assimilação da ficha; o campo de PD escondido avisa o componente quando a PD do solo muda.
+  function iniciarAssimilacao() {
+    if (typeof assimilacoesFicha === "undefined" || typeof assimilacoesCatalogo === "undefined") return;
+    assimilacao = assimilacoesFicha.criar({
+      raiz: document.body,
+      atual: $("assimilacao-pd"),
+      maximo: $("assimilacao-pd-max"),
+      aoAlterar: () => {
+        try {
+          const antes = estado.personagem.assimilacoes.cartas;
+          const novo = solo.definirAssimilacoes(estado, assimilacao.coletar());
+          atualizar(solo.registrar(novo, "assimilacao", `Cartas de Assimilação: ${nomesCartas(novo.personagem.assimilacoes.cartas)} (antes: ${nomesCartas(antes)}).`));
+        } catch (erro) { aviso(erro.message); }
+      },
+      fontes: () => {
+        const dados = fonteAtual()?.dados;
+        return dados ? [["emocao", "Emoção"], ["aptidao", "Aptidão"]].map(([chave, nome]) => ({ nome, lados: Number(dados.dataLados?.[chave] ?? dados.atributos?.[chave] ?? dados.pericias?.[chave]) }))
+          .filter((f) => f.lados >= 2) : [];
+      },
+      animar: () => {
+        let preferencia = null;
+        try { preferencia = localStorage.getItem("ficha-rpg-animacao-dados"); } catch { /* usa o padrão do sistema */ }
+        return preferencia ? preferencia === "ativada" : !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      }
+    });
+    assimilacoesCatalogo.carregar().then(() => assimilacao.carregar(estado.personagem?.assimilacoes)).catch(() => aviso("Não foi possível carregar as cartas de Assimilação."));
+    $("abrir-assimilacoes").addEventListener("click", () => assimilacao.abrir());
+  }
+
+  function sincronizarAssimilacao() {
+    const p = estado.personagem;
+    $("assimilacao-solo").hidden = !p || !assimilacao;
+    if (!p || !assimilacao) { fonteAssimilacao = null; return; }
+    const campo = $("assimilacao-pd");
+    const anterior = Number(campo.value);
+    $("assimilacao-pd-max").value = p.determinacaoMaxima;
+    if (fonteAssimilacao !== p.fonte) {
+      fonteAssimilacao = p.fonte;
+      campo.value = p.determinacao;
+      assimilacao.carregar(p.assimilacoes);
+    } else if (anterior !== p.determinacao) {
+      campo.value = p.determinacao;
+      if (assimilacoesFicha.limiarAtingido(anterior, p.determinacao, p.determinacaoMaxima)) {
+        estado = solo.registrar(estado, "assimilacao", `A Determinação caiu para ${p.determinacao} de ${p.determinacaoMaxima} PD (5% ou menos): limiar de Assimilação atingido.`);
+        salvar();
+      }
+      campo.dispatchEvent(new Event("change"));
+    }
+    $("resumo-assimilacoes").textContent = `Cartas: ${nomesCartas(p.assimilacoes?.cartas || [])}.`;
+  }
+
+  let acoes = [];
+  let encontroAtual = null;
+  const painelCombate = criarCombateSolo({ obterEstado: () => estado, atualizar: (novo) => atualizar(novo), obterFonte: () => fonteAtual(), obterFontes: () => fontes,
+    obterAcoes: () => acoes, obterEncontro: () => encontroAtual, aviso,
+    aoVencer: () => { encontroAtual = null; },
+    levarLoot: async (itens) => {
+      await chaoRepositorio().adicionar(itens.map(({ tipo, item }) => ({ tipo, item })));
+      atualizar(solo.registrar(estado, "loot", `Loot do combate deixado no chão: ${itens.map((i) => i.nome).join(", ")}.`));
+      await desenharChao();
+    } });
+  const painelMapa = criarMapaSolo({ obterEstado: () => estado, atualizar: (novo) => atualizar(novo) });
+  const fonteAtual = () => fontes.get(estado.personagem?.fonte);
+
+  function desenharAcoes() {
+    const fonte = fonteAtual();
+    acoes = fonte ? equipamentoSolo.acoes(fonte) : [];
+    const select = $("acao");
+    const anterior = select.value;
+    const grupos = [...new Set(acoes.map((a) => a.grupo))].map((nome) => {
+      const og = document.createElement("optgroup");
+      og.label = nome;
+      acoes.forEach((a, i) => { if (a.grupo === nome) og.append(new Option(`${a.nome}${a.custoPD ? ` (${a.custoPD} PD)` : ""}`, String(i))); });
+      return og;
+    });
+    select.replaceChildren(...grupos);
+    if (anterior && acoes[Number(anterior)]) select.value = anterior;
+    select.disabled = $("usar-acao").disabled = !acoes.length;
+    mostrarAcao();
+  }
+
+  function mostrarAcao() {
+    const a = acoes[Number($("acao").value)];
+    $("descricao-acao").textContent = a ? [a.pericia && `Perícia: ${a.pericia}`, a.atributo && `Atributo: ${a.atributo}`,
+      a.dano && `Dano: ${a.dano}${a.bonusDano ? ` +${a.bonusDano}` : ""}`, a.cura && `Cura: ${a.cura}`, a.descricao, ...(a.efeitosPropriedades || [])].filter(Boolean).join(" · ") : "";
+  }
+
+  // Defesa final: armadura + bônus de condições passivas da armadura (ex.: protegido).
+  function defesaComEfeitos(dados) {
+    const a = equipamentoSolo.armadura(dados, estado.ativos || []);
+    const { passivas, imunidades } = equipamentoSolo.efeitosArmadura(dados);
+    return { ...a, passivas, imunidades, defesa: combateSolo.defesaDe({ defesa: a.defesa, passivas }) };
+  }
+
+  function desenharDefesa() {
+    const fonte = fonteAtual();
+    const lista = $("pecas-armadura");
+    const persistentes = $("persistentes");
+    $("receber-dano").disabled = !estado.personagem;
+    if (!fonte) {
+      $("resumo-defesa").textContent = "Escolha um personagem.";
+      lista.replaceChildren();
+      persistentes.hidden = true;
+      return;
+    }
+    const a = defesaComEfeitos(fonte.dados);
+    const bonusEfeito = a.defesa - a.defesaBase - a.bonusAtivo;
+    $("resumo-defesa").textContent = `Defesa ${a.defesa}${a.bonusAtivo || bonusEfeito ? ` (base ${a.defesaBase}${a.bonusAtivo ? ` + ${a.bonusAtivo} de habilidades` : ""}${bonusEfeito ? ` ${bonusEfeito > 0 ? "+" : "−"} ${Math.abs(bonusEfeito)} de efeitos` : ""})` : ""} · redução de dano ${a.defesa}`;
+    const c = equipamentoSolo.carga(fonte.dados);
+    const extras = [c.passosPeso && `peso −${c.passosPeso} passo(s)`, c.passosVolume && `volume −${c.passosVolume} passo(s)`,
+      c.passosArmadura && `armadura pesada −${c.passosArmadura} passo(s)`, c.bonusPericias && `armadura leve +${c.bonusPericias} em Furtividade, Atletismo, Acrobacia e Vigor`].filter(Boolean);
+    $("resumo-defesa").textContent += extras.length ? ` · Penalidades e bônus: ${extras.join("; ")}` : "";
+    lista.replaceChildren(...[...a.pecas, ...(a.colete ? [{ slot: "Colete", ...a.colete }] : [])].map((p) => {
+      const li = document.createElement("li");
+      li.textContent = `${p.slot}: ${p.nome} (RD ${p.reducaoDano})`;
+      return li;
+    }));
+    if (a.passivas.length) lista.append(Object.assign(document.createElement("li"), { textContent: `Condições passivas: ${a.passivas.join(", ")}` }));
+    if (a.imunidades.length) lista.append(Object.assign(document.createElement("li"), { textContent: `Imune a: ${a.imunidades.join(", ")}` }));
+    if (!a.pecas.length && !a.colete) lista.append(Object.assign(document.createElement("li"), { textContent: "Sem armadura equipada." }));
+    const poderes = equipamentoSolo.persistentes(fonte.dados);
+    persistentes.hidden = !poderes.length;
+    persistentes.replaceChildren(persistentes.firstElementChild || document.createElement("legend"), ...poderes.map((p) => {
+      const rotulo = document.createElement("label");
+      rotulo.className = "solo-marca";
+      const caixa = document.createElement("input");
+      caixa.type = "checkbox";
+      caixa.checked = (estado.ativos || []).includes(p.nome);
+      caixa.addEventListener("change", () => atualizar(solo.alternarAtivo(estado, p.nome, p.duracao)));
+      const duracao = solo.interpretarDuracao(p.duracao);
+      const notas = [p.bonusArmadura && `+${p.bonusArmadura} de armadura`, duracao.terminaComCena && "termina com a cena",
+        p.resistencia && `resistência ${p.resistencia.pericia || p.resistencia.atributo || p.resistencia.teste || ""} ${p.resistencia.dificuldade}`.replace(/\s+/g, " ")].filter(Boolean);
+      rotulo.append(caixa, ` ${p.nome}${notas.length ? ` (${notas.join("; ")})` : ""}`);
+      return rotulo;
+    }));
+  }
+
+  const chaveToken = "fichas-github-token-sessao";
+  const lerToken = () => $("chao-token").value.trim() || localStorage.getItem(chaveToken);
+  const chaoRepositorio = () => {
+    const campo = $("chao-token").value.trim();
+    if (campo) { localStorage.setItem(chaveToken, campo); $("chao-token").value = ""; }
+    return chaoFicha.criar({ token: lerToken });
+  };
+
+  async function identidadeDoChao() {
+    let fonte = fontes.get(estado.personagem?.fonte);
+    if (!fonte) throw new Error("Escolha um personagem.");
+    if (fonte.id.startsWith("snapshot:")) {
+      await gravarFicha(true);
+      fonte = fontes.get(estado.personagem?.fonte);
+    }
+    if (!fonte?.id.startsWith("local:")) throw new Error("Não foi possível preparar a ficha local para o chão.");
+    return { fonte, personagem: chaoFicha.identidade(fonte.id.slice(6), fonte.nome, localStorage, fonte.dados?.retrato) };
+  }
+
+  function marcarChao(itens) {
+    const novo = solo.marcarChao(estado, itens.map((e) => e.id));
+    if (novo === estado) return;
+    estado = novo;
+    try { localStorage.setItem(solo.chave, JSON.stringify(estado)); } catch { /* o aviso já foi dado ao salvar */ }
+  }
+
+  async function desenharChao() {
+    const lista = $("chao-lista");
+    try {
+      const { dados } = await chaoRepositorio().ler();
+      marcarChao(dados.itens);
+      const itens = dados.itens.filter((e) => !e.retirado && solo.visivelNoLocal(estado, e.id));
+      lista.replaceChildren(...(itens.length ? itens : [null]).map((entrada) => {
+        const li = document.createElement("li");
+        if (!entrada) { li.textContent = estado.local ? `Nada no chão em ${estado.local}.` : "Nada no chão."; return li; }
+        const total = entrada.quantidade > 1 ? ` ×${entrada.quantidade}` : "";
+        li.append(`${entrada.item.nome}${total}${entrada.item.descricao ? ` — ${entrada.item.descricao}` : ""} `);
+        const pegar = document.createElement("button");
+        pegar.type = "button";
+        pegar.textContent = "Pegar na mochila";
+        pegar.setAttribute("aria-label", `Pegar ${entrada.item.nome} na mochila`);
+        pegar.addEventListener("click", () => pegarDoChao(entrada.id));
+        li.append(pegar);
+        return li;
+      }));
+    } catch (erro) { lista.replaceChildren(Object.assign(document.createElement("li"), { textContent: erro.message })); }
+  }
+
+  async function pegarDoChao(id) {
+    try {
+      const motor = chaoRepositorio();
+      const { fonte, personagem } = await identidadeDoChao();
+      const idFicha = fonte.id.slice(6);
+      const base = (await armazenamentoFichas.ler(idFicha)) || fonte.dados;
+      const atual = (await motor.ler()).dados.itens.find((e) => e.id === id);
+      if (!atual) throw new Error("O item não está mais no chão.");
+      inventarioFicha.receberDoChao(base.inventario, atual, "mochila");
+      await motor.reservar(id, personagem);
+      const { recusados } = await motor.retirarLote([id], personagem);
+      if (recusados.length) throw new Error(`${atual.item.nome}: ${recusados[0].motivo}.`);
+      const retirado = (await motor.ler()).dados.itens.find((e) => e.id === id);
+      const novo = { ...base, inventario: inventarioFicha.receberDoChao(base.inventario, retirado, "mochila") };
+      await armazenamentoFichas.salvar(idFicha, novo, true);
+      fonte.dados = novo;
+      carregarInterfaceInventario(true);
+      atualizar(solo.registrar(estado, "loot", `Pegou do chão: ${atual.item.nome}${atual.quantidade > 1 ? ` ×${atual.quantidade}` : ""}.`));
+      await desenharChao();
+    } catch (erro) { aviso(`Não foi possível pegar o item: ${erro.message}`); }
+  }
+
+  function desenharInventario() {
+    const fonte = fonteAtual();
+    const area = $("inventario");
+    if (!fonte) return area.replaceChildren(Object.assign(document.createElement("p"), { textContent: "Escolha um personagem." }));
+    area.replaceChildren(...equipamentoSolo.containers(fonte.dados, estado.usados || {}).map((c) => {
+      const bloco = document.createElement("div");
+      const titulo = document.createElement("h3");
+      titulo.textContent = `${c.rotulo}: ${c.nome}${c.equipado ? "" : " (não equipado)"}`;
+      const ul = document.createElement("ul");
+      if (!c.itens.length) ul.append(Object.assign(document.createElement("li"), { textContent: "Vazio." }));
+      for (const item of c.itens) {
+        const li = document.createElement("li");
+        li.append(`${item.nome} ×${item.quantidade}`);
+        if (c.equipado && item.tipo === "item" && item.quantidade > 0) {
+          const usar = document.createElement("button");
+          usar.type = "button";
+          usar.textContent = "Usar";
+          usar.setAttribute("aria-label", `Usar ${item.nome}`);
+          usar.addEventListener("click", () => {
+            try {
+              atualizar(solo.registrar(solo.usarItem(estado, item.chave, item.total), "item", `Usou ${item.nome}${item.descricao ? `: ${item.descricao}` : ""}`));
+            } catch (erro) { aviso(erro.message); }
+          });
+          li.append(" ", usar);
+        }
+        ul.append(li);
+      }
+      bloco.append(titulo, ul);
+      return bloco;
+    }));
+  }
+
+  function desenharControle() {
+    const sem = solo.semControle(estado);
+    $("painel-sem-controle").hidden = !sem;
+    const pronto = sem && Boolean(fonteAtual());
+    $("ajuste-dados").addEventListener("change", (e) => atualizar(solo.definirAjuste(estado, e.target.value)));
+    $("guardar-furtividade").addEventListener("click", () => {
+      const fonte = fonteAtual();
+      if (!fonte) return aviso("Escolha uma ficha.");
+      try {
+        const r = equipamentoSolo.resolver(fonte, { tipo: "Teste", atributo: "", pericia: "furtividade", dano: "", bonusDano: 0, cura: "", bonusCura: 0, ataque: false });
+        let novo = estado;
+        for (const d of r.dados.filter((x) => x.tipo === "teste")) novo = solo.guardarFurtividade(novo, { lados: d.lados, valor: d.valor });
+        atualizar(solo.registrar(novo, "teste", `Furtividade guardada: ${novo.personagem.furtividadeGuardados.map((d) => d.valor).join(" + ")}.`));
+      } catch (erro) { aviso(erro.message); }
+    });
+    $("descartar-furtividade").addEventListener("click", () => atualizar({ ...estado, personagem: { ...estado.personagem, furtividadeGuardados: [] } }));
+    $("acao-descontrole").disabled = $("recuperar-controle").disabled = !pronto;
+  }
+
+  function desenhar() {
+    painelCombate.desenhar();
+    painelMapa.desenhar();
+    desenharControle();
+    carregarInterfaceInventario();
+    sincronizarAssimilacao();
+    desenharDefesa();
+    desenharInventario();
+    const p = estado.personagem;
+    $("resumo-personagem").textContent = p ? `${p.nome} · nível ${p.nivel}` : "Nenhum personagem escolhido.";
+    $("recursos").hidden = !p;
+    $("ajuste-dados").value = estado.ajuste || 0;
+    const guardados = p?.furtividadeGuardados || [];
+    $("furtividade-guardada").textContent = guardados.length ? `Guardados: ${guardados.map((d) => `d${d.lados}=${d.valor}`).join(", ")}` : "Nenhum dado guardado.";
+    $("guardar-furtividade").disabled = !p;
+    $("descartar-furtividade").disabled = !guardados.length;
+    if (p) {
+      $("vida").max = p.vidaMaxima;
+      $("vida").value = p.vida;
+      $("determinacao").max = p.determinacaoMaxima;
+      $("determinacao").value = p.determinacao;
+      $("vida").labels[0].textContent = `PV (máx. ${p.vidaMaxima})`;
+      $("determinacao").labels[0].textContent = `PD (máx. ${p.determinacaoMaxima})`;
+    }
+    $("titulo").value = estado.titulo;
+    $("objetivo").value = estado.objetivo;
+    $("cena").textContent = estado.cena;
+    $("caos").textContent = estado.caos;
+    desenharCenario();
+    $("local").value = estado.local || "";
+    $("locais-conhecidos").replaceChildren(...estado.locais.map((l) => new Option(l)));
+    for (const tipo of Object.keys(solo.descansos)) $(`descanso-${tipo}`).disabled = !p;
+    $("subir-nivel").disabled = !p;
+    const horas = estado.horas || 0;
+    $("tempo-jogo").textContent = `Tempo de jogo: ${Math.floor(horas / 24)} dia(s) e ${horas % 24} h`;
+    const diario = $("diario");
+    diario.replaceChildren(...estado.entradas.map((e) => {
+      const li = document.createElement("li");
+      const forte = document.createElement("strong");
+      forte.textContent = `Cena ${e.cena} · ${e.tipo}: `;
+      li.append(forte, e.texto);
+      return li;
+    }));
+    diario.lastElementChild?.scrollIntoView({ block: "nearest" });
+    const area = $("rastreadores");
+    area.replaceChildren(...Object.keys(nomesListas).map((lista) => {
+      const bloco = document.createElement("div");
+      const titulo = document.createElement("h3");
+      titulo.textContent = nomesListas[lista];
+      const ul = document.createElement("ul");
+      estado[lista].forEach((item, indice) => {
+        const li = document.createElement("li");
+        const remover = document.createElement("button");
+        remover.type = "button";
+        remover.textContent = "×";
+        remover.setAttribute("aria-label", `Remover ${item}`);
+        remover.addEventListener("click", () => atualizar(solo.removerItem(estado, lista, indice)));
+        li.append(item, " ", remover);
+        ul.append(li);
+      });
+      const campo = document.createElement("input");
+      campo.maxLength = 120;
+      campo.setAttribute("aria-label", `Adicionar a ${nomesListas[lista]}`);
+      const adicionar = document.createElement("button");
+      adicionar.type = "button";
+      adicionar.textContent = "Adicionar";
+      adicionar.addEventListener("click", () => atualizar(solo.adicionarItem(estado, lista, campo.value)));
+      campo.addEventListener("keydown", (e) => { if (e.key === "Enter") adicionar.click(); });
+      bloco.append(titulo, ul, campo, adicionar);
+      return bloco;
+    }));
+  }
+
+  function baixar(nome, tipo, conteudo) {
+    const url = URL.createObjectURL(new Blob([conteudo], { type: tipo }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = nome;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  async function carregarTabelas() {
+    const resultados = await Promise.allSettled(idsTabelas.map(async (id) => {
+      const resposta = await fetch(`solo/tabelas/${id}.json`);
+      if (!resposta.ok) throw new Error(id);
+      tabelas.set(id, await resposta.json());
+    }));
+    const falhas = resultados.filter((r) => r.status === "rejected").length;
+    if (falhas) aviso(`${falhas} tabela(s) não puderam ser carregadas.`);
+    const select = $("tabela");
+    select.replaceChildren(...idsTabelas.filter((id) => tabelas.has(id)).map((id) => new Option(tabelas.get(id).nome, id)));
+    mostrarUso();
+  }
+
+  function mostrarUso() {
+    $("uso-tabela").textContent = tabelas.get($("tabela").value)?.uso || "";
+  }
+
+  // Geradores: dados externos (bestiário e catálogo de itens) são carregados na primeira vez que forem necessários.
+  const externos = {};
+  async function carregarExterno(nome, url) {
+    if (!externos[nome]) externos[nome] = fetch(url).then((r) => (r.ok ? r.json() : [])).catch(() => []);
+    return externos[nome];
+  }
+
+  const camposDoGerador = { calabouco: ["forma", "tema", "qtd"], ruinas: ["qtd"], sonhos: ["qtd"], viagem: ["qtd"], loot: ["qtd"],
+    criatura: ["nivel", "chefe"], encontro: ["nivel", "chefe"] };
+  const rotuloQtd = { calabouco: "Salas (3 a 20)", ruinas: "Andares (1 a 8)", sonhos: "Camadas (1 a 7)", viagem: "Etapas (1 a 8)", loot: "Achados (1 a 10)" };
+  const opcaoQtd = { calabouco: "salas", ruinas: "andares", sonhos: "camadas", viagem: "etapas", loot: "quantidade" };
+
+  function iniciarGeradores() {
+    let ultimo = null;
+    const tipo = $("gerador-tipo");
+    tipo.replaceChildren(...Object.entries(geradoresSolo.lista).map(([id, g]) => new Option(g.nome, id)));
+    const mostrarOpcoes = () => {
+      const usa = camposDoGerador[tipo.value] || [];
+      $("gerador-forma-caixa").hidden = $("gerador-tema-caixa").hidden = !usa.includes("forma");
+      $("gerador-qtd-caixa").hidden = !usa.includes("qtd");
+      $("gerador-nivel-caixa").hidden = !usa.includes("nivel");
+      $("gerador-chefe-caixa").hidden = !usa.includes("chefe");
+      $("gerador-qtd-rotulo").textContent = rotuloQtd[tipo.value] || "Quantidade";
+    };
+    tipo.addEventListener("change", mostrarOpcoes);
+    mostrarOpcoes();
+
+    function desenharResultado(r) {
+      const mapa = $("resultado-mapa");
+      mapa.hidden = !r.mapaSvg;
+      mapa.innerHTML = r.mapaSvg || "";
+      $("resultado-titulo").hidden = false;
+      $("resultado-titulo").textContent = `${r.titulo} · semente ${r.semente}`;
+      $("resultado-campos").replaceChildren(...r.campos.map((c) => {
+        const li = document.createElement("li");
+        const rotulo = document.createElement("label");
+        rotulo.className = "solo-marca";
+        const caixa = document.createElement("input");
+        caixa.type = "checkbox";
+        caixa.dataset.chave = c.chave;
+        caixa.setAttribute("aria-label", `Travar ${c.rotulo}`);
+        const forte = document.createElement("strong");
+        forte.textContent = `${c.rotulo}: `;
+        rotulo.append(caixa, " ", forte, c.texto);
+        li.append(rotulo);
+        return li;
+      }));
+      $("gerar-salvar").disabled = $("gerar-exportar").disabled = false;
+      $("gerar-chao").hidden = !r.itens?.length;
+      $("gerar-ficha").hidden = r.id !== "npc";
+      const retrato = $("gerar-retrato");
+      retrato.hidden = r.id !== "npc";
+      if (r.id === "npc") retrato.src = retratoProcedural.dataUrlSvg(retratoProcedural.svg(r.semente, { marca: r.campos.find((c) => c.chave === "marca")?.texto }));
+    }
+
+    $("gerar-ficha").addEventListener("click", async () => {
+      if (ultimo?.id !== "npc") return;
+      try {
+        const nivel = Number($("gerador-nivel").value) || Number(fonteAtual()?.dados?.identificacao?.nivel) || 3;
+        const marca = ultimo.campos.find((c) => c.chave === "marca")?.texto;
+        const retrato = await retratoProcedural.paraPng(retratoProcedural.svg(ultimo.semente, { marca }));
+        const ficha = fichaGerada.criarFichaNpc(ultimo.campos, { semente: ultimo.semente, nivel, retrato, id: armazenamentoFichas.novoId() });
+        const idFicha = armazenamentoFichas.novoId();
+        await armazenamentoFichas.salvar(idFicha, ficha, true);
+        fontes.set(`local:${idFicha}`, { id: `local:${idFicha}`, nome: ficha.identificacao.nome, dados: ficha, tipo: "NPC" });
+        desenharSeletorFichas();
+        atualizar(solo.registrar(solo.registrarCriado(estado, fichaGerada.resumo(ficha)), "nota", `História do NPC: atitude ${ficha.origemSolo.atitude.toLowerCase()}; segredo: ${ficha.origemSolo.segredo}`));
+        $("gerar-ficha").hidden = true;
+        aviso("Ficha de NPC salva; ela aparece no menu de fichas como se fosse sua.");
+      } catch (erro) { aviso(`Não foi possível salvar a ficha: ${erro.message}`); }
+    });
+
+    // Traz para o solo as mudanças feitas nas fichas criadas por ele (editor da ficha ou sincronização).
+    async function sincronizarCriadas() {
+      if (!estado.criados?.length || typeof armazenamentoFichas === "undefined") return;
+      try {
+        const fichas = [];
+        const ligacao = {};
+        for (const item of await armazenamentoFichas.listar()) {
+          const dados = await armazenamentoFichas.ler(item.id);
+          if (!dados?.origemSolo?.id) continue;
+          fichas.push(dados);
+          ligacao[dados.origemSolo.id] = `local:${item.id}`;
+          const fonte = fontes.get(`local:${item.id}`);
+          if (fonte) { fonte.dados = dados; fonte.nome = dados.identificacao.nome; }
+        }
+        const novo = solo.sincronizarCriados(estado, fichas, ligacao);
+        if (novo !== estado) { desenharSeletorFichas(); atualizar(novo); }
+      } catch { /* sem acesso ao armazenamento: tenta de novo no próximo foco */ }
+    }
+    window.addEventListener("focus", sincronizarCriadas);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) sincronizarCriadas(); });
+    sincronizarCriadasInicial = sincronizarCriadas;
+
+    $("gerar").addEventListener("click", async () => {
+      const id = tipo.value;
+      try {
+        const travados = {};
+        if (ultimo?.id === id) {
+          for (const caixa of $("resultado-campos").querySelectorAll("input:checked")) {
+            travados[caixa.dataset.chave] = ultimo.campos.find((c) => c.chave === caixa.dataset.chave)?.texto;
+          }
+        }
+        const fonte = fonteAtual();
+        const nivel = Number($("gerador-nivel").value) || Number(fonte?.dados?.identificacao?.nivel) || 5;
+        const opcoes = { semente: $("gerador-semente").value, travados, nivel, chefe: $("gerador-chefe").checked, forma: $("gerador-forma").value, tema: $("gerador-tema").value,
+          [opcaoQtd[id] || "quantidade"]: $("gerador-qtd").value,
+          pontas: [...(estado.fios || []), ...(estado.npcs || []), ...(estado.locais || [])] };
+        if (["nhp", "criatura", "encontro", "calabouco"].includes(id)) opcoes.bestiario = await carregarExterno("bestiario", "bestiario/criaturas.json");
+        if (["loot", "calabouco", "ruinas", "encontro", "missao"].includes(id)) opcoes.catalogo = await carregarExterno("catalogo", "solo/loot-catalogo.json");
+        ultimo = geradoresSolo.gerar(id, tabelas, opcoes);
+        if (id === "encontro") encontroAtual = ultimo;
+        $("gerador-semente").placeholder = String(ultimo.semente);
+        desenharResultado(ultimo);
+      } catch (erro) { aviso(`Não foi possível gerar: ${erro.message}`); }
+    });
+    $("gerar-chao").addEventListener("click", async () => {
+      if (!ultimo?.itens?.length) return;
+      try {
+        await chaoRepositorio().adicionar(ultimo.itens.map(({ tipo, item }) => ({ tipo, item })));
+        atualizar(solo.registrar(estado, "loot", `Loot deixado no chão: ${ultimo.itens.map((i) => i.nome).join(", ")}.`));
+        $("gerar-chao").hidden = true;
+        await desenharChao();
+      } catch (erro) { aviso(`Não foi possível enviar ao chão: ${erro.message}`); }
+    });
+    $("gerar-salvar").addEventListener("click", () => {
+      if (ultimo) atualizar(solo.registrar(estado, "gerador", geradoresSolo.paraMarkdown(ultimo)));
+    });
+    $("gerar-exportar").addEventListener("click", () => {
+      if (ultimo) baixar(`${ultimo.id}-${ultimo.semente}.md`, "text/markdown", geradoresSolo.paraMarkdown(ultimo));
+    });
+  }
+
+  function iniciar() {
+    $("chance").replaceChildren(...Object.entries(solo.chances).map(([id, c]) => new Option(c.nome, id, false, id === "cinquenta")));
+    desenhar();
+    $("titulo").addEventListener("change", (e) => atualizar({ ...estado, titulo: e.target.value.trim() }));
+    $("objetivo").addEventListener("change", (e) => atualizar({ ...estado, objetivo: e.target.value.trim() }));
+    $("tabela").addEventListener("change", mostrarUso);
+
+    $("ficha").addEventListener("change", (e) => {
+      const fonte = fontes.get(e.target.value);
+      if (e.target.value && !fonte) return;
+      fonteAssimilacao = null;
+      atualizar({ ...solo.definirPersonagem(estado, fonte ? solo.resumoPersonagem(fonte.id, fonte.dados) : null), ativos: solo.ativosDaFicha(fonte?.dados), usados: {} });
+      desenharPericias();
+      desenharAcoes();
+    });
+    for (const recurso of ["vida", "determinacao"]) {
+      $(recurso).addEventListener("change", (e) => atualizar(solo.ajustarRecurso(estado, recurso, e.target.value)));
+    }
+    $("acao").addEventListener("change", mostrarAcao);
+    let curaPendente = 0;
+    $("usar-acao").addEventListener("click", () => {
+      const fonte = fonteAtual();
+      const acao = acoes[Number($("acao").value)];
+      if (!fonte || !acao) return aviso("Escolha uma ficha e uma ação.");
+      try {
+        let proximo = estado;
+        if ($("gastar-pd").checked && acao.custoPD) proximo = solo.gastarDeterminacao(proximo, acao.custoPD);
+        const resolucao = rolarComModificadores(fonte, acao);
+        const efeitos = resolucao.efeitos.map((e) => `${e.tipo === "dano" ? "dano" : "cura"} ${e.valor}`).join(", ");
+        const teste = resolucao.teste ? solo.textoTeste(resolucao, acao.nome, Number.NaN) : `${resolucao.autor} · ${acao.nome}`;
+        const texto = `${teste}${efeitos ? ` → ${efeitos}` : ""}${acao.custoPD && $("gastar-pd").checked ? ` (−${acao.custoPD} PD)` : ""}`;
+        curaPendente = resolucao.efeitos.filter((e) => e.tipo === "cura").reduce((soma, e) => soma + e.valor, 0);
+        $("aplicar-cura").hidden = !curaPendente;
+        $("resultado-acao").textContent = texto;
+        let final = solo.registrar(solo.concluirRolagem(proximo, resolucao), "acao", texto);
+        if (acao.grupo === "Rituais") {
+          const { x, y } = solo.posicaoNoMapa(final);
+          final = solo.registrar(solo.desenharRitual(final, { nome: acao.nome, duracao: acao.duracaoTexto }), "acao", `O círculo de ${acao.nome} foi desenhado no chão, no hexágono ${x + 1},${y + 1}.`);
+        }
+        atualizar(final);
+      } catch (erro) {
+        aviso(erro.message);
+      }
+    });
+    $("acao-descontrole").addEventListener("click", () => {
+      const fonte = fonteAtual();
+      if (!fonte || !acoes.length) return aviso("A ficha não tem ações para sortear.");
+      try {
+        const acao = acoes[crypto.getRandomValues(new Uint32Array(1))[0] % acoes.length];
+        const resolucao = rolarComModificadores(fonte, acao);
+        const efeitos = resolucao.efeitos.map((e) => `${e.tipo === "dano" ? "dano" : "cura"} ${e.valor}`).join(", ");
+        const teste = resolucao.teste ? solo.textoTeste(resolucao, acao.nome, Number.NaN) : `${resolucao.autor} · ${acao.nome}`;
+        const texto = `Sem controle (0 PD), ação aleatória: ${teste}${efeitos ? ` → ${efeitos}` : ""}`;
+        $("resultado-controle").textContent = texto;
+        atualizar(solo.registrar(solo.concluirRolagem(estado, resolucao), "acao", texto));
+      } catch (erro) { aviso(erro.message); }
+    });
+    $("recuperar-controle").addEventListener("click", () => {
+      const fonte = fonteAtual();
+      const dificuldade = solo.dificuldadeControle;
+      if (!fonte) return;
+      try {
+        const atributo = $("atributo-controle").value;
+        const resolucao = rolarComModificadores(fonte, { tipo: "Teste", atributo, pericia: "disciplina", dano: "", bonusDano: 0, cura: "", bonusCura: 0, ataque: false });
+        const ok = resolucao.teste.total >= dificuldade;
+        const texto = `${solo.textoTeste(resolucao, `Disciplina + ${$("atributo-controle").selectedOptions[0].textContent}`, dificuldade)}${ok ? " · retomou o controle com 1 PD" : ""}`;
+        $("resultado-controle").textContent = texto;
+        const registrado = solo.registrar(solo.concluirRolagem(estado, resolucao), "teste", texto);
+        atualizar(ok ? solo.recuperarControle(registrado) : registrado);
+      } catch (erro) { aviso(erro.message); }
+    });
+    $("aplicar-cura").addEventListener("click", () => {
+      try {
+        const r = solo.receberCura(estado, curaPendente);
+        curaPendente = 0;
+        $("aplicar-cura").hidden = true;
+        atualizar(solo.registrar(r.estado, "cura", `Recuperou ${r.efetivo} PV.`));
+      } catch (erro) { aviso(erro.message); }
+    });
+    $("receber-dano").addEventListener("click", () => {
+      const fonte = fonteAtual();
+      if (!fonte) return;
+      try {
+        const reducao = defesaComEfeitos(fonte.dados).defesa;
+        const bruto = Math.max(0, Math.trunc(Number($("dano-recebido").value)) || 0);
+        const r = solo.receberDano(estado, bruto, reducao);
+        $("dano-recebido").value = "";
+        atualizar(solo.registrar(r.estado, "dano", `Recebeu ${bruto} de dano, reduzido por ${reducao} de armadura: perdeu ${r.efetivo} PV.`));
+        if (r.estado.personagem.vida === 0) aviso("O personagem chegou a 0 PV.");
+      } catch (erro) { aviso(erro.message); }
+    });
+    $("testar").addEventListener("click", () => {
+      const fonte = fontes.get(estado.personagem?.fonte);
+      const pericia = $("pericia").value;
+      if (!fonte || !pericia) return aviso("Escolha uma ficha e uma perícia.");
+      const atributo = $("atributo").value;
+      try {
+        const resolucao = rolarComModificadores(fonte, { tipo: "Teste", atributo, pericia, dano: "", bonusDano: 0,
+          cura: "", bonusCura: 0, ataque: true });
+        const rotulo = `${$("pericia").selectedOptions[0].textContent}${atributo ? ` + ${$("atributo").selectedOptions[0].textContent}` : ""}`;
+        const texto = solo.textoTeste(resolucao, rotulo, Number($("dificuldade").value));
+        $("resultado-teste").textContent = texto;
+        atualizar(solo.registrar(solo.concluirRolagem(estado, resolucao), "teste", texto));
+      } catch (erro) {
+        aviso(`Não foi possível rolar o teste: ${erro.message}`);
+      }
+    });
+
+    $("perguntar").addEventListener("click", () => {
+      const r = solo.oraculo($("chance").value);
+      const pergunta = $("pergunta").value.trim();
+      const texto = `${pergunta ? `${pergunta} ` : ""}→ ${r.texto} (d20 ${r.d20}, d6 ${r.d6}; ${solo.chances[r.chance].nome})`;
+      $("resposta-oraculo").textContent = r.texto;
+      $("pergunta").value = "";
+      atualizar(solo.registrar(estado, "oraculo", texto));
+    });
+
+    $("rolar-tabela").addEventListener("click", () => {
+      const tabela = tabelas.get($("tabela").value);
+      if (!tabela) return aviso("Tabela indisponível.");
+      const r = solo.rolarTabela(tabela);
+      $("resultado-tabela").textContent = r.texto;
+      atualizar(solo.registrar(estado, "tabela", `${r.nome} → ${r.texto}`));
+    });
+
+    $("rolar-dados").addEventListener("click", () => {
+      const lados = Number($("lados").value);
+      const quantidade = Math.max(1, Math.min(20, Number($("quantidade").value) || 1));
+      const valores = Array.from({ length: quantidade }, () => Math.floor(Math.random() * lados) + 1);
+      const texto = `${quantidade}d${lados}: ${valores.join(", ")} (soma ${valores.reduce((a, b) => a + b, 0)})`;
+      $("resultado-dados").textContent = texto;
+      atualizar(solo.registrar(estado, "teste", texto));
+    });
+
+    $("testar-caos").addEventListener("click", () => {
+      const r = solo.testarCaos(estado.caos);
+      atualizar(solo.registrar(estado, "caos", `d10 ${r.d10} contra Fator ${estado.caos}: ${r.texto}.`));
+      aviso(r.texto);
+    });
+    for (const [id, manteve] of [["controle-sim", true], ["controle-nao", false]]) {
+      $(id).addEventListener("click", () => {
+        try {
+          const r = solo.proximaCena(estado, manteve, tabelas.get("eventos"));
+          atualizar(r.estado);
+          aviso(r.teste.texto);
+        } catch (erro) { aviso(erro.message); }
+      });
+    }
+
+    $("local").addEventListener("change", async () => {
+      const antes = estado.local || "";
+      const nome = $("local").value.trim();
+      if (nome === antes) return;
+      let novo = solo.definirLocal(estado, nome);
+      let texto = `${antes ? `Saiu de ${antes}` : "Mudou de local"}${nome ? `; foi para ${nome}` : ""}.`;
+      try {
+        const { dados } = await chaoRepositorio().ler();
+        const aqui = dados.itens.filter((e) => !e.retirado && solo.visivelNoLocal(novo, e.id));
+        const ficou = dados.itens.filter((e) => !e.retirado && solo.visivelNoLocal(estado, e.id) && !solo.visivelNoLocal(novo, e.id));
+        if (ficou.length) texto += ` Deixou ${ficou.length} item(ns) no chão de ${antes || "antes"}.`;
+        if (aqui.length) texto += ` No chão daqui: ${aqui.slice(0, 8).map((e) => e.item.nome).join(", ")}${aqui.length > 8 ? ` e mais ${aqui.length - 8}` : ""}.`;
+      } catch { /* sem acesso ao chão: o local muda mesmo assim */ }
+      if (nome && !novo.locais.includes(nome)) novo = solo.adicionarItem(novo, "locais", nome);
+      atualizar(solo.registrar(novo, "nota", texto));
+      await desenharChao();
+    });
+    $("fim-sessao").addEventListener("click", () => atualizar(solo.registrar(estado, "sessao", solo.resumoSessao(estado))));
+    $("cenario").addEventListener("change", () => {
+      const nome = $("cenario").value;
+      const novo = solo.definirCenario(estado, nome);
+      atualizar(nome ? solo.registrar(novo, "nota", `Cenário: ${localizacoes.nomeLegivel(nome)}.`) : novo);
+    });
+    for (const tipo of Object.keys(solo.descansos)) {
+      $(`descanso-${tipo}`).addEventListener("click", () => {
+        try {
+          const r = solo.descansar(estado, tipo);
+          atualizar(r.estado);
+          aviso(r.interrompido ? "Descanso interrompido: narre o evento." : "Descanso registrado.");
+        } catch (erro) { aviso(erro.message); }
+      });
+    }
+    $("subir-nivel").addEventListener("click", () => {
+      try {
+        const fonte = fontes.get(estado.personagem?.fonte);
+        atualizar(solo.subirNivel(estado, fonte?.dados || {}));
+        aviso("Nível aumentado e gravado na ficha; distribua os pontos novos na ficha jogável.");
+      } catch (erro) { aviso(erro.message); }
+    });
+    $("anotar").addEventListener("click", () => {
+      atualizar(solo.registrar(estado, "nota", $("nota").value));
+      $("nota").value = "";
+    });
+    $("nota").addEventListener("keydown", (e) => { if (e.key === "Enter") $("anotar").click(); });
+
+    $("exportar-md").addEventListener("click", () => baixar("diario-solo.md", "text/markdown", solo.paraMarkdown(estado)));
+    $("exportar-json").addEventListener("click", () => baixar("diario-solo.json", "application/json", JSON.stringify(estado, null, 2)));
+    $("importar").addEventListener("change", async (e) => {
+      const arquivo = e.target.files[0];
+      e.target.value = "";
+      if (!arquivo || arquivo.size > 2_000_000) return aviso("Arquivo inválido ou grande demais.");
+      try {
+        fonteAssimilacao = null;
+        atualizar(solo.validar(JSON.parse(await arquivo.text())));
+        aviso("Aventura importada.");
+      } catch {
+        aviso("O arquivo não é um diário solo válido.");
+      }
+    });
+    $("nova").addEventListener("click", () => {
+      if (confirm("Apagar a aventura atual? Exporte antes se quiser guardá-la.")) fonteAssimilacao = null, atualizar(solo.novoEstado());
+    });
+    iniciarInterfaceInventario();
+    painelCombate.ligar();
+    $("chao-atualizar").addEventListener("click", desenharChao);
+    iniciarAssimilacao();
+    desenhar();
+    iniciarGeradores();
+    carregarTabelas();
+    carregarCenarios();
+    Promise.resolve(typeof progressaoClasses !== "undefined" ? progressaoClasses.carregar() : null).catch(() => {}).then(carregarFichas);
+  }
+
+  iniciar();
+})();

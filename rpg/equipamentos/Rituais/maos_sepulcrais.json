@@ -5,7 +5,7 @@
     "teste": "Teste para escapar, dificuldade 16. Escapar nega o dano.",
     "dificuldade": 0
   },
-  "descricao": "",
+  "descricao": "Você estende a mão para o chão diante do alvo e mãos espectrais emergem da terra, agarrando-o. Quem for agarrado sofre dano de Morte e fica imobilizado enquanto o ritual durar (3 rodadas); um teste para escapar (dificuldade 16) nega o dano.",
   "isDano": true,
   "isCura": false,
   "quantidadeDadosDano": 3,
@@ -24,5 +24,6 @@
   "bonusAtributo": {
     "nome": "",
     "bonus": 0
-  }
+  },
+  "condicao": "imobilizado"
 }

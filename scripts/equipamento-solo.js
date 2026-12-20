@@ -1,0 +1,148 @@
+// Lê equipamentos e inventário de uma ficha para o modo solo, usando as mesmas regras da ficha jogável.
+const equipamentoSolo = (() => {
+  const dependencias = typeof module !== "undefined" && module.exports
+    ? { equipamentos: require("./equipamentos-ficha.js"), inventario: require("./inventario-ficha.js"), classes: require("./progressao-classes.js"), simulacao: require("./simulacao-combate.js"), propriedades: require("./propriedades-equipamento.js") }
+    : { equipamentos: equipamentosFicha, inventario: inventarioFicha, classes: typeof progressaoClasses !== "undefined" ? progressaoClasses : null, simulacao: simulacaoCombate, propriedades: propriedadesEquipamento };
+  const inteiro = (valor) => Math.max(0, Math.trunc(Number(valor)) || 0);
+  const nomesSlots = { cabeca: "Cabeça", tronco: "Tronco", pernas: "Pernas" };
+
+  function poderes(dados) {
+    return [...(dados.equipamentos?.rituais || []).map((detalhes) => ({ nome: detalhes.nome, detalhes })),
+      ...(dados.habilidades || []).filter((h) => h.detalhes).map((h) => ({ nome: h.nome || h.detalhes.nome, detalhes: h.detalhes }))]
+      .filter((p) => p.nome);
+  }
+
+  // Habilidades persistentes podem ser ligadas e desligadas; só as ativas somam à Defesa.
+  // O bônus de armadura soma a progressão de classe e nível quando ela já foi carregada.
+  function persistentes(dados) {
+    const id = dados.identificacao || {};
+    const nivel = inteiro(id.nivel) || 1;
+    return poderes(dados).filter((p) => p.detalhes.persistente === true)
+      .map((p) => {
+        let detalhes = p.detalhes;
+        try {
+          detalhes = dependencias.classes?.habilidade(p.nome, id.classe || "", id.subclasse || "", nivel, { ...p.detalhes }) || detalhes;
+        } catch { /* mantém os valores cadastrados */ }
+        return { nome: p.nome, bonusArmadura: inteiro(detalhes.bonusArmadura), duracao: typeof detalhes.duracao === "string" ? detalhes.duracao : "", resistencia: detalhes.resistencia?.dificuldade > 0 ? detalhes.resistencia : null };
+      });
+  }
+
+  // Peças de armadura equipadas e o efeito somado das suas características (Reforçada, Flexível, Resistente a fogo...).
+  function caracteristicasEquipadas(dados) {
+    const equipamentos = dados.equipamentos || {};
+    let selecao;
+    try { selecao = dependencias.equipamentos.selecaoArmadurasLegada(equipamentos); } catch { return dependencias.propriedades.efeitoArmadura([]); }
+    const lista = Object.values(selecao).filter((indice) => indice !== null && equipamentos.armaduras?.[indice]).flatMap((indice) => equipamentos.armaduras[indice].caracteristicas || []);
+    return dependencias.propriedades.efeitoArmadura(lista);
+  }
+
+  // Maior bônus de iniciativa entre as armas da ficha (Leve, Rápida).
+  function bonusIniciativa(fonte) {
+    if (fonte?.tipo === "Criatura") return 0;
+    return Math.max(0, ...(fonte?.dados?.equipamentos?.armas || []).map((arma) => dependencias.propriedades.efeitoArma(arma.propriedades).iniciativa));
+  }
+
+  function armadura(dados, ativos = []) {
+    const equipamentos = dados.equipamentos || {};
+    const colete = dados.inventario?.rig;
+    const base = inteiro(dados.recursos?.defesa);
+    const bonusAtivo = persistentes(dados).filter((p) => ativos.includes(p.nome)).reduce((soma, p) => soma + p.bonusArmadura, 0);
+    let selecao;
+    let resumo;
+    try {
+      selecao = dependencias.equipamentos.selecaoArmadurasLegada(equipamentos);
+      resumo = dependencias.equipamentos.resumoArmaduras(equipamentos, selecao, colete);
+    } catch {
+      return { protecao: false, pecas: [], colete: null, reducaoDano: 0, defesaBase: base, bonusAtivo, defesa: base + bonusAtivo };
+    }
+    const pecas = Object.entries(selecao).filter(([, indice]) => indice !== null && equipamentos.armaduras?.[indice])
+      .map(([slot, indice]) => ({ slot: nomesSlots[slot] || slot, nome: equipamentos.armaduras[indice].nome,
+        reducaoDano: inteiro(equipamentos.armaduras[indice].reducaoDano ?? equipamentos.armaduras[indice].bonus) }));
+    const coleteAtivo = colete?.equipado && colete.armaduraEmbutida ? { nome: colete.nome, reducaoDano: inteiro(colete.reducaoDano) } : null;
+    const protecao = dependencias.equipamentos.temProtecao(selecao, colete);
+    const bonusCaracteristicas = protecao ? caracteristicasEquipadas(dados).reducao : 0;
+    const defesaBase = (protecao ? resumo.reducaoDano : base) + bonusCaracteristicas;
+    return { protecao, pecas, colete: coleteAtivo, reducaoDano: resumo.reducaoDano, bonusCaracteristicas, defesaBase, bonusAtivo, defesa: defesaBase + bonusAtivo };
+  }
+
+  // Condições passivas e imunidades das peças de armadura equipadas (campos `condicoesPassivas` e `imunidades`).
+  function efeitosArmadura(dados) {
+    const equipamentos = dados.equipamentos || {};
+    let selecao;
+    try { selecao = dependencias.equipamentos.selecaoArmadurasLegada(equipamentos); } catch { return { passivas: [], imunidades: [] }; }
+    const pecas = Object.values(selecao).filter((indice) => indice !== null && equipamentos.armaduras?.[indice]).map((indice) => equipamentos.armaduras[indice]);
+    const juntar = (campo) => [...new Set(pecas.flatMap((peca) => (Array.isArray(peca[campo]) ? peca[campo] : [])))];
+    const caracteristicas = caracteristicasEquipadas(dados);
+    return { passivas: [...new Set([...juntar("condicoesPassivas"), ...caracteristicas.passivas])], imunidades: [...new Set([...juntar("imunidades"), ...caracteristicas.imunidades])] };
+  }
+
+  function containers(dados, usados = {}) {
+    return [["mochila", "Mochila"], ["rig", "Colete"], ["bolsos", "Bolsos"]]
+      .map(([id, rotulo]) => ({ id, rotulo, container: dados.inventario?.[id] }))
+      .filter(({ container }) => container && Array.isArray(container.itens))
+      .map(({ id, rotulo, container }) => ({
+        id, rotulo, nome: container.nome || rotulo, equipado: container.equipado === true,
+        itens: container.itens.filter((entrada) => entrada?.item?.nome).map((entrada) => {
+          const total = inteiro(entrada.quantidade) || 1;
+          const chave = `${id}:${entrada.item.nome}`;
+          return { chave, nome: entrada.item.nome, tipo: entrada.tipo, categoria: entrada.item.categoria || "",
+            descricao: entrada.item.descricao || "", efeito: entrada.item.efeito, quantidade: Math.max(0, total - (usados[chave] || 0)), total };
+        })
+      }));
+  }
+
+  function custoPD(acao) {
+    const texto = String(acao.custo ?? "");
+    const achado = /(\d+)\s*PD/i.exec(texto) || /^\s*(\d+)\s*$/.exec(texto);
+    return achado ? Number(achado[1]) : 0;
+  }
+
+  // Agrupa as ações da ficha: armas, rituais e habilidades, e ataques por perícia.
+  function acoes(fonte) {
+    const lista = dependencias.simulacao.listarAcoes(fonte).map((acao) => ({ ...acao, custoPD: custoPD(acao) }));
+    const ritual = new Set((fonte.dados.equipamentos?.rituais || []).map((r) => r.nome));
+    const grupo = (acao) => acao.tipo === "Arma" ? "Armas" : acao.tipo === "Habilidade" ? (ritual.has(acao.nome) ? "Rituais" : "Habilidades") : "Ataques";
+    return lista.map((acao) => ({ ...acao, grupo: grupo(acao) }));
+  }
+
+  // Peso, volume e armadura pesada reduzem os dados; armadura leve soma bônus fixo, como na ficha jogável.
+  function carga(dados) {
+    try {
+      const c = dependencias.inventario.carga(dados.inventario, dados.equipamentos);
+      const r = dependencias.equipamentos.resumoArmaduras(dados.equipamentos || {}, dependencias.equipamentos.selecaoArmadurasLegada(dados.equipamentos || {}), dados.inventario?.rig);
+      return { passosPeso: c.passosPeso, passosVolume: c.passosVolume, passosArmadura: r.passosPenalidade, bonusPericias: r.bonusPericias, peso: c.peso, ocupadas: c.ocupadas };
+    } catch {
+      return { passosPeso: 0, passosVolume: 0, passosArmadura: 0, bonusPericias: 0, peso: 0, ocupadas: 0 };
+    }
+  }
+
+  function ajustar(fonte, acao) {
+    if (fonte.tipo === "Criatura" || !fonte.dados?.inventario) return { fonte, acao };
+    const { inventario } = dependencias;
+    const dados = fonte.dados;
+    const dataLados = { ...(dados.dataLados || {}) };
+    try {
+      for (const grupo of [dados.atributos || {}, dados.pericias || {}]) {
+        for (const [nome, valor] of Object.entries(grupo)) {
+          const bruto = Number(dataLados[nome] ?? valor);
+          if (Number.isInteger(bruto) && bruto >= 4 && bruto <= 20 && bruto % 2 === 0) {
+            dataLados[nome] = inventario.dadoComPenalidade(bruto, nome, dados.inventario, dados.equipamentos);
+          }
+        }
+      }
+      const bonus = acao.pericia ? inventario.bonusArmadura(acao.pericia, dados.equipamentos || {}, dados.inventario.rig) + (caracteristicasEquipadas(dados).pericias[acao.pericia] || 0) : 0;
+      return { fonte: { ...fonte, dados: { ...dados, dataLados } }, acao: { ...acao, bonusTestePericia: (Number(acao.bonusTestePericia) || 0) + bonus } };
+    } catch {
+      return { fonte, acao };
+    }
+  }
+
+  function resolver(fonte, acao, aleatorio) {
+    const ajustado = ajustar(fonte, acao);
+    return dependencias.simulacao.resolver(ajustado.fonte, ajustado.acao, aleatorio);
+  }
+
+  return { efeitosArmadura, caracteristicasEquipadas, bonusIniciativa, armadura, carga, ajustar, resolver, containers, persistentes, acoes, custoPD };
+})();
+
+if (typeof module !== "undefined" && module.exports) module.exports = equipamentoSolo;

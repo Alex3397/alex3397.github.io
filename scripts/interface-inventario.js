@@ -73,7 +73,7 @@ function definirImagem(elemento, origem) {
     if (resultado && elemento.dataset.origem === origem) elemento.src = resultado;
   });
 }
-function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, aplicarColete, aoAlterar, identidadeChao, origemChao, salvarAgora }) {
+function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, aplicarColete, aoAlterar, identidadeChao, origemChao, salvarAgora, pergaminhos = null, filtroChao = () => true, aoVerChao = () => {} }) {
   const botaoImagemMochila = secao.querySelector(".abrir-imagem-mochila");
   const imagemEquipamentos = secao.querySelector(".imagem-mochila-equipamentos");
   const semImagem = secao.querySelector(".sem-imagem-mochila");
@@ -205,6 +205,8 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
             <p class="detalhes-item-inventario"></p>
             <button type="button" class="girar-item-inventario">Girar</button>
             <button type="button" class="usar-item-inventario">Usar</button>
+            <button type="button" class="analisar-pergaminho-inventario" hidden>Analisar ritual</button>
+            <button type="button" class="aprender-pergaminho-inventario" hidden>Aprender ritual</button>
             <button type="button" class="equipar-item-inventario" hidden>Equipar</button>
             <label class="mover-para-inventario" hidden>Mover para
               <select class="destino-mover-inventario"></select>
@@ -403,6 +405,7 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
       const personagem = identidadeChao();
       if (!personagem) throw new Error("Salve e nomeie o personagem antes de interagir com o chão.");
       enfileirarRetiradas(itensChao.filter((entrada) => {
+        if (!filtroChao(entrada)) return false;
         const minha = marcacoesPendentes.has(entrada.id) ? marcacoesPendentes.get(entrada.id)
           : chaoFicha.marcacoes(entrada).some((pessoa) => pessoa.id === personagem.id);
         return minha && (!entrada.retirado || (entrada.reservado?.id === personagem.id
@@ -455,7 +458,7 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
       if (!marcacoesPendentes.size) return;
       prazoMarcacoes = Date.now() + 15000;
       atualizarContagem();
-      const disponiveis = itensChao.filter((item) => !item.retirado);
+      const disponiveis = itensChao.filter((item) => !item.retirado && filtroChao(item));
       if (marcar && disponiveis.length && disponiveis.every((item) =>
         marcacoesPendentes.has(item.id) ? marcacoesPendentes.get(item.id)
           : chaoFicha.marcacoes(item).some((pessoa) => pessoa.id === personagem.id))) {
@@ -553,7 +556,8 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
     const tipoCatalogo = entrada.tipo === "arma" ? "armas"
       : entrada.tipo === "armadura" ? "armaduras"
         : entrada.tipo === "mochila" ? "mochilas"
-          : entrada.tipo === "rig" ? "rigs" : "itens";
+          : entrada.tipo === "rig" ? "rigs" : entrada.tipo === "pergaminho" ? "rituais" : "itens";
+    const itemPrevia = entrada.tipo === "pergaminho" ? entrada.item.ritual : entrada.item;
 
     corpo.replaceChildren();
     const comparacao = document.createElement("div");
@@ -562,7 +566,7 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
     const tituloChao = document.createElement("h3");
     tituloChao.textContent = "No chão";
     const detalhesChao = document.createElement("div");
-    renderizarPreviaCatalogo(detalhesChao, tipoCatalogo, entrada.item);
+    renderizarPreviaCatalogo(detalhesChao, tipoCatalogo, itemPrevia);
     painelChao.append(tituloChao, detalhesChao);
     comparacao.append(painelChao);
 
@@ -696,7 +700,8 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
       obter(".status-chao-inventario").textContent = erroIdentidade;
     }
     lista.replaceChildren();
-    const visiveis = itensChao.filter((entrada) => inventarioFicha.visivelNoChao(dados, entrada, personagem));
+    aoVerChao(itensChao);
+    const visiveis = itensChao.filter((entrada) => filtroChao(entrada) && inventarioFicha.visivelNoChao(dados, entrada, personagem));
     visiveis.forEach((entrada) => {
       const linha = document.createElement("li");
       linha.className = "item-chao";
@@ -1265,7 +1270,18 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
       obter(".nome-item-inventario").textContent = entrada.item.nome;
       obter(".detalhes-item-inventario").textContent = `${entrada.item.descricao || "Sem descrição."} Peso: ${entrada.item.peso} kg por unidade. Quantidade: ${entrada.quantidade}.`;
       const equipamento = entrada.tipo === "arma" || entrada.tipo === "armadura";
-      obter(".usar-item-inventario").hidden = entrada.tipo !== "item";
+      const pergaminho = entrada.tipo === "pergaminho";
+      const usarBotao = obter(".usar-item-inventario");
+      usarBotao.hidden = !(entrada.tipo === "item" || (pergaminho && pergaminhos));
+      usarBotao.textContent = pergaminho ? `Usar ritual (${inventarioFicha.custoUsarPergaminho(entrada.item.ritual)} PD)` : "Usar";
+      obter(".analisar-pergaminho-inventario").hidden = !(pergaminho && pergaminhos?.rolarInspecionar);
+      const aprender = obter(".aprender-pergaminho-inventario");
+      aprender.hidden = !(pergaminho && pergaminhos);
+      aprender.disabled = !atual.equipado;
+      if (pergaminho) {
+        aprender.textContent = `Aprender ritual (${inventarioFicha.custoAprenderAtual(entrada.item)} PD)`;
+        obter(".detalhes-item-inventario").textContent += ` Ritual: ${entrada.item.ritual.nome}. Usar custa ${inventarioFicha.custoUsarPergaminho(entrada.item.ritual)} PD; aprender custa ${inventarioFicha.custoAprenderAtual(entrada.item)} PD.`;
+      }
       obter(".equipar-item-inventario").hidden = !equipamento;
       obter(".equipar-item-inventario").disabled = !atual.equipado;
       obter(".usar-item-inventario").disabled = !atual.equipado;
@@ -1871,6 +1887,7 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
       status.textContent = "Equipe o contêiner para usar seus itens.";
       return;
     }
+    if (entrada.tipo === "pergaminho") { usarPergaminhoSelecionado(tipo, indice); return; }
     if (!confirm(`${entrada.item.nome}\n\n${entrada.item.descricao || "Sem descrição."}\n\nConsumir uma unidade? Os efeitos são aplicados pelo mestre.`)) return;
     const itens = container.itens.map((item) => ({ ...item }));
     if (entrada.quantidade > 1) itens[indice].quantidade -= 1;
@@ -1881,6 +1898,67 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
     alterar({ ...container, itens }, tipo);
   }
   obter(".usar-item-inventario").addEventListener("click", () => usarItem(tipoAtual, selecionado));
+
+  function pagarPergaminho(custo, acao) {
+    if (pergaminhos.determinacao() < custo) {
+      status.textContent = `Determinação insuficiente: ${acao} custa ${custo} PD.`;
+      return false;
+    }
+    pergaminhos.gastarDeterminacao(custo);
+    return true;
+  }
+
+  function usarPergaminhoSelecionado(tipo, indice) {
+    try {
+      const usado = inventarioFicha.usarPergaminho(dados, tipo, indice);
+      const custo = inventarioFicha.custoUsarPergaminho(usado.ritual);
+      if (!confirm(`Usar o pergaminho de ${usado.ritual.nome}?\n\nCusta ${custo} PD e consome o pergaminho. Os efeitos são aplicados pelo mestre.`)) return;
+      if (!pagarPergaminho(custo, "usar o ritual")) return;
+      if (tipoAtual === tipo) selecionado = null;
+      alterar(usado.inventario[tipo], tipo);
+      pergaminhos.aoUsar?.(usado.ritual, custo);
+    } catch (erro) {
+      if (!(erro instanceof Error)) throw erro;
+      status.textContent = erro.message;
+    }
+  }
+
+  obter(".aprender-pergaminho-inventario").addEventListener("click", () => {
+    try {
+      const entrada = dados[tipoAtual].itens[selecionado];
+      const custo = inventarioFicha.custoAprenderAtual(entrada.item);
+      const resultado = inventarioFicha.aprenderPergaminho(dados, equipamentos.coletar(), tipoAtual, selecionado);
+      if (!confirm(`Aprender o ritual ${resultado.ritual.nome}?\n\nCusta ${custo} PD e consome o pergaminho.`)) return;
+      if (!pagarPergaminho(custo, "aprender o ritual")) return;
+      aplicarTransferencia({ defesa: defesa.value, equipamentos: resultado.equipamentos, inventario: resultado.inventario });
+      pergaminhos.aoAprender?.(resultado.ritual, custo);
+    } catch (erro) {
+      if (!(erro instanceof Error)) throw erro;
+      status.textContent = erro.message;
+    }
+  });
+
+  obter(".analisar-pergaminho-inventario").addEventListener("click", async () => {
+    try {
+      const rolagem = await pergaminhos.rolarInspecionar();
+      if (!rolagem) return;
+      const analisado = inventarioFicha.analisarPergaminho(dados, tipoAtual, selecionado, rolagem.total);
+      const indice = selecionado;
+      alterar(analisado.inventario[tipoAtual]);
+      selecionado = indice;
+      renderizar();
+      status.textContent = `${rolagem.texto || `Inspecionar ${rolagem.total}`}: o custo de aprender agora é ${analisado.custoAprender} PD.`;
+      const sanidade = inventarioFicha.sanidadeAnalise(analisado.inventario[tipoAtual].itens[indice].item.ritual, rolagem.total);
+      if (sanidade.falhou && sanidade.dano) {
+        pergaminhos.perderDeterminacao(sanidade.dano);
+        status.textContent += ` Falha: perdeu ${sanidade.dano} PD de sanidade (${sanidade.dados.map((d) => `d12:${d}`).join(" ")}).`;
+      } else if (sanidade.falhou) status.textContent += " Falha, mas o ritual não custa PD.";
+      pergaminhos.aoAnalisar?.(rolagem, analisado.custoAprender, sanidade);
+    } catch (erro) {
+      if (!(erro instanceof Error)) throw erro;
+      status.textContent = erro.message;
+    }
+  });
 
   obter(".remover-item-inventario").addEventListener("click", () => {
     if (!confirm(`Remover ${dados[tipoAtual].itens[selecionado].item.nome} do contêiner?`)) return;

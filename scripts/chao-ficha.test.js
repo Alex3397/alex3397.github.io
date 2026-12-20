@@ -262,8 +262,34 @@ test("o recebimento preserva o comprovante mesmo após remover o item e recusa f
   const semItem = { ...resultado, mochila: { ...resultado.mochila, itens: [] } };
   assert.throws(() => inventario.receberDoChao(semItem, { id, item }), /já foi recebido/);
   assert.throws(() => inventario.receberDoChao({ ...dados, mochila: resultado.mochila },
-    { id: "22222222-2222-4222-8222-222222222222", item }), /espaço/);
+    { id: "22222222-2222-4222-8222-222222222222", item: { ...item, nome: "Outro" } }), /espaço/);
   assert.equal(dados.mochila.itens.length, 0);
+});
+
+test("itens empilháveis iguais do chão somam na mesma pilha da mochila", () => {
+  const dados = { mochila: { nome: "Mochila", descricao: "", peso: 1, colunas: 1, linhas: 1, equipado: true, itens: [] }, rig: null };
+  const segundo = "22222222-2222-4222-8222-222222222222";
+  const um = inventario.receberDoChao(dados, { id, item, quantidade: 2 });
+  const dois = inventario.receberDoChao(um, { id: segundo, item, quantidade: 3 });
+  assert.equal(dois.mochila.itens.length, 1);
+  assert.equal(dois.mochila.itens[0].quantidade, 5);
+  assert.deepEqual(dois.recebimentosChao, [id, segundo]);
+  assert.equal(inventario.valido(dois), true);
+  const naoEmpilha = { ...item, empilhavel: false };
+  const grande = { ...dados, mochila: { ...dados.mochila, colunas: 2 } };
+  const a = inventario.receberDoChao(grande, { id, item: naoEmpilha });
+  assert.equal(inventario.receberDoChao(a, { id: segundo, item: naoEmpilha }).mochila.itens.length, 2);
+});
+
+test("transferir um item empilhável soma à pilha do destino", () => {
+  const caixa = (itens) => ({ nome: "C", descricao: "", peso: 0, colunas: 2, linhas: 2, equipado: true, itens });
+  const entrada = (quantidade) => ({ tipo: "item", item: { ...item, peso: 0.2 }, quantidade, x: 0, y: 0, rotacao: false });
+  const dados = { mochila: { ...caixa([entrada(2)]), peso: 1 }, bolsos: caixa([entrada(1)]), rig: null };
+  dados.bolsos.peso = 0;
+  const novo = inventario.transferir(dados, "mochila", "bolsos", 0);
+  assert.equal(novo.bolsos.itens.length, 1);
+  assert.equal(novo.bolsos.itens[0].quantidade, 3);
+  assert.equal(novo.mochila.itens.length, 0);
 });
 
 test("recolhe itens do chão nos bolsos de ficha legada e impede excesso", () => {
@@ -272,7 +298,7 @@ test("recolhe itens do chão nos bolsos de ficha legada e impede excesso", () =>
   assert.equal(recebido.bolsos.itens.length, 1);
   assert.equal(recebido.mochila, null);
   assert.throws(() => inventario.receberDoChao(recebido,
-    { id: "22222222-2222-4222-8222-222222222222", item }, "bolsos"), /espaço/);
+    { id: "22222222-2222-4222-8222-222222222222", item: { ...item, nome: "Outro" } }, "bolsos"), /espaço/);
   assert.deepEqual(recebido.recebimentosChao, [id]);
 });
 
@@ -341,4 +367,87 @@ test("equipa contêiner do chão sem sobrescrever outro e respeita armadura do t
   assert.throws(() => inventario.equiparDoChao(vazio, rig, ativos), /armadura do tronco/);
   assert.equal(inventario.equiparDoChao(vazio, rig, equipamentos.vazio()).rig.equipado, true);
   assert.equal(vazio.rig, null);
+});
+
+test("pergaminho de ritual vai ao chão e usar ou aprender consome o pergaminho", async () => {
+  const ritual = { nome: "Mãos Sepulcrais", custo: 3, descricao: "x", isDano: true, isCura: false, quantidadeDadosDano: 3, quantidadeDadosCura: 0, tipoDados: "d12", tipoDadosCura: "", bonusArmadura: 0, bonusDano: 0, bonusCura: 0, efeito: "", duracao: "", persistente: false };
+  const pergaminho = { nome: "Pergaminho: Mãos Sepulcrais", descricao: "", peso: 0.1, largura: 1, altura: 1, ritual };
+  assert.equal(inventario.itemChaoValido("pergaminho", pergaminho), true);
+  assert.equal(inventario.itemChaoValido("pergaminho", { ...pergaminho, ritual: { ...ritual, nome: "" } }), false);
+  assert.equal(inventario.itemChaoValido("pergaminho", { ...pergaminho, ritual: undefined }), false);
+  const api = servidor();
+  const motor = chao.criar({ buscar: api.buscar, token: () => "teste", gerarId: () => id });
+  await motor.adicionar([{ tipo: "pergaminho", item: pergaminho }]);
+  const entrada = (await motor.ler()).dados.itens[0];
+  const dados = { mochila: { nome: "Mochila", descricao: "", peso: 1, colunas: 2, linhas: 2, equipado: true, itens: [] }, rig: null };
+  const comPergaminho = inventario.receberDoChao(dados, entrada);
+  assert.equal(inventario.valido(comPergaminho), true);
+  const usado = inventario.usarPergaminho(comPergaminho, "mochila", 0);
+  assert.equal(usado.ritual.nome, "Mãos Sepulcrais");
+  assert.equal(usado.inventario.mochila.itens.length, 0);
+  const ativos = equipamentos.vazio();
+  const aprendido = inventario.aprenderPergaminho(comPergaminho, ativos, "mochila", 0);
+  assert.deepEqual(aprendido.equipamentos.rituais.map((r) => r.nome), ["Mãos Sepulcrais"]);
+  assert.equal(aprendido.inventario.mochila.itens.length, 0);
+  assert.throws(() => inventario.aprenderPergaminho(comPergaminho, aprendido.equipamentos, "mochila", 0), /já conhece/);
+  assert.equal(comPergaminho.mochila.itens.length, 1);
+});
+
+test("custo de aprender pergaminho é 10x o de uso, reduzido pela análise até o custo de uso", () => {
+  const r = { custo: 3 };
+  assert.equal(require("./inventario-ficha.js").custoUsarPergaminho(r), 3);
+  assert.equal(require("./inventario-ficha.js").custoAprenderPergaminho(r), 30);
+  assert.equal(require("./inventario-ficha.js").custoAprenderPergaminho(r, 12), 18);
+  assert.equal(require("./inventario-ficha.js").custoAprenderPergaminho(r, 99), 3);
+});
+
+test("análise do pergaminho salva o custo e reduz cumulativamente", async () => {
+  const ritual = { nome: "R", custo: 3, descricao: "x", isDano: false, isCura: false, quantidadeDadosDano: 0, quantidadeDadosCura: 0, tipoDados: "d6", tipoDadosCura: "", bonusArmadura: 0, bonusDano: 0, bonusCura: 0, efeito: "", duracao: "", persistente: false };
+  const api = servidor();
+  const motor = chao.criar({ buscar: api.buscar, token: () => "teste", gerarId: () => id });
+  await motor.adicionar([{ tipo: "pergaminho", item: { nome: "P", descricao: "", peso: 0.1, largura: 1, altura: 1, ritual } }]);
+  const entrada = (await motor.ler()).dados.itens[0];
+  const dados = { mochila: { nome: "Mochila", descricao: "", peso: 1, colunas: 2, linhas: 2, equipado: true, itens: [] }, rig: null };
+  const inv = inventario.receberDoChao(dados, entrada);
+  const a = inventario.analisarPergaminho(inv, "mochila", 0, 12);
+  assert.equal(a.custoAprender, 18);
+  assert.equal(inventario.valido(a.inventario), true);
+  const b = inventario.analisarPergaminho(a.inventario, "mochila", 0, 20);
+  assert.equal(b.custoAprender, 3);
+  assert.equal(inventario.custoAprenderAtual(b.inventario.mochila.itens[0].item), 3);
+  assert.equal(inv.mochila.itens[0].item.custoAprender, undefined);
+});
+
+test("falha na análise (total < 12) rola 1d12 por PD de custo do ritual", () => {
+  const inv = require("./inventario-ficha.js");
+  const r = { custo: 3 };
+  const seq = [0, 0.5, 0.99];
+  const falha = inv.sanidadeAnalise(r, 11, () => seq.shift());
+  assert.deepEqual(falha, { falhou: true, dados: [1, 7, 12], dano: 20 });
+  assert.deepEqual(inv.sanidadeAnalise(r, 12), { falhou: false, dados: [], dano: 0 });
+});
+
+test("ponta a ponta: loot de ritual vai ao chão, é retirado, analisado e aprendido pela ficha", async () => {
+  const catalogo = JSON.parse(require("node:fs").readFileSync(require("node:path").join(__dirname, "..", "rpg", "solo", "loot-catalogo.json"), "utf8"));
+  const achado = catalogo.find((i) => i.tipo === "ritual" && i.recurso);
+  const api = servidor();
+  const motor = chao.criar({ buscar: api.buscar, token: () => "teste", gerarId: () => id });
+  await motor.adicionar([{ tipo: achado.recurso.tipo, item: achado.recurso.item }]);
+  await motor.reservar(id, ana);
+  const retirada = (await motor.retirar(id, ana)).itens.find((e) => e.id === id);
+  const dados = { mochila: { nome: "Mochila", descricao: "", peso: 1, colunas: 4, linhas: 4, equipado: true, itens: [] }, rig: null };
+  let ficha = inventario.receberDoChao(dados, retirada);
+  assert.equal(ficha.mochila.itens[0].tipo, "pergaminho");
+  const uso = inventario.custoUsarPergaminho(achado.recurso.item.ritual);
+  assert.equal(inventario.custoAprenderAtual(ficha.mochila.itens[0].item), uso * 10);
+  // duas análises acumulam e não passam do custo de uso
+  ficha = inventario.analisarPergaminho(ficha, "mochila", 0, 5).inventario;
+  const segunda = inventario.analisarPergaminho(ficha, "mochila", 0, 5);
+  assert.equal(segunda.custoAprender, Math.max(uso, uso * 10 - 10));
+  const falha = inventario.sanidadeAnalise(achado.recurso.item.ritual, 11, () => 0);
+  assert.equal(falha.dano, uso);
+  const aprendido = inventario.aprenderPergaminho(segunda.inventario, equipamentos.vazio(), "mochila", 0);
+  assert.equal(aprendido.equipamentos.rituais[0].nome, achado.nome);
+  assert.equal(aprendido.inventario.mochila.itens.length, 0);
+  assert.throws(() => inventario.receberDoChao(ficha, retirada), /já foi recebido/);
 });

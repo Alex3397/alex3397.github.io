@@ -84,7 +84,9 @@
         "duracao": "Indefinida",
         "resistencia": {
           "teste": "Vigor",
-          "dificuldade": 12
+          "dificuldade": 12,
+          "atributo": "",
+          "pericia": "vigor"
         },
         "bonusPericia": {
           "nome": "Luta",
@@ -94,7 +96,9 @@
           "nome": "Físico",
           "bonus": 2
         },
-        "persistente": false
+        "persistente": false,
+        "alcance": 4,
+        "duracaoRodadas": 0
       },
       "nome": "Espinhos da Raiz Rubra",
       "descricao": "Você golpeia o chão com o seu cajado de vinhas e faz brotar uma saraivada de raízes retorcidas e espinhos afiados na direção de um inimigo. O ataque foca totalmente em causar dano físico/mágico direto, podendo perfurar armaduras leves com a força da natureza selvagem."
@@ -117,7 +121,9 @@
         "duracao": "",
         "resistencia": {
           "teste": "",
-          "dificuldade": 0
+          "dificuldade": 0,
+          "atributo": "",
+          "pericia": ""
         },
         "bonusPericia": {
           "nome": "Furtividade",
@@ -127,7 +133,10 @@
           "nome": "Físico",
           "bonus": 4
         },
-        "persistente": true
+        "persistente": true,
+        "alcance": 0,
+        "duracaoRodadas": 0,
+        "condicao": "cego"
       },
       "nome": "Nuvem de Pólen Cintilante",
       "descricao": "Você bate suas asas com força, liberando uma nuvem densa de esporos e poeira luminosa ao seu redor. A neblina ofusca a visão e desorienta os inimigos próximos por alguns instantes, permitindo que você levante voo e recuo rapidamente para um local seguro sem sofrer ataques de oportunidade."
@@ -150,7 +159,9 @@
         "duracao": "",
         "resistencia": {
           "teste": "",
-          "dificuldade": 0
+          "dificuldade": 0,
+          "atributo": "",
+          "pericia": ""
         },
         "bonusPericia": {
           "nome": "Disciplina",
@@ -160,7 +171,9 @@
           "nome": "Mente",
           "bonus": 4
         },
-        "persistente": false
+        "persistente": false,
+        "alcance": 1,
+        "duracaoRodadas": 0
       },
       "nome": "Florescer Restaurador",
       "descricao": "As pétalas em sua cabeça brilham intensamente e soltam uma luz suave e acolhedora sobre você ou um aliado próximo. A energia floral fecha ferimentos leves, alivia o cansaço e restaura parte dos pontos de vida (ou remove algum efeito negativo, como veneno)."
@@ -183,7 +196,9 @@
         "duracao": "Indefinida",
         "resistencia": {
           "teste": "Vigor, acrobacia ou atletismo.",
-          "dificuldade": 14
+          "dificuldade": 14,
+          "atributo": "",
+          "pericia": "acrobacia"
         },
         "bonusPericia": {
           "nome": "Luta",
@@ -193,7 +208,10 @@
           "nome": "Físico",
           "bonus": 4
         },
-        "persistente": false
+        "persistente": false,
+        "alcance": 4,
+        "duracaoRodadas": 0,
+        "condicao": "atordoado"
       },
       "nome": "Enlace de Vinhas",
       "descricao": "As plantas enroladas no seu cajado se estendem magicamente como chicotes verdes e se prendem ao redor das pernas de um alvo ou a um objeto distante. Pode ser usada para imobilizar um inimigo no lugar, desarmá-lo ou até mesmo puxar itens fora de alcance."
@@ -206,7 +224,7 @@
         "descricao": " Parece apenas um acessório comum de viagem ou dança, concedendo +2 em testes de Crime ou Enganação para escondê-la. Também pode ser usada como foco para conjurar rituais.\n",
         "categoria": "Leve",
         "pericia": "Crime",
-        "alcance": "Corpo a corpo",
+        "alcance": 1,
         "propriedades": [],
         "propriedadesPossiveis": [],
         "porcentagemRouboVida": 0,

@@ -22,11 +22,32 @@ const bestiarioRepositorio = (() => {
       && (habilidade.detalhes === undefined || ehObjeto(habilidade.detalhes));
   }
 
+  // As fases ficam dentro da ficha do chefe (não aparecem na lista do bestiário). A fase seguinte entra quando a vida da anterior chega a zero.
+  function faseValida(fase) {
+    return ehObjeto(fase) && !["id", "chefe", "fases", "recompensas"].some((campo) => campo in fase)
+      && imagemValida(fase.imagem) && criaturaValida(fase);
+  }
+
+  function fasesValidas(fases) {
+    return Array.isArray(fases) && fases.length <= 10 && fases.every(faseValida);
+  }
+
+  // Recompensa é uma referência a um item do catálogo (tipo + nome); itens não são criados na ficha da criatura.
+  function recompensasValidas(recompensas) {
+    return Array.isArray(recompensas) && recompensas.length <= 30 && recompensas.every((r) => ehObjeto(r)
+      && Object.keys(r).every((campo) => ["tipo", "nome", "quantidade"].includes(campo))
+      && typeof r.tipo === "string" && r.tipo.trim() && typeof r.nome === "string" && r.nome.trim()
+      && inteiro(r.quantidade, 1) && r.quantidade <= 99);
+  }
+
   function criaturaValida(criatura) {
     return ehObjeto(criatura)
       && ["nome"].every((campo) => typeof criatura[campo] === "string" && criatura[campo].trim())
       && typeof criatura.descricao === "string"
       && (criatura.fraqueza === undefined || typeof criatura.fraqueza === "string")
+      && (criatura.chefe === undefined || typeof criatura.chefe === "boolean")
+      && (criatura.fases === undefined || (criatura.chefe === true && fasesValidas(criatura.fases)))
+      && (criatura.recompensas === undefined || (criatura.chefe === true && recompensasValidas(criatura.recompensas)))
       && inteiro(criatura.nivel, 1) && inteiro(criatura.vida, 0) && inteiro(criatura.armadura, 0)
       && grupoValido(criatura.atributos, atributos) && periciasValidas(criatura.pericias)
       && Array.isArray(criatura.habilidades) && criatura.habilidades.every(habilidadeValida);
@@ -191,7 +212,7 @@ const bestiarioRepositorio = (() => {
     return { carregar, salvar, salvarImagem };
   }
 
-  return { criar, validar, atributos, pericias, criaturaValida, calcularVida, calcularArmadura, imagemValida, normalizarLegado, novoId };
+  return { criar, validar, atributos, pericias, criaturaValida, faseValida, calcularVida, calcularArmadura, imagemValida, normalizarLegado, novoId };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = bestiarioRepositorio;

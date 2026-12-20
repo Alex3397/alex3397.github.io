@@ -24,5 +24,6 @@
     "bonus": 5
   },
   "persistente": false,
-  "custo": 5
+  "custo": 5,
+  "condicao": "atordoado"
 }

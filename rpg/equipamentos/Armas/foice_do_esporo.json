@@ -3,7 +3,7 @@
   "descricao": "Arma que guarda o pasto doente, estranhamente quente ao toque.",
   "categoria": "Arma corpo a corpo",
   "pericia": "Luta",
-  "alcance": "Corpo a corpo",
+  "alcance": 1,
   "propriedades": [
     "Versátil"
   ],

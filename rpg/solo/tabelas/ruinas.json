@@ -1,0 +1,64 @@
+{
+  "id": "ruinas",
+  "nome": "Ruínas e estações recuperadas",
+  "uso": "Role em cada coluna para criar uma ruína da antiga Terra ou uma estação espacial recuperada: o que é, de onde vem, em que estado está e o segredo que guarda.",
+  "dado": "d12",
+  "colunas": {
+    "lugar": [
+      "Estação espacial recuperada, parcialmente reativada.",
+      "Cidade da Velha Humanidade coberta de areia e vidro.",
+      "Estação de mineração abandonada em órbita.",
+      "Complexo de uma mega corporação, esvaziado às pressas.",
+      "Abrigo subterrâneo selado antes da queda.",
+      "Nave de colonização encalhada em Abya Yala.",
+      "Observatório com antenas viradas para o céu.",
+      "Fazenda orbital de alimentos, hoje uma selva fechada.",
+      "Base militar de uma antiga coalizão.",
+      "Estação de reparos de mechas, com carcaças penduradas.",
+      "Biblioteca de dados pressurizada, quase intacta.",
+      "Cápsula de transmissão onde os mortos ainda falam."
+    ],
+    "origem": [
+      "Dos trabalhadores de TAU-7, que se libertaram da exploração.",
+      "Da coalizão que partiu da Terra rumo a um novo lar.",
+      "De uma mega corporação, antes da queda da humanidade.",
+      "Da União, em seus primeiros séculos em Abya Yala.",
+      "De uma frente revolucionária que nunca chegou à Terra.",
+      "Dos órfãos da Terra, durante os 4.400 anos de busca.",
+      "Dos programas de adaptação genética, ainda arquivados.",
+      "Da época da ciência paracausal e do Evento Deimos.",
+      "De uma colônia perdida, da qual quase não restam registros.",
+      "De um grupo dissidente da Marinha da União.",
+      "De um projeto secreto da CentCom.",
+      "Ninguém sabe; os registros foram apagados."
+    ],
+    "estado": [
+      "Intacto, mas sem energia.",
+      "Parcialmente reativado, com luz de emergência.",
+      "Tomado por vegetação e esporos.",
+      "Alagado, com salas isoladas pela água.",
+      "Em colapso: pisos e tetos podem ceder.",
+      "Já saqueado por piratas, mas não por completo.",
+      "Defendido por drones que ainda obedecem a um comando antigo.",
+      "Assombrado por uma NHP presa nos sistemas.",
+      "Com gravidade e ar instáveis.",
+      "Com um setor lacrado do lado de dentro.",
+      "Cercado por criaturas paranormais.",
+      "Parece intacto, mas algo se move nele."
+    ],
+    "segredo": [
+      "Um cofre Massif que guarda algo que não deveria existir.",
+      "O diário de um trabalhador que descreve o fim da Terra.",
+      "Uma transmissão ainda sendo enviada a ninguém.",
+      "Um mapa que leva a outra ruína.",
+      "Os restos de uma NHP presa, que pede ajuda.",
+      "Um mecha experimental ainda inteiro.",
+      "Uma semente do fungo, cultivada em segredo.",
+      "A prova de que alguém da União sabia do colapso.",
+      "Uma passagem para o mundo dos sonhos.",
+      "Registros de que a vida interconectada colapsou de outra forma.",
+      "Uma câmara onde o tempo corre diferente.",
+      "Uma criança de uma gente que não nasceu em Abya Yala."
+    ]
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "id": "salas",
+  "nome": "Salas por tema",
+  "uso": "Role na coluna do tema do calabouço para descrever o ambiente de uma sala.",
+  "dado": "d12",
+  "colunas": {
+    "estacao": [
+      "Corredor de uma estação recuperada, com luzes de emergência piscando em vermelho.",
+      "Câmara de gravidade instável: objetos flutuam e caem sem aviso.",
+      "Sala de controle com painéis da antiga frente revolucionária ainda acesos.",
+      "Hangar vazio onde pairam fragmentos de mechas desmontados.",
+      "Alojamento de trabalhadores com beliches e fotos de famílias coladas nas paredes.",
+      "Estufa abandonada onde plantas da nave cresceram além das jardineiras.",
+      "Sala de máquinas quente, com o reator zumbindo num tom que dói nos ouvidos.",
+      "Câmara de criogenia com cápsulas abertas e marcas de arrasto.",
+      "Galeria de observação diante de um vazio estrelado, sem vidro.",
+      "Depósito com cofres Massif empilhados e etiquetados em idiomas antigos.",
+      "Ponte de comando cujo console repete uma transmissão cortada pela metade.",
+      "Eclusa danificada: o ar assobia por uma fenda no casco."
+    ],
+    "ruina-terra": [
+      "Rua de uma cidade da Velha Humanidade, tomada por areia, vidro e ferrugem.",
+      "Metrô alagado com vagões tombados e escuridão profunda.",
+      "Biblioteca de pedra com estantes desabadas e livros de cinzas.",
+      "Fábrica de uma mega corporação, esteiras paradas há milênios.",
+      "Abrigo antiaéreo selado com marcas contadas na parede, dia após dia.",
+      "Praça com monumentos quebrados a líderes esquecidos.",
+      "Laboratório de pesquisa soterrado, com frascos ainda lacrados.",
+      "Cratera aberta no asfalto, de onde sobe um vento tóxico e frio.",
+      "Centro de dados em colapso, cujos servidores sussurram em loop.",
+      "Torre residencial com andares empilhados e portas abertas para o nada.",
+      "Cemitério a céu aberto de máquinas e carcaças de veículos.",
+      "Subsolo de um banco com cofres Massif arrombados e cofres que resistiram."
+    ],
+    "selva": [
+      "Clareira de raízes enormes de Yekïti'báçu que formam paredes e colunas.",
+      "Túnel de troncos vivos que respira devagar, em ritmo de sono.",
+      "Pântano de esporos luminosos onde cada passo acende o chão.",
+      "Galeria de cipós tecidos como uma arquitetura viva, ainda em crescimento.",
+      "Raízes que cantam baixo quando alguém se aproxima.",
+      "Plataforma de folhas largas sobre um abismo coberto de neblina.",
+      "Pomar de frutos transparentes, cada um mostrando uma lembrança.",
+      "Caverna de fungos com Yartsa Gunbu brotando de crânios de pequenos animais.",
+      "Rio raso de água morna que corre para o lado errado.",
+      "Santuário de um povo local, com oferendas e fitas amarradas aos galhos.",
+      "Ninho enorme de uma megafauna, forrado de ossos e fios de rede neural.",
+      "Ruína tomada pela selva, com um mecha cultivado adormecido entre as raízes."
+    ],
+    "sonho": [
+      "Uma sala que se repete como num espelho, cada vez um pouco mais velha.",
+      "Corredor que muda de forma quando ninguém olha para ele.",
+      "Jardim onde as flores sussurram nomes de pessoas mortas.",
+      "Biblioteca sem teto cujos livros se reescrevem enquanto são lidos.",
+      "Praça com um céu invertido e um rio que corre acima das cabeças.",
+      "Câmara de água parada onde o reflexo age por conta própria.",
+      "Casa de infância reconstruída por quem entra, mas com um cômodo a mais.",
+      "Plano de grama infinita sob um sol que não aquece.",
+      "Escadaria que sobe para dentro de si mesma.",
+      "Sala cheia de relógios que marcam anos em vez de horas.",
+      "Mercado de memórias, onde cada barraca vende uma lembrança de alguém.",
+      "Fronteira entre o sonho e o corpo, onde as paredes são feitas de pele e luz."
+    ]
+  }
+}

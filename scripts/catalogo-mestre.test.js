@@ -83,7 +83,7 @@ test("catálogo de itens contém os recursos solicitados em formatos publicávei
   assert.equal(new Set(nomes).size, nomes.length);
   for (const nome of ["Ataduras", "Caixa de Primeiros Socorros", "Kit Médico Avançado",
     "Analgésicos / Estimulante", "Calmante / Sedativo Leve", "Ração de Emergência e Cantil",
-    "Munições (Caixa/Cartucho)", "Granada de Fumaça / Clarão", "Granada de Fragmentação / Incendiária",
+    "Munições (Caixa/Cartucho)", "Granada de Fumaça/Clarão", "Granada de Fragmentação / Incendiária",
     "Pedra de Amolar / Kit de Manutenção", "Placa de Reforço Balístico / Couro", "Componentes de Ritual",
     "Pergaminho / Grimório Selado", "Amuleto / Relíquia Protetora", "Giz Ritualístico / Sal Grosso",
     "Diário de Campo / Lupa de Investigação", "Molho de Chaves / Gazua", "Lanterna Tática / Lampião",
@@ -127,4 +127,24 @@ test("cada imagem de armadura, mochila e colete tem um modelo publicável e sele
       if (grupo.container) inventario.trocarModelo(null, item, grupo.container);
     }
   }
+});
+
+test("ritual vai ao chão como pergaminho válido", () => {
+  const inventario = require("./inventario-ficha.js");
+  const ritual = { nome: "Mãos Sepulcrais", custo: 3, descricao: "x", isDano: true, isCura: false, quantidadeDadosDano: 3, quantidadeDadosCura: 0, tipoDados: "d12", tipoDadosCura: "", bonusArmadura: 0, bonusDano: 0, bonusCura: 0, efeito: "", duracao: "", persistente: false };
+  const item = catalogo.itemParaChao("Rituais", ritual);
+  assert.equal(catalogo.tiposChao.Rituais, "pergaminho");
+  assert.equal(item.nome, "Pergaminho: Mãos Sepulcrais");
+  assert.equal(inventario.itemChaoValido("pergaminho", item), true);
+  assert.equal(catalogo.itemParaChao("Itens", { nome: "a" }).nome, "a");
+});
+
+test("efeito de item: valida cura, duração e condições, e descarta o bloco vazio", () => {
+  const item = (efeito) => ({ ...structuredClone(catalogo.modelos.Itens), nome: "Atadura", efeito });
+  assert.doesNotThrow(() => catalogo.validar("Itens", item({ cura: "2d6", duracao: 3, condicao: "inspirado", remove: ["sangrando"] }), equipamentos));
+  assert.throws(() => catalogo.validar("Itens", item({ cura: "muito", duracao: 0, condicao: "", remove: [] }), equipamentos), /efeito do item/);
+  assert.throws(() => catalogo.validar("Itens", item({ cura: "", duracao: 101, condicao: "", remove: [] }), equipamentos), /efeito do item/);
+  assert.equal(Object.hasOwn(catalogo.normalizar("Itens", item({ cura: "", duracao: 0, condicao: "", remove: [] })), "efeito"), false);
+  assert.equal(catalogo.normalizar("Itens", item({ cura: "1d4", duracao: 0, condicao: "", remove: [] })).efeito.cura, "1d4");
+  assert.deepEqual(catalogo.comPadroes("Itens", { nome: "x" }).efeito, { cura: "", duracao: 0, condicao: "", remove: [] });
 });

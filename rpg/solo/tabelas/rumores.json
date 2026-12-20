@@ -1,0 +1,28 @@
+{
+  "id": "rumores",
+  "nome": "Rumores",
+  "uso": "Role ao conversar em um mercado, posto ou taverna. Rumores podem ser verdadeiros, falsos ou parciais; use o oráculo para decidir.",
+  "dado": "d20",
+  "entradas": [
+    "Dizem que uma NHP selvagem foi vista perto de uma estação abandonada.",
+    "Alguém encontrou um cofre Massif que ninguém consegue abrir.",
+    "Um órgão da União está investigando desaparecimentos.",
+    "Uma criança diz ouvir vozes de mortos pela rede.",
+    "Um servo de NHP oferece pagamento para quem entregar uma carta.",
+    "A fronteira com o mundo dos sonhos está mais fina em certo vale.",
+    "Os Barônios da Malha Verde estão comprando extrato do fungo em segredo.",
+    "Um piloto de mecha desertou e carrega algo valioso.",
+    "O MONISTA-1 mandou um aviso que ninguém quis divulgar.",
+    "Uma mutação nova se espalha em uma comunidade.",
+    "Há um curandeiro que cura mutações sem cobrar, e ninguém sabe por quê.",
+    "Ruínas da antiga Terra foram achadas em uma estação recuperada.",
+    "Uma facção prepara um golpe contra uma localidade vizinha.",
+    "Um monstro foi visto, mas some quando alguém o procura.",
+    "Uma NHP foi vista pedindo ajuda a humanos.",
+    "A rede YU-YALA está crescendo onde não deveria.",
+    "Uma expedição foi enviada e não voltou.",
+    "Ouviram uma transmissão antiga que pedia um nome.",
+    "Alguém jura ter visto a si mesmo em outro lugar.",
+    "O rumor mais comum é falso, mas protege algo verdadeiro."
+  ]
+}
