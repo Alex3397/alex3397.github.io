@@ -170,7 +170,29 @@ const solo = (() => {
       ficha.habilidades = ficha.habilidades.map((h) => (h?.detalhes?.persistente === true
         ? { ...h, ativa: ativos.includes(h.detalhes.nome) } : h));
     }
+    for (const [chave, gasto] of Object.entries(estado.usados || {})) {
+      const separador = chave.indexOf(":");
+      const container = ficha.inventario?.[chave.slice(0, separador)];
+      const nome = chave.slice(separador + 1);
+      if (!Array.isArray(container?.itens)) continue;
+      let restante = gasto;
+      container.itens = container.itens.filter((entrada) => {
+        if (restante <= 0 || entrada?.item?.nome !== nome || entrada.tipo !== "item") return true;
+        const total = Math.max(1, Math.trunc(Number(entrada.quantidade)) || 1);
+        const tirar = Math.min(total, restante);
+        restante -= tirar;
+        entrada.quantidade = total - tirar;
+        return entrada.quantidade > 0;
+      });
+    }
     return ficha;
+  }
+
+  // Tira de `atuais` o que já foi gravado na ficha.
+  function descontarUsados(atuais = {}, gravados = {}) {
+    const resto = {};
+    for (const [chave, n] of Object.entries(atuais)) if (n - (gravados[chave] || 0) > 0) resto[chave] = n - (gravados[chave] || 0);
+    return resto;
   }
 
   function exigirPersonagem(estado) {
@@ -248,7 +270,7 @@ const solo = (() => {
     return linhas.join("\n");
   }
 
-  return { chave, resumoPersonagem, definirPersonagem, receberDano, receberCura, gastarDeterminacao, alternarAtivo, usarItem, ajustarRecurso, definirAssimilacoes, aplicarNaFicha, ativosDaFicha, textoTeste, chances, oraculo, testarCaos, rolarTabela, novoEstado, validar, registrar,
+  return { chave, resumoPersonagem, definirPersonagem, receberDano, receberCura, gastarDeterminacao, alternarAtivo, usarItem, ajustarRecurso, definirAssimilacoes, aplicarNaFicha, descontarUsados, ativosDaFicha, textoTeste, chances, oraculo, testarCaos, rolarTabela, novoEstado, validar, registrar,
     adicionarItem, removerItem, encerrarCena, paraMarkdown };
 })();
 

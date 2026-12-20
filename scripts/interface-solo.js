@@ -54,6 +54,9 @@
       if (JSON.stringify(novo) === JSON.stringify(base) && repositorio) return;
       await armazenamentoFichas.salvar(id, novo, true);
       fonte.dados = novo;
+      estado = { ...estado, usados: solo.descontarUsados(estado.usados, instantaneo.usados) };
+      try { localStorage.setItem(solo.chave, JSON.stringify(estado)); } catch { /* o aviso já foi dado ao salvar */ }
+      desenharInventario();
       if (repositorio) {
         fontes.delete(fonte.id);
         fontes.set(`local:${id}`, { ...fonte, id: `local:${id}` });

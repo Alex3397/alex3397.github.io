@@ -195,3 +195,14 @@ test("o que o solo altera volta para a ficha sem perder os outros campos", () =>
   assert.deepEqual(solo.ativosDaFicha(ficha), ["Pele"]);
   assert.deepEqual(solo.ativosDaFicha(dados), []);
 });
+
+test("itens usados saem do inventário da ficha e depois são descontados do estado", () => {
+  const ficha = { recursos: {}, inventario: { mochila: { itens: [
+    { tipo: "item", quantidade: 2, item: { nome: "Kit" } }, { tipo: "item", quantidade: 1, item: { nome: "Corda" } }] } } };
+  let e = solo.definirPersonagem(solo.novoEstado(), solo.resumoPersonagem("local:x", { ...ficha, identificacao: { nome: "A" } }));
+  e = solo.usarItem(solo.usarItem(solo.usarItem(e, "mochila:Kit", 2), "mochila:Kit", 2), "mochila:Corda", 1);
+  const nova = solo.aplicarNaFicha(ficha, e);
+  assert.deepEqual(nova.inventario.mochila.itens, []);
+  assert.equal(ficha.inventario.mochila.itens.length, 2);
+  assert.deepEqual(solo.descontarUsados({ "mochila:Kit": 3 }, { "mochila:Kit": 2 }), { "mochila:Kit": 1 });
+});
