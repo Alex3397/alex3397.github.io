@@ -505,3 +505,32 @@ test("loot gerado só chega à mochila ao ser pego do chão, respeitando espaço
   assert.throws(() => inventario.receberDoChao({ ...base, mochila: { ...mochila, colunas: 0, linhas: 0 } }, entrada));
   assert.throws(() => inventario.receberDoChao({ mochila: null, rig: null }, entrada));
 });
+
+test("personagem sem mochila equipa, troca e retira mochila e usa bolsos e colete com os limites da grade", () => {
+  const inv = require("./inventario-ficha.js");
+  const modelo = (colunas, linhas) => ({ nome: "Mochila", descricao: "", peso: 1, colunas, linhas });
+  const entrada = (nome, x, y, extra = {}) => ({ tipo: "item", quantidade: 1, rotacao: false, x, y, item: { nome, descricao: "", peso: 0.1, largura: 1, altura: 1, ...extra } });
+  let dados = inv.vazio();
+  assert.throws(() => inv.receberDoChao(dados, { id: "11111111-1111-4111-8111-111111111111", tipo: "item", item: entrada("Corda", 0, 0).item }), /espaço|inválidos|Equipe/);
+  dados = { ...dados, mochila: { ...inv.trocarModelo(null, modelo(2, 1), "mochila"), equipado: true } };
+  dados = { ...dados, mochila: inv.adicionar(dados.mochila, "mochila", entrada("Corda", 0, 0)) };
+  dados = { ...dados, mochila: inv.adicionar(dados.mochila, "mochila", entrada("Faca", 1, 0)) };
+  assert.throws(() => inv.adicionar(dados.mochila, "mochila", entrada("Pedra", 0, 0)), /espaço/);
+  assert.throws(() => inv.trocarModelo(dados.mochila, modelo(1, 1), "mochila"), /não cabem|inválido/);
+  dados = { ...dados, mochila: inv.trocarModelo(dados.mochila, modelo(4, 4), "mochila") };
+  assert.equal(dados.mochila.itens.length, 2);
+  const bolsos = { ...dados, bolsos: { ...dados.bolsos, equipado: true } };
+  const movido = inv.transferir(bolsos.bolsos.itens.length ? bolsos : { ...bolsos, bolsos: inv.adicionar(bolsos.bolsos, "bolsos", entrada("Isca", 0, 0)) }, "bolsos", "mochila", 0);
+  assert.equal(movido.mochila.itens.length, 3);
+  assert.equal(inv.valido(movido), true);
+  assert.equal(inv.removerContainer(movido, "mochila").mochila, null);
+  assert.throws(() => inv.adicionar(inv.trocarModelo(null, { nome: "Colete", descricao: "", peso: 1, colunas: 2, linhas: 2, armaduraEmbutida: false, reducaoDano: 0 }, "rig"), "rig", entrada("Pedra", 0, 0)), /colete/i);
+});
+
+test("a recompensa da missão inclui um item do catálogo destinado ao chão", () => {
+  const geradores = require("./geradores-solo.js");
+  const m = geradores.gerar("missao", carregarTabelas(), { semente: 3, catalogo: catalogoLoot() });
+  assert.equal(m.itens.length, 1);
+  assert.equal(m.campos.find((c) => c.chave === "itemRecompensa").texto, m.itens[0].nome);
+  assert.deepEqual(geradores.gerar("missao", carregarTabelas(), { semente: 3 }).itens, []);
+});

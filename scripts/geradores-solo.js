@@ -414,7 +414,11 @@ const geradoresSolo = (() => {
     c.campo("complicacao", "Complicação", c.rolar("missoes", "complicacao"));
     c.campo("recompensa", "Recompensa", c.rolar("missoes", "recompensa"));
     c.campo("prazo", "Prazo", c.rolar("missoes", "prazo"));
-    return resultado("missao", "Missão ou contrato", c);
+    // Com o catálogo, a recompensa inclui um item que vai ao chão (nunca direto à mochila).
+    const sorteados = [];
+    const extra = sortearAchado(c.rng, opcoes, sorteados);
+    if (extra) c.campo("itemRecompensa", "Item da recompensa", extra.replace(/^ Item: /, "").replace(/\.$/, ""));
+    return resultado("missao", "Missão ou contrato", c, { itens: sorteados });
   }
 
   // --- Viagem ---
