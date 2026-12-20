@@ -168,6 +168,17 @@ test("o gerador de loot devolve itens que o chão do repositório aceita", () =>
   assert.ok(r.itens.every((i) => i.tipo !== "ritual"));
 });
 
+test("calabouço e ruínas sorteiam itens para o chão só quando recebem o catálogo", () => {
+  const geradores = require("./geradores-solo.js");
+  const tabelas = carregarTabelas();
+  const sem = geradores.gerar("calabouco", tabelas, { semente: 9, salas: 12 });
+  assert.deepEqual(sem.itens, []);
+  const com = geradores.gerar("calabouco", tabelas, { semente: 9, salas: 12, catalogo: catalogoLoot() });
+  assert.ok(com.itens.length > 0);
+  assert.equal(com.campos.filter((c) => c.texto.includes("Item: ")).length, com.itens.length);
+  assert.ok(geradores.gerar("ruinas", tabelas, { semente: 4, andares: 8, catalogo: catalogoLoot() }).itens.length > 0);
+});
+
 test("cartas de Assimilação da ficha entram no personagem e ajustam a Vida máxima como na ficha", () => {
   const dados = { identificacao: { nome: "A", nivel: 1 }, recursos: { "vida-maxima": 100, "vida-atual": 100, "determinacao-maxima": 40, "determinacao-atual": 40 },
     assimilacoes: { cartas: [{ id: "vigorosa", niveis: [1] }] } };

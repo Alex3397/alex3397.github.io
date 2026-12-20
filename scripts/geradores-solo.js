@@ -165,6 +165,15 @@ const geradoresSolo = (() => {
     return { trancadas, chaves };
   }
 
+  // Com o catálogo de loot, sorteia um item que o chão do repositório aceita e o anota em `sorteados`.
+  function sortearAchado(rng, opcoes, sorteados) {
+    const catalogo = (Array.isArray(opcoes.catalogo) ? opcoes.catalogo : []).filter((i) => i?.recurso);
+    if (!catalogo.length) return "";
+    const item = escolher(rng, catalogo);
+    sorteados.push({ nome: item.nome, ...item.recurso });
+    return ` Item: ${item.nome}.`;
+  }
+
   function calabouco(tabelas, opcoes = {}) {
     const c = contexto(tabelas, opcoes);
     const { rng } = c;
@@ -181,6 +190,7 @@ const geradoresSolo = (() => {
     salas.forEach((s) => s.portas.sort((a, b) => a - b));
     salas.at(-1).chefe = salas.length > 1;
     const { trancadas, chaves } = trancar(salas, ligacoes, rng);
+    const sorteados = [];
     c.campo("tema", "Tema", temas[tema]);
     c.campo("forma", "Forma", `${formas[forma]}, ${salas.length} salas`);
     for (const sala of salas) {
@@ -189,6 +199,7 @@ const geradoresSolo = (() => {
       const tabela = sala.chefe ? "chefes" : tipos[sala.tipo].tabela;
       let conteudo = tabela ? c.rolar(tabela) : (sala.tipo === "descanso" ? "Um canto seguro para respirar; recupere um pouco de PV ou PD se fizer sentido." : "Nada de importante, além de pistas do que veio antes.");
       if (sala.numero === 1) conteudo = "Entrada do calabouço.";
+      else if (sala.tipo === "tesouro" || sala.chefe) conteudo += sortearAchado(rng, opcoes, sorteados);
       sala.ambiente = ambiente;
       sala.conteudo = conteudo;
       sala.chaves = chaves.filter((k) => k.sala === sala.numero).map((k) => k.porta);
@@ -199,7 +210,7 @@ const geradoresSolo = (() => {
     }
     const saida = c.campo("saida", "Saída", c.rolar("locais"));
     if (trancadas.length) c.campo("trancadas", "Portas trancadas", trancadas.map(([a, b]) => `${a}–${b}`).join(", "));
-    const r = resultado("calabouco", `Calabouço (${temas[tema]})`, c, { forma, tema, salas, trancadas, saida });
+    const r = resultado("calabouco", `Calabouço (${temas[tema]})`, c, { forma, tema, salas, trancadas, saida, itens: sorteados });
     r.mapaSvg = mapaSvg(r);
     return r;
   }
@@ -265,11 +276,12 @@ const geradoresSolo = (() => {
     c.campo("estado", "Estado", c.rolar("ruinas", "estado"));
     c.campo("segredo", "Segredo", c.rolar("ruinas", "segredo"));
     const andares = limitar(opcoes.andares, 1, 8, inteiroEntre(c.rng, 2, 5));
+    const sorteados = [];
     for (let i = 1; i <= andares; i++) {
       const tema = escolher(c.rng, ["estacao", "ruina-terra"]);
-      c.campo(`andar${i}`, `Andar ${i}`, `${c.rolar("salas", tema)} Perigo: ${c.rolar("perigos")} Saque: ${c.rolar("tesouros")}`);
+      c.campo(`andar${i}`, `Andar ${i}`, `${c.rolar("salas", tema)} Perigo: ${c.rolar("perigos")} Saque: ${c.rolar("tesouros")}${sortearAchado(c.rng, opcoes, sorteados)}`);
     }
-    return resultado("ruinas", "Ruína ou estação recuperada", c);
+    return resultado("ruinas", "Ruína ou estação recuperada", c, { itens: sorteados });
   }
 
   // --- Mundo dos sonhos ---

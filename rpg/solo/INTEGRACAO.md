@@ -28,3 +28,4 @@ Cada funcionalidade da ficha e do repositório, o script responsável, o estado 
 - Empilhamento automático: `inventarioFicha.receberDoChao`/`transferir` somam itens empilháveis iguais (vale para a ficha jogável e o solo).
 - Chão no solo: `chaoFicha` (`adicionar`, `reservar`, `retirarLote`) e `inventarioFicha.receberDoChao` na interface; `loot-catalogo.json` traz `recurso` aceito pelo chão.
 - Mochila, colete, bolsos e equipamentos: `criarInterfaceInventario` e `criarInterfaceEquipamentos` (a mesma interface da ficha jogável) em `solo.html`; alterações gravadas pelo `gravarFicha`.
+- Loot de calabouço e ruínas: `geradores-solo` sorteia itens do `loot-catalogo.json` (`recurso`) e o botão "Enviar loot ao chão" os publica.
