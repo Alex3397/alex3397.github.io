@@ -116,6 +116,22 @@ const solo = (() => {
       && Array.isArray(m.marcas) && m.marcas.length <= mapa.maxMarcas && m.marcas.every(marca);
   }
 
+  const par = (p) => Array.isArray(p) && p.length === 2 && p.every((n) => Number.isSafeInteger(n) && n >= 1 && n <= 20);
+  const salaValida = (s) => s && typeof s === "object" && Number.isSafeInteger(s.n) && s.n >= 1 && s.n <= 20
+    && Number.isSafeInteger(s.x) && Number.isSafeInteger(s.y) && Array.isArray(s.portas) && s.portas.every((n) => Number.isSafeInteger(n) && n >= 1 && n <= 20)
+    && typeof s.tipo === "string" && s.tipo.length <= 20 && typeof s.texto === "string" && s.texto.length <= 700
+    && typeof s.visitada === "boolean" && typeof s.resolvida === "boolean" && Array.isArray(s.chaves) && s.chaves.every(par);
+  // Calabouço aberto no mapa (ruínas exploradas): salas, portas trancadas, chaves já coletadas e a sala onde o personagem está.
+  function calaboucoValido(c) {
+    return Boolean(c) && typeof c === "object" && typeof c.nome === "string" && c.nome.length <= 120
+      && Array.isArray(c.salas) && c.salas.length >= 2 && c.salas.length <= 20 && c.salas.every(salaValida)
+      && c.salas.some((s) => s.n === c.atual) && Array.isArray(c.trancadas) && c.trancadas.every(par)
+      && Array.isArray(c.coletadas) && c.coletadas.every(par) && Array.isArray(c.itens) && c.itens.length <= 20
+      && c.itens.every((i) => i && typeof i === "object" && typeof i.tipo === "string" && i.item && typeof i.item === "object")
+      && typeof c.concluido === "boolean" && typeof c.localAnterior === "string" && c.localAnterior.length <= 120
+      && Number.isSafeInteger(c.semente) && Number.isSafeInteger(c.nivel) && c.nivel >= 1 && typeof c.tema === "string" && c.tema.length <= 120;
+  }
+
   const maxCriados = 300;
   function criadosValidos(lista) {
     return Array.isArray(lista) && lista.length <= maxCriados && lista.every((c) => c && typeof c === "object"
@@ -130,6 +146,7 @@ const solo = (() => {
       || (estado.ativos !== undefined && (!Array.isArray(estado.ativos) || estado.ativos.length > maxLista
         || estado.ativos.some((n) => typeof n !== "string")))
       || (estado.mapa !== undefined && !mapaValido(estado.mapa))
+      || (estado.calabouco !== undefined && !calaboucoValido(estado.calabouco))
       || (estado.duracoes !== undefined && (!estado.duracoes || typeof estado.duracoes !== "object" || Array.isArray(estado.duracoes)
         || Object.values(estado.duracoes).some((d) => typeof d !== "string" || d.length > 80)))
       || (estado.cenario !== undefined && (typeof estado.cenario !== "string" || estado.cenario.length > 180 || /[\\/\x00-\x1f\x7f]/.test(estado.cenario)))

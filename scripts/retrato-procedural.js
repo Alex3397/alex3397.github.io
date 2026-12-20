@@ -35,6 +35,7 @@ const retratoProcedural = (() => {
     const chifres = /chifre|garra|osso|espinho/.test(marca);
     const folhas = /folha|planta|raiz|galho|musgo|flor|cogumelo|fungo/.test(marca);
     const formas = [];
+    if (opcoes.nhp) formas.push(`<circle cx="128" cy="112" r="${altura + 34}" fill="none" stroke="#e8d27a" stroke-width="3" opacity="0.8"/><circle cx="128" cy="112" r="${altura + 48}" fill="none" stroke="#e8d27a" stroke-width="1.5" opacity="0.45"/>`);
     if (chifres) formas.push(`<path d="M${128 - rosto + 6} 92 Q${128 - rosto - 14} 40 ${128 - rosto + 12} 28 Q${128 - rosto + 8} 62 ${128 - rosto + 22} 82Z" fill="#d8d0b8"/><path d="M${128 + rosto - 6} 92 Q${128 + rosto + 14} 40 ${128 + rosto - 12} 28 Q${128 + rosto - 8} 62 ${128 + rosto - 22} 82Z" fill="#d8d0b8"/>`);
     if (folhas) formas.push(`<g fill="#4f9a4a"><ellipse cx="${128 - rosto + 4}" cy="104" rx="14" ry="6" transform="rotate(-30 ${128 - rosto + 4} 104)"/><ellipse cx="${128 + rosto - 4}" cy="100" rx="14" ry="6" transform="rotate(30 ${128 + rosto - 4} 100)"/></g>`);
     const cabeloTras = penteado === 4 ? "" : `<ellipse cx="128" cy="${112 - 4}" rx="${rosto + 6}" ry="${altura + 4}" fill="${cabelo}"/>`;

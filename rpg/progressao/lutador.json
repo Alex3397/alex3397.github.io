@@ -1,0 +1,147 @@
+{
+  "classe": "lutador",
+  "habilidades": [
+    {
+      "nome": "Contra-ataque de Ringue",
+      "marcos": {
+        "10": {
+          "bonusDano": 2
+        },
+        "20": {
+          "quantidadeDadosDano": 1,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        },
+        "30": {
+          "bonusDano": 2,
+          "passosTipoDados": 1
+        },
+        "40": {
+          "bonusDano": 2,
+          "quantidadeDadosDano": 1,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        },
+        "50": {
+          "bonusDano": 2,
+          "quantidadeDadosDano": 1,
+          "passosTipoDados": 1
+        },
+        "60": {
+          "bonusDano": 2,
+          "quantidadeDadosDano": 1,
+          "passosTipoDados": 1,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        },
+        "70": {
+          "bonusDano": 2,
+          "quantidadeDadosDano": 1
+        },
+        "80": {
+          "bonusDano": 2,
+          "quantidadeDadosDano": 1,
+          "passosTipoDados": 1,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        },
+        "90": {
+          "bonusDano": 2,
+          "quantidadeDadosDano": 1
+        },
+        "100": {
+          "bonusDano": 2,
+          "quantidadeDadosDano": 1,
+          "passosTipoDados": 1,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        }
+      }
+    },
+    {
+      "nome": "Fôlego de Ringue",
+      "marcos": {
+        "10": {
+          "bonusAtributo": 1
+        },
+        "20": {
+          "bonusAtributo": 1,
+          "bonusPericia": 1
+        },
+        "40": {
+          "bonusAtributo": 1,
+          "bonusPericia": 1
+        },
+        "60": {
+          "bonusAtributo": 1,
+          "bonusPericia": 1
+        },
+        "80": {
+          "bonusAtributo": 1,
+          "bonusPericia": 1
+        },
+        "100": {
+          "bonusAtributo": 1,
+          "bonusPericia": 1
+        }
+      }
+    },
+    {
+      "nome": "Golpe das Costelas",
+      "marcos": {
+        "10": {
+          "bonusDano": 2
+        },
+        "20": {
+          "quantidadeDadosDano": 1,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        },
+        "30": {
+          "bonusDano": 2,
+          "passosTipoDados": 1
+        },
+        "40": {
+          "bonusDano": 2,
+          "quantidadeDadosDano": 1,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        },
+        "50": {
+          "bonusDano": 4,
+          "quantidadeDadosDano": 1,
+          "passosTipoDados": 1
+        },
+        "60": {
+          "bonusDano": 2,
+          "quantidadeDadosDano": 1,
+          "passosTipoDados": 1,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        },
+        "70": {
+          "bonusDano": 2,
+          "quantidadeDadosDano": 1
+        },
+        "80": {
+          "bonusDano": 2,
+          "quantidadeDadosDano": 1,
+          "passosTipoDados": 1,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        },
+        "90": {
+          "bonusDano": 2,
+          "quantidadeDadosDano": 1
+        },
+        "100": {
+          "bonusDano": 4,
+          "quantidadeDadosDano": 1,
+          "passosTipoDados": 1,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        }
+      }
+    }
+  ]
+}

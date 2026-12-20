@@ -1,5 +1,5 @@
 // Mapa de exploração do modo solo: grade hexagonal com o personagem e os círculos dos rituais lançados fora do combate.
-function criarMapaSolo({ obterEstado, atualizar }) {
+function criarMapaSolo({ obterEstado, atualizar, aoMover = () => {} }) {
   const $ = (id) => document.getElementById(id);
   const pasta = "../rpg/imagens/rituais/otimizados/";
 
@@ -17,7 +17,7 @@ function criarMapaSolo({ obterEstado, atualizar }) {
     const nomes = aqui.map((m) => m.nome).join(", ");
     b.title = nomes ? `Círculo: ${nomes}` : "";
     b.setAttribute("aria-label", `Hexágono ${x + 1},${y + 1}${jogador ? ", personagem" : ""}${nomes ? `, círculo de ritual: ${nomes}` : ""}`);
-    b.addEventListener("click", () => atualizar(solo.moverNoMapa(obterEstado(), x, y)));
+    b.addEventListener("click", () => { atualizar(solo.moverNoMapa(obterEstado(), x, y)); aoMover(); });
     return b;
   }
 

@@ -1,0 +1,29 @@
+{
+  "nome": "Proteção de Ervas",
+  "descricao": "Proteção de Ervas: uma proteção de iyawo que absorve parte do golpe.",
+  "isDano": false,
+  "isCura": false,
+  "quantidadeDadosDano": 0,
+  "quantidadeDadosCura": 0,
+  "tipoDados": "",
+  "tipoDadosCura": "",
+  "bonusArmadura": 2,
+  "bonusDano": 0,
+  "bonusCura": 0,
+  "efeito": "Concede armadura a um aliado próximo enquanto durar.",
+  "duracao": "Até o fim da cena",
+  "resistencia": {
+    "teste": "",
+    "dificuldade": 0
+  },
+  "bonusPericia": {
+    "nome": "",
+    "bonus": 0
+  },
+  "bonusAtributo": {
+    "nome": "Emoção",
+    "bonus": 1
+  },
+  "persistente": true,
+  "custo": 2
+}

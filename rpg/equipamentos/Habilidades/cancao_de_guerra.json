@@ -1,0 +1,29 @@
+{
+  "nome": "Canção de Guerra",
+  "descricao": "Canção de Guerra: um recurso de bardo para manter o grupo de pé.",
+  "isDano": false,
+  "isCura": true,
+  "quantidadeDadosDano": 0,
+  "quantidadeDadosCura": 1,
+  "tipoDados": "",
+  "tipoDadosCura": "d6",
+  "bonusArmadura": 0,
+  "bonusDano": 0,
+  "bonusCura": 2,
+  "efeito": "Recupera saúde de um aliado próximo.",
+  "duracao": "Instantâneo",
+  "resistencia": {
+    "teste": "",
+    "dificuldade": 0
+  },
+  "bonusPericia": {
+    "nome": "Carisma",
+    "bonus": 1
+  },
+  "bonusAtributo": {
+    "nome": "Emoção",
+    "bonus": 1
+  },
+  "persistente": false,
+  "custo": 2
+}

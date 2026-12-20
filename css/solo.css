@@ -74,3 +74,9 @@
 .pagina-solo .combate-hex.mapa-ritual { font-size: 1.5em; color: #fff; text-shadow: 0 0 3px #000, 0 0 6px #000; }
 
 .solo-retrato { border-radius: 8px; border: 1px solid #888; margin: 0.5rem 0; }
+
+.calabouco-grade { display: grid; gap: 6px; padding: 8px; background: #0b0d1a; border-radius: 8px; overflow-x: auto; }
+.calabouco-sala { min-height: 2.6rem; border-radius: 6px; border: 1px solid #556; background: #1d2140; color: inherit; }
+.calabouco-sala.resolvida { background: #1f3d2c; }
+.calabouco-sala.atual { outline: 2px solid #f5c542; }
+.calabouco-sala.nevoa { opacity: .55; border-style: dashed; }

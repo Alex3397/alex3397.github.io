@@ -567,3 +567,203 @@ test("NPC gerado vira uma ficha completa e o solo acompanha as mudanças feitas 
   assert.match(depois.entradas.at(-1).texto, /nível/);
   assert.doesNotThrow(() => solo.validar(depois));
 });
+
+test("NPC acima do nível 200 vira NHP e a geração automática monta a ficha sem botões", () => {
+  const geradores = require("./geradores-solo.js");
+  const gerada = require("./ficha-gerada.js");
+  const retrato = require("./retrato-procedural.js");
+  const progressao = require("./progressao-ficha.js");
+  const auto = gerada.gerarNpcAutomatico({ geradores, tabelas: carregarTabelas(), semente: 21, nivel: 250, id: "n1", retratoProcedural: retrato });
+  const { ficha } = auto;
+  assert.equal(ficha.identificacao.nivel, "250");
+  assert.equal(ficha.origemSolo.tipo, "nhp");
+  assert.equal(ficha.tipoFicha, "npc");
+  assert.equal(gerada.resumo(ficha).tipo, "nhp");
+  assert.equal(ficha.recursos["vida-maxima"], String(progressao.calcularRecursos(250, ficha.atributos, ficha.pericias).vida));
+  assert.equal(progressao.analisar(250, ficha.atributos, ficha.pericias).irregular, false);
+  assert.notEqual(retrato.svg(21, { nhp: true }), retrato.svg(21));
+  assert.equal(gerada.gerarNpcAutomatico({ geradores, tabelas: carregarTabelas(), semente: 21, nivel: 5000 }).ficha.identificacao.nivel, "1000");
+  assert.equal(gerada.gerarNpcAutomatico({ geradores, tabelas: carregarTabelas(), semente: 21, nivel: 20 }).ficha.origemSolo.tipo, "npc");
+  assert.doesNotThrow(() => solo.validar(solo.registrarCriado(solo.novoEstado(), gerada.resumo(ficha))));
+});
+
+test("relógio e estado do mundo avançam de forma determinística e podem ser exportados", () => {
+  const geradores = require("./geradores-solo.js");
+  const mundoSolo = require("./mundo-solo.js");
+  const tabelas = carregarTabelas();
+  const contexto = { geradores, tabelas };
+  const mundo = mundoSolo.novoMundo({ semente: 5, ...contexto, localidades: 4, nhps: 2 });
+  assert.equal(mundo.localidades.length, 4);
+  assert.equal(mundo.nhps.length, 2);
+  assert.ok(mundo.nhps.every((n) => n.alvo === "universo"));
+  assert.equal(mundoSolo.relogio(1).estacao, "Primeira estação");
+  assert.equal(mundoSolo.relogio(mundoSolo.diasPorAno + 1).ano, 2);
+
+  const a = mundoSolo.avancar(mundo, 720, { caos: 5, ...contexto });
+  assert.deepEqual(a, mundoSolo.avancar(mundo, 720, { caos: 5, ...contexto }));
+  assert.equal(a.mundo.dia, 721);
+  assert.equal(mundo.dia, 1, "o mundo original não é alterado");
+  const em = (passo) => passo.mundo.dia;
+  const dividido = mundoSolo.avancar(mundoSolo.avancar(mundo, 300, { caos: 5, ...contexto }).mundo, 420, { caos: 5, ...contexto });
+  assert.equal(em(dividido), 721);
+  assert.deepEqual(dividido.mundo.localidades, a.mundo.localidades);
+  assert.ok(a.eventos.length > 0);
+  assert.ok(a.eventos.some((e) => e.tipo === "nhp"), "NHPs agem sozinhas");
+  assert.deepEqual(mundoSolo.importar(mundoSolo.exportar(a.mundo)), a.mundo);
+  assert.throws(() => mundoSolo.importar('{"versao":1}'), /inválidos/);
+  assert.throws(() => mundoSolo.avancar(mundo, 0, contexto), /dias/);
+
+  const caotico = mundoSolo.avancar(mundo, 1800, { caos: 9, ...contexto }).mundo;
+  const calmo = mundoSolo.avancar(mundo, 1800, { caos: 1, ...contexto }).mundo;
+  const gravidade = (m) => m.localidades.reduce((t, l) => t + ["florescendo", "estável", "em crise", "em ruínas"].indexOf(l.estado), 0) / m.localidades.length;
+  assert.ok(gravidade(caotico) >= gravidade(calmo));
+
+  assert.throws(() => mundoSolo.intervir(mundo, mundo.nhps[0].id, "apoiar"), /MONISTA-1/);
+  const depois = mundoSolo.avancar(mundo, 130, { caos: 5, ...contexto }).mundo;
+  const apoiado = mundoSolo.intervir(depois, depois.nhps[0].id, "apoiar");
+  assert.equal(apoiado.nhps[0].progresso, Math.min(99, depois.nhps[0].progresso + 30));
+  assert.throws(() => mundoSolo.intervir(apoiado, depois.nhps[0].id, "impedir"), /neste período/);
+  assert.equal(mundoSolo.resumo(a.mundo).relogio.ano, 3);
+  assert.ok(mundoSolo.paraDiario(a.eventos).every((l) => /^Dia \d+:/.test(l.texto)));
+});
+
+test("MONISTA-1 se cria alguns meses depois do início: criaturas atacam as cidades e só então rituais e NHPs valem", () => {
+  const geradores = require("./geradores-solo.js");
+  const mundoSolo = require("./mundo-solo.js");
+  const contexto = { geradores, tabelas: carregarTabelas() };
+  const mundo = mundoSolo.novoMundo({ semente: 8, ...contexto });
+  assert.equal(mundoSolo.rituaisLiberados(mundo), false);
+  assert.equal(mundoSolo.rituaisLiberados(null), true);
+  assert.equal(mundoSolo.resumo(mundo).diasParaMonista, mundoSolo.diasAteMonista - 1);
+
+  const antes = mundoSolo.avancar(mundo, mundoSolo.diasAteMonista - 5, contexto);
+  assert.equal(antes.mundo.monista, false);
+  assert.equal(mundoSolo.rituaisLiberados(antes.mundo), false);
+  assert.ok(antes.mundo.nhps.every((n) => n.progresso === 0 && n.agentes.length === 0), "NHPs dormem antes do MONISTA-1");
+  assert.ok(antes.eventos.some((e) => /inquieta/.test(e.texto)), "há um presságio");
+
+  const durante = mundoSolo.avancar(antes.mundo, 10, contexto);
+  assert.equal(durante.mundo.monista, true);
+  assert.equal(mundoSolo.rituaisLiberados(durante.mundo), true);
+  const evento = durante.eventos.find((e) => e.tipo === "monista");
+  assert.ok(evento && /se cria a si mesmo/.test(evento.texto));
+  const vivasAntes = antes.mundo.localidades.filter((l) => l.estado !== "em ruínas").length;
+  assert.equal(durante.eventos.filter((e) => e.tipo === "localidade" && /Criaturas paranormais atacam/.test(e.texto)).length, vivasAntes);
+  assert.equal(durante.eventos.filter((e) => e.tipo === "monista" && /se cria a si mesmo/.test(e.texto)).length, 1);
+  const depois = durante.mundo.localidades;
+  const sobreviventes = depois.filter((l) => l.estado !== "em ruínas");
+  assert.ok(sobreviventes.length >= Math.min(5, vivasAntes) && sobreviventes.length <= Math.max(5, Math.ceil(vivasAntes / 4)), "só as maiores cidades sobrevivem");
+  const maiorAntes = Math.max(...antes.mundo.localidades.map((l) => l.populacao));
+  assert.ok(sobreviventes.some((l) => l.populacao <= maiorAntes), "a sobrevivente fica devastada");
+  assert.ok(durante.mundo.npcs.every((n) => !n.vivo || depois.find((l) => l.id === n.localId).estado !== "em ruínas"), "ninguém vivo permanece nas ruínas");
+  const longo = mundoSolo.avancar(durante.mundo, 1500, { caos: 9, ...contexto }).mundo;
+  assert.ok(longo.localidades.filter((l) => l.estado !== "em ruínas").length >= 5, "o mundo nunca fica com menos de 5 localidades vivas");
+  assert.ok(vivasAntes >= 5 && sobreviventes.length >= 5, "ao menos 5 localidades sobrevivem");
+  assert.ok(depois.filter((l) => l.estado === "em ruínas").every((l) => l.ruina), "ruínas ganham descrição");
+});
+
+test("facções reagem ao jogador, horas fracionárias passam e mortes afetam relações", () => {
+  const geradores = require("./geradores-solo.js");
+  const mundoSolo = require("./mundo-solo.js");
+  const contexto = { geradores, tabelas: carregarTabelas() };
+  const mundo = mundoSolo.novoMundo({ semente: 5, ...contexto });
+  const id = mundo.faccoes[0].id;
+  const ajudada = mundoSolo.agirFaccao(mundo, id, "ajudar");
+  assert.equal(ajudada.reputacao[id], 10);
+  assert.throws(() => mundoSolo.agirFaccao(ajudada, id, "prejudicar"), /período/);
+  const meia = mundoSolo.passarHoras(mundo, 0.5, contexto).mundo;
+  assert.equal(meia.horas, 0.5);
+  assert.equal(mundoSolo.passarHoras(mundo, 6 / 3600, contexto).mundo.horas, 6 / 3600, "um combate de uma rodada passa segundos");
+  assert.equal(mundoSolo.passarHoras(meia, 23.5, contexto).mundo.dia, mundo.dia + 1);
+  const apos = mundoSolo.avancar(mundo, 130, { caos: 9, ...contexto }).mundo;
+  const ruina = apos.localidades.find((l) => l.estado === "em ruínas");
+  assert.ok(ruina, "o MONISTA-1 deixa ruínas");
+  const explorada = mundoSolo.explorarRuina(apos, ruina.id);
+  assert.ok(explorada.semente > 0 && explorada.nome === ruina.nome && explorada.mundo.localidades.find((l) => l.id === ruina.id).explorada);
+  assert.throws(() => mundoSolo.explorarRuina(explorada.mundo, ruina.id), /já foram/);
+  const npc = mundoSolo.marcarEncontrado(mundo, mundo.npcs[0].id);
+  assert.equal(npc.npcs[0].encontrado, true);
+  assert.throws(() => mundoSolo.marcarEncontrado(npc, mundo.npcs[0].id), /já encontrou/);
+});
+
+test("NPCs, facções e agentes das NHPs vivem sozinhos e o sonho mostra o que o personagem não viu", () => {
+  const geradores = require("./geradores-solo.js");
+  const mundoSolo = require("./mundo-solo.js");
+  const tabelas = carregarTabelas();
+  const contexto = { geradores, tabelas };
+  const mundo = mundoSolo.novoMundo({ semente: 12, ...contexto, npcs: 8, faccoes: 3 });
+  assert.equal(mundo.faccoes.length, 3);
+  assert.ok(mundo.faccoes.every((f) => f.nome && f.ideal && f.segredo));
+  assert.ok(mundo.localidades.every((l) => l.faccaoId && mundo.faccoes.some((f) => f.id === l.faccaoId)));
+  assert.equal(mundo.npcs.length, 8);
+
+  const futuro = mundoSolo.avancar(mundo, 3600, { caos: 6, ...contexto }).mundo;
+  assert.ok(futuro.npcs.some((n) => !n.vivo) || futuro.npcs.length > 8, "NPCs envelhecem, morrem ou deixam descendentes");
+  assert.ok(futuro.nhps.some((n) => n.agentes.length > 0), "NHPs arregimentam agentes");
+  assert.ok(futuro.npcs.every((n) => !n.servoDe || futuro.nhps.some((h) => h.id === n.servoDe)));
+  assert.ok(futuro.faccoes.some((f) => f.forca !== mundo.faccoes.find((x) => x.id === f.id).forca));
+  assert.deepEqual(mundoSolo.importar(mundoSolo.exportar(futuro)), futuro);
+
+  const recente = mundoSolo.avancar(mundo, 400, { caos: 5, ...contexto }).mundo;
+  const sonho = mundoSolo.sonhar(recente, { tabelas });
+  assert.deepEqual(sonho, mundoSolo.sonhar(recente, { tabelas }));
+  assert.ok(sonho.visoes.length >= 1 && sonho.camada && sonho.simbolo && sonho.guardiao);
+  assert.ok(sonho.visoes.every((v) => ["passado", "intencao", "futuro"].includes(v.tipo) && v.texto));
+  assert.ok(sonho.visoes.some((v) => v.tipo === "intencao"));
+
+  const horas = mundoSolo.passarHoras(mundo, 8, contexto);
+  assert.equal(horas.mundo.dia, 1);
+  assert.equal(horas.mundo.horas, 8);
+  const dia = mundoSolo.passarHoras(horas.mundo, 20, contexto);
+  assert.equal(dia.mundo.dia, 2);
+  assert.equal(dia.mundo.horas, 4);
+
+  const antigo = JSON.parse(JSON.stringify(mundo));
+  for (const k of ["npcs", "faccoes", "horas", "diaMonista", "monista", "pressagio", "ultimaIntervencao"]) delete antigo[k];
+  for (const n of antigo.nhps) delete n.agentes;
+  assert.doesNotThrow(() => mundoSolo.avancar(mundoSolo.importar(JSON.stringify(antigo)), 40, contexto));
+});
+
+test("gerador de facções é repetível e preenche todas as colunas", () => {
+  const geradores = require("./geradores-solo.js");
+  const r = geradores.gerar("faccao", carregarTabelas(), { semente: 4 });
+  assert.deepEqual(r, geradores.gerar("faccao", carregarTabelas(), { semente: 4 }));
+  assert.deepEqual(r.campos.map((c) => c.chave), ["nome", "forma", "ideal", "metodo", "recurso", "fraqueza", "lider", "rival", "segredo", "simbolo"]);
+});
+
+test("calabouço das ruínas é jogável: revela salas, exige resolver, abre portas com chaves e devolve o loot ao concluir", () => {
+  const geradores = require("./geradores-solo.js");
+  const calabouco = require("./calabouco-solo.js");
+  const tabelas = carregarTabelas();
+  const r = geradores.gerar("calabouco", tabelas, { semente: 21, salas: 8, forma: "ramificada", tema: "ruina-terra" });
+  let e = solo.definirLocal(solo.novoEstado(), "Beira do mundo");
+  e = calabouco.abrir(e, r, { nome: "Ruínas de Teste", semente: 21, nivel: 5 });
+  assert.equal(e.local, "Ruínas de Teste");
+  assert.throws(() => calabouco.abrir(e, r), /já há/i);
+  assert.deepEqual(calabouco.visiveis(e.calabouco).map((s) => s.n).includes(1), true);
+  assert.ok(calabouco.visiveis(e.calabouco).length < e.calabouco.salas.length, "salas distantes ficam na névoa");
+  assert.throws(() => calabouco.mover(e, 99), /porta/);
+  assert.throws(() => calabouco.sair({ ...e, calabouco: { ...e.calabouco, atual: e.calabouco.salas[1].n } }), /entrada/);
+
+  // Percorre o calabouço resolvendo as salas e coletando chaves até concluir.
+  let passos = 0;
+  while (!e.calabouco.concluido && passos++ < 200) {
+    const c = e.calabouco;
+    const aqui = calabouco.salaAtual(c);
+    if (!aqui.resolvida) { e = calabouco.resolver(e); continue; }
+    const proxima = c.salas.filter((s) => aqui.portas.includes(s.n) && !calabouco.trancada(c, aqui.n, s.n) && !s.visitada)[0]
+      || c.salas.find((s) => !s.visitada && c.salas.some((v) => v.visitada && v.portas.includes(s.n) && !calabouco.trancada(c, v.n, s.n)));
+    if (!proxima) break;
+    const caminho = (de, para) => { const fila = [[de, [de]]]; const vistos = new Set([de]); while (fila.length) { const [n, rota] = fila.shift(); if (n === para) return rota; for (const p of c.salas.find((s) => s.n === n).portas) if (!vistos.has(p) && c.salas.find((s) => s.n === p).visitada || p === para) { if (vistos.has(p)) continue; vistos.add(p); fila.push([p, [...rota, p]]); } } return null; };
+    const rota = caminho(aqui.n, proxima.n);
+    assert.ok(rota, "há caminho até a próxima sala");
+    for (const n of rota.slice(1)) e = calabouco.mover(e, n);
+  }
+  assert.equal(e.calabouco.concluido, true, "o chefe pode ser alcançado e vencido");
+  const saida = calabouco.sair(e);
+  assert.equal(saida.estado.calabouco, undefined);
+  assert.equal(saida.estado.local, "Beira do mundo");
+  assert.equal(saida.itens.length, r.itens.length);
+  assert.ok(saida.estado.entradas.some((x) => x.tipo === "calabouco"));
+  assert.throws(() => solo.validar({ ...e, calabouco: { ...e.calabouco, atual: 99 } }));
+});

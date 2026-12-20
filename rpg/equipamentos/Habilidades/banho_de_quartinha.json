@@ -1,0 +1,29 @@
+{
+  "nome": "Banho de Quartinha",
+  "descricao": "Banho de Quartinha: um recurso de iyawo para manter o grupo de pé.",
+  "isDano": false,
+  "isCura": true,
+  "quantidadeDadosDano": 0,
+  "quantidadeDadosCura": 1,
+  "tipoDados": "",
+  "tipoDadosCura": "d6",
+  "bonusArmadura": 0,
+  "bonusDano": 0,
+  "bonusCura": 3,
+  "efeito": "Recupera saúde de um aliado próximo.",
+  "duracao": "Instantâneo",
+  "resistencia": {
+    "teste": "",
+    "dificuldade": 0
+  },
+  "bonusPericia": {
+    "nome": "Medicina",
+    "bonus": 1
+  },
+  "bonusAtributo": {
+    "nome": "Emoção",
+    "bonus": 1
+  },
+  "persistente": false,
+  "custo": 2
+}

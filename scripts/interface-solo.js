@@ -2,7 +2,7 @@
   const $ = (id) => document.getElementById(id);
   const idsTabelas = ["eventos", "locais", "npcs", "reviravoltas", "ganchos", "clima", "tesouros", "perigos", "rumores",
     "sonhos", "comportamento-criaturas", "nhps", "nomes", "assimilacao-gatilhos", "salas", "armadilhas", "enigmas", "chefes", "inimigos", "ruinas", "mundo-sonhos",
-    "localidades", "facoes", "missoes", "viagem", "campanha", "criaturas-extras"];
+    "localidades", "facoes", "faccoes-detalhes", "missoes", "viagem", "campanha", "criaturas-extras"];
   const nomesListas = { fios: "Fios da trama", npcs: "NPCs", locais: "Locais" };
   const tabelas = new Map();
   const fontes = new Map();
@@ -60,6 +60,7 @@
       aoVerChao: (itens) => marcarChao(itens),
       salvarAgora: async () => { await gravarFicha(true); return true; },
       pergaminhos: {
+        bloqueio: () => (rituaisLiberados() ? "" : "Ainda não há rituais: eles só respondem depois que o MONISTA-1 se cria."),
         determinacao: () => estado.personagem?.determinacao || 0,
         gastarDeterminacao: (custo) => atualizar(solo.gastarDeterminacao(estado, custo)),
         rolarInspecionar: () => {
@@ -308,18 +309,42 @@
   let encontroAtual = null;
   const painelCombate = criarCombateSolo({ obterEstado: () => estado, atualizar: (novo) => atualizar(novo), obterFonte: () => fonteAtual(), obterFontes: () => fontes,
     obterAcoes: () => acoes, obterEncontro: () => encontroAtual, aviso,
-    aoVencer: () => { encontroAtual = null; },
+    aoVencer: () => {
+      encontroAtual = null;
+      const sala = estado.calabouco && calaboucoSolo.salaAtual(estado.calabouco);
+      if (sala && !sala.resolvida && ["combate", "chefe"].includes(sala.tipo)) atualizar(calaboucoSolo.resolver(estado));
+    },
+    aoTerminar: (segundos) => painelMundo?.passarHoras(segundos / 3600),
+    rituaisLiberados: () => rituaisLiberados(),
     levarLoot: async (itens) => {
       await chaoRepositorio().adicionar(itens.map(({ tipo, item }) => ({ tipo, item })));
       atualizar(solo.registrar(estado, "loot", `Loot do combate deixado no chão: ${itens.map((i) => i.nome).join(", ")}.`));
       await desenharChao();
     } });
-  const painelMapa = criarMapaSolo({ obterEstado: () => estado, atualizar: (novo) => atualizar(novo) });
+  const painelMapa = criarMapaSolo({ obterEstado: () => estado, atualizar: (novo) => atualizar(novo), aoMover: () => painelMundo?.passarHoras(1 / 6) });
   const fonteAtual = () => fontes.get(estado.personagem?.fonte);
+  const painelCalabouco = interfaceCalaboucoSolo.criar({ $, obterEstado: () => estado, atualizar: (novo) => atualizar(novo), aviso,
+    aoMover: () => painelMundo?.passarHoras(1 / 6),
+    aoEnfrentar: async (sala) => {
+      const nivel = estado.calabouco.nivel;
+      encontroAtual = geradoresSolo.gerar("encontro", tabelas, { semente: (estado.calabouco.semente + sala.n * 131) >>> 0, nivel, chefe: sala.tipo === "chefe",
+        bestiario: await carregarExterno("bestiario", "bestiario/criaturas.json"), catalogo: await carregarExterno("catalogo", "solo/loot-catalogo.json") });
+      $("combate-iniciar").click();
+    },
+    aoSair: async (itens) => {
+      if (!itens.length) return;
+      await chaoRepositorio().adicionar(itens.map(({ tipo, item }) => ({ tipo, item })));
+      atualizar(solo.registrar(estado, "loot", `Tesouros do calabouço deixados no chão: ${itens.map((i) => i.item.nome).join(", ")}.`));
+      await desenharChao();
+    } });
+  let painelMundo = null;
+
+  // Antes de o MONISTA-1 se criar não existem rituais; sem mundo criado, nada é bloqueado.
+  const rituaisLiberados = () => !painelMundo || painelMundo.rituaisLiberados();
 
   function desenharAcoes() {
     const fonte = fonteAtual();
-    acoes = fonte ? equipamentoSolo.acoes(fonte) : [];
+    acoes = fonte ? equipamentoSolo.acoes(fonte).filter((a) => a.grupo !== "Rituais" || rituaisLiberados()) : [];
     const select = $("acao");
     const anterior = select.value;
     const grupos = [...new Set(acoes.map((a) => a.grupo))].map((nome) => {
@@ -514,6 +539,7 @@
   function desenhar() {
     painelCombate.desenhar();
     painelMapa.desenhar();
+    painelCalabouco.desenhar();
     desenharControle();
     carregarInterfaceInventario();
     sincronizarAssimilacao();
@@ -617,7 +643,7 @@
     return externos[nome];
   }
 
-  const camposDoGerador = { calabouco: ["forma", "tema", "qtd"], ruinas: ["qtd"], sonhos: ["qtd"], viagem: ["qtd"], loot: ["qtd"],
+  const camposDoGerador = { calabouco: ["forma", "tema", "qtd"], ruinas: ["qtd"], sonhos: ["qtd"], viagem: ["qtd"], loot: ["qtd"], npc: ["nivel"],
     criatura: ["nivel", "chefe"], encontro: ["nivel", "chefe"] };
   const rotuloQtd = { calabouco: "Salas (3 a 20)", ruinas: "Andares (1 a 8)", sonhos: "Camadas (1 a 7)", viagem: "Etapas (1 a 8)", loot: "Achados (1 a 10)" };
   const opcaoQtd = { calabouco: "salas", ruinas: "andares", sonhos: "camadas", viagem: "etapas", loot: "quantidade" };
@@ -662,21 +688,34 @@
       $("gerar-ficha").hidden = r.id !== "npc";
       const retrato = $("gerar-retrato");
       retrato.hidden = r.id !== "npc";
-      if (r.id === "npc") retrato.src = retratoProcedural.dataUrlSvg(retratoProcedural.svg(r.semente, { marca: r.campos.find((c) => c.chave === "marca")?.texto }));
+      if (r.id === "npc") retrato.src = retratoProcedural.dataUrlSvg(retratoProcedural.svg(r.semente, { marca: r.campos.find((c) => c.chave === "marca")?.texto, nhp: Number($("gerador-nivel").value) > fichaGerada.nivelNhp }));
     }
+
+    async function registrarFichaNpc(ficha) {
+      const idFicha = armazenamentoFichas.novoId();
+      await armazenamentoFichas.salvar(idFicha, ficha, true);
+      fontes.set(`local:${idFicha}`, { id: `local:${idFicha}`, nome: ficha.identificacao.nome, dados: ficha, tipo: ficha.origemSolo.tipo === "nhp" ? "NHP" : "NPC" });
+      desenharSeletorFichas();
+      atualizar(solo.registrar(solo.registrarCriado(estado, fichaGerada.resumo(ficha)), "nota", `História do ${ficha.origemSolo.tipo === "nhp" ? "NHP" : "NPC"}: atitude ${ficha.origemSolo.atitude.toLowerCase()}; segredo: ${ficha.origemSolo.segredo}`));
+    }
+
+    // Cria e salva um NPC/NHP sem botão; a tela de jogo chama isto quando alguém surge no mundo.
+    async function criarNpcAutomatico({ semente, nivel = 3 } = {}) {
+      const { ficha } = fichaGerada.gerarNpcAutomatico({ geradores: geradoresSolo, tabelas, semente: semente ?? Math.floor(Math.random() * 2 ** 32), nivel, id: armazenamentoFichas.novoId(), retratoProcedural });
+      await registrarFichaNpc(ficha);
+      return ficha;
+    }
+    window.soloCriarNpcAutomatico = criarNpcAutomatico;
+    window.soloRegistrarFichaNpc = registrarFichaNpc;
 
     $("gerar-ficha").addEventListener("click", async () => {
       if (ultimo?.id !== "npc") return;
       try {
         const nivel = Number($("gerador-nivel").value) || Number(fonteAtual()?.dados?.identificacao?.nivel) || 3;
         const marca = ultimo.campos.find((c) => c.chave === "marca")?.texto;
-        const retrato = await retratoProcedural.paraPng(retratoProcedural.svg(ultimo.semente, { marca }));
+        const retrato = await retratoProcedural.paraPng(retratoProcedural.svg(ultimo.semente, { marca, nhp: nivel > fichaGerada.nivelNhp }));
         const ficha = fichaGerada.criarFichaNpc(ultimo.campos, { semente: ultimo.semente, nivel, retrato, id: armazenamentoFichas.novoId() });
-        const idFicha = armazenamentoFichas.novoId();
-        await armazenamentoFichas.salvar(idFicha, ficha, true);
-        fontes.set(`local:${idFicha}`, { id: `local:${idFicha}`, nome: ficha.identificacao.nome, dados: ficha, tipo: "NPC" });
-        desenharSeletorFichas();
-        atualizar(solo.registrar(solo.registrarCriado(estado, fichaGerada.resumo(ficha)), "nota", `História do NPC: atitude ${ficha.origemSolo.atitude.toLowerCase()}; segredo: ${ficha.origemSolo.segredo}`));
+        await registrarFichaNpc(ficha);
         $("gerar-ficha").hidden = true;
         aviso("Ficha de NPC salva; ela aparece no menu de fichas como se fosse sua.");
       } catch (erro) { aviso(`Não foi possível salvar a ficha: ${erro.message}`); }
@@ -920,6 +959,7 @@
         try {
           const r = solo.descansar(estado, tipo);
           atualizar(r.estado);
+          painelMundo?.passarHoras(solo.descansos[tipo].horas);
           aviso(r.interrompido ? "Descanso interrompido: narre o evento." : "Descanso registrado.");
         } catch (erro) { aviso(erro.message); }
       });
@@ -960,6 +1000,20 @@
     iniciarAssimilacao();
     desenhar();
     iniciarGeradores();
+    painelMundo = interfaceMundoSolo.ligar({ $, tabelas, caos: () => estado.caos, registrar: (linhas) => atualizar(linhas.reduce((e, l) => solo.registrar(e, l.tipo, l.texto), estado)), aviso, baixar, aoMudar: desenharAcoes,
+      aoExplorar: async (r) => {
+        if (estado.calabouco) throw new Error("Já há um calabouço aberto; saia dele antes de explorar outra ruína.");
+        const nivel = Number(fonteAtual()?.dados?.identificacao?.nivel) || 5;
+        const gerado = geradoresSolo.gerar("calabouco", tabelas, { semente: r.semente, salas: 8, nivel, tema: "ruina-terra",
+          bestiario: await carregarExterno("bestiario", "bestiario/criaturas.json"), catalogo: await carregarExterno("catalogo", "solo/loot-catalogo.json") });
+        atualizar(calaboucoSolo.abrir(estado, gerado, { nome: `Ruínas de ${r.nome}`, semente: r.semente, nivel }));
+      },
+      aoEncontrar: async (npc, base) => {
+        const { ficha } = fichaGerada.gerarNpcAutomatico({ geradores: geradoresSolo, tabelas, semente: (base ^ [...npc.id].reduce((h, c) => Math.imul(h, 31) + c.charCodeAt(0), 7)) >>> 0, nivel: 3, id: armazenamentoFichas.novoId(), retratoProcedural });
+        ficha.identificacao.nome = npc.nome;
+        await window.soloRegistrarFichaNpc(ficha);
+      } });
+    desenharAcoes();
     carregarTabelas();
     carregarCenarios();
     Promise.resolve(typeof progressaoClasses !== "undefined" ? progressaoClasses.carregar() : null).catch(() => {}).then(carregarFichas);

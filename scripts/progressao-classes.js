@@ -40,6 +40,7 @@ const progressaoClasses = (() => {
         };
         const novasRegras = await ler(`${base}arquetipos.json`, false);
         const classes = (await Promise.all(classesCanonicas(novasRegras).map(async (classe) => {
+          if ((novasRegras.semArquivo || []).includes(classe)) return null;
           const arquivo = await ler(`${base}${classe}.json`, true);
           if (!arquivo || !Array.isArray(arquivo.habilidades)) return null;
           const habilidades = await Promise.all(arquivo.habilidades.map(async (habilidade) => ({

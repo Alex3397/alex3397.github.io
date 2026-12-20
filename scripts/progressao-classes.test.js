@@ -135,3 +135,29 @@ test("carregar descobre as classes por arquetipos.json e ignora arquivos ausente
     global.fetch = original;
   }
 });
+
+test("toda classe canônica tem progressão e a lista semArquivo não existe mais", () => {
+  const regras = lerJson(path.join(pasta, "arquetipos.json"));
+  assert.equal(regras.semArquivo, undefined);
+  for (const classe of progresso.classesCanonicas(regras)) {
+    assert.ok(fs.existsSync(path.join(pasta, `${classe}.json`)), `${classe} sem progressão`);
+  }
+  assert.ok(progresso.habilidade("Contra-ataque de Ringue", "Lutador", "", 30));
+});
+
+test("classes que usam semArquivo não são buscadas pelo carregador", async () => {
+  const lidos = [];
+  const original = global.fetch;
+  global.fetch = async (url) => {
+    lidos.push(url);
+    if (url.endsWith("arquetipos.json")) return { ok: true, json: async () => ({ semArquivo: ["lutador"], arquetipos: { marcial: ["lutador", "guerreiro"] } }) };
+    return { ok: false, status: 404 };
+  };
+  try {
+    await progresso.carregar("/teste-sem-arquivo/", "/teste-sem-arquivo/habilidades/");
+    assert.ok(lidos.some((url) => url.endsWith("guerreiro.json")));
+    assert.ok(!lidos.some((url) => url.endsWith("lutador.json")));
+  } finally {
+    global.fetch = original;
+  }
+});

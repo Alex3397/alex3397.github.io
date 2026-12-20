@@ -1,0 +1,29 @@
+{
+  "nome": "Axé do Fogo Antigo",
+  "descricao": "Axé do Fogo Antigo: técnica de ojubo que transforma treino em impacto.",
+  "isDano": true,
+  "isCura": false,
+  "quantidadeDadosDano": 1,
+  "quantidadeDadosCura": 0,
+  "tipoDados": "d8",
+  "tipoDadosCura": "",
+  "bonusArmadura": 0,
+  "bonusDano": 3,
+  "bonusCura": 0,
+  "efeito": "Causa dano; o alvo resiste ou sofre o efeito completo.",
+  "duracao": "Instantâneo",
+  "resistencia": {
+    "teste": "Disciplina",
+    "dificuldade": 12
+  },
+  "bonusPericia": {
+    "nome": "Bruxaria",
+    "bonus": 1
+  },
+  "bonusAtributo": {
+    "nome": "Emoção",
+    "bonus": 1
+  },
+  "persistente": false,
+  "custo": 3
+}

@@ -1,9 +1,9 @@
 // Painel do combate do modo solo: grade hexagonal clicável, confirmação de movimento e ação, e turnos automáticos de criaturas e NPCs.
-function criarCombateSolo({ obterEstado, atualizar, obterFonte, obterFontes, obterAcoes, obterEncontro, aviso: avisoGeral, aoVencer, levarLoot }) {
+function criarCombateSolo({ obterEstado, atualizar, obterFonte, obterFontes, obterAcoes, obterEncontro, aviso: avisoGeral, aoVencer, aoTerminar = () => {}, levarLoot, rituaisLiberados = () => true }) {
   const $ = (id) => document.getElementById(id);
   const sim = simulacaoCombate;
   const fonteDe = (c) => (c.tipo === "npc" ? obterFontes().get(c.fonteId) : { tipo: "Criatura", nome: c.nome, dados: c.dados });
-  const acoesAutomaticas = (c) => (c.tipo === "npc" ? equipamentoSolo.acoes(fonteDe(c)) : sim.listarAcoes(fonteDe(c)));
+  const acoesAutomaticas = (c) => (c.tipo === "npc" ? equipamentoSolo.acoes(fonteDe(c)).filter((a) => rituaisLiberados() || a.grupo !== "Rituais") : sim.listarAcoes(fonteDe(c)));
   const comPenalidades = (fonte, c) => ({ ...fonte, penalidades: combateSolo.penalidadesDe(c) });
   const resolverAutomatico = (c, acao) => (c.tipo === "npc" ? equipamentoSolo.resolver(comPenalidades(fonteDe(c), c), acao) : sim.resolver(comPenalidades(fonteDe(c), c), acao));
   // O alvo rola sozinho o teste de resistência da ação (atributo + perícia) contra a dificuldade.
@@ -32,6 +32,8 @@ function criarCombateSolo({ obterEstado, atualizar, obterFonte, obterFontes, obt
     atualizar(solo.registrar(comVida(resto, c), "combate", combateSolo.resumo(c)));
     pendente = null;
     const fim = combateSolo.resultado(c);
+    // Cada rodada dura 6 segundos; mesmo um combate longo passa no máximo 10 minutos.
+    aoTerminar(Math.min(600, c.rodada * 6));
     if (fim === "vitoria") {
       lootPendente = obterEncontro()?.itens || [];
       aoVencer();

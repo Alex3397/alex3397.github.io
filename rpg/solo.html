@@ -52,6 +52,44 @@
         <p id="tempo-jogo" class="solo-resultado" aria-live="polite"></p>
       </section>
 
+      <section class="solo-painel" aria-labelledby="t-mundo">
+        <h2 id="t-mundo">Relógio e mundo</h2>
+        <p>O mundo é vivo: localidades e NHPs mudam a cada 30 dias, mais para o lado ruim quanto maior o Fator de Caos. O que acontece vai para o diário.</p>
+        <p id="mundo-resumo" class="solo-resultado" aria-live="polite">Nenhum mundo criado.</p>
+        <div class="solo-linha">
+          <button id="mundo-criar" type="button">Criar mundo</button>
+          <button id="mundo-1" type="button" disabled>Passar 1 dia</button>
+          <button id="mundo-7" type="button" disabled>Passar 7 dias</button>
+          <button id="mundo-30" type="button" disabled>Passar 30 dias</button>
+        </div>
+        <div class="solo-linha">
+          <button id="mundo-sonhar" type="button" disabled>Dormir e sonhar</button>
+          <label for="mundo-nhp">NHP descoberta</label>
+          <select id="mundo-nhp" disabled></select>
+          <button id="mundo-impedir" type="button" disabled>Impedir plano</button>
+          <button id="mundo-apoiar" type="button" disabled>Apoiar plano</button>
+        </div>
+        <div class="solo-linha">
+          <label for="mundo-faccao">Facção</label>
+          <select id="mundo-faccao" disabled></select>
+          <button id="mundo-ajudar" type="button" disabled>Ajudar facção</button>
+          <button id="mundo-prejudicar" type="button" disabled>Prejudicar facção</button>
+          <label for="mundo-npc">NPC do mundo</label>
+          <select id="mundo-npc" disabled></select>
+          <button id="mundo-encontrar" type="button" disabled>Encontrar NPC</button>
+        </div>
+        <div class="solo-linha">
+          <label for="mundo-ruina">Ruínas</label>
+          <select id="mundo-ruina" disabled></select>
+          <button id="mundo-explorar" type="button" disabled>Explorar ruínas</button>
+        </div>
+        <div class="solo-linha">
+          <button id="mundo-exportar" type="button" disabled>Exportar mundo</button>
+          <label for="mundo-importar">Importar mundo</label>
+          <input id="mundo-importar" type="file" accept="application/json,.json">
+        </div>
+      </section>
+
       <section class="solo-painel" aria-labelledby="t-oraculo">
         <h2 id="t-oraculo">Oráculo</h2>
         <label for="chance">Chance de “sim”</label>
@@ -139,6 +177,18 @@
         <p>Toque num hexágono para mover o personagem (★). Os rituais lançados fora do combate desenham o seu círculo no chão onde você está; os de cena ou combate somem no fim da cena.</p>
         <div id="mapa-grade" class="combate-grade" role="group" aria-label="Mapa hexagonal de exploração"></div>
         <p id="mapa-info" class="solo-resultado" aria-live="polite"></p>
+      </section>
+
+      <section class="solo-painel solo-largo" id="painel-calabouco" aria-labelledby="t-calabouco" hidden>
+        <h2 id="t-calabouco">Calabouço</h2>
+        <p>Só aparecem as salas já visitadas e as vizinhas. Resolva a sala atual (combate, armadilha ou enigma) antes de avançar; chaves abrem portas trancadas (🔒). Cada passo leva cerca de 10 minutos.</p>
+        <div id="calabouco-grade" class="calabouco-grade" role="group" aria-label="Salas do calabouço"></div>
+        <p id="calabouco-info" class="solo-resultado" aria-live="polite" style="white-space: pre-line"></p>
+        <div class="solo-linha">
+          <button id="calabouco-enfrentar" type="button" hidden>Enfrentar sala</button>
+          <button id="calabouco-resolver" type="button">Concluir sala</button>
+          <button id="calabouco-sair" type="button">Sair do calabouço</button>
+        </div>
       </section>
 
       <section class="solo-painel solo-largo" id="painel-combate" aria-labelledby="t-combate">
@@ -265,7 +315,7 @@
         <div class="solo-linha">
           <div><label for="gerador-tipo">Gerador</label><select id="gerador-tipo"></select></div>
           <div><label for="gerador-semente">Semente (opcional)</label><input id="gerador-semente" type="number" min="1" placeholder="aleatória"></div>
-          <div id="gerador-nivel-caixa" hidden><label for="gerador-nivel">Nível do personagem</label><input id="gerador-nivel" type="number" min="1" max="100" placeholder="da ficha"></div>
+          <div id="gerador-nivel-caixa" hidden><label for="gerador-nivel">Nível do personagem</label><input id="gerador-nivel" type="number" min="1" max="1000" placeholder="da ficha"></div>
           <div id="gerador-chefe-caixa" hidden><label><input id="gerador-chefe" type="checkbox"> Com chefe (só criaturas marcadas)</label></div>
           <div id="gerador-qtd-caixa" hidden><label for="gerador-qtd" id="gerador-qtd-rotulo">Quantidade</label><input id="gerador-qtd" type="number" min="1" max="20" placeholder="aleatório"></div>
           <div id="gerador-forma-caixa" hidden><label for="gerador-forma">Forma</label>
@@ -323,8 +373,8 @@
   <script src="../scripts/equipamentos-ficha.js?v=50"></script>
   <script src="../scripts/simbolos-popups.js?v=18"></script>
   <script src="../scripts/inventario-ficha.js?v=23"></script>
-  <script src="../scripts/interface-inventario.js?v=32"></script>
-  <script src="../scripts/progressao-classes.js?v=20"></script>
+  <script src="../scripts/interface-inventario.js?v=33"></script>
+  <script src="../scripts/progressao-classes.js?v=21"></script>
   <script src="../scripts/rolagem-pura.js?v=1"></script>
   <script src="../scripts/propriedades-equipamento.js?v=4"></script>
   <script src="../scripts/simulacao-combate.js?v=15"></script>
@@ -336,15 +386,19 @@
   <script src="../scripts/dado-3d.js?v=20"></script>
   <script src="../scripts/localizacoes.js?v=6"></script>
   <script src="../scripts/furtividade-guardados.js?v=7"></script>
-  <script src="../scripts/retrato-procedural.js?v=1"></script>
-  <script src="../scripts/ficha-gerada.js?v=1"></script>
+  <script src="../scripts/retrato-procedural.js?v=2"></script>
+  <script src="../scripts/ficha-gerada.js?v=2"></script>
   <script src="../scripts/solo.js?v=20"></script>
   <script src="../scripts/combate-solo.js?v=16"></script>
   <script src="../scripts/geradores-solo.js?v=15"></script>
   <script src="../scripts/equipamento-solo.js?v=7"></script>
   <script src="../scripts/itens-combate.js?v=2"></script>
-  <script src="../scripts/interface-combate-solo.js?v=19"></script>
-  <script src="../scripts/interface-mapa-solo.js?v=1"></script>
-  <script src="../scripts/interface-solo.js?v=38"></script>
+  <script src="../scripts/interface-combate-solo.js?v=21"></script>
+  <script src="../scripts/interface-mapa-solo.js?v=2"></script>
+  <script src="../scripts/calabouco-solo.js?v=1"></script>
+  <script src="../scripts/interface-calabouco-solo.js?v=1"></script>
+  <script src="../scripts/mundo-solo.js?v=7"></script>
+  <script src="../scripts/interface-mundo-solo.js?v=6"></script>
+  <script src="../scripts/interface-solo.js?v=44"></script>
 </body>
 </html>

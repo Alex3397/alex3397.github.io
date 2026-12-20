@@ -322,6 +322,22 @@ const geradoresSolo = (() => {
     return resultado("localidade", "Localidade", c);
   }
 
+  // --- Facção ---
+  function faccao(tabelas, opcoes = {}) {
+    const c = contexto(tabelas, opcoes);
+    c.campo("nome", "Nome", `${c.rolar("faccoes-detalhes", "nomeBase")} ${c.rolar("faccoes-detalhes", "nomeSufixo")}`);
+    c.campo("forma", "Forma", c.rolar("faccoes-detalhes", "forma"));
+    c.campo("ideal", "Ideal", c.rolar("faccoes-detalhes", "ideal"));
+    c.campo("metodo", "Método", c.rolar("faccoes-detalhes", "metodo"));
+    c.campo("recurso", "Recurso", c.rolar("faccoes-detalhes", "recurso"));
+    c.campo("fraqueza", "Fraqueza", c.rolar("faccoes-detalhes", "fraqueza"));
+    c.campo("lider", "Líder", `${c.nome()}: ${c.rolar("npcs", "atitude")}`);
+    c.campo("rival", "Rival", c.rolar("facoes"));
+    c.campo("segredo", "Segredo", c.rolar("faccoes-detalhes", "segredo"));
+    c.campo("simbolo", "Símbolo", c.rolar("faccoes-detalhes", "simbolo"));
+    return resultado("faccao", "Facção", c);
+  }
+
   // --- NHP ---
   function criaturasDoBestiario(opcoes) {
     return Array.isArray(opcoes.bestiario) ? opcoes.bestiario.filter((b) => b?.nome) : [];
@@ -522,6 +538,7 @@ const geradoresSolo = (() => {
     ruinas: { nome: "Ruínas e estações recuperadas", funcao: ruinas },
     sonhos: { nome: "Mundo dos sonhos", funcao: sonhos },
     localidade: { nome: "Localidade", funcao: localidade },
+    faccao: { nome: "Facção", funcao: faccao },
     nhp: { nome: "NHP e servos", funcao: nhp },
     criatura: { nome: "Criatura paranormal", funcao: criatura },
     npc: { nome: "NPC completo", funcao: npc },
