@@ -212,3 +212,9 @@ Regras de validação:
 ## Criaturas chefes
 
 Na ficha de edição, marque **Pode ser chefe** para que a criatura possa ser sorteada como chefe. O campo `chefe` (booleano) é opcional; criaturas sem ele contam como não chefe. No modo solo, os geradores de criatura e de encontro só escolhem chefes entre as criaturas marcadas, e a sala do chefe do calabouço usa uma criatura marcada. As criaturas marcadas não aparecem nos sorteios comuns.
+
+Com a caixa marcada, a ficha mostra:
+- **Fases do chefe** (`fases`): lista de ids de outras criaturas do bestiário, na ordem de entrada. A primeira fase é a própria ficha; cada fase seguinte tem ficha separada. As regras de poder de cada fase ficam na ficha da criatura dela.
+- **Recompensas** (`recompensas`): lista de `{ nome, quantidade, descricao? }` (a descrição é opcional).
+
+Os dois campos só valem em criaturas marcadas como chefe, e as fases precisam existir no bestiário. Ao remover uma criatura usada como fase, a referência é retirada dos chefes. O encontro com chefe e a sala do chefe do calabouço mostram fases e recompensas.

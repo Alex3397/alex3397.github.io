@@ -15,6 +15,11 @@
   const descricao = $("[name=descricao]");
   const fraqueza = $("[name=fraqueza]");
   const chefe = $("[name=chefe]");
+  const secaoChefe = $(".chefe-detalhes");
+  const listaFases = $(".fases-chefe");
+  const listaRecompensas = $(".recompensas-chefe");
+  const botaoFase = $(".adicionar-fase");
+  const botaoRecompensa = $(".adicionar-recompensa");
   const status = $(".status-ficha");
   const botaoSalvar = opcional(".botao-salvar-criatura");
   const botaoRemover = opcional(".botao-remover-criatura");
@@ -569,6 +574,90 @@
   }
   if (!editor) formulario.addEventListener("input", atualizarArmadura);
 
+  function linhaRemovivel(conteudo, rotulo, aoRemover) {
+    const item = document.createElement("li");
+    const remover = document.createElement("button");
+    remover.type = "button";
+    remover.textContent = "Remover";
+    remover.setAttribute("aria-label", rotulo);
+    remover.addEventListener("click", () => { item.remove(); aoRemover(); });
+    item.append(...conteudo, remover);
+    return item;
+  }
+
+  function adicionarFase(idSelecionado = "") {
+    const numero = listaFases.children.length + 2;
+    if (!editor) {
+      const alvo = criaturas.find((item) => item.id === idSelecionado);
+      const item = document.createElement("li");
+      item.textContent = alvo ? `${alvo.nome} (nível ${alvo.nivel})` : `Criatura removida (${idSelecionado})`;
+      listaFases.append(item);
+      return;
+    }
+    const seletor = document.createElement("select");
+    seletor.setAttribute("aria-label", `Criatura da fase ${numero}`);
+    seletor.append(new Option("Escolha uma criatura", ""));
+    for (const alvo of criaturas.filter((item) => item.id !== criaturaAtual?.id)) seletor.append(new Option(`${alvo.nome} (nível ${alvo.nivel})`, alvo.id));
+    seletor.value = idSelecionado;
+    if (seletor.value !== idSelecionado) {
+      seletor.append(new Option(`Criatura não encontrada (${idSelecionado})`, idSelecionado));
+      seletor.value = idSelecionado;
+    }
+    listaFases.append(linhaRemovivel([seletor], `Remover fase ${numero}`, () => {}));
+  }
+
+  function adicionarRecompensa(dados = { nome: "", quantidade: 1, descricao: "" }) {
+    if (!editor) {
+      const item = document.createElement("li");
+      item.textContent = `${dados.quantidade}× ${dados.nome}${dados.descricao ? `: ${dados.descricao}` : ""}`;
+      listaRecompensas.append(item);
+      return;
+    }
+    const campo = (nomeCampo, tipo, valor, rotulo, extra = {}) => {
+      const entrada = document.createElement("input");
+      entrada.type = tipo;
+      entrada.className = `recompensa-${nomeCampo}`;
+      entrada.value = valor;
+      entrada.setAttribute("aria-label", rotulo);
+      Object.assign(entrada, extra);
+      return entrada;
+    };
+    listaRecompensas.append(linhaRemovivel([
+      campo("nome", "text", dados.nome, "Nome da recompensa", { maxLength: 200, placeholder: "Item, ritual ou recompensa" }),
+      campo("quantidade", "number", dados.quantidade, "Quantidade", { min: 1, step: 1 }),
+      campo("descricao", "text", dados.descricao || "", "Descrição da recompensa", { maxLength: 1000, placeholder: "Detalhes (opcional)" })
+    ], "Remover recompensa", () => {}));
+  }
+
+  function lerFases() {
+    return [...new Set([...listaFases.querySelectorAll("select")].map((s) => s.value).filter(Boolean))];
+  }
+
+  function lerRecompensas() {
+    return [...listaRecompensas.children].map((item) => ({
+      nome: item.querySelector(".recompensa-nome").value.trim(),
+      quantidade: Number(item.querySelector(".recompensa-quantidade").value),
+      ...(item.querySelector(".recompensa-descricao").value.trim() ? { descricao: item.querySelector(".recompensa-descricao").value.trim() } : {})
+    })).filter((r) => r.nome);
+  }
+
+  function atualizarSecaoChefe() {
+    secaoChefe.hidden = !chefe.checked || (!editor && !listaFases.children.length && !listaRecompensas.children.length);
+    botaoFase.hidden = botaoRecompensa.hidden = !editor;
+  }
+
+  function preencherChefe(criatura) {
+    listaFases.replaceChildren();
+    listaRecompensas.replaceChildren();
+    (criatura.fases || []).forEach(adicionarFase);
+    (criatura.recompensas || []).forEach(adicionarRecompensa);
+    atualizarSecaoChefe();
+  }
+
+  botaoFase.addEventListener("click", () => adicionarFase());
+  botaoRecompensa.addEventListener("click", () => adicionarRecompensa());
+  chefe.addEventListener("change", atualizarSecaoChefe);
+
   function preencher(criatura) {
     nome.value = criatura.nome;
     formulario.elements.nivel.value = criatura.nivel;
@@ -580,6 +669,7 @@
     descricao.value = criatura.descricao;
     fraqueza.value = criatura.fraqueza || "";
     chefe.checked = criatura.chefe === true;
+    preencherChefe(criatura);
     for (const campo of bestiarioRepositorio.atributos) {
       formulario.elements[campo].value = criatura.atributos[campo];
       normalizarDado(formulario.elements[campo]);
@@ -616,6 +706,8 @@
       descricao: descricao.value.trim(),
       ...(fraqueza.value.trim() ? { fraqueza: fraqueza.value.trim() } : {}),
       ...(chefe.checked ? { chefe: true } : {}),
+      ...(chefe.checked && lerFases().length ? { fases: lerFases() } : {}),
+      ...(chefe.checked && lerRecompensas().length ? { recompensas: lerRecompensas() } : {}),
       vida: bestiarioRepositorio.calcularVida(inteiro("nivel"), inteiro("fisico"), inteiro("vigor")),
       armadura: inteiro("armadura"),
       atributos: Object.fromEntries(bestiarioRepositorio.atributos.map((campo) => [campo, inteiro(campo)])),
@@ -705,7 +797,13 @@
 
   botaoRemover.addEventListener("click", async () => {
     if (ocupado || !criaturaAtual || !confirm("Remover esta criatura do bestiário público no GitHub?")) return;
-    if (await publicar(criaturas.filter((item) => item.id !== criaturaAtual.id), "Criatura removida.")) location.href = "bestiario.html";
+    const restantes = criaturas.filter((item) => item.id !== criaturaAtual.id).map((item) => {
+      if (!item.fases?.includes(criaturaAtual.id)) return item;
+      const { fases, ...resto } = item;
+      const mantidas = fases.filter((id) => id !== criaturaAtual.id);
+      return mantidas.length ? { ...resto, fases: mantidas } : resto;
+    });
+    if (await publicar(restantes, "Criatura removida.")) location.href = "bestiario.html";
   });
 
   opcional("#usar-token").addEventListener("click", () => {
@@ -935,6 +1033,11 @@
 
   async function carregarLista() {
     ({ criaturas, sha } = await repositorio.carregar());
+    if (editor) {
+      const fases = lerFases();
+      listaFases.replaceChildren();
+      fases.forEach(adicionarFase);
+    }
   }
 
   async function iniciar() {

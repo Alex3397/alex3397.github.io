@@ -204,7 +204,9 @@ const geradoresSolo = (() => {
         const marcados = criaturasDoBestiario(opcoes).filter((b) => b.chefe === true);
         if (marcados.length) {
           const boss = maisProxima(marcados, limitar(opcoes.nivel, 1, 100, 5), rng);
-          conteudo += ` Chefe do bestiário: ${boss.nome} (nível ${boss.nivel}).`;
+          const fases = fasesDoChefe(boss, criaturasDoBestiario(opcoes));
+          const recompensas = recompensasDoChefe(boss);
+          conteudo += ` Chefe do bestiário: ${boss.nome} (nível ${boss.nivel}).${fases ? ` ${fases}.` : ""}${recompensas ? ` Recompensas: ${recompensas}.` : ""}`;
         }
       }
       sala.ambiente = ambiente;
@@ -345,6 +347,15 @@ const geradoresSolo = (() => {
     ? "Nenhuma criatura do bestiário está marcada como chefe: marque uma em “Pode ser chefe”."
     : "Sem bestiário carregado: invente a base.");
 
+  function fasesDoChefe(chefe, bestiario) {
+    return (chefe.fases || []).map((id) => bestiario.find((b) => b.id === id)).filter(Boolean)
+      .map((b, i) => `Fase ${i + 2}: ${b.nome} (nível ${b.nivel})`).join("; ");
+  }
+
+  function recompensasDoChefe(chefe) {
+    return (chefe.recompensas || []).map((r) => `${r.quantidade}× ${r.nome}${r.descricao ? ` (${r.descricao})` : ""}`).join("; ");
+  }
+
   function escolherBase(c, bestiario, chefes, nivel, querChefe) {
     if (querChefe) return chefes.length ? maisProxima(chefes, nivel, c.rng) : null;
     const comuns = bestiario.filter((b) => b.chefe !== true);
@@ -437,6 +448,13 @@ const geradoresSolo = (() => {
     const resumo = lista.length ? [...lista.reduce((m, b) => m.set(b.nome, (m.get(b.nome) || 0) + 1), new Map())].map(([n, q]) => `${q}× ${n}`).join(", ") : "Sem bestiário carregado: use a tabela de inimigos.";
     c.campo("nivel", "Nível do personagem", String(nivel));
     c.campo("criaturas", "Criaturas", avisoChefe ? `${avisoChefe} ${resumo}` : resumo);
+    const chefeEscolhido = opcoes.chefe ? lista.find((b) => b.chefe === true) : null;
+    if (chefeEscolhido) {
+      const fases = fasesDoChefe(chefeEscolhido, bestiario);
+      const recompensas = recompensasDoChefe(chefeEscolhido);
+      if (fases) c.campo("fases", "Fases do chefe", `Fase 1: ${chefeEscolhido.nome}; ${fases}`);
+      if (recompensas) c.campo("recompensas", "Recompensas do chefe", recompensas);
+    }
     c.campo("ameaca", "Soma de níveis", `${gasto} (alvo ${orcamento})`);
     c.campo("comportamento", "Comportamento", c.rolar("comportamento-criaturas"));
     c.campo("onde", "Onde", c.rolar("locais"));

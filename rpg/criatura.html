@@ -8,7 +8,7 @@
   <title>Ficha de Criatura | RPG</title>
   <link rel="stylesheet" href="../css/styles.css?v=23">
   <link rel="stylesheet" href="../css/ficha-rpg.css?v=139">
-  <link rel="stylesheet" href="../css/criatura.css?v=41">
+  <link rel="stylesheet" href="../css/criatura.css?v=42">
   <link rel="stylesheet" href="../css/assimilacoes.css?v=13">
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -107,6 +107,15 @@
             <input type="checkbox" name="chefe">
             <span>Pode ser chefe</span>
           </label>
+          <section class="chefe-detalhes" hidden>
+            <h3>Fases do chefe</h3>
+            <p class="dica-chefe">A primeira fase é esta ficha. Cada fase seguinte é outra criatura do bestiário, com ficha própria.</p>
+            <ol class="fases-chefe"></ol>
+            <button type="button" class="adicionar-fase">Adicionar fase</button>
+            <h3>Recompensas</h3>
+            <ul class="recompensas-chefe"></ul>
+            <button type="button" class="adicionar-recompensa">Adicionar recompensa</button>
+          </section>
           <label class="descricao-criatura fraqueza-criatura">
             <span>Fraqueza</span>
             <textarea name="fraqueza" rows="2" maxlength="1000" placeholder="Fraqueza da criatura..."></textarea>
@@ -168,12 +177,12 @@
   <script src="../scripts/habilidades-ficha.js?v=26"></script>
   <script src="../scripts/equipamentos-ficha.js?v=34"></script>
   <script src="../scripts/tela-cheia.js?v=7"></script>
-  <script src="../scripts/bestiario.js?v=16"></script>
+  <script src="../scripts/bestiario.js?v=17"></script>
   <script src="../scripts/dado-3d.js?v=20"></script>
   <script src="../scripts/furtividade-guardados.js?v=7"></script>
   <script src="../scripts/ajuste-dados.js?v=6"></script>
   <script src="../scripts/criatura-rolagem.js?v=14"></script>
-  <script src="../scripts/criatura-ficha.js?v=34"></script>
+  <script src="../scripts/criatura-ficha.js?v=35"></script>
   <script src="../scripts/voltar.js?v=7"></script>
   <script src="../scripts/offline.js?v=9"></script>
 </body>

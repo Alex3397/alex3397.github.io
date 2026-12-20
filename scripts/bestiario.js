@@ -22,12 +22,27 @@ const bestiarioRepositorio = (() => {
       && (habilidade.detalhes === undefined || ehObjeto(habilidade.detalhes));
   }
 
+  // Cada fase do chefe é outra criatura do bestiário (ficha própria), na ordem em que entra em combate.
+  function fasesValidas(fases) {
+    return Array.isArray(fases) && fases.length <= 10 && new Set(fases).size === fases.length
+      && fases.every((id) => typeof id === "string" && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id));
+  }
+
+  function recompensasValidas(recompensas) {
+    return Array.isArray(recompensas) && recompensas.length <= 30 && recompensas.every((r) => ehObjeto(r)
+      && typeof r.nome === "string" && r.nome.trim() && r.nome.length <= 200
+      && inteiro(r.quantidade, 1)
+      && (r.descricao === undefined || (typeof r.descricao === "string" && r.descricao.length <= 1000)));
+  }
+
   function criaturaValida(criatura) {
     return ehObjeto(criatura)
       && ["nome"].every((campo) => typeof criatura[campo] === "string" && criatura[campo].trim())
       && typeof criatura.descricao === "string"
       && (criatura.fraqueza === undefined || typeof criatura.fraqueza === "string")
       && (criatura.chefe === undefined || typeof criatura.chefe === "boolean")
+      && (criatura.fases === undefined || (criatura.chefe === true && fasesValidas(criatura.fases)))
+      && (criatura.recompensas === undefined || (criatura.chefe === true && recompensasValidas(criatura.recompensas)))
       && inteiro(criatura.nivel, 1) && inteiro(criatura.vida, 0) && inteiro(criatura.armadura, 0)
       && grupoValido(criatura.atributos, atributos) && periciasValidas(criatura.pericias)
       && Array.isArray(criatura.habilidades) && criatura.habilidades.every(habilidadeValida);
@@ -88,6 +103,11 @@ const bestiarioRepositorio = (() => {
         throw new Error(`O bestiário contém uma criatura inválida ou um identificador duplicado${nome ? ` (${nome})` : ""}.`);
       }
       ids.add(criatura.id);
+    }
+    for (const criatura of lista) {
+      if (criatura.fases?.some((id) => id === criatura.id || !ids.has(id))) {
+        throw new Error(`O bestiário contém uma criatura inválida: as fases de ${criatura.nome} apontam para criaturas inexistentes.`);
+      }
     }
     return lista;
   }

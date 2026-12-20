@@ -184,6 +184,22 @@ test("a sala do chefe do calabouço usa criatura marcada como chefe", () => {
   assert.ok(!sem.salas.some((s) => s.conteudo.includes("Chefe do bestiário")));
 });
 
+test("fases e recompensas do chefe aparecem no encontro e são validadas", () => {
+  const geradores = require("./geradores-solo.js");
+  const bes = require("./bestiario.js");
+  const [a, b] = bestiario();
+  const chefe = { ...a, chefe: true, fases: [b.id], recompensas: [{ nome: "Chave antiga", quantidade: 2, descricao: "abre a cripta" }] };
+  const lista = [chefe, b];
+  assert.doesNotThrow(() => bes.validar(lista));
+  const e = geradores.gerar("encontro", carregarTabelas(), { semente: 2, nivel: 10, bestiario: lista, chefe: true });
+  assert.match(e.campos.find((x) => x.chave === "fases").texto, new RegExp(`Fase 2: ${b.nome}`));
+  assert.match(e.campos.find((x) => x.chave === "recompensas").texto, /2× Chave antiga \(abre a cripta\)/);
+  assert.throws(() => bes.validar([{ ...chefe, fases: ["nao-existe"] }, b]), /inexistentes/);
+  assert.throws(() => bes.validar([{ ...chefe, fases: [a.id] }, b]), /inexistentes/);
+  assert.throws(() => bes.validar([{ ...b, fases: [a.id] }, a]), /inválida/);
+  assert.throws(() => bes.validar([{ ...chefe, recompensas: [{ nome: "x", quantidade: 0 }] }, b]), /inválida/);
+});
+
 test("o bestiário aceita a marcação de chefe apenas como booleano", () => {
   const bes = require("./bestiario.js");
   const base = bestiario()[0];
