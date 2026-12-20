@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="../css/ficha-rpg.css?v=141">
   <link rel="stylesheet" href="../css/assimilacoes.css?v=13">
   <link rel="stylesheet" href="../css/inventario-ficha.css?v=27">
-  <link rel="stylesheet" href="../css/solo.css?v=14">
+  <link rel="stylesheet" href="../css/solo.css?v=15">
 </head>
 <body class="pagina-solo">
   <main class="solo-conteudo">
@@ -347,6 +347,12 @@
         <ul id="resultado-campos" class="solo-campos" aria-live="polite"></ul>
       </section>
 
+      <section class="solo-painel solo-largo" aria-labelledby="t-downtime">
+        <h2 id="t-downtime">Downtime</h2>
+        <p>Tudo o que o personagem faz entre as aventuras: ações do catálogo ou livres, NPCs recrutados, missões e estoque de recursos (sem dinheiro). Os dados ficam em <code>rpg/downtime/</code>.</p>
+        <div id="dt-raiz"><p>Escolha uma ficha para usar o downtime.</p></div>
+      </section>
+
       <section class="solo-painel solo-largo" aria-labelledby="t-diario">
         <h2 id="t-diario">Diário</h2>
         <label for="nota">Nova anotação</label>
@@ -391,6 +397,9 @@
   <script src="../scripts/ficha-gerada.js?v=2"></script>
   <script src="../scripts/solo.js?v=22"></script>
   <script src="../scripts/downtime-solo.js?v=1"></script>
+  <script src="../scripts/downtime-sistema.js?v=2"></script>
+  <script src="../scripts/downtime-dados.js?v=1"></script>
+  <script src="../scripts/interface-downtime.js?v=3"></script>
   <script src="../scripts/combate-solo.js?v=16"></script>
   <script src="../scripts/bestiario.js?v=20"></script>
   <script src="../scripts/gerador-criaturas.js?v=2"></script>
@@ -403,6 +412,6 @@
   <script src="../scripts/interface-calabouco-solo.js?v=1"></script>
   <script src="../scripts/mundo-solo.js?v=8"></script>
   <script src="../scripts/interface-mundo-solo.js?v=7"></script>
-  <script src="../scripts/interface-solo.js?v=48"></script>
+  <script src="../scripts/interface-solo.js?v=49"></script>
 </body>
 </html>

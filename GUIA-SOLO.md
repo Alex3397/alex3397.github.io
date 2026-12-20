@@ -174,3 +174,14 @@ A grafia antiga "Resistência a frio" vale como "Resistente a frio". Só peças 
 - **Downtime:** no painel de descanso, escolha de 1 a 30 dias e jogue um dia por clique. Cada dia é um descanso completo (1 dia) seguido de um teste de caos: pode trazer uma oportunidade ou um ataque ao personagem ou ao local, que abre um combate.
 - **Fim de sessão:** registra o resumo e sobe 1 nível se a sessão teve 5 cenas ou mais.
 - **Rolagens:** todo teste combina um atributo e uma perícia do personagem; não há dados avulsos.
+
+## Downtime (catálogo, NPCs e missões)
+
+Painel "Downtime" em `solo.html`, por personagem, com estoque de recursos separado do inventário (sem dinheiro).
+
+- `rpg/downtime/categorias.json`: categorias, complexidades (tempo, dificuldade, etapas), unidades, recursos, interações com NPCs.
+- `rpg/downtime/acoes.json`: catálogo de ações; novas ações e categorias entram só editando o JSON.
+- `rpg/downtime/eventos.json`: complicações, ganchos e modelos de missão.
+- `rpg/downtime/estado/<id>.json`: estado do personagem (também salvo no navegador; aba Dados exporta, importa e salva no repositório).
+
+Ações livres podem ser criadas na hora e salvas no catálogo. Projetos longos têm etapas, pausa e retomada; NPCs podem executar tarefas em paralelo ou ajudar. Toda rolagem usa atributo + perícia da ficha. Quando a tela única de jogo for criada, o painel será movido de lugar.

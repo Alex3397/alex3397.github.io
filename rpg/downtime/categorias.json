@@ -1,0 +1,269 @@
+{
+  "versao": 1,
+  "categorias": [
+    {
+      "id": "descanso",
+      "nome": "Descanso e cuidados"
+    },
+    {
+      "id": "oficina",
+      "nome": "Oficina e manutenção"
+    },
+    {
+      "id": "estudo",
+      "nome": "Estudo e treino"
+    },
+    {
+      "id": "suprimentos",
+      "nome": "Suprimentos e exploração"
+    },
+    {
+      "id": "investigacao",
+      "nome": "Investigação e contatos"
+    },
+    {
+      "id": "recrutamento",
+      "nome": "Recrutamento e aliados"
+    },
+    {
+      "id": "interacoes",
+      "nome": "Interações"
+    },
+    {
+      "id": "livre",
+      "nome": "Ações livres"
+    }
+  ],
+  "complexidades": {
+    "rotina": {
+      "nome": "Rotina",
+      "tempo": {
+        "valor": 30,
+        "unidade": "minutos"
+      },
+      "dificuldade": 8,
+      "etapas": 1
+    },
+    "simples": {
+      "nome": "Simples",
+      "tempo": {
+        "valor": 3,
+        "unidade": "horas"
+      },
+      "dificuldade": 10,
+      "etapas": 1
+    },
+    "intermediaria": {
+      "nome": "Intermediária",
+      "tempo": {
+        "valor": 2,
+        "unidade": "dias"
+      },
+      "dificuldade": 13,
+      "etapas": 1
+    },
+    "complexa": {
+      "nome": "Complexa",
+      "tempo": {
+        "valor": 7,
+        "unidade": "dias"
+      },
+      "dificuldade": 16,
+      "etapas": 3
+    },
+    "projeto": {
+      "nome": "Projeto",
+      "tempo": {
+        "valor": 3,
+        "unidade": "semanas"
+      },
+      "dificuldade": 19,
+      "etapas": 6
+    }
+  },
+  "unidades": {
+    "minutos": 1,
+    "horas": 60,
+    "dias": 1440,
+    "semanas": 10080
+  },
+  "atributos": [
+    "fisico",
+    "mente",
+    "emocao"
+  ],
+  "pericias": [
+    "acrobacia",
+    "animais",
+    "aptidao",
+    "atletismo",
+    "bruxaria",
+    "carisma",
+    "crime",
+    "disciplina",
+    "enganacao",
+    "furtividade",
+    "inspecionar",
+    "intimidar",
+    "intuicao",
+    "luta",
+    "medicina",
+    "oficio",
+    "percepcao",
+    "pontaria",
+    "sobrevivencia",
+    "vigor"
+  ],
+  "recursos": {
+    "racao": "Ração",
+    "pecas": "Peças",
+    "medicamentos": "Medicamentos",
+    "combustivel": "Combustível",
+    "materiais": "Materiais"
+  },
+  "estoqueInicial": {
+    "racao": 10,
+    "pecas": 4,
+    "medicamentos": 2,
+    "combustivel": 3,
+    "materiais": 4
+  },
+  "status": [
+    "disponivel",
+    "ocupado",
+    "ferido",
+    "ausente"
+  ],
+  "interacoes": [
+    {
+      "id": "conversar",
+      "nome": "Conversar",
+      "tempo": {
+        "valor": 1,
+        "unidade": "horas"
+      },
+      "teste": {
+        "atributo": "emocao",
+        "pericia": "carisma",
+        "dificuldade": 9
+      },
+      "lealdade": {
+        "sucesso": 1,
+        "falha": 0
+      },
+      "chanceMissao": 0.25
+    },
+    {
+      "id": "treinar",
+      "nome": "Treinar junto",
+      "tempo": {
+        "valor": 4,
+        "unidade": "horas"
+      },
+      "teste": {
+        "atributo": "fisico",
+        "pericia": "atletismo",
+        "dificuldade": 11
+      },
+      "lealdade": {
+        "sucesso": 1,
+        "falha": 0
+      },
+      "chanceMissao": 0.15
+    },
+    {
+      "id": "ajudar",
+      "nome": "Ajudar com um problema",
+      "tempo": {
+        "valor": 3,
+        "unidade": "horas"
+      },
+      "teste": {
+        "atributo": "mente",
+        "pericia": "inspecionar",
+        "dificuldade": 11
+      },
+      "lealdade": {
+        "sucesso": 2,
+        "falha": 0
+      },
+      "chanceMissao": 0.4
+    },
+    {
+      "id": "negociar",
+      "nome": "Negociar um favor",
+      "tempo": {
+        "valor": 2,
+        "unidade": "horas"
+      },
+      "teste": {
+        "atributo": "emocao",
+        "pericia": "intuicao",
+        "dificuldade": 13
+      },
+      "lealdade": {
+        "sucesso": 0,
+        "falha": -1
+      },
+      "chanceMissao": 0.5
+    },
+    {
+      "id": "investigar",
+      "nome": "Investigar o passado",
+      "tempo": {
+        "valor": 1,
+        "unidade": "dias"
+      },
+      "teste": {
+        "atributo": "mente",
+        "pericia": "inspecionar",
+        "dificuldade": 13
+      },
+      "lealdade": {
+        "sucesso": 0,
+        "falha": -1
+      },
+      "chanceMissao": 0.6
+    },
+    {
+      "id": "conflito",
+      "nome": "Resolver conflito",
+      "tempo": {
+        "valor": 3,
+        "unidade": "horas"
+      },
+      "teste": {
+        "atributo": "emocao",
+        "pericia": "disciplina",
+        "dificuldade": 14
+      },
+      "lealdade": {
+        "sucesso": 2,
+        "falha": -2
+      },
+      "chanceMissao": 0.3
+    }
+  ],
+  "nomes": [
+    "Ayra",
+    "Bruno",
+    "Cássio",
+    "Dara",
+    "Elio",
+    "Fênix",
+    "Gael",
+    "Hana",
+    "Iris",
+    "Jonas",
+    "Kaia",
+    "Lúcio",
+    "Mira",
+    "Nilo",
+    "Orla",
+    "Pavel",
+    "Quinn",
+    "Rúbia",
+    "Sol",
+    "Tavo"
+  ]
+}

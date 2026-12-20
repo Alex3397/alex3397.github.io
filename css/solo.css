@@ -80,3 +80,12 @@
 .calabouco-sala.resolvida { background: #1f3d2c; }
 .calabouco-sala.atual { outline: 2px solid #f5c542; }
 .calabouco-sala.nevoa { opacity: .55; border-style: dashed; }
+
+.dt-abas { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.dt-aba.ativa { background: #e6cc8b; color: #1a1a1a; }
+.dt-lista { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 8px; }
+.dt-lista li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 8px; border: 1px solid #4a4a5a; border-radius: 8px; }
+.dt-lista progress { width: 100%; }
+.dt-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; align-items: center; }
+.dt-form .principal { grid-column: 1 / -1; }
+@media (max-width: 600px) { .dt-aba, .dt-lista button { min-height: 44px; } }

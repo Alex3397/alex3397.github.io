@@ -241,3 +241,6 @@ Ver `Lore/README.md`.
 - Fora do combate, o painel de defesa do solo e o resumo da ficha mostram as passivas e imunidades, e o bônus de defesa das passivas (protegido) entra no dano recebido.
 - Cada armadura tem `condicoesPassivas` (condições ativas durante todo o combate, ex.: protegido, regenerando) e `imunidades` (condições que ela impede). Editáveis na ficha e no catálogo do mestre; valem para jogador e NPCs com a peça equipada.
 - Criaturas paranormais: o campo `paranormal` (caixa na edição da ficha de criatura, `bestiario.js` valida) é lido pelo modo solo; antes do MONISTA-1 os geradores de encontro/criatura ignoram criaturas paranormais. Os robôs gigantes (níveis 4 e 8) foram removidos do bestiário, que hoje só tem criaturas paranormais; o gerador de criaturas também cria criaturas comuns (fera, réptil, ave, inseto, saqueador), usadas nos encontros antes do evento; falta cadastrá-las no bestiário se quiser fichas fixas.
+
+- [x] Downtime com catálogo JSON, ações livres, NPCs recrutados, interações, missões, projetos por etapas e complicações (painel em `solo.html`).
+- [ ] Unificar o antigo "Downtime jogável" dia a dia com o novo sistema e mover o painel na tela única de jogo.

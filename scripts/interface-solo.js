@@ -339,6 +339,19 @@
       await desenharChao();
     } });
   let painelMundo = null;
+  // O teste do downtime combina atributo e perícia da ficha do personagem; sem a perícia na ficha o módulo sorteia um d20.
+  const testarDowntime = (teste, dificuldade) => {
+    const fonte = fontes.get(estado.personagem?.fonte);
+    if (!fonte) return null;
+    try {
+      const resolucao = rolarComModificadores(fonte, { tipo: "Teste", atributo: teste.atributo, pericia: teste.pericia, dano: "", bonusDano: 0, cura: "", bonusCura: 0, ataque: true });
+      const texto = solo.textoTeste(resolucao, `${teste.pericia} + ${teste.atributo}`, dificuldade);
+      atualizar(solo.concluirRolagem(estado, resolucao));
+      return { sucesso: resolucao.teste.total >= dificuldade, texto };
+    } catch { return null; }
+  };
+  const painelDowntime = interfaceDowntime.criar({ raiz: $("dt-raiz"), aviso, baixar, obterSolo: () => estado, atualizarSolo: (novo) => atualizar(novo), ajustarRecurso: solo.ajustarRecurso,
+    testar: testarDowntime, passarHoras: (h) => painelMundo?.passarHoras(h), registrar: (texto) => atualizar(solo.registrar(estado, "descanso", texto)) });
 
   // Antes de o MONISTA-1 se criar não existem rituais; sem mundo criado, nada é bloqueado.
   const rituaisLiberados = () => !painelMundo || painelMundo.rituaisLiberados();
@@ -541,6 +554,7 @@
     painelCombate.desenhar();
     painelMapa.desenhar();
     painelCalabouco.desenhar();
+    painelDowntime.aoMudarPersonagem();
     desenharControle();
     carregarInterfaceInventario();
     sincronizarAssimilacao();
