@@ -73,14 +73,15 @@ const simulacaoCombate = (() => {
       } catch { /* mantém os valores cadastrados */ }
       if (detalhes.isDano === undefined && detalhes.isCura === undefined) continue;
       const config = dependencias.equipamentos.dadosRolagem(detalhes, "Ritual");
-      if (!config.temDano && !config.temCura) continue;
+      const condicao = condicaoDe(detalhes, detalhes.descricao);
+      if (!config.temDano && !config.temCura && !condicao) continue;
       const pericia = normalizar(detalhes.bonusPericia?.nome);
       acoes.push({ id: `poder:${acoes.length}`, tipo: "Habilidade", nome: poder.nome, pericia,
         atributo: nomeAtributo(detalhes.bonusAtributo?.nome), bonusTestePericia: inteiro(detalhes.bonusPericia?.bonus),
         bonusTesteAtributo: inteiro(detalhes.bonusAtributo?.bonus), dano: config.dano, bonusDano: config.bonusDano,
         cura: config.cura, bonusCura: config.bonusCura, ataque: config.temDano && nomesAtaque.includes(pericia), custo: detalhes.custo,
         descricao: detalhes.efeito || detalhes.descricao || "", alcanceTexto: detalhes.alcance ?? "",
-        duracao: inteiro(detalhes.duracaoRodadas), resistencia: resistenciaDe(detalhes.resistencia) });
+        duracao: inteiro(detalhes.duracaoRodadas), resistencia: resistenciaDe(detalhes.resistencia), condicao });
     }
     return acoes;
   }
@@ -102,6 +103,16 @@ const simulacaoCombate = (() => {
     return pericia === "luta" ? "Corpo a corpo" : "Médio";
   }
 
+  // Condição explícita (`condicao`) ou deduzida das palavras do efeito/descrição.
+  function condicaoDe(detalhes, texto) {
+    if (["lento", "imobilizado", "atordoado"].includes(detalhes?.condicao)) return detalhes.condicao;
+    const t = normalizar(`${detalhes?.efeito || ""} ${texto || ""}`);
+    if (/paralis|atordo/.test(t)) return "atordoado";
+    if (/prende|imobiliz|agarra/.test(t)) return "imobilizado";
+    if (/reduz o deslocamento|desacelera|\blent[oa]\b|metade do deslocamento/.test(t)) return "lento";
+    return "";
+  }
+
   function acoesCriatura(dados, p) {
     const acoes = [];
     (dados.habilidades || []).forEach((habilidade, indice) => {
@@ -110,14 +121,15 @@ const simulacaoCombate = (() => {
       if (d && (d.isDano !== undefined || d.isCura !== undefined)) {
         // Habilidade estruturada: dano, cura, alcance, duração e resistência vêm dos campos, sem ler o texto.
         const config = dependencias.equipamentos.dadosRolagem(d, "Ritual");
-        if (!config.temDano && !config.temCura) return;
+        const condicao = condicaoDe(d, texto);
+        if (!config.temDano && !config.temCura && !condicao) return;
         const pericia = normalizar(d.bonusPericia?.nome) || periciaDaDescricao(texto, p);
         acoes.push({ id: `habilidade:${indice}`, tipo: "Habilidade", nome: habilidade.nome, pericia: config.temDano ? pericia : "",
           atributo: config.temDano ? (nomeAtributo(d.bonusAtributo?.nome) || (p.criatura ? "fisico" : "")) : "",
           bonusTestePericia: inteiro(d.bonusPericia?.bonus), bonusTesteAtributo: inteiro(d.bonusAtributo?.bonus),
           dano: config.dano, bonusDano: config.bonusDano, cura: config.cura, bonusCura: config.bonusCura,
           ataque: config.temDano && /ataque/i.test(texto), descricao: texto, alcanceTexto: d.alcance ?? "",
-          duracao: inteiro(d.duracaoRodadas), resistencia: resistenciaDe(d.resistencia) });
+          duracao: inteiro(d.duracaoRodadas), resistencia: resistenciaDe(d.resistencia), condicao });
         return;
       }
       const dano = /(\d+)d(\d+)(?:\s*\+\s*(\d+))?/i.exec(texto);

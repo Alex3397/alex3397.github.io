@@ -153,3 +153,29 @@ test("efeito contínuo pode derrotar o alvo sem ação do jogador", () => {
   c = combate.finalizarTurno(c);
   assert.equal(combate.resultado(c), "vitoria");
 });
+
+const teia = { nome: "Teia", tipo: "Habilidade", alcanceTexto: 12, duracao: 2, condicao: "imobilizado", resistencia: { dificuldade: 12 } };
+
+test("condição falha na resistência: imobilizado não se move e expira ao fim dos turnos do alvo", () => {
+  let c = combate.iniciar({ jogador, inimigos: [{ ...goblin, iniciativa: 5 }] });
+  const falha = () => ({ total: 1, dificuldade: 12, sucesso: false });
+  const resiste = combate.usarAcao(c, "inimigo-1", teia, { efeitos: [] }, () => ({ total: 20, dificuldade: 12, sucesso: true }));
+  assert.equal(resiste.combatentes[1].condicoes, undefined);
+  c = combate.usarAcao(c, "inimigo-1", teia, { efeitos: [] }, falha);
+  assert.equal(combate.movimentoDe(c.combatentes[1]), 0);
+  c = combate.finalizarTurno(c);
+  assert.throws(() => combate.mover(c, 0, 0), /Movimento insuficiente: restam 0/);
+  c = combate.finalizarTurno(combate.finalizarTurno(c));
+  assert.equal(c.combatentes[1].condicoes[0].rodadas, 1);
+});
+
+test("lento reduz o movimento à metade e atordoado faz perder o turno", () => {
+  let c = combate.iniciar({ jogador, inimigos: [goblin] });
+  c = combate.usarAcao(c, "inimigo-1", { ...teia, condicao: "lento", resistencia: null, duracao: 1 }, { efeitos: [] });
+  assert.equal(combate.movimentoDe(c.combatentes[1]), 3);
+  let d = combate.iniciar({ jogador, inimigos: [goblin] });
+  d = combate.usarAcao(d, "inimigo-1", { ...teia, condicao: "atordoado", resistencia: null, duracao: 1 }, { efeitos: [] });
+  d = combate.finalizarTurno(d);
+  assert.equal(combate.atual(d).id, "jogador");
+  assert.match(d.historico.join(" "), /atordoado e perde o turno/);
+});

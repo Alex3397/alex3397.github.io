@@ -151,11 +151,11 @@ function criarCombateSolo({ obterEstado, atualizar, obterFonte, obterFontes, obt
     if (o) {
       b.classList.add(o.lado === "jogador" ? "combate-jogador" : o.lado === "aliado" ? "combate-aliado" : "combate-inimigo");
       b.textContent = o.lado === "jogador" ? "★" : o.id.split("-")[1];
-      const ativos = (o.efeitos || []).map((e) => `${e.nome} (${e.rodadas})`).join(", ");
+      const ativos = [...(o.efeitos || []).map((e) => `${e.nome} (${e.rodadas})`), ...(o.condicoes || []).map((k) => `${k.tipo} (${k.rodadas})`)].join(", ");
       b.setAttribute("aria-label", `${o.nome}, ${o.vida} de ${o.vidaMaxima} PV${ativos ? `, efeitos: ${ativos}` : ""}`);
       b.title = ativos ? `${o.nome} · ${ativos}` : o.nome;
     } else {
-      const alcancavel = minhaVez && combateSolo.distancia(jogador, { x, y }) <= jogador.movimento - c.movido;
+      const alcancavel = minhaVez && combateSolo.distancia(jogador, { x, y }) <= combateSolo.movimentoDe(jogador) - c.movido;
       if (alcancavel) b.classList.add("combate-alcance");
       b.setAttribute("aria-label", `Hexágono ${x + 1},${y + 1}${alcancavel ? ", ao alcance do movimento" : ""}`);
     }
@@ -178,7 +178,7 @@ function criarCombateSolo({ obterEstado, atualizar, obterFonte, obterFontes, obt
     $("combate-cancelar").disabled = false;
     if (!alvo) {
       const custo = combateSolo.distancia(jogador, pendente);
-      const restante = jogador.movimento - c.movido;
+      const restante = combateSolo.movimentoDe(jogador) - c.movido;
       info.textContent = `Mover ${custo} hexágono(s) (restam ${restante}).`;
       mover.disabled = custo < 1 || custo > restante;
       return;
@@ -230,7 +230,7 @@ function criarCombateSolo({ obterEstado, atualizar, obterFonte, obterFontes, obt
     if ([...seletor.options].some((o) => o.value === anterior && !o.disabled)) seletor.value = anterior;
     else seletor.value = (opcoes.find((o) => !o.disabled) || opcoes.at(-1)).value;
     $("combate-status").textContent = `Rodada ${c.rodada} · vez de ${eu.nome} · ${jogador.nome}: ${jogador.vida}/${jogador.vidaMaxima} PV`
-      + (minhaVez ? ` · movimento restante ${jogador.movimento - c.movido} · ${c.agiu ? "ação usada" : "ação disponível"}` : "");
+      + (minhaVez ? ` · movimento restante ${combateSolo.movimentoDe(jogador) - c.movido} · ${c.agiu ? "ação usada" : "ação disponível"}` : "");
     const grade = $("combate-grade");
     const linhas = [];
     for (let y = 0; y < combateSolo.altura; y++) {
