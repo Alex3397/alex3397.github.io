@@ -1,8 +1,8 @@
 // Lê equipamentos e inventário de uma ficha para o modo solo, usando as mesmas regras da ficha jogável.
 const equipamentoSolo = (() => {
   const dependencias = typeof module !== "undefined" && module.exports
-    ? { equipamentos: require("./equipamentos-ficha.js"), inventario: require("./inventario-ficha.js"), classes: require("./progressao-classes.js"), simulacao: require("./simulacao-combate.js") }
-    : { equipamentos: equipamentosFicha, inventario: inventarioFicha, classes: typeof progressaoClasses !== "undefined" ? progressaoClasses : null, simulacao: simulacaoCombate };
+    ? { equipamentos: require("./equipamentos-ficha.js"), inventario: require("./inventario-ficha.js"), classes: require("./progressao-classes.js"), simulacao: require("./simulacao-combate.js"), propriedades: require("./propriedades-equipamento.js") }
+    : { equipamentos: equipamentosFicha, inventario: inventarioFicha, classes: typeof progressaoClasses !== "undefined" ? progressaoClasses : null, simulacao: simulacaoCombate, propriedades: propriedadesEquipamento };
   const inteiro = (valor) => Math.max(0, Math.trunc(Number(valor)) || 0);
   const nomesSlots = { cabeca: "Cabeça", tronco: "Tronco", pernas: "Pernas" };
 
@@ -27,6 +27,21 @@ const equipamentoSolo = (() => {
       });
   }
 
+  // Peças de armadura equipadas e o efeito somado das suas características (Reforçada, Flexível, Resistente a fogo...).
+  function caracteristicasEquipadas(dados) {
+    const equipamentos = dados.equipamentos || {};
+    let selecao;
+    try { selecao = dependencias.equipamentos.selecaoArmadurasLegada(equipamentos); } catch { return dependencias.propriedades.efeitoArmadura([]); }
+    const lista = Object.values(selecao).filter((indice) => indice !== null && equipamentos.armaduras?.[indice]).flatMap((indice) => equipamentos.armaduras[indice].caracteristicas || []);
+    return dependencias.propriedades.efeitoArmadura(lista);
+  }
+
+  // Maior bônus de iniciativa entre as armas da ficha (Leve, Rápida).
+  function bonusIniciativa(fonte) {
+    if (fonte?.tipo === "Criatura") return 0;
+    return Math.max(0, ...(fonte?.dados?.equipamentos?.armas || []).map((arma) => dependencias.propriedades.efeitoArma(arma.propriedades).iniciativa));
+  }
+
   function armadura(dados, ativos = []) {
     const equipamentos = dados.equipamentos || {};
     const colete = dados.inventario?.rig;
@@ -45,8 +60,9 @@ const equipamentoSolo = (() => {
         reducaoDano: inteiro(equipamentos.armaduras[indice].reducaoDano ?? equipamentos.armaduras[indice].bonus) }));
     const coleteAtivo = colete?.equipado && colete.armaduraEmbutida ? { nome: colete.nome, reducaoDano: inteiro(colete.reducaoDano) } : null;
     const protecao = dependencias.equipamentos.temProtecao(selecao, colete);
-    const defesaBase = protecao ? resumo.reducaoDano : base;
-    return { protecao, pecas, colete: coleteAtivo, reducaoDano: resumo.reducaoDano, defesaBase, bonusAtivo, defesa: defesaBase + bonusAtivo };
+    const bonusCaracteristicas = protecao ? caracteristicasEquipadas(dados).reducao : 0;
+    const defesaBase = (protecao ? resumo.reducaoDano : base) + bonusCaracteristicas;
+    return { protecao, pecas, colete: coleteAtivo, reducaoDano: resumo.reducaoDano, bonusCaracteristicas, defesaBase, bonusAtivo, defesa: defesaBase + bonusAtivo };
   }
 
   // Condições passivas e imunidades das peças de armadura equipadas (campos `condicoesPassivas` e `imunidades`).
@@ -56,7 +72,8 @@ const equipamentoSolo = (() => {
     try { selecao = dependencias.equipamentos.selecaoArmadurasLegada(equipamentos); } catch { return { passivas: [], imunidades: [] }; }
     const pecas = Object.values(selecao).filter((indice) => indice !== null && equipamentos.armaduras?.[indice]).map((indice) => equipamentos.armaduras[indice]);
     const juntar = (campo) => [...new Set(pecas.flatMap((peca) => (Array.isArray(peca[campo]) ? peca[campo] : [])))];
-    return { passivas: juntar("condicoesPassivas"), imunidades: juntar("imunidades") };
+    const caracteristicas = caracteristicasEquipadas(dados);
+    return { passivas: [...new Set([...juntar("condicoesPassivas"), ...caracteristicas.passivas])], imunidades: [...new Set([...juntar("imunidades"), ...caracteristicas.imunidades])] };
   }
 
   function containers(dados, usados = {}) {
@@ -113,7 +130,7 @@ const equipamentoSolo = (() => {
           }
         }
       }
-      const bonus = acao.pericia ? inventario.bonusArmadura(acao.pericia, dados.equipamentos || {}, dados.inventario.rig) : 0;
+      const bonus = acao.pericia ? inventario.bonusArmadura(acao.pericia, dados.equipamentos || {}, dados.inventario.rig) + (caracteristicasEquipadas(dados).pericias[acao.pericia] || 0) : 0;
       return { fonte: { ...fonte, dados: { ...dados, dataLados } }, acao: { ...acao, bonusTestePericia: (Number(acao.bonusTestePericia) || 0) + bonus } };
     } catch {
       return { fonte, acao };
@@ -125,7 +142,7 @@ const equipamentoSolo = (() => {
     return dependencias.simulacao.resolver(ajustado.fonte, ajustado.acao, aleatorio);
   }
 
-  return { efeitosArmadura, armadura, carga, ajustar, resolver, containers, persistentes, acoes, custoPD };
+  return { efeitosArmadura, caracteristicasEquipadas, bonusIniciativa, armadura, carga, ajustar, resolver, containers, persistentes, acoes, custoPD };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = equipamentoSolo;

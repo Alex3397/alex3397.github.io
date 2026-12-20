@@ -13,7 +13,7 @@ function criarCombateSolo({ obterEstado, atualizar, obterFonte, obterFontes, obt
     return sim.resistir(fonte, acao.resistencia, undefined, comEquipamento ? (f, a, rng) => equipamentoSolo.resolver(f, a, rng) : undefined);
   };
   const aviso = (texto) => { $("combate-aviso").textContent = texto; avisoGeral(texto); };
-  const rolagemIniciativa = (fonte) => sim.resolver(fonte, { pericia: "aptidao", atributo: "emocao" }).teste?.total || 0;
+  const rolagemIniciativa = (fonte) => (sim.resolver(fonte, { pericia: "aptidao", atributo: "emocao" }).teste?.total || 0) + equipamentoSolo.bonusIniciativa(fonte);
   let pendente = null;
   let npcsEscolhidos = [];
   let escolhaManual = null;

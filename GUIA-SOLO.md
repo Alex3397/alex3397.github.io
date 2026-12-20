@@ -118,3 +118,53 @@ Sanidade é a Determinação (PD). O descanso recupera **PV e PD** (mínimo 1 de
 
 - Página `rpg/solo.html` com oráculo, diário e rastreadores.
 - Comportamento das criaturas para o combate sem mestre.
+
+## 12. Propriedades de arma e características de armadura
+
+Regras sugeridas para playtest, aplicadas pelo solo e pela cena de combate (`scripts/propriedades-equipamento.js`). Para mudar um valor, edite a tabela desse arquivo. Propriedades sem efeito numérico ficam por conta da narração.
+
+### Armas
+
+| Propriedade | Efeito |
+|---|---|
+| Leve | +1 na iniciativa. |
+| Pesada | −1 no teste e +2 de dano. |
+| Duas mãos | +2 de dano; ocupa as duas mãos. |
+| Versátil | +1 de dano (empunhadura ajustada à situação). |
+| Alcance | +1 casa de alcance. |
+| Arremesso | pode ser arremessada a até 3 casas; a arma cai no chão do alvo. |
+| Rápida | +2 na iniciativa. |
+| Precisa | +2 no teste de ataque. |
+| Brutal | +3 de dano e −1 no teste. |
+| Não letal | nunca reduz o alvo a menos de 1 PV. |
+| Quebra-armadura | ignora 2 pontos da armadura do alvo. |
+| Mágica | +1 no teste de ataque; conta como dano mágico. |
+| Canalizadora | +1 de dano; serve de foco para rituais. |
+| Área | atinge também quem está ao redor do alvo: o mestre/jogador rola o dano para cada um. |
+| Recarga | depois de atacar, gaste o próximo turno recarregando. |
+| Sokar | propriedade especial: aplique o efeito descrito na própria arma. |
+| Vampírica | cura o portador com a porcentagem do dano causado (`porcentagemRouboVida`). |
+
+Outras regras: o bônus de dano soma ao dano base (e dobra no crítico); o de teste soma ao teste de ataque; o de iniciativa usa o maior bônus entre as armas da ficha.
+
+### Armaduras
+
+| Característica | Efeito |
+|---|---|
+| Leve | peça leve: sem efeito extra além da categoria. |
+| Reforçada | +1 de redução de dano. |
+| Flexível | +1 em Acrobacia e Atletismo. |
+| Silenciosa | +1 em Furtividade. |
+| Camuflada | +1 em Furtividade. |
+| Oculta | +1 em Furtividade; não aparece à primeira vista. |
+| Impermeável | ignora chuva, lama e água: sem penalidades de clima molhado. |
+| Isolante | protege de choques e de temperaturas extremas por contato. |
+| Resistente a fogo | imune a em chamas. |
+| Resistente a frio | imune a lento. |
+| Resistente a veneno | imune a envenenado. |
+| Resistente a maldições | imune a amedrontado. |
+| Mágica | +1 de redução de dano. |
+| Absorvente | +1 de redução de dano. |
+| Regenerativa | regenera PV a cada turno (condição regenerando). |
+
+A grafia antiga "Resistência a frio" vale como "Resistente a frio". Só peças equipadas contam; bônus de redução entram na Defesa.

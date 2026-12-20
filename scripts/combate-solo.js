@@ -138,7 +138,9 @@ const combateSolo = (() => {
   }
   function alcanceEfetivo(eu, acao) {
     const a = alcance(acao);
-    return a !== null && a > 1 && temEfeito(eu, "alcance1") ? 1 : a;
+    if (a === null) return a;
+    if (a > 1 && temEfeito(eu, "alcance1")) return 1;
+    return a >= 1 ? Math.max(a, inteiro(acao.alcanceMin)) + inteiro(acao.alcanceExtra) : a;
   }
   function movimentoDe(eu) {
     const efeitos = efeitosDe(eu);
@@ -237,7 +239,7 @@ const combateSolo = (() => {
   // Aplica dano a um combatente (fase de chefe, derrota e estatísticas). A defesa só vale para golpes diretos.
   function causarDano(parcial, destinoId, valor, texto, defesa = true, bonusDefesa = 0) {
     const destino = parcial.combatentes.find((x) => x.id === destinoId);
-    const efetivo = Math.min(destino.vida, Math.max(0, valor - (defesa ? defesaDe(destino) + (temEfeito(destino, "ignoraDefesa") ? 0 : bonusDefesa) : 0)));
+    const efetivo = Math.min(destino.vida, Math.max(0, valor - (defesa ? Math.max(0, defesaDe(destino) + (temEfeito(destino, "ignoraDefesa") ? 0 : bonusDefesa)) : 0)));
     const campo = destino.lado === "inimigo" ? "danoCausado" : "danoSofrido";
     let estatisticas = { ...parcial.estatisticas, [campo]: parcial.estatisticas[campo] + efetivo };
     let combatentes = parcial.combatentes;
@@ -297,10 +299,12 @@ const combateSolo = (() => {
       const resistiu = efeito.tipo === "dano" && Boolean(teste?.sucesso);
       let aplicado;
       if (efeito.tipo === "dano") {
-        const valor = resistiu ? Math.floor(efeito.valor / 2) : efeito.valor;
         const abrigo = destino.id !== eu.id && obstaculoEm(c, destino.x, destino.y) === "cobertura" && !temEfeito(destino, "ignoraDefesa") ? bonusCobertura : 0;
-        const armaduraTotal = temEfeito(destino, "ignoraDefesa") ? 0 : defesaDe(destino) + abrigo;
-        aplicado = causarDano(parcial, destino.id, valor, (efetivo) => `${eu.nome} usa ${acao.nome}${resolucao.critico ? " (crítico)" : ""} em ${destino.nome}: ${valor} de dano${resistiu ? " (metade)" : ""}${armaduraTotal ? `, −${armaduraTotal} de armadura${abrigo ? " (cobertura)" : ""}` : ""} = ${efetivo} PV.${rotuloTeste}`, true, abrigo);
+        const perfura = inteiro(acao.perfura);
+        const armaduraTotal = temEfeito(destino, "ignoraDefesa") ? 0 : Math.max(0, defesaDe(destino) + abrigo - perfura);
+        const metade = resistiu ? Math.floor(efeito.valor / 2) : efeito.valor;
+        const valor = acao.naoLetal && destino.id !== eu.id ? Math.min(metade, Math.max(0, destino.vida - 1) + armaduraTotal) : metade;
+        aplicado = causarDano(parcial, destino.id, valor, (efetivo) => `${eu.nome} usa ${acao.nome}${resolucao.critico ? " (crítico)" : ""} em ${destino.nome}: ${valor} de dano${resistiu ? " (metade)" : ""}${acao.naoLetal ? " (não letal)" : ""}${perfura ? ` (ignora ${perfura} de armadura)` : ""}${armaduraTotal ? `, −${armaduraTotal} de armadura${abrigo ? " (cobertura)" : ""}` : ""} = ${efetivo} PV.${rotuloTeste}`, true, abrigo - perfura);
       } else {
         aplicado = curar(parcial, destino.id, efeito.valor, (curado) => `${eu.nome} usa ${acao.nome}: ${destino.nome} recupera ${curado} PV.`);
       }

@@ -1,8 +1,8 @@
 // Simula ações de combate a partir dos dados de fichas e criaturas, usando as mesmas regras de rolagem da ficha.
 const simulacaoCombate = (() => {
   const dependencias = typeof module !== "undefined" && module.exports
-    ? { ficha: require("./progressao-ficha.js"), equipamentos: require("./equipamentos-ficha.js"), classes: require("./progressao-classes.js"), pura: require("./rolagem-pura.js") }
-    : { ficha: progressaoFicha, equipamentos: equipamentosFicha, classes: typeof progressaoClasses !== "undefined" ? progressaoClasses : null, pura: rolagemPura };
+    ? { ficha: require("./progressao-ficha.js"), equipamentos: require("./equipamentos-ficha.js"), classes: require("./progressao-classes.js"), pura: require("./rolagem-pura.js"), propriedades: require("./propriedades-equipamento.js") }
+    : { ficha: progressaoFicha, equipamentos: equipamentosFicha, classes: typeof progressaoClasses !== "undefined" ? progressaoClasses : null, pura: rolagemPura, propriedades: propriedadesEquipamento };
   const normalizar = (texto) => String(texto || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
   const nomesAtaque = ["luta", "pontaria", "bruxaria"];
   const rotulos = { fisico: "Físico", mente: "Mente", emocao: "Emoção" };
@@ -56,9 +56,14 @@ const simulacaoCombate = (() => {
     for (const arma of dados.equipamentos?.armas || []) {
       const config = dependencias.equipamentos.dadosRolagem(arma, "Arma");
       const pericia = normalizar(arma.pericia);
+      const prop = dependencias.propriedades.efeitoArma(arma.propriedades);
       acoes.push({ id: `arma:${acoes.length}`, tipo: "Arma", nome: arma.nome, pericia: nomesAtaque.includes(pericia) ? pericia : "luta",
-        atributo: "fisico", dano: config.dano, bonusDano: config.bonusDano, cura: config.cura, bonusCura: config.bonusCura, ataque: true, descricao: [arma.categoria, ...(Array.isArray(arma.propriedades) ? arma.propriedades : [])].filter(Boolean).join(" · "),
+        atributo: "fisico", dano: config.dano, bonusDano: config.bonusDano + prop.dano, cura: config.cura, bonusCura: config.bonusCura, ataque: true,
+        bonusTestePericia: prop.teste, descricao: [arma.categoria, ...(Array.isArray(arma.propriedades) ? arma.propriedades : [])].filter(Boolean).join(" · "),
+        efeitosPropriedades: [...prop.aplicadas, ...prop.notas],
         alcanceTexto: arma.alcance ?? "", duracao: inteiro(arma.duracaoRodadas), resistencia: resistenciaDe(arma.resistencia),
+        ...(prop.alcanceExtra ? { alcanceExtra: prop.alcanceExtra } : {}), ...(prop.alcanceMin ? { alcanceMin: prop.alcanceMin } : {}),
+        ...(prop.perfura ? { perfura: prop.perfura } : {}), ...(prop.naoLetal ? { naoLetal: true } : {}),
         rouboVida: Array.isArray(arma.propriedades) && arma.propriedades.includes("Vampírica") ? Math.max(0, Math.min(100, inteiro(arma.porcentagemRouboVida))) : 0 });
     }
     const poderes = [...(dados.equipamentos?.rituais || []).map((detalhes) => ({ nome: detalhes.nome, detalhes })),

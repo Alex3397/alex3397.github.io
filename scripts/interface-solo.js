@@ -334,7 +334,7 @@
   function mostrarAcao() {
     const a = acoes[Number($("acao").value)];
     $("descricao-acao").textContent = a ? [a.pericia && `Perícia: ${a.pericia}`, a.atributo && `Atributo: ${a.atributo}`,
-      a.dano && `Dano: ${a.dano}${a.bonusDano ? ` +${a.bonusDano}` : ""}`, a.cura && `Cura: ${a.cura}`, a.descricao].filter(Boolean).join(" · ") : "";
+      a.dano && `Dano: ${a.dano}${a.bonusDano ? ` +${a.bonusDano}` : ""}`, a.cura && `Cura: ${a.cura}`, a.descricao, ...(a.efeitosPropriedades || [])].filter(Boolean).join(" · ") : "";
   }
 
   // Defesa final: armadura + bônus de condições passivas da armadura (ex.: protegido).
