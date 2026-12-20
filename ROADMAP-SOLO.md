@@ -87,6 +87,7 @@ Estado hoje (levantado nos scripts): o solo já usa `armazenamento-fichas`, `pro
 ### F. Criaturas e combate
 - [ ] Bestiário: criaturas completas de `rpg/bestiario/criaturas.json` (`bestiario.js`): atributos, perícias, ataques, habilidades, resistências, imagem e nível; encontros, NHPs e servos usam a ficha inteira, não só nome e nível.
 - [ ] Ficha de criatura e edição (`criatura-ficha.js`, `criatura-editar.html`, `criatura.html`): criar ou ajustar uma criatura durante o jogo (mutação, culto e marca dos geradores) e salvar no bestiário.
+- [ ] Criaturas chefes: alterar o bestiário (`rpg/bestiario/criaturas.json`, `bestiario.js`, `criatura-ficha.js`, `criatura-editar.html`, `criatura.html`) para que, ao criar ou editar uma criatura, haja uma marcação que diga se ela pode ser chefe ou não. Os geradores de criatura e encontro só escolhem chefes entre as criaturas marcadas, e o solo usa a marcação para gerar encontros de chefe. Criaturas já existentes ficam como não chefe até serem marcadas. Regras de poder, fases e recompensas do chefe ainda serão definidas; não inventar canon da Lore.
 - [ ] Combate: usar `cena-combate.js` (cena versão 2, até 50 participantes, `avancar`, `aplicar`), `interface-cena-combate.js` e `simulacao-combate.js` (`listarAcoes`, `resolver`) com iniciativa, turnos, ações, dano e condições; criaturas agem pelas tabelas de comportamento do solo; o resultado volta para a ficha, o inventário e o diário.
 - [ ] Cenários de combate: imagens de `rpg/imagens/cenarios` (`localizacoes.js`) como fundo, e cena salva em `rpg/cenas/`.
 
@@ -150,6 +151,7 @@ Meta: uma sessão completa, do início ao fim, sem papel nem ferramentas externa
 - [ ] Exportar a história jogada (diário completo) em Markdown ou JSON.
 - [ ] Fim de sessão: resumo, ganho de progressão e descanso.
 - [ ] Interface para celular, para jogar em qualquer lugar.
+- [ ] Interface própria de jogo para o modo solo: uma interface dedicada ao jogo, em vez dos painéis de ferramentas atuais. O desenho ainda não foi pensado, então nada está definido (layout, fluxo e estilo); a ideia será desenvolvida antes de implementar, reaproveitando os scripts existentes.
 - [ ] Playtest de uma campanha completa só pelo site.
 
 ## Fase 6 – Polimento
