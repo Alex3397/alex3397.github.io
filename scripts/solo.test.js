@@ -410,3 +410,24 @@ test("arma Vampírica cura o portador com a porcentagem do dano causado, limitad
   assert.equal(solo.rouboDeVida(base, { nome: "Espada", rouboVida: 0 }, 15), base);
   assert.equal(solo.rouboDeVida(base, { nome: "Espada", rouboVida: 10 }, 9).personagem.vida, 5);
 });
+
+test("interpretarDuracao lê textos de habilidades e rituais", () => {
+  const d = (t) => solo.interpretarDuracao(t);
+  assert.equal(d("Instantâneo").tipo, "instantanea");
+  assert.deepEqual([d("A cena").tipo, d("Até o fim da cena").terminaComCena], ["cena", true]);
+  assert.deepEqual([d("Até 3 rodadas").rodadas, d("Próximo turno").tipo], [3, "turno"]);
+  assert.equal(d("Próximo combate").tipo, "combate");
+  assert.equal(d("Enquanto o ritual estiver ativo").terminaComCena, false);
+  assert.equal(d("").tipo, "indefinida");
+});
+
+test("efeitos mantidos por uma cena terminam no fim da cena; os demais ficam", () => {
+  let e = solo.novoEstado();
+  e = solo.alternarAtivo(e, "Escudo", "A cena");
+  e = solo.alternarAtivo(e, "Pele", "Indefinida");
+  e = solo.encerrarCena(e, true);
+  assert.deepEqual(e.ativos, ["Pele"]);
+  assert.match(e.entradas.at(-1).texto, /Efeitos encerrados com a cena: Escudo/);
+  e = solo.alternarAtivo(e, "Pele");
+  assert.deepEqual(e.duracoes, {});
+});

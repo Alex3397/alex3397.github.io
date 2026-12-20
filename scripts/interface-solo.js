@@ -378,8 +378,11 @@
       const caixa = document.createElement("input");
       caixa.type = "checkbox";
       caixa.checked = (estado.ativos || []).includes(p.nome);
-      caixa.addEventListener("change", () => atualizar(solo.alternarAtivo(estado, p.nome)));
-      rotulo.append(caixa, ` ${p.nome}${p.bonusArmadura ? ` (+${p.bonusArmadura} de armadura)` : ""}`);
+      caixa.addEventListener("change", () => atualizar(solo.alternarAtivo(estado, p.nome, p.duracao)));
+      const duracao = solo.interpretarDuracao(p.duracao);
+      const notas = [p.bonusArmadura && `+${p.bonusArmadura} de armadura`, duracao.terminaComCena && "termina com a cena",
+        p.resistencia && `resistência ${p.resistencia.pericia || p.resistencia.atributo || p.resistencia.teste || ""} ${p.resistencia.dificuldade}`.replace(/\s+/g, " ")].filter(Boolean);
+      rotulo.append(caixa, ` ${p.nome}${notas.length ? ` (${notas.join("; ")})` : ""}`);
       return rotulo;
     }));
   }

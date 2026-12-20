@@ -52,6 +52,20 @@ const solo = (() => {
     return { tabela: tabela.id, nome: tabela.nome, resultados: [resultado], texto: resultado.texto };
   }
 
+  // Lê a duração em texto de habilidades e rituais. Só "cena", "combate", "turno" e "rodadas" terminam com a cena; o resto vale até o descanso ou o jogador desligar.
+  function interpretarDuracao(texto) {
+    const t = String(texto || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    const rodadas = t.match(/(\d+)\s*(rodada|turno)/);
+    if (/permanente/.test(t)) return { tipo: "permanente", rodadas: 0, terminaComCena: false };
+    if (/instantane/.test(t) && !rodadas) return { tipo: "instantanea", rodadas: 0, terminaComCena: false };
+    if (/enquanto|indefinid/.test(t)) return { tipo: "indefinida", rodadas: 0, terminaComCena: false };
+    if (/combate/.test(t)) return { tipo: "combate", rodadas: 0, terminaComCena: true };
+    if (/cena/.test(t)) return { tipo: "cena", rodadas: 0, terminaComCena: true };
+    if (rodadas) return { tipo: "rodadas", rodadas: Number(rodadas[1]), terminaComCena: true };
+    if (/turno/.test(t)) return { tipo: "turno", rodadas: 1, terminaComCena: true };
+    return { tipo: "indefinida", rodadas: 0, terminaComCena: false };
+  }
+
   function novoEstado() {
     return { versao: 1, caos: 5, cena: 1, titulo: "", objetivo: "", entradas: [], fios: [], npcs: [], locais: [] };
   }
@@ -73,6 +87,8 @@ const solo = (() => {
       || !personagemValido(estado.personagem)
       || (estado.ativos !== undefined && (!Array.isArray(estado.ativos) || estado.ativos.length > maxLista
         || estado.ativos.some((n) => typeof n !== "string")))
+      || (estado.duracoes !== undefined && (!estado.duracoes || typeof estado.duracoes !== "object" || Array.isArray(estado.duracoes)
+        || Object.values(estado.duracoes).some((d) => typeof d !== "string" || d.length > 80)))
       || (estado.cenario !== undefined && (typeof estado.cenario !== "string" || estado.cenario.length > 180 || /[\\/\x00-\x1f\x7f]/.test(estado.cenario)))
       || (estado.local !== undefined && (typeof estado.local !== "string" || estado.local.length > 120))
       || (estado.chaoLocal !== undefined && (!estado.chaoLocal || typeof estado.chaoLocal !== "object" || Array.isArray(estado.chaoLocal)
@@ -117,7 +133,13 @@ const solo = (() => {
     validar(estado);
     const caos = limitarCaos(estado.caos + (manteveControle ? -1 : 1));
     const registro = registrar(estado, "fim", `Fim da cena ${estado.cena}. Controle ${manteveControle ? "mantido" : "perdido"}; Fator de Caos ${caos}.`);
-    return { ...registro, caos, cena: estado.cena + 1 };
+    const ativos = estado.ativos || [];
+    const duracoes = estado.duracoes || {};
+    const acabam = ativos.filter((n) => interpretarDuracao(duracoes[n]).terminaComCena);
+    if (!acabam.length) return { ...registro, caos, cena: estado.cena + 1 };
+    const restantes = ativos.filter((n) => !acabam.includes(n));
+    const aviso = registrar({ ...registro, caos, cena: estado.cena + 1, ativos: restantes, duracoes: Object.fromEntries(restantes.filter((n) => duracoes[n]).map((n) => [n, duracoes[n]])) }, "fim", `Efeitos encerrados com a cena: ${acabam.join(", ")}.`);
+    return aviso;
   }
 
   // Fim de cena seguido do teste de caos da cena nova; cena alterada ou interrompida pede um evento (rolado em `eventos`, se houver a tabela).
@@ -286,7 +308,7 @@ const solo = (() => {
     if (teste) partes.push(`d10 ${teste.d10} contra Fator ${estado.caos}: ${interrompido ? "interrompido, recuperou só metade; narre o evento (tabela de eventos)" : teste.tipo === "alterada" ? "sem interrupção; o local mudou, ajuste a cena" : "sem interrupção"}`);
     if (encerrados) partes.push(`${encerrados} efeito(s) mantido(s) encerrado(s)`);
     partes.push(`tempo total: ${Math.floor(horas / 24)} dia(s) e ${horas % 24} h`);
-    const novo = comPersonagem({ ...estado, horas, ativos: regra.encerraAtivos ? [] : estado.ativos }, { vida: p.vida + ganhoVida, determinacao: p.determinacao + ganhoDeterminacao });
+    const novo = comPersonagem({ ...estado, horas, ativos: regra.encerraAtivos ? [] : estado.ativos, ...(regra.encerraAtivos && estado.duracoes ? { duracoes: {} } : {}) }, { vida: p.vida + ganhoVida, determinacao: p.determinacao + ganhoDeterminacao });
     return { estado: registrar(novo, "descanso", partes.join(" · ")), interrompido, ganhoVida, ganhoDeterminacao };
   }
 
@@ -379,10 +401,13 @@ const solo = (() => {
     return registrar(gasto, "acao", `Furtividade guardada usada (+${resolucao.bonusFurtivo}): ${resolucao.furtivos.map((d) => `d${d.lados} = ${d.valor}`).join(", ")}.`);
   }
 
-  function alternarAtivo(estado, nome) {
+  function alternarAtivo(estado, nome, duracao = "") {
     validar(estado);
     const ativos = estado.ativos || [];
-    return { ...estado, ativos: ativos.includes(nome) ? ativos.filter((n) => n !== nome) : [...ativos, nome].slice(-maxLista) };
+    const duracoes = { ...(estado.duracoes || {}) };
+    if (ativos.includes(nome)) { delete duracoes[nome]; return { ...estado, ativos: ativos.filter((n) => n !== nome), duracoes }; }
+    if (duracao) duracoes[nome] = String(duracao).slice(0, 80);
+    return { ...estado, ativos: [...ativos, nome].slice(-maxLista), duracoes };
   }
 
   function usarItem(estado, nome, disponivel) {
@@ -428,7 +453,7 @@ const solo = (() => {
     return linhas.join("\n");
   }
 
-  return { chave, resumoPersonagem, definirPersonagem, receberDano, receberCura, gastarDeterminacao, perderDeterminacao, dificuldadeControle: 14, semControle, recuperarControle, alternarAtivo, definirAjuste, guardarFurtividade, descartarFurtividade, modificadoresRolagem, concluirRolagem, rouboDeVida, definirLocal, visivelNoLocal, marcarChao, resumoSessao, definirCenario, descansos, descansar, usarItem, ajustarRecurso, definirAssimilacoes, aplicarNaFicha, descontarUsados, ativosDaFicha, textoTeste, chances, oraculo, testarCaos, rolarTabela, novoEstado, validar, registrar,
+  return { chave, resumoPersonagem, definirPersonagem, receberDano, receberCura, gastarDeterminacao, perderDeterminacao, dificuldadeControle: 14, semControle, recuperarControle, alternarAtivo, interpretarDuracao, definirAjuste, guardarFurtividade, descartarFurtividade, modificadoresRolagem, concluirRolagem, rouboDeVida, definirLocal, visivelNoLocal, marcarChao, resumoSessao, definirCenario, descansos, descansar, usarItem, ajustarRecurso, definirAssimilacoes, aplicarNaFicha, descontarUsados, ativosDaFicha, textoTeste, chances, oraculo, testarCaos, rolarTabela, novoEstado, validar, registrar,
     adicionarItem, removerItem, encerrarCena, proximaCena, paraMarkdown };
 })();
 

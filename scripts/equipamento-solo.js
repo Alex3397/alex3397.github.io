@@ -23,7 +23,7 @@ const equipamentoSolo = (() => {
         try {
           detalhes = dependencias.classes?.habilidade(p.nome, id.classe || "", id.subclasse || "", nivel, { ...p.detalhes }) || detalhes;
         } catch { /* mantém os valores cadastrados */ }
-        return { nome: p.nome, bonusArmadura: inteiro(detalhes.bonusArmadura) };
+        return { nome: p.nome, bonusArmadura: inteiro(detalhes.bonusArmadura), duracao: typeof detalhes.duracao === "string" ? detalhes.duracao : "", resistencia: detalhes.resistencia?.dificuldade > 0 ? detalhes.resistencia : null };
       });
   }
 
