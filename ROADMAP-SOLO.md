@@ -44,22 +44,60 @@ Geradores combinam tabelas para criar conteúdo pronto; cada um deve ter versão
 - [ ] Mapa do calabouço: marcar salas visitadas e exportar a imagem.
 
 ## Fase 3.6 – Integração total com os sistemas da ficha e do repositório
-Objetivo: o modo solo deve usar a lógica que já existe nos scripts da ficha e nas demais páginas, sem reimplementar regras. Antes de cada item, inventariar o script correspondente e reaproveitar a função existente (ou extraí-la para um módulo comum usado pela ficha e pelo solo).
-- [ ] Inventário de integração: tabela (neste arquivo ou em `rpg/solo/INTEGRACAO.md`) com cada funcionalidade da ficha e das páginas do repositório, o script responsável, o estado no solo (feito, parcial, falta) e o teste que a cobre. A fase só termina com tudo "feito" ou com o motivo registrado.
-- [ ] Criação de personagem pelo solo: usar o assistente de criação da ficha (`assistente-ficha*.js`, `fundo-ficha.js`, `retrato-ficha.js`, `metadados-ficha.js`) e abrir direto a ficha jogável; escolher, importar e sincronizar fichas (`armazenamento-fichas.js`, `repositorio-fichas.js`, `sincronizacao-fichas.js`, `importacao-github.js`).
-- [ ] Ficha jogável dentro do solo: atributos, perícias, PV, PD, sanidade, defesa, deslocamento, condições e progressão de nível/classe (`progressao-ficha.js`, `progressao-classes.js`, `visualizacao-progressao.js`) usando as mesmas fórmulas da ficha; qualquer alteração no solo reflete na ficha e vice-versa.
-- [ ] Assimilação: usar o sistema da ficha (`assimilacoes-ficha.js`, `assimilacoes-catalogo.js`, `rpg/assimilacoes/`), incluindo o gatilho de chegar a 5% de sanidade, as manifestações e as evoluções; registrar o gatilho e o resultado no diário, e ligar com a tabela `assimilacao-gatilhos`.
-- [ ] Habilidades, rituais e classes: usar `habilidades-ficha.js` e a progressão para listar o que o personagem tem em cada nível, com custo, alcance, duração e efeitos aplicados automaticamente.
-- [ ] Equipamentos e inventário: usar `equipamentos-ficha.js`, `inventario-ficha.js`, `interface-inventario.js` e `chao-ficha.js` (carga, volume, mochilas, rigs, itens no chão, equipar/guardar), incluindo `furtividade-guardados.js`; o loot dos geradores entra no inventário real da ficha.
-- [ ] Catálogo completo: todo item, arma, armadura, ritual, mochila, rig e habilidade de `rpg/equipamentos/` disponível ao solo (loja, loot, recompensas), sempre lido do catálogo do repositório (`catalogo-mestre.js`) para novas entradas aparecerem sem mexer no solo.
-- [ ] Criaturas: usar o bestiário (`bestiario.js`, `criatura-ficha.js`, `criatura-rolagem.js`, `rpg/bestiario/`) para encontros, NHPs e servos, com fichas completas, ataques, resistências e rolagens; criar e editar criaturas pelo solo (`criatura-editar.html`).
-- [ ] Combate: usar `cena-combate.js`, `interface-cena-combate.js` e `simulacao-combate.js` para iniciativa, turnos, ações, dano e condições, com as criaturas controladas pelas tabelas de comportamento do solo; resultado volta para a ficha e para o diário.
-- [ ] Mundo: usar `localizacoes.js`, `rpg/cenas/`, `rpg/npcs/` e `rpg/personagens/` para locais, cenas, NPCs e personagens do jogador; o que for gerado (localidades, NPCs, ruínas) pode ser salvo ali e reutilizado.
-- [ ] Dados: usar o dado 3D e as rolagens da ficha (`dado.js`, `dado-3d.js`, `rolagem-dados.js`, `ajuste-dados.js`) em todo teste do solo, com os mesmos modificadores, vantagem e arredondamentos.
-- [ ] Regras e ajuda: consultar `rpg/regras/` e `ajuda-caracteristicas.js` e `simbolos-popups.js` dentro do solo (descrição ao tocar num termo), sem duplicar texto.
-- [ ] Offline, tela cheia e voltar: `offline.js`, `tela-cheia.js`, `voltar.js` e o service worker cobrindo todos os arquivos usados pelo solo.
-- [ ] Testes de integração: cenários que percorrem criação → ficha jogável → ação/ritual → combate com criatura do bestiário → loot do catálogo → gatilho de assimilação aos 5% de sanidade → descanso, confirmando que ficha, diário e inventário continuam coerentes.
-- [ ] Regra de manutenção: toda funcionalidade nova da ficha ou do repositório entra no inventário de integração e ganha item aqui antes de ser dada como pronta.
+Objetivo: o modo solo deve usar a lógica que já existe nos scripts da ficha e nas demais páginas, sem reimplementar regras. Fontes de verdade das regras: `rpg/regras/` (criação de ficha, cálculos da ficha, dano/combate/testes, progressão de nível e de classe/subclasse). Regra de implementação: onde a lógica hoje está presa ao DOM da ficha (`rolagem-dados.js`, `assimilacoes-ficha.js`, `habilidades-ficha.js`, `interface-inventario.js`), extrair a parte pura para um módulo comum, usado pela ficha e pelo solo, com testes; nunca copiar a regra.
+
+Estado hoje (levantado nos scripts): o solo já usa `armazenamento-fichas`, `progressao-ficha`, `progressao-classes` (bônus de habilidades persistentes), `equipamentos-ficha`, `inventario-ficha` (peso, volume, armadura) e `simulacao-combate`. Ainda não usa: assimilação, aura, críticos/vantagem/dados guardados, furtividade guardada, chão, criação de ficha, sincronização, bestiário completo, cena de combate, localizações e ajuda.
+
+### A. Inventário e controle
+- [ ] Inventário de integração em `rpg/solo/INTEGRACAO.md`: cada funcionalidade da ficha e das páginas, o script/arquivo responsável, o estado no solo (feito, parcial, falta, não se aplica com motivo) e o teste que a cobre. A fase só termina com tudo "feito" ou "não se aplica" justificado.
+- [ ] Teste de cobertura: lista as funções exportadas dos módulos puros (`module.exports`) e falha se alguma não estiver no inventário ou não for usada pelo solo.
+- [ ] Regra de manutenção: toda funcionalidade nova da ficha ou do repositório entra no inventário antes de ser dada como pronta.
+
+### B. Personagem
+- [ ] Criação: abrir o assistente de criação (`assistente-ficha.js` e `assistente-ficha-dados.js`: início, identidade, atributos, perícias, habilidades, armas e rituais, revisão, sorteios) a partir do solo e voltar direto para jogar; ou criar/importar na `menu-ficha.html` (`menu-ficha.js`).
+- [ ] Identidade visual da ficha: retrato, fundo, metadados, moldura de símbolos e popups de símbolos (`retrato-ficha.js`, `fundo-ficha.js`, `metadados-ficha.js`, `moldura-simbolos.js`, `simbolos-popups.js`) no cartão do personagem do solo.
+- [ ] Armazenamento e sincronização: fichas locais, backups, geração, importar/exportar, importar do repositório e sincronizar com o GitHub (`armazenamento-fichas.js`, `repositorio-fichas.js`, `importacao-github.js`, `sincronizacao-fichas.js`, `marcador-github.js`, `interface-sincronizacao.js`); alterações feitas no solo precisam passar pelo mesmo caminho de salvar/conflito da ficha.
+- [ ] NPCs e modo mestre da ficha: NPCs de `rpg/npcs/` com valores ocultos/revelados (`ficha-npc-valores-ocultos`), usados como aliados e rivais no solo.
+- [ ] Ficha jogável: atributos, perícias, passo dos dados, PV, PD (sanidade/determinação), defesa, deslocamento, aura e estados de vida e sanidade (`progressao-ficha.js`: `estadoRecurso`, `estadoSanidade`, `intensidadeAura`, `calcularRecursos`, `aplicarEfeitoRecurso`), com as mesmas fórmulas e mensagens.
+- [ ] Progressão: subir/diminuir nível, redistribuir pontos, backups de progressão e visualização por classe e subclasse (`progressao-ficha.js`, `progressao-classes.js`, `visualizacao-progressao.js`, `rpg/progressao/`); o solo oferece subir de nível por marcos da campanha.
+- [ ] Lacuna conhecida: classes sem arquivo em `rpg/progressao/` (aparecem como 404 no console: atirador, lutador, ocultista, elementalista, ojubo, bardo, iyawo, engenheiro) precisam de dados ou de um aviso claro, para o solo não ignorar a progressão delas.
+
+### C. Assimilação
+- [ ] Gatilho: usar `assimilacoes-ficha.js` (`limiarAtingido`: cruzar de mais de 5% para no máximo 5% da Determinação restante) sempre que a PD cair no solo, por qualquer causa (ritual, dano de sanidade, evento, tabela), respeitando NPC com valores ocultos.
+- [ ] Teste de Assimilação: rolar com a mesma regra (`rolarTeste`, `classificarDado`, `quantidadeDados`; baixa gera Inoportuna, média Evolutiva, alta Adaptativa), montar a pilha às cegas (`montarPilha`, metade dos dados, nunca todas) e escolher as cartas, com a interface de cartas da ficha reaproveitada.
+- [ ] Cartas e níveis: catálogo e arte (`assimilacoes-catalogo.js`, `assimilacoes-arte.js`, `rpg/assimilacoes/`), adicionar, remover e subir nível; aplicar `efeitos` (bônus em perícias, dados e Vida) e `condicionais` (cartas ativadas na rolagem) em todos os testes do solo.
+- [ ] Narrativa: registrar gatilho, cartas e efeitos no diário; ligar com a tabela `assimilacao-gatilhos` e com os gatilhos de Assimilação da Lore; pedir teste manual quando o oráculo ou um evento mandar.
+
+### D. Rolagens
+- [ ] Mesmas regras de rolagem da ficha em toda ação do solo: quantidade e passo de dados por perícia, vantagem/desvantagem (`ajuste-dados.js`, limite de remoção), críticos que dobram dano (`calcularRolagem`, `identificarCriticos`, `calcularDano`), dano e cura de vida e de sanidade, dano de longo prazo, resistência/dificuldade e efeito de habilidade (`calcularEfeitoHabilidade`).
+- [ ] Dados guardados e Furtividade guardada (`furtividade-guardados.js`, limite de 6): guardar, gastar e somar o bônus furtivo nos ataques.
+- [ ] Dado 3D e animação (`dado-3d.js`, `dado.js`, `rolagem-dados.js`, `criatura-rolagem.js`) em todo teste, com opção de desligar para jogar rápido; resultado e detalhes vão para o diário.
+- [ ] Extrair de `rolagem-dados.js` (1.216 linhas, preso ao DOM) um módulo puro de rolagem usado pela ficha, pelo solo, pela cena de combate e pela criatura.
+
+### E. Habilidades, rituais e equipamentos
+- [ ] Habilidades: listar por classe e nível, custo (`custoBase`, `cobrarDeterminacao`), ativas e persistentes (`estaAtiva`, `listarAtivas`, `custoPersistente`), bônus de armadura (`bonusArmaduraAtivas`), detalhes e efeito por nível (`habilidades-ficha.js`, `progressao-classes.js`).
+- [ ] Rituais: custo em PD, resistência, dano/cura em dados, bônus de armadura de rituais mantidos (`rituaisAtivos`, `bonusArmaduraRituais`), manter e encerrar ritual, com falha por PD insuficiente (mesma mensagem da ficha).
+- [ ] Armas, armaduras, colete, mochila e bolsos: equipar, guardar, trocar, mover e girar itens na grade, limites de contêiner e carga (`inventario-ficha.js`, `equipamentos-ficha.js`, `interface-inventario.js`), penalidades de peso, volume e armadura pesada e bônus de armadura leve.
+- [ ] Chão e saque: itens soltos do chão (`chao-ficha.js`, `rpg/Chão/itens.json`) com `receberDoChao`, `equiparDoChao`, `visivelNoChao`; o loot dos geradores cai no chão ou entra no inventário real, nunca só no diário.
+- [ ] Catálogo completo: todo item, arma, armadura, ritual, habilidade, mochila e rig de `rpg/equipamentos/` disponível no solo (loja, loot, recompensas) via `catalogo-mestre.js`/`equipamentos-ficha.js` (`carregarCatalogo`), incluindo categorias, empilháveis, propriedades, penalidades e duração; o `loot-catalogo.json` deve sair do mesmo catálogo e ter teste de que está em dia (já existe).
+- [ ] Catálogo do mestre: criar, editar e remover entradas pela `catalogo-mestre.html` e ver o efeito imediato no solo; o `README.md` de `rpg/equipamentos/` descreve o formato.
+
+### F. Criaturas e combate
+- [ ] Bestiário: criaturas completas de `rpg/bestiario/criaturas.json` (`bestiario.js`): atributos, perícias, ataques, habilidades, resistências, imagem e nível; encontros, NHPs e servos usam a ficha inteira, não só nome e nível.
+- [ ] Ficha de criatura e edição (`criatura-ficha.js`, `criatura-editar.html`, `criatura.html`): criar ou ajustar uma criatura durante o jogo (mutação, culto e marca dos geradores) e salvar no bestiário.
+- [ ] Combate: usar `cena-combate.js` (cena versão 2, até 50 participantes, `avancar`, `aplicar`), `interface-cena-combate.js` e `simulacao-combate.js` (`listarAcoes`, `resolver`) com iniciativa, turnos, ações, dano e condições; criaturas agem pelas tabelas de comportamento do solo; o resultado volta para a ficha, o inventário e o diário.
+- [ ] Cenários de combate: imagens de `rpg/imagens/cenarios` (`localizacoes.js`) como fundo, e cena salva em `rpg/cenas/`.
+
+### G. Mundo, regras e plataforma
+- [ ] Localizações: `localizacoes.html`/`localizacoes.js` para escolher o cenário da cena; locais, ruínas e localidades gerados podem ser salvos e reutilizados.
+- [ ] Regras e ajuda: abrir `rpg/regras/*.md` e as descrições de perícias e atributos (`ajuda-caracteristicas.js`) dentro do solo ao tocar num termo, sem duplicar texto.
+- [ ] Plataforma: `offline.js`, `tela-cheia.js`, `voltar.js` e o service worker cobrindo todos os arquivos que o solo passar a usar (scripts, JSON, imagens e progressões).
+- [ ] Acessibilidade e celular: as interfaces reaproveitadas da ficha (assimilação, inventário, combate) funcionam por toque e teclado na tela do solo.
+
+### H. Testes de integração
+- [ ] Cenário completo: criação → ficha jogável → ação e ritual → combate com criatura do bestiário → crítico → loot do catálogo no chão → equipar → PD cai a 5% → teste de Assimilação e carta → descanso, confirmando que ficha, diário, inventário e PD continuam coerentes.
+- [ ] Teste de paridade: a mesma rolagem (mesma semente) na ficha e no solo dá o mesmo resultado, para atributos, perícias, ataques, rituais, habilidades e armaduras.
+- [ ] Playtest guiado cobrindo cada linha do inventário de integração e registro das lacunas encontradas.
 
 ## Fase 4 – Campanha
 - [ ] Persistência de campanha: mundo, NPCs, ficha e progressão.
