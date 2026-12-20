@@ -1,0 +1,18 @@
+{
+  "id": "ganchos",
+  "nome": "Ganchos de aventura",
+  "uso": "Role para começar uma campanha solo ou quando o personagem ficar sem objetivo. Os três primeiros vêm de Lore/AbyaYala.md.",
+  "dado": "d10",
+  "entradas": [
+    "O Jardim Rachado: um NHP germinal “plantou” sua consciência em várias zonas; negocie ou elimine suas flores-filhas.",
+    "O Sol Queimado: uma nave da União caiu na selva vermelha com um mecha experimental; quem chega primeiro?",
+    "Semeadores de Ruptura: um grupo rebelde quer usar o planeta como superarma ecológica; defenda o equilíbrio ou use a força da Ayu-Madre.",
+    "Uma criatura paranormal ataca uma comunidade e alguém sabe de qual NHP ela vem.",
+    "Mensagens de um transmissor morto indicam um local onde ainda há sobreviventes.",
+    "Um cofre ou estação recuperada precisa ser explorada antes da UNICOM.",
+    "Uma mutação inoportuna precisa ser tratada com o fungo, mas ele está rareando.",
+    "Um administrador desapareceu e sua PNH pede ajuda.",
+    "Uma disputa entre os Barônios da Malha Verde e a Voz da Terra Que Canta pode virar guerra.",
+    "O personagem recebe um chamado do mundo dos sonhos para encontrar alguém."
+  ]
+}

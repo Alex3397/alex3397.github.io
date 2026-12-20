@@ -92,8 +92,11 @@ Estas ideias seguem a Lore; adapte livremente.
 - Uma cena por sessão já conta; jogue em pequenos trechos.
 - Escrever dá peso ao mundo; registre sempre.
 
-## 9. Próximos passos
+## 9. Tabelas aleatórias
 
-- Tabelas aleatórias em JSON (eventos, locais, NPCs, reviravoltas) ligadas à Lore.
+As tabelas ficam em `rpg/solo/tabelas/` (JSON; o campo `dado` indica o dado a rolar): `eventos` (d12), `locais` (d12), `npcs` (d10 por coluna: papel, atitude e segredo), `reviravoltas` (d10) e `ganchos` (d10). Use **eventos** quando uma cena for alterada ou interrompida, e **reviravoltas** quando o oráculo responder “mas…”.
+
+## 10. Próximos passos
+
 - Página `rpg/solo.html` com oráculo, diário e rastreadores.
 - Comportamento das criaturas para o combate sem mestre.

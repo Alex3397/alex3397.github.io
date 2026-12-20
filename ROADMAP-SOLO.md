@@ -8,7 +8,7 @@ Objetivo: poder jogar o sistema sozinho, com a Lore principal como pano de fundo
 
 ## Fase 1 – Jogável no papel (MVP, sem código)
 - [x] `GUIA-SOLO.md`: oráculo sim/não (d20 + d6), Fator de Caos, diário.
-- [ ] Tabelas aleatórias em JSON (eventos, locais, NPCs, reviravoltas, ganchos) ligadas à Lore, em `rpg/solo/`.
+- [x] Tabelas aleatórias em JSON (eventos, locais, NPCs, reviravoltas, ganchos) em `rpg/solo/tabelas/`; primeira versão, para ampliar.
 - [ ] Playtest com uma aventura curta de 3 a 5 cenas e ajuste dos números do oráculo.
 
 ## Fase 2 – Ferramentas no site

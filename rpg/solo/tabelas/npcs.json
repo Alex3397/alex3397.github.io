@@ -1,0 +1,44 @@
+{
+  "id": "npcs",
+  "nome": "NPCs",
+  "uso": "Role em cada coluna para criar um NPC: papel, atitude e segredo. Humanos paranormais escolhem a quem servir.",
+  "dado": "d10",
+  "colunas": {
+    "papel": [
+      "Piloto de mecha bioconsciente",
+      "Semeador ligado a um NHP germinal",
+      "Cirurgião ou curandeiro de mutações",
+      "Mercador dos Barônios da Malha Verde",
+      "Guerrilheiro da Voz da Terra Que Canta",
+      "Oficial ou soldado da UNICOM",
+      "Administrador da União, com sua PNH",
+      "Nômade ou saqueador de tecnologia",
+      "Explorador de ruínas e estações",
+      "Servo de uma NHP selvagem"
+    ],
+    "atitude": [
+      "Violento",
+      "Dócil",
+      "Misterioso",
+      "Desconfiado",
+      "Curioso",
+      "Generoso",
+      "Calculista",
+      "Assustado",
+      "Fanático",
+      "Solitário"
+    ],
+    "segredo": [
+      "Foi atingido por uma mutação inoportuna e a esconde.",
+      "Serve secretamente a uma NHP.",
+      "Guarda um cofre ou tecnologia antiga.",
+      "Recebeu mensagens que não deveria ouvir.",
+      "Trai a própria facção.",
+      "Procura alguém desaparecido.",
+      "Está envelhecendo ou rejuvenescendo de forma estranha (fungo).",
+      "Conhece um caminho para o mundo dos sonhos.",
+      "Foi substituído ou controlado.",
+      "Não é humano."
+    ]
+  }
+}

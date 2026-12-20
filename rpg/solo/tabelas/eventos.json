@@ -1,0 +1,20 @@
+{
+  "id": "eventos",
+  "nome": "Eventos",
+  "uso": "Role quando uma cena for alterada ou interrompida pelo Fator de Caos, ou quando precisar de um acontecimento inesperado.",
+  "dado": "d12",
+  "entradas": [
+    "A gravidade ou a pressão do ambiente pesa mais que o normal: um equipamento falha ou alguém passa mal.",
+    "Esporos de Yartsa Gunbu se espalham no ar; todos sentem a fronteira com o mundo dos sonhos.",
+    "Uma construção viva da rede YU-YALA muda de forma e bloqueia ou abre um caminho.",
+    "Um NHP selvagem se manifesta e distorce o local.",
+    "Uma criatura paranormal ataca ou observa de longe.",
+    "Chega uma mensagem de origem desconhecida, talvez dos mortos.",
+    "Uma facção ativa aparece: Voz da Terra Que Canta, UNICOM, Barônios da Malha Verde ou Nômades da Nuvem de Sangue.",
+    "Um administrador da União ou um oficial da Marinha exige a atenção do personagem.",
+    "Uma mutação da Assimilação se manifesta em alguém sob estresse.",
+    "Uma descoberta: ruína, estação recuperada, cofre ou equipamento antigo.",
+    "Um aliado ou NPC conhecido traz notícias, boas ou más.",
+    "Um evento natural do ciclo geológico: tempestade, tremor ou chuva de silício."
+  ]
+}
