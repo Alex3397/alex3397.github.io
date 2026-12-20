@@ -46,6 +46,8 @@ Geradores combinam tabelas para criar conteúdo pronto; cada um deve ter versão
 ## Fase 3.6 – Integração total com os sistemas da ficha e do repositório
 Objetivo: o modo solo deve usar a lógica que já existe nos scripts da ficha e nas demais páginas, sem reimplementar regras. Fontes de verdade das regras: `rpg/regras/` (criação de ficha, cálculos da ficha, dano/combate/testes, progressão de nível e de classe/subclasse). Regra de implementação: onde a lógica hoje está presa ao DOM da ficha (`rolagem-dados.js`, `assimilacoes-ficha.js`, `habilidades-ficha.js`, `interface-inventario.js`), extrair a parte pura para um módulo comum, usado pela ficha e pelo solo, com testes; nunca copiar a regra.
 
+**Regra geral: usar os mesmos scripts que já existem no repositório (ficha, regras, catálogos, módulos `scripts/*.js`) e não criar scripts novos, a menos que seja realmente necessário.** Antes de criar qualquer arquivo, verificar se um script existente já faz o trabalho ou pode ser estendido/refatorado (por exemplo, extraindo a parte pura). Quando um script novo for inevitável, registrar o motivo em `rpg/solo/INTEGRACAO.md`.
+
 Estado hoje (levantado nos scripts): o solo já usa `armazenamento-fichas`, `progressao-ficha`, `progressao-classes` (bônus de habilidades persistentes), `equipamentos-ficha`, `inventario-ficha` (peso, volume, armadura) e `simulacao-combate`. Ainda não usa: assimilação, aura, críticos/vantagem/dados guardados, furtividade guardada, chão, criação de ficha, sincronização, bestiário completo, cena de combate, localizações e ajuda.
 
 ### A. Inventário e controle
