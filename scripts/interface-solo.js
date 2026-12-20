@@ -25,6 +25,57 @@
     agendarGravacaoFicha();
   }
 
+  let interfaceEquipamentos = null;
+  let interfaceInventario = null;
+  let interfaceCarregadaPara = null;
+  let inventarioAlterado = false;
+
+  // Id da ficha no IndexedDB: fichas do repositório viram `remoto:[npc:]arquivo` ao serem gravadas.
+  function idFichaLocal(fonte) {
+    if (fonte.id.startsWith("local:")) return fonte.id.slice(6);
+    const caminho = fonte.id.replace(/^snapshot:/, "");
+    return `remoto:${caminho.startsWith("rpg/npcs/") ? "npc:" : ""}${caminho.split("/").pop()}`;
+  }
+
+  // A mesma interface de equipamentos, mochila e colete da ficha jogável; as alterações voltam à ficha pelo `gravarFicha`.
+  function iniciarInterfaceInventario() {
+    const aoAlterar = () => { inventarioAlterado = true; agendarGravacaoFicha(); };
+    interfaceEquipamentos = criarInterfaceEquipamentos({
+      raiz: $("painel-equipamentos-solo"), defesa: $("solo-defesa"), aoAlterar,
+      aoGuardar: (tipo, indice) => interfaceInventario.guardarEquipamento(tipo, indice),
+      aoAtualizarDefesa: () => desenharDefesa()
+    });
+    interfaceInventario = criarInterfaceInventario({
+      secao: document.querySelector(".secao-mochila"), secaoColete: document.querySelector(".secao-colete"),
+      equipamentos: interfaceEquipamentos, defesa: $("solo-defesa"), aplicarColete: interfaceEquipamentos.aplicarColete, aoAlterar,
+      identidadeChao: () => {
+        const fonte = fonteAtual();
+        return fonte ? chaoFicha.identidade(idFichaLocal(fonte), fonte.nome, localStorage, fonte.dados?.retrato) : null;
+      },
+      origemChao: () => fonteAtual()?.dados?.origemRepositorio || null,
+      salvarAgora: async () => { await gravarFicha(true); return true; }
+    });
+  }
+
+  function carregarInterfaceInventario(forcar = false) {
+    const fonte = fonteAtual();
+    const chave = fonte?.dados?.inventario ? fonte.id : null;
+    if (!forcar && chave === interfaceCarregadaPara) return;
+    interfaceCarregadaPara = chave;
+    const painel = $("painel-equipamentos-solo");
+    painel.inert = !chave;
+    if (!chave) return;
+    try {
+      $("solo-defesa").value = fonte.dados.recursos?.defesa ?? "";
+      interfaceEquipamentos.carregar(fonte.dados.equipamentos, fonte.dados.inventario?.rig);
+      interfaceInventario.carregar(fonte.dados.inventario);
+    } catch (erro) {
+      interfaceCarregadaPara = null;
+      painel.inert = true;
+      aviso(`Não foi possível abrir equipamentos e mochila: ${erro.message}`);
+    }
+  }
+
   let temporizadorFicha = null;
   let gravacaoFicha = Promise.resolve();
 
@@ -50,13 +101,19 @@
       } else {
         base = (await armazenamentoFichas.ler(id)) || fonte.dados;
       }
+      if (inventarioAlterado && interfaceCarregadaPara === fonte.id) {
+        base = { ...base, equipamentos: interfaceEquipamentos.coletar(), inventario: interfaceInventario.coletar() };
+      }
       const novo = solo.aplicarNaFicha(base, instantaneo);
       if (JSON.stringify(novo) === JSON.stringify(base) && repositorio && !forcar) return;
       await armazenamentoFichas.salvar(id, novo, true);
       fonte.dados = novo;
+      const mudouPelaInterface = inventarioAlterado;
+      inventarioAlterado = false;
       estado = { ...estado, usados: solo.descontarUsados(estado.usados, instantaneo.usados) };
       try { localStorage.setItem(solo.chave, JSON.stringify(estado)); } catch { /* o aviso já foi dado ao salvar */ }
       desenharInventario();
+      if (!mudouPelaInterface || Object.keys(instantaneo.usados || {}).length) carregarInterfaceInventario(true);
       if (repositorio) {
         fontes.delete(fonte.id);
         fontes.set(`local:${id}`, { ...fonte, id: `local:${id}` });
@@ -307,6 +364,7 @@
       const novo = { ...base, inventario: inventarioFicha.receberDoChao(base.inventario, retirado, "mochila") };
       await armazenamentoFichas.salvar(idFicha, novo, true);
       fonte.dados = novo;
+      carregarInterfaceInventario(true);
       atualizar(solo.registrar(estado, "loot", `Pegou do chão: ${atual.item.nome}${atual.quantidade > 1 ? ` ×${atual.quantidade}` : ""}.`));
       await desenharChao();
     } catch (erro) { aviso(`Não foi possível pegar o item: ${erro.message}`); }
@@ -345,6 +403,7 @@
   }
 
   function desenhar() {
+    carregarInterfaceInventario();
     sincronizarAssimilacao();
     desenharDefesa();
     desenharInventario();
@@ -648,6 +707,7 @@
     $("nova").addEventListener("click", () => {
       if (confirm("Apagar a aventura atual? Exporte antes se quiser guardá-la.")) fonteAssimilacao = null, atualizar(solo.novoEstado());
     });
+    iniciarInterfaceInventario();
     $("chao-atualizar").addEventListener("click", desenharChao);
     iniciarAssimilacao();
     desenhar();

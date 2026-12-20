@@ -7,6 +7,7 @@
   <link rel="icon" type="image/svg+xml" href="../favicons/rpg/favicon.svg">
   <link rel="stylesheet" href="../css/ficha-rpg.css?v=139">
   <link rel="stylesheet" href="../css/assimilacoes.css?v=13">
+  <link rel="stylesheet" href="../css/inventario-ficha.css?v=27">
   <link rel="stylesheet" href="../css/solo.css?v=5">
 </head>
 <body class="pagina-solo">
@@ -104,8 +105,60 @@
         <button id="receber-dano" type="button" disabled>Receber dano (armadura reduz)</button>
       </section>
 
-      <section class="solo-painel" aria-labelledby="t-inventario">
-        <h2 id="t-inventario">Mochila, colete e bolsos</h2>
+      <section class="solo-painel solo-largo" aria-labelledby="t-inventario">
+        <h2 id="t-inventario">Armas, rituais, armaduras, mochila e colete</h2>
+        <p class="solo-nota">Mesma interface da ficha jogável: o que mudar aqui é gravado na ficha.</p>
+        <div class="area-retrato"></div>
+        <output id="solo-defesa" name="defesa" hidden></output>
+      <details id="painel-equipamentos-solo" class="painel-equipamentos" >
+        <summary>Armas, rituais, armaduras, mochila e colete tático</summary>
+        <div class="conteudo-equipamentos">
+          <label class="escolha-armadura">Cabeça <select class="armadura-equipada-cabeca"></select></label>
+          <label class="escolha-armadura">Tronco <select class="armadura-equipada"></select></label>
+          <label class="escolha-armadura">Pernas <select class="armadura-equipada-pernas"></select></label>
+          <p class="resumo-armaduras" aria-live="polite"></p>
+          <p>A redução de dano das peças substitui a Defesa. Ao remover a última peça, a Defesa anterior é restaurada.</p>
+          <div class="grupos-equipamentos"></div>
+          <section class="secao-equipamentos secao-mochila" aria-labelledby="titulo-mochila-equipamentos">
+            <h3 id="titulo-mochila-equipamentos">Mochila</h3>
+            <article class="item-equipamento">
+              <div class="cabecalho-equipamento">
+                <button type="button" class="imagem-equipamento abrir-imagem-mochila" aria-label="Configurar mochila">
+                  <img class="imagem-mochila-equipamentos" alt="" hidden>
+                  <span class="sem-imagem-mochila">Sem imagem</span>
+                </button>
+                <div class="identificacao-equipamento">
+                  <span class="categoria-equipamento">Mochila</span>
+                  <h4 class="nome-mochila-equipamentos">Nenhuma mochila configurada</h4>
+                  <p class="resumo-mochila-equipamentos"></p>
+                </div>
+              </div>
+            </article>
+          </section>
+          <section class="secao-equipamentos secao-colete" aria-labelledby="titulo-colete-equipamentos">
+            <h3 id="titulo-colete-equipamentos">Colete tático</h3>
+            <article class="item-equipamento">
+              <div class="cabecalho-equipamento">
+                <button type="button" class="imagem-equipamento abrir-imagem-colete" aria-label="Configurar colete tático">
+                  <img class="imagem-colete-equipamentos" alt="" hidden>
+                  <span class="sem-imagem-colete">Sem imagem</span>
+                </button>
+                <div class="identificacao-equipamento">
+                  <span class="categoria-equipamento">Colete tático</span>
+                  <h4 class="nome-colete-equipamentos">Nenhum colete configurado</h4>
+                  <p class="resumo-colete-equipamentos"></p>
+                </div>
+              </div>
+              <div class="acoes-equipamento">
+                <button type="button" class="abrir-colete-equipamentos">Configurar colete tático</button>
+              </div>
+            </article>
+            <div class="acesso-rapido-colete" aria-label="Itens de acesso rápido do colete"></div>
+          </section>
+          <p class="status-equipamentos" role="status" aria-live="polite" tabindex="0"></p>
+        </div>
+      </details>
+        <h3>Usar itens</h3>
         <div id="inventario"><p>Escolha um personagem.</p></div>
       </section>
 
@@ -177,7 +230,9 @@
   <script src="../scripts/armazenamento-fichas.js?v=12"></script>
   <script src="../scripts/progressao-ficha.js?v=32"></script>
   <script src="../scripts/equipamentos-ficha.js?v=34"></script>
+  <script src="../scripts/simbolos-popups.js?v=18"></script>
   <script src="../scripts/inventario-ficha.js?v=21"></script>
+  <script src="../scripts/interface-inventario.js?v=28"></script>
   <script src="../scripts/progressao-classes.js?v=20"></script>
   <script src="../scripts/simulacao-combate.js?v=1"></script>
   <script src="../scripts/assimilacoes-catalogo.js?v=9"></script>
@@ -189,6 +244,6 @@
   <script src="../scripts/solo.js?v=6"></script>
   <script src="../scripts/geradores-solo.js?v=3"></script>
   <script src="../scripts/equipamento-solo.js?v=3"></script>
-  <script src="../scripts/interface-solo.js?v=12"></script>
+  <script src="../scripts/interface-solo.js?v=13"></script>
 </body>
 </html>
