@@ -66,6 +66,31 @@ const solo = (() => {
     return { tipo: "indefinida", rodadas: 0, terminaComCena: false };
   }
 
+  // Mapa de exploração: grade hexagonal do tamanho da do combate; os círculos de ritual ficam no hexágono onde o personagem estava ao lançar.
+  const mapa = { largura: 10, altura: 8, imagensRitual: 33, maxMarcas: 60 };
+  const dentroDoMapa = (x, y) => Number.isSafeInteger(x) && Number.isSafeInteger(y) && x >= 0 && y >= 0 && x < mapa.largura && y < mapa.altura;
+  const posicaoNoMapa = (estado) => estado.mapa?.posicao || { x: Math.floor(mapa.largura / 2), y: Math.floor(mapa.altura / 2) };
+  const marcasDoLocal = (estado) => (estado.mapa?.marcas || []).filter((m) => m.local === (estado.local || ""));
+
+  function moverNoMapa(estado, x, y) {
+    validar(estado);
+    if (!dentroDoMapa(x, y)) throw new Error("Hexágono fora do mapa.");
+    return { ...estado, mapa: { marcas: [], ...estado.mapa, posicao: { x, y } } };
+  }
+
+  // A imagem do ritual (1 a 33) vem do nome, para o mesmo ritual desenhar sempre o mesmo círculo.
+  const imagemDoRitual = (nome) => 1 + [...String(nome)].reduce((soma, c) => (soma * 31 + c.charCodeAt(0)) % 9973, 7) % mapa.imagensRitual;
+
+  function desenharRitual(estado, ritual) {
+    validar(estado);
+    const { x, y } = posicaoNoMapa(estado);
+    const local = estado.local || "";
+    const nome = String(ritual.nome).slice(0, 80);
+    const outras = (estado.mapa?.marcas || []).filter((m) => !(m.x === x && m.y === y && m.local === local && m.nome === nome));
+    const marca = { x, y, nome, imagem: imagemDoRitual(nome), duracao: String(ritual.duracao || "").slice(0, 80), local };
+    return { ...estado, mapa: { posicao: { x, y }, ...estado.mapa, marcas: [...outras, marca].slice(-mapa.maxMarcas) } };
+  }
+
   function novoEstado() {
     return { versao: 1, caos: 5, cena: 1, titulo: "", objetivo: "", entradas: [], fios: [], npcs: [], locais: [] };
   }
@@ -81,12 +106,21 @@ const solo = (() => {
         && p[r] >= 0 && p[r] <= p[`${r}Maxima`]));
   }
 
+  function mapaValido(m) {
+    const marca = (k) => k && dentroDoMapa(k.x, k.y) && typeof k.nome === "string" && k.nome.length <= 80
+      && Number.isSafeInteger(k.imagem) && k.imagem >= 1 && k.imagem <= mapa.imagensRitual
+      && typeof k.duracao === "string" && k.duracao.length <= 80 && typeof k.local === "string" && k.local.length <= 120;
+    return Boolean(m) && typeof m === "object" && (m.posicao === undefined || dentroDoMapa(m.posicao.x, m.posicao.y))
+      && Array.isArray(m.marcas) && m.marcas.length <= mapa.maxMarcas && m.marcas.every(marca);
+  }
+
   function validar(estado) {
     if (!estado || estado.versao !== 1 || !Number.isSafeInteger(estado.caos) || estado.caos < 1 || estado.caos > 9
       || !Number.isSafeInteger(estado.cena) || estado.cena < 1
       || !personagemValido(estado.personagem)
       || (estado.ativos !== undefined && (!Array.isArray(estado.ativos) || estado.ativos.length > maxLista
         || estado.ativos.some((n) => typeof n !== "string")))
+      || (estado.mapa !== undefined && !mapaValido(estado.mapa))
       || (estado.duracoes !== undefined && (!estado.duracoes || typeof estado.duracoes !== "object" || Array.isArray(estado.duracoes)
         || Object.values(estado.duracoes).some((d) => typeof d !== "string" || d.length > 80)))
       || (estado.cenario !== undefined && (typeof estado.cenario !== "string" || estado.cenario.length > 180 || /[\\/\x00-\x1f\x7f]/.test(estado.cenario)))
@@ -136,10 +170,14 @@ const solo = (() => {
     const ativos = estado.ativos || [];
     const duracoes = estado.duracoes || {};
     const acabam = ativos.filter((n) => interpretarDuracao(duracoes[n]).terminaComCena);
-    if (!acabam.length) return { ...registro, caos, cena: estado.cena + 1 };
+    const marcas = estado.mapa?.marcas || [];
+    const apagadas = marcas.filter((m) => interpretarDuracao(m.duracao).terminaComCena);
+    if (!acabam.length && !apagadas.length) return { ...registro, caos, cena: estado.cena + 1 };
     const restantes = ativos.filter((n) => !acabam.includes(n));
-    const aviso = registrar({ ...registro, caos, cena: estado.cena + 1, ativos: restantes, duracoes: Object.fromEntries(restantes.filter((n) => duracoes[n]).map((n) => [n, duracoes[n]])) }, "fim", `Efeitos encerrados com a cena: ${acabam.join(", ")}.`);
-    return aviso;
+    let novo = { ...registro, caos, cena: estado.cena + 1 };
+    if (acabam.length) novo = registrar({ ...novo, ativos: restantes, duracoes: Object.fromEntries(restantes.filter((n) => duracoes[n]).map((n) => [n, duracoes[n]])) }, "fim", `Efeitos encerrados com a cena: ${acabam.join(", ")}.`);
+    if (apagadas.length) novo = registrar({ ...novo, mapa: { ...estado.mapa, marcas: marcas.filter((m) => !apagadas.includes(m)) } }, "fim", `Círculos apagados com a cena: ${[...new Set(apagadas.map((m) => m.nome))].join(", ")}.`);
+    return novo;
   }
 
   // Fim de cena seguido do teste de caos da cena nova; cena alterada ou interrompida pede um evento (rolado em `eventos`, se houver a tabela).
@@ -453,7 +491,7 @@ const solo = (() => {
     return linhas.join("\n");
   }
 
-  return { chave, resumoPersonagem, definirPersonagem, receberDano, receberCura, gastarDeterminacao, perderDeterminacao, dificuldadeControle: 14, semControle, recuperarControle, alternarAtivo, interpretarDuracao, definirAjuste, guardarFurtividade, descartarFurtividade, modificadoresRolagem, concluirRolagem, rouboDeVida, definirLocal, visivelNoLocal, marcarChao, resumoSessao, definirCenario, descansos, descansar, usarItem, ajustarRecurso, definirAssimilacoes, aplicarNaFicha, descontarUsados, ativosDaFicha, textoTeste, chances, oraculo, testarCaos, rolarTabela, novoEstado, validar, registrar,
+  return { chave, resumoPersonagem, definirPersonagem, receberDano, receberCura, gastarDeterminacao, perderDeterminacao, dificuldadeControle: 14, semControle, recuperarControle, alternarAtivo, interpretarDuracao, mapa, posicaoNoMapa, marcasDoLocal, moverNoMapa, desenharRitual, definirAjuste, guardarFurtividade, descartarFurtividade, modificadoresRolagem, concluirRolagem, rouboDeVida, definirLocal, visivelNoLocal, marcarChao, resumoSessao, definirCenario, descansos, descansar, usarItem, ajustarRecurso, definirAssimilacoes, aplicarNaFicha, descontarUsados, ativosDaFicha, textoTeste, chances, oraculo, testarCaos, rolarTabela, novoEstado, validar, registrar,
     adicionarItem, removerItem, encerrarCena, proximaCena, paraMarkdown };
 })();
 

@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="../css/ficha-rpg.css?v=141">
   <link rel="stylesheet" href="../css/assimilacoes.css?v=13">
   <link rel="stylesheet" href="../css/inventario-ficha.css?v=27">
-  <link rel="stylesheet" href="../css/solo.css?v=12">
+  <link rel="stylesheet" href="../css/solo.css?v=14">
 </head>
 <body class="pagina-solo">
   <main class="solo-conteudo">
@@ -131,6 +131,13 @@
         <button id="usar-acao" class="principal" type="button" disabled>Usar</button>
         <p id="resultado-acao" class="solo-resultado" aria-live="polite"></p>
         <button id="aplicar-cura" type="button" hidden>Aplicar cura em mim</button>
+      </section>
+
+      <section class="solo-painel solo-largo" id="painel-mapa" aria-labelledby="t-mapa">
+        <h2 id="t-mapa">Mapa de exploração</h2>
+        <p>Toque num hexágono para mover o personagem (★). Os rituais lançados fora do combate desenham o seu círculo no chão onde você está; os de cena ou combate somem no fim da cena.</p>
+        <div id="mapa-grade" class="combate-grade" role="group" aria-label="Mapa hexagonal de exploração"></div>
+        <p id="mapa-info" class="solo-resultado" aria-live="polite"></p>
       </section>
 
       <section class="solo-painel solo-largo" id="painel-combate" aria-labelledby="t-combate">
@@ -317,7 +324,7 @@
   <script src="../scripts/progressao-classes.js?v=20"></script>
   <script src="../scripts/rolagem-pura.js?v=1"></script>
   <script src="../scripts/propriedades-equipamento.js?v=4"></script>
-  <script src="../scripts/simulacao-combate.js?v=14"></script>
+  <script src="../scripts/simulacao-combate.js?v=15"></script>
   <script src="../scripts/assimilacoes-catalogo.js?v=9"></script>
   <script src="../scripts/assimilacoes-arte.js?v=6"></script>
   <script src="../scripts/assimilacoes-ficha.js?v=18"></script>
@@ -326,12 +333,13 @@
   <script src="../scripts/dado-3d.js?v=20"></script>
   <script src="../scripts/localizacoes.js?v=6"></script>
   <script src="../scripts/furtividade-guardados.js?v=7"></script>
-  <script src="../scripts/solo.js?v=17"></script>
+  <script src="../scripts/solo.js?v=18"></script>
   <script src="../scripts/combate-solo.js?v=16"></script>
   <script src="../scripts/geradores-solo.js?v=14"></script>
   <script src="../scripts/equipamento-solo.js?v=7"></script>
   <script src="../scripts/itens-combate.js?v=2"></script>
   <script src="../scripts/interface-combate-solo.js?v=18"></script>
-  <script src="../scripts/interface-solo.js?v=34"></script>
+  <script src="../scripts/interface-mapa-solo.js?v=1"></script>
+  <script src="../scripts/interface-solo.js?v=35"></script>
 </body>
 </html>

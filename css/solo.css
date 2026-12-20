@@ -70,3 +70,5 @@
 
 #painel-combate button:disabled:not(.combate-hex) { opacity: .45; cursor: not-allowed; }
 .solo-cenario { display: block; width: 100%; max-height: 220px; object-fit: cover; border-radius: 6px; margin: 8px 0; }
+.pagina-solo .combate-hex.mapa-ritual { --hex-fundo: var(--ritual-mapa) center / cover no-repeat, #151833; }
+.pagina-solo .combate-hex.mapa-ritual { font-size: 1.5em; color: #fff; text-shadow: 0 0 3px #000, 0 0 6px #000; }

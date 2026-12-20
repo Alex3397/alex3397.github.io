@@ -312,6 +312,7 @@
       atualizar(solo.registrar(estado, "loot", `Loot do combate deixado no chão: ${itens.map((i) => i.nome).join(", ")}.`));
       await desenharChao();
     } });
+  const painelMapa = criarMapaSolo({ obterEstado: () => estado, atualizar: (novo) => atualizar(novo) });
   const fonteAtual = () => fontes.get(estado.personagem?.fonte);
 
   function desenharAcoes() {
@@ -510,6 +511,7 @@
 
   function desenhar() {
     painelCombate.desenhar();
+    painelMapa.desenhar();
     desenharControle();
     carregarInterfaceInventario();
     sincronizarAssimilacao();
@@ -729,7 +731,12 @@
         curaPendente = resolucao.efeitos.filter((e) => e.tipo === "cura").reduce((soma, e) => soma + e.valor, 0);
         $("aplicar-cura").hidden = !curaPendente;
         $("resultado-acao").textContent = texto;
-        atualizar(solo.registrar(solo.concluirRolagem(proximo, resolucao), "acao", texto));
+        let final = solo.registrar(solo.concluirRolagem(proximo, resolucao), "acao", texto);
+        if (acao.grupo === "Rituais") {
+          const { x, y } = solo.posicaoNoMapa(final);
+          final = solo.registrar(solo.desenharRitual(final, { nome: acao.nome, duracao: acao.duracaoTexto }), "acao", `O círculo de ${acao.nome} foi desenhado no chão, no hexágono ${x + 1},${y + 1}.`);
+        }
+        atualizar(final);
       } catch (erro) {
         aviso(erro.message);
       }

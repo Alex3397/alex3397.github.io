@@ -87,7 +87,7 @@ const simulacaoCombate = (() => {
         bonusTesteAtributo: inteiro(detalhes.bonusAtributo?.bonus), dano: config.dano, bonusDano: config.bonusDano,
         cura: config.cura, bonusCura: config.bonusCura, ataque: config.temDano && nomesAtaque.includes(pericia), custo: detalhes.custo,
         descricao: detalhes.efeito || detalhes.descricao || "", alcanceTexto: detalhes.alcance ?? "",
-        duracao: inteiro(detalhes.duracaoRodadas), resistencia: resistenciaDe(detalhes.resistencia), condicao });
+        duracao: inteiro(detalhes.duracaoRodadas), duracaoTexto: typeof detalhes.duracao === "string" ? detalhes.duracao : "", resistencia: resistenciaDe(detalhes.resistencia), condicao });
     }
     return acoes;
   }
@@ -164,7 +164,7 @@ const simulacaoCombate = (() => {
           bonusTestePericia: inteiro(d.bonusPericia?.bonus), bonusTesteAtributo: inteiro(d.bonusAtributo?.bonus),
           dano: config.dano, bonusDano: config.bonusDano, cura: config.cura, bonusCura: config.bonusCura,
           ataque: config.temDano && /ataque/i.test(texto), descricao: texto, alcanceTexto: d.alcance ?? "",
-          duracao: inteiro(d.duracaoRodadas), resistencia: resistenciaDe(d.resistencia), condicao });
+          duracao: inteiro(d.duracaoRodadas), duracaoTexto: typeof d.duracao === "string" ? d.duracao : "", resistencia: resistenciaDe(d.resistencia), condicao });
         return;
       }
       const dano = /(\d+)d(\d+)(?:\s*\+\s*(\d+))?/i.exec(texto);

@@ -176,6 +176,8 @@ Meta: uma sessão completa, do início ao fim, sem papel nem ferramentas externa
 - [ ] Geração de conteúdo: usar os geradores da Fase 3.5 (calabouço, localidade, NPC, criatura, missão etc.) dentro da tela de jogo.
 - [ ] Salvamento automático da sessão, com retomada ao reabrir e funcionamento offline (como o resto do app).
 - [x] Exportar a história jogada (diário completo) em Markdown ou JSON.
+- [x] Mapa de exploração (grade hexagonal) com a posição do personagem; ritual lançado fora do combate (painel "Ataques, armas e poderes") desenha o círculo do ritual (imagem `rpg/imagens/rituais/otimizados`) no hexágono do personagem, registra no diário e apaga com o fim da cena quando a duração é de cena, combate, turno ou rodadas. `interface-mapa-solo.js` e `solo.js` (`moverNoMapa`, `desenharRitual`).
+- [ ] Mapa: ligar o mapa ao calabouço gerado (sala atual) e usar o hexágono como alcance de rituais fora do combate.
 - [x] Descanso curto, longo e completo no solo (regras na seção 10 do guia): PV e PD, tempo de jogo, interrupção pelo caos, registro no diário.
 - [x] Fim de sessão: botão que registra o resumo no diário (cenas, testes, tempo, PV/PD e fios em aberto).
 - [ ] Ganho de progressão no fim da sessão (marcos da campanha).

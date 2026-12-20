@@ -431,3 +431,24 @@ test("efeitos mantidos por uma cena terminam no fim da cena; os demais ficam", (
   e = solo.alternarAtivo(e, "Pele");
   assert.deepEqual(e.duracoes, {});
 });
+
+test("mapa de exploração: mover, desenhar o círculo do ritual no hexágono do personagem e apagar com a cena", () => {
+  let e = solo.novoEstado();
+  assert.deepEqual(solo.posicaoNoMapa(e), { x: 5, y: 4 });
+  assert.throws(() => solo.moverNoMapa(e, 10, 0), /fora do mapa/);
+  e = solo.moverNoMapa(e, 2, 3);
+  e = solo.desenharRitual(e, { nome: "Escudo de cinzas", duracao: "A cena" });
+  e = solo.desenharRitual(e, { nome: "Escudo de cinzas", duracao: "A cena" });
+  e = solo.desenharRitual(solo.moverNoMapa(e, 3, 3), { nome: "Marca", duracao: "Indefinida" });
+  assert.equal(solo.marcasDoLocal(e).length, 2);
+  assert.deepEqual(solo.marcasDoLocal(e).map((m) => [m.x, m.y]), [[2, 3], [3, 3]]);
+  const m = solo.marcasDoLocal(e)[0];
+  assert.ok(m.imagem >= 1 && m.imagem <= solo.mapa.imagensRitual);
+  assert.equal(solo.desenharRitual(solo.novoEstado(), { nome: "Escudo de cinzas" }).mapa.marcas[0].imagem, m.imagem);
+  solo.validar(e);
+  e = solo.encerrarCena(e, true);
+  assert.deepEqual(solo.marcasDoLocal(e).map((x) => x.nome), ["Marca"]);
+  assert.match(e.entradas.at(-1).texto, /Círculos apagados com a cena: Escudo de cinzas/);
+  assert.equal(solo.marcasDoLocal(solo.definirLocal(e, "Outro lugar")).length, 0);
+  assert.throws(() => solo.validar({ ...e, mapa: { marcas: [{ x: 99, y: 0, nome: "A", imagem: 1, duracao: "", local: "" }] } }));
+});
