@@ -83,7 +83,7 @@ test("catálogo de itens contém os recursos solicitados em formatos publicávei
   assert.equal(new Set(nomes).size, nomes.length);
   for (const nome of ["Ataduras", "Caixa de Primeiros Socorros", "Kit Médico Avançado",
     "Analgésicos / Estimulante", "Calmante / Sedativo Leve", "Ração de Emergência e Cantil",
-    "Munições (Caixa/Cartucho)", "Granada de Fumaça / Clarão", "Granada de Fragmentação / Incendiária",
+    "Munições (Caixa/Cartucho)", "Granada de Fumaça/Clarão", "Granada de Fragmentação / Incendiária",
     "Pedra de Amolar / Kit de Manutenção", "Placa de Reforço Balístico / Couro", "Componentes de Ritual",
     "Pergaminho / Grimório Selado", "Amuleto / Relíquia Protetora", "Giz Ritualístico / Sal Grosso",
     "Diário de Campo / Lupa de Investigação", "Molho de Chaves / Gazua", "Lanterna Tática / Lampião",
