@@ -1,0 +1,162 @@
+// Simula ações de combate a partir dos dados de fichas e criaturas, usando as mesmas regras de rolagem da ficha.
+const simulacaoCombate = (() => {
+  const dependencias = typeof module !== "undefined" && module.exports
+    ? { ficha: require("./progressao-ficha.js"), equipamentos: require("./equipamentos-ficha.js"), classes: require("./progressao-classes.js") }
+    : { ficha: progressaoFicha, equipamentos: equipamentosFicha, classes: typeof progressaoClasses !== "undefined" ? progressaoClasses : null };
+  const normalizar = (texto) => String(texto || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+  const nomesAtaque = ["luta", "pontaria", "bruxaria"];
+  const rotulos = { fisico: "Físico", mente: "Mente", emocao: "Emoção" };
+  const numero = (valor) => (Number.isFinite(Number(valor)) ? Number(valor) : 0);
+  const inteiro = (valor) => Math.max(0, Math.trunc(numero(valor)));
+  const aleatorioSeguro = () => crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32;
+
+  function perfil(fonte) {
+    const dados = fonte.dados;
+    if (fonte.tipo === "Criatura") {
+      return { nome: fonte.nome, criatura: true, nivel: inteiro(dados.nivel) || 1, atributos: dados.atributos || {},
+        pericias: dados.pericias || {}, classe: "", subclasse: "" };
+    }
+    // dataLados guarda o passo efetivo, já com penalidades de equipamentos.
+    const lados = dados.dataLados || {};
+    const escolher = (grupo) => Object.fromEntries(Object.entries(dados[grupo] || {}).map(([nome, valor]) => [nome, lados[nome] ?? valor]));
+    return { nome: fonte.nome, criatura: false, nivel: inteiro(dados.identificacao?.nivel) || 1, atributos: escolher("atributos"),
+      pericias: escolher("pericias"), classe: dados.identificacao?.classe || "", subclasse: dados.identificacao?.subclasse || "" };
+  }
+
+  function valorPasso(perfilFonte, nome) {
+    const chave = normalizar(nome);
+    const grupo = chave in rotulos ? perfilFonte.atributos : perfilFonte.pericias;
+    const bruto = inteiro(grupo[chave]) || 4;
+    return Math.min(20, Math.max(4, bruto - (bruto % 2)));
+  }
+
+  function nomeAtributo(nome) {
+    const chave = normalizar(String(nome || "").split(/\s+ou\s+/i)[0]);
+    return chave in rotulos ? chave : "";
+  }
+
+  function acoesFicha(dados, p) {
+    const acoes = [];
+    for (const arma of dados.equipamentos?.armas || []) {
+      const config = dependencias.equipamentos.dadosRolagem(arma, "Arma");
+      const pericia = normalizar(arma.pericia);
+      acoes.push({ id: `arma:${acoes.length}`, tipo: "Arma", nome: arma.nome, pericia: nomesAtaque.includes(pericia) ? pericia : "luta",
+        atributo: "fisico", dano: config.dano, bonusDano: config.bonusDano, cura: "", bonusCura: 0, ataque: true, descricao: arma.categoria || "" });
+    }
+    const poderes = [...(dados.equipamentos?.rituais || []).map((detalhes) => ({ nome: detalhes.nome, detalhes })),
+      ...(dados.habilidades || []).filter((h) => h.detalhes).map((h) => ({ nome: h.nome || h.detalhes.nome, detalhes: h.detalhes }))];
+    const vistos = new Set();
+    for (const poder of poderes) {
+      if (!poder.nome || vistos.has(normalizar(poder.nome))) continue;
+      vistos.add(normalizar(poder.nome));
+      let detalhes = poder.detalhes;
+      try {
+        // Aplica a progressão de classe quando ela já foi carregada; caso contrário usa os valores da ficha.
+        detalhes = dependencias.classes?.habilidade(poder.nome, p.classe, p.subclasse, p.nivel, { ...detalhes }) || detalhes;
+      } catch { /* mantém os valores cadastrados */ }
+      if (detalhes.isDano === undefined && detalhes.isCura === undefined) continue;
+      const config = dependencias.equipamentos.dadosRolagem(detalhes, "Ritual");
+      if (!config.temDano && !config.temCura) continue;
+      const pericia = normalizar(detalhes.bonusPericia?.nome);
+      acoes.push({ id: `poder:${acoes.length}`, tipo: "Habilidade", nome: poder.nome, pericia,
+        atributo: nomeAtributo(detalhes.bonusAtributo?.nome), bonusTestePericia: inteiro(detalhes.bonusPericia?.bonus),
+        bonusTesteAtributo: inteiro(detalhes.bonusAtributo?.bonus), dano: config.dano, bonusDano: config.bonusDano,
+        cura: config.cura, bonusCura: config.bonusCura, ataque: config.temDano && nomesAtaque.includes(pericia), custo: detalhes.custo,
+        descricao: detalhes.efeito || detalhes.descricao || "" });
+    }
+    return acoes;
+  }
+
+  function periciaDaDescricao(texto, p) {
+    const t = normalizar(texto);
+    if (/mental|bruxaria/.test(t)) return "bruxaria";
+    if (/distancia|alcance/.test(t)) return "pontaria";
+    if (/corpo a corpo|ameaca/.test(t)) return "luta";
+    return ["luta", "pontaria", "bruxaria"].sort((a, b) => valorPasso(p, b) - valorPasso(p, a))[0];
+  }
+
+  function acoesCriatura(dados, p) {
+    const acoes = [];
+    (dados.habilidades || []).forEach((habilidade, indice) => {
+      const texto = `${habilidade.descricao || ""}`;
+      const dano = /(\d+)d(\d+)(?:\s*\+\s*(\d+))?/i.exec(texto);
+      const cura = /(?:recupera|restaura)\s+(?:(\d+)d(\d+)|(\d+))\s*(?:\+\s*(\d+)\s*)?PV/i.exec(texto);
+      if (cura) {
+        acoes.push({ id: `habilidade:${indice}`, tipo: "Habilidade", nome: habilidade.nome, pericia: "", atributo: "",
+          dano: "", bonusDano: 0, cura: cura[1] ? `${cura[1]}d${cura[2]}` : "", bonusCura: inteiro(cura[3] || cura[4]), ataque: false, descricao: texto });
+      } else if (dano) {
+        acoes.push({ id: `habilidade:${indice}`, tipo: "Habilidade", nome: habilidade.nome, pericia: periciaDaDescricao(texto, p),
+          atributo: p.criatura ? "fisico" : "", dano: `${dano[1]}d${dano[2]}`, bonusDano: inteiro(dano[3]), cura: "", bonusCura: 0,
+          ataque: true, descricao: texto });
+      }
+    });
+    return acoes;
+  }
+
+  function listarAcoes(fonte) {
+    const p = perfil(fonte);
+    const acoes = p.criatura ? acoesCriatura(fonte.dados, p) : acoesFicha(fonte.dados, p);
+    for (const pericia of nomesAtaque) {
+      if (!(pericia in p.pericias)) continue;
+      acoes.push({ id: `ataque:${pericia}`, tipo: "Ataque", nome: `Ataque de ${pericia.charAt(0).toUpperCase()}${pericia.slice(1)}`,
+        pericia, atributo: pericia === "bruxaria" ? "mente" : "fisico", dano: "", bonusDano: 0, cura: "", bonusCura: 0, ataque: true, descricao: "" });
+    }
+    return acoes;
+  }
+
+  function rolarGrupo(rotulo, lados, aleatorio) {
+    const quantidade = dependencias.ficha.quantidadeDados(lados);
+    return { rotulo, lados, dados: Array.from({ length: quantidade }, () => ({ lados, valor: Math.floor(aleatorio() * lados) + 1 })) };
+  }
+
+  function parteEfeito(rotulo, expressao, bonus, nivel, aleatorio, testeExtra) {
+    const rolagem = dependencias.equipamentos.rolarDano(expressao || "", aleatorio);
+    const calculo = dependencias.ficha.calcularDadosDano(nivel, rolagem.dados);
+    return { rotulo, dados: rolagem.dados, criticos: calculo.criticos, soma: calculo.soma, bonus, teste: testeExtra,
+      total: dependencias.ficha.calcularEfeitoHabilidade(calculo.total, bonus, testeExtra) };
+  }
+
+  function resolver(fonte, acao, aleatorio = aleatorioSeguro) {
+    const p = perfil(fonte);
+    const nivel = p.nivel;
+    const pools = [acao.atributo && rotulos[acao.atributo] ? { rotulo: rotulos[acao.atributo], chave: acao.atributo } : null,
+      acao.pericia ? { rotulo: acao.pericia.charAt(0).toUpperCase() + acao.pericia.slice(1), chave: acao.pericia } : null].filter(Boolean);
+    const grupos = pools.map((pool) => rolarGrupo(pool.rotulo, valorPasso(p, pool.chave), aleatorio));
+    const planos = grupos.map((grupo) => grupo.dados);
+    const ataque = acao.ataque && planos.length ? dependencias.ficha.calcularDano(nivel, planos, acao.tipo === "Arma" ? acao.bonusDano : 0) : null;
+    const critico = Boolean(ataque && ataque.criticos.length);
+    let teste = null;
+    if (planos.length) {
+      const calculo = dependencias.ficha.calcularRolagem(nivel, planos.flat(), critico);
+      const bonusPoder = inteiro(acao.bonusTestePericia) + inteiro(acao.bonusTesteAtributo);
+      teste = { indices: calculo.indices, soma: calculo.soma, bonusPasso: calculo.bonus, bonusPoder, critico,
+        total: calculo.total + bonusPoder * (critico ? 2 : 1) };
+    }
+    const partes = [];
+    if (acao.dano || (acao.tipo !== "Arma" && acao.bonusDano)) {
+      partes.push({ tipo: "dano", ...parteEfeito("Dano", acao.dano, acao.tipo === "Arma" ? 0 : acao.bonusDano, nivel, aleatorio, 0) });
+    }
+    if (acao.cura || acao.bonusCura) {
+      partes.push({ tipo: "cura", ...parteEfeito("Cura", acao.cura, acao.bonusCura, nivel, aleatorio, teste ? teste.total : 0) });
+    }
+    const danoTotal = (ataque ? ataque.total : 0) + partes.filter((parte) => parte.tipo === "dano").reduce((soma, parte) => soma + parte.total, 0);
+    const curaTotal = partes.filter((parte) => parte.tipo === "cura").reduce((soma, parte) => soma + parte.total, 0);
+    const efeitos = [];
+    if (danoTotal > 0) efeitos.push({ tipo: "dano", valor: danoTotal });
+    if (curaTotal > 0) efeitos.push({ tipo: "cura", valor: curaTotal });
+
+    const dados = [];
+    grupos.forEach((grupo, g) => {
+      const criticos = new Set(ataque?.criticos.find((c) => c.grupo === g)?.indices || []);
+      grupo.dados.forEach((dado, i) => dados.push({ ...dado, rotulo: `${grupo.rotulo} (d${dado.lados})`, tipo: "teste", critico: criticos.has(i) }));
+    });
+    for (const parte of partes) {
+      parte.dados.forEach((dado, i) => dados.push({ ...dado, rotulo: `${parte.rotulo} (d${dado.lados})`, tipo: parte.tipo, critico: parte.criticos.includes(i) }));
+    }
+    return { autor: p.nome, acao, nivel, grupos, teste, ataque, partes, efeitos, dados, critico };
+  }
+
+  return { listarAcoes, resolver, perfil };
+})();
+
+if (typeof module !== "undefined" && module.exports) module.exports = simulacaoCombate;

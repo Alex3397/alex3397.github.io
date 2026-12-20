@@ -7,6 +7,9 @@
   let preparados = [];
   let atual;
   let ocupado = false;
+  let acoes = [];
+  let cancelarAnimacao = null;
+  let ultimoAutor = "";
 
   function aviso(texto) { $("status-cena").textContent = texto; }
   function imagemLocal(imagem) {
@@ -100,6 +103,112 @@
       return li;
     }));
   }
+  function curaApenas(acao) { return Boolean(acao && !acao.dano && !acao.bonusDano && (acao.cura || acao.bonusCura)); }
+  function escolherAlvoAutomatico(cena) {
+    const autor = cena.participantes[cena.turno];
+    const acao = acoes.find((a) => a.id === $("acao-auto").value);
+    const opcoes = cena.participantes.filter((p) => curaApenas(acao) ? p.id === autor.id
+      : p.lado !== autor.lado && p.vida > 0);
+    const alvo = opcoes[0] || autor;
+    $("alvo-auto").value = alvo.id;
+  }
+  function atualizarAcoes(cena) {
+    const autor = cena.participantes[cena.turno];
+    const fonte = fontes.get(autor.fonte);
+    const anterior = $("acao-auto").value;
+    try {
+      acoes = fonte && typeof simulacaoCombate !== "undefined" ? simulacaoCombate.listarAcoes(fonte) : [];
+    } catch (erro) {
+      acoes = [];
+      aviso(`Não foi possível ler as ações de ${autor.nome}: ${erro.message}`);
+    }
+    $("acao-auto").replaceChildren(...acoes.map((a) => new Option(`${a.tipo}: ${a.nome}`, a.id)));
+    if (acoes.some((a) => a.id === anterior)) $("acao-auto").value = anterior;
+    const alvoAnterior = $("alvo-auto").value;
+    $("alvo-auto").replaceChildren(...cena.participantes.map((p) => new Option(`${p.nome} · ${p.lado}`, p.id)));
+    $("rolar-auto").disabled = !acoes.length;
+    $("resumo-auto").textContent = acoes.length ? "" : `${autor.nome} não tem ações automáticas; use o resultado manual.`;
+    if (cena.participantes.some((p) => p.id === alvoAnterior) && anterior === $("acao-auto").value && autor.id === ultimoAutor) {
+      $("alvo-auto").value = alvoAnterior;
+    } else escolherAlvoAutomatico(cena);
+    ultimoAutor = autor.id;
+  }
+  function item(texto, classe) {
+    const p = document.createElement("p");
+    p.textContent = texto;
+    if (classe) p.className = classe;
+    return p;
+  }
+  function mostrarRolagem(r, alvoNome) {
+    if (cancelarAnimacao) cancelarAnimacao();
+    cancelarAnimacao = null;
+    const conteudo = [];
+    const titulo = document.createElement("h3");
+    titulo.textContent = `${r.autor}: ${r.acao.nome} → ${alvoNome}`;
+    conteudo.push(titulo);
+    if (r.teste) {
+      const extra = r.teste.bonusPoder ? ` + ${r.teste.bonusPoder} (habilidade)` : "";
+      const partes = `${r.teste.soma} (dados) + ${r.teste.bonusPasso} (passo)${extra}`;
+      conteudo.push(item(`Teste: ${r.teste.critico ? `(${partes}) × 2 (crítico)` : partes} = ${r.teste.total}`, "total"));
+    }
+    if (r.ataque) {
+      const base = `${r.ataque.somaDados} (dados) + ${r.ataque.bonusNivel} (nível)${r.ataque.bonusEquipamento ? ` + ${r.ataque.bonusEquipamento} (arma)` : ""}`;
+      conteudo.push(item(`Ataque: ${r.ataque.criticos.length ? `(${base}) × 2 (crítico)` : base} = ${r.ataque.total}`, "total dano"));
+    }
+    for (const parte of r.partes) {
+      const lista = parte.dados.map((d) => d.valor).join(" + ") || "0";
+      const soma = parte.criticos.length ? `(${lista}) × 2 (crítico)` : lista;
+      const teste = parte.teste ? ` + ${parte.teste} (teste)` : "";
+      conteudo.push(item(`${parte.rotulo}: ${soma} + ${parte.bonus} (bônus)${teste} = ${parte.total}`, `total ${parte.tipo}`));
+    }
+    conteudo.push(item(r.efeitos.length ? `Resultado: ${r.efeitos.map((e) => `${e.tipo === "dano" ? "dano" : "cura"} ${e.valor}`).join(" · ")}` : "Sem dano ou cura."));
+    const lista = document.createElement("ul");
+    const cenas = r.dados.map((dado) => {
+      const li = document.createElement("li");
+      const canvas = document.createElement("canvas");
+      canvas.width = 120;
+      canvas.height = 120;
+      canvas.setAttribute("aria-hidden", "true");
+      const texto = document.createElement("span");
+      texto.textContent = `${dado.rotulo}: ${dado.valor}${dado.critico ? " (crítico)" : ""}`;
+      if (dado.critico) li.className = "dado-critico";
+      li.append(canvas, texto);
+      lista.append(li);
+      return { canvas, lados: dado.lados, valor: dado.valor, critico: dado.critico, dano: dado.tipo === "dano", cura: dado.tipo === "cura" };
+    });
+    conteudo.push(lista);
+    $("resultado-dados").replaceChildren(...conteudo);
+    $("painel-dados").hidden = false;
+    if (typeof window.animarDados3D === "function" && cenas.length) {
+      const reduzido = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+      cancelarAnimacao = window.animarDados3D(cenas, !reduzido, { ficha: $("batalha"), painel: $("painel-dados"), area: $("area-dados") });
+    }
+  }
+  async function rolarAutomatico() {
+    try {
+      const cena = cenaCombate.validar(atual);
+      const autor = cena.participantes[cena.turno];
+      const fonte = fontes.get(autor.fonte);
+      const acao = acoes.find((a) => a.id === $("acao-auto").value);
+      const alvo = cena.participantes.find((p) => p.id === $("alvo-auto").value);
+      if (!fonte || !acao) throw new Error("Selecione uma ação da ficha.");
+      if (!alvo) throw new Error("Selecione um alvo válido.");
+      const r = simulacaoCombate.resolver(fonte, acao);
+      mostrarRolagem(r, alvo.nome);
+      const comando = acao.tipo === "Habilidade" ? "Habilidade" : "Ataque";
+      const detalhe = `${acao.nome}${r.critico ? ", crítico" : ""}`;
+      const temDano = r.efeitos.some((e) => e.tipo === "dano");
+      let proxima = cena;
+      if (!r.efeitos.length) proxima = cenaCombate.aplicar(proxima, alvo.id, "acao", 0, comando, detalhe);
+      for (const efeito of r.efeitos) {
+        // Quando a ação causa dano e cura, a cura beneficia quem agiu.
+        const destino = efeito.tipo === "cura" && temDano ? autor.id : alvo.id;
+        proxima = cenaCombate.aplicar(proxima, destino, efeito.tipo, efeito.valor, comando, detalhe);
+      }
+      await salvar(proxima);
+      $("resumo-auto").textContent = proxima.historico[proxima.historico.length - 1] || "";
+    } catch (erro) { aviso(erro.message); }
+  }
   function desenhar() {
     const cena = cenaCombate.validar(atual);
     $("preparacao").hidden = true;
@@ -152,6 +261,7 @@
     const alvoAnterior = $("alvo").value;
     $("alvo").replaceChildren(...cena.participantes.map((p) => new Option(`${p.nome} · ${p.lado}`, p.id)));
     if (cena.participantes.some((p) => p.id === alvoAnterior)) $("alvo").value = alvoAnterior;
+    atualizarAcoes(cena);
     $("historico").replaceChildren(...cena.historico.slice().reverse().map((texto) => {
       const li = document.createElement("li");
       li.textContent = texto;
@@ -181,7 +291,7 @@
       const vida = fonte.tipo === "Criatura" ? maxima : numero(recursos?.["vida-atual"], "Vida atual");
       if (vida > maxima) throw new Error("A vida atual da ficha excede a vida máxima.");
       preparados.push({ id: armazenamentoFichas.novoId(), nome: fonte.nome, lado: $("lado").value,
-        vida, vidaMaxima: maxima, imagem: imagemLocal(fonte.tipo === "Criatura" ? fonte.dados.imagem : fonte.dados.retrato) });
+        fonte: fonte.id, vida, vidaMaxima: maxima, imagem: imagemLocal(fonte.tipo === "Criatura" ? fonte.dados.imagem : fonte.dados.retrato) });
       desenharPreparados();
       aviso("");
     } catch (erro) { aviso(erro.message); }
@@ -197,6 +307,13 @@
         $("tipo-acao").value === "acao" ? 0 : Number($("valor").value), $("comando").value));
     } catch (erro) { aviso(erro.message); }
   });
+  $("rolar-auto").addEventListener("click", rolarAutomatico);
+  $("acao-auto").addEventListener("change", () => { if (atual) escolherAlvoAutomatico(atual); });
+  $("fechar-dados").addEventListener("click", () => {
+    if (cancelarAnimacao) cancelarAnimacao();
+    cancelarAnimacao = null;
+    $("painel-dados").hidden = true;
+  });
   $("avancar").addEventListener("click", () => salvar(cenaCombate.avancar(atual)));
   $("encerrar").addEventListener("click", async () => {
     if (ocupado || !confirm("Encerrar a batalha local? O histórico e a vida da batalha serão apagados; as fichas não serão alteradas.")) return;
@@ -207,6 +324,7 @@
       preparados = [];
       desenharPreparados();
       $("batalha").hidden = true;
+      $("painel-dados").hidden = true;
       $("preparacao").hidden = false;
       aviso("Batalha encerrada.");
     } catch (erro) { aviso(`Não foi possível encerrar a batalha: ${erro.message}`); }
@@ -215,8 +333,8 @@
   (async () => {
     try {
       const salva = await armazenamentoFichas.ler(cenaCombate.chave);
-      if (salva) { atual = cenaCombate.validar(salva); desenhar(); }
-      await carregarFontes();
+      if (typeof progressaoClasses !== "undefined") await Promise.resolve(progressaoClasses.carregar()).catch(() => {});
+      try { await carregarFontes(); } finally { if (salva) { atual = cenaCombate.validar(salva); desenhar(); } }
     } catch (erro) { aviso(`Não foi possível preparar a batalha: ${erro.message}`); }
   })();
 })();

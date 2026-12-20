@@ -1,0 +1,65 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const simulacao = require("./simulacao-combate.js");
+
+const ficha = {
+  tipo: "Personagem", nome: "Luna",
+  dados: {
+    identificacao: { nome: "Luna", nivel: "10", classe: "", subclasse: "" },
+    atributos: { fisico: "8", mente: "6", emocao: "6" },
+    pericias: { luta: "8", bruxaria: "6", pontaria: "4" },
+    equipamentos: {
+      armas: [{ nome: "Espada", categoria: "Arma", pericia: "Luta", dano: { dados: "1d6", bonus: 4 } }],
+      rituais: [{ nome: "Cura", isDano: false, isCura: true, quantidadeDadosCura: 2, tipoDadosCura: "d4", bonusCura: 3 }]
+    }
+  }
+};
+const criatura = { tipo: "Criatura", nome: "Vigia", dados: { nivel: 5, atributos: { fisico: 6 }, pericias: { luta: 6 },
+  habilidades: [{ nome: "Garras", descricao: "ataque corpo a corpo, 1d8+3 de corte." }, { nome: "Pulso", descricao: "recupera 10 PV uma vez por cena." }] } };
+const sempre = (valor) => () => valor;
+
+test("lista ações de armas, rituais, perícias de ataque e habilidades de criaturas", () => {
+  assert.deepEqual(simulacao.listarAcoes(ficha).map((a) => a.nome), ["Espada", "Cura", "Ataque de Luta", "Ataque de Pontaria", "Ataque de Bruxaria"]);
+  const acoes = simulacao.listarAcoes(criatura);
+  assert.deepEqual(acoes.map((a) => a.nome), ["Garras", "Pulso", "Ataque de Luta"]);
+  assert.equal(acoes[0].dano, "1d8");
+  assert.equal(acoes[0].bonusDano, 3);
+  assert.equal(acoes[1].bonusCura, 10);
+});
+
+test("ataque com arma soma dados, nível e bônus da arma e rola os dados de dano", () => {
+  const espada = simulacao.listarAcoes(ficha).find((a) => a.nome === "Espada");
+  const r = simulacao.resolver(ficha, espada, sempre(0.5));
+  // Físico 8 (3d8) e Luta 8 (3d8) com 5 em todos os dados: sem crítico.
+  assert.equal(r.critico, false);
+  assert.equal(r.ataque.total, 5 + 5 + 5 + 5 + 1 + 4);
+  assert.deepEqual(r.efeitos, [{ tipo: "dano", valor: r.ataque.total + 4 }]);
+  assert.equal(r.dados.filter((d) => d.tipo === "teste").length, 6);
+  assert.equal(r.dados.filter((d) => d.tipo === "dano").length, 1);
+});
+
+test("resultados iguais na margem críticos dobram o dano base", () => {
+  const espada = simulacao.listarAcoes(ficha).find((a) => a.nome === "Espada");
+  const r = simulacao.resolver(ficha, espada, sempre(0.99));
+  assert.equal(r.critico, true);
+  assert.equal(r.ataque.total, (8 + 8 + 8 + 8 + 1 + 4) * 2);
+});
+
+test("cura soma os dados, o bônus e o resultado do teste sem causar dano", () => {
+  const cura = simulacao.listarAcoes(ficha).find((a) => a.nome === "Cura");
+  const r = simulacao.resolver(ficha, cura, sempre(0));
+  assert.equal(r.ataque, null);
+  assert.deepEqual(r.efeitos.map((e) => e.tipo), ["cura"]);
+  // A progressão de classe pode acrescentar bônus fixo ao valor cadastrado.
+  assert.ok(r.partes[0].bonus >= 3);
+  assert.equal(r.efeitos[0].valor, 2 + r.partes[0].bonus);
+});
+
+test("criaturas usam dados de dano e cura descritos nas habilidades", () => {
+  const [garras, pulso] = simulacao.listarAcoes(criatura);
+  const dano = simulacao.resolver(criatura, garras, sempre(0));
+  assert.equal(dano.efeitos[0].tipo, "dano");
+  assert.equal(dano.partes[0].total, 1 + 3);
+  const cura = simulacao.resolver(criatura, pulso, sempre(0));
+  assert.deepEqual(cura.efeitos, [{ tipo: "cura", valor: 10 }]);
+});
