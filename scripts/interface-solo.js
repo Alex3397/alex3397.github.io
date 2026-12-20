@@ -266,7 +266,13 @@
   let acoes = [];
   let encontroAtual = null;
   const painelCombate = criarCombateSolo({ obterEstado: () => estado, atualizar: (novo) => atualizar(novo), obterFonte: () => fonteAtual(), obterFontes: () => fontes,
-    obterAcoes: () => acoes, obterEncontro: () => encontroAtual, aviso });
+    obterAcoes: () => acoes, obterEncontro: () => encontroAtual, aviso,
+    aoVencer: () => { encontroAtual = null; },
+    levarLoot: async (itens) => {
+      await chaoRepositorio().adicionar(itens.map(({ tipo, item }) => ({ tipo, item })));
+      atualizar(solo.registrar(estado, "loot", `Loot do combate deixado no chão: ${itens.map((i) => i.nome).join(", ")}.`));
+      await desenharChao();
+    } });
   const fonteAtual = () => fontes.get(estado.personagem?.fonte);
 
   function desenharAcoes() {

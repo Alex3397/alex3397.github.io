@@ -1,5 +1,5 @@
 // Painel do combate do modo solo: grade hexagonal clicável, confirmação de movimento e ação, e turnos automáticos de criaturas e NPCs.
-function criarCombateSolo({ obterEstado, atualizar, obterFonte, obterFontes, obterAcoes, obterEncontro, aviso: avisoGeral }) {
+function criarCombateSolo({ obterEstado, atualizar, obterFonte, obterFontes, obterAcoes, obterEncontro, aviso: avisoGeral, aoVencer, levarLoot }) {
   const $ = (id) => document.getElementById(id);
   const sim = simulacaoCombate;
   const fonteDe = (c) => (c.tipo === "npc" ? obterFontes().get(c.fonteId) : { tipo: "Criatura", nome: c.nome, dados: c.dados });
@@ -10,6 +10,7 @@ function criarCombateSolo({ obterEstado, atualizar, obterFonte, obterFontes, obt
   let pendente = null;
   let npcsEscolhidos = [];
   let escolhaManual = null;
+  let lootPendente = [];
 
   const combate = () => obterEstado().combate || null;
   const jogadorDe = (c) => c.combatentes.find((x) => x.lado === "jogador");
@@ -24,7 +25,12 @@ function criarCombateSolo({ obterEstado, atualizar, obterFonte, obterFontes, obt
     atualizar(solo.registrar(comVida(resto, c), "combate", combateSolo.resumo(c)));
     pendente = null;
     const fim = combateSolo.resultado(c);
-    aviso(fim === "derrota" ? "O personagem caiu em combate." : fim === "vitoria" ? "Vitória! Veja o loot do chefe nos geradores." : "Combate encerrado.");
+    if (fim === "vitoria") {
+      lootPendente = obterEncontro()?.itens || [];
+      aoVencer();
+      desenhar();
+    }
+    aviso(fim === "derrota" ? "O personagem caiu em combate." : fim === "vitoria" ? "Vitória!" : "Combate encerrado.");
   }
 
   // Roda os turnos automáticos até voltar ao personagem ou o combate acabar.
@@ -55,6 +61,7 @@ function criarCombateSolo({ obterEstado, atualizar, obterFonte, obterFontes, obt
     const fonte = obterFonte();
     const encontro = obterEncontro();
     if (!fonte || !obterEstado().personagem) return aviso("Escolha um personagem.");
+    lootPendente = [];
     if (!encontro?.criaturas?.length && !npcsEscolhidos.some((n) => n.lado === "inimigo")) return aviso("Gere um encontro ou adicione um NPC inimigo.");
     try {
       const p = obterEstado().personagem;
@@ -197,6 +204,7 @@ function criarCombateSolo({ obterEstado, atualizar, obterFonte, obterFontes, obt
     $("combate-ativo").hidden = !c;
     $("combate-preparo").hidden = Boolean(c);
     $("combate-iniciar").disabled = !obterEstado().personagem;
+    $("combate-loot").hidden = !lootPendente.length || Boolean(c);
     if (!c) { desenharPreparacao(); return; }
     const eu = combateSolo.atual(c);
     const jogador = jogadorDe(c);
@@ -245,6 +253,14 @@ function criarCombateSolo({ obterEstado, atualizar, obterFonte, obterFontes, obt
     $("combate-npc-aliado").addEventListener("click", adicionar("aliado"));
     $("combate-npc-inimigo").addEventListener("click", adicionar("inimigo"));
     $("combate-iniciar").addEventListener("click", iniciar);
+    $("combate-loot").addEventListener("click", async () => {
+      try {
+        await levarLoot(lootPendente);
+        lootPendente = [];
+        desenhar();
+        aviso("Loot deixado no chão.");
+      } catch (erro) { aviso(`Não foi possível enviar ao chão: ${erro.message}`); }
+    });
     $("combate-turno").addEventListener("click", terminarTurno);
     $("combate-acao").addEventListener("change", () => { escolhaManual = escolha(); desenhar(); });
     $("combate-confirmar-mover").addEventListener("click", confirmarMovimento);
