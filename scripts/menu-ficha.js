@@ -5,6 +5,7 @@ const botaoAbrirNPCs = document.querySelector("#abrir-selecao-npc");
 const botaoCriarNPC = document.querySelector("#criar-npc");
 const catalogoMestre = document.querySelector("#abrir-catalogo-mestre");
 const bestiario = document.querySelector("#abrir-bestiario");
+const cenaCombateMenu = document.querySelector("#abrir-cena-combate");
 const tituloMenu = document.querySelector("#titulo-menu-ficha");
 const modoSelecao = document.querySelector("#modo-selecao-personagem");
 const tituloSelecao = document.querySelector("#titulo-selecao-personagem");
@@ -111,6 +112,7 @@ function alternarOpcaoMestre() {
   botaoCriarNPC.hidden = botaoAbrirNPCs.hidden;
   catalogoMestre.hidden = botaoAbrirNPCs.hidden;
   bestiario.hidden = botaoAbrirNPCs.hidden;
+  cenaCombateMenu.hidden = botaoAbrirNPCs.hidden;
 }
 
 document.addEventListener("keydown", (evento) => {
@@ -140,7 +142,7 @@ tituloMenu.addEventListener("touchstart", (evento) => {
       botaoAbrirNPCs.scrollIntoView({ block: "nearest" });
     }
     cancelarToque();
-  }, 800);
+  }, 1000);
 }, { passive: true });
 
 tituloMenu.addEventListener("touchmove", (evento) => {
@@ -152,6 +154,16 @@ tituloMenu.addEventListener("touchmove", (evento) => {
 
 tituloMenu.addEventListener("touchend", cancelarToque);
 tituloMenu.addEventListener("touchcancel", cancelarToque);
+tituloMenu.addEventListener("mousedown", (evento) => {
+  if (evento.button !== 0) return;
+  cancelarToque();
+  temporizadorToque = setTimeout(() => {
+    alternarOpcaoMestre();
+    cancelarToque();
+  }, 1000);
+});
+tituloMenu.addEventListener("mouseup", cancelarToque);
+tituloMenu.addEventListener("mouseleave", cancelarToque);
 
 listaPersonagens.addEventListener("change", () => {
   botaoConfirmarSelecao.disabled = !listaPersonagens.value;
