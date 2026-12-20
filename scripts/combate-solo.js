@@ -42,29 +42,44 @@ const combateSolo = (() => {
       && Number.isSafeInteger(f.defesa) && f.defesa >= 0 && Number.isSafeInteger(f.nivel) && f.nivel >= 1;
   }
 
-  const tiposCondicao = ["lento", "imobilizado", "atordoado", "cego", "silenciado", "desarmado", "amedrontado", "enfraquecido", "derrubado", "vulneravel", "sangrando", "em chamas", "envenenado"];
+  // Efeitos de cada condição (valores sugeridos para playtest). mov: "zero" | "metade" | bônus numérico; teste/dano: penalidade (negativa = bônus);
+  // defesa: ajuste na armadura; pv: PV por turno (negativo fere, positivo cura); bloqueia: tipo de ação vedada ("Ofensiva" = qualquer ação ofensiva).
+  const efeitosCondicao = {
+    lento: { mov: "metade" }, imobilizado: { mov: "zero" }, atordoado: { perdeTurno: true }, cego: { alcance1: true },
+    silenciado: { bloqueia: "Habilidade" }, desarmado: { bloqueia: "Arma" }, amedrontado: { medo: true }, enfraquecido: { dano: 2 },
+    derrubado: { mov: "metade", alcance1: true }, vulneravel: { ignoraDefesa: true }, sangrando: { pv: -2 }, "em chamas": { pv: -3 }, envenenado: { pv: -2 },
+    abalado: { teste: 1 }, alquebrado: { teste: 2, dano: 1 }, apavorado: { medo: true, mov: "metade" }, debilitado: { teste: 2, dano: 2 },
+    fatigado: { mov: "metade", teste: 1 }, exausto: { mov: "metade", teste: 2, dano: 2 }, paralisado: { perdeTurno: true, ignoraDefesa: true },
+    inconsciente: { perdeTurno: true, ignoraDefesa: true }, indefeso: { ignoraDefesa: true, teste: 2 }, petrificado: { perdeTurno: true, defesa: 3 },
+    confuso: { teste: 2, aleatorio: true }, fascinado: { bloqueia: "Ofensiva" }, enjoado: { teste: 1, dano: 1 }, doente: { pv: -1, teste: 1 },
+    ofuscado: { teste: 2 }, surdo: { surdo: true }, emaranhado: { mov: "metade", teste: 2 }, agarrado: { mov: "zero", teste: 2 },
+    desprevenido: { defesa: -2 }, regenerando: { pv: 2 }, protegido: { defesa: 2 }, inspirado: { teste: -2 }, acelerado: { mov: 2 }, fortalecido: { dano: -2 }
+  };
+  const tiposCondicao = Object.keys(efeitosCondicao);
   const condicaoValida = (k) => k && tiposCondicao.includes(k.tipo) && Number.isSafeInteger(k.rodadas) && k.rodadas >= 1 && k.rodadas <= 100 && typeof k.origem === "string";
 
-  // Lento: metade do movimento (arredondado para baixo). Imobilizado: não se move. Atordoado: perde o turno.
-  // Cego: alcance máximo de 1 casa. Silenciado: sem habilidades e rituais. Desarmado: sem armas.
-  // Amedrontado: rola um d20 de medo e invalida os dados com valor menor. Enfraquecido: −2 no dano causado.
-  // Derrubado: metade do movimento e alcance 1. Vulnerável: ignora a armadura. Sangrando (2 PV) e em chamas (3 PV) ferem no início do turno.
-  const penalidadesDe = (eu) => ({ medo: tem(eu, "amedrontado"), dano: tem(eu, "enfraquecido") ? 2 : 0 });
-  const danoPorTurno = { sangrando: 2, "em chamas": 3, envenenado: 2 };
+  const efeitosDe = (eu) => (eu.condicoes || []).map((k) => efeitosCondicao[k.tipo]).filter(Boolean);
+  const soma = (eu, campo) => efeitosDe(eu).reduce((total, e) => total + (e[campo] || 0), 0);
   const tem = (eu, tipo) => (eu.condicoes || []).some((k) => k.tipo === tipo);
+  const temEfeito = (eu, campo) => efeitosDe(eu).some((e) => e[campo]);
+  const penalidadesDe = (eu) => ({ medo: temEfeito(eu, "medo"), dano: soma(eu, "dano"), teste: soma(eu, "teste") });
+  const defesaDe = (eu) => (temEfeito(eu, "ignoraDefesa") ? 0 : Math.max(0, eu.defesa + soma(eu, "defesa")));
+  const pvPorTurno = (eu) => (eu.condicoes || []).filter((k) => efeitosCondicao[k.tipo]?.pv).map((k) => ({ nome: k.tipo, tipo: efeitosCondicao[k.tipo].pv < 0 ? "dano" : "cura", valor: Math.abs(efeitosCondicao[k.tipo].pv), origem: k.origem }));
   function motivoBloqueio(eu, acao) {
     if (tem(eu, "silenciado") && acao.tipo === "Habilidade") return "silenciado: não pode usar habilidades nem rituais";
     if (tem(eu, "desarmado") && acao.tipo === "Arma") return "desarmado: não pode usar armas";
+    if (tem(eu, "fascinado") && ofensiva(acao)) return "fascinado: não consegue agir contra ninguém";
     return "";
   }
   function alcanceEfetivo(eu, acao) {
     const a = alcance(acao);
-    return a !== null && a > 1 && (tem(eu, "cego") || tem(eu, "derrubado")) ? 1 : a;
+    return a !== null && a > 1 && temEfeito(eu, "alcance1") ? 1 : a;
   }
   function movimentoDe(eu) {
-    const tipos = (eu.condicoes || []).map((k) => k.tipo);
-    if (tipos.includes("imobilizado")) return 0;
-    return tipos.includes("lento") || tipos.includes("derrubado") ? Math.floor(eu.movimento / 2) : eu.movimento;
+    const efeitos = efeitosDe(eu);
+    if (efeitos.some((e) => e.mov === "zero")) return 0;
+    const base = efeitos.some((e) => e.mov === "metade") ? Math.floor(eu.movimento / 2) : eu.movimento;
+    return Math.max(0, base + efeitos.reduce((total, e) => total + (typeof e.mov === "number" ? e.mov : 0), 0));
   }
 
   function efeitoValido(e) {
@@ -152,7 +167,7 @@ const combateSolo = (() => {
   // Aplica dano a um combatente (fase de chefe, derrota e estatísticas). A defesa só vale para golpes diretos.
   function causarDano(parcial, destinoId, valor, texto, defesa = true) {
     const destino = parcial.combatentes.find((x) => x.id === destinoId);
-    const efetivo = Math.min(destino.vida, Math.max(0, valor - (defesa && !tem(destino, "vulneravel") ? destino.defesa : 0)));
+    const efetivo = Math.min(destino.vida, Math.max(0, valor - (defesa ? defesaDe(destino) : 0)));
     const campo = destino.lado === "inimigo" ? "danoCausado" : "danoSofrido";
     let estatisticas = { ...parcial.estatisticas, [campo]: parcial.estatisticas[campo] + efetivo };
     let combatentes = parcial.combatentes;
@@ -212,7 +227,7 @@ const combateSolo = (() => {
       let aplicado;
       if (efeito.tipo === "dano") {
         const valor = resistiu ? Math.floor(efeito.valor / 2) : efeito.valor;
-        aplicado = causarDano(parcial, destino.id, valor, (efetivo) => `${eu.nome} usa ${acao.nome}${resolucao.critico ? " (crítico)" : ""} em ${destino.nome}: ${valor} de dano${resistiu ? " (metade)" : ""}${destino.defesa && !tem(destino, "vulneravel") ? `, −${destino.defesa} de armadura` : ""} = ${efetivo} PV.${rotuloTeste}`);
+        aplicado = causarDano(parcial, destino.id, valor, (efetivo) => `${eu.nome} usa ${acao.nome}${resolucao.critico ? " (crítico)" : ""} em ${destino.nome}: ${valor} de dano${resistiu ? " (metade)" : ""}${defesaDe(destino) ? `, −${defesaDe(destino)} de armadura` : ""} = ${efetivo} PV.${rotuloTeste}`);
       } else {
         aplicado = curar(parcial, destino.id, efeito.valor, (curado) => `${eu.nome} usa ${acao.nome}: ${destino.nome} recupera ${curado} PV.`);
       }
@@ -228,7 +243,7 @@ const combateSolo = (() => {
     if (condicao) {
       const depois = parcial.combatentes.find((x) => x.id === alvo.id);
       if (teste?.sucesso && !temDano) eventos.push(`${eu.nome} usa ${acao.nome} em ${alvo.nome}: ${alvo.nome} resiste (${teste.total} contra ${teste.dificuldade}).`);
-      else if (!teste?.sucesso && depois.vida > 0 && depois.fase === alvo.fase && alvo.id !== eu.id) {
+      else if (!teste?.sucesso && depois.vida > 0 && depois.fase === alvo.fase ) {
         const rodadas = Math.max(1, duracao);
         const nova = { tipo: condicao, rodadas, origem: eu.nome };
         parcial = { ...parcial, combatentes: parcial.combatentes.map((x) => x.id === alvo.id ? { ...x, condicoes: [...(x.condicoes || []).filter((k) => k.tipo !== condicao), nova] } : x) };
@@ -243,7 +258,7 @@ const combateSolo = (() => {
   // No início do turno, os efeitos contínuos do combatente agem e perdem uma rodada.
   function aplicarContinuos(c, id) {
     const alvo = c.combatentes.find((x) => x.id === id);
-    const dots = (alvo?.condicoes || []).filter((k) => danoPorTurno[k.tipo]).map((k) => ({ nome: k.tipo, tipo: "dano", valor: danoPorTurno[k.tipo], origem: k.origem }));
+    const dots = alvo ? pvPorTurno(alvo) : [];
     if (!alvo?.efeitos?.length && !dots.length) return c;
     let parcial = { combatentes: c.combatentes, estatisticas: c.estatisticas };
     const eventos = [];
@@ -291,8 +306,8 @@ const combateSolo = (() => {
       estado = aplicarContinuos(estado, id);
       const quem = estado.combatentes.find((x) => x.id === id);
       if (quem.vida <= 0) continue;
-      if ((quem.condicoes || []).some((k) => k.tipo === "atordoado")) {
-        estado = registrar(expirarCondicoes(estado, id), `${quem.nome} está atordoado e perde o turno.`);
+      if (temEfeito(quem, "perdeTurno")) {
+        estado = registrar(expirarCondicoes(estado, id), `${quem.nome} está ${(quem.condicoes || []).find((k) => efeitosCondicao[k.tipo]?.perdeTurno).tipo} e perde o turno.`);
         continue;
       }
       break;
@@ -326,6 +341,7 @@ const combateSolo = (() => {
     if (eu.lado !== "jogador") throw new Error("Só o personagem pode convencer.");
     if (c.agiu) throw new Error("A ação deste turno já foi usada.");
     if (!alvo || alvo.vida <= 0 || alvo.tipo !== "npc" || alvo.lado !== "inimigo") throw new Error("Só dá para convencer um NPC inimigo em pé.");
+    if (temEfeito(alvo, "surdo")) throw new Error(`${alvo.nome} está surdo e não ouve a conversa.`);
     if (distancia(eu, alvo) > alcanceConversa) throw new Error(`O NPC está longe para conversar (${alcanceConversa} casas).`);
     const dificuldade = 12 + alvo.nivel - (alvo.hesitou ? 4 : 0);
     const ok = total >= dificuldade;
@@ -342,7 +358,10 @@ const combateSolo = (() => {
     const eu = atual(c);
     const alvos = oponentes(c, eu);
     if (!alvos.length) return c;
-    const alvo = alvos.reduce((melhor, x) => (distancia(eu, x) < distancia(eu, melhor) ? x : melhor));
+    const proximoAlvo = alvos.reduce((melhor, x) => (distancia(eu, x) < distancia(eu, melhor) ? x : melhor));
+    // Confuso: escolhe qualquer outro combatente em pé, aliado ou não.
+    const todos = c.combatentes.filter((x) => x.vida > 0 && x.id !== eu.id);
+    const alvo = temEfeito(eu, "aleatorio") && todos.length ? todos[Math.min(todos.length - 1, Math.floor(rng() * todos.length))] : proximoAlvo;
     const instinto = Math.floor(rng() * 6) + 1;
     if (eu.tipo === "npc" && instinto === 1) {
       return registrar({ ...c, combatentes: c.combatentes.map((x) => x.id === eu.id ? { ...x, hesitou: true } : x) },
@@ -378,7 +397,7 @@ const combateSolo = (() => {
     return linhas.join(" ");
   }
 
-  return { largura, altura, movimentoPadrao, movimentoDe, penalidadesDe, motivoBloqueio, alcanceEfetivo, tiposCondicao, alcance, distancia, validar, iniciar, mover, usarAcao, finalizarTurno, turnoAutomatico, convencer, resultado, resumo, atual, vivos };
+  return { largura, altura, movimentoPadrao, movimentoDe, penalidadesDe, defesaDe, efeitosCondicao, motivoBloqueio, alcanceEfetivo, tiposCondicao, alcance, distancia, validar, iniciar, mover, usarAcao, finalizarTurno, turnoAutomatico, convencer, resultado, resumo, atual, vivos };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = combateSolo;

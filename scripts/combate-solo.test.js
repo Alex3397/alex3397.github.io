@@ -190,8 +190,8 @@ test("cego limita o alcance a 1; silenciado e desarmado bloqueiam tipos de açã
 
 test("penalidadesDe indica medo e enfraquecimento", () => {
   const eu = { condicoes: [{ tipo: "amedrontado", rodadas: 1, origem: "x" }, { tipo: "enfraquecido", rodadas: 1, origem: "x" }] };
-  assert.deepEqual(combate.penalidadesDe(eu), { medo: true, dano: 2 });
-  assert.deepEqual(combate.penalidadesDe({}), { medo: false, dano: 0 });
+  assert.deepEqual(combate.penalidadesDe(eu), { medo: true, dano: 2, teste: 0 });
+  assert.deepEqual(combate.penalidadesDe({}), { medo: false, dano: 0, teste: 0 });
 });
 
 test("vulnerável ignora a armadura, sangrando fere no início do turno e derrubado limita movimento e alcance", () => {
@@ -211,4 +211,22 @@ test("vulnerável ignora a armadura, sangrando fere no início do turno e derrub
   assert.equal(combate.movimentoDe(com("derrubado").combatentes[1]), 3);
   const eu = { id: "x", movimento: 6, condicoes: [{ tipo: "derrubado", rodadas: 1, origem: "x" }] };
   assert.equal(combate.alcanceEfetivo(eu, tiro), 1);
+});
+
+test("condições novas: penalidades acumulam, benefícios curam e protegem, confuso e fascinado mudam as ações", () => {
+  const k = (...tipos) => ({ condicoes: tipos.map((tipo) => ({ tipo, rodadas: 1, origem: "x" })) });
+  assert.deepEqual(combate.penalidadesDe(k("exausto", "abalado", "inspirado")), { medo: false, dano: 2, teste: 1 });
+  assert.equal(combate.penalidadesDe(k("apavorado")).medo, true);
+  assert.equal(combate.movimentoDe({ movimento: 6, ...k("acelerado") }), 8);
+  assert.equal(combate.movimentoDe({ movimento: 6, ...k("fatigado") }), 3);
+  assert.equal(combate.movimentoDe({ movimento: 6, ...k("agarrado", "acelerado") }), 0);
+  assert.equal(combate.defesaDe({ defesa: 4, ...k("protegido") }), 6);
+  assert.equal(combate.defesaDe({ defesa: 1, ...k("desprevenido") }), 0);
+  assert.equal(combate.defesaDe({ defesa: 4, ...k("paralisado") }), 0);
+  assert.match(combate.motivoBloqueio(k("fascinado"), { tipo: "Arma", dano: "1d6" }), /fascinado/);
+  const base = combate.iniciar({ jogador, inimigos: [{ ...goblin, vida: 10, vidaMaxima: 20 }] });
+  const regen = { ...base, combatentes: base.combatentes.map((x) => x.id === "inimigo-1" ? { ...x, ...k("regenerando") } : x) };
+  assert.equal(combate.finalizarTurno(regen).combatentes[1].vida, 12);
+  const surdo = { ...base, combatentes: base.combatentes.map((x) => x.id === "inimigo-1" ? { ...x, tipo: "npc", ...k("surdo") } : x) };
+  assert.throws(() => combate.convencer(surdo, "inimigo-1", 99), /surdo/);
 });

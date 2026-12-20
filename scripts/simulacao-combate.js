@@ -105,18 +105,37 @@ const simulacaoCombate = (() => {
 
   // Condição explícita (`condicao`) ou deduzida das palavras do efeito/descrição.
   function condicaoDe(detalhes, texto) {
-    if (["lento", "imobilizado", "atordoado", "cego", "silenciado", "desarmado", "amedrontado", "enfraquecido", "derrubado", "vulneravel", "sangrando", "em chamas", "envenenado"].includes(detalhes?.condicao)) return detalhes.condicao;
+    if (["lento", "imobilizado", "atordoado", "cego", "silenciado", "desarmado", "amedrontado", "enfraquecido", "derrubado", "vulneravel", "sangrando", "em chamas", "envenenado", "abalado", "alquebrado", "apavorado", "debilitado", "fatigado", "exausto", "paralisado", "inconsciente", "indefeso", "petrificado", "confuso", "fascinado", "enjoado", "doente", "ofuscado", "surdo", "emaranhado", "agarrado", "desprevenido", "regenerando", "protegido", "inspirado", "acelerado", "fortalecido"].includes(detalhes?.condicao)) return detalhes.condicao;
     const t = normalizar(`${detalhes?.efeito || ""} ${texto || ""}`);
-    if (/paralis|atordo/.test(t)) return "atordoado";
-    if (/prende|imobiliz|agarra/.test(t)) return "imobilizado";
+    if (/paralis/.test(t)) return "paralisado";
+    if (/atordo/.test(t)) return "atordoado";
+    if (/inconscien|desmai/.test(t)) return "inconsciente";
+    if (/petrific/.test(t)) return "petrificado";
+    if (/agarra/.test(t)) return "agarrado";
+    if (/emaranh|enred/.test(t)) return "emaranhado";
+    if (/prende|imobiliz/.test(t)) return "imobilizado";
     if (/derrub|\bcaid[oa]|\bao chao\b/.test(t)) return "derrubado";
+    if (/indefes/.test(t)) return "indefeso";
+    if (/desprevenid/.test(t)) return "desprevenido";
     if (/vulneravel/.test(t)) return "vulneravel";
     if (/sangra|hemorrag/.test(t)) return "sangrando";
     if (/envenen|veneno|toxin/.test(t)) return "envenenado";
     if (/em chamas|incendi|ignit/.test(t)) return "em chamas";
-    if (/amedront|apavor|aterroriz/.test(t)) return "amedrontado";
-    if (/enfraquec|debilit/.test(t)) return "enfraquecido";
-    if (/\bceg[oa]|cegueira|ofusca/.test(t)) return "cego";
+    if (/apavor/.test(t)) return "apavorado";
+    if (/amedront|aterroriz/.test(t)) return "amedrontado";
+    if (/exaust/.test(t)) return "exausto";
+    if (/fatig/.test(t)) return "fatigado";
+    if (/debilit/.test(t)) return "debilitado";
+    if (/enfraquec/.test(t)) return "enfraquecido";
+    if (/alquebr/.test(t)) return "alquebrado";
+    if (/abalad/.test(t)) return "abalado";
+    if (/confus|desorient/.test(t)) return "confuso";
+    if (/fascin|hipnot|encantad/.test(t)) return "fascinado";
+    if (/enjo|nausea/.test(t)) return "enjoado";
+    if (/doente|doenca|enferm/.test(t)) return "doente";
+    if (/ensurdec|\bsurd[oa]/.test(t)) return "surdo";
+    if (/ofusc/.test(t)) return "ofuscado";
+    if (/\bceg[oa]|cegueira/.test(t)) return "cego";
     if (/silenci|\bmud[oa]\b|nao pode (?:falar|conjurar)/.test(t)) return "silenciado";
     if (/desarma/.test(t)) return "desarmado";
     if (/reduz o deslocamento|desacelera|\blent[oa]s?\b|metade do deslocamento/.test(t)) return "lento";
@@ -194,7 +213,7 @@ const simulacaoCombate = (() => {
   function resolver(fonte, acao, aleatorio = aleatorioSeguro) {
     const p = perfil(fonte);
     const nivel = p.nivel;
-    const penalidade = { dano: inteiro(fonte.penalidades?.dano) };
+    const penalidade = { dano: Math.trunc(numero(fonte.penalidades?.dano)), teste: Math.trunc(numero(fonte.penalidades?.teste)) };
     const medo = fonte.penalidades?.medo ? { lados: 20, valor: Math.floor(aleatorio() * 20) + 1, invalidados: 0 } : null;
     const pools = [acao.atributo && rotulos[acao.atributo] ? { rotulo: rotulos[acao.atributo], chave: acao.atributo } : null,
       acao.pericia ? { rotulo: acao.pericia.charAt(0).toUpperCase() + acao.pericia.slice(1), chave: acao.pericia } : null].filter(Boolean);
@@ -208,7 +227,7 @@ const simulacaoCombate = (() => {
       const calculo = dependencias.ficha.calcularRolagem(nivel, planos.flat(), critico);
       const bonusPoder = inteiro(acao.bonusTestePericia) + inteiro(acao.bonusTesteAtributo);
       teste = { indices: calculo.indices, soma: calculo.soma, bonusPasso: calculo.bonus, bonusPoder, critico,
-        total: calculo.total + bonusPoder * (critico ? 2 : 1) };
+        total: Math.max(0, calculo.total + bonusPoder * (critico ? 2 : 1) - penalidade.teste) };
     }
     const partes = [];
     if (acao.dano || (acao.tipo !== "Arma" && acao.bonusDano)) {
