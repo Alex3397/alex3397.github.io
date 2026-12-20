@@ -262,8 +262,34 @@ test("o recebimento preserva o comprovante mesmo após remover o item e recusa f
   const semItem = { ...resultado, mochila: { ...resultado.mochila, itens: [] } };
   assert.throws(() => inventario.receberDoChao(semItem, { id, item }), /já foi recebido/);
   assert.throws(() => inventario.receberDoChao({ ...dados, mochila: resultado.mochila },
-    { id: "22222222-2222-4222-8222-222222222222", item }), /espaço/);
+    { id: "22222222-2222-4222-8222-222222222222", item: { ...item, nome: "Outro" } }), /espaço/);
   assert.equal(dados.mochila.itens.length, 0);
+});
+
+test("itens empilháveis iguais do chão somam na mesma pilha da mochila", () => {
+  const dados = { mochila: { nome: "Mochila", descricao: "", peso: 1, colunas: 1, linhas: 1, equipado: true, itens: [] }, rig: null };
+  const segundo = "22222222-2222-4222-8222-222222222222";
+  const um = inventario.receberDoChao(dados, { id, item, quantidade: 2 });
+  const dois = inventario.receberDoChao(um, { id: segundo, item, quantidade: 3 });
+  assert.equal(dois.mochila.itens.length, 1);
+  assert.equal(dois.mochila.itens[0].quantidade, 5);
+  assert.deepEqual(dois.recebimentosChao, [id, segundo]);
+  assert.equal(inventario.valido(dois), true);
+  const naoEmpilha = { ...item, empilhavel: false };
+  const grande = { ...dados, mochila: { ...dados.mochila, colunas: 2 } };
+  const a = inventario.receberDoChao(grande, { id, item: naoEmpilha });
+  assert.equal(inventario.receberDoChao(a, { id: segundo, item: naoEmpilha }).mochila.itens.length, 2);
+});
+
+test("transferir um item empilhável soma à pilha do destino", () => {
+  const caixa = (itens) => ({ nome: "C", descricao: "", peso: 0, colunas: 2, linhas: 2, equipado: true, itens });
+  const entrada = (quantidade) => ({ tipo: "item", item: { ...item, peso: 0.2 }, quantidade, x: 0, y: 0, rotacao: false });
+  const dados = { mochila: { ...caixa([entrada(2)]), peso: 1 }, bolsos: caixa([entrada(1)]), rig: null };
+  dados.bolsos.peso = 0;
+  const novo = inventario.transferir(dados, "mochila", "bolsos", 0);
+  assert.equal(novo.bolsos.itens.length, 1);
+  assert.equal(novo.bolsos.itens[0].quantidade, 3);
+  assert.equal(novo.mochila.itens.length, 0);
 });
 
 test("recolhe itens do chão nos bolsos de ficha legada e impede excesso", () => {
@@ -272,7 +298,7 @@ test("recolhe itens do chão nos bolsos de ficha legada e impede excesso", () =>
   assert.equal(recebido.bolsos.itens.length, 1);
   assert.equal(recebido.mochila, null);
   assert.throws(() => inventario.receberDoChao(recebido,
-    { id: "22222222-2222-4222-8222-222222222222", item }, "bolsos"), /espaço/);
+    { id: "22222222-2222-4222-8222-222222222222", item: { ...item, nome: "Outro" } }, "bolsos"), /espaço/);
   assert.deepEqual(recebido.recebimentosChao, [id]);
 });
 

@@ -25,3 +25,4 @@ Cada funcionalidade da ficha e do repositório, o script responsável, o estado 
 | Offline e tela cheia | `offline.js`, `tela-cheia.js`, `service-worker.js` | feito (cache atualizado a cada arquivo novo) | `service-worker.test.js` |
 - Gravação na ficha (seção J, parcial): `solo.aplicarNaFicha` + `armazenamentoFichas.salvar`; fichas do repositório viram cópia local `remoto:`. Sem script novo.
 - Consumo de itens: `solo.aplicarNaFicha` desconta `usados` do `inventario`; a interface zera `usados` com `descontarUsados` após gravar.
+- Empilhamento automático: `inventarioFicha.receberDoChao`/`transferir` somam itens empilháveis iguais (vale para a ficha jogável e o solo).

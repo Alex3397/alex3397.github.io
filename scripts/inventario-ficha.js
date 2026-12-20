@@ -142,6 +142,18 @@ const inventarioFicha = ((equipamentos) => {
         && new Set(dados.recebimentosChao).size === dados.recebimentosChao.length)));
   }
 
+  // Itens empilháveis iguais (mesmo modelo) somam a quantidade em vez de ocupar outro espaço.
+  function indiceEmpilhavel(container, entrada) {
+    if (entrada.tipo !== "item" || entrada.item?.empilhavel !== true) return -1;
+    const modelo = JSON.stringify(dimensoes(entrada.item));
+    return container.itens.findIndex((outro) => outro.tipo === "item" && outro.item.empilhavel === true
+      && JSON.stringify(dimensoes(outro.item)) === modelo);
+  }
+
+  function empilhar(container, indice, quantidade) {
+    return { ...container, itens: container.itens.map((outro, i) => (i === indice ? { ...outro, quantidade: outro.quantidade + quantidade } : outro)) };
+  }
+
   function receberDoChao(dados, entrada, tipoContainer = "mochila", posicao = null) {
     const tipo = entrada?.tipo === undefined ? "item" : entrada.tipo;
 
@@ -164,7 +176,11 @@ const inventarioFicha = ((equipamentos) => {
 
     const quantidadeRecebida = Number.isSafeInteger(entrada.quantidade) && entrada.quantidade > 1 ? entrada.quantidade : 1;
     const item = { tipo, item: dimensoes(modelo), quantidade: quantidadeRecebida, x: 0, y: 0, rotacao: false };
-    
+    const existente = indiceEmpilhavel(container, item);
+    if (existente >= 0) {
+      return { ...dados, [tipoContainer]: empilhar(container, existente, quantidadeRecebida), recebimentosChao: [...(dados.recebimentosChao || []), entrada.id] };
+    }
+
     Object.assign(item, posicao || primeiraPosicao(container, item, [false, true]));
     return {
       ...dados, [tipoContainer]: adicionar(container, tipoContainer, item),
@@ -247,6 +263,9 @@ const inventarioFicha = ((equipamentos) => {
     if (!fonte?.equipado || !alvo?.equipado) throw new Error("Equipe o contêiner de origem e o de destino para transferir itens.");
     const entrada = fonte.itens[indice];
     if (!Number.isInteger(indice) || !entrada) throw new Error("Item não encontrado.");
+    const existente = indiceEmpilhavel(alvo, entrada);
+    const origemSem = { ...fonte, itens: fonte.itens.filter((_, i) => i !== indice) };
+    if (existente >= 0) return { ...dados, [origem]: origemSem, [destino]: empilhar(alvo, existente, entrada.quantidade) };
     const posicao = primeiraPosicao(alvo, entrada, [entrada.rotacao, !entrada.rotacao]);
     const atualizado = adicionar(alvo, destino, { ...entrada, ...posicao });
     return { ...dados, [origem]: { ...fonte, itens: fonte.itens.filter((_, i) => i !== indice) }, [destino]: atualizado };
