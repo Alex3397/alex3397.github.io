@@ -73,7 +73,7 @@ function definirImagem(elemento, origem) {
     if (resultado && elemento.dataset.origem === origem) elemento.src = resultado;
   });
 }
-function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, aplicarColete, aoAlterar, identidadeChao, origemChao, salvarAgora, pergaminhos = null }) {
+function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, aplicarColete, aoAlterar, identidadeChao, origemChao, salvarAgora, pergaminhos = null, filtroChao = () => true, aoVerChao = () => {} }) {
   const botaoImagemMochila = secao.querySelector(".abrir-imagem-mochila");
   const imagemEquipamentos = secao.querySelector(".imagem-mochila-equipamentos");
   const semImagem = secao.querySelector(".sem-imagem-mochila");
@@ -405,6 +405,7 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
       const personagem = identidadeChao();
       if (!personagem) throw new Error("Salve e nomeie o personagem antes de interagir com o chão.");
       enfileirarRetiradas(itensChao.filter((entrada) => {
+        if (!filtroChao(entrada)) return false;
         const minha = marcacoesPendentes.has(entrada.id) ? marcacoesPendentes.get(entrada.id)
           : chaoFicha.marcacoes(entrada).some((pessoa) => pessoa.id === personagem.id);
         return minha && (!entrada.retirado || (entrada.reservado?.id === personagem.id
@@ -457,7 +458,7 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
       if (!marcacoesPendentes.size) return;
       prazoMarcacoes = Date.now() + 15000;
       atualizarContagem();
-      const disponiveis = itensChao.filter((item) => !item.retirado);
+      const disponiveis = itensChao.filter((item) => !item.retirado && filtroChao(item));
       if (marcar && disponiveis.length && disponiveis.every((item) =>
         marcacoesPendentes.has(item.id) ? marcacoesPendentes.get(item.id)
           : chaoFicha.marcacoes(item).some((pessoa) => pessoa.id === personagem.id))) {
@@ -699,7 +700,8 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
       obter(".status-chao-inventario").textContent = erroIdentidade;
     }
     lista.replaceChildren();
-    const visiveis = itensChao.filter((entrada) => inventarioFicha.visivelNoChao(dados, entrada, personagem));
+    aoVerChao(itensChao);
+    const visiveis = itensChao.filter((entrada) => filtroChao(entrada) && inventarioFicha.visivelNoChao(dados, entrada, personagem));
     visiveis.forEach((entrada) => {
       const linha = document.createElement("li");
       linha.className = "item-chao";

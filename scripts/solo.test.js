@@ -352,3 +352,30 @@ test("resumo de sessão junta cenas, testes, tempo, recursos e fios em aberto", 
   const r = solo.resumoSessao({ ...e, horas: 30 });
   assert.match(r, /1 cena\(s\).*1 teste\(s\).*1 dia\(s\) e 6 h.*fios em aberto: Achar a chave/);
 });
+
+test("o chão pertence ao local: itens novos ficam no local onde foram vistos", () => {
+  let e = solo.definirLocal(solo.novoEstado(), "Ruínas");
+  e = solo.marcarChao(e, ["a", "b"]);
+  assert.equal(solo.visivelNoLocal(e, "a"), true);
+  const outro = solo.definirLocal(e, "Vila");
+  assert.equal(solo.visivelNoLocal(outro, "a"), false);
+  const novo = solo.marcarChao(outro, ["a", "b", "c"]);
+  assert.deepEqual([solo.visivelNoLocal(novo, "c"), solo.visivelNoLocal(novo, "a")], [true, false]);
+  assert.equal(solo.visivelNoLocal(solo.definirLocal(novo, "Ruínas"), "a"), true);
+  assert.equal(solo.marcarChao(novo, []), novo);
+  assert.deepEqual(Object.keys(solo.marcarChao(novo, ["c"]).chaoLocal), ["c"]);
+  assert.equal(solo.visivelNoLocal(solo.novoEstado(), "x"), true);
+});
+
+test("aplicarNaFicha só altera o que o solo muda e preserva o restante da ficha", () => {
+  const dados = { schemaVersion: 3, tipoFicha: "npc", origemRepositorio: { pasta: "NPCs", arquivo: "a.json" }, retrato: "r", fundo: "f", furtividadeGuardados: [4, 5],
+    identificacao: { nome: "A", nivel: 5 }, recursos: { "vida-atual": "9", "vida-maxima": "20", "determinacao-atual": "3", "determinacao-maxima": "10", defesa: "2" },
+    inventario: { mochila: { itens: [] }, recebimentosChao: ["id1"] }, equipamentos: { armas: [] } };
+  const estado = { ...solo.novoEstado(), personagem: { fonte: "x", nome: "A", nivel: 5, vida: 12, vidaMaxima: 20, determinacao: 1, determinacaoMaxima: 10, assimilacoes: { cartas: [] } } };
+  const nova = solo.aplicarNaFicha(dados, estado);
+  assert.deepEqual([nova.recursos["vida-atual"], nova.recursos["determinacao-atual"], nova.recursos.defesa], ["12", "1", "2"]);
+  for (const campo of ["schemaVersion", "tipoFicha", "origemRepositorio", "retrato", "fundo", "furtividadeGuardados", "identificacao", "inventario", "equipamentos"]) {
+    assert.deepEqual(nova[campo], dados[campo], campo);
+  }
+  assert.equal(dados.recursos["vida-atual"], "9");
+});

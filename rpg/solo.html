@@ -26,6 +26,9 @@
         <input id="titulo" maxlength="120">
         <label for="objetivo">Objetivo (uma frase)</label>
         <input id="objetivo" maxlength="240">
+        <label for="local">Local atual (o chão pertence ao local)</label>
+        <input id="local" maxlength="120" list="locais-conhecidos">
+        <datalist id="locais-conhecidos"></datalist>
         <label for="cenario">Cenário (imagem de Localizações)</label>
         <select id="cenario"><option value="">Nenhum</option></select>
         <img id="cenario-imagem" class="solo-cenario" alt="" hidden>
@@ -298,7 +301,7 @@
   <script src="../scripts/equipamentos-ficha.js?v=46"></script>
   <script src="../scripts/simbolos-popups.js?v=18"></script>
   <script src="../scripts/inventario-ficha.js?v=23"></script>
-  <script src="../scripts/interface-inventario.js?v=31"></script>
+  <script src="../scripts/interface-inventario.js?v=32"></script>
   <script src="../scripts/progressao-classes.js?v=20"></script>
   <script src="../scripts/simulacao-combate.js?v=12"></script>
   <script src="../scripts/assimilacoes-catalogo.js?v=9"></script>
@@ -307,13 +310,13 @@
   <script src="../scripts/sincronizacao-fichas.js?v=33"></script>
   <script src="../scripts/chao-ficha.js?v=11"></script>
   <script src="../scripts/dado-3d.js?v=20"></script>
-  <script src="../scripts/localizacoes.js?v=1"></script>
-  <script src="../scripts/solo.js?v=13"></script>
+  <script src="../scripts/localizacoes.js?v=6"></script>
+  <script src="../scripts/solo.js?v=14"></script>
   <script src="../scripts/combate-solo.js?v=15"></script>
-  <script src="../scripts/geradores-solo.js?v=13"></script>
+  <script src="../scripts/geradores-solo.js?v=14"></script>
   <script src="../scripts/equipamento-solo.js?v=5"></script>
   <script src="../scripts/itens-combate.js?v=2"></script>
   <script src="../scripts/interface-combate-solo.js?v=15"></script>
-  <script src="../scripts/interface-solo.js?v=28"></script>
+  <script src="../scripts/interface-solo.js?v=30"></script>
 </body>
 </html>

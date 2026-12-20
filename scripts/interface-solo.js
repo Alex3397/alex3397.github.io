@@ -55,6 +55,8 @@
         return fonte ? chaoFicha.identidade(idFichaLocal(fonte), fonte.nome, localStorage, fonte.dados?.retrato) : null;
       },
       origemChao: () => fonteAtual()?.dados?.origemRepositorio || null,
+      filtroChao: (entrada) => solo.visivelNoLocal(estado, entrada.id),
+      aoVerChao: (itens) => marcarChao(itens),
       salvarAgora: async () => { await gravarFicha(true); return true; },
       pergaminhos: {
         determinacao: () => estado.personagem?.determinacao || 0,
@@ -384,14 +386,22 @@
     return { fonte, personagem: chaoFicha.identidade(fonte.id.slice(6), fonte.nome, localStorage, fonte.dados?.retrato) };
   }
 
+  function marcarChao(itens) {
+    const novo = solo.marcarChao(estado, itens.map((e) => e.id));
+    if (novo === estado) return;
+    estado = novo;
+    try { localStorage.setItem(solo.chave, JSON.stringify(estado)); } catch { /* o aviso já foi dado ao salvar */ }
+  }
+
   async function desenharChao() {
     const lista = $("chao-lista");
     try {
       const { dados } = await chaoRepositorio().ler();
-      const itens = dados.itens.filter((e) => !e.retirado);
+      marcarChao(dados.itens);
+      const itens = dados.itens.filter((e) => !e.retirado && solo.visivelNoLocal(estado, e.id));
       lista.replaceChildren(...(itens.length ? itens : [null]).map((entrada) => {
         const li = document.createElement("li");
-        if (!entrada) { li.textContent = "Nada no chão."; return li; }
+        if (!entrada) { li.textContent = estado.local ? `Nada no chão em ${estado.local}.` : "Nada no chão."; return li; }
         const total = entrada.quantidade > 1 ? ` ×${entrada.quantidade}` : "";
         li.append(`${entrada.item.nome}${total}${entrada.item.descricao ? ` — ${entrada.item.descricao}` : ""} `);
         const pegar = document.createElement("button");
@@ -489,6 +499,8 @@
     $("cena").textContent = estado.cena;
     $("caos").textContent = estado.caos;
     desenharCenario();
+    $("local").value = estado.local || "";
+    $("locais-conhecidos").replaceChildren(...estado.locais.map((l) => new Option(l)));
     for (const tipo of Object.keys(solo.descansos)) $(`descanso-${tipo}`).disabled = !p;
     const horas = estado.horas || 0;
     $("tempo-jogo").textContent = `Tempo de jogo: ${Math.floor(horas / 24)} dia(s) e ${horas % 24} h`;
@@ -790,6 +802,23 @@
       });
     }
 
+    $("local").addEventListener("change", async () => {
+      const antes = estado.local || "";
+      const nome = $("local").value.trim();
+      if (nome === antes) return;
+      let novo = solo.definirLocal(estado, nome);
+      let texto = `${antes ? `Saiu de ${antes}` : "Mudou de local"}${nome ? `; foi para ${nome}` : ""}.`;
+      try {
+        const { dados } = await chaoRepositorio().ler();
+        const aqui = dados.itens.filter((e) => !e.retirado && solo.visivelNoLocal(novo, e.id));
+        const ficou = dados.itens.filter((e) => !e.retirado && solo.visivelNoLocal(estado, e.id) && !solo.visivelNoLocal(novo, e.id));
+        if (ficou.length) texto += ` Deixou ${ficou.length} item(ns) no chão de ${antes || "antes"}.`;
+        if (aqui.length) texto += ` No chão daqui: ${aqui.slice(0, 8).map((e) => e.item.nome).join(", ")}${aqui.length > 8 ? ` e mais ${aqui.length - 8}` : ""}.`;
+      } catch { /* sem acesso ao chão: o local muda mesmo assim */ }
+      if (nome && !novo.locais.includes(nome)) novo = solo.adicionarItem(novo, "locais", nome);
+      atualizar(solo.registrar(novo, "nota", texto));
+      await desenharChao();
+    });
     $("fim-sessao").addEventListener("click", () => atualizar(solo.registrar(estado, "sessao", solo.resumoSessao(estado))));
     $("cenario").addEventListener("change", () => {
       const nome = $("cenario").value;

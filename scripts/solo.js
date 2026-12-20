@@ -72,6 +72,9 @@ const solo = (() => {
       || (estado.ativos !== undefined && (!Array.isArray(estado.ativos) || estado.ativos.length > maxLista
         || estado.ativos.some((n) => typeof n !== "string")))
       || (estado.cenario !== undefined && (typeof estado.cenario !== "string" || estado.cenario.length > 180 || /[\\/\x00-\x1f\x7f]/.test(estado.cenario)))
+      || (estado.local !== undefined && (typeof estado.local !== "string" || estado.local.length > 120))
+      || (estado.chaoLocal !== undefined && (!estado.chaoLocal || typeof estado.chaoLocal !== "object" || Array.isArray(estado.chaoLocal)
+        || Object.values(estado.chaoLocal).some((l) => typeof l !== "string" || l.length > 120)))
       || (estado.horas !== undefined && (!Number.isSafeInteger(estado.horas) || estado.horas < 0))
       || (estado.usados !== undefined && (!estado.usados || typeof estado.usados !== "object" || Array.isArray(estado.usados)
         || Object.values(estado.usados).some((n) => !Number.isSafeInteger(n) || n < 0)))
@@ -304,6 +307,32 @@ const solo = (() => {
     return partes.join(" · ");
   }
 
+  // O chão pertence ao local: cada item do chão fica marcado com o local onde foi visto pela primeira vez e só aparece nele.
+  const localAtual = (estado) => estado.local || "";
+
+  function definirLocal(estado, nome) {
+    validar(estado);
+    const limpo = String(nome || "").trim();
+    if (limpo === localAtual(estado)) return estado;
+    const { local, ...resto } = estado;
+    const novo = limpo ? { ...resto, local: limpo } : resto;
+    validar(novo);
+    return novo;
+  }
+
+  const visivelNoLocal = (estado, id) => (estado.chaoLocal?.[id] ?? localAtual(estado)) === localAtual(estado);
+
+  // Marca os itens novos do chão com o local atual e esquece os que já saíram do chão.
+  function marcarChao(estado, idsPresentes) {
+    validar(estado);
+    if (!idsPresentes.length) return estado;
+    const antigos = estado.chaoLocal || {};
+    const marcas = {};
+    for (const id of idsPresentes) marcas[id] = antigos[id] ?? localAtual(estado);
+    const igual = Object.keys(marcas).length === Object.keys(antigos).length && Object.keys(marcas).every((id) => antigos[id] === marcas[id]);
+    return igual ? estado : { ...estado, chaoLocal: marcas };
+  }
+
   function alternarAtivo(estado, nome) {
     validar(estado);
     const ativos = estado.ativos || [];
@@ -336,6 +365,7 @@ const solo = (() => {
       const c = estado.personagem;
       linhas.push(`**Personagem:** ${c.nome} (nível ${c.nivel}) · PV ${c.vida}/${c.vidaMaxima} · PD ${c.determinacao}/${c.determinacaoMaxima}`, "");
     }
+    if (estado.local) linhas.push(`**Local:** ${estado.local}`, "");
     if (estado.cenario) linhas.push(`**Cenário:** ${estado.cenario.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ")}`, "");
     linhas.push(`**Fator de Caos:** ${estado.caos}`, "");
     const cenas = [...new Set(estado.entradas.map((e) => e.cena))];
@@ -352,7 +382,7 @@ const solo = (() => {
     return linhas.join("\n");
   }
 
-  return { chave, resumoPersonagem, definirPersonagem, receberDano, receberCura, gastarDeterminacao, perderDeterminacao, dificuldadeControle: 14, semControle, recuperarControle, alternarAtivo, resumoSessao, definirCenario, descansos, descansar, usarItem, ajustarRecurso, definirAssimilacoes, aplicarNaFicha, descontarUsados, ativosDaFicha, textoTeste, chances, oraculo, testarCaos, rolarTabela, novoEstado, validar, registrar,
+  return { chave, resumoPersonagem, definirPersonagem, receberDano, receberCura, gastarDeterminacao, perderDeterminacao, dificuldadeControle: 14, semControle, recuperarControle, alternarAtivo, definirLocal, visivelNoLocal, marcarChao, resumoSessao, definirCenario, descansos, descansar, usarItem, ajustarRecurso, definirAssimilacoes, aplicarNaFicha, descontarUsados, ativosDaFicha, textoTeste, chances, oraculo, testarCaos, rolarTabela, novoEstado, validar, registrar,
     adicionarItem, removerItem, encerrarCena, proximaCena, paraMarkdown };
 })();
 
