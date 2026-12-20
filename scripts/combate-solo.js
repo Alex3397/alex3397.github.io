@@ -42,13 +42,15 @@ const combateSolo = (() => {
       && Number.isSafeInteger(f.defesa) && f.defesa >= 0 && Number.isSafeInteger(f.nivel) && f.nivel >= 1;
   }
 
-  const tiposCondicao = ["lento", "imobilizado", "atordoado", "cego", "silenciado", "desarmado", "amedrontado", "enfraquecido"];
+  const tiposCondicao = ["lento", "imobilizado", "atordoado", "cego", "silenciado", "desarmado", "amedrontado", "enfraquecido", "derribado", "vulneravel", "sangrando", "em chamas"];
   const condicaoValida = (k) => k && tiposCondicao.includes(k.tipo) && Number.isSafeInteger(k.rodadas) && k.rodadas >= 1 && k.rodadas <= 100 && typeof k.origem === "string";
 
   // Lento: metade do movimento (arredondado para baixo). Imobilizado: não se move. Atordoado: perde o turno.
   // Cego: alcance máximo de 1 casa. Silenciado: sem habilidades e rituais. Desarmado: sem armas.
-  // Amedrontado: −2 em todos os testes (ataque, resistência, convencer). Enfraquecido: −2 no dano causado.
-  const penalidadesDe = (eu) => ({ teste: tem(eu, "amedrontado") ? 2 : 0, dano: tem(eu, "enfraquecido") ? 2 : 0 });
+  // Amedrontado: rola um d20 de medo e invalida os dados com valor menor. Enfraquecido: −2 no dano causado.
+  // Derribado: metade do movimento e alcance 1. Vulnerável: ignora a armadura. Sangrando (2 PV) e em chamas (3 PV) ferem no início do turno.
+  const penalidadesDe = (eu) => ({ medo: tem(eu, "amedrontado"), dano: tem(eu, "enfraquecido") ? 2 : 0 });
+  const danoPorTurno = { sangrando: 2, "em chamas": 3 };
   const tem = (eu, tipo) => (eu.condicoes || []).some((k) => k.tipo === tipo);
   function motivoBloqueio(eu, acao) {
     if (tem(eu, "silenciado") && acao.tipo === "Habilidade") return "silenciado: não pode usar habilidades nem rituais";
@@ -57,12 +59,12 @@ const combateSolo = (() => {
   }
   function alcanceEfetivo(eu, acao) {
     const a = alcance(acao);
-    return a !== null && a > 1 && tem(eu, "cego") ? 1 : a;
+    return a !== null && a > 1 && (tem(eu, "cego") || tem(eu, "derribado")) ? 1 : a;
   }
   function movimentoDe(eu) {
     const tipos = (eu.condicoes || []).map((k) => k.tipo);
     if (tipos.includes("imobilizado")) return 0;
-    return tipos.includes("lento") ? Math.floor(eu.movimento / 2) : eu.movimento;
+    return tipos.includes("lento") || tipos.includes("derribado") ? Math.floor(eu.movimento / 2) : eu.movimento;
   }
 
   function efeitoValido(e) {
@@ -150,7 +152,7 @@ const combateSolo = (() => {
   // Aplica dano a um combatente (fase de chefe, derrota e estatísticas). A defesa só vale para golpes diretos.
   function causarDano(parcial, destinoId, valor, texto, defesa = true) {
     const destino = parcial.combatentes.find((x) => x.id === destinoId);
-    const efetivo = Math.min(destino.vida, Math.max(0, valor - (defesa ? destino.defesa : 0)));
+    const efetivo = Math.min(destino.vida, Math.max(0, valor - (defesa && !tem(destino, "vulneravel") ? destino.defesa : 0)));
     const campo = destino.lado === "inimigo" ? "danoCausado" : "danoSofrido";
     let estatisticas = { ...parcial.estatisticas, [campo]: parcial.estatisticas[campo] + efetivo };
     let combatentes = parcial.combatentes;
@@ -210,7 +212,7 @@ const combateSolo = (() => {
       let aplicado;
       if (efeito.tipo === "dano") {
         const valor = resistiu ? Math.floor(efeito.valor / 2) : efeito.valor;
-        aplicado = causarDano(parcial, destino.id, valor, (efetivo) => `${eu.nome} usa ${acao.nome}${resolucao.critico ? " (crítico)" : ""} em ${destino.nome}: ${valor} de dano${resistiu ? " (metade)" : ""}${destino.defesa ? `, −${destino.defesa} de armadura` : ""} = ${efetivo} PV.${rotuloTeste}`);
+        aplicado = causarDano(parcial, destino.id, valor, (efetivo) => `${eu.nome} usa ${acao.nome}${resolucao.critico ? " (crítico)" : ""} em ${destino.nome}: ${valor} de dano${resistiu ? " (metade)" : ""}${destino.defesa && !tem(destino, "vulneravel") ? `, −${destino.defesa} de armadura` : ""} = ${efetivo} PV.${rotuloTeste}`);
       } else {
         aplicado = curar(parcial, destino.id, efeito.valor, (curado) => `${eu.nome} usa ${acao.nome}: ${destino.nome} recupera ${curado} PV.`);
       }
@@ -233,6 +235,7 @@ const combateSolo = (() => {
         eventos.push(`${alvo.nome} fica ${condicao} por ${rodadas} rodada(s).${!temDano ? rotuloTeste : ""}`);
       }
     }
+    if (resolucao.medo) eventos.push(`${eu.nome} está amedrontado: dado de medo ${resolucao.medo.valor}, ${resolucao.medo.invalidados} dado(s) invalidado(s).`);
     if (!efeitos.length && !condicao) eventos.push(`${eu.nome} usa ${acao.nome} em ${alvo.nome}, sem efeito.`);
     return validar({ ...c, agiu: true, combatentes: parcial.combatentes, estatisticas: parcial.estatisticas, historico: [...c.historico, ...eventos].slice(-maxHistorico) });
   }
@@ -240,10 +243,11 @@ const combateSolo = (() => {
   // No início do turno, os efeitos contínuos do combatente agem e perdem uma rodada.
   function aplicarContinuos(c, id) {
     const alvo = c.combatentes.find((x) => x.id === id);
-    if (!alvo?.efeitos?.length) return c;
+    const dots = (alvo?.condicoes || []).filter((k) => danoPorTurno[k.tipo]).map((k) => ({ nome: k.tipo, tipo: "dano", valor: danoPorTurno[k.tipo], origem: k.origem }));
+    if (!alvo?.efeitos?.length && !dots.length) return c;
     let parcial = { combatentes: c.combatentes, estatisticas: c.estatisticas };
     const eventos = [];
-    for (const efeito of alvo.efeitos) {
+    for (const efeito of [...(alvo.efeitos || []), ...dots]) {
       const atualAlvo = parcial.combatentes.find((x) => x.id === id);
       if (atualAlvo.vida <= 0) break;
       const aplicado = efeito.tipo === "dano"
@@ -252,7 +256,7 @@ const combateSolo = (() => {
       parcial = { combatentes: aplicado.combatentes, estatisticas: aplicado.estatisticas };
       eventos.push(...aplicado.eventos);
     }
-    const restantes = alvo.efeitos.map((e) => ({ ...e, rodadas: e.rodadas - 1 })).filter((e) => e.rodadas > 0);
+    const restantes = (alvo.efeitos || []).map((e) => ({ ...e, rodadas: e.rodadas - 1 })).filter((e) => e.rodadas > 0);
     const combatentes = parcial.combatentes.map((x) => {
       if (x.id !== id) return x;
       const { efeitos: _, ...resto } = x;

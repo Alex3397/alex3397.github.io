@@ -97,7 +97,8 @@
           "bonus": 2
         },
         "alcance": 4,
-        "duracaoRodadas": 0
+        "duracaoRodadas": 0,
+        "condicao": "derribado"
       },
       "nome": "Golpe de Bigorna",
       "custo": "5 PD",

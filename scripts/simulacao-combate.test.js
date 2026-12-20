@@ -89,15 +89,19 @@ test("habilidade de criatura com detalhes usa alcance, duração e resistência 
   assert.equal(acao.resistencia.dificuldade, 15);
 });
 
-test("penalidades de condição reduzem testes (amedrontado) e dano (enfraquecido)", () => {
-  const sempre = () => 0.99;
-  const base = { tipo: "Criatura", nome: "Vigia", dados: { nivel: 5, atributos: { fisico: 6 }, pericias: { vigor: 6 } } };
+test("amedrontado rola um d20 de medo que invalida os dados menores; enfraquecido reduz o dano", () => {
+  const meio = () => 0.5;
+  const base = { tipo: "Criatura", nome: "Vigia", dados: { nivel: 5, atributos: { fisico: 6 }, pericias: { vigor: 6, luta: 6 } } };
   const teste = { tipo: "Teste", atributo: "fisico", pericia: "vigor", dano: "", bonusDano: 0, cura: "", bonusCura: 0, ataque: false };
-  const normal = simulacao.resolver(base, teste, sempre).teste.total;
-  const medo = simulacao.resolver({ ...base, penalidades: { teste: 2, dano: 0 } }, teste, sempre).teste.total;
-  assert.equal(medo, normal - 2);
+  const normal = simulacao.resolver(base, teste, meio);
+  assert.equal(normal.medo, null);
+  const medroso = simulacao.resolver({ ...base, penalidades: { medo: true, dano: 0 } }, teste, meio);
+  assert.equal(medroso.medo.valor, 11);
+  assert.ok(medroso.medo.invalidados > 0);
+  assert.ok(medroso.teste.total < normal.teste.total);
+  assert.ok(medroso.dados.some((d) => d.tipo === "medo" && d.lados === 20));
   const golpe = { tipo: "Habilidade", atributo: "fisico", pericia: "luta", dano: "1d6", bonusDano: 5, ataque: true };
-  const forte = simulacao.resolver(base, golpe, sempre).efeitos[0].valor;
-  const fraco = simulacao.resolver({ ...base, penalidades: { teste: 0, dano: 2 } }, golpe, sempre).efeitos[0].valor;
+  const forte = simulacao.resolver(base, golpe, meio).efeitos[0].valor;
+  const fraco = simulacao.resolver({ ...base, penalidades: { medo: false, dano: 2 } }, golpe, meio).efeitos[0].valor;
   assert.equal(fraco, forte - 2);
 });

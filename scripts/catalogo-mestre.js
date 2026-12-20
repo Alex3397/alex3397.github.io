@@ -267,7 +267,11 @@ if (typeof document !== "undefined") {
       const amplo = complexo || listaTexto || ["descricao", "imagem", "efeito", "duracao"].includes(chave);
       const opcoes = chave === "condicao" ? [["", "Nenhuma"], ["lento", "Lento (metade do movimento)"], ["imobilizado", "Imobilizado (sem movimento)"],
         ["atordoado", "Atordoado (perde o turno)"], ["cego", "Cego (alcance máximo 1)"], ["silenciado", "Silenciado (sem habilidades e rituais)"], ["desarmado", "Desarmado (sem armas)"],
-        ["amedrontado", "Amedrontado (−2 em testes)"], ["enfraquecido", "Enfraquecido (−2 no dano)"]]
+        ["amedrontado", "Amedrontado (dado de medo d20)"], ["enfraquecido", "Enfraquecido (−2 no dano)"],
+    ["derribado", "Derribado (metade do movimento, alcance 1)"],
+    ["vulneravel", "Vulnerável (ignora a armadura)"],
+    ["sangrando", "Sangrando (−2 PV por turno)"],
+    ["em chamas", "Em chamas (−3 PV por turno)"]]
         : emResistencia && chave === "atributo" ? [["", "Nenhum"], ["fisico", "Físico"], ["mente", "Mente"], ["emocao", "Emoção"]]
         : emResistencia && chave === "pericia" ? [["", "Nenhuma"], ...["acrobacia", "animais", "aptidao", "atletismo", "bruxaria", "carisma", "crime", "disciplina", "enganacao",
           "furtividade", "inspecionar", "intimidar", "intuicao", "luta", "medicina", "oficio", "percepcao", "pontaria", "sobrevivencia", "vigor"].map((p) => [p, p.charAt(0).toUpperCase() + p.slice(1)])]

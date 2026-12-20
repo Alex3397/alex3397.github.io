@@ -188,8 +188,25 @@ test("cego limita o alcance a 1; silenciado e desarmado bloqueiam tipos de açã
   assert.throws(() => combate.usarAcao(com("desarmado"), "inimigo-1", tiro, dano(3)), /desarmado/);
 });
 
-test("penalidadesDe soma os efeitos de amedrontado e enfraquecido", () => {
+test("penalidadesDe indica medo e enfraquecimento", () => {
   const eu = { condicoes: [{ tipo: "amedrontado", rodadas: 1, origem: "x" }, { tipo: "enfraquecido", rodadas: 1, origem: "x" }] };
-  assert.deepEqual(combate.penalidadesDe(eu), { teste: 2, dano: 2 });
-  assert.deepEqual(combate.penalidadesDe({}), { teste: 0, dano: 0 });
+  assert.deepEqual(combate.penalidadesDe(eu), { medo: true, dano: 2 });
+  assert.deepEqual(combate.penalidadesDe({}), { medo: false, dano: 0 });
+});
+
+test("vulnerável ignora a armadura, sangrando fere no início do turno e derribado limita movimento e alcance", () => {
+  const com = (tipo) => {
+    const base = combate.iniciar({ jogador, inimigos: [{ ...goblin, vida: 20, vidaMaxima: 20, defesa: 4 }] });
+    return { ...base, combatentes: base.combatentes.map((x) => x.id === "inimigo-1" ? { ...x, condicoes: [{ tipo, rodadas: 2, origem: "x" }] } : x) };
+  };
+  let c = combate.mover(com("vulneravel"), 2, 4);
+  c = combate.usarAcao(c, "inimigo-1", { ...veneno, resistencia: null, duracao: 0 }, dano(5));
+  assert.equal(c.combatentes[1].vida, 15);
+  c = combate.finalizarTurno(com("sangrando"));
+  assert.equal(c.combatentes[1].vida, 18);
+  c = combate.finalizarTurno(com("em chamas"));
+  assert.equal(c.combatentes[1].vida, 17);
+  assert.equal(combate.movimentoDe(com("derribado").combatentes[1]), 3);
+  const eu = { id: "x", movimento: 6, condicoes: [{ tipo: "derribado", rodadas: 1, origem: "x" }] };
+  assert.equal(combate.alcanceEfetivo(eu, tiro), 1);
 });

@@ -99,7 +99,8 @@
         "persistente": false,
         "custo": 0,
         "alcance": 4,
-        "duracaoRodadas": 3
+        "duracaoRodadas": 3,
+        "condicao": "em chamas"
       },
       "nome": "Golpe Incandescente",
       "descricao": "Faz suas tatuagens brilharem e transfere o calor para o fio da espada em um corte devastador."

@@ -45,9 +45,9 @@ const progressaoFicha = (() => {
 
   function calcularRolagem(nivel, dados, critico = false) {
     if (!nivelValido(nivel)) throw new Error("O nível deve ser um número inteiro maior ou igual a 1.");
-    if (!Array.isArray(dados) || dados.length === 0 || dados.some(({ lados, valor }) =>
+    if (!Array.isArray(dados) || dados.length === 0 || dados.some(({ lados, valor, invalido }) =>
       !Number.isInteger(lados) || lados < 2 || lados > 20 || lados % 2 !== 0
-      || !Number.isInteger(valor) || valor < 1 || valor > Number(lados))) {
+      || !Number.isInteger(valor) || valor < (invalido ? 0 : 1) || valor > Number(lados))) {
       throw new Error("Os resultados dos dados são inválidos.");
     }
 
@@ -66,8 +66,8 @@ const progressaoFicha = (() => {
   function identificarCriticos(nivel, grupos) {
     if (!nivelValido(nivel)) throw new Error("O nível deve ser um número inteiro maior ou igual a 1.");
     if (!Array.isArray(grupos) || grupos.some((grupo) => !Array.isArray(grupo)
-      || grupo.some(({ lados, valor }) => !Number.isSafeInteger(Number(lados)) || Number(lados) < 2
-        || !Number.isInteger(valor) || valor < 1 || valor > Number(lados)))) {
+      || grupo.some(({ lados, valor, invalido }) => !Number.isSafeInteger(Number(lados)) || Number(lados) < 2
+        || !Number.isInteger(valor) || valor < (invalido ? 0 : 1) || valor > Number(lados)))) {
       throw new Error("Os grupos de dados são inválidos.");
     }
     // Críticos exigem resultados iguais do mesmo tipo dentro da margem; nível 50 aumenta a quantidade exigida.

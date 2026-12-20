@@ -23,5 +23,6 @@
   "bonusAtributo": {
     "nome": "Físico",
     "bonus": 2
-  }
+  },
+  "condicao": "derribado"
 }

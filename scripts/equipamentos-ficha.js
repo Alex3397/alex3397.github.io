@@ -9,7 +9,11 @@ const equipamentosFicha = (() => {
   const slotsArmadura = ["cabeca", "tronco", "pernas"];
   const condicoes = [["", "Nenhuma"], ["lento", "Lento (metade do movimento)"], ["imobilizado", "Imobilizado (sem movimento)"], ["atordoado", "Atordoado (perde o turno)"],
     ["cego", "Cego (alcance máximo 1)"], ["silenciado", "Silenciado (sem habilidades e rituais)"], ["desarmado", "Desarmado (sem armas)"],
-    ["amedrontado", "Amedrontado (−2 em testes)"], ["enfraquecido", "Enfraquecido (−2 no dano)"]];
+    ["amedrontado", "Amedrontado (dado de medo d20)"], ["enfraquecido", "Enfraquecido (−2 no dano)"],
+    ["derribado", "Derribado (metade do movimento, alcance 1)"],
+    ["vulneravel", "Vulnerável (ignora a armadura)"],
+    ["sangrando", "Sangrando (−2 PV por turno)"],
+    ["em chamas", "Em chamas (−3 PV por turno)"]];
   const atributosResistencia = [["fisico", "Físico"], ["mente", "Mente"], ["emocao", "Emoção"]];
   const periciasResistencia = [["acrobacia", "Acrobacia"], ["animais", "Animais"], ["aptidao", "Aptidão"], ["atletismo", "Atletismo"],
     ["bruxaria", "Bruxaria"], ["carisma", "Carisma"], ["crime", "Crime"], ["disciplina", "Disciplina"], ["enganacao", "Enganação"],

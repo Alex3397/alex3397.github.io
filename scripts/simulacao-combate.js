@@ -105,10 +105,14 @@ const simulacaoCombate = (() => {
 
   // Condição explícita (`condicao`) ou deduzida das palavras do efeito/descrição.
   function condicaoDe(detalhes, texto) {
-    if (["lento", "imobilizado", "atordoado", "cego", "silenciado", "desarmado", "amedrontado", "enfraquecido"].includes(detalhes?.condicao)) return detalhes.condicao;
+    if (["lento", "imobilizado", "atordoado", "cego", "silenciado", "desarmado", "amedrontado", "enfraquecido", "derribado", "vulneravel", "sangrando", "em chamas"].includes(detalhes?.condicao)) return detalhes.condicao;
     const t = normalizar(`${detalhes?.efeito || ""} ${texto || ""}`);
     if (/paralis|atordo/.test(t)) return "atordoado";
     if (/prende|imobiliz|agarra/.test(t)) return "imobilizado";
+    if (/derrib|\bcaid[oa]|\bao chao\b/.test(t)) return "derribado";
+    if (/vulneravel/.test(t)) return "vulneravel";
+    if (/sangra|hemorrag/.test(t)) return "sangrando";
+    if (/em chamas|incendi|ignit/.test(t)) return "em chamas";
     if (/amedront|apavor|aterroriz/.test(t)) return "amedrontado";
     if (/enfraquec|debilit/.test(t)) return "enfraquecido";
     if (/\bceg[oa]|cegueira|ofusca/.test(t)) return "cego";
@@ -167,8 +171,20 @@ const simulacaoCombate = (() => {
     return { rotulo, lados, dados: Array.from({ length: quantidade }, () => ({ lados, valor: Math.floor(aleatorio() * lados) + 1 })) };
   }
 
-  function parteEfeito(rotulo, expressao, bonus, nivel, aleatorio, testeExtra) {
+  // Dado de medo (d20): dados já lançados com valor menor que o dele são invalidados e passam a valer 0.
+  function invalidarPeloMedo(dados, medo) {
+    if (!medo) return 0;
+    let invalidos = 0;
+    for (const dado of dados) {
+      if (dado.valor < medo.valor) { dado.original = dado.valor; dado.valor = 0; dado.invalido = true; invalidos++; }
+    }
+    medo.invalidados += invalidos;
+    return invalidos;
+  }
+
+  function parteEfeito(rotulo, expressao, bonus, nivel, aleatorio, testeExtra, medo) {
     const rolagem = dependencias.equipamentos.rolarDano(expressao || "", aleatorio);
+    invalidarPeloMedo(rolagem.dados, medo);
     const calculo = dependencias.ficha.calcularDadosDano(nivel, rolagem.dados);
     return { rotulo, dados: rolagem.dados, criticos: calculo.criticos, soma: calculo.soma, bonus, teste: testeExtra,
       total: dependencias.ficha.calcularEfeitoHabilidade(calculo.total, bonus, testeExtra) };
@@ -177,10 +193,12 @@ const simulacaoCombate = (() => {
   function resolver(fonte, acao, aleatorio = aleatorioSeguro) {
     const p = perfil(fonte);
     const nivel = p.nivel;
-    const penalidade = { teste: inteiro(fonte.penalidades?.teste), dano: inteiro(fonte.penalidades?.dano) };
+    const penalidade = { dano: inteiro(fonte.penalidades?.dano) };
+    const medo = fonte.penalidades?.medo ? { lados: 20, valor: Math.floor(aleatorio() * 20) + 1, invalidados: 0 } : null;
     const pools = [acao.atributo && rotulos[acao.atributo] ? { rotulo: rotulos[acao.atributo], chave: acao.atributo } : null,
       acao.pericia ? { rotulo: acao.pericia.charAt(0).toUpperCase() + acao.pericia.slice(1), chave: acao.pericia } : null].filter(Boolean);
     const grupos = pools.map((pool) => rolarGrupo(pool.rotulo, valorPasso(p, pool.chave), aleatorio));
+    grupos.forEach((grupo) => invalidarPeloMedo(grupo.dados, medo));
     const planos = grupos.map((grupo) => grupo.dados);
     const ataque = acao.ataque && planos.length ? dependencias.ficha.calcularDano(nivel, planos, acao.tipo === "Arma" ? acao.bonusDano : 0) : null;
     const critico = Boolean(ataque && ataque.criticos.length);
@@ -189,14 +207,14 @@ const simulacaoCombate = (() => {
       const calculo = dependencias.ficha.calcularRolagem(nivel, planos.flat(), critico);
       const bonusPoder = inteiro(acao.bonusTestePericia) + inteiro(acao.bonusTesteAtributo);
       teste = { indices: calculo.indices, soma: calculo.soma, bonusPasso: calculo.bonus, bonusPoder, critico,
-        total: Math.max(0, calculo.total + bonusPoder * (critico ? 2 : 1) - penalidade.teste) };
+        total: calculo.total + bonusPoder * (critico ? 2 : 1) };
     }
     const partes = [];
     if (acao.dano || (acao.tipo !== "Arma" && acao.bonusDano)) {
-      partes.push({ tipo: "dano", ...parteEfeito("Dano", acao.dano, acao.tipo === "Arma" ? 0 : acao.bonusDano, nivel, aleatorio, 0) });
+      partes.push({ tipo: "dano", ...parteEfeito("Dano", acao.dano, acao.tipo === "Arma" ? 0 : acao.bonusDano, nivel, aleatorio, 0, medo) });
     }
     if (acao.cura || acao.bonusCura) {
-      partes.push({ tipo: "cura", ...parteEfeito("Cura", acao.cura, acao.bonusCura, nivel, aleatorio, teste ? teste.total : 0) });
+      partes.push({ tipo: "cura", ...parteEfeito("Cura", acao.cura, acao.bonusCura, nivel, aleatorio, teste ? teste.total : 0, medo) });
     }
     const danoBruto = (ataque ? ataque.total : 0) + partes.filter((parte) => parte.tipo === "dano").reduce((soma, parte) => soma + parte.total, 0);
     const danoTotal = danoBruto > 0 ? Math.max(0, danoBruto - penalidade.dano) : 0;
@@ -213,7 +231,8 @@ const simulacaoCombate = (() => {
     for (const parte of partes) {
       parte.dados.forEach((dado, i) => dados.push({ ...dado, rotulo: `${parte.rotulo} (d${dado.lados})`, tipo: parte.tipo, critico: parte.criticos.includes(i) }));
     }
-    return { autor: p.nome, acao, nivel, grupos, teste, ataque, partes, efeitos, dados, critico };
+    if (medo) dados.push({ lados: 20, valor: medo.valor, rotulo: "Dado de medo (d20)", tipo: "medo", critico: false });
+    return { autor: p.nome, acao, nivel, grupos, teste, ataque, partes, efeitos, dados, critico, medo };
   }
 
   return { listarAcoes, resolver, resistir, perfil };
