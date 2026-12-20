@@ -36,3 +36,6 @@
 #persistentes { margin: 10px 0; border: 1px solid #3c4166; border-radius: 6px; }
 #inventario ul, #pecas-armadura { padding-left: 20px; }
 #inventario button { margin: 0 0 0 6px; padding: 0 8px; }
+.solo-mapa { margin: 12px 0 0; padding: 12px; overflow-x: auto; white-space: pre-wrap; font: .9rem/1.45 ui-monospace, monospace; color: #e4d8b8; background: #0b0d1a; border-radius: 8px; }
+.solo-mapa:empty { display: none; }
+.solo-diario li { white-space: pre-wrap; }

@@ -1,0 +1,28 @@
+{
+  "id": "chefes",
+  "nome": "Chefes",
+  "uso": "Role para definir o guardião final do calabouço. Ajuste o nível ao do personagem e use a tabela de comportamento das criaturas.",
+  "dado": "d20",
+  "entradas": [
+    "Uma criatura gigante e antiga, adormecida há décadas, que acorda irritada.",
+    "Um líder de facção rival que chegou primeiro e já se instalou.",
+    "Uma máquina de guarda que ainda cumpre ordens que ninguém lembra.",
+    "Um enxame de pequenas criaturas que age como uma única mente.",
+    "Uma fusão de corpos e equipamentos, resultado de um experimento.",
+    "Um eco de alguém que morreu ali e repete seus últimos momentos.",
+    "Um predador de esporos que caça pelo cheiro de medo.",
+    "Um guardião de pedra e raízes que protege o que há no fundo.",
+    "Um caçador de recompensas que quer o mesmo objetivo que você.",
+    "Uma entidade que fala com a voz de pessoas queridas.",
+    "Uma criatura cega que reage a som, vibração e calor.",
+    "Um sobrevivente enlouquecido que acredita proteger algo importante.",
+    "Uma criatura mutada pela exposição à anomalia do local.",
+    "Um duplo do personagem, formado por memória e medo.",
+    "Um grupo de servos liderados por um chefe que nunca luta sozinho.",
+    "Um colosso mecânico que se reconstrói durante a luta.",
+    "Uma presença sem corpo que possui equipamentos e objetos.",
+    "Um parasita preso a um hospedeiro que sustenta a fúria dele.",
+    "Uma criatura que só pode ser ferida quando o ambiente mudar.",
+    "Uma sentinela que luta apenas até que se prove a que veio."
+  ]
+}

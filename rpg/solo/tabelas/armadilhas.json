@@ -1,0 +1,28 @@
+{
+  "id": "armadilhas",
+  "nome": "Armadilhas",
+  "uso": "Role quando uma sala tiver uma armadilha ou obstáculo. Sugestão: teste de Percepção para notar e de Reflexos/Acrobacia para evitar.",
+  "dado": "d20",
+  "entradas": [
+    "Placa de pressão que dispara dardos pelas paredes.",
+    "Piso falso sobre um poço de espinhos.",
+    "Fio de energia invisível que aciona um alarme.",
+    "Porta que tranca atrás de quem entra e começa a liberar gás.",
+    "Teto que desce lentamente quando algo é retirado da sala.",
+    "Esporos hipnóticos que fazem ver o que não existe.",
+    "Painel elétrico exposto que descarrega em quem o toca.",
+    "Cabos soltos que se enrolam em quem passa pelo corredor.",
+    "Piso escorregadio sobre uma rampa que leva ao andar de baixo.",
+    "Câmera ou sensor que chama criaturas das salas vizinhas.",
+    "Cofre com contrapeso: levar o conteúdo ativa uma armadilha.",
+    "Ilusão de corredor que na verdade é um precipício.",
+    "Névoa corrosiva que consome equipamento aos poucos.",
+    "Estátua que se vira e golpeia quem se aproxima do tesouro.",
+    "Parede que se fecha, dividindo o grupo em dois lados.",
+    "Dispositivo sonoro que atordoa e confunde os sentidos.",
+    "Plataforma que desmorona sob peso excessivo.",
+    "Gerador instável que explode se for forçado.",
+    "Raízes vivas que agarram quem pisa no centro da sala.",
+    "Eco da mente: ouvir o próprio nome faz perder a orientação."
+  ]
+}

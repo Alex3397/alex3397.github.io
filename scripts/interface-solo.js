@@ -1,7 +1,7 @@
 (() => {
   const $ = (id) => document.getElementById(id);
   const idsTabelas = ["eventos", "locais", "npcs", "reviravoltas", "ganchos", "clima", "tesouros", "perigos", "rumores",
-    "sonhos", "comportamento-criaturas", "nhps", "nomes", "assimilacao-gatilhos"];
+    "sonhos", "comportamento-criaturas", "nhps", "nomes", "assimilacao-gatilhos", "salas", "armadilhas", "enigmas", "chefes", "inimigos"];
   const nomesListas = { fios: "Fios da trama", npcs: "NPCs", locais: "Locais" };
   const tabelas = new Map();
   const fontes = new Map();
@@ -385,6 +385,18 @@
     });
     $("nova").addEventListener("click", () => {
       if (confirm("Apagar a aventura atual? Exporte antes se quiser guardá-la.")) atualizar(solo.novoEstado());
+    });
+    let calabouco = null;
+    $("gerar-calabouco").addEventListener("click", () => {
+      try {
+        calabouco = geradoresSolo.calabouco(tabelas, { forma: $("gerador-forma").value, salas: $("gerador-salas").value, semente: $("gerador-semente").value });
+        $("resultado-calabouco").textContent = geradoresSolo.calaboucoParaMarkdown(calabouco).replace(/```\n?/g, "");
+        $("gerador-semente").placeholder = String(calabouco.semente);
+        $("salvar-calabouco").disabled = false;
+      } catch (erro) { aviso(`Não foi possível gerar: ${erro.message}`); }
+    });
+    $("salvar-calabouco").addEventListener("click", () => {
+      if (calabouco) atualizar(solo.registrar(estado, "gerador", geradoresSolo.calaboucoParaMarkdown(calabouco)));
     });
     carregarTabelas();
     Promise.resolve(typeof progressaoClasses !== "undefined" ? progressaoClasses.carregar() : null).catch(() => {}).then(carregarFichas);

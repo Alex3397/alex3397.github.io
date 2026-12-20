@@ -1,0 +1,28 @@
+{
+  "id": "enigmas",
+  "nome": "Enigmas",
+  "uso": "Role quando uma sala exigir raciocínio. Resolva com testes de Mente ou deixe o oráculo decidir se a ideia do jogador funciona.",
+  "dado": "d20",
+  "entradas": [
+    "Painel com símbolos que precisam ser tocados na ordem em que aparecem nas paredes.",
+    "Três alavancas, só uma abre a porta; as outras acionam um alarme.",
+    "Duas estátuas, uma diz sempre a verdade e a outra mente.",
+    "Espelho que mostra a sala em outro estado, indicando o que mudou.",
+    "Mosaico quebrado cujas peças estão espalhadas pelas salas vizinhas.",
+    "Cofre cuja senha é uma data importante nas anotações de um morto.",
+    "Fonte com ondas que só se acalmam num ritmo específico.",
+    "Sequência de luzes que se repete e esconde um padrão.",
+    "Mapa estelar no teto que precisa ser alinhado com marcas no piso.",
+    "Terminal que pede uma palavra ligada ao lugar onde a estação foi fundada.",
+    "Duas portas idênticas; uma delas é o reflexo da outra.",
+    "Balança que deve ser equilibrada com objetos achados no calabouço.",
+    "Máquina musical que precisa ser afinada para abrir a passagem.",
+    "Quadro de diário de bordo com a página-chave rasgada.",
+    "Sala em que cada passo apaga um símbolo; é preciso memorizar a rota.",
+    "Voz gravada que dá três instruções, uma delas falsa.",
+    "Cinco cristais de cores diferentes e uma inscrição ambígua.",
+    "Porta que só abre quando todas as luzes da sala estão apagadas.",
+    "Ossos ou ferramentas dispostos numa mensagem a ser decifrada.",
+    "Uma criatura pacífica que só ajuda a quem responder uma pergunta pessoal."
+  ]
+}

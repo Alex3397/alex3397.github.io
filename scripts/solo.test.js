@@ -99,3 +99,22 @@ test("teste de perícia usa as regras da ficha e compara com a dificuldade", () 
   assert.match(solo.textoTeste(resolucao, "Luta + Físico", 1), /sucesso$/);
   assert.doesNotMatch(solo.textoTeste(resolucao, "Luta + Físico", 0), /DT/);
 });
+
+test("gerador de calabouço é repetível pela semente e gera mapa conectado", () => {
+  const geradores = require("./geradores-solo.js");
+  const pasta = path.join(__dirname, "..", "rpg", "solo", "tabelas");
+  const tabelas = Object.fromEntries(fs.readdirSync(pasta).map((a) => [a.replace(".json", ""), JSON.parse(fs.readFileSync(path.join(pasta, a), "utf8"))]));
+  for (const forma of ["linear", "ramificada", "circular"]) {
+    for (const salas of [3, 6, 9, 20]) {
+      const a = geradores.calabouco(tabelas, { semente: 123 + salas, forma, salas });
+      assert.deepEqual(a, geradores.calabouco(tabelas, { semente: 123 + salas, forma, salas }));
+      const vistos = new Set([1]);
+      const fila = [1];
+      while (fila.length) for (const p of a.salas[fila.pop() - 1].portas) if (!vistos.has(p)) { vistos.add(p); fila.push(p); }
+      assert.equal(vistos.size, a.salas.length, `${forma} ${salas}`);
+      assert.equal(new Set(a.salas.map((s) => `${s.x},${s.y}`)).size, a.salas.length);
+      assert.ok(a.salas.at(-1).chefe && a.mapa.includes("C") && a.mapa.includes("E"));
+    }
+  }
+  assert.match(geradores.calaboucoParaMarkdown(geradores.calabouco(tabelas, { semente: 7 })), /Saída:/);
+});

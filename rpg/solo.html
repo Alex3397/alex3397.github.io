@@ -102,6 +102,21 @@
         <div id="inventario"><p>Escolha um personagem.</p></div>
       </section>
 
+      <section class="solo-painel solo-largo" aria-labelledby="t-gerador">
+        <h2 id="t-gerador">Gerador de calabouço</h2>
+        <div class="solo-linha">
+          <div><label for="gerador-forma">Forma</label>
+            <select id="gerador-forma"><option value="">Aleatória</option><option value="linear">Linear</option><option value="ramificada">Ramificada</option><option value="circular">Circular</option></select></div>
+          <div><label for="gerador-salas">Salas (3 a 20)</label><input id="gerador-salas" type="number" min="3" max="20" placeholder="aleatório"></div>
+          <div><label for="gerador-semente">Semente (repete o resultado)</label><input id="gerador-semente" type="number" min="1" placeholder="aleatória"></div>
+        </div>
+        <div class="solo-linha">
+          <button id="gerar-calabouco" class="principal" type="button">Gerar</button>
+          <button id="salvar-calabouco" type="button" disabled>Salvar no diário</button>
+        </div>
+        <pre id="resultado-calabouco" class="solo-mapa" aria-live="polite"></pre>
+      </section>
+
       <section class="solo-painel" aria-labelledby="t-teste">
         <h2 id="t-teste">Dados avulsos</h2>
         <label for="lados">Dado</label>
@@ -139,7 +154,8 @@
   <script src="../scripts/progressao-classes.js?v=20"></script>
   <script src="../scripts/simulacao-combate.js?v=1"></script>
   <script src="../scripts/solo.js?v=3"></script>
+  <script src="../scripts/geradores-solo.js?v=1"></script>
   <script src="../scripts/equipamento-solo.js?v=3"></script>
-  <script src="../scripts/interface-solo.js?v=5"></script>
+  <script src="../scripts/interface-solo.js?v=6"></script>
 </body>
 </html>
