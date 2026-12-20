@@ -78,6 +78,47 @@ const propriedadesEquipamento = (() => {
     return total;
   }
 
+  // Condições escolhíveis como passivas ou imunidades de armadura; as chaves são os tipos de condição do combate.
+  const condicoes = {
+    "lento": { rotulo: "Lento", descricao: "Metade do movimento." },
+    "imobilizado": { rotulo: "Imobilizado", descricao: "Sem movimento." },
+    "atordoado": { rotulo: "Atordoado", descricao: "Perde o turno." },
+    "cego": { rotulo: "Cego", descricao: "Alcance máximo 1." },
+    "silenciado": { rotulo: "Silenciado", descricao: "Sem habilidades e rituais." },
+    "desarmado": { rotulo: "Desarmado", descricao: "Sem armas." },
+    "amedrontado": { rotulo: "Amedrontado", descricao: "Dado de medo d20." },
+    "enfraquecido": { rotulo: "Enfraquecido", descricao: "−2 no dano." },
+    "derrubado": { rotulo: "Derrubado", descricao: "Metade do movimento, alcance 1." },
+    "vulneravel": { rotulo: "Vulnerável", descricao: "Ignora a armadura." },
+    "sangrando": { rotulo: "Sangrando", descricao: "−2 PV por turno." },
+    "em chamas": { rotulo: "Em chamas", descricao: "−3 PV por turno." },
+    "envenenado": { rotulo: "Envenenado", descricao: "−2 PV por turno." },
+    "abalado": { rotulo: "Abalado", descricao: "−1 nos testes." },
+    "alquebrado": { rotulo: "Alquebrado", descricao: "−2 nos testes, −1 no dano." },
+    "apavorado": { rotulo: "Apavorado", descricao: "Dado de medo e metade do movimento." },
+    "debilitado": { rotulo: "Debilitado", descricao: "−2 nos testes e no dano." },
+    "fatigado": { rotulo: "Fatigado", descricao: "Metade do movimento, −1 nos testes." },
+    "exausto": { rotulo: "Exausto", descricao: "Metade do movimento, −2 nos testes e no dano." },
+    "paralisado": { rotulo: "Paralisado", descricao: "Perde o turno, sem armadura." },
+    "inconsciente": { rotulo: "Inconsciente", descricao: "Perde o turno, sem armadura." },
+    "indefeso": { rotulo: "Indefeso", descricao: "Sem armadura, −2 nos testes." },
+    "petrificado": { rotulo: "Petrificado", descricao: "Perde o turno, +3 de armadura." },
+    "confuso": { rotulo: "Confuso", descricao: "−2 nos testes, alvo aleatório." },
+    "fascinado": { rotulo: "Fascinado", descricao: "Não age contra ninguém." },
+    "enjoado": { rotulo: "Enjoado", descricao: "−1 nos testes e no dano." },
+    "doente": { rotulo: "Doente", descricao: "−1 PV por turno, −1 nos testes." },
+    "ofuscado": { rotulo: "Ofuscado", descricao: "−2 nos testes." },
+    "surdo": { rotulo: "Surdo", descricao: "Não ouve conversas." },
+    "emaranhado": { rotulo: "Emaranhado", descricao: "Metade do movimento, −2 nos testes." },
+    "agarrado": { rotulo: "Agarrado", descricao: "Sem movimento, −2 nos testes." },
+    "desprevenido": { rotulo: "Desprevenido", descricao: "−2 de armadura." },
+    "regenerando": { rotulo: "Regenerando", descricao: "+2 PV por turno." },
+    "protegido": { rotulo: "Protegido", descricao: "+2 de armadura." },
+    "inspirado": { rotulo: "Inspirado", descricao: "+2 nos testes." },
+    "acelerado": { rotulo: "Acelerado", descricao: "+2 de movimento." },
+    "fortalecido": { rotulo: "Fortalecido", descricao: "+2 no dano." }
+  };
+
   // Lista de caixas com todas as opções e a regra de cada uma (só no navegador). Valores fora da tabela
   // (fichas antigas) continuam marcáveis. `aoAlterar` recebe a lista marcada.
   function criarSeletor({ titulo, tabela, atuais, aoAlterar }) {
@@ -96,7 +137,7 @@ const propriedadesEquipamento = (() => {
       caixa.value = nome;
       caixa.checked = lista.includes(nome);
       const texto = document.createElement("span");
-      texto.textContent = nome;
+      texto.textContent = tabela[nome]?.rotulo || nome;
       const regra = document.createElement("small");
       regra.textContent = tabela[nome]?.descricao || "Sem regra definida no solo.";
       rotulo.append(caixa, texto, regra);
@@ -107,7 +148,7 @@ const propriedadesEquipamento = (() => {
     return grupo;
   }
 
-  return { arma, armadura, efeitoArma, efeitoArmadura, criarSeletor };
+  return { arma, armadura, efeitoArma, efeitoArmadura, condicoes, criarSeletor };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = propriedadesEquipamento;

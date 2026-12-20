@@ -715,8 +715,8 @@ function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa
     armaduras: [["nome", "Nome"], ["descricao", "Descrição", "texto"], ["categoria", "Categoria"],
       ["reducaoDano", "Redução de dano / Defesa", "numero"], ["caracteristicas", "Características", "marcas"],
       ["penalidades", "Penalidades (uma por linha)", "lista"],
-      ["condicoesPassivas", "Condições passivas no combate (uma por linha, ex.: protegido, regenerando)", "lista"],
-      ["imunidades", "Imune a estas condições (uma por linha, ex.: envenenado)", "lista"], ["peso", "Peso", "numero"],
+      ["condicoesPassivas", "Condições passivas no combate", "marcas"],
+      ["imunidades", "Imune a estas condições", "marcas"], ["peso", "Peso", "numero"],
       ["largura", "Largura (células)", "dimensao"], ["altura", "Altura (células)", "dimensao"]]
   };
   const novoFormato = equipamentosFicha.novoFormato;
@@ -1035,7 +1035,7 @@ function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa
         }
         const catalogo = typeof propriedadesEquipamento !== "undefined" ? propriedadesEquipamento : null;
         if (formato === "marcas" && catalogo) {
-          const grupo = catalogo.criarSeletor({ titulo, tabela: caminho === "propriedades" ? catalogo.arma : catalogo.armadura, atuais: obter(),
+          const grupo = catalogo.criarSeletor({ titulo, tabela: { propriedades: catalogo.arma, caracteristicas: catalogo.armadura }[caminho] || catalogo.condicoes, atuais: obter(),
             aoAlterar: (valor) => { definir(valor); atualizarResumo(); aoAlterar(); } });
           grupo.classList.add("campo-equipamento-amplo");
           camposItem.append(grupo);

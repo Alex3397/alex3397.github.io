@@ -267,7 +267,7 @@ if (typeof document !== "undefined") {
     quantidadeDadosDano: "Quantidade de dados de dano", quantidadeDadosCura: "Quantidade de dados de cura",
     tipoDados: "Tipo de dado de dano", tipoDadosCura: "Tipo de dado de cura",
     bonusArmadura: "Bônus de armadura", bonusDano: "Bônus de dano", bonusCura: "Bônus de cura",
-    condicoesPassivas: "Condições passivas no combate (uma por linha)", imunidades: "Imune a estas condições (uma por linha)", bonusPericia: "Bônus de perícia", bonusAtributo: "Bônus de atributo"
+    condicoesPassivas: "Condições passivas no combate", imunidades: "Imune a estas condições", bonusPericia: "Bônus de perícia", bonusAtributo: "Bônus de atributo"
   };
 
   function adicionarCampos(objeto, destino, grupo, campos, caminhoCampo = []) {
@@ -381,7 +381,8 @@ if (typeof document !== "undefined") {
       // Propriedades e características: lista de seleção; o texto oculto continua sendo a fonte lida ao salvar.
       const tabelas = typeof propriedadesEquipamento !== "undefined" && caminhoCampo.length === 0 && listaTexto
         ? { propriedades: propriedadesEquipamento.arma, propriedadesPossiveis: propriedadesEquipamento.arma,
-          caracteristicas: propriedadesEquipamento.armadura, caracteristicasPossiveis: propriedadesEquipamento.armadura }[chave] : null;
+          caracteristicas: propriedadesEquipamento.armadura, caracteristicasPossiveis: propriedadesEquipamento.armadura,
+          condicoesPassivas: propriedadesEquipamento.condicoes, imunidades: propriedadesEquipamento.condicoes }[chave] : null;
       if (tabelas) {
         label.hidden = true;
         const seletor = propriedadesEquipamento.criarSeletor({ titulo: nome, tabela: tabelas, atuais: valor,
