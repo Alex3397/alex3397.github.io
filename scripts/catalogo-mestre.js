@@ -271,7 +271,8 @@ if (typeof document !== "undefined") {
     ["derrubado", "Derrubado (metade do movimento, alcance 1)"],
     ["vulneravel", "Vulnerável (ignora a armadura)"],
     ["sangrando", "Sangrando (−2 PV por turno)"],
-    ["em chamas", "Em chamas (−3 PV por turno)"]]
+    ["em chamas", "Em chamas (−3 PV por turno)"],
+    ["envenenado", "Envenenado (−2 PV por turno)"]]
         : emResistencia && chave === "atributo" ? [["", "Nenhum"], ["fisico", "Físico"], ["mente", "Mente"], ["emocao", "Emoção"]]
         : emResistencia && chave === "pericia" ? [["", "Nenhuma"], ...["acrobacia", "animais", "aptidao", "atletismo", "bruxaria", "carisma", "crime", "disciplina", "enganacao",
           "furtividade", "inspecionar", "intimidar", "intuicao", "luta", "medicina", "oficio", "percepcao", "pontaria", "sobrevivencia", "vigor"].map((p) => [p, p.charAt(0).toUpperCase() + p.slice(1)])]

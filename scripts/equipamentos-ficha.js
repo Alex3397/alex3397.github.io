@@ -13,7 +13,8 @@ const equipamentosFicha = (() => {
     ["derrubado", "Derrubado (metade do movimento, alcance 1)"],
     ["vulneravel", "Vulnerável (ignora a armadura)"],
     ["sangrando", "Sangrando (−2 PV por turno)"],
-    ["em chamas", "Em chamas (−3 PV por turno)"]];
+    ["em chamas", "Em chamas (−3 PV por turno)"],
+    ["envenenado", "Envenenado (−2 PV por turno)"]];
   const atributosResistencia = [["fisico", "Físico"], ["mente", "Mente"], ["emocao", "Emoção"]];
   const periciasResistencia = [["acrobacia", "Acrobacia"], ["animais", "Animais"], ["aptidao", "Aptidão"], ["atletismo", "Atletismo"],
     ["bruxaria", "Bruxaria"], ["carisma", "Carisma"], ["crime", "Crime"], ["disciplina", "Disciplina"], ["enganacao", "Enganação"],

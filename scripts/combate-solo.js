@@ -42,7 +42,7 @@ const combateSolo = (() => {
       && Number.isSafeInteger(f.defesa) && f.defesa >= 0 && Number.isSafeInteger(f.nivel) && f.nivel >= 1;
   }
 
-  const tiposCondicao = ["lento", "imobilizado", "atordoado", "cego", "silenciado", "desarmado", "amedrontado", "enfraquecido", "derrubado", "vulneravel", "sangrando", "em chamas"];
+  const tiposCondicao = ["lento", "imobilizado", "atordoado", "cego", "silenciado", "desarmado", "amedrontado", "enfraquecido", "derrubado", "vulneravel", "sangrando", "em chamas", "envenenado"];
   const condicaoValida = (k) => k && tiposCondicao.includes(k.tipo) && Number.isSafeInteger(k.rodadas) && k.rodadas >= 1 && k.rodadas <= 100 && typeof k.origem === "string";
 
   // Lento: metade do movimento (arredondado para baixo). Imobilizado: não se move. Atordoado: perde o turno.
@@ -50,7 +50,7 @@ const combateSolo = (() => {
   // Amedrontado: rola um d20 de medo e invalida os dados com valor menor. Enfraquecido: −2 no dano causado.
   // Derrubado: metade do movimento e alcance 1. Vulnerável: ignora a armadura. Sangrando (2 PV) e em chamas (3 PV) ferem no início do turno.
   const penalidadesDe = (eu) => ({ medo: tem(eu, "amedrontado"), dano: tem(eu, "enfraquecido") ? 2 : 0 });
-  const danoPorTurno = { sangrando: 2, "em chamas": 3 };
+  const danoPorTurno = { sangrando: 2, "em chamas": 3, envenenado: 2 };
   const tem = (eu, tipo) => (eu.condicoes || []).some((k) => k.tipo === tipo);
   function motivoBloqueio(eu, acao) {
     if (tem(eu, "silenciado") && acao.tipo === "Habilidade") return "silenciado: não pode usar habilidades nem rituais";

@@ -206,6 +206,8 @@ test("vulnerável ignora a armadura, sangrando fere no início do turno e derrub
   assert.equal(c.combatentes[1].vida, 18);
   c = combate.finalizarTurno(com("em chamas"));
   assert.equal(c.combatentes[1].vida, 17);
+  c = combate.finalizarTurno(com("envenenado"));
+  assert.equal(c.combatentes[1].vida, 18);
   assert.equal(combate.movimentoDe(com("derrubado").combatentes[1]), 3);
   const eu = { id: "x", movimento: 6, condicoes: [{ tipo: "derrubado", rodadas: 1, origem: "x" }] };
   assert.equal(combate.alcanceEfetivo(eu, tiro), 1);
