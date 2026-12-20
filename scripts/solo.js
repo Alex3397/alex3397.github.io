@@ -1,5 +1,6 @@
 const solo = (() => {
   const assimilacoes = typeof assimilacoesFicha !== "undefined" ? assimilacoesFicha : require("./assimilacoes-ficha.js");
+  const furtividade = typeof furtividadeGuardados !== "undefined" ? furtividadeGuardados : require("./furtividade-guardados.js");
   const chave = "solo-local-v1";
   const chances = {
     "quase-impossivel": { nome: "Quase impossível", limite: 4 },
@@ -60,6 +61,7 @@ const solo = (() => {
   function personagemValido(p) {
     return p === undefined || p === null || (typeof p === "object" && typeof p.fonte === "string" && p.fonte
       && typeof p.nome === "string" && Number.isSafeInteger(p.nivel) && p.nivel >= 1
+      && furtividade.valido(p.furtividadeGuardados)
       && (p.assimilacoes === undefined || (p.assimilacoes && Array.isArray(p.assimilacoes.cartas)))
       && recursosPersonagem.every((r) => Number.isSafeInteger(p[r]) && Number.isSafeInteger(p[`${r}Maxima`])
         && p[r] >= 0 && p[r] <= p[`${r}Maxima`]));
@@ -75,6 +77,7 @@ const solo = (() => {
       || (estado.local !== undefined && (typeof estado.local !== "string" || estado.local.length > 120))
       || (estado.chaoLocal !== undefined && (!estado.chaoLocal || typeof estado.chaoLocal !== "object" || Array.isArray(estado.chaoLocal)
         || Object.values(estado.chaoLocal).some((l) => typeof l !== "string" || l.length > 120)))
+      || (estado.ajuste !== undefined && (!Number.isSafeInteger(estado.ajuste) || estado.ajuste < -10 || estado.ajuste > 20))
       || (estado.horas !== undefined && (!Number.isSafeInteger(estado.horas) || estado.horas < 0))
       || (estado.usados !== undefined && (!estado.usados || typeof estado.usados !== "object" || Array.isArray(estado.usados)
         || Object.values(estado.usados).some((n) => !Number.isSafeInteger(n) || n < 0)))
@@ -138,6 +141,7 @@ const solo = (() => {
       nivel: Math.max(1, inteiroNaoNegativo(dados?.identificacao?.nivel)),
       vida: Math.min(vidaMaxima, inteiroNaoNegativo(recursos["vida-atual"])), vidaMaxima,
       determinacao: Math.min(determinacaoMaxima, inteiroNaoNegativo(recursos["determinacao-atual"])), determinacaoMaxima,
+      ...(furtividade.valido(dados?.furtividadeGuardados) && dados?.furtividadeGuardados !== undefined ? { furtividadeGuardados: dados.furtividadeGuardados.map((d) => ({ lados: d.lados, valor: d.valor })) } : {}),
       assimilacoes: Array.isArray(dados?.assimilacoes?.cartas) ? assimilacoes.cartasDe(dados.assimilacoes) : assimilacoes.vazio()
     };
   }
@@ -178,6 +182,7 @@ const solo = (() => {
       recursos[chave] = mesmoTipo(recursos[chave], valor);
     }
     ficha.recursos = recursos;
+    if (p.furtividadeGuardados && (p.furtividadeGuardados.length || ficha.furtividadeGuardados !== undefined)) ficha.furtividadeGuardados = p.furtividadeGuardados.map((d) => ({ ...d }));
     ficha.assimilacoes = assimilacoes.cartasDe(p.assimilacoes || assimilacoes.vazio());
     if (Array.isArray(ficha.habilidades)) {
       const ativos = estado.ativos || [];
@@ -333,6 +338,39 @@ const solo = (() => {
     return igual ? estado : { ...estado, chaoLocal: marcas };
   }
 
+  // Vantagem (+) ou desvantagem (−) em dados nas rolagens do personagem; o limite de remoção é o da ficha.
+  function definirAjuste(estado, valor) {
+    validar(estado);
+    const ajuste = Math.max(-10, Math.min(20, Math.trunc(Number(valor)) || 0));
+    const { ajuste: _, ...resto } = estado;
+    return ajuste ? { ...resto, ajuste } : resto;
+  }
+
+  // Dados de Furtividade guardados (até 6, como na ficha): guardar um dado rolado e usar todos no próximo ataque.
+  function guardarFurtividade(estado, dado) {
+    const p = exigirPersonagem(estado);
+    return comPersonagem(estado, { furtividadeGuardados: furtividade.adicionar(p.furtividadeGuardados || [], dado) });
+  }
+
+  function descartarFurtividade(estado, indice) {
+    const p = exigirPersonagem(estado);
+    return comPersonagem(estado, { furtividadeGuardados: furtividade.consumir(p.furtividadeGuardados || [], indice) });
+  }
+
+  // Campos extras da ação do personagem: dados extras e, em ataques, os dados de Furtividade guardados.
+  function modificadoresRolagem(estado, acao) {
+    const ataque = Boolean(acao) && acao.ataque === true && acao.tipo !== "Teste";
+    const guardados = estado.personagem?.furtividadeGuardados || [];
+    return { ...(estado.ajuste ? { ajusteDados: estado.ajuste } : {}), ...(ataque && guardados.length ? { furtivos: guardados.map((d) => ({ ...d })) } : {}) };
+  }
+
+  // Depois da rolagem, gasta a Furtividade usada e registra no diário.
+  function concluirRolagem(estado, resolucao) {
+    if (!resolucao?.furtivos?.length) return estado;
+    const gasto = comPersonagem(estado, { furtividadeGuardados: [] });
+    return registrar(gasto, "acao", `Furtividade guardada usada (+${resolucao.bonusFurtivo}): ${resolucao.furtivos.map((d) => `d${d.lados} = ${d.valor}`).join(", ")}.`);
+  }
+
   function alternarAtivo(estado, nome) {
     validar(estado);
     const ativos = estado.ativos || [];
@@ -382,7 +420,7 @@ const solo = (() => {
     return linhas.join("\n");
   }
 
-  return { chave, resumoPersonagem, definirPersonagem, receberDano, receberCura, gastarDeterminacao, perderDeterminacao, dificuldadeControle: 14, semControle, recuperarControle, alternarAtivo, definirLocal, visivelNoLocal, marcarChao, resumoSessao, definirCenario, descansos, descansar, usarItem, ajustarRecurso, definirAssimilacoes, aplicarNaFicha, descontarUsados, ativosDaFicha, textoTeste, chances, oraculo, testarCaos, rolarTabela, novoEstado, validar, registrar,
+  return { chave, resumoPersonagem, definirPersonagem, receberDano, receberCura, gastarDeterminacao, perderDeterminacao, dificuldadeControle: 14, semControle, recuperarControle, alternarAtivo, definirAjuste, guardarFurtividade, descartarFurtividade, modificadoresRolagem, concluirRolagem, definirLocal, visivelNoLocal, marcarChao, resumoSessao, definirCenario, descansos, descansar, usarItem, ajustarRecurso, definirAssimilacoes, aplicarNaFicha, descontarUsados, ativosDaFicha, textoTeste, chances, oraculo, testarCaos, rolarTabela, novoEstado, validar, registrar,
     adicionarItem, removerItem, encerrarCena, proximaCena, paraMarkdown };
 })();
 

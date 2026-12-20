@@ -138,7 +138,9 @@ function criarCombateSolo({ obterEstado, atualizar, obterFonte, obterFontes, obt
         if (!acao) return aviso("Escolha uma ação.");
         if ($("combate-pd").checked && acao.custoPD) base = solo.gastarDeterminacao(base, acao.custoPD);
         if (acao.chaveItem) base = solo.registrar(solo.usarItem(base, acao.chaveItem, acao.totalItem), "item", `Usou ${acao.nome.replace(/^Usar /, "")} em combate.`);
-        proximo = combateSolo.usarAcao(c, alvo.id, acao, equipamentoSolo.resolver(comPenalidades(fonte, jogadorDe(c)), acao), resistirAlvo);
+        const resolucao = equipamentoSolo.resolver(comPenalidades(fonte, jogadorDe(c)), { ...acao, ...solo.modificadoresRolagem(base, acao) });
+        base = solo.concluirRolagem(base, resolucao);
+        proximo = combateSolo.usarAcao(c, alvo.id, acao, resolucao, resistirAlvo);
       }
       pendente = null;
       if (!concluirSeFim(proximo)) gravar(proximo, base);

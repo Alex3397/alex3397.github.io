@@ -105,3 +105,21 @@ test("amedrontado rola um d20 de medo que invalida os dados menores; enfraquecid
   const fraco = simulacao.resolver({ ...base, penalidades: { medo: false, dano: 2 } }, golpe, meio).efeitos[0].valor;
   assert.equal(fraco, forte - 2);
 });
+
+test("vantagem soma um dado ao maior tipo e desvantagem retira dados, como o controle da ficha", () => {
+  const espada = simulacao.listarAcoes(ficha).find((a) => a.nome === "Espada");
+  const testes = (ajuste) => simulacao.resolver(ficha, { ...espada, ajusteDados: ajuste }, sempre(0.5)).dados.filter((d) => d.tipo === "teste").length;
+  assert.deepEqual([testes(0), testes(2), testes(-1), testes(-99)], [6, 8, 5, 2]);
+});
+
+test("Furtividade guardada soma ao teste e ao dano só em ataques, sem dobrar", () => {
+  const espada = simulacao.listarAcoes(ficha).find((a) => a.nome === "Espada");
+  const furtivos = [{ lados: 6, valor: 3 }, { lados: 8, valor: 4 }];
+  const base = simulacao.resolver(ficha, espada, sempre(0.5));
+  const com = simulacao.resolver(ficha, { ...espada, furtivos }, sempre(0.5));
+  assert.equal(com.bonusFurtivo, 7);
+  assert.equal(com.teste.total, base.teste.total + 7);
+  assert.equal(com.efeitos[0].valor, base.efeitos[0].valor + 7);
+  const teste = simulacao.resolver(ficha, { tipo: "Teste", pericia: "luta", ataque: true, furtivos }, sempre(0.5));
+  assert.deepEqual([teste.bonusFurtivo, teste.furtivos], [0, []]);
+});

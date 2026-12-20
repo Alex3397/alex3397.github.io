@@ -1,8 +1,8 @@
 // Simula ações de combate a partir dos dados de fichas e criaturas, usando as mesmas regras de rolagem da ficha.
 const simulacaoCombate = (() => {
   const dependencias = typeof module !== "undefined" && module.exports
-    ? { ficha: require("./progressao-ficha.js"), equipamentos: require("./equipamentos-ficha.js"), classes: require("./progressao-classes.js") }
-    : { ficha: progressaoFicha, equipamentos: equipamentosFicha, classes: typeof progressaoClasses !== "undefined" ? progressaoClasses : null };
+    ? { ficha: require("./progressao-ficha.js"), equipamentos: require("./equipamentos-ficha.js"), classes: require("./progressao-classes.js"), pura: require("./rolagem-pura.js") }
+    : { ficha: progressaoFicha, equipamentos: equipamentosFicha, classes: typeof progressaoClasses !== "undefined" ? progressaoClasses : null, pura: rolagemPura };
   const normalizar = (texto) => String(texto || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
   const nomesAtaque = ["luta", "pontaria", "bruxaria"];
   const rotulos = { fisico: "Físico", mente: "Mente", emocao: "Emoção" };
@@ -186,8 +186,7 @@ const simulacaoCombate = (() => {
     return acoes;
   }
 
-  function rolarGrupo(rotulo, lados, aleatorio) {
-    const quantidade = dependencias.ficha.quantidadeDados(lados);
+  function rolarGrupo(rotulo, lados, aleatorio, quantidade = dependencias.ficha.quantidadeDados(lados)) {
     return { rotulo, lados, dados: Array.from({ length: quantidade }, () => ({ lados, valor: Math.floor(aleatorio() * lados) + 1 })) };
   }
 
@@ -217,17 +216,22 @@ const simulacaoCombate = (() => {
     const medo = fonte.penalidades?.medo ? { lados: 20, valor: Math.floor(aleatorio() * 20) + 1, invalidados: 0 } : null;
     const pools = [acao.atributo && rotulos[acao.atributo] ? { rotulo: rotulos[acao.atributo], chave: acao.atributo } : null,
       acao.pericia ? { rotulo: acao.pericia.charAt(0).toUpperCase() + acao.pericia.slice(1), chave: acao.pericia } : null].filter(Boolean);
-    const grupos = pools.map((pool) => rolarGrupo(pool.rotulo, valorPasso(p, pool.chave), aleatorio));
+    // Vantagem/desvantagem (`acao.ajusteDados`) muda a quantidade de dados do teste, como o controle "Dados extras" da ficha.
+    const passos = pools.map((pool) => valorPasso(p, pool.chave));
+    const quantidades = dependencias.pura.quantidadesAjustadas(passos.map((lados) => ({ lados, base: dependencias.ficha.quantidadeDados(lados) })), acao.ajusteDados);
+    const grupos = pools.map((pool, i) => rolarGrupo(pool.rotulo, passos[i], aleatorio, quantidades[i]));
     grupos.forEach((grupo) => invalidarPeloMedo(grupo.dados, medo));
     const planos = grupos.map((grupo) => grupo.dados);
     const ataque = acao.ataque && planos.length ? dependencias.ficha.calcularDano(nivel, planos, acao.tipo === "Arma" ? acao.bonusDano : 0) : null;
     const critico = Boolean(ataque && ataque.criticos.length);
+    const furtivos = dependencias.pura.ehAtaque(acao) && Array.isArray(acao.furtivos) ? acao.furtivos : [];
+    const bonusFurtivo = dependencias.pura.bonusFurtivo(furtivos);
     let teste = null;
     if (planos.length) {
       const calculo = dependencias.ficha.calcularRolagem(nivel, planos.flat(), critico);
       const bonusPoder = inteiro(acao.bonusTestePericia) + inteiro(acao.bonusTesteAtributo);
       teste = { indices: calculo.indices, soma: calculo.soma, bonusPasso: calculo.bonus, bonusPoder, critico,
-        total: Math.max(0, calculo.total + bonusPoder * (critico ? 2 : 1) - penalidade.teste) };
+        total: Math.max(0, calculo.total + bonusPoder * (critico ? 2 : 1) + bonusFurtivo - penalidade.teste) };
     }
     const partes = [];
     if (acao.dano || (acao.tipo !== "Arma" && acao.bonusDano)) {
@@ -236,7 +240,7 @@ const simulacaoCombate = (() => {
     if (acao.cura || acao.bonusCura) {
       partes.push({ tipo: "cura", ...parteEfeito("Cura", acao.cura, acao.bonusCura, nivel, aleatorio, teste ? teste.total : 0, medo) });
     }
-    const danoBruto = (ataque ? ataque.total : 0) + partes.filter((parte) => parte.tipo === "dano").reduce((soma, parte) => soma + parte.total, 0);
+    const danoBruto = (ataque ? ataque.total + bonusFurtivo : 0) + partes.filter((parte) => parte.tipo === "dano").reduce((soma, parte) => soma + parte.total, 0);
     const danoTotal = danoBruto > 0 ? Math.max(0, danoBruto - penalidade.dano) : 0;
     const curaTotal = partes.filter((parte) => parte.tipo === "cura").reduce((soma, parte) => soma + parte.total, 0);
     const efeitos = [];
@@ -252,7 +256,7 @@ const simulacaoCombate = (() => {
       parte.dados.forEach((dado, i) => dados.push({ ...dado, rotulo: `${parte.rotulo} (d${dado.lados})`, tipo: parte.tipo, critico: parte.criticos.includes(i) }));
     }
     if (medo) dados.push({ lados: 20, valor: medo.valor, rotulo: "Dado de medo (d20)", tipo: "medo", critico: false });
-    return { autor: p.nome, acao, nivel, grupos, teste, ataque, partes, efeitos, dados, critico, medo };
+    return { autor: p.nome, acao, nivel, grupos, teste, ataque, partes, efeitos, dados, critico, medo, furtivos, bonusFurtivo };
   }
 
   return { listarAcoes, resolver, resistir, perfil };

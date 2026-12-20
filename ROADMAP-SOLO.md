@@ -70,9 +70,9 @@ Estado hoje (levantado nos scripts): o solo já usa `armazenamento-fichas`, `pro
 - [ ] Narrativa: registrar gatilho, cartas e efeitos no diário e usar a tabela `assimilacao-gatilhos` apenas como ambientação do que acontece quando a sanidade fica baixa. O único gatilho é a sanidade baixa (PD em 5% ou menos); oráculo, eventos e estresse narrativo não disparam o teste.
 
 ### D. Rolagens
-- [ ] Mesmas regras de rolagem da ficha em toda ação do solo: quantidade e passo de dados por perícia, vantagem/desvantagem (`ajuste-dados.js`, limite de remoção), críticos que dobram dano (`calcularRolagem`, `identificarCriticos`, `calcularDano`), dano e cura de vida e de sanidade, dano de longo prazo, resistência/dificuldade e efeito de habilidade (`calcularEfeitoHabilidade`).
-- [ ] Dados guardados e Furtividade guardada (`furtividade-guardados.js`, limite de 6): guardar, gastar e somar o bônus furtivo nos ataques.
-- [ ] Dado 3D e animação (`dado-3d.js`, `dado.js`, `rolagem-dados.js`, `criatura-rolagem.js`) em todo teste, com opção de desligar para jogar rápido; resultado e detalhes vão para o diário.
+- [ ] Mesmas regras de rolagem da ficha em toda ação do solo: quantidade e passo de dados por perícia, vantagem/desvantagem (`ajuste-dados.js`, limite de remoção), críticos que dobram dano (`calcularRolagem`, `identificarCriticos`, `calcularDano`), dano e cura de vida e de sanidade, dano de longo prazo, resistência/dificuldade e efeito de habilidade (`calcularEfeitoHabilidade`). Parcial: vantagem/desvantagem ("Dados extras") e Furtividade já vêm de `rolagem-pura.js`, usado também pela ficha; falta extrair o restante de `rolagem-dados.js`.
+- [x] Dados guardados e Furtividade guardada (`furtividade-guardados.js`, limite de 6): guardar, gastar e somar o bônus furtivo nos ataques. Feito: painel "Dados extras e Furtividade" no solo, guardada na ficha e gasta nos ataques (inclusive no combate).
+- [x] Dado 3D e animação (`dado-3d.js`, `dado.js`, `rolagem-dados.js`, `criatura-rolagem.js`) em todo teste, com opção de desligar para jogar rápido; resultado e detalhes vão para o diário. Feito: caixa "Animar dados 3D" no solo.
 - [ ] Extrair de `rolagem-dados.js` (1.216 linhas, preso ao DOM) um módulo puro de rolagem usado pela ficha, pelo solo, pela cena de combate e pela criatura.
 
 ### E. Habilidades, rituais e equipamentos

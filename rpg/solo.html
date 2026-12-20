@@ -102,6 +102,16 @@
         <p id="resultado-teste" class="solo-resultado" aria-live="polite"></p>
       </section>
 
+      <section class="solo-painel" aria-labelledby="t-dados">
+        <h2 id="t-dados">Dados extras e Furtividade</h2>
+        <label for="ajuste-dados">Vantagem (+) / desvantagem (−) nos dados</label>
+        <input id="ajuste-dados" type="number" min="-10" max="20" value="0">
+        <label class="solo-marca"><input id="dado-3d" type="checkbox" checked> Animar dados 3D</label>
+        <p id="furtividade-guardada"></p>
+        <button id="guardar-furtividade" type="button" disabled>Rolar e guardar Furtividade</button>
+        <button id="descartar-furtividade" type="button" disabled>Descartar guardados</button>
+      </section>
+
       <section class="solo-painel" id="painel-sem-controle" aria-labelledby="t-controle" hidden>
         <h2 id="t-controle">Sem sanidade</h2>
         <p>Com 0 de sanidade o personagem não age por conta própria. Role uma ação aleatória; para retomar o controle (1 de sanidade), teste Mente ou Emoção com Disciplina contra a dificuldade 14.</p>
@@ -296,6 +306,8 @@
       </section>
     </div>
   </main>
+  <div id="area-dados" class="area-animacao-dados" aria-hidden="true" hidden></div>
+  <div id="painel-dados" hidden></div>
   <script src="../scripts/armazenamento-fichas.js?v=12"></script>
   <script src="../scripts/progressao-ficha.js?v=33"></script>
   <script src="../scripts/equipamentos-ficha.js?v=46"></script>
@@ -303,6 +315,7 @@
   <script src="../scripts/inventario-ficha.js?v=23"></script>
   <script src="../scripts/interface-inventario.js?v=32"></script>
   <script src="../scripts/progressao-classes.js?v=20"></script>
+  <script src="../scripts/rolagem-pura.js?v=1"></script>
   <script src="../scripts/simulacao-combate.js?v=12"></script>
   <script src="../scripts/assimilacoes-catalogo.js?v=9"></script>
   <script src="../scripts/assimilacoes-arte.js?v=6"></script>
@@ -311,12 +324,13 @@
   <script src="../scripts/chao-ficha.js?v=11"></script>
   <script src="../scripts/dado-3d.js?v=20"></script>
   <script src="../scripts/localizacoes.js?v=6"></script>
-  <script src="../scripts/solo.js?v=14"></script>
+  <script src="../scripts/furtividade-guardados.js?v=7"></script>
+  <script src="../scripts/solo.js?v=15"></script>
   <script src="../scripts/combate-solo.js?v=15"></script>
   <script src="../scripts/geradores-solo.js?v=14"></script>
   <script src="../scripts/equipamento-solo.js?v=5"></script>
   <script src="../scripts/itens-combate.js?v=2"></script>
-  <script src="../scripts/interface-combate-solo.js?v=15"></script>
-  <script src="../scripts/interface-solo.js?v=30"></script>
+  <script src="../scripts/interface-combate-solo.js?v=16"></script>
+  <script src="../scripts/interface-solo.js?v=32"></script>
 </body>
 </html>

@@ -379,3 +379,25 @@ test("aplicarNaFicha só altera o que o solo muda e preserva o restante da ficha
   }
   assert.equal(dados.recursos["vida-atual"], "9");
 });
+
+test("Furtividade guardada: guarda até 6, vai à ficha, entra só em ataques e é gasta no ataque", () => {
+  const base = { ...solo.novoEstado(), personagem: { fonte: "x", nome: "A", nivel: 1, vida: 5, vidaMaxima: 5, determinacao: 5, determinacaoMaxima: 5, assimilacoes: { cartas: [] } } };
+  let e = solo.guardarFurtividade(base, { lados: 8, valor: 5 });
+  assert.deepEqual(solo.modificadoresRolagem(e, { tipo: "Arma", ataque: true }).furtivos, [{ lados: 8, valor: 5 }]);
+  assert.equal(solo.modificadoresRolagem(e, { tipo: "Teste", ataque: true }).furtivos, undefined);
+  assert.deepEqual(solo.aplicarNaFicha({ recursos: {}, identificacao: {} }, e).furtividadeGuardados, [{ lados: 8, valor: 5 }]);
+  for (let i = 0; i < 5; i += 1) e = solo.guardarFurtividade(e, { lados: 6, valor: 1 });
+  assert.throws(() => solo.guardarFurtividade(e, { lados: 6, valor: 1 }));
+  assert.equal(solo.descartarFurtividade(e, 0).personagem.furtividadeGuardados.length, 5);
+  const usado = solo.concluirRolagem(e, { furtivos: [{ lados: 8, valor: 5 }], bonusFurtivo: 5 });
+  assert.deepEqual(usado.personagem.furtividadeGuardados, []);
+  assert.match(usado.entradas.at(-1).texto, /Furtividade guardada usada \(\+5\)/);
+  assert.equal(solo.concluirRolagem(e, { furtivos: [] }), e);
+});
+
+test("dados extras: ajuste fica no estado, respeita limites e zera", () => {
+  const e = solo.definirAjuste(solo.novoEstado(), 2);
+  assert.equal(solo.modificadoresRolagem(e, { tipo: "Teste" }).ajusteDados, 2);
+  assert.equal(solo.definirAjuste(e, -99).ajuste, -10);
+  assert.equal("ajuste" in solo.definirAjuste(e, 0), false);
+});

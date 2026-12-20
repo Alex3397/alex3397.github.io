@@ -150,6 +150,23 @@
     }
   }
 
+  let cancelarDados = null;
+  function animarDados(resolucao) {
+    if (cancelarDados) cancelarDados();
+    cancelarDados = null;
+    if (!$("dado-3d").checked || typeof window.animarDados3D !== "function") return;
+    const dados = (resolucao.dados || []).map((d) => ({ canvas: document.createElement("canvas"), lados: d.lados, valor: d.valor, critico: d.critico, dano: d.tipo === "dano", cura: d.tipo === "cura" }));
+    if (!dados.length) return;
+    $("area-dados").hidden = false;
+    const reduzido = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    cancelarDados = window.animarDados3D(dados, !reduzido, { ficha: document.querySelector("main"), painel: $("painel-dados"), area: $("area-dados") });
+    setTimeout(() => { if (cancelarDados) { cancelarDados(); cancelarDados = null; } }, 4500);
+  }
+  function rolarComModificadores(fonte, acao) {
+    const resolucao = equipamentoSolo.resolver(fonte, { ...acao, ...solo.modificadoresRolagem(estado, acao) });
+    animarDados(resolucao);
+    return resolucao;
+  }
   function atualizar(novo) {
     estado = novo;
     salvar();
@@ -473,6 +490,18 @@
     const sem = solo.semControle(estado);
     $("painel-sem-controle").hidden = !sem;
     const pronto = sem && Boolean(fonteAtual());
+    $("ajuste-dados").addEventListener("change", (e) => atualizar(solo.definirAjuste(estado, e.target.value)));
+    $("guardar-furtividade").addEventListener("click", () => {
+      const fonte = fonteAtual();
+      if (!fonte) return aviso("Escolha uma ficha.");
+      try {
+        const r = equipamentoSolo.resolver(fonte, { tipo: "Teste", atributo: "", pericia: "furtividade", dano: "", bonusDano: 0, cura: "", bonusCura: 0, ataque: false });
+        let novo = estado;
+        for (const d of r.dados.filter((x) => x.tipo === "teste")) novo = solo.guardarFurtividade(novo, { lados: d.lados, valor: d.valor });
+        atualizar(solo.registrar(novo, "teste", `Furtividade guardada: ${novo.personagem.furtividadeGuardados.map((d) => d.valor).join(" + ")}.`));
+      } catch (erro) { aviso(erro.message); }
+    });
+    $("descartar-furtividade").addEventListener("click", () => atualizar({ ...estado, personagem: { ...estado.personagem, furtividadeGuardados: [] } }));
     $("acao-descontrole").disabled = $("recuperar-controle").disabled = !pronto;
   }
 
@@ -486,6 +515,11 @@
     const p = estado.personagem;
     $("resumo-personagem").textContent = p ? `${p.nome} · nível ${p.nivel}` : "Nenhum personagem escolhido.";
     $("recursos").hidden = !p;
+    $("ajuste-dados").value = estado.ajuste || 0;
+    const guardados = p?.furtividadeGuardados || [];
+    $("furtividade-guardada").textContent = guardados.length ? `Guardados: ${guardados.map((d) => `d${d.lados}=${d.valor}`).join(", ")}` : "Nenhum dado guardado.";
+    $("guardar-furtividade").disabled = !p;
+    $("descartar-furtividade").disabled = !guardados.length;
     if (p) {
       $("vida").max = p.vidaMaxima;
       $("vida").value = p.vida;
@@ -685,14 +719,14 @@
       try {
         let proximo = estado;
         if ($("gastar-pd").checked && acao.custoPD) proximo = solo.gastarDeterminacao(proximo, acao.custoPD);
-        const resolucao = equipamentoSolo.resolver(fonte, acao);
+        const resolucao = rolarComModificadores(fonte, acao);
         const efeitos = resolucao.efeitos.map((e) => `${e.tipo === "dano" ? "dano" : "cura"} ${e.valor}`).join(", ");
         const teste = resolucao.teste ? solo.textoTeste(resolucao, acao.nome, Number.NaN) : `${resolucao.autor} · ${acao.nome}`;
         const texto = `${teste}${efeitos ? ` → ${efeitos}` : ""}${acao.custoPD && $("gastar-pd").checked ? ` (−${acao.custoPD} PD)` : ""}`;
         curaPendente = resolucao.efeitos.filter((e) => e.tipo === "cura").reduce((soma, e) => soma + e.valor, 0);
         $("aplicar-cura").hidden = !curaPendente;
         $("resultado-acao").textContent = texto;
-        atualizar(solo.registrar(proximo, "acao", texto));
+        atualizar(solo.registrar(solo.concluirRolagem(proximo, resolucao), "acao", texto));
       } catch (erro) {
         aviso(erro.message);
       }
@@ -702,12 +736,12 @@
       if (!fonte || !acoes.length) return aviso("A ficha não tem ações para sortear.");
       try {
         const acao = acoes[crypto.getRandomValues(new Uint32Array(1))[0] % acoes.length];
-        const resolucao = equipamentoSolo.resolver(fonte, acao);
+        const resolucao = rolarComModificadores(fonte, acao);
         const efeitos = resolucao.efeitos.map((e) => `${e.tipo === "dano" ? "dano" : "cura"} ${e.valor}`).join(", ");
         const teste = resolucao.teste ? solo.textoTeste(resolucao, acao.nome, Number.NaN) : `${resolucao.autor} · ${acao.nome}`;
         const texto = `Sem controle (0 PD), ação aleatória: ${teste}${efeitos ? ` → ${efeitos}` : ""}`;
         $("resultado-controle").textContent = texto;
-        atualizar(solo.registrar(estado, "acao", texto));
+        atualizar(solo.registrar(solo.concluirRolagem(estado, resolucao), "acao", texto));
       } catch (erro) { aviso(erro.message); }
     });
     $("recuperar-controle").addEventListener("click", () => {
@@ -716,11 +750,11 @@
       if (!fonte) return;
       try {
         const atributo = $("atributo-controle").value;
-        const resolucao = equipamentoSolo.resolver(fonte, { tipo: "Teste", atributo, pericia: "disciplina", dano: "", bonusDano: 0, cura: "", bonusCura: 0, ataque: false });
+        const resolucao = rolarComModificadores(fonte, { tipo: "Teste", atributo, pericia: "disciplina", dano: "", bonusDano: 0, cura: "", bonusCura: 0, ataque: false });
         const ok = resolucao.teste.total >= dificuldade;
         const texto = `${solo.textoTeste(resolucao, `Disciplina + ${$("atributo-controle").selectedOptions[0].textContent}`, dificuldade)}${ok ? " · retomou o controle com 1 PD" : ""}`;
         $("resultado-controle").textContent = texto;
-        const registrado = solo.registrar(estado, "teste", texto);
+        const registrado = solo.registrar(solo.concluirRolagem(estado, resolucao), "teste", texto);
         atualizar(ok ? solo.recuperarControle(registrado) : registrado);
       } catch (erro) { aviso(erro.message); }
     });
@@ -750,12 +784,12 @@
       if (!fonte || !pericia) return aviso("Escolha uma ficha e uma perícia.");
       const atributo = $("atributo").value;
       try {
-        const resolucao = equipamentoSolo.resolver(fonte, { tipo: "Teste", atributo, pericia, dano: "", bonusDano: 0,
+        const resolucao = rolarComModificadores(fonte, { tipo: "Teste", atributo, pericia, dano: "", bonusDano: 0,
           cura: "", bonusCura: 0, ataque: true });
         const rotulo = `${$("pericia").selectedOptions[0].textContent}${atributo ? ` + ${$("atributo").selectedOptions[0].textContent}` : ""}`;
         const texto = solo.textoTeste(resolucao, rotulo, Number($("dificuldade").value));
         $("resultado-teste").textContent = texto;
-        atualizar(solo.registrar(estado, "teste", texto));
+        atualizar(solo.registrar(solo.concluirRolagem(estado, resolucao), "teste", texto));
       } catch (erro) {
         aviso(`Não foi possível rolar o teste: ${erro.message}`);
       }
