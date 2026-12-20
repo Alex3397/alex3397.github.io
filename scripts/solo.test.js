@@ -224,3 +224,15 @@ test("itens usados saem do inventário da ficha e depois são descontados do est
   assert.equal(ficha.inventario.mochila.itens.length, 2);
   assert.deepEqual(solo.descontarUsados({ "mochila:Kit": 3 }, { "mochila:Kit": 2 }), { "mochila:Kit": 1 });
 });
+
+test("sanidade: perda não passa de zero e o controle volta com 1 PD", () => {
+  const pasta = path.join(__dirname, "..", "rpg", "personagens");
+  const dados = JSON.parse(fs.readFileSync(path.join(pasta, fs.readdirSync(pasta).find((a) => a.startsWith("ficha-brock"))), "utf8"));
+  let e = solo.definirPersonagem(solo.novoEstado(), solo.resumoPersonagem("local:1", dados));
+  e = solo.perderDeterminacao(e, 99999);
+  assert.equal(e.personagem.determinacao, 0);
+  assert.equal(solo.semControle(e), true);
+  e = solo.recuperarControle(e);
+  assert.equal(e.personagem.determinacao, 1);
+  assert.equal(solo.semControle(e), false);
+});

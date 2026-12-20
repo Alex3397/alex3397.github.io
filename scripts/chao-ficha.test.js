@@ -417,3 +417,12 @@ test("análise do pergaminho salva o custo e reduz cumulativamente", async () =>
   assert.equal(inventario.custoAprenderAtual(b.inventario.mochila.itens[0].item), 3);
   assert.equal(inv.mochila.itens[0].item.custoAprender, undefined);
 });
+
+test("falha na análise (total < 12) rola 1d12 por PD de custo do ritual", () => {
+  const inv = require("./inventario-ficha.js");
+  const r = { custo: 3 };
+  const seq = [0, 0.5, 0.99];
+  const falha = inv.sanidadeAnalise(r, 11, () => seq.shift());
+  assert.deepEqual(falha, { falhou: true, dados: [1, 7, 12], dano: 20 });
+  assert.deepEqual(inv.sanidadeAnalise(r, 12), { falhou: false, dados: [], dano: 0 });
+});

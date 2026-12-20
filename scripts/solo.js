@@ -223,6 +223,19 @@ const solo = (() => {
     return comPersonagem(estado, { determinacao: p.determinacao - valor });
   }
 
+  // Perda de sanidade nunca passa de zero; a 0 PD o personagem perde o controle até recuperá-lo.
+  function perderDeterminacao(estado, valor) {
+    const p = exigirPersonagem(estado);
+    return comPersonagem(estado, { determinacao: Math.max(0, p.determinacao - inteiroNaoNegativo(valor)) });
+  }
+
+  const semControle = (estado) => Boolean(estado.personagem) && estado.personagem.determinacao === 0;
+
+  function recuperarControle(estado) {
+    exigirPersonagem(estado);
+    return comPersonagem(estado, { determinacao: 1 });
+  }
+
   function alternarAtivo(estado, nome) {
     validar(estado);
     const ativos = estado.ativos || [];
@@ -270,7 +283,7 @@ const solo = (() => {
     return linhas.join("\n");
   }
 
-  return { chave, resumoPersonagem, definirPersonagem, receberDano, receberCura, gastarDeterminacao, alternarAtivo, usarItem, ajustarRecurso, definirAssimilacoes, aplicarNaFicha, descontarUsados, ativosDaFicha, textoTeste, chances, oraculo, testarCaos, rolarTabela, novoEstado, validar, registrar,
+  return { chave, resumoPersonagem, definirPersonagem, receberDano, receberCura, gastarDeterminacao, perderDeterminacao, semControle, recuperarControle, alternarAtivo, usarItem, ajustarRecurso, definirAssimilacoes, aplicarNaFicha, descontarUsados, ativosDaFicha, textoTeste, chances, oraculo, testarCaos, rolarTabela, novoEstado, validar, registrar,
     adicionarItem, removerItem, encerrarCena, paraMarkdown };
 })();
 

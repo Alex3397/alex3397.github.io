@@ -64,7 +64,9 @@
             cura: "", bonusCura: 0, ataque: true });
           return { total: resolucao.teste.total, texto: solo.textoTeste(resolucao, "Mente + Inspecionar", Number.NaN) };
         },
-        aoAnalisar: (rolagem, custo) => atualizar(solo.registrar(estado, "teste", `${rolagem.texto} · custo de aprender: ${custo} PD`)),
+        perderDeterminacao: (dano) => atualizar(solo.perderDeterminacao(estado, dano)),
+        aoAnalisar: (rolagem, custo, sanidade) => atualizar(solo.registrar(estado, "teste",
+          `${rolagem.texto} · custo de aprender: ${custo} PD${sanidade?.dano ? ` · falha: −${sanidade.dano} PD de sanidade` : ""}`)),
         aoUsar: (ritual, custo) => atualizar(solo.registrar(estado, "acao", `${estado.personagem.nome} usou o pergaminho de ${ritual.nome} (${custo} PD).`)),
         aoAprender: (ritual, custo) => atualizar(solo.registrar(estado, "acao", `${estado.personagem.nome} aprendeu o ritual ${ritual.nome} (${custo} PD).`))
       }
@@ -416,7 +418,15 @@
     }));
   }
 
+  function desenharControle() {
+    const sem = solo.semControle(estado);
+    $("painel-sem-controle").hidden = !sem;
+    const pronto = sem && Boolean(fonteAtual());
+    $("acao-descontrole").disabled = $("recuperar-controle").disabled = !pronto;
+  }
+
   function desenhar() {
+    desenharControle();
     carregarInterfaceInventario();
     sincronizarAssimilacao();
     desenharDefesa();
@@ -626,6 +636,34 @@
       } catch (erro) {
         aviso(erro.message);
       }
+    });
+    $("acao-descontrole").addEventListener("click", () => {
+      const fonte = fonteAtual();
+      if (!fonte || !acoes.length) return aviso("A ficha não tem ações para sortear.");
+      try {
+        const acao = acoes[crypto.getRandomValues(new Uint32Array(1))[0] % acoes.length];
+        const resolucao = equipamentoSolo.resolver(fonte, acao);
+        const efeitos = resolucao.efeitos.map((e) => `${e.tipo === "dano" ? "dano" : "cura"} ${e.valor}`).join(", ");
+        const teste = resolucao.teste ? solo.textoTeste(resolucao, acao.nome, Number.NaN) : `${resolucao.autor} · ${acao.nome}`;
+        const texto = `Sem controle (0 PD), ação aleatória: ${teste}${efeitos ? ` → ${efeitos}` : ""}`;
+        $("resultado-controle").textContent = texto;
+        atualizar(solo.registrar(estado, "acao", texto));
+      } catch (erro) { aviso(erro.message); }
+    });
+    $("recuperar-controle").addEventListener("click", () => {
+      const fonte = fonteAtual();
+      const dificuldade = Number($("dificuldade").value);
+      if (!fonte) return;
+      if (!(dificuldade > 0)) return aviso("Informe a dificuldade em \"Teste da ficha\" para o teste de controle.");
+      try {
+        const atributo = $("atributo-controle").value;
+        const resolucao = equipamentoSolo.resolver(fonte, { tipo: "Teste", atributo, pericia: "disciplina", dano: "", bonusDano: 0, cura: "", bonusCura: 0, ataque: false });
+        const ok = resolucao.teste.total >= dificuldade;
+        const texto = `${solo.textoTeste(resolucao, `Disciplina + ${$("atributo-controle").selectedOptions[0].textContent}`, dificuldade)}${ok ? " · retomou o controle com 1 PD" : ""}`;
+        $("resultado-controle").textContent = texto;
+        const registrado = solo.registrar(estado, "teste", texto);
+        atualizar(ok ? solo.recuperarControle(registrado) : registrado);
+      } catch (erro) { aviso(erro.message); }
     });
     $("aplicar-cura").addEventListener("click", () => {
       try {

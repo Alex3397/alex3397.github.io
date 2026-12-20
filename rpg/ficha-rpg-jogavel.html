@@ -286,8 +286,8 @@
   <script src="../scripts/assimilacoes-arte.js?v=6"></script>
   <script src="../scripts/assimilacoes-ficha.js?v=18"></script>
   <script src="../scripts/equipamentos-ficha.js?v=34"></script>
-  <script src="../scripts/inventario-ficha.js?v=22"></script>
-  <script src="../scripts/interface-inventario.js?v=29"></script>
+  <script src="../scripts/inventario-ficha.js?v=23"></script>
+  <script src="../scripts/interface-inventario.js?v=30"></script>
   <script src="../scripts/progressao-ficha.js?v=32"></script>
   <script src="../scripts/progressao-classes.js?v=20"></script>
   <script src="../scripts/simulacao-combate.js?v=1"></script>
@@ -1350,6 +1350,11 @@
         gastarDeterminacao: (custo) => {
           const campo = formFicha.elements["determinacao-atual"];
           campo.value = String(Math.max(0, (Number(campo.value) || 0) - custo));
+          campo.dispatchEvent(new Event("input", { bubbles: true }));
+        },
+        perderDeterminacao: (dano) => {
+          const campo = formFicha.elements["determinacao-atual"];
+          campo.value = String(Math.max(0, (Number(campo.value) || 0) - dano));
           campo.dispatchEvent(new Event("input", { bubbles: true }));
         },
         rolarInspecionar: () => {

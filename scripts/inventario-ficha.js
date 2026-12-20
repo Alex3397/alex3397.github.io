@@ -462,6 +462,16 @@ const inventarioFicha = ((equipamentos) => {
 
   // Usar custa o custo normal do ritual; aprender custa 10 vezes, salvo redução vinda da análise do ritual.
   function custoUsarPergaminho(ritual) { return Math.max(0, Number(ritual?.custo) || 0); }
+  // Análise abaixo de 12 abala a mente: cada PD de custo de uso do ritual rola 1d12 de dano de sanidade (PD).
+  const limiteAnalise = 12;
+  function sanidadeAnalise(ritual, totalInspecionar, aleatorio = Math.random) {
+    const quantidade = custoUsarPergaminho(ritual);
+    if (!Number.isFinite(totalInspecionar)) throw new Error("Total de Inspecionar inválido.");
+    if (totalInspecionar >= limiteAnalise || quantidade === 0) return { falhou: totalInspecionar < limiteAnalise, dados: [], dano: 0 };
+    const dados = Array.from({ length: quantidade }, () => 1 + Math.floor(aleatorio() * 12));
+    return { falhou: true, dados, dano: dados.reduce((soma, valor) => soma + valor, 0) };
+  }
+
   // Custo de aprender vigente: o valor salvo no pergaminho pela última análise, ou o custo cheio.
   function custoAprenderAtual(item) {
     const cheio = custoUsarPergaminho(item.ritual) * 10;
@@ -561,7 +571,7 @@ const inventarioFicha = ((equipamentos) => {
   return {
     vazio, bolsosVazios, dimensoes, itemCatalogoValido, itemChaoValido, cabe, primeiraPosicao, permitido, valido, adicionar, mover, transferir, trocarModelo, resumoContainer,
     guardarEquipamento, equiparDaMochila, receberDoChao, equiparDoChao, visivelNoChao, carga, dadoComPenalidade, bonusArmadura,
-    prepararParaChao, removerContainer, equiparEquipamentoDoChao, usarPergaminho, aprenderPergaminho, pergaminhoValido, custoUsarPergaminho, custoAprenderPergaminho, custoAprenderAtual, analisarPergaminho,
+    prepararParaChao, removerContainer, equiparEquipamentoDoChao, usarPergaminho, aprenderPergaminho, pergaminhoValido, custoUsarPergaminho, custoAprenderPergaminho, custoAprenderAtual, analisarPergaminho, sanidadeAnalise, limiteAnalise,
   };
 })(typeof module !== "undefined" && module.exports ? require("./equipamentos-ficha.js") : equipamentosFicha);
 
