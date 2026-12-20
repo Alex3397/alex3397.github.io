@@ -80,7 +80,7 @@ function criarCombateSolo({ obterEstado, atualizar, obterFonte, obterFontes, obt
       const jogador = { nome: p.nome, nivel: p.nivel, vida: p.vida, vidaMaxima: p.vidaMaxima,
         defesa: equipamentoSolo.armadura(fonte.dados, obterEstado().ativos || []).defesa, iniciativa: rolagemIniciativa(fonte) };
       if (jogador.vida <= 0) return aviso("O personagem está com 0 PV.");
-      let c = combateSolo.iniciar({ jogador, aliados: npcs("aliado"), inimigos: [...npcs("inimigo"), ...bestiario] });
+      let c = combateSolo.iniciar({ jogador, aliados: npcs("aliado"), inimigos: [...npcs("inimigo"), ...bestiario], obstaculos: combateSolo.gerarObstaculos() });
       while (!combateSolo.resultado(c) && combateSolo.atual(c).lado !== "jogador") {
         c = combateSolo.turnoAutomatico(c, { acoesDe: acoesAutomaticas, resolver: resolverAutomatico, resistir: resistirAlvo });
         c = combateSolo.finalizarTurno(c);
@@ -150,6 +150,12 @@ function criarCombateSolo({ obterEstado, atualizar, obterFonte, obterFontes, obt
     } catch (erro) { aviso(erro.message); }
   }
 
+  let custosCache = null;
+  const custosDoJogador = (c, jogador) => {
+    if (custosCache?.c !== c) custosCache = { c, mapa: combateSolo.custosDe(c, jogador) };
+    return custosCache.mapa;
+  };
+
   function hexagono(c, x, y, jogador, minhaVez) {
     const b = document.createElement("button");
     b.type = "button";
@@ -162,9 +168,13 @@ function criarCombateSolo({ obterEstado, atualizar, obterFonte, obterFontes, obt
       b.setAttribute("aria-label", `${o.nome}, ${o.vida} de ${o.vidaMaxima} PV${ativos ? `, efeitos: ${ativos}` : ""}`);
       b.title = ativos ? `${o.nome} · ${ativos}` : o.nome;
     } else {
-      const alcancavel = minhaVez && combateSolo.distancia(jogador, { x, y }) <= combateSolo.movimentoDe(jogador) - c.movido;
+      const obstaculo = combateSolo.obstaculoEm(c, x, y);
+      const custo = minhaVez && !obstaculo ? custosDoJogador(c, jogador).get(`${x},${y}`) : undefined;
+      const alcancavel = custo !== undefined && custo > 0 && custo <= combateSolo.movimentoDe(jogador) - c.movido;
       if (alcancavel) b.classList.add("combate-alcance");
-      b.setAttribute("aria-label", `Hexágono ${x + 1},${y + 1}${alcancavel ? ", ao alcance do movimento" : ""}`);
+      if (obstaculo) b.classList.add(`combate-${obstaculo}`);
+      b.textContent = obstaculo === "parede" ? "▓" : obstaculo === "dificil" ? "≈" : "";
+      b.setAttribute("aria-label", `Hexágono ${x + 1},${y + 1}${obstaculo === "parede" ? ", parede" : obstaculo === "dificil" ? ", terreno difícil (custa 2)" : ""}${alcancavel ? ", ao alcance do movimento" : ""}`);
     }
     if (pendente && pendente.x === x && pendente.y === y) b.classList.add("combate-pendente");
     b.disabled = !minhaVez;
@@ -184,9 +194,10 @@ function criarCombateSolo({ obterEstado, atualizar, obterFonte, obterFontes, obt
     }
     $("combate-cancelar").disabled = false;
     if (!alvo) {
-      const custo = combateSolo.distancia(jogador, pendente);
+      const custo = custosDoJogador(c, jogador).get(`${pendente.x},${pendente.y}`) ?? Infinity;
       const restante = combateSolo.movimentoDe(jogador) - c.movido;
-      info.textContent = `Mover ${custo} hexágono(s) (restam ${restante}).`;
+      info.textContent = combateSolo.obstaculoEm(c, pendente.x, pendente.y) === "parede" ? "Essa casa é uma parede."
+        : custo === Infinity ? "Não há caminho até essa casa." : `Mover ${custo} de movimento (restam ${restante}).`;
       mover.disabled = custo < 1 || custo > restante;
       return;
     }
@@ -194,7 +205,8 @@ function criarCombateSolo({ obterEstado, atualizar, obterFonte, obterFontes, obt
     const distancia = combateSolo.distancia(jogador, alvo);
     if (escolha() === "convencer") info.textContent = `Convencer ${alvo.nome} (distância ${distancia}; ${alvo.tipo === "npc" && alvo.lado === "inimigo" ? "NPC inimigo" : "só vale para NPC inimigo"}).`;
     else info.textContent = `Usar ${acao?.nome || "—"} em ${alvo.nome} (distância ${distancia}${acao ? `; alcance ${combateSolo.alcance(acao) ?? "indefinido"}` : ""}).`;
-    agir.disabled = c.agiu;
+    agir.disabled = c.agiu || !combateSolo.linhaLivre(c, jogador, alvo);
+    if (!combateSolo.linhaLivre(c, jogador, alvo)) info.textContent += " Uma parede bloqueia a linha de visão.";
   }
 
   function desenharPreparacao() {

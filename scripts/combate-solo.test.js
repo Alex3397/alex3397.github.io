@@ -230,3 +230,30 @@ test("condições novas: penalidades acumulam, benefícios curam e protegem, con
   const surdo = { ...base, combatentes: base.combatentes.map((x) => x.id === "inimigo-1" ? { ...x, tipo: "npc", ...k("surdo") } : x) };
   assert.throws(() => combate.convencer(surdo, "inimigo-1", 99), /surdo/);
 });
+
+test("cenário: parede bloqueia caminho e linha de visão, terreno difícil custa 2", () => {
+  const base = combate.iniciar({ jogador, inimigos: [{ ...goblin }], obstaculos: [{ x: 3, y: 4, tipo: "parede" }, { x: 1, y: 3, tipo: "dificil" }] });
+  const eu = combate.atual(base);
+  const jog = base.combatentes.find((x) => x.lado === "jogador");
+  assert.equal(combate.obstaculoEm(base, 3, 4), "parede");
+  assert.equal(combate.custosDe(base, jog).has("3,4"), false);
+  assert.equal(combate.custosDe(base, jog).get("1,3"), 2);
+  assert.throws(() => combate.mover({ ...base, turno: base.ordem.indexOf("jogador") }, 3, 4), /parede/);
+  const a = { x: 1, y: 4 };
+  assert.equal(combate.linhaLivre(base, a, { x: 5, y: 4 }), false);
+  assert.equal(combate.linhaLivre(base, a, { x: 5, y: 2 }), true);
+  assert.equal(combate.linhaLivre(base, a, { x: 2, y: 4 }), true);
+  assert.ok(eu);
+  assert.throws(() => combate.iniciar({ jogador, inimigos: [goblin], obstaculos: [] }) && combate.validar({ ...base, obstaculos: [{ x: 99, y: 0, tipo: "parede" }] }), /inválidos/);
+});
+
+test("gerarObstaculos não ocupa as colunas iniciais e mantém a grade atravessável", () => {
+  for (let i = 0; i < 50; i++) {
+    const obstaculos = combate.gerarObstaculos();
+    assert.ok(obstaculos.every((o) => o.x >= 2 && o.x <= combate.largura - 3));
+    const base = combate.iniciar({ jogador, inimigos: [goblin], obstaculos });
+    const jog = base.combatentes.find((x) => x.lado === "jogador");
+    const inimigo = base.combatentes.find((x) => x.lado === "inimigo");
+    assert.ok(combate.custosDe(base, jog).has(`${inimigo.x},${inimigo.y}`));
+  }
+});

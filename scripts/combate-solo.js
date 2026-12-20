@@ -35,6 +35,67 @@ const combateSolo = (() => {
   const atual = (c) => c.combatentes.find((x) => x.id === c.ordem[c.turno]);
   const vivos = (c, lado) => c.combatentes.filter((x) => x.vida > 0 && (!lado || x.lado === lado));
   const ocupada = (c, x, y, ignorar) => c.combatentes.some((o) => o.vida > 0 && o.id !== ignorar && o.x === x && o.y === y);
+  // Cenário: parede (bloqueia movimento e linha de visão) e terreno difícil (custa 2 de movimento). Valores sugeridos para playtest.
+  const tiposObstaculo = ["parede", "dificil"];
+  const obstaculoEm = (c, x, y) => (c.obstaculos || []).find((o) => o.x === x && o.y === y)?.tipo || null;
+  const vizinhos = (x, y) => (y % 2 ? [[1, 0], [-1, 0], [1, -1], [0, -1], [1, 1], [0, 1]] : [[1, 0], [-1, 0], [0, -1], [-1, -1], [0, 1], [-1, 1]])
+    .map(([dx, dy]) => ({ x: x + dx, y: y + dy })).filter((p) => dentro(p.x, p.y));
+  // Custo mínimo de movimento até cada casa alcançável (Dijkstra); atravessa combatentes, mas não paredes.
+  function custosDe(c, eu, limite = Infinity) {
+    const custos = new Map([[`${eu.x},${eu.y}`, 0]]);
+    const fila = [{ x: eu.x, y: eu.y, custo: 0 }];
+    while (fila.length) {
+      fila.sort((a, b) => a.custo - b.custo);
+      const atualCasa = fila.shift();
+      if (atualCasa.custo > custos.get(`${atualCasa.x},${atualCasa.y}`)) continue;
+      for (const v of vizinhos(atualCasa.x, atualCasa.y)) {
+        const tipo = obstaculoEm(c, v.x, v.y);
+        if (tipo === "parede") continue;
+        const custo = atualCasa.custo + (tipo === "dificil" ? 2 : 1);
+        const chave = `${v.x},${v.y}`;
+        if (custo > limite || custo >= (custos.get(chave) ?? Infinity)) continue;
+        custos.set(chave, custo);
+        fila.push({ ...v, custo });
+      }
+    }
+    return custos;
+  }
+  const paraCubo = (p) => { const q = p.x - (p.y - (p.y & 1)) / 2; return { q, r: p.y, s: -q - p.y }; };
+  function arredondar(q, r, s) {
+    let rq = Math.round(q); let rr = Math.round(r); let rs = Math.round(s);
+    const dq = Math.abs(rq - q); const dr = Math.abs(rr - r); const ds = Math.abs(rs - s);
+    if (dq > dr && dq > ds) rq = -rr - rs; else if (dr > ds) rr = -rq - rs; else rs = -rq - rr;
+    return { x: rq + (rr - (rr & 1)) / 2, y: rr };
+  }
+  // Linha de visão: nenhuma parede nas casas entre os dois hexágonos.
+  function linhaLivre(c, a, b) {
+    const n = distancia(a, b);
+    const p = paraCubo(a);
+    const o = paraCubo(b);
+    for (let i = 1; i < n; i++) {
+      const t = i / n;
+      const casa = arredondar(p.q + (o.q - p.q) * t + 1e-6, p.r + (o.r - p.r) * t + 2e-6, p.s + (o.s - p.s) * t - 3e-6);
+      if (obstaculoEm(c, casa.x, casa.y) === "parede") return false;
+    }
+    return true;
+  }
+  // Sorteia paredes e terrenos difíceis nas colunas centrais, longe da posição inicial dos lados.
+  function gerarObstaculos(rng = Math.random) {
+    const usados = new Set();
+    const obstaculos = [];
+    const sortear = (tipo, quantidade, minimo, maximo) => {
+      for (let i = 0; i < quantidade; i++) {
+        const x = minimo + Math.floor(rng() * (maximo - minimo + 1));
+        const y = Math.floor(rng() * altura);
+        if (usados.has(`${x},${y}`)) continue;
+        usados.add(`${x},${y}`);
+        obstaculos.push({ x, y, tipo });
+      }
+    };
+    sortear("parede", 3 + Math.floor(rng() * 3), 3, largura - 4);
+    sortear("dificil", 3 + Math.floor(rng() * 3), 2, largura - 3);
+    return obstaculos;
+  }
   const dentro = (x, y) => Number.isInteger(x) && Number.isInteger(y) && x >= 0 && y >= 0 && x < largura && y < altura;
 
   function faseValida(f) {
@@ -93,6 +154,8 @@ const combateSolo = (() => {
       || !Number.isSafeInteger(c.turno) || c.turno < 0 || c.turno >= c.ordem.length
       || !Number.isSafeInteger(c.rodada) || c.rodada < 1 || !Number.isSafeInteger(c.movido) || c.movido < 0
       || typeof c.agiu !== "boolean" || !Array.isArray(c.historico) || c.historico.some((t) => typeof t !== "string")
+      || (c.obstaculos !== undefined && (!Array.isArray(c.obstaculos) || c.obstaculos.length > 40
+        || c.obstaculos.some((o) => !o || !dentro(o.x, o.y) || !tiposObstaculo.includes(o.tipo))))
       || !c.estatisticas || !Array.isArray(c.estatisticas.derrotados)
       || c.combatentes.some((x) => !x || typeof x.id !== "string" || !x.id || typeof x.nome !== "string" || !x.nome.trim()
         || !["jogador", "aliado", "inimigo"].includes(x.lado) || !dentro(x.x, x.y)
@@ -122,11 +185,11 @@ const combateSolo = (() => {
   }
 
   // jogador, aliados e inimigos: { nome, vida, vidaMaxima, defesa, nivel, iniciativa, [tipo: "criatura" | "npc"], [movimento], [fase], [proximasFases] }.
-  function iniciar({ jogador, aliados = [], inimigos }) {
+  function iniciar({ jogador, aliados = [], inimigos, obstaculos = [] }) {
     if (!jogador || !Array.isArray(aliados) || !Array.isArray(inimigos) || !inimigos.length || inimigos.length + aliados.length >= maxCombatentes) {
       throw new Error("O combate precisa do personagem e de inimigos (no máximo 30 combatentes).");
     }
-    const ocupadas = new Set();
+    const ocupadas = new Set(obstaculos.map((o) => `${o.x},${o.y}`));
     const posicionar = (x, y) => {
       const p = celulaLivre(ocupadas, x, y);
       ocupadas.add(`${p.x},${p.y}`);
@@ -143,7 +206,7 @@ const combateSolo = (() => {
         ...posicionar(largura - 2 - (i % 2), Math.min(altura - 1, Math.floor(((i + 0.5) * altura) / inimigos.length))) });
     });
     const ordem = [...combatentes].sort((a, b) => (b.iniciativa || 0) - (a.iniciativa || 0) || (a.lado === "jogador" ? -1 : 1)).map((x) => x.id);
-    const c = { versao: 1, rodada: 1, turno: 0, movido: 0, agiu: false, ordem, combatentes,
+    const c = { versao: 1, rodada: 1, turno: 0, movido: 0, agiu: false, ordem, combatentes, ...(obstaculos.length ? { obstaculos } : {}),
       historico: [`Iniciativa: ${ordem.map((id) => combatentes.find((x) => x.id === id)).map((x) => `${x.nome} (${x.iniciativa || 0})`).join(", ")}.`],
       estatisticas: { danoCausado: 0, danoSofrido: 0, derrotados: [], fases: [], convencidos: [] } };
     return validar(c);
@@ -156,8 +219,10 @@ const combateSolo = (() => {
     const eu = atual(c);
     if (!dentro(x, y)) throw new Error("Essa casa está fora da grade.");
     if (ocupada(c, x, y, eu.id)) throw new Error("Essa casa está ocupada.");
-    const custo = distancia(eu, { x, y });
-    if (!custo) throw new Error("O combatente já está nessa casa.");
+    if (obstaculoEm(c, x, y) === "parede") throw new Error("Essa casa é uma parede.");
+    if (eu.x === x && eu.y === y) throw new Error("O combatente já está nessa casa.");
+    const custo = custosDe(c, eu).get(`${x},${y}`);
+    if (custo === undefined) throw new Error("Não há caminho até essa casa.");
     const restante = Math.max(0, movimentoDe(eu) - c.movido);
     if (custo > restante) throw new Error(`Movimento insuficiente: restam ${restante} casa(s).`);
     return registrar({ ...c, movido: c.movido + custo, combatentes: c.combatentes.map((o) => o.id === eu.id ? { ...o, x, y } : o) },
@@ -212,6 +277,7 @@ const combateSolo = (() => {
     if (alcanceAcao === null) throw new Error("Esta ação não tem alcance definido: defina o alcance no equipamento ou no ritual.");
     if (alcanceAcao === 0 && alvo.id !== eu.id) throw new Error("Essa ação só vale para quem a usa.");
     if (distancia(eu, alvo) > alcanceAcao) throw new Error(`Alvo fora de alcance (${alcanceAcao} casa(s)).`);
+    if (alvo.id !== eu.id && !linhaLivre(c, eu, alvo)) throw new Error("Uma parede bloqueia a linha de visão.");
     const efeitos = resolucao.efeitos || [];
     const temDano = efeitos.some((e) => e.tipo === "dano");
     const duracao = inteiro(acao.duracao);
@@ -333,14 +399,13 @@ const combateSolo = (() => {
   function casaDeAproximacao(c, eu, alvo, alcanceAcao) {
     const restante = Math.max(0, movimentoDe(eu) - c.movido);
     let melhor = null;
-    for (let x = Math.max(0, eu.x - restante); x <= Math.min(largura - 1, eu.x + restante); x++) {
-      for (let y = Math.max(0, eu.y - restante); y <= Math.min(altura - 1, eu.y + restante); y++) {
-        if (ocupada(c, x, y, eu.id)) continue;
-        const d = distancia({ x, y }, alvo);
-        const custo = distancia(eu, { x, y });
-        const pontos = [Math.max(0, d - alcanceAcao), custo];
-        if (!melhor || pontos[0] < melhor.pontos[0] || (pontos[0] === melhor.pontos[0] && pontos[1] < melhor.pontos[1])) melhor = { x, y, pontos };
-      }
+    for (const [chave, custo] of custosDe(c, eu, restante)) {
+      const [x, y] = chave.split(",").map(Number);
+      if (ocupada(c, x, y, eu.id)) continue;
+      const d = distancia({ x, y }, alvo);
+      const semVisao = d <= alcanceAcao && !linhaLivre(c, { x, y }, alvo);
+      const pontos = [Math.max(0, d - alcanceAcao) + (semVisao ? 1 : 0), custo];
+      if (!melhor || pontos[0] < melhor.pontos[0] || (pontos[0] === melhor.pontos[0] && pontos[1] < melhor.pontos[1])) melhor = { x, y, pontos };
     }
     return melhor;
   }
@@ -395,6 +460,7 @@ const combateSolo = (() => {
     const agora = atual(proximo);
     if (!acao) return registrar(proximo, `${eu.nome} não tem ação ofensiva utilizável e se aproxima.`);
     if (distancia(agora, alvo) > alcanceAcao) return registrar(proximo, `${eu.nome} não alcança ${alvo.nome} neste turno.`);
+    if (!linhaLivre(proximo, agora, alvo)) return registrar(proximo, `${eu.nome} não enxerga ${alvo.nome} por causa de uma parede.`);
     return usarAcao(proximo, alvo.id, acao, resolver(agora, acao), resistir);
   }
 
@@ -411,7 +477,7 @@ const combateSolo = (() => {
     return linhas.join(" ");
   }
 
-  return { largura, altura, movimentoPadrao, movimentoDe, penalidadesDe, defesaDe, efeitosCondicao, motivoBloqueio, alcanceEfetivo, tiposCondicao, alcance, distancia, validar, iniciar, mover, usarAcao, finalizarTurno, turnoAutomatico, convencer, resultado, resumo, atual, vivos };
+  return { tiposObstaculo, obstaculoEm, custosDe, linhaLivre, gerarObstaculos, largura, altura, movimentoPadrao, movimentoDe, penalidadesDe, defesaDe, efeitosCondicao, motivoBloqueio, alcanceEfetivo, tiposCondicao, alcance, distancia, validar, iniciar, mover, usarAcao, finalizarTurno, turnoAutomatico, convencer, resultado, resumo, atual, vivos };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = combateSolo;
