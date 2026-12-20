@@ -43,6 +43,24 @@ Geradores combinam tabelas para criar conteúdo pronto; cada um deve ter versão
 - [ ] Versão em papel de cada gerador no guia (rolar as colunas das tabelas d12).
 - [ ] Mapa do calabouço: marcar salas visitadas e exportar a imagem.
 
+## Fase 3.6 – Integração total com os sistemas da ficha e do repositório
+Objetivo: o modo solo deve usar a lógica que já existe nos scripts da ficha e nas demais páginas, sem reimplementar regras. Antes de cada item, inventariar o script correspondente e reaproveitar a função existente (ou extraí-la para um módulo comum usado pela ficha e pelo solo).
+- [ ] Inventário de integração: tabela (neste arquivo ou em `rpg/solo/INTEGRACAO.md`) com cada funcionalidade da ficha e das páginas do repositório, o script responsável, o estado no solo (feito, parcial, falta) e o teste que a cobre. A fase só termina com tudo "feito" ou com o motivo registrado.
+- [ ] Criação de personagem pelo solo: usar o assistente de criação da ficha (`assistente-ficha*.js`, `fundo-ficha.js`, `retrato-ficha.js`, `metadados-ficha.js`) e abrir direto a ficha jogável; escolher, importar e sincronizar fichas (`armazenamento-fichas.js`, `repositorio-fichas.js`, `sincronizacao-fichas.js`, `importacao-github.js`).
+- [ ] Ficha jogável dentro do solo: atributos, perícias, PV, PD, sanidade, defesa, deslocamento, condições e progressão de nível/classe (`progressao-ficha.js`, `progressao-classes.js`, `visualizacao-progressao.js`) usando as mesmas fórmulas da ficha; qualquer alteração no solo reflete na ficha e vice-versa.
+- [ ] Assimilação: usar o sistema da ficha (`assimilacoes-ficha.js`, `assimilacoes-catalogo.js`, `rpg/assimilacoes/`), incluindo o gatilho de chegar a 5% de sanidade, as manifestações e as evoluções; registrar o gatilho e o resultado no diário, e ligar com a tabela `assimilacao-gatilhos`.
+- [ ] Habilidades, rituais e classes: usar `habilidades-ficha.js` e a progressão para listar o que o personagem tem em cada nível, com custo, alcance, duração e efeitos aplicados automaticamente.
+- [ ] Equipamentos e inventário: usar `equipamentos-ficha.js`, `inventario-ficha.js`, `interface-inventario.js` e `chao-ficha.js` (carga, volume, mochilas, rigs, itens no chão, equipar/guardar), incluindo `furtividade-guardados.js`; o loot dos geradores entra no inventário real da ficha.
+- [ ] Catálogo completo: todo item, arma, armadura, ritual, mochila, rig e habilidade de `rpg/equipamentos/` disponível ao solo (loja, loot, recompensas), sempre lido do catálogo do repositório (`catalogo-mestre.js`) para novas entradas aparecerem sem mexer no solo.
+- [ ] Criaturas: usar o bestiário (`bestiario.js`, `criatura-ficha.js`, `criatura-rolagem.js`, `rpg/bestiario/`) para encontros, NHPs e servos, com fichas completas, ataques, resistências e rolagens; criar e editar criaturas pelo solo (`criatura-editar.html`).
+- [ ] Combate: usar `cena-combate.js`, `interface-cena-combate.js` e `simulacao-combate.js` para iniciativa, turnos, ações, dano e condições, com as criaturas controladas pelas tabelas de comportamento do solo; resultado volta para a ficha e para o diário.
+- [ ] Mundo: usar `localizacoes.js`, `rpg/cenas/`, `rpg/npcs/` e `rpg/personagens/` para locais, cenas, NPCs e personagens do jogador; o que for gerado (localidades, NPCs, ruínas) pode ser salvo ali e reutilizado.
+- [ ] Dados: usar o dado 3D e as rolagens da ficha (`dado.js`, `dado-3d.js`, `rolagem-dados.js`, `ajuste-dados.js`) em todo teste do solo, com os mesmos modificadores, vantagem e arredondamentos.
+- [ ] Regras e ajuda: consultar `rpg/regras/` e `ajuda-caracteristicas.js` e `simbolos-popups.js` dentro do solo (descrição ao tocar num termo), sem duplicar texto.
+- [ ] Offline, tela cheia e voltar: `offline.js`, `tela-cheia.js`, `voltar.js` e o service worker cobrindo todos os arquivos usados pelo solo.
+- [ ] Testes de integração: cenários que percorrem criação → ficha jogável → ação/ritual → combate com criatura do bestiário → loot do catálogo → gatilho de assimilação aos 5% de sanidade → descanso, confirmando que ficha, diário e inventário continuam coerentes.
+- [ ] Regra de manutenção: toda funcionalidade nova da ficha ou do repositório entra no inventário de integração e ganha item aqui antes de ser dada como pronta.
+
 ## Fase 4 – Campanha
 - [ ] Persistência de campanha: mundo, NPCs, ficha e progressão.
 - [ ] Missões, masmorras e ameaças prontas.
