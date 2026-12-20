@@ -6,54 +6,79 @@
   <title>Cena de combate</title>
   <link rel="icon" type="image/svg+xml" href="../favicons/rpg/favicon.svg">
   <link rel="stylesheet" href="../css/ficha-rpg.css?v=124">
-  <link rel="stylesheet" href="../css/cena-combate.css?v=1">
+  <link rel="stylesheet" href="../css/cena-combate.css?v=2">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=New+Rocker&display=swap" rel="stylesheet">
 </head>
-<body>
-  <main class="ficha-moldura cena-conteudo">
-    <a href="menu-ficha.html">← Voltar ao menu das fichas</a>
-    <h1>Cena de combate</h1>
-    <p>O mestre define a ordem e avança os turnos manualmente. Os dados da cena são públicos.</p>
-    <details>
+<body class="pagina-cena">
+  <main class="cena-conteudo">
+    <a class="cena-voltar" href="menu-ficha.html">← Voltar ao menu das fichas</a>
+    <header class="cena-cabecalho">
+      <p class="cena-etiqueta">Mesa de jogo <span aria-hidden="true">✦</span> Combate</p>
+      <h1>Cena de combate</h1>
+      <p>Reúna os participantes e acompanhe cada turno da batalha.</p>
+    </header>
+    <details class="cena-conexao">
       <summary>Conectar GitHub para criar ou controlar uma cena</summary>
-      <p>Use um token com permissão de escrita neste repositório. Ele fica salvo neste navegador e também é usado pela sincronização de fichas; pode alterar todo o repositório.</p>
-      <label for="token-cena">Token do GitHub</label>
-      <input id="token-cena" type="password" autocomplete="off" spellcheck="false">
-      <button id="conectar-cena" type="button">Conectar</button>
-      <button id="desconectar-cena" type="button">Desconectar</button>
-      <p id="status-token-cena" role="status"></p>
+      <div class="cena-conexao-conteudo">
+        <p>Use um token com permissão de escrita neste repositório. Ele fica salvo neste navegador e também é usado pela sincronização de fichas; pode alterar todo o repositório.</p>
+        <label for="token-cena">Token do GitHub</label>
+        <input id="token-cena" type="password" autocomplete="off" spellcheck="false">
+        <div class="cena-botoes-conexao">
+          <button id="conectar-cena" type="button">Conectar</button>
+          <button id="desconectar-cena" type="button">Desconectar</button>
+        </div>
+        <p id="status-token-cena" role="status"></p>
+      </div>
     </details>
-    <section id="criacao-cena">
-      <h2>Criar cena</h2>
-      <p>Digite os participantes na ordem em que jogarão, um por linha. Essa ordem não pode ser editada depois da publicação.</p>
+    <section id="criacao-cena" class="cena-painel" aria-labelledby="titulo-criacao-cena">
+      <div class="cena-painel-cabecalho">
+        <p class="cena-etiqueta">Preparar encontro</p>
+        <h2 id="titulo-criacao-cena">Criar cena</h2>
+        <p>Digite os participantes na ordem em que jogarão, um por linha. Essa ordem não pode ser editada depois da publicação.</p>
+      </div>
       <form id="form-cena">
         <label for="nome-cena">Nome da cena</label>
-        <input id="nome-cena" maxlength="100" required>
+        <input id="nome-cena" maxlength="100" placeholder="Ex.: Emboscada nas ruínas" required>
         <label for="participantes-cena">Personagens e criaturas, em ordem</label>
-        <textarea id="participantes-cena" rows="6" required></textarea>
-        <button type="submit">Criar e publicar cena</button>
+        <textarea id="participantes-cena" rows="6" placeholder="Um participante por linha" required></textarea>
+        <div class="cena-form-rodape">
+          <p>Os dados da cena são públicos.</p>
+          <button class="cena-botao-principal" type="submit">Criar e publicar cena <span aria-hidden="true">→</span></button>
+        </div>
       </form>
       <a id="link-tentativa" hidden>Abrir a cena desta tentativa</a>
     </section>
-    <section id="cena-atual" hidden>
-      <h2 id="titulo-cena"></h2>
-      <p id="estado-cena"></p>
-      <p id="turno-cena"></p>
+    <section id="cena-atual" class="cena-painel" aria-labelledby="titulo-cena" hidden>
+      <div class="cena-painel-cabecalho">
+        <p class="cena-etiqueta">Encontro</p>
+        <h2 id="titulo-cena"></h2>
+        <p id="estado-cena"></p>
+      </div>
+      <div class="cena-turno-atual">
+        <span class="cena-etiqueta">Em destaque</span>
+        <p id="turno-cena"></p>
+      </div>
+      <h3 class="cena-subtitulo">Ordem dos turnos</h3>
       <ol id="ordem-cena" aria-label="Ordem dos participantes"></ol>
       <div class="acoes-cena">
+        <button id="avancar-cena" class="cena-botao-principal" type="button">Próximo turno</button>
         <button id="atualizar-cena" type="button">Atualizar agora</button>
-        <button id="avancar-cena" type="button">Próximo turno</button>
         <button id="pausar-cena" type="button">Pausar cena</button>
         <button id="encerrar-cena" type="button">Encerrar cena</button>
       </div>
-      <label for="link-cena">Compartilhe este link com os participantes</label>
-      <input id="link-cena" type="text" readonly>
-      <a href="cena-combate.html">Criar outra cena</a>
-      <p>A cena é atualizada a cada 60 segundos enquanto esta página estiver visível. O controle é reservado ao mestre por combinação entre os jogadores; qualquer pessoa com permissão de escrita pode alterar a cena.</p>
+      <div class="cena-compartilhar">
+        <label for="link-cena">Compartilhe este link com os participantes</label>
+        <input id="link-cena" type="text" readonly>
+        <a href="cena-combate.html">Criar outra cena →</a>
+      </div>
+      <p class="cena-nota">A cena é atualizada a cada 60 segundos enquanto esta página estiver visível. O controle é reservado ao mestre por combinação entre os jogadores; qualquer pessoa com permissão de escrita pode alterar a cena.</p>
     </section>
     <p id="status-cena" role="status" aria-live="polite"></p>
   </main>
-  <script src="../scripts/cena-combate.js?v=1" defer></script>
-  <script src="../scripts/interface-cena-combate.js?v=1" defer></script>
+  <script src="../scripts/cena-combate.js?v=2" defer></script>
+  <script src="../scripts/interface-cena-combate.js?v=2" defer></script>
   <script src="../scripts/offline.js?v=7" defer></script>
 </body>
 </html>
