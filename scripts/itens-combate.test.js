@@ -1,0 +1,32 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const itens = require("./itens-combate.js");
+const combate = require("./combate-solo.js");
+
+const entrada = (nome, quantidade, extra = {}) => ({ chave: `mochila:${nome}`, nome, tipo: "item", descricao: "", quantidade, total: 2, ...extra });
+
+test("só itens equipados, com efeito e quantidade viram ações", () => {
+  const acoes = itens.acoes([
+    { equipado: true, itens: [entrada("Ataduras", 1), entrada("Corda", 1), entrada("Kit Médico Avançado", 0), entrada("Item raro", 1, { efeito: { cura: "1d4" } })] },
+    { equipado: false, itens: [entrada("Ataduras", 1)] }
+  ]);
+  assert.deepEqual(acoes.map((a) => a.nome), ["Usar Ataduras", "Usar Item raro"]);
+  assert.equal(acoes[0].alcanceTexto, "0");
+  assert.equal(acoes[0].cura, "1d6");
+  assert.equal(acoes[1].cura, "1d4");
+});
+
+test("usar um item remove as condições listadas e aplica a condição positiva em si", () => {
+  const base = combate.iniciar({ jogador: { nome: "Ana", vida: 10, vidaMaxima: 20, defesa: 0, nivel: 1, iniciativa: 10 },
+    inimigos: [{ nome: "Goblin", vida: 6, vidaMaxima: 6, defesa: 0, nivel: 1, iniciativa: 5 }] });
+  const sofrendo = { ...base, combatentes: base.combatentes.map((x) => x.lado === "jogador"
+    ? { ...x, condicoes: [{ tipo: "sangrando", rodadas: 3, origem: "x" }, { tipo: "lento", rodadas: 3, origem: "x" }] } : x) };
+  const [atadura] = itens.acoes([{ equipado: true, itens: [entrada("Ataduras", 1)] }]);
+  let c = combate.usarAcao(sofrendo, "jogador", atadura, { efeitos: [{ tipo: "cura", valor: 4 }] });
+  const eu = c.combatentes.find((x) => x.lado === "jogador");
+  assert.equal(eu.vida, 14);
+  assert.deepEqual(eu.condicoes.map((k) => k.tipo), ["lento"]);
+  const [estimulante] = itens.acoes([{ equipado: true, itens: [entrada("Analgésicos / Estimulante", 1)] }]);
+  c = combate.usarAcao(base, "jogador", estimulante, { efeitos: [] });
+  assert.deepEqual(c.combatentes.find((x) => x.lado === "jogador").condicoes.map((k) => [k.tipo, k.rodadas]), [["inspirado", 3]]);
+});

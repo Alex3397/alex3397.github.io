@@ -59,7 +59,7 @@ const equipamentoSolo = (() => {
           const total = inteiro(entrada.quantidade) || 1;
           const chave = `${id}:${entrada.item.nome}`;
           return { chave, nome: entrada.item.nome, tipo: entrada.tipo, categoria: entrada.item.categoria || "",
-            descricao: entrada.item.descricao || "", quantidade: Math.max(0, total - (usados[chave] || 0)), total };
+            descricao: entrada.item.descricao || "", efeito: entrada.item.efeito, quantidade: Math.max(0, total - (usados[chave] || 0)), total };
         })
       }));
   }

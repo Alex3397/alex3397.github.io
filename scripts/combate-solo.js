@@ -68,7 +68,7 @@ const combateSolo = (() => {
   function motivoBloqueio(eu, acao) {
     if (tem(eu, "silenciado") && acao.tipo === "Habilidade") return "silenciado: não pode usar habilidades nem rituais";
     if (tem(eu, "desarmado") && acao.tipo === "Arma") return "desarmado: não pode usar armas";
-    if (tem(eu, "fascinado") && ofensiva(acao)) return "fascinado: não consegue agir contra ninguém";
+    if (tem(eu, "fascinado") && ofensiva(acao) && acao.tipo !== "Item") return "fascinado: não consegue agir contra ninguém";
     return "";
   }
   function alcanceEfetivo(eu, acao) {
@@ -251,7 +251,21 @@ const combateSolo = (() => {
       }
     }
     if (resolucao.medo) eventos.push(`${eu.nome} está amedrontado: dado de medo ${resolucao.medo.valor}, ${resolucao.medo.invalidados} dado(s) invalidado(s).`);
-    if (!efeitos.length && !condicao) eventos.push(`${eu.nome} usa ${acao.nome} em ${alvo.nome}, sem efeito.`);
+    const remover = Array.isArray(acao.remove) ? acao.remove.filter((t) => tiposCondicao.includes(t)) : [];
+    if (remover.length) {
+      const antes = parcial.combatentes.find((x) => x.id === alvo.id);
+      const tirar = (antes.condicoes || []).filter((k) => remover.includes(k.tipo)).map((k) => k.tipo);
+      if (tirar.length) {
+        parcial = { ...parcial, combatentes: parcial.combatentes.map((x) => {
+          if (x.id !== alvo.id) return x;
+          const { condicoes: _, ...resto } = x;
+          const restantes = x.condicoes.filter((k) => !remover.includes(k.tipo));
+          return restantes.length ? { ...resto, condicoes: restantes } : resto;
+        }) };
+        eventos.push(`${eu.nome} usa ${acao.nome}: ${alvo.nome} deixa de estar ${tirar.join(", ")}.`);
+      }
+    }
+    if (!efeitos.length && !condicao && !eventos.length) eventos.push(`${eu.nome} usa ${acao.nome} em ${alvo.nome}, sem efeito.`);
     return validar({ ...c, agiu: true, combatentes: parcial.combatentes, estatisticas: parcial.estatisticas, historico: [...c.historico, ...eventos].slice(-maxHistorico) });
   }
 

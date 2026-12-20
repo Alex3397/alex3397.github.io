@@ -91,7 +91,12 @@ function criarCombateSolo({ obterEstado, atualizar, obterFonte, obterFontes, obt
   }
 
   const escolha = () => $("combate-acao").value;
-  const acaoEscolhida = () => (escolha() === "convencer" ? null : obterAcoes()[Number(escolha())]);
+  const itensDoCombate = () => {
+    const fonte = obterFonte();
+    return fonte?.dados ? itensCombate.acoes(equipamentoSolo.containers(fonte.dados, obterEstado().usados || {})) : [];
+  };
+  const todasAcoes = () => [...obterAcoes(), ...itensDoCombate()];
+  const acaoEscolhida = () => (escolha() === "convencer" ? null : todasAcoes()[Number(escolha())]);
   const ocupante = (c, x, y) => c.combatentes.find((o) => o.vida > 0 && o.x === x && o.y === y);
 
   function selecionar(x, y) {
@@ -127,6 +132,7 @@ function criarCombateSolo({ obterEstado, atualizar, obterFonte, obterFontes, obt
         const acao = acaoEscolhida();
         if (!acao) return aviso("Escolha uma ação.");
         if ($("combate-pd").checked && acao.custoPD) base = solo.gastarDeterminacao(base, acao.custoPD);
+        if (acao.chaveItem) base = solo.registrar(solo.usarItem(base, acao.chaveItem, acao.totalItem), "item", `Usou ${acao.nome.replace(/^Usar /, "")} em combate.`);
         proximo = combateSolo.usarAcao(c, alvo.id, acao, equipamentoSolo.resolver(comPenalidades(fonte, jogadorDe(c)), acao), resistirAlvo);
       }
       pendente = null;
@@ -217,7 +223,7 @@ function criarCombateSolo({ obterEstado, atualizar, obterFonte, obterFontes, obt
     const eu = combateSolo.atual(c);
     const jogador = jogadorDe(c);
     const minhaVez = eu.lado === "jogador";
-    const acoes = obterAcoes();
+    const acoes = todasAcoes();
     const seletor = $("combate-acao");
     const anterior = escolhaManual;
     const opcoes = acoes.map((a, i) => {
