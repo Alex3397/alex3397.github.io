@@ -3,181 +3,645 @@
     "tipo": "item",
     "nome": "Amuleto / Relíquia Protetora",
     "categoria": "ritualistico",
-    "descricao": "Concede resistência contra efeitos paranormais ou perda de Sanidade."
+    "descricao": "Concede resistência contra efeitos paranormais ou perda de Sanidade.",
+    "recurso": {
+      "tipo": "item",
+      "item": {
+        "nome": "Amuleto / Relíquia Protetora",
+        "descricao": "Concede resistência contra efeitos paranormais ou perda de Sanidade.",
+        "categoria": "ritualistico",
+        "empilhavel": false,
+        "peso": 0.2,
+        "largura": 1,
+        "altura": 1
+      }
+    }
   },
   {
     "tipo": "item",
     "nome": "Analgésicos / Estimulante",
     "categoria": "cura",
-    "descricao": "Ignoram penalidades de ferimento por algumas rodadas ou concedem Vida temporária."
+    "descricao": "Ignoram penalidades de ferimento por algumas rodadas ou concedem Vida temporária.",
+    "recurso": {
+      "tipo": "item",
+      "item": {
+        "nome": "Analgésicos / Estimulante",
+        "descricao": "Ignoram penalidades de ferimento por algumas rodadas ou concedem Vida temporária.",
+        "categoria": "cura",
+        "empilhavel": true,
+        "peso": 0.1,
+        "largura": 1,
+        "altura": 1
+      }
+    }
   },
   {
     "tipo": "item",
     "nome": "Ataduras",
     "categoria": "cura",
-    "descricao": "Estancam sangramento e recuperam uma pequena quantidade de Vida."
+    "descricao": "Estancam sangramento e recuperam uma pequena quantidade de Vida.",
+    "recurso": {
+      "tipo": "item",
+      "item": {
+        "nome": "Ataduras",
+        "descricao": "Estancam sangramento e recuperam uma pequena quantidade de Vida.",
+        "categoria": "cura",
+        "empilhavel": true,
+        "peso": 0.2,
+        "largura": 1,
+        "altura": 1,
+        "imagem": "imagens/itens/catalogo/recurso-a330ad46b04b3117789ea4bd17a6f9a97c4d10756a00c1f80a60ef50de5c7140.jpg"
+      }
+    }
   },
   {
     "tipo": "item",
     "nome": "Binóculo / Luneta",
     "categoria": "ferramenta",
-    "descricao": "Reconhecimento de área à distância sem se expor."
+    "descricao": "Reconhecimento de área à distância sem se expor.",
+    "recurso": {
+      "tipo": "item",
+      "item": {
+        "nome": "Binóculo / Luneta",
+        "descricao": "Reconhecimento de área à distância sem se expor.",
+        "categoria": "ferramenta",
+        "empilhavel": false,
+        "peso": 0.8,
+        "largura": 1,
+        "altura": 2,
+        "imagem": "imagens/itens/catalogo/recurso-c491324d0b18edaa8fe482ef9bb308e128d22b5e7fd871f8ea9fd5cf4509d611.jpg"
+      }
+    }
   },
   {
     "tipo": "item",
     "nome": "Caixa de Primeiros Socorros",
     "categoria": "cura",
-    "descricao": "Cura moderada de Vida e estabilização de aliados caídos."
+    "descricao": "Cura moderada de Vida e estabilização de aliados caídos.",
+    "recurso": {
+      "tipo": "item",
+      "item": {
+        "nome": "Caixa de Primeiros Socorros",
+        "descricao": "Cura moderada de Vida e estabilização de aliados caídos.",
+        "categoria": "cura",
+        "empilhavel": false,
+        "peso": 1.5,
+        "largura": 1,
+        "altura": 2,
+        "imagem": "imagens/itens/catalogo/recurso-1d197fa25f9f4498d8a28c134fd5a61fef71f9935dd5c24dc0dda97099d01f35.jpg"
+      }
+    }
   },
   {
     "tipo": "item",
     "nome": "Calmante / Sedativo Leve",
     "categoria": "cura",
-    "descricao": "Recupera pontos de Determinação ou Sanidade ou reduz efeitos de pânico."
+    "descricao": "Recupera pontos de Determinação ou Sanidade ou reduz efeitos de pânico.",
+    "recurso": {
+      "tipo": "item",
+      "item": {
+        "nome": "Calmante / Sedativo Leve",
+        "descricao": "Recupera pontos de Determinação ou Sanidade ou reduz efeitos de pânico.",
+        "categoria": "cura",
+        "empilhavel": true,
+        "peso": 0.1,
+        "largura": 1,
+        "altura": 1,
+        "imagem": "imagens/itens/catalogo/recurso-f5ea56f8d1283ff4218d4369fd3c407c197f51073b23ca0c782f3effaaab9066.jpg"
+      }
+    }
   },
   {
     "tipo": "item",
     "nome": "Componentes de Ritual",
     "categoria": "ritualistico",
-    "descricao": "Ingredientes consumíveis que reduzem o custo de Sanidade ou potencializam rituais."
+    "descricao": "Ingredientes consumíveis que reduzem o custo de Sanidade ou potencializam rituais.",
+    "recurso": {
+      "tipo": "item",
+      "item": {
+        "nome": "Componentes de Ritual",
+        "descricao": "Ingredientes consumíveis que reduzem o custo de Sanidade ou potencializam rituais.",
+        "categoria": "ritualistico",
+        "empilhavel": true,
+        "peso": 0.3,
+        "largura": 1,
+        "altura": 1
+      }
+    }
   },
   {
     "tipo": "item",
     "nome": "Corda com Gancho (15m)",
     "categoria": "ferramenta",
-    "descricao": "Essencial para escaladas, travessias e resgates."
+    "descricao": "Essencial para escaladas, travessias e resgates.",
+    "recurso": {
+      "tipo": "item",
+      "item": {
+        "nome": "Corda com Gancho (15m)",
+        "descricao": "Essencial para escaladas, travessias e resgates.",
+        "categoria": "ferramenta",
+        "empilhavel": false,
+        "peso": 3,
+        "largura": 2,
+        "altura": 2,
+        "imagem": "imagens/itens/catalogo/recurso-3e35de93f9fe15f2ddc98c63436b7d9f7cebdbf4086f961bdc2def5e27a406d1.jpg"
+      }
+    }
   },
   {
     "tipo": "item",
     "nome": "Diário de Campo / Lupa de Investigação",
     "categoria": "ferramenta",
-    "descricao": "Concede vantagem ou bônus em testes de investigação e análise de pistas."
+    "descricao": "Concede vantagem ou bônus em testes de investigação e análise de pistas.",
+    "recurso": {
+      "tipo": "item",
+      "item": {
+        "nome": "Diário de Campo / Lupa de Investigação",
+        "descricao": "Concede vantagem ou bônus em testes de investigação e análise de pistas.",
+        "categoria": "ferramenta",
+        "empilhavel": false,
+        "peso": 0.6,
+        "largura": 1,
+        "altura": 2,
+        "imagem": "imagens/itens/catalogo/recurso-81918968752afe8c55bc17c6683cb367402ee46913701f89f29355fd4f922f08.jpg"
+      }
+    }
   },
   {
     "tipo": "item",
     "nome": "Giz Ritualístico / Sal Grosso",
     "categoria": "ritualistico",
-    "descricao": "Usado para traçar círculos de proteção ou barreiras contra entidades."
+    "descricao": "Usado para traçar círculos de proteção ou barreiras contra entidades.",
+    "recurso": {
+      "tipo": "item",
+      "item": {
+        "nome": "Giz Ritualístico / Sal Grosso",
+        "descricao": "Usado para traçar círculos de proteção ou barreiras contra entidades.",
+        "categoria": "ritualistico",
+        "empilhavel": true,
+        "peso": 0.5,
+        "largura": 1,
+        "altura": 1,
+        "imagem": "imagens/itens/catalogo/recurso-657b59b5ffbb463f3ceddfed17cb2131954607fe6e2ad0e0d0b3eb56a6af5b89.jpg"
+      }
+    }
   },
   {
     "tipo": "item",
     "nome": "Granada de Fragmentação / Incendiária",
     "categoria": "tatico",
-    "descricao": "Causa dano explosivo em área."
+    "descricao": "Causa dano explosivo em área.",
+    "recurso": {
+      "tipo": "item",
+      "item": {
+        "nome": "Granada de Fragmentação / Incendiária",
+        "descricao": "Causa dano explosivo em área.",
+        "categoria": "tatico",
+        "empilhavel": true,
+        "peso": 0.5,
+        "largura": 1,
+        "altura": 1
+      }
+    }
   },
   {
     "tipo": "item",
     "nome": "Granada de Fumaça/Clarão",
     "categoria": "tatico",
-    "descricao": "Cria cobertura visual para fuga ou furtividade, ou desorienta inimigos."
+    "descricao": "Cria cobertura visual para fuga ou furtividade, ou desorienta inimigos.",
+    "recurso": {
+      "tipo": "item",
+      "item": {
+        "nome": "Granada de Fumaça/Clarão",
+        "descricao": "Cria cobertura visual para fuga ou furtividade, ou desorienta inimigos.",
+        "categoria": "tatico",
+        "empilhavel": true,
+        "peso": 0.4,
+        "largura": 1,
+        "altura": 1,
+        "imagem": "imagens/itens/catalogo/recurso-20e3bb8e6fed4838890622e193aa08c42a9795f175df9b01ef7f4529cb71dc43.jpg"
+      }
+    }
   },
   {
     "tipo": "item",
     "nome": "Kit Médico Avançado",
     "categoria": "cura",
-    "descricao": "Tratamento completo para ferimentos graves e condições críticas."
+    "descricao": "Tratamento completo para ferimentos graves e condições críticas.",
+    "recurso": {
+      "tipo": "item",
+      "item": {
+        "nome": "Kit Médico Avançado",
+        "descricao": "Tratamento completo para ferimentos graves e condições críticas.",
+        "categoria": "cura",
+        "empilhavel": false,
+        "peso": 3.5,
+        "largura": 2,
+        "altura": 2
+      }
+    }
   },
   {
     "tipo": "item",
     "nome": "Lanterna Tática / Lampião",
     "categoria": "ferramenta",
-    "descricao": "Ilumina ambientes escuros, anulando penalidades de visão."
+    "descricao": "Ilumina ambientes escuros, anulando penalidades de visão.",
+    "recurso": {
+      "tipo": "item",
+      "item": {
+        "nome": "Lanterna Tática / Lampião",
+        "descricao": "Ilumina ambientes escuros, anulando penalidades de visão.",
+        "categoria": "ferramenta",
+        "empilhavel": false,
+        "peso": 0.7,
+        "largura": 1,
+        "altura": 2,
+        "imagem": "imagens/itens/catalogo/recurso-173451f721dfe3d65f9b71c6462a59723e606421b30d6f346624a3b7a7d0b4d9.jpg"
+      }
+    }
   },
   {
     "tipo": "item",
     "nome": "Molho de Chaves / Gazua",
     "categoria": "ferramenta",
-    "descricao": "Abre fechaduras trancadas sem fazer barulho."
+    "descricao": "Abre fechaduras trancadas sem fazer barulho.",
+    "recurso": {
+      "tipo": "item",
+      "item": {
+        "nome": "Molho de Chaves / Gazua",
+        "descricao": "Abre fechaduras trancadas sem fazer barulho.",
+        "categoria": "ferramenta",
+        "empilhavel": false,
+        "peso": 0.2,
+        "largura": 1,
+        "altura": 1,
+        "imagem": "imagens/itens/catalogo/recurso-c5456b137179d230ca7ca4a5afd6771290feafc143cf404811e85bb20c1e1cc7.jpg"
+      }
+    }
   },
   {
     "tipo": "item",
     "nome": "Munições (Caixa/Cartucho)",
     "categoria": "municao",
-    "descricao": "Recarrega armas de fogo."
+    "descricao": "Recarrega armas de fogo.",
+    "recurso": {
+      "tipo": "item",
+      "item": {
+        "nome": "Munições (Caixa/Cartucho)",
+        "descricao": "Recarrega armas de fogo.",
+        "categoria": "municao",
+        "empilhavel": true,
+        "peso": 0.5,
+        "largura": 1,
+        "altura": 1
+      }
+    }
   },
   {
     "tipo": "item",
     "nome": "Pé de Cabra / Alicate de Corte",
     "categoria": "ferramenta",
-    "descricao": "Força portas, grades e correntes e também serve como arma improvisada."
+    "descricao": "Força portas, grades e correntes e também serve como arma improvisada.",
+    "recurso": {
+      "tipo": "item",
+      "item": {
+        "nome": "Pé de Cabra / Alicate de Corte",
+        "descricao": "Força portas, grades e correntes e também serve como arma improvisada.",
+        "categoria": "ferramenta",
+        "empilhavel": false,
+        "peso": 2.2,
+        "largura": 1,
+        "altura": 3
+      }
+    }
   },
   {
     "tipo": "item",
     "nome": "Pedra de Amolar / Kit de Manutenção",
     "categoria": "ferramenta",
-    "descricao": "Repara armas danificadas ou garante bônus temporário de dano."
+    "descricao": "Repara armas danificadas ou garante bônus temporário de dano.",
+    "recurso": {
+      "tipo": "item",
+      "item": {
+        "nome": "Pedra de Amolar / Kit de Manutenção",
+        "descricao": "Repara armas danificadas ou garante bônus temporário de dano.",
+        "categoria": "ferramenta",
+        "empilhavel": false,
+        "peso": 0.8,
+        "largura": 1,
+        "altura": 2
+      }
+    }
   },
   {
     "tipo": "item",
     "nome": "Pergaminho / Grimório Selado",
     "categoria": "ritualistico",
-    "descricao": "Permite conjurar um ritual específico sem tê-lo aprendido ou serve como pista."
+    "descricao": "Permite conjurar um ritual específico sem tê-lo aprendido ou serve como pista.",
+    "recurso": {
+      "tipo": "item",
+      "item": {
+        "nome": "Pergaminho / Grimório Selado",
+        "descricao": "Permite conjurar um ritual específico sem tê-lo aprendido ou serve como pista.",
+        "categoria": "ritualistico",
+        "empilhavel": false,
+        "peso": 1,
+        "largura": 1,
+        "altura": 2
+      }
+    }
   },
   {
     "tipo": "item",
     "nome": "Placa de Reforço Balístico / Couro",
     "categoria": "tatico",
-    "descricao": "Repara pontos de proteção da armadura durante uma pausa."
+    "descricao": "Repara pontos de proteção da armadura durante uma pausa.",
+    "recurso": {
+      "tipo": "item",
+      "item": {
+        "nome": "Placa de Reforço Balístico / Couro",
+        "descricao": "Repara pontos de proteção da armadura durante uma pausa.",
+        "categoria": "tatico",
+        "empilhavel": false,
+        "peso": 2.5,
+        "largura": 2,
+        "altura": 2
+      }
+    }
   },
   {
     "tipo": "item",
     "nome": "Ração de Emergência e Cantil",
     "categoria": "consumivel",
-    "descricao": "Necessários para descansos longos e recuperação entre cenas."
+    "descricao": "Necessários para descansos longos e recuperação entre cenas.",
+    "recurso": {
+      "tipo": "item",
+      "item": {
+        "nome": "Ração de Emergência e Cantil",
+        "descricao": "Necessários para descansos longos e recuperação entre cenas.",
+        "categoria": "consumivel",
+        "empilhavel": false,
+        "peso": 1.2,
+        "largura": 1,
+        "altura": 2
+      }
+    }
   },
   {
     "tipo": "item",
     "nome": "Rádio Comunicador / Sinalizador",
     "categoria": "tatico",
-    "descricao": "Comunicação à distância com o grupo ou pedido de resgate."
+    "descricao": "Comunicação à distância com o grupo ou pedido de resgate.",
+    "recurso": {
+      "tipo": "item",
+      "item": {
+        "nome": "Rádio Comunicador / Sinalizador",
+        "descricao": "Comunicação à distância com o grupo ou pedido de resgate.",
+        "categoria": "tatico",
+        "empilhavel": false,
+        "peso": 0.5,
+        "largura": 1,
+        "altura": 2
+      }
+    }
   },
   {
     "tipo": "arma",
     "nome": "Carabina do Crepúsculo",
     "categoria": "Arma de projétil",
-    "descricao": "Arma de fogo de cano longo gravada com runas de contenção, feita para disparos à distância com alta precisão."
+    "descricao": "Arma de fogo de cano longo gravada com runas de contenção, feita para disparos à distância com alta precisão.",
+    "recurso": {
+      "tipo": "arma",
+      "item": {
+        "nome": "Carabina do Crepúsculo",
+        "descricao": "Arma de fogo de cano longo gravada com runas de contenção, feita para disparos à distância com alta precisão.",
+        "categoria": "Arma de projétil",
+        "pericia": "Pontaria",
+        "alcance": "Longo",
+        "propriedades": [
+          "Duas mãos",
+          "Alcance",
+          "Recarga",
+          "Precisa"
+        ],
+        "propriedadesPossiveis": [],
+        "porcentagemRouboVida": 0,
+        "peso": 3.2,
+        "dano": {
+          "dados": "2d8",
+          "tipo": "Perfurante",
+          "bonus": 2
+        },
+        "largura": 1,
+        "altura": 4
+      }
+    }
   },
   {
     "tipo": "arma",
     "nome": "Chicote de cobre",
     "categoria": "Canalizadora",
-    "descricao": "Um chicote feito de cobre, feito perfeitamente para dar choque em alguém com eletricidade estática."
+    "descricao": "Um chicote feito de cobre, feito perfeitamente para dar choque em alguém com eletricidade estática.",
+    "recurso": {
+      "tipo": "arma",
+      "item": {
+        "nome": "Chicote de cobre",
+        "descricao": "Um chicote feito de cobre, feito perfeitamente para dar choque em alguém com eletricidade estática.",
+        "categoria": "Canalizadora",
+        "pericia": "Bruxaria",
+        "alcance": "Médio",
+        "propriedades": [
+          "Alcance",
+          "Precisa"
+        ],
+        "propriedadesPossiveis": [],
+        "porcentagemRouboVida": 0,
+        "peso": 2,
+        "dano": {
+          "dados": "1d10 + 1d10 + 1d10",
+          "tipo": "Contundente",
+          "bonus": 6
+        },
+        "largura": 2,
+        "altura": 2
+      }
+    }
   },
   {
     "tipo": "arma",
     "nome": "Cimitarra Solar",
     "categoria": "Canalizadora",
-    "descricao": "Uma lâmina curva pesada e ornamentada, com um núcleo incandescente que canaliza o calor e a energia das tatuagens do portador."
+    "descricao": "Uma lâmina curva pesada e ornamentada, com um núcleo incandescente que canaliza o calor e a energia das tatuagens do portador.",
+    "recurso": {
+      "tipo": "arma",
+      "item": {
+        "nome": "Cimitarra Solar",
+        "descricao": "Uma lâmina curva pesada e ornamentada, com um núcleo incandescente que canaliza o calor e a energia das tatuagens do portador.",
+        "categoria": "Canalizadora",
+        "pericia": "Luta",
+        "alcance": "Corpo a corpo",
+        "propriedades": [
+          "Versátil",
+          "Canalizadora",
+          "Precisa",
+          "Rápida"
+        ],
+        "propriedadesPossiveis": [],
+        "porcentagemRouboVida": 0,
+        "peso": 1.5,
+        "dano": {
+          "dados": "1d10 + 1d10",
+          "tipo": "Cortante",
+          "bonus": 4
+        },
+        "largura": 1,
+        "altura": 4
+      }
+    }
   },
   {
     "tipo": "arma",
     "nome": "Flagelo Solar",
     "categoria": "Canalizadora",
-    "descricao": "Lâmina forjada com a força ardente do sol e gravada com runas solares. Canaliza o calor e a energia interior de Kaelen Al-Zahir, ressoando com as suas marcas e potenciando os seus ataques mais ferozes."
+    "descricao": "Lâmina forjada com a força ardente do sol e gravada com runas solares. Canaliza o calor e a energia interior de Kaelen Al-Zahir, ressoando com as suas marcas e potenciando os seus ataques mais ferozes.",
+    "recurso": {
+      "tipo": "arma",
+      "item": {
+        "nome": "Flagelo Solar",
+        "descricao": "Lâmina forjada com a força ardente do sol e gravada com runas solares. Canaliza o calor e a energia interior de Kaelen Al-Zahir, ressoando com as suas marcas e potenciando os seus ataques mais ferozes.",
+        "categoria": "Canalizadora",
+        "pericia": "Luta",
+        "alcance": "Corpo a corpo",
+        "propriedades": [
+          "Leve",
+          "Sokar",
+          "Versátil",
+          "Rápida",
+          "Precisa"
+        ],
+        "propriedadesPossiveis": [],
+        "porcentagemRouboVida": 0,
+        "peso": 4,
+        "dano": {
+          "dados": "1d20 + 1d20 + 1d20 + 1d20 + 1d20 + 1d20",
+          "tipo": "Cortante",
+          "bonus": 20
+        },
+        "largura": 1,
+        "altura": 3
+      }
+    }
   },
   {
     "tipo": "arma",
     "nome": "Foice do Esporo",
     "categoria": "Arma corpo a corpo",
-    "descricao": "Arma que guarda o pasto doente, estranhamente quente ao toque."
+    "descricao": "Arma que guarda o pasto doente, estranhamente quente ao toque.",
+    "recurso": {
+      "tipo": "arma",
+      "item": {
+        "nome": "Foice do Esporo",
+        "descricao": "Arma que guarda o pasto doente, estranhamente quente ao toque.",
+        "categoria": "Arma corpo a corpo",
+        "pericia": "Luta",
+        "alcance": "Corpo a corpo",
+        "propriedades": [
+          "Versátil"
+        ],
+        "propriedadesPossiveis": [],
+        "porcentagemRouboVida": 0,
+        "peso": 1.7,
+        "dano": {
+          "dados": "1d10",
+          "tipo": "Contundente",
+          "bonus": 2
+        }
+      }
+    }
   },
   {
     "tipo": "arma",
     "nome": "Lança do Vazio",
     "categoria": "Arma de projétil",
-    "descricao": "Arma que guarda o vazio entre as estrelas, estranhamente quente ao toque."
+    "descricao": "Arma que guarda o vazio entre as estrelas, estranhamente quente ao toque.",
+    "recurso": {
+      "tipo": "arma",
+      "item": {
+        "nome": "Lança do Vazio",
+        "descricao": "Arma que guarda o vazio entre as estrelas, estranhamente quente ao toque.",
+        "categoria": "Arma de projétil",
+        "pericia": "Pontaria",
+        "alcance": "Curto",
+        "propriedades": [
+          "Arremesso",
+          "Área",
+          "Rápida"
+        ],
+        "propriedadesPossiveis": [],
+        "porcentagemRouboVida": 0,
+        "peso": 2,
+        "dano": {
+          "dados": "2d6",
+          "tipo": "Contundente",
+          "bonus": 2
+        }
+      }
+    }
   },
   {
     "tipo": "arma",
     "nome": "Leque de Lâminas Ocultas",
     "categoria": "Leve",
-    "descricao": "Parece apenas um acessório comum de viagem ou dança, concedendo +2 em testes de Crime ou Enganação para escondê-la. Também pode ser usada como foco para conjurar rituais."
+    "descricao": "Parece apenas um acessório comum de viagem ou dança, concedendo +2 em testes de Crime ou Enganação para escondê-la. Também pode ser usada como foco para conjurar rituais.",
+    "recurso": {
+      "tipo": "arma",
+      "item": {
+        "nome": "Leque de Lâminas Ocultas",
+        "descricao": " Parece apenas um acessório comum de viagem ou dança, concedendo +2 em testes de Crime ou Enganação para escondê-la. Também pode ser usada como foco para conjurar rituais.\n",
+        "categoria": "Leve",
+        "pericia": "Crime",
+        "alcance": "Corpo a corpo",
+        "propriedades": [],
+        "propriedadesPossiveis": [],
+        "porcentagemRouboVida": 0,
+        "peso": 0.5,
+        "dano": {
+          "dados": "1d6",
+          "tipo": "Cortante",
+          "bonus": 2
+        },
+        "largura": 1,
+        "altura": 2
+      }
+    }
   },
   {
     "tipo": "arma",
     "nome": "Pá de Coveiro Amaldiçoada",
     "categoria": "Amaldiçoada",
-    "descricao": "Uma pá de ferro pesada com a lâmina afiada, usada tanto para abrir covas quanto para esmagar crânios."
+    "descricao": "Uma pá de ferro pesada com a lâmina afiada, usada tanto para abrir covas quanto para esmagar crânios.",
+    "recurso": {
+      "tipo": "arma",
+      "item": {
+        "nome": "Pá de Coveiro Amaldiçoada",
+        "descricao": "Uma pá de ferro pesada com a lâmina afiada, usada tanto para abrir covas quanto para esmagar crânios.",
+        "categoria": "Amaldiçoada",
+        "pericia": "Luta + Bruxaria",
+        "alcance": "Corpo a corpo.",
+        "propriedades": [
+          "Duas mãos",
+          "Pesada"
+        ],
+        "propriedadesPossiveis": [],
+        "porcentagemRouboVida": 0,
+        "peso": 3,
+        "dano": {
+          "dados": "1d12",
+          "tipo": "Morte",
+          "bonus": 6
+        }
+      }
+    }
   },
   {
     "tipo": "ritual",

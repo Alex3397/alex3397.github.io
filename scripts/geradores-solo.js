@@ -410,12 +410,14 @@ const geradoresSolo = (() => {
     const c = contexto(tabelas, opcoes);
     const quantidade = limitar(opcoes.quantidade, 1, 10, 3);
     const catalogo = Array.isArray(opcoes.catalogo) ? opcoes.catalogo.filter((i) => i?.nome) : [];
+    const sorteados = [];
     for (let i = 1; i <= quantidade; i++) {
       const item = catalogo.length ? escolher(c.rng, catalogo) : null;
+      if (item?.recurso) sorteados.push({ nome: item.nome, ...item.recurso });
       const achado = c.rolar("tesouros");
       c.campo(`item${i}`, `Achado ${i}`, item ? `${achado} Item do catálogo: ${item.nome} (${item.tipo}${item.categoria ? `, ${item.categoria}` : ""}).` : achado);
     }
-    return resultado("loot", "Tesouro e loot", c);
+    return resultado("loot", "Tesouro e loot", c, { itens: sorteados });
   }
 
   // --- Nomes e reviravoltas ---

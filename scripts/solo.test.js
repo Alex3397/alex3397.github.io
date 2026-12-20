@@ -161,6 +161,13 @@ test("o catálogo de loot do solo está em dia com rpg/equipamentos", () => {
   assert.deepEqual(catalogoLoot(), require("./gerar-loot-catalogo.js").catalogo());
 });
 
+test("o gerador de loot devolve itens que o chão do repositório aceita", () => {
+  const r = require("./geradores-solo.js").gerar("loot", carregarTabelas(), { semente: 3, quantidade: 10, catalogo: catalogoLoot() });
+  assert.ok(r.itens.length > 0);
+  for (const { tipo, item } of r.itens) assert.equal(require("./inventario-ficha.js").itemChaoValido(tipo, item), true);
+  assert.ok(r.itens.every((i) => i.tipo !== "ritual"));
+});
+
 test("cartas de Assimilação da ficha entram no personagem e ajustam a Vida máxima como na ficha", () => {
   const dados = { identificacao: { nome: "A", nivel: 1 }, recursos: { "vida-maxima": 100, "vida-atual": 100, "determinacao-maxima": 40, "determinacao-atual": 40 },
     assimilacoes: { cartas: [{ id: "vigorosa", niveis: [1] }] } };

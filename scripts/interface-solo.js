@@ -34,7 +34,7 @@
   }
 
   // Grava o que mudou no solo na ficha, pelo mesmo armazenamento da ficha jogável; fichas do repositório viram cópia local (`remoto:`).
-  async function gravarFicha() {
+  async function gravarFicha(forcar = false) {
     const fonte = fontes.get(estado.personagem?.fonte);
     if (!fonte || typeof armazenamentoFichas === "undefined") return;
     const instantaneo = estado;
@@ -51,7 +51,7 @@
         base = (await armazenamentoFichas.ler(id)) || fonte.dados;
       }
       const novo = solo.aplicarNaFicha(base, instantaneo);
-      if (JSON.stringify(novo) === JSON.stringify(base) && repositorio) return;
+      if (JSON.stringify(novo) === JSON.stringify(base) && repositorio && !forcar) return;
       await armazenamentoFichas.salvar(id, novo, true);
       fonte.dados = novo;
       estado = { ...estado, usados: solo.descontarUsados(estado.usados, instantaneo.usados) };
@@ -251,6 +251,67 @@
     }));
   }
 
+  const chaveToken = "fichas-github-token-sessao";
+  const lerToken = () => $("chao-token").value.trim() || localStorage.getItem(chaveToken);
+  const chaoRepositorio = () => {
+    const campo = $("chao-token").value.trim();
+    if (campo) { localStorage.setItem(chaveToken, campo); $("chao-token").value = ""; }
+    return chaoFicha.criar({ token: lerToken });
+  };
+
+  async function identidadeDoChao() {
+    let fonte = fontes.get(estado.personagem?.fonte);
+    if (!fonte) throw new Error("Escolha um personagem.");
+    if (fonte.id.startsWith("snapshot:")) {
+      await gravarFicha(true);
+      fonte = fontes.get(estado.personagem?.fonte);
+    }
+    if (!fonte?.id.startsWith("local:")) throw new Error("Não foi possível preparar a ficha local para o chão.");
+    return { fonte, personagem: chaoFicha.identidade(fonte.id.slice(6), fonte.nome, localStorage, fonte.dados?.retrato) };
+  }
+
+  async function desenharChao() {
+    const lista = $("chao-lista");
+    try {
+      const { dados } = await chaoRepositorio().ler();
+      const itens = dados.itens.filter((e) => !e.retirado);
+      lista.replaceChildren(...(itens.length ? itens : [null]).map((entrada) => {
+        const li = document.createElement("li");
+        if (!entrada) { li.textContent = "Nada no chão."; return li; }
+        const total = entrada.quantidade > 1 ? ` ×${entrada.quantidade}` : "";
+        li.append(`${entrada.item.nome}${total}${entrada.item.descricao ? ` — ${entrada.item.descricao}` : ""} `);
+        const pegar = document.createElement("button");
+        pegar.type = "button";
+        pegar.textContent = "Pegar na mochila";
+        pegar.setAttribute("aria-label", `Pegar ${entrada.item.nome} na mochila`);
+        pegar.addEventListener("click", () => pegarDoChao(entrada.id));
+        li.append(pegar);
+        return li;
+      }));
+    } catch (erro) { lista.replaceChildren(Object.assign(document.createElement("li"), { textContent: erro.message })); }
+  }
+
+  async function pegarDoChao(id) {
+    try {
+      const motor = chaoRepositorio();
+      const { fonte, personagem } = await identidadeDoChao();
+      const idFicha = fonte.id.slice(6);
+      const base = (await armazenamentoFichas.ler(idFicha)) || fonte.dados;
+      const atual = (await motor.ler()).dados.itens.find((e) => e.id === id);
+      if (!atual) throw new Error("O item não está mais no chão.");
+      inventarioFicha.receberDoChao(base.inventario, atual, "mochila");
+      await motor.reservar(id, personagem);
+      const { recusados } = await motor.retirarLote([id], personagem);
+      if (recusados.length) throw new Error(`${atual.item.nome}: ${recusados[0].motivo}.`);
+      const retirado = (await motor.ler()).dados.itens.find((e) => e.id === id);
+      const novo = { ...base, inventario: inventarioFicha.receberDoChao(base.inventario, retirado, "mochila") };
+      await armazenamentoFichas.salvar(idFicha, novo, true);
+      fonte.dados = novo;
+      atualizar(solo.registrar(estado, "loot", `Pegou do chão: ${atual.item.nome}${atual.quantidade > 1 ? ` ×${atual.quantidade}` : ""}.`));
+      await desenharChao();
+    } catch (erro) { aviso(`Não foi possível pegar o item: ${erro.message}`); }
+  }
+
   function desenharInventario() {
     const fonte = fonteAtual();
     const area = $("inventario");
@@ -413,6 +474,7 @@
         return li;
       }));
       $("gerar-salvar").disabled = $("gerar-exportar").disabled = false;
+      $("gerar-chao").hidden = !r.itens?.length;
     }
 
     $("gerar").addEventListener("click", async () => {
@@ -435,6 +497,15 @@
         $("gerador-semente").placeholder = String(ultimo.semente);
         desenharResultado(ultimo);
       } catch (erro) { aviso(`Não foi possível gerar: ${erro.message}`); }
+    });
+    $("gerar-chao").addEventListener("click", async () => {
+      if (!ultimo?.itens?.length) return;
+      try {
+        await chaoRepositorio().adicionar(ultimo.itens.map(({ tipo, item }) => ({ tipo, item })));
+        atualizar(solo.registrar(estado, "loot", `Loot deixado no chão: ${ultimo.itens.map((i) => i.nome).join(", ")}.`));
+        $("gerar-chao").hidden = true;
+        await desenharChao();
+      } catch (erro) { aviso(`Não foi possível enviar ao chão: ${erro.message}`); }
     });
     $("gerar-salvar").addEventListener("click", () => {
       if (ultimo) atualizar(solo.registrar(estado, "gerador", geradoresSolo.paraMarkdown(ultimo)));
@@ -577,6 +648,7 @@
     $("nova").addEventListener("click", () => {
       if (confirm("Apagar a aventura atual? Exporte antes se quiser guardá-la.")) fonteAssimilacao = null, atualizar(solo.novoEstado());
     });
+    $("chao-atualizar").addEventListener("click", desenharChao);
     iniciarAssimilacao();
     desenhar();
     iniciarGeradores();
