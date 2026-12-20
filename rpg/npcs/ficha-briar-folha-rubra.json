@@ -216,17 +216,8 @@
   "equipamentos": {
     "armas": [],
     "rituais": [],
-    "armaduras": [
-      {
-        "nome": "Armaruda 1",
-        "bonus": "25",
-        "efeito": "",
-        "dano": "1d4 + 1d4 + 1d4 + 1d4 + 1d4 + 1d4 + 1d4 + 1d4",
-        "rodadas": "",
-        "resistencia": ""
-      }
-    ],
-    "armaduraEquipada": 0,
+    "armaduras": [],
+    "armaduraEquipada": null,
     "defesaSemArmadura": "2"
   },
   "inventario": {
