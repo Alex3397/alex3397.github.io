@@ -138,3 +138,13 @@ test("ritual vai ao chão como pergaminho válido", () => {
   assert.equal(inventario.itemChaoValido("pergaminho", item), true);
   assert.equal(catalogo.itemParaChao("Itens", { nome: "a" }).nome, "a");
 });
+
+test("efeito de item: valida cura, duração e condições, e descarta o bloco vazio", () => {
+  const item = (efeito) => ({ ...structuredClone(catalogo.modelos.Itens), nome: "Atadura", efeito });
+  assert.doesNotThrow(() => catalogo.validar("Itens", item({ cura: "2d6", duracao: 3, condicao: "inspirado", remove: ["sangrando"] }), equipamentos));
+  assert.throws(() => catalogo.validar("Itens", item({ cura: "muito", duracao: 0, condicao: "", remove: [] }), equipamentos), /efeito do item/);
+  assert.throws(() => catalogo.validar("Itens", item({ cura: "", duracao: 101, condicao: "", remove: [] }), equipamentos), /efeito do item/);
+  assert.equal(Object.hasOwn(catalogo.normalizar("Itens", item({ cura: "", duracao: 0, condicao: "", remove: [] })), "efeito"), false);
+  assert.equal(catalogo.normalizar("Itens", item({ cura: "1d4", duracao: 0, condicao: "", remove: [] })).efeito.cura, "1d4");
+  assert.deepEqual(catalogo.comPadroes("Itens", { nome: "x" }).efeito, { cura: "", duracao: 0, condicao: "", remove: [] });
+});

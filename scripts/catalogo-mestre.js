@@ -6,8 +6,11 @@ const catalogoMestre = (() => {
     tipoDados: "d6", tipoDadosCura: "d6", bonusArmadura: 0, bonusDano: 0, bonusCura: 0,
     efeito: "", duracao: "", bonusPericia: { nome: "", bonus: 0 }, bonusAtributo: { nome: "", bonus: 0 }
   };
+  // Efeito de um item usado no combate solo: cura por dados, condição aplicada em quem usa (com duração) e condições removidas.
+  const efeitoItem = { cura: "", duracao: 0, condicao: "" };
+  const efeitoVazio = (e) => !e || (!e.cura && !e.condicao && !(e.remove || []).length);
   const modelos = {
-    Itens: { nome: "", descricao: "", categoria: "consumivel", empilhavel: false, ...fisico },
+    Itens: { nome: "", descricao: "", categoria: "consumivel", empilhavel: false, ...fisico, efeito: { ...efeitoItem, remove: [] } },
     Armas: {
       nome: "", descricao: "", categoria: "", pericia: "", alcance: 1,
       dano: { dados: "", tipo: "", bonus: 0 }, quantidadeDadosCura: 0, tipoDadosCura: "", bonusCura: 0, duracaoRodadas: 0, condicao: "",
@@ -73,6 +76,14 @@ const catalogoMestre = (() => {
     return linhas;
   }
 
+  // Itens sem efeito não guardam o bloco `efeito`; fichas antigas ganham os campos vazios para edição.
+  const comPadroes = (tipo, item) => (tipo === "Itens" && item ? { ...item, efeito: { ...modelos.Itens.efeito, ...item.efeito } } : item);
+  const normalizar = (tipo, item) => {
+    if (tipo !== "Itens" || !item || !Object.hasOwn(item, "efeito") || !efeitoVazio(item.efeito)) return item;
+    const { efeito: _, ...resto } = item;
+    return resto;
+  };
+
   function validar(tipo, item, equipamentos) {
     if (!Object.hasOwn(modelos, tipo) || !item || typeof item !== "object" || Array.isArray(item)
       || typeof item.nome !== "string" || !item.nome.trim() || typeof item.descricao !== "string") {
@@ -84,6 +95,14 @@ const catalogoMestre = (() => {
         || !Number.isSafeInteger(item.largura) || item.largura < 1
         || !Number.isSafeInteger(item.altura) || item.altura < 1) {
         throw new Error("Informe peso não negativo e dimensões inteiras positivas.");
+      }
+    }
+    if (tipo === "Itens" && item.efeito !== undefined) {
+      const e = item.efeito;
+      if (!e || typeof e !== "object" || Array.isArray(e) || typeof e.cura !== "string" || (e.cura && !/^[1-9]\d?d(4|6|8|10|12|20)$/.test(e.cura))
+        || !Number.isSafeInteger(e.duracao) || e.duracao < 0 || e.duracao > 100 || typeof e.condicao !== "string"
+        || !Array.isArray(e.remove) || !e.remove.every((c) => typeof c === "string" && c.trim())) {
+        throw new Error("O efeito do item deve ter cura como dados (ex.: 1d6), duração de 0 a 100 e condições válidas.");
       }
     }
     if (tipo === "Itens" && (!["consumivel", "municao", "ritualistico", "ferramenta", "cura", "tatico"].includes(item.categoria)
@@ -122,7 +141,7 @@ const catalogoMestre = (() => {
       return buscar(endereco, { ...opcoes, headers: { ...opcoes.headers, Authorization: `Bearer ${token}` }, redirect: "error" });
     };
   }
-  return { modelos, validar, grupos, agrupar, detalhes, tiposChao, itemParaChao, buscarCatalogo };
+  return { modelos, validar, comPadroes, normalizar, grupos, agrupar, detalhes, tiposChao, itemParaChao, buscarCatalogo };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = catalogoMestre;
@@ -250,7 +269,9 @@ if (typeof document !== "undefined") {
     for (const [chave, valor] of entradas) {
       const caminhoAtual = [...caminhoCampo, chave];
       const emResistencia = caminhoCampo[0] === "resistencia";
-      const nome = (emResistencia && { atributo: "Atributo do teste", pericia: "Perícia do teste", dificuldade: "Dificuldade (0 = sem teste)" }[chave]) || rotulos[chave] || chave;
+      const emEfeitoItem = grupo === "Itens" && caminhoCampo[0] === "efeito";
+      const nome = (emEfeitoItem && { cura: "Cura (dados, ex.: 1d6)", duracao: "Duração da condição (rodadas)", condicao: "Condição aplicada em quem usa", remove: "Condições removidas (uma por linha)" }[chave])
+        || (emResistencia && { atributo: "Atributo do teste", pericia: "Perícia do teste", dificuldade: "Dificuldade (0 = sem teste)" }[chave]) || rotulos[chave] || chave;
       if (valor && typeof valor === "object" && !Array.isArray(valor)) {
         const grupoCampos = document.createElement("fieldset");
         const legenda = document.createElement("legend");
@@ -328,7 +349,7 @@ if (typeof document !== "undefined") {
         if (campo.type === "number") {
           campo.step = "any";
           campo.required = true;
-          if (chave === "alcance" || chave === "duracaoRodadas") { campo.min = "0"; campo.max = "100"; campo.step = "1"; }
+          if (chave === "alcance" || chave === "duracaoRodadas" || (emEfeitoItem && chave === "duracao")) { campo.min = "0"; campo.max = "100"; campo.step = "1"; }
         }
       }
       if (chave === "imagem" && caminhoCampo.length === 0) {
@@ -366,7 +387,7 @@ if (typeof document !== "undefined") {
       else if (typeof valor === "number") {
         if (!campo.value.trim() || !Number.isFinite(campo.valueAsNumber)) throw new Error(`Informe um número válido em ${caminho.join(".")}.`);
         novoValor = campo.valueAsNumber;
-        if (["alcance", "duracaoRodadas"].includes(caminho[caminho.length - 1]) && (!Number.isInteger(novoValor) || novoValor < 0 || novoValor > 100)) throw new Error("Alcance e duração devem ser números inteiros de 0 a 100.");
+        if (["alcance", "duracaoRodadas", "duracao"].includes(caminho[caminho.length - 1]) && (!Number.isInteger(novoValor) || novoValor < 0 || novoValor > 100)) throw new Error("Alcance e duração devem ser números inteiros de 0 a 100.");
       } else if (listaTexto) novoValor = campo.value.split(/\r?\n/).map((linha) => linha.trim()).filter(Boolean);
       else if (Array.isArray(valor) || valor === null) {
         try { novoValor = JSON.parse(campo.value); }
@@ -425,7 +446,8 @@ if (typeof document !== "undefined") {
     camposCriacao.inert = true;
     let imagemPublicada = false;
     try {
-      const { resultado: item, imagem } = coletarCampos(catalogoMestre.modelos[tipo.value], camposNovo);
+      const { resultado: bruto, imagem } = coletarCampos(catalogoMestre.modelos[tipo.value], camposNovo);
+      const item = catalogoMestre.normalizar(tipo.value, bruto);
       catalogoMestre.validar(tipo.value, item, equipamentosFicha);
       const credencial = tokenCriacao.value.trim() || campoToken.value.trim() || localStorage.getItem(chaveToken);
       if (!credencial) throw new Error("Informe um token do GitHub com permissão de escrita na configuração de publicação.");
@@ -469,7 +491,7 @@ if (typeof document !== "undefined") {
     else imagemDetalhes.removeAttribute("src");
     conteudoDetalhes.replaceChildren();
     camposDetalhes = [];
-    adicionarCampos(sincronizacaoFichas.semPreco(item), conteudoDetalhes, grupo, camposDetalhes);
+    adicionarCampos(catalogoMestre.comPadroes(grupo, sincronizacaoFichas.semPreco(item)), conteudoDetalhes, grupo, camposDetalhes);
     const tipo = catalogoMestre.tiposChao[grupo];
     const valido = tipo && inventarioFicha.itemChaoValido(tipo, catalogoMestre.itemParaChao(grupo, item));
 
@@ -537,7 +559,8 @@ if (typeof document !== "undefined") {
     let recursoPublicado = false;
     try {
       const { grupo, item, caminho } = recursoDetalhes;
-      const { resultado: atualizado, imagem } = coletarCampos(item, camposDetalhes);
+      const { resultado: bruto, imagem } = coletarCampos(catalogoMestre.comPadroes(grupo, item), camposDetalhes);
+      const atualizado = catalogoMestre.normalizar(grupo, bruto);
       catalogoMestre.validar(grupo, atualizado, equipamentosFicha);
       const credencial = tokenDetalhes.value.trim() || campoToken.value.trim() || localStorage.getItem(chaveToken);
       if (!credencial) throw new Error("Informe um token do GitHub para salvar as alterações.");

@@ -30,3 +30,8 @@ test("usar um item remove as condições listadas e aplica a condição positiva
   c = combate.usarAcao(base, "jogador", estimulante, { efeitos: [] });
   assert.deepEqual(c.combatentes.find((x) => x.lado === "jogador").condicoes.map((k) => [k.tipo, k.rodadas]), [["inspirado", 3]]);
 });
+
+test("efeito vazio do item não anula a tabela por nome", () => {
+  const [a] = itens.acoes([{ equipado: true, itens: [entrada("Ataduras", 1, { efeito: { cura: "", duracao: 0, condicao: "", remove: [] } })] }]);
+  assert.equal(a.cura, "1d6");
+});

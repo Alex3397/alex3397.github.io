@@ -12,7 +12,8 @@ const itensCombate = (() => {
   };
 
   const efeitoDe = (item) => {
-    const proprio = item?.efeito && typeof item.efeito === "object" && !Array.isArray(item.efeito) ? item.efeito : null;
+    const e = item?.efeito;
+    const proprio = e && typeof e === "object" && !Array.isArray(e) && (e.cura || e.condicao || (e.remove || []).length) ? e : null;
     return proprio || tabela[normalizar(item?.nome)] || null;
   };
 
