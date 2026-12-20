@@ -94,7 +94,7 @@ Estas ideias seguem a Lore; adapte livremente.
 
 ## 9. Tabelas aleatórias
 
-As tabelas ficam em `rpg/solo/tabelas/` (JSON; o campo `dado` indica o dado a rolar): `eventos` (d12), `locais` (d12), `npcs` (d10 por coluna: papel, atitude e segredo), `reviravoltas` (d10) e `ganchos` (d10). Use **eventos** quando uma cena for alterada ou interrompida, e **reviravoltas** quando o oráculo responder “mas…”.
+As tabelas ficam em `rpg/solo/tabelas/` (JSON; o campo `dado` indica o dado a rolar): `eventos`, `locais`, `reviravoltas` e `ganchos` (todas d20) e `npcs` (d20 por coluna: papel, atitude e segredo). Use **eventos** quando uma cena for alterada ou interrompida, e **reviravoltas** quando o oráculo responder “mas…”.
 
 ## 10. Próximos passos
 

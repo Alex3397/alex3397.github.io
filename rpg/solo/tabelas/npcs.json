@@ -2,11 +2,11 @@
   "id": "npcs",
   "nome": "NPCs",
   "uso": "Role em cada coluna para criar um NPC: papel, atitude e segredo. Humanos paranormais escolhem a quem servir.",
-  "dado": "d10",
+  "dado": "d20",
   "colunas": {
     "papel": [
       "Piloto de mecha bioconsciente",
-      "Semeador ligado a um NHP germinal",
+      "Semeador ligado a uma NHP germinal",
       "Cirurgião ou curandeiro de mutações",
       "Mercador dos Barônios da Malha Verde",
       "Guerrilheiro da Voz da Terra Que Canta",
@@ -14,7 +14,17 @@
       "Administrador da União, com sua PNH",
       "Nômade ou saqueador de tecnologia",
       "Explorador de ruínas e estações",
-      "Servo de uma NHP selvagem"
+      "Servo de uma NHP selvagem",
+      "Cultivador de Yekïti'báçu e do fungo",
+      "Mensageiro ou operador de comunicação",
+      "Oficial da Marinha da União",
+      "Agente do Departamento de Justiça e Direitos Humanos",
+      "Cientista de ciência paracausal",
+      "Engenheiro ou mecânico de mechas",
+      "Contador de histórias ou guardião de tradições",
+      "Criança ou jovem perto da primeira metamorfose",
+      "Piloto ou capitão de nave",
+      "Viajante do mundo dos sonhos"
     ],
     "atitude": [
       "Violento",
@@ -26,7 +36,17 @@
       "Calculista",
       "Assustado",
       "Fanático",
-      "Solitário"
+      "Solitário",
+      "Bem-humorado",
+      "Cansado",
+      "Orgulhoso",
+      "Ansioso",
+      "Leal",
+      "Ambicioso",
+      "Pacífico",
+      "Impaciente",
+      "Sábio",
+      "Imprevisível"
     ],
     "segredo": [
       "Foi atingido por uma mutação inoportuna e a esconde.",
@@ -38,7 +58,17 @@
       "Está envelhecendo ou rejuvenescendo de forma estranha (fungo).",
       "Conhece um caminho para o mundo dos sonhos.",
       "Foi substituído ou controlado.",
-      "Não é humano."
+      "Não é humano.",
+      "Está endividado com os Barônios da Malha Verde.",
+      "Sabe onde fica um cofre Massif.",
+      "É procurado pela UNICOM.",
+      "Teve a primeira metamorfose de forma estranha.",
+      "Perdeu a memória de um acontecimento importante.",
+      "Foi um administrador, mas se declarou morto e escolheu outro nome.",
+      "Tem uma NHP germinal escondida.",
+      "Esconde uma criatura paranormal.",
+      "Quer vingança contra alguém do personagem.",
+      "Não tem segredo importante; a desconfiança é o único mistério."
     ]
   }
 }

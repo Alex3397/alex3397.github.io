@@ -2,9 +2,9 @@
   "id": "ganchos",
   "nome": "Ganchos de aventura",
   "uso": "Role para começar uma campanha solo ou quando o personagem ficar sem objetivo. Os três primeiros vêm de Lore/AbyaYala.md.",
-  "dado": "d10",
+  "dado": "d20",
   "entradas": [
-    "O Jardim Rachado: um NHP germinal “plantou” sua consciência em várias zonas; negocie ou elimine suas flores-filhas.",
+    "O Jardim Rachado: uma NHP germinal “plantou” sua consciência em várias zonas; negocie ou elimine suas flores-filhas.",
     "O Sol Queimado: uma nave da União caiu na selva vermelha com um mecha experimental; quem chega primeiro?",
     "Semeadores de Ruptura: um grupo rebelde quer usar o planeta como superarma ecológica; defenda o equilíbrio ou use a força da Ayu-Madre.",
     "Uma criatura paranormal ataca uma comunidade e alguém sabe de qual NHP ela vem.",
@@ -13,6 +13,16 @@
     "Uma mutação inoportuna precisa ser tratada com o fungo, mas ele está rareando.",
     "Um administrador desapareceu e sua PNH pede ajuda.",
     "Uma disputa entre os Barônios da Malha Verde e a Voz da Terra Que Canta pode virar guerra.",
-    "O personagem recebe um chamado do mundo dos sonhos para encontrar alguém."
+    "O personagem recebe um chamado do mundo dos sonhos para encontrar alguém.",
+    "Uma pessoa vai ter sua primeira metamorfose e há quem queira impedir ou aproveitar isso.",
+    "Uma árvore Yekïti'báçu está adoecendo e ninguém sabe por quê.",
+    "Uma nave pede abrigo e traz algo que não deveria estar a bordo.",
+    "Um mecha bioconsciente perdeu o piloto e age sozinho.",
+    "Uma NHP selvagem oferece ao personagem um acordo perigoso.",
+    "Um contrabando de órgãos clonados ou de fungo cruza a região.",
+    "Uma ruína antiga guarda um aviso sobre a Queda da Humanidade.",
+    "Um julgamento do Departamento de Justiça e Direitos Humanos divide a comunidade.",
+    "Um boato diz que alguém descobriu como controlar as mutações.",
+    "O personagem acorda no mundo dos sonhos e precisa voltar antes que algo mude no plano físico."
   ]
 }
