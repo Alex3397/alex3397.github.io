@@ -237,3 +237,13 @@ test("sanidade: perda não passa de zero e o controle volta com 1 PD", () => {
   assert.equal(e.personagem.determinacao, 1);
   assert.equal(solo.semControle(e), false);
 });
+
+test("catálogo de loot traz os rituais como pergaminhos aceitos pelo chão", () => {
+  const catalogo = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "rpg", "solo", "loot-catalogo.json"), "utf8"));
+  const rituais = catalogo.filter((i) => i.tipo === "ritual");
+  assert.ok(rituais.length > 0);
+  for (const r of rituais) {
+    assert.equal(r.recurso.tipo, "pergaminho");
+    assert.equal(require("./inventario-ficha.js").itemChaoValido("pergaminho", r.recurso.item), true);
+  }
+});

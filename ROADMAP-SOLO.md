@@ -139,7 +139,7 @@ Vale para o modo solo e para fora dele (ficha jogável, catálogo do mestre e ch
 - [x] Aprender: o ritual entra em `equipamentos.rituais` da ficha (jogável ou NPC) e é gravado; ritual já conhecido não consome o pergaminho.
 - [x] Falha na análise (total de Inspecionar < 12) abala a sanidade: rola 1d12 por PD do custo de uso do ritual e subtrai de PD (`sanidadeAnalise`). Vale na ficha e no solo.
 - [x] Solo: a 0 PD o personagem fica sem controle; o painel "Sem sanidade" sorteia uma ação da ficha e permite testar Mente ou Emoção com Disciplina (dificuldade fixa 14) para retomar o controle com 1 PD.
-- [ ] Geradores de loot do solo incluem pergaminhos dos rituais do catálogo.
+- [x] Geradores de loot do solo incluem pergaminhos dos rituais do catálogo (`loot-catalogo.json`).
 - [ ] Testes de uso e de aprendizado de ponta a ponta (chão → mochila → ficha) e atualização de `rpg/solo/INTEGRACAO.md`.
 
 ## Fase 4 – Campanha

@@ -14,9 +14,12 @@ function catalogo() {
       const dados = JSON.parse(fs.readFileSync(path.join(dir, arquivo), "utf8"));
       if (typeof dados.nome !== "string" || !dados.nome.trim()) continue;
       const entrada = { tipo, nome: dados.nome.trim(), categoria: String(dados.categoria || "").trim(), descricao: String(dados.descricao || "").trim() };
-      // `recurso` é o item aceito pelo chão do repositório (rituais não vão ao chão); imagens embutidas em base64 ficam de fora para não pesar.
+      // `recurso` é o item aceito pelo chão do repositório (rituais viram pergaminhos); imagens embutidas em base64 ficam de fora para não pesar.
       const modelo = typeof dados.imagem === "string" && dados.imagem.startsWith("data:") ? { ...dados, imagem: undefined } : dados;
-      if (tipo !== "ritual" && inventario.itemChaoValido(tipo, modelo)) entrada.recurso = { tipo, item: JSON.parse(JSON.stringify(modelo)) };
+      if (tipo === "ritual") {
+        const pergaminho = { nome: `Pergaminho: ${modelo.nome.trim()}`, descricao: String(modelo.descricao || ""), peso: 0.1, largura: 1, altura: 1, ritual: JSON.parse(JSON.stringify(modelo)) };
+        if (inventario.itemChaoValido("pergaminho", pergaminho)) entrada.recurso = { tipo: "pergaminho", item: pergaminho };
+      } else if (inventario.itemChaoValido(tipo, modelo)) entrada.recurso = { tipo, item: JSON.parse(JSON.stringify(modelo)) };
       itens.push(entrada);
     }
   }
