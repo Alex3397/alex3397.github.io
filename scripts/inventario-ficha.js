@@ -35,7 +35,8 @@ const inventarioFicha = ((equipamentos) => {
 
   // Um pergaminho guarda um ritual completo; usar ou aprender consome o pergaminho.
   function pergaminhoValido(item) {
-    const { ritual, ...resto } = item;
+    const { ritual, custoAprender, ...resto } = item;
+    if (custoAprender !== undefined && (!Number.isInteger(custoAprender) || custoAprender < 0)) return false;
     if (typeof item.nome !== "string" || !item.nome.trim() || !ritual || typeof ritual !== "object" || Array.isArray(ritual)) return false;
     try {
       dimensoes(resto);
@@ -461,6 +462,22 @@ const inventarioFicha = ((equipamentos) => {
 
   // Usar custa o custo normal do ritual; aprender custa 10 vezes, salvo redução vinda da análise do ritual.
   function custoUsarPergaminho(ritual) { return Math.max(0, Number(ritual?.custo) || 0); }
+  // Custo de aprender vigente: o valor salvo no pergaminho pela última análise, ou o custo cheio.
+  function custoAprenderAtual(item) {
+    const cheio = custoUsarPergaminho(item.ritual) * 10;
+    return Number.isInteger(item.custoAprender) ? Math.min(cheio, item.custoAprender) : cheio;
+  }
+
+  // A análise grava o novo custo no pergaminho; novas análises reduzem a partir do valor salvo.
+  function analisarPergaminho(dados, tipoContainer, indice, totalInspecionar) {
+    const entrada = entradaPergaminho(dados, tipoContainer, indice);
+    if (!Number.isFinite(totalInspecionar)) throw new Error("Total de Inspecionar inválido.");
+    const piso = custoUsarPergaminho(entrada.item.ritual);
+    const custoAprender = Math.max(piso, custoAprenderAtual(entrada.item) - Math.max(0, Math.floor(totalInspecionar)));
+    const itens = dados[tipoContainer].itens.map((e, i) => (i === indice ? { ...e, item: { ...e.item, custoAprender } } : e));
+    return { inventario: { ...dados, [tipoContainer]: { ...dados[tipoContainer], itens } }, custoAprender };
+  }
+
   // Cada ponto do total da rolagem de Inspecionar (Mente + perícia) tira 1 PD, sem ficar abaixo do custo de uso.
   function custoAprenderPergaminho(ritual, totalInspecionar = 0) {
     const uso = custoUsarPergaminho(ritual);
@@ -544,7 +561,7 @@ const inventarioFicha = ((equipamentos) => {
   return {
     vazio, bolsosVazios, dimensoes, itemCatalogoValido, itemChaoValido, cabe, primeiraPosicao, permitido, valido, adicionar, mover, transferir, trocarModelo, resumoContainer,
     guardarEquipamento, equiparDaMochila, receberDoChao, equiparDoChao, visivelNoChao, carga, dadoComPenalidade, bonusArmadura,
-    prepararParaChao, removerContainer, equiparEquipamentoDoChao, usarPergaminho, aprenderPergaminho, pergaminhoValido, custoUsarPergaminho, custoAprenderPergaminho,
+    prepararParaChao, removerContainer, equiparEquipamentoDoChao, usarPergaminho, aprenderPergaminho, pergaminhoValido, custoUsarPergaminho, custoAprenderPergaminho, custoAprenderAtual, analisarPergaminho,
   };
 })(typeof module !== "undefined" && module.exports ? require("./equipamentos-ficha.js") : equipamentosFicha);
 

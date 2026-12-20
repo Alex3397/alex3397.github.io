@@ -400,3 +400,20 @@ test("custo de aprender pergaminho é 10x o de uso, reduzido pela análise até 
   assert.equal(require("./inventario-ficha.js").custoAprenderPergaminho(r, 12), 18);
   assert.equal(require("./inventario-ficha.js").custoAprenderPergaminho(r, 99), 3);
 });
+
+test("análise do pergaminho salva o custo e reduz cumulativamente", async () => {
+  const ritual = { nome: "R", custo: 3, descricao: "x", isDano: false, isCura: false, quantidadeDadosDano: 0, quantidadeDadosCura: 0, tipoDados: "d6", tipoDadosCura: "", bonusArmadura: 0, bonusDano: 0, bonusCura: 0, efeito: "", duracao: "", persistente: false };
+  const api = servidor();
+  const motor = chao.criar({ buscar: api.buscar, token: () => "teste", gerarId: () => id });
+  await motor.adicionar([{ tipo: "pergaminho", item: { nome: "P", descricao: "", peso: 0.1, largura: 1, altura: 1, ritual } }]);
+  const entrada = (await motor.ler()).dados.itens[0];
+  const dados = { mochila: { nome: "Mochila", descricao: "", peso: 1, colunas: 2, linhas: 2, equipado: true, itens: [] }, rig: null };
+  const inv = inventario.receberDoChao(dados, entrada);
+  const a = inventario.analisarPergaminho(inv, "mochila", 0, 12);
+  assert.equal(a.custoAprender, 18);
+  assert.equal(inventario.valido(a.inventario), true);
+  const b = inventario.analisarPergaminho(a.inventario, "mochila", 0, 20);
+  assert.equal(b.custoAprender, 3);
+  assert.equal(inventario.custoAprenderAtual(b.inventario.mochila.itens[0].item), 3);
+  assert.equal(inv.mochila.itens[0].item.custoAprender, undefined);
+});
