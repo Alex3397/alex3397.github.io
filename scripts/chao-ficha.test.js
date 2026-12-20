@@ -395,8 +395,8 @@ test("pergaminho de ritual vai ao chão e usar ou aprender consome o pergaminho"
 
 test("custo de aprender pergaminho é 10x o de uso, reduzido pela análise até o custo de uso", () => {
   const r = { custo: 3 };
-  assert.equal(inventarioFicha.custoUsarPergaminho(r), 3);
-  assert.equal(inventarioFicha.custoAprenderPergaminho(r), 30);
-  assert.equal(inventarioFicha.custoAprenderPergaminho(r, 12), 18);
-  assert.equal(inventarioFicha.custoAprenderPergaminho(r, 99), 3);
+  assert.equal(require("./inventario-ficha.js").custoUsarPergaminho(r), 3);
+  assert.equal(require("./inventario-ficha.js").custoAprenderPergaminho(r), 30);
+  assert.equal(require("./inventario-ficha.js").custoAprenderPergaminho(r, 12), 18);
+  assert.equal(require("./inventario-ficha.js").custoAprenderPergaminho(r, 99), 3);
 });
