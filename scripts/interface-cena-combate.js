@@ -4,6 +4,7 @@
     "1000409728.jpg", "1000409781.jpg", "1000409782.jpg", "1000410980.jpg",
     "1000411232.jpg", "1000411233.jpg", "1000411234.jpg", "1000411235.jpg", "1000411236.jpg", "1000411237.jpg"];
   const fontes = new Map();
+  const fontesFase = new Map();
   let preparados = [];
   let atual;
   let ocupado = false;
@@ -11,6 +12,7 @@
   let cancelarAnimacao = null;
   let ultimoAutor = "";
 
+  const fonteDe = (id) => fontes.get(id) || fontesFase.get(id);
   function aviso(texto) { $("status-cena").textContent = texto; }
   function imagemLocal(imagem) {
     if (typeof imagem !== "string") return "";
@@ -73,7 +75,11 @@
     if (!resposta.ok) throw new Error("Não foi possível carregar o bestiário disponível no site.");
     const criaturas = await resposta.json();
     if (!Array.isArray(criaturas)) throw new Error("O bestiário está inválido.");
-    for (const criatura of criaturas) adicionarFonte(`criatura:${criatura.id}`, criatura.nome, criatura, "Criatura");
+    for (const criatura of criaturas) {
+      adicionarFonte(`criatura:${criatura.id}`, criatura.nome, criatura, "Criatura");
+      // As fases do chefe só entram na batalha pelo chefe, então não aparecem na lista de origens.
+      (criatura.fases || []).forEach((fase, indice) => fontesFase.set(`criatura:${criatura.id}#${indice + 2}`, { id: `criatura:${criatura.id}#${indice + 2}`, nome: fase.nome, dados: fase, tipo: "Criatura" }));
+    }
     const seletor = $("origem");
     seletor.replaceChildren(new Option("Selecione...", ""), ...[...fontes.values()]
       .sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"))
@@ -114,7 +120,7 @@
   }
   function atualizarAcoes(cena) {
     const autor = cena.participantes[cena.turno];
-    const fonte = fontes.get(autor.fonte);
+    const fonte = fonteDe(autor.fonte);
     const anterior = $("acao-auto").value;
     try {
       acoes = fonte && typeof simulacaoCombate !== "undefined" ? simulacaoCombate.listarAcoes(fonte) : [];
@@ -188,7 +194,7 @@
     try {
       const cena = cenaCombate.validar(atual);
       const autor = cena.participantes[cena.turno];
-      const fonte = fontes.get(autor.fonte);
+      const fonte = fonteDe(autor.fonte);
       const acao = acoes.find((a) => a.id === $("acao-auto").value);
       const alvo = cena.participantes.find((p) => p.id === $("alvo-auto").value);
       if (!fonte || !acao) throw new Error("Selecione uma ação da ficha.");
@@ -290,8 +296,12 @@
       const maxima = numero(fonte.tipo === "Criatura" ? fonte.dados.vida : recursos?.["vida-maxima"], "Vida máxima");
       const vida = fonte.tipo === "Criatura" ? maxima : numero(recursos?.["vida-atual"], "Vida atual");
       if (vida > maxima) throw new Error("A vida atual da ficha excede a vida máxima.");
+      const proximasFases = fonte.tipo === "Criatura" && fonte.dados.chefe
+        ? (fonte.dados.fases || []).map((fase, indice) => ({ nome: fase.nome, fonte: `${fonte.id}#${indice + 2}`,
+          vidaMaxima: numero(fase.vida, "Vida da fase"), imagem: imagemLocal(fase.imagem) })).filter((f) => f.vidaMaxima > 0) : [];
       preparados.push({ id: armazenamentoFichas.novoId(), nome: fonte.nome, lado: $("lado").value,
-        fonte: fonte.id, vida, vidaMaxima: maxima, imagem: imagemLocal(fonte.tipo === "Criatura" ? fonte.dados.imagem : fonte.dados.retrato) });
+        fonte: fonte.id, vida, vidaMaxima: maxima, imagem: imagemLocal(fonte.tipo === "Criatura" ? fonte.dados.imagem : fonte.dados.retrato),
+        ...(proximasFases.length ? { proximasFases } : {}) });
       desenharPreparados();
       aviso("");
     } catch (erro) { aviso(erro.message); }

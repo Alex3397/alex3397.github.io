@@ -222,3 +222,5 @@ Os dois campos só valem em criaturas marcadas como chefe. O encontro com chefe 
 Ao clicar em "Adicionar fase" num chefe ainda não publicado, o editor pede confirmação, publica o chefe e abre a ficha da nova fase.
 
 Cada fase precisa de imagem própria (**Escolher imagem**; não pode repetir a do chefe). Na ficha de leitura do chefe, o botão **Passar de fase** abre a fase seguinte; ele some na última fase.
+
+Na cena de combate (`rpg/cena-combate.html`), ao adicionar um chefe com fases, quando a vida de uma fase chega a zero a próxima entra no mesmo lugar, com a própria ficha, imagem e vida cheia; só a última fase derrotada deixa o chefe com vida zero.
