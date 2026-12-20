@@ -426,3 +426,28 @@ test("falha na análise (total < 12) rola 1d12 por PD de custo do ritual", () =>
   assert.deepEqual(falha, { falhou: true, dados: [1, 7, 12], dano: 20 });
   assert.deepEqual(inv.sanidadeAnalise(r, 12), { falhou: false, dados: [], dano: 0 });
 });
+
+test("ponta a ponta: loot de ritual vai ao chão, é retirado, analisado e aprendido pela ficha", async () => {
+  const catalogo = JSON.parse(require("node:fs").readFileSync(require("node:path").join(__dirname, "..", "rpg", "solo", "loot-catalogo.json"), "utf8"));
+  const achado = catalogo.find((i) => i.tipo === "ritual" && i.recurso);
+  const api = servidor();
+  const motor = chao.criar({ buscar: api.buscar, token: () => "teste", gerarId: () => id });
+  await motor.adicionar([{ tipo: achado.recurso.tipo, item: achado.recurso.item }]);
+  await motor.reservar(id, ana);
+  const retirada = (await motor.retirar(id, ana)).itens.find((e) => e.id === id);
+  const dados = { mochila: { nome: "Mochila", descricao: "", peso: 1, colunas: 4, linhas: 4, equipado: true, itens: [] }, rig: null };
+  let ficha = inventario.receberDoChao(dados, retirada);
+  assert.equal(ficha.mochila.itens[0].tipo, "pergaminho");
+  const uso = inventario.custoUsarPergaminho(achado.recurso.item.ritual);
+  assert.equal(inventario.custoAprenderAtual(ficha.mochila.itens[0].item), uso * 10);
+  // duas análises acumulam e não passam do custo de uso
+  ficha = inventario.analisarPergaminho(ficha, "mochila", 0, 5).inventario;
+  const segunda = inventario.analisarPergaminho(ficha, "mochila", 0, 5);
+  assert.equal(segunda.custoAprender, Math.max(uso, uso * 10 - 10));
+  const falha = inventario.sanidadeAnalise(achado.recurso.item.ritual, 11, () => 0);
+  assert.equal(falha.dano, uso);
+  const aprendido = inventario.aprenderPergaminho(segunda.inventario, equipamentos.vazio(), "mochila", 0);
+  assert.equal(aprendido.equipamentos.rituais[0].nome, achado.nome);
+  assert.equal(aprendido.inventario.mochila.itens.length, 0);
+  assert.throws(() => inventario.receberDoChao(ficha, retirada), /já foi recebido/);
+});
