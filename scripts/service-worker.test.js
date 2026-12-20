@@ -151,6 +151,25 @@ test("instala mesmo quando o CSS repete URLs de fontes", async () => {
   }
 });
 
+test("instala os cenários e retratos do bestiário usados na batalha offline", async () => {
+  const a = ambiente();
+  let instalacao;
+  a.eventos.install({ waitUntil(promessa) { instalacao = promessa; } });
+  await instalacao;
+  const bestiario = require("../rpg/bestiario/criaturas.json");
+  assert.ok(a.arquivosPrecache.includes("https://site.test/rpg/bestiario/criaturas.json"));
+  for (const criatura of bestiario) {
+    if (criatura.imagem?.startsWith("imagens/bestiario/")) {
+      assert.ok(a.arquivosPrecache.includes(`https://site.test/rpg/${criatura.imagem}`), criatura.imagem);
+    }
+  }
+  for (const arquivo of fs.readdirSync(path.join(__dirname, "../rpg/imagens/cenarios"))) {
+    if (/^\d+\.jpg$/.test(arquivo)) {
+      assert.ok(a.arquivosPrecache.includes(`https://site.test/rpg/imagens/cenarios/${arquivo}`), arquivo);
+    }
+  }
+});
+
 test("busca imagens decorativas no cache antes da rede e baixa quando faltam", async () => {
   const a = ambiente();
   const cache = await a.caches.open(VERSAO_ATUAL);

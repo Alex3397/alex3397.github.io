@@ -1,178 +1,108 @@
-.pagina-cena, .cena-conteudo * { box-sizing: border-box; }
-
-.pagina-cena {
-  min-height: 100vh;
-  margin: 0;
-  color: #f3efe8;
-  background:
-    radial-gradient(ellipse at 50% 0, rgba(108, 24, 44, .34), transparent 50%),
-    radial-gradient(ellipse at 5% 80%, rgba(116, 77, 35, .12), transparent 40%),
-    #100d12;
-  font-family: Georgia, serif;
-  line-height: 1.55;
-}
-
-.cena-conteudo {
-  width: min(100% - 40px, 800px);
-  margin: 0 auto;
-  padding: 32px 0 64px;
-}
-
-.cena-conteudo [hidden] { display: none; }
-.cena-conteudo a { color: #e6ca82; }
-.cena-conteudo a:hover { color: #fff0bc; }
-.cena-voltar { font-size: .9rem; text-decoration: none; }
-.cena-voltar:hover { text-decoration: underline; }
-
-.cena-cabecalho {
-  padding: 52px 0 36px;
-  text-align: center;
-}
-
-.cena-etiqueta {
-  margin: 0 0 8px;
-  color: #d7b86e;
-  font-family: Georgia, serif;
-  font-size: .72rem;
-  font-weight: bold;
-  letter-spacing: .16em;
-  text-transform: uppercase;
-}
-
-.cena-cabecalho h1, .cena-painel h2 {
-  margin: 0;
-  color: #f7eedb;
-  font-family: "New Rocker", Georgia, serif;
-  font-weight: normal;
-  line-height: 1.15;
-}
-
-.cena-cabecalho h1 { font-size: clamp(2.5rem, 7vw, 4rem); }
-.cena-cabecalho > p:last-child { margin: 12px 0 0; color: #c9bec0; }
-.cena-conexao, .cena-painel {
-  border: 1px solid rgba(218, 183, 105, .27);
-  border-radius: 12px;
-  background: linear-gradient(145deg, rgba(38, 27, 35, .97), rgba(20, 19, 25, .98));
-  box-shadow: 0 18px 50px rgba(0, 0, 0, .25);
-}
-
-.cena-conexao { margin-bottom: 18px; }
-.cena-conexao summary {
-  padding: 16px 20px;
-  color: #ead9ad;
-  cursor: pointer;
-  font-size: .93rem;
-}
-.cena-conexao[open] summary { border-bottom: 1px solid rgba(218, 183, 105, .18); }
-.cena-conexao-conteudo { padding: 4px 20px 20px; }
-.cena-conexao-conteudo > p, .cena-nota {
-  color: #bfb3b4;
-  font-size: .87rem;
-}
-
-.cena-painel { padding: clamp(22px, 5vw, 36px); }
-.cena-painel-cabecalho { padding-bottom: 24px; border-bottom: 1px solid rgba(218, 183, 105, .2); }
-.cena-painel h2 { font-size: clamp(1.9rem, 5vw, 2.5rem); overflow-wrap: anywhere; }
-.cena-painel-cabecalho > p:last-child { max-width: 610px; margin: 10px 0 0; color: #c8bcbc; }
-
-.cena-conteudo label {
-  display: block;
-  margin: 22px 0 8px;
-  color: #eadcbf;
-  font-size: .9rem;
-  font-weight: bold;
-}
-.cena-conteudo input, .cena-conteudo textarea {
-  display: block;
-  width: 100%;
-  padding: 13px 15px;
-  border: 1px solid #62504b;
-  border-radius: 6px;
-  color: #f5eee5;
-  background: #171419;
-  font: inherit;
-}
-.cena-conteudo textarea { min-height: 150px; resize: vertical; }
-.cena-conteudo input::placeholder, .cena-conteudo textarea::placeholder { color: #a69896; opacity: 1; }
-.cena-conteudo input:focus-visible, .cena-conteudo textarea:focus-visible,
-.cena-conteudo button:focus-visible, .cena-conteudo a:focus-visible,
-.cena-conteudo summary:focus-visible {
-  outline: 2px solid #f1d58a;
-  outline-offset: 3px;
-}
-.cena-conteudo input:focus-visible, .cena-conteudo textarea:focus-visible { border-color: #dfc06c; }
-
-.cena-conteudo button {
-  min-height: 44px;
-  padding: 10px 16px;
-  border: 1px solid #806b53;
-  border-radius: 6px;
-  color: #eadfcf;
-  background: #282126;
-  font: inherit;
-  font-size: .9rem;
-  cursor: pointer;
-}
-.cena-conteudo button:hover:not(:disabled) { border-color: #e3c781; background: #382b30; }
-.cena-conteudo button:disabled { opacity: .48; cursor: not-allowed; }
-.cena-conteudo .cena-botao-principal {
-  border-color: #d8b869;
-  color: #21160e;
-  background: linear-gradient(135deg, #edd695, #c99e4c);
-  font-weight: bold;
-}
-.cena-conteudo .cena-botao-principal:hover:not(:disabled) { background: #f2d995; }
-.cena-botoes-conexao, .acoes-cena { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
-.cena-form-rodape { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 24px; }
-.cena-form-rodape p { margin: 0; color: #bfb3b4; font-size: .85rem; }
-
-.cena-turno-atual {
-  margin-top: 24px;
-  padding: 18px 20px;
-  border: 1px solid rgba(225, 190, 107, .37);
-  border-left: 3px solid #dabc73;
-  border-radius: 6px;
-  background: linear-gradient(100deg, rgba(122, 76, 43, .23), rgba(61, 38, 43, .14));
-}
-.cena-turno-atual p:last-child { margin: 4px 0 0; color: #fff1c8; font-size: 1.25rem; overflow-wrap: anywhere; }
-.cena-subtitulo { margin: 28px 0 12px; color: #eadcbf; font-size: .95rem; }
-#ordem-cena { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; counter-reset: participante; }
-#ordem-cena li {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-  padding: 11px 14px;
-  border: 1px solid rgba(218, 183, 105, .13);
-  border-radius: 6px;
-  color: #d4cbca;
-  background: rgba(8, 8, 12, .25);
-  overflow-wrap: anywhere;
-  counter-increment: participante;
-}
-#ordem-cena li::before {
+.pagina-cena { box-sizing: border-box; margin: 0; min-height: 100vh; color: #f5efdf; background: #0c0d19; font: 16px/1.5 Georgia, serif; }
+.pagina-cena * { box-sizing: border-box; }
+[hidden] { display: none !important; }
+.cena-conteudo { width: min(1440px, 100% - 32px); margin: auto; padding: 24px 0 60px; }
+.cena-voltar { color: #e6cc8b; }
+.cena-cabecalho { text-align: center; padding: 24px 0; }
+.cena-cabecalho h1 { margin: 0; font-size: clamp(2rem, 5vw, 3.8rem); font-weight: normal; }
+.cena-cabecalho p { margin: 4px; color: #c9c4c7; }
+.cena-etiqueta { color: #e2c481 !important; text-transform: uppercase; letter-spacing: .15em; font-size: .75rem; }
+.cena-painel { padding: clamp(18px, 4vw, 30px); border: 1px solid #867343; border-radius: 10px; background: linear-gradient(145deg, #1d203b, #101426); box-shadow: inset 0 0 0 3px #ffffff0d, 0 16px 40px #0006; }
+.cena-painel h2, .cena-painel h3 { margin: 0 0 10px; color: #f9dfa2; }
+.cena-painel p { color: #c9c9d6; }
+.cena-painel label { display: block; margin: 14px 0 5px; font-size: .9rem; color: #e4d8b8; }
+.cena-painel select, .cena-painel input { display: block; width: 100%; padding: 10px; border: 1px solid #8e825f; border-radius: 5px; background: #0d1021; color: white; font: inherit; }
+button { padding: 10px 14px; border: 1px solid #9e8957; border-radius: 5px; background: #252a4c; color: #fff3d4; font: inherit; cursor: pointer; }
+button:hover:not(:disabled) { background: #3a416e; }
+button:disabled { opacity: .5; cursor: not-allowed; }
+button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible { outline: 3px solid #f6db85; outline-offset: 3px; }
+.principal { background: #dbc07d; color: #21180c; font-weight: bold; }
+.principal:hover:not(:disabled) { background: #f3dfaa; }
+#adicionar, #iniciar, #encerrar { margin-top: 16px; }
+#preparados { padding-left: 26px; }
+#preparados li { padding: 5px; }
+#preparados button { padding: 4px 9px; margin-left: 8px; }
+.arena {
   display: grid;
-  flex: 0 0 28px;
-  height: 28px;
-  border: 1px solid #665348;
-  border-radius: 50%;
-  color: #cbb276;
-  font-size: .78rem;
-  place-items: center;
-  content: counter(participante);
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 275px);
+  grid-template-areas: "cabecalho cabecalho" "campo comandos" "status status";
+  min-height: 630px;
+  border: 1px solid #96aeb9;
+  border-radius: 8px 8px 0 0;
+  background: linear-gradient(135deg, #414263, #111528);
+  background-size: cover;
+  background-position: center;
+  box-shadow: 0 18px 50px #0009;
+  overflow: hidden;
 }
-#ordem-cena li[aria-current="true"] { border-color: #b9985e; color: #ffe6aa; background: rgba(146, 104, 49, .15); font-weight: bold; }
-#ordem-cena li[aria-current="true"]::before { border-color: #dabc73; color: #ffe6aa; }
-.acoes-cena { margin-top: 22px; }
-.cena-compartilhar { margin-top: 28px; padding-top: 2px; border-top: 1px solid rgba(218, 183, 105, .2); }
-.cena-compartilhar a { display: inline-block; margin-top: 12px; font-size: .9rem; }
-.cena-nota { margin: 24px 0 0; }
-#status-cena, #status-token-cena { overflow-wrap: anywhere; white-space: pre-wrap; }
-#status-cena:not(:empty) { padding: 12px 16px; border-left: 3px solid #dabc73; color: #efe0ba; background: #292128; }
-
-@media (max-width: 540px) {
-  .cena-conteudo { width: min(100% - 28px, 800px); padding-top: 20px; }
-  .cena-cabecalho { padding: 40px 0 28px; }
-  .cena-form-rodape { align-items: stretch; flex-direction: column; }
-  .acoes-cena > button { flex: 1 1 140px; }
+.arena-cabecalho {
+  grid-area: cabecalho;
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 16px;
+  min-width: 0;
+  padding: 14px 18px;
+  background: linear-gradient(180deg, #07111ceb, #07111c7a, transparent);
+  color: #f9e9c4;
+}
+.arena-iniciativa { min-width: 0; flex: 1; }
+.arena-vez { display: grid; text-align: right; text-shadow: 0 2px 4px #000; }
+.arena-vez span { color: #e6cd98; font-size: .8rem; }
+.arena-vez strong { overflow-wrap: anywhere; }
+#ordem {
+  display: flex;
+  gap: 8px;
+  max-width: 100%;
+  margin: 8px 0 0;
+  padding: 0 0 8px;
+  overflow-x: auto;
+  list-style: none;
+}
+#ordem li { display: grid; flex: 0 0 64px; justify-items: center; gap: 3px; color: #e3e7e9; font-size: .7rem; text-align: center; overflow-wrap: anywhere; }
+#ordem li[aria-current="true"] { color: #ffe3a2; font-weight: bold; }
+.iniciativa-icone { display: grid; width: 40px; height: 40px; border: 1px solid #9faab5; border-radius: 8px; background: #152337; overflow: hidden; place-items: center; font-size: 1rem; }
+.iniciativa-icone img { width: 100%; height: 100%; object-fit: cover; }
+#ordem li[aria-current="true"] .iniciativa-icone { border: 2px solid #f4d781; box-shadow: 0 0 12px #f4d7819c; }
+.equipes { grid-area: campo; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: end; min-width: 0; padding: 20px; }
+.equipes section { min-width: 0; }
+.equipes h2 { margin: 0 0 8px; font-size: .75rem; letter-spacing: .16em; text-transform: uppercase; text-shadow: 1px 2px 4px #000; }
+.combatentes { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; max-height: 370px; overflow-y: auto; }
+.equipes section:last-child .combatentes { justify-content: flex-end; }
+.equipes section:last-child h2 { text-align: right; }
+.combatente { display: grid; justify-items: center; gap: 4px; width: clamp(95px, 11vw, 150px); min-width: 0; text-align: center; font-size: .8rem; overflow-wrap: anywhere; text-shadow: 0 2px 5px #000, 0 1px 2px #000; }
+.combatente-figura { display: grid; width: 100%; height: clamp(120px, 18vw, 220px); color: #ead4a6; font-size: 3rem; place-items: center; filter: drop-shadow(0 7px 5px #000b); }
+.combatente-figura img { width: 100%; height: 100%; object-fit: contain; object-position: center bottom; }
+.combatente strong { max-width: 100%; padding: 3px 8px; border-radius: 3px; background: #0c1626bb; }
+.combatente-atual .combatente-figura { filter: drop-shadow(0 0 8px #f7dd82) drop-shadow(0 6px 5px #000); }
+.combatente-atual strong { color: #ffe19a; outline: 1px solid #e8ca80; }
+.comandos { grid-area: comandos; align-self: start; margin: 4px 14px 20px 0; padding: 16px; border-color: #99b7c8; border-radius: 5px; background: linear-gradient(145deg, #163352ed, #0b182ded); box-shadow: inset 0 0 0 2px #ffffff12, 0 8px 22px #0008; }
+.comandos h2 { font-size: 1.25rem; }
+.comandos p { margin: 4px 0; font-size: .78rem; }
+.comandos label { margin-top: 9px; }
+.comandos select, .comandos input { padding: 7px 9px; font-size: .9rem; }
+.comandos .botoes button { flex: 1 1 100%; }
+.painel-status { grid-area: status; min-width: 0; padding: 12px 16px 16px; background: linear-gradient(0deg, #070e19f5, #0b1828d9); }
+#status-combatentes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.status-combatente { display: grid; flex: 1 1 140px; min-width: 0; gap: 3px; padding: 8px 10px; border: 1px solid #89a0ac; background: #17283bdd; font-size: .78rem; }
+.status-combatente strong { overflow-wrap: anywhere; }
+.status-combatente span { color: #a9e3ca; }
+.status-combatente progress { width: 100%; height: 7px; accent-color: #77d7a2; }
+.status-atual { border-color: #f2d889; }
+.registro-batalha { border-radius: 0 0 8px 8px; }
+.registro-batalha summary { color: #f3deb1; cursor: pointer; }
+.registro-batalha h3 { margin-top: 18px; }
+.botoes { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+#historico { max-height: 200px; padding-left: 24px; overflow-y: auto; overflow-wrap: anywhere; }
+#status-cena:not(:empty) { padding: 12px; border-left: 3px solid #f5d477; background: #25253a; overflow-wrap: anywhere; }
+@media (max-width: 720px) {
+  .arena { grid-template-columns: minmax(0, 1fr); grid-template-areas: "cabecalho" "campo" "status" "comandos"; min-height: 0; }
+  .arena-cabecalho { flex-direction: column; }
+  .arena-iniciativa { width: 100%; }
+  .arena-vez { text-align: left; }
+  .equipes { min-height: 260px; gap: 8px; padding: 12px; }
+  .combatente { width: 92px; }
+  .combatente-figura { height: 125px; }
+  .comandos { margin: 0 12px 12px; }
+  .comandos .botoes button { flex: 1 1 140px; }
 }
