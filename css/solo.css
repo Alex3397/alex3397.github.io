@@ -1,0 +1,30 @@
+.pagina-solo { box-sizing: border-box; margin: 0; min-height: 100vh; color: #f5efdf; background: #0c0d19; font: 16px/1.5 Georgia, serif; }
+.pagina-solo * { box-sizing: border-box; }
+.solo-conteudo { width: min(1200px, 100% - 32px); margin: auto; padding: 24px 0 60px; }
+.solo-voltar, .solo-cabecalho a { color: #e6cc8b; }
+.solo-cabecalho { text-align: center; padding: 24px 0; }
+.solo-cabecalho h1 { margin: 0; font-size: clamp(2rem, 5vw, 3.6rem); font-weight: normal; }
+.solo-cabecalho p { margin: 4px; color: #c9c4c7; }
+.solo-etiqueta { color: #e2c481 !important; text-transform: uppercase; letter-spacing: .15em; font-size: .75rem; }
+.solo-grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
+.solo-largo { grid-column: 1 / -1; }
+.solo-painel { padding: clamp(16px, 3vw, 26px); border: 1px solid #867343; border-radius: 10px; background: linear-gradient(145deg, #1d203b, #101426); }
+.solo-painel h2, .solo-painel h3 { margin: 0 0 10px; color: #f9dfa2; }
+.solo-painel p { color: #c9c9d6; }
+.solo-painel label { display: block; margin: 12px 0 5px; font-size: .9rem; color: #e4d8b8; }
+.solo-painel select, .solo-painel input:not([type="file"]) { display: block; width: 100%; padding: 10px; border: 1px solid #8e825f; border-radius: 5px; background: #0d1021; color: white; font: inherit; }
+.pagina-solo button { padding: 10px 14px; margin: 10px 8px 0 0; border: 1px solid #9e8957; border-radius: 5px; background: #252a4c; color: #fff3d4; font: inherit; cursor: pointer; }
+.pagina-solo button:hover { background: #3a416e; }
+.pagina-solo button:focus-visible, .pagina-solo a:focus-visible, .pagina-solo select:focus-visible, .pagina-solo input:focus-visible { outline: 3px solid #f6db85; outline-offset: 3px; }
+.pagina-solo .principal { background: #dbc07d; color: #21180c; font-weight: bold; }
+.pagina-solo .principal:hover { background: #f3dfaa; }
+.solo-linha { display: flex; flex-wrap: wrap; align-items: center; }
+.solo-resultado { min-height: 1.5em; font-size: 1.15rem; color: #fff3d4 !important; }
+.solo-diario { max-height: 340px; overflow-y: auto; padding: 10px 10px 10px 32px; border: 1px solid #3c4166; border-radius: 6px; background: #0d1021; }
+.solo-diario li { padding: 3px 0; }
+.solo-arquivo { display: inline-block !important; margin: 10px 8px 0 0 !important; padding: 10px 14px; border: 1px solid #9e8957; border-radius: 5px; cursor: pointer; }
+.solo-arquivo input { max-width: 180px; }
+.solo-rastreadores { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; }
+.solo-rastreadores ul { padding-left: 20px; }
+.solo-rastreadores li button { margin: 0; padding: 0 7px; }
+#status-solo { min-height: 1.5em; text-align: center; color: #f6db85; }

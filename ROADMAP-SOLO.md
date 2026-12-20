@@ -12,10 +12,10 @@ Objetivo: poder jogar o sistema sozinho, com a Lore principal como pano de fundo
 - [ ] Playtest com uma aventura curta de 3 a 5 cenas e ajuste dos números do oráculo.
 
 ## Fase 2 – Ferramentas no site
-- [ ] Página `rpg/solo.html`, reaproveitando `dado.html` e a ficha.
-- [ ] Botões do oráculo e rolagem nas tabelas, com histórico.
-- [ ] Diário de sessão salvo no navegador, exportável em JSON ou Markdown.
-- [ ] Rastreadores: fios da trama, NPCs, locais e Fator de Caos.
+- [x] Página `rpg/solo.html` (primeira versão); falta integrar a ficha e o dado 3D de `dado.html`.
+- [x] Botões do oráculo e rolagem nas tabelas, com histórico.
+- [x] Diário de sessão salvo no navegador, exportável e importável em JSON ou Markdown.
+- [x] Rastreadores: fios da trama, NPCs, locais e Fator de Caos.
 
 ## Fase 3 – Combate e exploração solo
 - [ ] Combate sem mestre: tabela de comportamento das criaturas no bestiário.
@@ -63,7 +63,7 @@ Meta: uma sessão completa, do início ao fim, sem papel nem ferramentas externa
 - [ ] Playtest de uma campanha completa só pelo site.
 
 ## Fase 6 – Polimento
-- [ ] Testes em `scripts/*.test.js` para o oráculo e as tabelas.
+- [x] Testes em `scripts/solo.test.js` para o oráculo, o caos, as tabelas e o diário.
 - [ ] Documentação no `README.md` e aventuras de exemplo.
 - [ ] Balanceamento a partir dos playtests.
 

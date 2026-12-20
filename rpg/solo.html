@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Modo solo</title>
+  <link rel="icon" type="image/svg+xml" href="../favicons/rpg/favicon.svg">
+  <link rel="stylesheet" href="../css/solo.css?v=1">
+</head>
+<body class="pagina-solo">
+  <main class="solo-conteudo">
+    <a class="solo-voltar" href="menu-ficha.html">← Voltar ao menu</a>
+    <header class="solo-cabecalho">
+      <p class="solo-etiqueta">Jogue sem mestre · Offline</p>
+      <h1>Modo solo</h1>
+      <p>Faça perguntas ao oráculo, role tabelas e registre a história. Veja o <a href="../GUIA-SOLO.md">guia</a>.</p>
+    </header>
+    <p id="status-solo" role="status" aria-live="polite"></p>
+    <div class="solo-grade">
+      <section class="solo-painel" aria-labelledby="t-aventura">
+        <h2 id="t-aventura">Aventura</h2>
+        <label for="titulo">Título</label>
+        <input id="titulo" maxlength="120">
+        <label for="objetivo">Objetivo (uma frase)</label>
+        <input id="objetivo" maxlength="240">
+        <p class="solo-linha">Cena <strong id="cena">1</strong> · Fator de Caos <strong id="caos">5</strong></p>
+        <button id="testar-caos" type="button">Testar caos da nova cena</button>
+        <div class="solo-linha">
+          <button id="controle-sim" type="button">Fim de cena: mantive o controle</button>
+          <button id="controle-nao" type="button">Fim de cena: perdi o controle</button>
+        </div>
+      </section>
+
+      <section class="solo-painel" aria-labelledby="t-oraculo">
+        <h2 id="t-oraculo">Oráculo</h2>
+        <label for="chance">Chance de “sim”</label>
+        <select id="chance"></select>
+        <label for="pergunta">Pergunta (opcional)</label>
+        <input id="pergunta" maxlength="200">
+        <button id="perguntar" class="principal" type="button">Perguntar</button>
+        <p id="resposta-oraculo" class="solo-resultado" aria-live="polite"></p>
+      </section>
+
+      <section class="solo-painel" aria-labelledby="t-tabelas">
+        <h2 id="t-tabelas">Tabelas</h2>
+        <label for="tabela">Tabela</label>
+        <select id="tabela"></select>
+        <p id="uso-tabela"></p>
+        <button id="rolar-tabela" class="principal" type="button">Rolar</button>
+        <p id="resultado-tabela" class="solo-resultado" aria-live="polite"></p>
+      </section>
+
+      <section class="solo-painel" aria-labelledby="t-teste">
+        <h2 id="t-teste">Teste rápido</h2>
+        <label for="lados">Dado</label>
+        <select id="lados"><option>4</option><option>6</option><option>8</option><option>10</option><option>12</option><option selected>20</option></select>
+        <label for="quantidade">Quantidade</label>
+        <input id="quantidade" type="number" min="1" max="20" value="1">
+        <button id="rolar-dados" type="button">Rolar dados</button>
+        <p id="resultado-dados" class="solo-resultado" aria-live="polite"></p>
+      </section>
+
+      <section class="solo-painel solo-largo" aria-labelledby="t-diario">
+        <h2 id="t-diario">Diário</h2>
+        <label for="nota">Nova anotação</label>
+        <input id="nota" maxlength="500">
+        <button id="anotar" type="button">Anotar</button>
+        <ol id="diario" class="solo-diario" aria-label="Diário"></ol>
+        <div class="solo-linha">
+          <button id="exportar-md" type="button">Exportar Markdown</button>
+          <button id="exportar-json" type="button">Exportar JSON</button>
+          <label class="solo-arquivo">Importar JSON <input id="importar" type="file" accept="application/json,.json"></label>
+          <button id="nova" type="button">Nova aventura</button>
+        </div>
+      </section>
+
+      <section class="solo-painel solo-largo" aria-labelledby="t-rastreadores">
+        <h2 id="t-rastreadores">Rastreadores</h2>
+        <div class="solo-rastreadores" id="rastreadores"></div>
+      </section>
+    </div>
+  </main>
+  <script src="../scripts/solo.js?v=1"></script>
+  <script src="../scripts/interface-solo.js?v=1"></script>
+</body>
+</html>
