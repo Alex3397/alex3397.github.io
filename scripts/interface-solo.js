@@ -351,7 +351,17 @@
     } catch { return null; }
   };
   const painelDowntime = interfaceDowntime.criar({ raiz: $("dt-raiz"), aviso, baixar, obterSolo: () => estado, atualizarSolo: (novo) => atualizar(novo), ajustarRecurso: solo.ajustarRecurso,
-    testar: testarDowntime, passarHoras: (h) => painelMundo?.passarHoras(h), registrar: (texto) => atualizar(solo.registrar(estado, "descanso", texto)) });
+    testar: testarDowntime, passarHoras: (h) => painelMundo?.passarHoras(h), mundo: () => painelMundo,
+    eventoDia: (dia) => downtimeSolo.eventoDoDia(estado, dia),
+    combate: async (ev) => { encontroAtual = await gerarEncontroDowntime(); $("combate-iniciar").click(); }, registrar: (texto) => atualizar(solo.registrar(estado, "descanso", texto)) });
+
+  // Ataques durante o downtime abrem um combate com um encontro do nível do personagem.
+  async function gerarEncontroDowntime() {
+    const encontro = geradoresSolo.gerar("encontro", tabelas, { semente: Math.floor(Math.random() * 2 ** 32), nivel: estado.personagem.nivel, chefe: false, paranormais: rituaisLiberados(),
+      bestiario: await carregarExterno("bestiario", "bestiario/criaturas.json"), catalogo: await carregarExterno("catalogo", "solo/loot-catalogo.json") });
+    window.soloGuardarCriaturasGeradas?.(encontro);
+    return encontro;
+  }
 
   // Antes de o MONISTA-1 se criar não existem rituais; sem mundo criado, nada é bloqueado.
   const rituaisLiberados = () => !painelMundo || painelMundo.rituaisLiberados();
@@ -584,7 +594,6 @@
     $("local").value = estado.local || "";
     $("locais-conhecidos").replaceChildren(...estado.locais.map((l) => new Option(l)));
     for (const tipo of Object.keys(solo.descansos)) $(`descanso-${tipo}`).disabled = !p;
-    $("downtime-iniciar").disabled = !p;
     $("subir-nivel").disabled = !p;
     const horas = estado.horas || 0;
     $("tempo-jogo").textContent = `Tempo de jogo: ${Math.floor(horas / 24)} dia(s) e ${horas % 24} h`;
@@ -1024,33 +1033,6 @@
       } catch (erro) { aviso(erro.message); }
     });
 
-    // Downtime jogável: um dia por clique; ataques abrem um combate com um encontro do nível do personagem.
-    let downtime = null;
-    const desenharDowntime = () => {
-      const p = estado.personagem;
-      $("downtime-iniciar").disabled = !p;
-      $("downtime-dia").disabled = !p || !downtime || downtime.dia >= downtime.total;
-      $("downtime-estado").textContent = downtime ? `Dia ${downtime.dia} de ${downtime.total}.` : "";
-    };
-    $("downtime-iniciar").addEventListener("click", () => {
-      try { downtime = downtimeSolo.iniciar($("downtime-dias").value); desenharDowntime(); aviso("Downtime iniciado."); } catch (erro) { aviso(erro.message); }
-    });
-    $("downtime-dia").addEventListener("click", async () => {
-      try {
-        const r = downtimeSolo.jogarDia(estado, downtime);
-        downtime = r.downtime;
-        atualizar(r.estado);
-        painelMundo?.passarHoras(24);
-        desenharDowntime();
-        aviso(`Dia ${r.evento.dia}: ${r.evento.texto}${r.fim ? " Fim do downtime." : ""}`);
-        if (downtimeSolo.ehAtaque(r.evento)) {
-          encontroAtual = geradoresSolo.gerar("encontro", tabelas, { semente: Math.floor(Math.random() * 2 ** 32), nivel: estado.personagem.nivel, chefe: false, paranormais: rituaisLiberados(),
-            bestiario: await carregarExterno("bestiario", "bestiario/criaturas.json"), catalogo: await carregarExterno("catalogo", "solo/loot-catalogo.json") });
-          window.soloGuardarCriaturasGeradas?.(encontroAtual);
-          $("combate-iniciar").click();
-        }
-      } catch (erro) { aviso(erro.message); }
-    });
     $("cenario").addEventListener("change", () => {
       const nome = $("cenario").value;
       const novo = solo.definirCenario(estado, nome);

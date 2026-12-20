@@ -5,7 +5,12 @@ const downtimeDados = (() => {
   const chaveAcoes = "downtime-acoes-local";
   const chaveEstado = (id) => `downtime-estado-${id}`;
   const idSeguro = (id) => String(id || "sem-ficha").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "sem-ficha";
-  const endereco = (caminho) => `https://api.github.com/repos/Alex3397/alex3397.github.io/contents/rpg/${caminho}`;
+  const chaveRamo = "downtime-ramo";
+  // Sem ramo definido o GitHub usa o ramo padrão; o ramo guardado em localStorage permite salvar em outro (testes, revisão).
+  const endereco = (caminho) => {
+    const ramo = localStorage.getItem(chaveRamo);
+    return `https://api.github.com/repos/Alex3397/alex3397.github.io/contents/rpg/${caminho}${ramo ? `?ref=${encodeURIComponent(ramo)}` : ""}`;
+  };
 
   const lerJson = async (url) => {
     const r = await fetch(url);
@@ -45,7 +50,7 @@ const downtimeDados = (() => {
     const atual = await fetch(endereco(caminho), { headers: cabecalho });
     if (atual.ok) sha = (await atual.json()).sha;
     else if (atual.status !== 404) throw new Error(`GitHub respondeu ${atual.status}.`);
-    const r = await fetch(endereco(caminho), { method: "PUT", headers: cabecalho, body: JSON.stringify({ message: mensagem, content: paraBase64(`${JSON.stringify(objeto, null, 2)}\n`), sha }) });
+    const r = await fetch(endereco(caminho), { method: "PUT", headers: cabecalho, body: JSON.stringify({ message: mensagem, content: paraBase64(`${JSON.stringify(objeto, null, 2)}\n`), sha, ...(localStorage.getItem(chaveRamo) ? { branch: localStorage.getItem(chaveRamo) } : {}) }) });
     if (!r.ok) throw new Error(`Não foi possível salvar: GitHub respondeu ${r.status}.`);
   }
 

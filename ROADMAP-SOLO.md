@@ -243,4 +243,6 @@ Ver `Lore/README.md`.
 - Criaturas paranormais: o campo `paranormal` (caixa na edição da ficha de criatura, `bestiario.js` valida) é lido pelo modo solo; antes do MONISTA-1 os geradores de encontro/criatura ignoram criaturas paranormais. Os robôs gigantes (níveis 4 e 8) foram removidos do bestiário, que hoje só tem criaturas paranormais; o gerador de criaturas também cria criaturas comuns (fera, réptil, ave, inseto, saqueador), usadas nos encontros antes do evento; falta cadastrá-las no bestiário se quiser fichas fixas.
 
 - [x] Downtime com catálogo JSON, ações livres, NPCs recrutados, interações, missões, projetos por etapas e complicações (painel em `solo.html`).
-- [ ] Unificar o antigo "Downtime jogável" dia a dia com o novo sistema e mover o painel na tela única de jogo.
+- [x] Downtime unificado: o painel antigo dia a dia saiu; cada dia que passa faz teste de caos (oportunidade vira missão, ataque abre combate).
+- [x] Downtime ligado ao mundo vivo: recrutar NPCs do mundo (somem se morrem), colher rumores reais, sonhar, apoiar/sabotar facções e rituais bloqueados antes do MONISTA-1.
+- [ ] Mover o painel de downtime na tela única de jogo.

@@ -185,3 +185,5 @@ Painel "Downtime" em `solo.html`, por personagem, com estoque de recursos separa
 - `rpg/downtime/estado/<id>.json`: estado do personagem (também salvo no navegador; aba Dados exporta, importa e salva no repositório).
 
 Ações livres podem ser criadas na hora e salvas no catálogo. Projetos longos têm etapas, pausa e retomada; NPCs podem executar tarefas em paralelo ou ajudar. Toda rolagem usa atributo + perícia da ficha. Quando a tela única de jogo for criada, o painel será movido de lugar.
+
+Integração com o mundo: cada dia que fecha no downtime faz um teste de caos (oportunidade vira missão no quadro; ataque ao personagem ou ao local abre combate) e avança o relógio do mundo. Na aba NPCs dá para recrutar pessoas do mundo vivo (se morrerem lá, ficam ausentes). As ações "Colher rumores", "Dormir e sonhar" e "Apoiar/Sabotar facção" usam o mundo (a facção é a escolhida no painel do mundo). "Estudar e preparar um ritual" exige que o MONISTA-1 já tenha se criado (`exige.ritual` no JSON). Para salvar em outro ramo do GitHub, defina `downtime-ramo` no localStorage.

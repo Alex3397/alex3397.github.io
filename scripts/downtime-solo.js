@@ -51,9 +51,21 @@ const downtimeSolo = (() => {
     };
   }
 
+  // Teste de caos de um dia de downtime que passou (sem descanso): tranquilo, oportunidade ou ataque.
+  function eventoDoDia(estado, dia, rng = Math.random) {
+    const teste = soloMod.testarCaos(estado.caos, rng);
+    let evento;
+    if (teste.tipo === "interrompida") {
+      const local = rng() < 0.5;
+      evento = { tipo: local ? "ataque-local" : "ataque-personagem", texto: escolher(local ? ataquesLocal : ataquesPersonagem, rng) };
+    } else if (teste.tipo === "alterada") evento = { tipo: "oportunidade", texto: escolher(oportunidades, rng) };
+    else evento = { tipo: "tranquilo", texto: "Dia tranquilo." };
+    return { ...evento, dia, teste: `d10 ${teste.d10} contra Fator ${estado.caos}` };
+  }
+
   const ehAtaque = (evento) => evento.tipo === "ataque-personagem" || evento.tipo === "ataque-local";
 
-  return { maxDias, iniciar, jogarDia, ehAtaque };
+  return { maxDias, iniciar, jogarDia, eventoDoDia, ehAtaque };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = downtimeSolo;

@@ -50,17 +50,41 @@ const interfaceDowntime = (() => {
       ganchos.atualizarSolo(novo);
     };
 
-    const contexto = () => ({ config: catalogo.config, eventos: catalogo.eventos, rng: Math.random, complicacoes,
+    const painel = () => ganchos.mundo?.() || null;
+    const obterMundo = () => painel()?.obterMundo() || null;
+    const mundoCtx = () => {
+      const g = painel();
+      if (!g) return undefined;
+      return {
+        rumor: () => { const t = g.rumor(); return t ? `Rumor colhido: ${t}` : "Ninguém tem nada novo a contar."; },
+        sonhar: () => g.sonhar(),
+        faccao: (efeito) => g.agirFaccao(efeito.acao)
+      };
+    };
+    const contexto = () => ({ config: catalogo.config, eventos: catalogo.eventos, rng: Math.random, complicacoes, mundo: mundoCtx(),
       testar: (teste, tarefa) => ganchos.testar(teste, teste.dificuldade || catalogo.config.complexidades[tarefa.complexidade].dificuldade) });
 
     // Avança o relógio e leva o resultado para o diário do solo e para o relógio do mundo.
     const passar = (minutos) => executa(() => {
+      const dia = (e) => Math.floor(e.relogioMin / sis.minutosDia);
       const r = sis.avancar(estado, minutos, contexto());
-      guardar(r.estado);
+      const textos = r.ocorrencias.map((o) => o.texto);
+      let novo = r.estado;
+      let ataque = null;
+      // Cada dia que fecha faz um teste de caos: pode trazer uma oportunidade (vira missão) ou um ataque (abre combate).
+      for (let d = dia(estado) + 1; ganchos.eventoDia && d <= dia(novo) && d - dia(estado) <= 30; d += 1) {
+        const ev = ganchos.eventoDia(d);
+        textos.push(`Dia ${d}: ${ev.texto}`);
+        if (ev.tipo === "oportunidade") novo = sis.criarMissao(novo, { titulo: ev.texto.replace(/\.$/, "").slice(0, 80), objetivo: ev.texto, complexidade: "simples", prazoDias: 5 }, catalogo.config);
+        else if (ev.tipo.startsWith("ataque")) ataque = ataque || ev;
+      }
+      novo = sis.sincronizarMundo(novo, obterMundo());
+      guardar(novo);
       ganchos.passarHoras(minutos / 60);
       aplicarEfeitos(r);
-      if (r.ocorrencias.length) ganchos.registrar(r.ocorrencias.map((o) => o.texto).join(" "));
-      aviso(r.ocorrencias.length ? r.ocorrencias.map((o) => o.texto).join(" ") : `Passaram ${sis.formatarTempo(minutos)}.`);
+      if (textos.length) ganchos.registrar(textos.join(" "));
+      aviso(textos.length ? textos.join(" ") : `Passaram ${sis.formatarTempo(minutos)}.`);
+      if (ataque) ganchos.combate(ataque);
     });
 
     const rotuloExecutor = (id) => (id === "jogador" ? "Você" : (estado.npcs.find((n) => n.id === id)?.nome || id));
@@ -126,7 +150,7 @@ const interfaceDowntime = (() => {
       const auxiliares = el("select", { id: "dt-auxiliares", multiple: true, size: 3 }, opcoes(estado.npcs.filter((n) => n.status === "disponivel").map((n) => [n.id, `${n.nome} (ajuda)`])));
       const iniciar = (acao, custoPago) => executa(() => {
         const aux = [...auxiliares.selectedOptions].map((o) => o.value).filter((id) => id !== executor.value);
-        guardar(sis.iniciarTarefa(estado, acao, { executor: executor.value, auxiliares: aux, custoPago }, catalogo.config));
+        guardar(sis.iniciarTarefa(estado, acao, { executor: executor.value, auxiliares: aux, custoPago, rituaisLiberados: painel()?.rituaisLiberados() ?? true }, catalogo.config));
         aviso(`Iniciada: ${acao.nome}. Use "Passar tempo" no Resumo.`);
       });
       const lista = catalogo.acoes.filter((a) => (!filtros.categoria || a.categoria === filtros.categoria) && (!filtros.tempo || faixaTempo(a) === filtros.tempo));
@@ -167,6 +191,19 @@ const interfaceDowntime = (() => {
           el("label", {}, f.salvar, " Salvar no catálogo"), botao("Iniciar ação livre", iniciarLivre, { id: "dt-iniciar-livre", class: "principal" })));
     }
 
+    // NPCs do mundo vivo que ainda não estão no grupo podem ser recrutados.
+    function desenharRecrutaDoMundo() {
+      const mundo = obterMundo();
+      const candidatos = (mundo?.npcs || []).filter((n) => n.vivo && n.papel !== "Criança" && !estado.npcs.some((x) => x.mundoId === n.id));
+      if (!candidatos.length) return null;
+      const escolha = el("select", { id: "dt-mundo-npc" }, opcoes(candidatos.map((n) => [n.id, `${n.nome} (${n.papel})`])));
+      return el("div", {}, el("h3", { textContent: "Recrutar alguém do mundo" }),
+        el("div", { class: "solo-linha" }, escolha, botao("Recrutar do mundo", () => executa(() => {
+          const n = candidatos.find((x) => x.id === escolha.value);
+          guardar(sis.recrutarNpc(estado, { nome: n.nome, funcao: n.papel, mundoId: n.id, lealdade: 3 }));
+        }), { id: "dt-mundo-recrutar" })));
+    }
+
     // NPCs
     function desenharNpcs() {
       const tipo = el("select", { id: "dt-tipo-interacao" }, opcoes(catalogo.config.interacoes.map((i) => [i.id, `${i.nome} (${sis.formatarTempo(sis.minutos(i.tempo, catalogo.config.unidades))})`])));
@@ -188,6 +225,7 @@ const interfaceDowntime = (() => {
           })),
           botao("Remover", () => executa(() => guardar(sis.removerNpc(estado, n.id))))))),
         estado.npcs.length ? null : el("p", { textContent: "Nenhum NPC recrutado." }),
+        desenharRecrutaDoMundo(),
         el("h3", { textContent: "Adicionar NPC" }),
         el("div", { class: "dt-form" }, f.nome, f.funcao, f.esp, el("label", { textContent: "Ração por dia" }), f.racao,
           botao("Adicionar NPC", () => executa(() => {
@@ -265,7 +303,7 @@ const interfaceDowntime = (() => {
       if (!chave) { estado = null; raiz.replaceChildren(el("p", { textContent: "Escolha uma ficha para usar o downtime." })); return; }
       try {
         catalogo = catalogo || await dados.carregarCatalogo();
-        estado = await dados.carregarEstado(chave, catalogo.config, sis);
+        estado = sis.sincronizarMundo(await dados.carregarEstado(chave, catalogo.config, sis), obterMundo());
         desenhar();
       } catch (erro) { raiz.replaceChildren(el("p", { textContent: `Downtime indisponível: ${erro.message}` })); }
     }

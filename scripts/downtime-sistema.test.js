@@ -140,3 +140,23 @@ test("ação livre não salva pode ser iniciada", () => {
   const e = d.iniciarTarefa(d.novoEstado(config), acao, {}, config);
   assert.equal(e.tarefas.length, 1);
 });
+
+test("ritual bloqueado antes do MONISTA-1 e efeitos do mundo", () => {
+  const acoes = ler("acoes").acoes;
+  const ritual = acoes.find((a) => a.id === "estudar-ritual");
+  const e = d.novoEstado("x", config);
+  assert.throws(() => d.iniciarTarefa(e, ritual, { rituaisLiberados: false }, config), /MONISTA-1/);
+  assert.ok(d.iniciarTarefa(d.ajustarEstoque(e, "materiais", 1), ritual, { rituaisLiberados: true }, config).tarefas.length);
+  const rumor = acoes.find((a) => a.id === "colher-rumores");
+  let n = d.iniciarTarefa(e, rumor, {}, config);
+  const r = d.avancar(n, 60 * 24, { config, eventos, rng: () => 0.9, complicacoes: false, testar: () => ({ sucesso: true, texto: "ok" }), mundo: { rumor: () => "Rumor colhido: algo se move." } });
+  assert.ok(r.ocorrencias.some((o) => /Rumor colhido/.test(o.texto)));
+});
+
+test("NPC recrutado do mundo some quando morre no mundo", () => {
+  let e = d.recrutarNpc(d.novoEstado("x", config), { nome: "Ana", funcao: "Médica", mundoId: "n1" });
+  e = d.sincronizarMundo(e, { npcs: [{ id: "n1", vivo: true }] });
+  assert.equal(e.npcs[0].status, "disponivel");
+  e = d.sincronizarMundo(e, { npcs: [{ id: "n1", vivo: false }] });
+  assert.equal(e.npcs[0].status, "ausente");
+});

@@ -71,15 +71,30 @@ const interfaceMundoSolo = (() => {
       } catch (erro) { aviso(`Não foi possível avançar o mundo: ${erro.message}`); }
     }
 
+    // Devolve o texto do sonho e já grava as visões no diário.
+    function sonhar() {
+      const sonho = mundoSolo.sonhar(mundo, { tabelas });
+      registrar([{ tipo: "sonho", texto: `Sonho do dia ${sonho.dia}: ${sonho.camada} Símbolo: ${sonho.simbolo} Guardião: ${sonho.guardiao}` }, ...sonho.visoes.map((v) => ({ tipo: "sonho", texto: v.texto }))]);
+      return "Você sonhou; as visões estão no diário.";
+    }
     $("mundo-sonhar").addEventListener("click", () => {
-      try {
-        const sonho = mundoSolo.sonhar(mundo, { tabelas });
-        const linhas = [{ tipo: "sonho", texto: `Sonho do dia ${sonho.dia}: ${sonho.camada} Símbolo: ${sonho.simbolo} Guardião: ${sonho.guardiao}` },
-          ...sonho.visoes.map((v) => ({ tipo: "sonho", texto: v.texto }))];
-        registrar(linhas);
-        aviso("Você sonhou; as visões estão no diário.");
-      } catch (erro) { aviso(`Não foi possível sonhar: ${erro.message}`); }
+      try { aviso(sonhar()); } catch (erro) { aviso(`Não foi possível sonhar: ${erro.message}`); }
     });
+
+    function agirFaccao(acao) {
+      mundo = mundoSolo.agirFaccao(mundo, $("mundo-faccao").value, acao);
+      guardar();
+      desenhar();
+      const texto = mundo.historico.at(-1).texto;
+      registrar([{ tipo: "nota", texto }]);
+      return texto;
+    }
+
+    // Um acontecimento recente do mundo, para os rumores colhidos no downtime.
+    function rumor(rng = Math.random) {
+      const lista = (mundo?.historico || []).slice(-10);
+      return lista.length ? lista[Math.floor(rng() * lista.length)].texto : "";
+    }
 
     for (const [id, acao] of [["mundo-impedir", "impedir"], ["mundo-apoiar", "apoiar"]]) {
       $(id).addEventListener("click", () => {
@@ -139,7 +154,7 @@ const interfaceMundoSolo = (() => {
       } catch (erro) { aviso(erro.message); }
     });
     desenhar();
-    return { passarHoras, rituaisLiberados: () => mundoSolo.rituaisLiberados(mundo) };
+    return { passarHoras, sonhar, agirFaccao, rumor, rituaisLiberados: () => mundoSolo.rituaisLiberados(mundo), obterMundo: () => mundo };
   }
 
   return { ligar };

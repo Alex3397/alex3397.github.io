@@ -90,7 +90,7 @@ const downtimeSistema = (() => {
     const npc = { id: novoId("npc", e.npcs), nome, funcao: String(perfil.funcao || "Ajudante"), especialidades: [...(perfil.especialidades || [])].map(semAcento),
       status: statusNpc.includes(perfil.status) ? perfil.status : "disponivel", lealdade: Math.max(0, Math.min(10, inteiro(perfil.lealdade ?? 3))),
       manutencao: { racao: inteiro(perfil.manutencao?.racao ?? 1), periodo: perfil.manutencao?.periodo === "semanas" ? "semanas" : "dias" },
-      ocupadoCom: null, ficha: perfil.ficha || null, historico: [] };
+      ocupadoCom: null, ficha: perfil.ficha || null, ...(perfil.mundoId ? { mundoId: String(perfil.mundoId) } : {}), historico: [] };
     return registrar({ ...e, npcs: [...e.npcs, npc] }, `${npc.nome} (${npc.funcao}) se juntou ao grupo.`);
   }
   function editarNpc(e, id, campos) {
@@ -110,6 +110,19 @@ const downtimeSistema = (() => {
     return n && delta ? editarNpc(e, id, { lealdade: n.lealdade + delta }) : e;
   };
   const livre = (n) => n.status === "disponivel";
+
+  // NPCs recrutados que vieram do mundo vivo somem do grupo quando morrem lá.
+  function sincronizarMundo(e, mundo) {
+    let n = e;
+    for (const npc of e.npcs.filter((x) => x.mundoId && x.status !== "ausente")) {
+      const vivo = mundo?.npcs?.find((x) => x.id === npc.mundoId);
+      if (!vivo || vivo.vivo) continue;
+      n = { ...n, tarefas: n.tarefas.map((t) => (t.status === "andamento" && (t.executor === npc.id || t.auxiliares.includes(npc.id)) ? { ...t, status: "cancelada" } : t)) };
+      n = editarNpc(n, npc.id, { status: "ausente", ocupadoCom: null });
+      n = registrar(n, `${npc.nome} morreu no mundo e não volta mais.`);
+    }
+    return n;
+  }
 
   // Tarefas
   function acaoLivre(dados, config) {
@@ -153,8 +166,9 @@ const downtimeSistema = (() => {
     return Math.max(1, Math.round(base * (1 - reducao)));
   }
 
-  function iniciarTarefa(e, acao, { executor = "jogador", auxiliares = [], missao = null, custoPago = false } = {}, config) {
+  function iniciarTarefa(e, acao, { executor = "jogador", auxiliares = [], missao = null, custoPago = false, rituaisLiberados = true } = {}, config) {
     validarAcao(acao, config);
+    if (acao.exige?.ritual && !rituaisLiberados) throw new Error("Ainda não há rituais: eles só respondem depois que o MONISTA-1 se cria.");
     if (executor !== "jogador") {
       const n = npcPorId(e, executor);
       if (!n) throw new Error("NPC não encontrado.");
@@ -268,6 +282,8 @@ const downtimeSistema = (() => {
         n = recrutarNpc(n, { ...t.efeito.perfil, nome: `${nome}`, lealdade: 3 });
         textos.push(`${nome} aceitou se juntar ao grupo.`);
       }
+      const mundo = t.efeito?.tipo && ctx.mundo?.[t.efeito.tipo];
+      if (mundo) { const texto = mundo(t.efeito); if (texto) textos.push(texto); }
       n = trocarTarefa(n, t.id, { status: "concluida", minutosGastos: t.minutosTotais, etapa: t.etapas });
     } else {
       n = trocarTarefa(n, t.id, { status: "falhou" });
@@ -476,7 +492,7 @@ const downtimeSistema = (() => {
   }
 
   return { minutosDia, statusNpc, minutos, formatarTempo, formatarCusto, novoEstado, validarEstado, validarAcao, ajustarEstoque, definirEstoque, faltas, pagar,
-    recrutarNpc, editarNpc, removerNpc, acaoLivre, salvarNoCatalogo, duracao, iniciarTarefa, pausarTarefa, retomarTarefa, cancelarTarefa, avancar, proximaConclusao,
+    recrutarNpc, editarNpc, removerNpc, sincronizarMundo, acaoLivre, salvarNoCatalogo, duracao, iniciarTarefa, pausarTarefa, retomarTarefa, cancelarTarefa, avancar, proximaConclusao,
     interagir, criarMissao, aceitarMissao, delegarMissao, pausarMissao, retomarMissao, recusarMissao, concluirMissao, rolarComplicacao, exigenciaAtendida, registrar };
 })();
 

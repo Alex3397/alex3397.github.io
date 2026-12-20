@@ -250,7 +250,8 @@
         "pericia": "intuicao"
       },
       "efeito": {
-        "texto": "Rende um gancho de história."
+        "tipo": "rumor",
+        "texto": "Rende um rumor real do mundo."
       },
       "origem": "catalogo",
       "risco": {
@@ -394,6 +395,82 @@
         "chance": 0.3,
         "evento": "ataque"
       }
+    },
+    {
+      "id": "dormir-e-sonhar",
+      "nome": "Dormir e sonhar",
+      "categoria": "descanso",
+      "complexidade": "simples",
+      "teste": {
+        "atributo": "mente",
+        "pericia": "intuicao"
+      },
+      "efeito": {
+        "tipo": "sonhar",
+        "texto": "As visões do dia vão para o diário."
+      },
+      "custo": {},
+      "origem": "catalogo"
+    },
+    {
+      "id": "apoiar-faccao",
+      "nome": "Apoiar a facção escolhida no painel do mundo",
+      "categoria": "interacoes",
+      "complexidade": "intermediaria",
+      "custo": {
+        "racao": 2
+      },
+      "teste": {
+        "atributo": "emocao",
+        "pericia": "carisma"
+      },
+      "efeito": {
+        "tipo": "faccao",
+        "acao": "ajudar",
+        "texto": "Sobe a reputação com a facção."
+      },
+      "origem": "catalogo"
+    },
+    {
+      "id": "sabotar-faccao",
+      "nome": "Sabotar a facção escolhida no painel do mundo",
+      "categoria": "interacoes",
+      "complexidade": "intermediaria",
+      "teste": {
+        "atributo": "mente",
+        "pericia": "furtividade"
+      },
+      "efeito": {
+        "tipo": "faccao",
+        "acao": "prejudicar",
+        "texto": "Cai a reputação com a facção."
+      },
+      "risco": {
+        "chance": 0.4,
+        "evento": "social"
+      },
+      "custo": {},
+      "origem": "catalogo"
+    },
+    {
+      "id": "estudar-ritual",
+      "nome": "Estudar e preparar um ritual",
+      "categoria": "estudo",
+      "complexidade": "complexa",
+      "custo": {
+        "materiais": 1
+      },
+      "teste": {
+        "atributo": "mente",
+        "pericia": "bruxaria"
+      },
+      "exige": {
+        "ritual": true
+      },
+      "efeito": {
+        "texto": "Prepara o personagem para um ritual (só depois do MONISTA-1)."
+      },
+      "origem": "catalogo"
     }
   ]
 }
