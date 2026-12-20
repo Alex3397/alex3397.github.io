@@ -175,3 +175,23 @@ test("cartas de Assimilação da ficha entram no personagem e ajustam a Vida má
   assert.doesNotThrow(() => solo.validar(e));
   assert.deepEqual(solo.resumoPersonagem("f", { ...dados, assimilacoes: undefined }).assimilacoes, { cartas: [] });
 });
+
+test("o que o solo altera volta para a ficha sem perder os outros campos", () => {
+  const dados = { schemaVersion: 1, retrato: "x.png", identificacao: { nome: "A", nivel: 1 },
+    recursos: { "vida-maxima": "100", "vida-atual": "100", "determinacao-maxima": "40", "determinacao-atual": "40", defesa: "5" },
+    habilidades: [{ custo: "0", ativa: false, detalhes: { nome: "Pele", persistente: true } }, { custo: "1", detalhes: { nome: "Golpe" } }],
+    assimilacoes: { cartas: [] } };
+  let e = solo.definirPersonagem(solo.novoEstado(), solo.resumoPersonagem("f", dados));
+  e = solo.ajustarRecurso(solo.ajustarRecurso(e, "vida", 30), "determinacao", 2);
+  e = solo.definirAssimilacoes(e, { cartas: [{ id: "vigorosa", niveis: [1] }] });
+  e = solo.alternarAtivo(e, "Pele");
+  const ficha = solo.aplicarNaFicha(dados, e);
+  assert.deepEqual(ficha.recursos, { "vida-maxima": "140", "vida-atual": "70", "determinacao-maxima": "40", "determinacao-atual": "2", defesa: "5" });
+  assert.deepEqual(ficha.assimilacoes, { cartas: [{ id: "vigorosa", niveis: [1] }] });
+  assert.equal(ficha.habilidades[0].ativa, true);
+  assert.equal("ativa" in ficha.habilidades[1], false);
+  assert.equal(ficha.retrato, "x.png");
+  assert.equal(dados.recursos["vida-atual"], "100");
+  assert.deepEqual(solo.ativosDaFicha(ficha), ["Pele"]);
+  assert.deepEqual(solo.ativosDaFicha(dados), []);
+});

@@ -151,6 +151,28 @@ const solo = (() => {
     return comPersonagem(estado, { assimilacoes: assimilacoes.cartasDe(novas), vidaMaxima, vida });
   }
 
+  const ativosDaFicha = (dados) => (Array.isArray(dados?.habilidades) ? dados.habilidades : [])
+    .filter((h) => h?.ativa === true && h.detalhes?.persistente === true && typeof h.detalhes.nome === "string").map((h) => h.detalhes.nome);
+
+  // Devolve uma cópia da ficha com o que o solo alterou (recursos, cartas de Assimilação e habilidades persistentes ativas); o resto fica intacto.
+  function aplicarNaFicha(dados, estado) {
+    const p = exigirPersonagem(estado);
+    const ficha = JSON.parse(JSON.stringify(dados));
+    const mesmoTipo = (antigo, valor) => (typeof antigo === "number" ? valor : String(valor));
+    const recursos = { ...(ficha.recursos || {}) };
+    for (const [chave, valor] of [["vida-atual", p.vida], ["vida-maxima", p.vidaMaxima], ["determinacao-atual", p.determinacao]]) {
+      recursos[chave] = mesmoTipo(recursos[chave], valor);
+    }
+    ficha.recursos = recursos;
+    ficha.assimilacoes = assimilacoes.cartasDe(p.assimilacoes || assimilacoes.vazio());
+    if (Array.isArray(ficha.habilidades)) {
+      const ativos = estado.ativos || [];
+      ficha.habilidades = ficha.habilidades.map((h) => (h?.detalhes?.persistente === true
+        ? { ...h, ativa: ativos.includes(h.detalhes.nome) } : h));
+    }
+    return ficha;
+  }
+
   function exigirPersonagem(estado) {
     validar(estado);
     if (!estado.personagem) throw new Error("Escolha um personagem.");
@@ -226,7 +248,7 @@ const solo = (() => {
     return linhas.join("\n");
   }
 
-  return { chave, resumoPersonagem, definirPersonagem, receberDano, receberCura, gastarDeterminacao, alternarAtivo, usarItem, ajustarRecurso, definirAssimilacoes, textoTeste, chances, oraculo, testarCaos, rolarTabela, novoEstado, validar, registrar,
+  return { chave, resumoPersonagem, definirPersonagem, receberDano, receberCura, gastarDeterminacao, alternarAtivo, usarItem, ajustarRecurso, definirAssimilacoes, aplicarNaFicha, ativosDaFicha, textoTeste, chances, oraculo, testarCaos, rolarTabela, novoEstado, validar, registrar,
     adicionarItem, removerItem, encerrarCena, paraMarkdown };
 })();
 

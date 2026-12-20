@@ -22,6 +22,52 @@
   function salvar() {
     try { localStorage.setItem(solo.chave, JSON.stringify(estado)); }
     catch { aviso("Não foi possível salvar neste navegador."); }
+    agendarGravacaoFicha();
+  }
+
+  let temporizadorFicha = null;
+  let gravacaoFicha = Promise.resolve();
+
+  function agendarGravacaoFicha() {
+    clearTimeout(temporizadorFicha);
+    temporizadorFicha = setTimeout(() => { gravacaoFicha = gravacaoFicha.then(gravarFicha); }, 400);
+  }
+
+  // Grava o que mudou no solo na ficha, pelo mesmo armazenamento da ficha jogável; fichas do repositório viram cópia local (`remoto:`).
+  async function gravarFicha() {
+    const fonte = fontes.get(estado.personagem?.fonte);
+    if (!fonte || typeof armazenamentoFichas === "undefined") return;
+    const instantaneo = estado;
+    try {
+      const repositorio = fonte.id.startsWith("snapshot:");
+      let id = fonte.id.slice(fonte.id.indexOf(":") + 1);
+      let base = fonte.dados;
+      if (repositorio) {
+        const arquivo = id.split("/").pop();
+        const npc = id.startsWith("rpg/npcs/");
+        id = `remoto:${npc ? "npc:" : ""}${arquivo}`;
+        base = (await armazenamentoFichas.ler(id)) || { ...fonte.dados, origemRepositorio: { pasta: npc ? "NPCs" : "Personagens", arquivo } };
+      } else {
+        base = (await armazenamentoFichas.ler(id)) || fonte.dados;
+      }
+      const novo = solo.aplicarNaFicha(base, instantaneo);
+      if (JSON.stringify(novo) === JSON.stringify(base) && repositorio) return;
+      await armazenamentoFichas.salvar(id, novo, true);
+      fonte.dados = novo;
+      if (repositorio) {
+        fontes.delete(fonte.id);
+        fontes.set(`local:${id}`, { ...fonte, id: `local:${id}` });
+        estado = { ...estado, personagem: { ...estado.personagem, fonte: `local:${id}` } };
+        fonteAssimilacao = `local:${id}`;
+        try { localStorage.setItem(solo.chave, JSON.stringify(estado)); } catch { /* o aviso já foi dado ao salvar */ }
+        desenharSeletorFichas();
+        aviso("Ficha gravada como cópia local; o arquivo do repositório não muda.");
+      } else {
+        aviso("Ficha gravada.");
+      }
+    } catch (erro) {
+      aviso(`Não foi possível gravar a ficha: ${erro.message}`);
+    }
   }
 
   function atualizar(novo) {
@@ -33,6 +79,14 @@
   function adicionarFonte(id, dados, tipo) {
     const nome = dados?.identificacao?.nome;
     if (typeof nome === "string" && nome.trim() && !fontes.has(id)) fontes.set(id, { id, nome, dados, tipo });
+  }
+
+  function desenharSeletorFichas() {
+    const atual = estado.personagem?.fonte || "";
+    $("ficha").replaceChildren(new Option("Nenhum (sem ficha)", ""), ...[...fontes.values()]
+      .sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"))
+      .map((f) => new Option(`${f.nome} · ${f.tipo}`, f.id, false, f.id === atual)));
+    if (atual && !fontes.has(atual)) $("ficha").append(new Option(`${estado.personagem.nome} (ficha indisponível)`, atual, false, true));
   }
 
   async function carregarFichas() {
@@ -59,11 +113,7 @@
     } catch (erro) {
       aviso(`Não foi possível ler todas as fichas: ${erro.message}`);
     }
-    const atual = estado.personagem?.fonte || "";
-    $("ficha").replaceChildren(new Option("Nenhum (sem ficha)", ""), ...[...fontes.values()]
-      .sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"))
-      .map((f) => new Option(`${f.nome} · ${f.tipo}`, f.id, false, f.id === atual)));
-    if (atual && !fontes.has(atual)) $("ficha").append(new Option(`${estado.personagem.nome} (ficha indisponível)`, atual, false, true));
+    desenharSeletorFichas();
     desenharPericias();
     desenhar();
     desenharAcoes();
@@ -402,7 +452,7 @@
       const fonte = fontes.get(e.target.value);
       if (e.target.value && !fonte) return;
       fonteAssimilacao = null;
-      atualizar({ ...solo.definirPersonagem(estado, fonte ? solo.resumoPersonagem(fonte.id, fonte.dados) : null), ativos: [], usados: {} });
+      atualizar({ ...solo.definirPersonagem(estado, fonte ? solo.resumoPersonagem(fonte.id, fonte.dados) : null), ativos: solo.ativosDaFicha(fonte?.dados), usados: {} });
       desenharPericias();
       desenharAcoes();
     });
