@@ -1,0 +1,66 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const equipamentoSolo = require("./equipamento-solo.js");
+const solo = require("./solo.js");
+const simulacao = require("./simulacao-combate.js");
+
+const ler = (pasta, prefixo) => {
+  const dir = path.join(__dirname, "..", "rpg", pasta);
+  return JSON.parse(fs.readFileSync(path.join(dir, fs.readdirSync(dir).find((a) => a.startsWith(prefixo))), "utf8"));
+};
+
+test("armadura soma a redução de dano das peças equipadas e das habilidades persistentes ativas", () => {
+  const dados = ler("personagens", "ficha-brock");
+  const resumo = equipamentoSolo.armadura(dados);
+  assert.equal(resumo.protecao, true);
+  assert.equal(resumo.defesa, resumo.pecas.reduce((s, p) => s + p.reducaoDano, 0) + (resumo.colete?.reducaoDano || 0));
+  const poder = equipamentoSolo.persistentes(dados).find((p) => p.bonusArmadura > 0);
+  assert.ok(poder);
+  assert.equal(equipamentoSolo.armadura(dados, [poder.nome]).defesa, resumo.defesa + poder.bonusArmadura);
+});
+
+test("sem proteção equipada a defesa vem do valor da ficha", () => {
+  const dados = { equipamentos: { armaduras: [], armadurasEquipadas: { cabeca: null, tronco: null, pernas: null } }, recursos: { defesa: "12" } };
+  assert.equal(equipamentoSolo.armadura(dados).defesa, 12);
+});
+
+test("ações agrupam armas, rituais, habilidades e ataques e leem o custo em PD", () => {
+  const dados = ler("npcs", "ficha-k-len");
+  const acoes = equipamentoSolo.acoes({ id: "x", nome: "K", dados, tipo: "NPC" });
+  const grupos = new Set(acoes.map((a) => a.grupo));
+  assert.ok(grupos.has("Armas") && grupos.has("Ataques"));
+  assert.equal(equipamentoSolo.custoPD({ custo: "12 PD" }), 12);
+  assert.equal(equipamentoSolo.custoPD({}), 0);
+  const arma = acoes.find((a) => a.grupo === "Armas");
+  const resolucao = simulacao.resolver({ id: "x", nome: "K", dados, tipo: "NPC" }, arma, () => 0.5);
+  assert.ok(resolucao.efeitos.some((e) => e.tipo === "dano"));
+});
+
+test("mochila, colete e bolsos listam itens e descontam os usados", () => {
+  const dados = ler("npcs", "ficha-k-len");
+  const lista = equipamentoSolo.containers(dados);
+  const mochila = lista.find((c) => c.id === "mochila");
+  assert.ok(mochila.itens.length > 0);
+  const componentes = mochila.itens.find((i) => i.total > 1);
+  const restante = equipamentoSolo.containers(dados, { [componentes.chave]: 2 }).find((c) => c.id === "mochila")
+    .itens.find((i) => i.chave === componentes.chave);
+  assert.equal(restante.quantidade, componentes.total - 2);
+});
+
+test("estado: dano reduzido pela armadura, cura limitada, PD e itens", () => {
+  const dados = ler("personagens", "ficha-brock");
+  let e = solo.definirPersonagem(solo.novoEstado(), solo.resumoPersonagem("l:1", dados));
+  const antes = e.personagem.vida;
+  const dano = solo.receberDano(e, 30, 20);
+  assert.equal(dano.efetivo, 10);
+  assert.equal(dano.estado.personagem.vida, antes - 10);
+  assert.equal(solo.receberDano(e, 5, 20).efetivo, 0);
+  assert.equal(solo.receberCura(dano.estado, 999).estado.personagem.vida, e.personagem.vidaMaxima);
+  assert.throws(() => solo.gastarDeterminacao(e, e.personagem.determinacao + 1));
+  assert.equal(solo.gastarDeterminacao(e, 2).personagem.determinacao, e.personagem.determinacao - 2);
+  assert.deepEqual(solo.alternarAtivo(solo.alternarAtivo(e, "A"), "A").ativos, []);
+  assert.throws(() => solo.usarItem(solo.usarItem(e, "m:i", 1), "m:i", 1));
+  assert.throws(() => solo.receberDano(solo.novoEstado(), 1));
+});

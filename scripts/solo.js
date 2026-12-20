@@ -67,6 +67,10 @@ const solo = (() => {
     if (!estado || estado.versao !== 1 || !Number.isSafeInteger(estado.caos) || estado.caos < 1 || estado.caos > 9
       || !Number.isSafeInteger(estado.cena) || estado.cena < 1
       || !personagemValido(estado.personagem)
+      || (estado.ativos !== undefined && (!Array.isArray(estado.ativos) || estado.ativos.length > maxLista
+        || estado.ativos.some((n) => typeof n !== "string")))
+      || (estado.usados !== undefined && (!estado.usados || typeof estado.usados !== "object" || Array.isArray(estado.usados)
+        || Object.values(estado.usados).some((n) => !Number.isSafeInteger(n) || n < 0)))
       || typeof estado.titulo !== "string" || typeof estado.objetivo !== "string"
       || !Array.isArray(estado.entradas) || estado.entradas.length > maxEntradas
       || estado.entradas.some((e) => !e || typeof e.tipo !== "string" || typeof e.texto !== "string"
@@ -134,6 +138,47 @@ const solo = (() => {
     return { ...estado, personagem: { ...estado.personagem, [recurso]: Math.min(maximo, inteiroNaoNegativo(valor)) } };
   }
 
+  function exigirPersonagem(estado) {
+    validar(estado);
+    if (!estado.personagem) throw new Error("Escolha um personagem.");
+    return estado.personagem;
+  }
+
+  const comPersonagem = (estado, mudancas) => ({ ...estado, personagem: { ...estado.personagem, ...mudancas } });
+
+  // A armadura reduz o dano recebido; o resultado nunca fica negativo.
+  function receberDano(estado, dano, reducao = 0) {
+    const p = exigirPersonagem(estado);
+    const efetivo = Math.max(0, inteiroNaoNegativo(dano) - inteiroNaoNegativo(reducao));
+    return { estado: comPersonagem(estado, { vida: Math.max(0, p.vida - efetivo) }), efetivo };
+  }
+
+  function receberCura(estado, cura) {
+    const p = exigirPersonagem(estado);
+    const total = inteiroNaoNegativo(cura);
+    return { estado: comPersonagem(estado, { vida: Math.min(p.vidaMaxima, p.vida + total) }), efetivo: Math.min(total, p.vidaMaxima - p.vida) };
+  }
+
+  function gastarDeterminacao(estado, custo) {
+    const p = exigirPersonagem(estado);
+    const valor = inteiroNaoNegativo(custo);
+    if (valor > p.determinacao) throw new Error(`Determinação insuficiente: ${p.determinacao} PD para um custo de ${valor}.`);
+    return comPersonagem(estado, { determinacao: p.determinacao - valor });
+  }
+
+  function alternarAtivo(estado, nome) {
+    validar(estado);
+    const ativos = estado.ativos || [];
+    return { ...estado, ativos: ativos.includes(nome) ? ativos.filter((n) => n !== nome) : [...ativos, nome].slice(-maxLista) };
+  }
+
+  function usarItem(estado, nome, disponivel) {
+    validar(estado);
+    const usados = estado.usados || {};
+    if ((usados[nome] || 0) >= disponivel) throw new Error("Não há mais unidades deste item.");
+    return { ...estado, usados: { ...usados, [nome]: (usados[nome] || 0) + 1 } };
+  }
+
   function textoTeste(resolucao, rotulo, dificuldade) {
     const t = resolucao.teste;
     const dados = resolucao.dados.map((d) => `d${d.lados}:${d.valor}${d.critico ? "*" : ""}`).join(" ");
@@ -143,7 +188,7 @@ const solo = (() => {
     return `${base} contra DT ${dificuldade}: ${t.total >= dificuldade ? "sucesso" : "falha"}`;
   }
 
-  const rotulos = { oraculo: "Oráculo", tabela: "Tabela", teste: "Teste", caos: "Caos", nota: "Nota", fim: "Fim de cena" };
+  const rotulos = { oraculo: "Oráculo", tabela: "Tabela", teste: "Teste", caos: "Caos", nota: "Nota", fim: "Fim de cena", acao: "Ação", cura: "Cura", dano: "Dano", item: "Item" };
 
   function paraMarkdown(estado) {
     validar(estado);
@@ -168,7 +213,7 @@ const solo = (() => {
     return linhas.join("\n");
   }
 
-  return { chave, resumoPersonagem, definirPersonagem, ajustarRecurso, textoTeste, chances, oraculo, testarCaos, rolarTabela, novoEstado, validar, registrar,
+  return { chave, resumoPersonagem, definirPersonagem, receberDano, receberCura, gastarDeterminacao, alternarAtivo, usarItem, ajustarRecurso, textoTeste, chances, oraculo, testarCaos, rolarTabela, novoEstado, validar, registrar,
     adicionarItem, removerItem, encerrarCena, paraMarkdown };
 })();
 

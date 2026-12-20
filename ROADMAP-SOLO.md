@@ -51,7 +51,10 @@ Geradores combinam tabelas para criar conteúdo pronto; cada um deve ter versão
 Meta: uma sessão completa, do início ao fim, sem papel nem ferramentas externas.
 - [ ] Fluxo de início: escolher personagem (ficha jogável), cenário e objetivo, e começar a campanha solo.
 - [ ] Tela de jogo única: cena atual, oráculo, rolagem de testes da ficha, combate e diário na mesma página.
-- [x] Testes integrados: rolar perícias e atributos do personagem com as regras de críticos, sem digitar resultados (ataques e habilidades ainda por integrar).
+- [x] Testes integrados: rolar perícias e atributos do personagem com as regras de críticos, sem digitar resultados 
+- [x] Ataques, armas, rituais e habilidades da ficha usáveis na página, com custo em PD, dano e cura.
+- [x] Armaduras, defesa (RD), mochila, colete e bolsos: dano reduzido pela armadura, habilidades persistentes ativas e uso de itens.
+- [ ] Bônus de armadura das habilidades com a progressão de classe e penalidades de peso/volume recalculadas no solo.
 - [ ] Combate solo embutido: criaturas agem sozinhas pela tabela de comportamento; PV e turnos atualizados na tela.
 - [ ] Sistema de cenas: sorteio de caos, cena alterada ou interrompida e fim de cena com ajuste do Fator de Caos.
 - [ ] Gatilhos de Assimilação por estresse, com sorteio e aplicação da carta na ficha.

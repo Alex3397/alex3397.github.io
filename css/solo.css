@@ -31,3 +31,8 @@
 .solo-nota { font-size: .85rem; }
 .solo-painel input[type="number"] { width: 100%; }
 #resumo-personagem { min-height: 1.5em; }
+.solo-marca { display: flex !important; align-items: center; gap: 6px; }
+.solo-marca input { width: auto !important; display: inline-block !important; }
+#persistentes { margin: 10px 0; border: 1px solid #3c4166; border-radius: 6px; }
+#inventario ul, #pecas-armadura { padding-left: 20px; }
+#inventario button { margin: 0 0 0 6px; padding: 0 8px; }

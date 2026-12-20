@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Modo solo</title>
   <link rel="icon" type="image/svg+xml" href="../favicons/rpg/favicon.svg">
-  <link rel="stylesheet" href="../css/solo.css?v=2">
+  <link rel="stylesheet" href="../css/solo.css?v=3">
 </head>
 <body class="pagina-solo">
   <main class="solo-conteudo">
@@ -76,6 +76,32 @@
         <p id="resultado-teste" class="solo-resultado" aria-live="polite"></p>
       </section>
 
+      <section class="solo-painel" aria-labelledby="t-acao">
+        <h2 id="t-acao">Ataques, armas e poderes</h2>
+        <label for="acao">Ação</label>
+        <select id="acao" disabled></select>
+        <p id="descricao-acao"></p>
+        <label class="solo-marca"><input id="gastar-pd" type="checkbox" checked> Gastar PD ao usar</label>
+        <button id="usar-acao" class="principal" type="button" disabled>Usar</button>
+        <p id="resultado-acao" class="solo-resultado" aria-live="polite"></p>
+        <button id="aplicar-cura" type="button" hidden>Aplicar cura em mim</button>
+      </section>
+
+      <section class="solo-painel" aria-labelledby="t-defesa">
+        <h2 id="t-defesa">Defesa e armadura</h2>
+        <p id="resumo-defesa">Escolha um personagem.</p>
+        <ul id="pecas-armadura"></ul>
+        <fieldset id="persistentes" hidden><legend>Habilidades persistentes ativas</legend></fieldset>
+        <label for="dano-recebido">Dano recebido</label>
+        <input id="dano-recebido" type="number" min="0" max="9999">
+        <button id="receber-dano" type="button" disabled>Receber dano (armadura reduz)</button>
+      </section>
+
+      <section class="solo-painel" aria-labelledby="t-inventario">
+        <h2 id="t-inventario">Mochila, colete e bolsos</h2>
+        <div id="inventario"><p>Escolha um personagem.</p></div>
+      </section>
+
       <section class="solo-painel" aria-labelledby="t-teste">
         <h2 id="t-teste">Dados avulsos</h2>
         <label for="lados">Dado</label>
@@ -111,7 +137,8 @@
   <script src="../scripts/equipamentos-ficha.js?v=34"></script>
   <script src="../scripts/progressao-classes.js?v=20"></script>
   <script src="../scripts/simulacao-combate.js?v=1"></script>
-  <script src="../scripts/solo.js?v=2"></script>
-  <script src="../scripts/interface-solo.js?v=2"></script>
+  <script src="../scripts/solo.js?v=3"></script>
+  <script src="../scripts/equipamento-solo.js?v=1"></script>
+  <script src="../scripts/interface-solo.js?v=3"></script>
 </body>
 </html>

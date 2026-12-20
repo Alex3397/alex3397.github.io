@@ -64,6 +64,8 @@
       .map((f) => new Option(`${f.nome} · ${f.tipo}`, f.id, false, f.id === atual)));
     if (atual && !fontes.has(atual)) $("ficha").append(new Option(`${estado.personagem.nome} (ficha indisponível)`, atual, false, true));
     desenharPericias();
+    desenhar();
+    desenharAcoes();
   }
 
   function desenharPericias() {
@@ -76,7 +78,100 @@
     select.disabled = $("testar").disabled = !fonte;
   }
 
+  let acoes = [];
+  const fonteAtual = () => fontes.get(estado.personagem?.fonte);
+
+  function desenharAcoes() {
+    const fonte = fonteAtual();
+    acoes = fonte ? equipamentoSolo.acoes(fonte) : [];
+    const select = $("acao");
+    const anterior = select.value;
+    const grupos = [...new Set(acoes.map((a) => a.grupo))].map((nome) => {
+      const og = document.createElement("optgroup");
+      og.label = nome;
+      acoes.forEach((a, i) => { if (a.grupo === nome) og.append(new Option(`${a.nome}${a.custoPD ? ` (${a.custoPD} PD)` : ""}`, String(i))); });
+      return og;
+    });
+    select.replaceChildren(...grupos);
+    if (anterior && acoes[Number(anterior)]) select.value = anterior;
+    select.disabled = $("usar-acao").disabled = !acoes.length;
+    mostrarAcao();
+  }
+
+  function mostrarAcao() {
+    const a = acoes[Number($("acao").value)];
+    $("descricao-acao").textContent = a ? [a.pericia && `Perícia: ${a.pericia}`, a.atributo && `Atributo: ${a.atributo}`,
+      a.dano && `Dano: ${a.dano}${a.bonusDano ? ` +${a.bonusDano}` : ""}`, a.cura && `Cura: ${a.cura}`, a.descricao].filter(Boolean).join(" · ") : "";
+  }
+
+  function desenharDefesa() {
+    const fonte = fonteAtual();
+    const lista = $("pecas-armadura");
+    const persistentes = $("persistentes");
+    $("receber-dano").disabled = !estado.personagem;
+    if (!fonte) {
+      $("resumo-defesa").textContent = "Escolha um personagem.";
+      lista.replaceChildren();
+      persistentes.hidden = true;
+      return;
+    }
+    const a = equipamentoSolo.armadura(fonte.dados, estado.ativos || []);
+    $("resumo-defesa").textContent = `Defesa ${a.defesa}${a.bonusAtivo ? ` (base ${a.defesaBase} + ${a.bonusAtivo} de habilidades)` : ""} · redução de dano ${a.defesa}`;
+    lista.replaceChildren(...[...a.pecas, ...(a.colete ? [{ slot: "Colete", ...a.colete }] : [])].map((p) => {
+      const li = document.createElement("li");
+      li.textContent = `${p.slot}: ${p.nome} (RD ${p.reducaoDano})`;
+      return li;
+    }));
+    if (!a.pecas.length && !a.colete) lista.append(Object.assign(document.createElement("li"), { textContent: "Sem armadura equipada." }));
+    const poderes = equipamentoSolo.persistentes(fonte.dados);
+    persistentes.hidden = !poderes.length;
+    persistentes.replaceChildren(persistentes.firstElementChild || document.createElement("legend"), ...poderes.map((p) => {
+      const rotulo = document.createElement("label");
+      rotulo.className = "solo-marca";
+      const caixa = document.createElement("input");
+      caixa.type = "checkbox";
+      caixa.checked = (estado.ativos || []).includes(p.nome);
+      caixa.addEventListener("change", () => atualizar(solo.alternarAtivo(estado, p.nome)));
+      rotulo.append(caixa, ` ${p.nome}${p.bonusArmadura ? ` (+${p.bonusArmadura} de armadura)` : ""}`);
+      return rotulo;
+    }));
+  }
+
+  function desenharInventario() {
+    const fonte = fonteAtual();
+    const area = $("inventario");
+    if (!fonte) return area.replaceChildren(Object.assign(document.createElement("p"), { textContent: "Escolha um personagem." }));
+    area.replaceChildren(...equipamentoSolo.containers(fonte.dados, estado.usados || {}).map((c) => {
+      const bloco = document.createElement("div");
+      const titulo = document.createElement("h3");
+      titulo.textContent = `${c.rotulo}: ${c.nome}${c.equipado ? "" : " (não equipado)"}`;
+      const ul = document.createElement("ul");
+      if (!c.itens.length) ul.append(Object.assign(document.createElement("li"), { textContent: "Vazio." }));
+      for (const item of c.itens) {
+        const li = document.createElement("li");
+        li.append(`${item.nome} ×${item.quantidade}`);
+        if (c.equipado && item.tipo === "item" && item.quantidade > 0) {
+          const usar = document.createElement("button");
+          usar.type = "button";
+          usar.textContent = "Usar";
+          usar.setAttribute("aria-label", `Usar ${item.nome}`);
+          usar.addEventListener("click", () => {
+            try {
+              atualizar(solo.registrar(solo.usarItem(estado, item.chave, item.total), "item", `Usou ${item.nome}${item.descricao ? `: ${item.descricao}` : ""}`));
+            } catch (erro) { aviso(erro.message); }
+          });
+          li.append(" ", usar);
+        }
+        ul.append(li);
+      }
+      bloco.append(titulo, ul);
+      return bloco;
+    }));
+  }
+
   function desenhar() {
+    desenharDefesa();
+    desenharInventario();
     const p = estado.personagem;
     $("resumo-personagem").textContent = p ? `${p.nome} · nível ${p.nivel}` : "Nenhum personagem escolhido.";
     $("recursos").hidden = !p;
@@ -166,12 +261,54 @@
     $("ficha").addEventListener("change", (e) => {
       const fonte = fontes.get(e.target.value);
       if (e.target.value && !fonte) return;
-      atualizar(solo.definirPersonagem(estado, fonte ? solo.resumoPersonagem(fonte.id, fonte.dados) : null));
+      atualizar({ ...solo.definirPersonagem(estado, fonte ? solo.resumoPersonagem(fonte.id, fonte.dados) : null), ativos: [], usados: {} });
       desenharPericias();
+      desenharAcoes();
     });
     for (const recurso of ["vida", "determinacao"]) {
       $(recurso).addEventListener("change", (e) => atualizar(solo.ajustarRecurso(estado, recurso, e.target.value)));
     }
+    $("acao").addEventListener("change", mostrarAcao);
+    let curaPendente = 0;
+    $("usar-acao").addEventListener("click", () => {
+      const fonte = fonteAtual();
+      const acao = acoes[Number($("acao").value)];
+      if (!fonte || !acao) return aviso("Escolha uma ficha e uma ação.");
+      try {
+        let proximo = estado;
+        if ($("gastar-pd").checked && acao.custoPD) proximo = solo.gastarDeterminacao(proximo, acao.custoPD);
+        const resolucao = simulacaoCombate.resolver(fonte, acao);
+        const efeitos = resolucao.efeitos.map((e) => `${e.tipo === "dano" ? "dano" : "cura"} ${e.valor}`).join(", ");
+        const teste = resolucao.teste ? solo.textoTeste(resolucao, acao.nome, Number.NaN) : `${resolucao.autor} · ${acao.nome}`;
+        const texto = `${teste}${efeitos ? ` → ${efeitos}` : ""}${acao.custoPD && $("gastar-pd").checked ? ` (−${acao.custoPD} PD)` : ""}`;
+        curaPendente = resolucao.efeitos.filter((e) => e.tipo === "cura").reduce((soma, e) => soma + e.valor, 0);
+        $("aplicar-cura").hidden = !curaPendente;
+        $("resultado-acao").textContent = texto;
+        atualizar(solo.registrar(proximo, "acao", texto));
+      } catch (erro) {
+        aviso(erro.message);
+      }
+    });
+    $("aplicar-cura").addEventListener("click", () => {
+      try {
+        const r = solo.receberCura(estado, curaPendente);
+        curaPendente = 0;
+        $("aplicar-cura").hidden = true;
+        atualizar(solo.registrar(r.estado, "cura", `Recuperou ${r.efetivo} PV.`));
+      } catch (erro) { aviso(erro.message); }
+    });
+    $("receber-dano").addEventListener("click", () => {
+      const fonte = fonteAtual();
+      if (!fonte) return;
+      try {
+        const reducao = equipamentoSolo.armadura(fonte.dados, estado.ativos || []).defesa;
+        const bruto = Math.max(0, Math.trunc(Number($("dano-recebido").value)) || 0);
+        const r = solo.receberDano(estado, bruto, reducao);
+        $("dano-recebido").value = "";
+        atualizar(solo.registrar(r.estado, "dano", `Recebeu ${bruto} de dano, reduzido por ${reducao} de armadura: perdeu ${r.efetivo} PV.`));
+        if (r.estado.personagem.vida === 0) aviso("O personagem chegou a 0 PV.");
+      } catch (erro) { aviso(erro.message); }
+    });
     $("testar").addEventListener("click", () => {
       const fonte = fontes.get(estado.personagem?.fonte);
       const pericia = $("pericia").value;
