@@ -8,7 +8,7 @@
   <title>Ficha de Criatura | RPG</title>
   <link rel="stylesheet" href="../css/styles.css?v=23">
   <link rel="stylesheet" href="../css/ficha-rpg.css?v=139">
-  <link rel="stylesheet" href="../css/criatura.css?v=44">
+  <link rel="stylesheet" href="../css/criatura.css?v=47">
   <link rel="stylesheet" href="../css/assimilacoes.css?v=13">
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -108,8 +108,6 @@
             <span>Pode ser chefe</span>
           </label>
           <section class="chefe-detalhes" hidden>
-            <h3>Fases do chefe</h3>
-            <p class="dica-chefe">A primeira fase é esta ficha. Cada fase seguinte tem ficha própria e só aparece aqui; a fase seguinte entra quando a vida da anterior chega a zero.</p>
             <ol class="fases-chefe"></ol>
             <button type="button" class="adicionar-fase">Adicionar fase</button>
             <h3>Recompensas</h3>
@@ -125,6 +123,7 @@
 
       <div id="acoes-ficha" class="barra-acoes-ficha esconder" aria-label="Ações da criatura">
         <div class="grupo-acoes-ficha">
+          <a class="botao-ficha proxima-fase" href="criatura.html" hidden>Passar de fase</a>
           <a class="botao-ficha editar-ficha" href="criatura-editar.html">Editar ficha</a>
           <a class="botao-ficha voltar-bestiario" href="bestiario.html">Voltar ao bestiário</a>
           <button class="botao-ficha alternar-animacao" type="button" aria-pressed="true">Animação: ligada</button>
@@ -182,7 +181,7 @@
   <script src="../scripts/furtividade-guardados.js?v=7"></script>
   <script src="../scripts/ajuste-dados.js?v=6"></script>
   <script src="../scripts/criatura-rolagem.js?v=14"></script>
-  <script src="../scripts/criatura-ficha.js?v=38"></script>
+  <script src="../scripts/criatura-ficha.js?v=39"></script>
   <script src="../scripts/voltar.js?v=7"></script>
   <script src="../scripts/offline.js?v=9"></script>
 </body>

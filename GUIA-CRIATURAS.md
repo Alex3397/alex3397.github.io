@@ -220,3 +220,5 @@ Com a caixa marcada, a ficha mostra:
 Os dois campos só valem em criaturas marcadas como chefe. O encontro com chefe e a sala do chefe do calabouço mostram fases e recompensas, e as recompensas podem ser deixadas no chão pelo botão do gerador.
 
 Ao clicar em "Adicionar fase" num chefe ainda não publicado, o editor pede confirmação, publica o chefe e abre a ficha da nova fase.
+
+Cada fase precisa de imagem própria (**Escolher imagem**; não pode repetir a do chefe). Na ficha de leitura do chefe, o botão **Passar de fase** abre a fase seguinte; ele some na última fase.

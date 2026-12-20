@@ -19,6 +19,7 @@
   const listaFases = $(".fases-chefe");
   const listaRecompensas = $(".recompensas-chefe");
   const botaoFase = $(".adicionar-fase");
+  const linkProximaFase = opcional(".proxima-fase");
   const botaoRecompensa = $(".adicionar-recompensa");
   const status = $(".status-ficha");
   const botaoSalvar = opcional(".botao-salvar-criatura");
@@ -350,6 +351,13 @@
       : criaturaAtual && `id=${encodeURIComponent(criaturaAtual.id)}`;
     const alvo = consulta ? `criatura.html?${consulta}` : "bestiario.html";
     if (voltarFicha) voltarFicha.href = alvo;
+    if (linkProximaFase) {
+      const chefeAtual = paiFase || criaturaAtual;
+      const proxima = indiceFase + 3;
+      const existe = chefeAtual?.chefe && (paiFase ? indiceFase + 1 : 0) < (chefeAtual.fases || []).length;
+      linkProximaFase.hidden = !existe;
+      if (existe) linkProximaFase.href = `criatura.html?id=${encodeURIComponent(chefeAtual.id)}&fase=${paiFase ? proxima : 2}`;
+    }
     if (consulta) document.querySelectorAll(".editar-ficha").forEach((editar) => { editar.href = `criatura-editar.html?${consulta}`; });
   }
 
@@ -795,6 +803,10 @@
       id = paiFase ? criaturaAtual.id : bestiarioRepositorio.novoId(dados.nome, criaturas, criaturaAtual?.id);
     } catch (erro) {
       mostrar(erro.message, "erro");
+      return;
+    }
+    if (paiFase && ((!dados.imagem && !imagemPendente) || (dados.imagem && dados.imagem === paiFase.imagem))) {
+      mostrar("Cada fase precisa de uma imagem própria: use Escolher imagem.", "erro");
       return;
     }
     let imagemPublicada = dados.imagem;
