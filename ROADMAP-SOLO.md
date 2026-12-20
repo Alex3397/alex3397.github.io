@@ -10,6 +10,7 @@ Decisões do dono do projeto (valem para o desenvolvimento):
 - Regras de descanso, de propriedades de armas e de características de armaduras foram definidas por mim como rascunho para playtest (`GUIA-SOLO.md` §10 e §12); o dono ajusta ou acrescenta depois. Propriedades, características e condições são escolhidas em listas (catálogo do mestre e editor da ficha), sem texto livre.
 - Sem campanhas pré-definidas: o mundo é vivo (Fase 4). Tudo o que o solo gera como ficha (NPCs, NHPs, criaturas…) é salvo como se o dono a tivesse criado e as edições na ficha voltam ao solo.
 - Nenhuma intervenção do dono no que o solo gera: ele só decide e age com o próprio personagem e reage ao que acontece no mundo. Tudo (NPCs, NHPs, criaturas, chefes, localidades, eventos, consequências) é gerado e resolvido sozinho, sem pedir texto, escolha ou aprovação ao jogador.
+- Dois modos de uso dos geradores: (1) fora do jogo (ferramentas), todo gerador tem botões para criar os seus recursos manualmente; (2) durante o jogo no modo solo, tudo é automático e os únicos botões são as ações do personagem (atacar, lançar ritual, mover, usar item, descansar etc.); nada de botões de gerador, de salvar ficha ou de enviar ao chão na tela de jogo.
 - NHPs são NPCs de nível acima de 200 (mesma ficha de NPC). Por padrão, as vontades das NHPs podem afetar o universo inteiro.
 - Localidades não geram ficha: ficam no estado do mundo (Fase 4).
 - Todo tipo de criatura pode ser gerado, com imagem própria, inclusive chefes e suas fases.
@@ -176,6 +177,7 @@ Tudo o que o solo gera como personagem do mundo vira uma ficha salva como se o d
 - [x] NPCs: o gerador de NPC cria a ficha completa (atributos e perícias dentro dos pontos do nível, PV e PD pela fórmula, papel como classe, escolhas de perícias pelo papel) e o botão "Salvar como ficha de NPC" a grava (`ficha-gerada.js`).
 - [x] Gerador de imagem para NPCs: retrato procedural (SVG convertido em PNG) por semente, com marcas de Assimilação (chifres, folhas, olhos que brilham) (`retrato-procedural.js`); o mesmo número gera a mesma imagem.
 - [x] Sincronização ficha → solo para as fichas criadas no solo (ao focar a página).
+- [ ] Separar as duas formas de uso: o painel de geradores com botões continua como ferramenta fora do jogo; a tela de jogo (Fase 5) dispara os mesmos geradores sozinha e só mostra botões de ação do personagem. Isso vale para NPCs, NHPs, criaturas, chefes, loot, localidades e eventos.
 - [ ] Geração automática e sem intervenção: o solo cria e salva sozinho as fichas de NPCs, NHPs e criaturas quando surgem no mundo (o botão manual atual é só provisório); o jogador só age e reage.
 - [ ] NHPs como NPCs de nível acima de 200: o gerador de NPC aceita nível maior que 100 (hoje o limite é 100) e escala atributos, perícias e recursos; retrato próprio de NHP.
 - [ ] Criaturas: gerar qualquer tipo de criatura (todos os tipos do bestiário e das tabelas), salvar no bestiário como se o dono a tivesse criado, com imagem gerada para cada uma.
@@ -205,6 +207,7 @@ Meta: uma sessão completa, do início ao fim, sem papel nem ferramentas externa
 - [x] Fim de sessão: botão que registra o resumo no diário (cenas, testes, tempo, PV/PD e fios em aberto).
 - [ ] Ganho de progressão no fim da sessão (marcos da campanha).
 - [ ] Interface para celular, para jogar em qualquer lugar.
+- [ ] Na interface de jogo, os únicos botões são as ações do personagem; tudo o mais (gerar, salvar fichas, enviar loot ao chão, mudar de cena, registrar no diário) acontece automaticamente.
 - [ ] Interface própria de jogo para o modo solo: uma interface dedicada ao jogo, em vez dos painéis de ferramentas atuais. O desenho ainda não foi pensado, então nada está definido (layout, fluxo e estilo); a ideia será desenvolvida antes de implementar, reaproveitando os scripts existentes.
 
 ## Fase 5.5 – Modo downtime
