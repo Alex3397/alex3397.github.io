@@ -232,6 +232,7 @@ test("sanidade: perda não passa de zero e o controle volta com 1 PD", () => {
   e = solo.perderDeterminacao(e, 99999);
   assert.equal(e.personagem.determinacao, 0);
   assert.equal(solo.semControle(e), true);
+  assert.equal(solo.dificuldadeControle, 14);
   e = solo.recuperarControle(e);
   assert.equal(e.personagem.determinacao, 1);
   assert.equal(solo.semControle(e), false);

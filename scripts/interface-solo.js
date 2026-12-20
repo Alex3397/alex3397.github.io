@@ -652,9 +652,8 @@
     });
     $("recuperar-controle").addEventListener("click", () => {
       const fonte = fonteAtual();
-      const dificuldade = Number($("dificuldade").value);
+      const dificuldade = solo.dificuldadeControle;
       if (!fonte) return;
-      if (!(dificuldade > 0)) return aviso("Informe a dificuldade em \"Teste da ficha\" para o teste de controle.");
       try {
         const atributo = $("atributo-controle").value;
         const resolucao = equipamentoSolo.resolver(fonte, { tipo: "Teste", atributo, pericia: "disciplina", dano: "", bonusDano: 0, cura: "", bonusCura: 0, ataque: false });

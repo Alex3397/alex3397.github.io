@@ -138,7 +138,7 @@ Vale para o modo solo e para fora dele (ficha jogável, catálogo do mestre e ch
 - [x] Custo de aprender: 10 × o custo de uso do ritual (`custoAprenderPergaminho`, feito). O jogador pode analisar o ritual antes para reduzir esse custo conforme uma rolagem de Inspecionar, com os dados do atributo Mente e a perícia Inspecionar (reaproveitar `rolagem-dados.js`). Cada ponto do total tira 1 PD, sem ficar abaixo do custo de uso (feito na lógica). O novo custo fica salvo no pergaminho (`custoAprender`, `analisarPergaminho`); se o jogador não conseguir aprender, pode analisar de novo em outra oportunidade e reduzir ainda mais a partir do valor salvo.
 - [x] Aprender: o ritual entra em `equipamentos.rituais` da ficha (jogável ou NPC) e é gravado; ritual já conhecido não consome o pergaminho.
 - [x] Falha na análise (total de Inspecionar < 12) abala a sanidade: rola 1d12 por PD do custo de uso do ritual e subtrai de PD (`sanidadeAnalise`). Vale na ficha e no solo.
-- [x] Solo: a 0 PD o personagem fica sem controle; o painel "Sem sanidade" sorteia uma ação da ficha e permite testar Mente ou Emoção com Disciplina (contra a dificuldade informada) para retomar o controle com 1 PD.
+- [x] Solo: a 0 PD o personagem fica sem controle; o painel "Sem sanidade" sorteia uma ação da ficha e permite testar Mente ou Emoção com Disciplina (dificuldade fixa 14) para retomar o controle com 1 PD.
 - [ ] Geradores de loot do solo incluem pergaminhos dos rituais do catálogo.
 - [ ] Testes de uso e de aprendizado de ponta a ponta (chão → mochila → ficha) e atualização de `rpg/solo/INTEGRACAO.md`.
 
