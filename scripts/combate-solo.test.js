@@ -257,3 +257,15 @@ test("gerarObstaculos não ocupa as colunas iniciais e mantém a grade atravess�
     assert.ok(combate.custosDe(base, jog).has(`${inimigo.x},${inimigo.y}`));
   }
 });
+
+test("cobertura: +2 de armadura para quem está nela, sem bloquear a visão nem o movimento", () => {
+  const base = combate.iniciar({ jogador, inimigos: [{ ...goblin, vida: 20, vidaMaxima: 20, defesa: 1 }], obstaculos: [{ x: 3, y: 4, tipo: "cobertura" }] });
+  assert.equal(combate.linhaLivre(base, { x: 1, y: 4 }, { x: 5, y: 4 }), true);
+  assert.equal(combate.custosDe(base, base.combatentes[0]).get("3,4"), 2);
+  const fora = combate.usarAcao(combate.mover(base, 2, 4), "inimigo-1", { ...golpe, alcanceTexto: "8" }, dano(5));
+  assert.equal(fora.combatentes[1].vida, 16);
+  const emCobertura = { ...base, combatentes: base.combatentes.map((x) => x.id === "inimigo-1" ? { ...x, x: 3, y: 4 } : x) };
+  const abrigado = combate.usarAcao(emCobertura, "inimigo-1", { ...golpe, alcanceTexto: "8" }, dano(5));
+  assert.equal(abrigado.combatentes[1].vida, 18);
+  assert.match(abrigado.historico.at(-1), /cobertura/);
+});

@@ -62,6 +62,7 @@
 .pagina-solo .combate-hex.combate-inimigo { --hex-fundo: #6b1c28; background: #e0586b; }
 .pagina-solo .combate-hex.combate-parede { --hex-fundo: #0b0c18; background: #6b6f8c; }
 .pagina-solo .combate-hex.combate-dificil { --hex-fundo: #2b3a22; background: #7a9a4f; }
+.pagina-solo .combate-hex.combate-cobertura { --hex-fundo: #3a2f1c; background: #c9a24f; }
 .pagina-solo .combate-hex.combate-pendente { background: #ffd166; }
 .combate-lista { margin: 0 0 12px; padding-left: 20px; font-size: .9rem; }
 .combate-caido { text-decoration: line-through; opacity: .6; }

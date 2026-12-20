@@ -35,8 +35,9 @@ const combateSolo = (() => {
   const atual = (c) => c.combatentes.find((x) => x.id === c.ordem[c.turno]);
   const vivos = (c, lado) => c.combatentes.filter((x) => x.vida > 0 && (!lado || x.lado === lado));
   const ocupada = (c, x, y, ignorar) => c.combatentes.some((o) => o.vida > 0 && o.id !== ignorar && o.x === x && o.y === y);
-  // Cenário: parede (bloqueia movimento e linha de visão) e terreno difícil (custa 2 de movimento). Valores sugeridos para playtest.
-  const tiposObstaculo = ["parede", "dificil"];
+  // Cenário: parede (bloqueia movimento e linha de visão), terreno difícil (custa 2 de movimento) e cobertura (+2 de armadura para quem está nela contra golpes diretos). Valores sugeridos para playtest.
+  const tiposObstaculo = ["parede", "dificil", "cobertura"];
+  const bonusCobertura = 2;
   const obstaculoEm = (c, x, y) => (c.obstaculos || []).find((o) => o.x === x && o.y === y)?.tipo || null;
   const vizinhos = (x, y) => (y % 2 ? [[1, 0], [-1, 0], [1, -1], [0, -1], [1, 1], [0, 1]] : [[1, 0], [-1, 0], [0, -1], [-1, -1], [0, 1], [-1, 1]])
     .map(([dx, dy]) => ({ x: x + dx, y: y + dy })).filter((p) => dentro(p.x, p.y));
@@ -94,6 +95,7 @@ const combateSolo = (() => {
     };
     sortear("parede", 3 + Math.floor(rng() * 3), 3, largura - 4);
     sortear("dificil", 3 + Math.floor(rng() * 3), 2, largura - 3);
+    sortear("cobertura", 2 + Math.floor(rng() * 3), 2, largura - 3);
     return obstaculos;
   }
   const dentro = (x, y) => Number.isInteger(x) && Number.isInteger(y) && x >= 0 && y >= 0 && x < largura && y < altura;
@@ -230,9 +232,9 @@ const combateSolo = (() => {
   }
 
   // Aplica dano a um combatente (fase de chefe, derrota e estatísticas). A defesa só vale para golpes diretos.
-  function causarDano(parcial, destinoId, valor, texto, defesa = true) {
+  function causarDano(parcial, destinoId, valor, texto, defesa = true, bonusDefesa = 0) {
     const destino = parcial.combatentes.find((x) => x.id === destinoId);
-    const efetivo = Math.min(destino.vida, Math.max(0, valor - (defesa ? defesaDe(destino) : 0)));
+    const efetivo = Math.min(destino.vida, Math.max(0, valor - (defesa ? defesaDe(destino) + (temEfeito(destino, "ignoraDefesa") ? 0 : bonusDefesa) : 0)));
     const campo = destino.lado === "inimigo" ? "danoCausado" : "danoSofrido";
     let estatisticas = { ...parcial.estatisticas, [campo]: parcial.estatisticas[campo] + efetivo };
     let combatentes = parcial.combatentes;
@@ -293,7 +295,9 @@ const combateSolo = (() => {
       let aplicado;
       if (efeito.tipo === "dano") {
         const valor = resistiu ? Math.floor(efeito.valor / 2) : efeito.valor;
-        aplicado = causarDano(parcial, destino.id, valor, (efetivo) => `${eu.nome} usa ${acao.nome}${resolucao.critico ? " (crítico)" : ""} em ${destino.nome}: ${valor} de dano${resistiu ? " (metade)" : ""}${defesaDe(destino) ? `, −${defesaDe(destino)} de armadura` : ""} = ${efetivo} PV.${rotuloTeste}`);
+        const abrigo = destino.id !== eu.id && obstaculoEm(c, destino.x, destino.y) === "cobertura" && !temEfeito(destino, "ignoraDefesa") ? bonusCobertura : 0;
+        const armaduraTotal = temEfeito(destino, "ignoraDefesa") ? 0 : defesaDe(destino) + abrigo;
+        aplicado = causarDano(parcial, destino.id, valor, (efetivo) => `${eu.nome} usa ${acao.nome}${resolucao.critico ? " (crítico)" : ""} em ${destino.nome}: ${valor} de dano${resistiu ? " (metade)" : ""}${armaduraTotal ? `, −${armaduraTotal} de armadura${abrigo ? " (cobertura)" : ""}` : ""} = ${efetivo} PV.${rotuloTeste}`, true, abrigo);
       } else {
         aplicado = curar(parcial, destino.id, efeito.valor, (curado) => `${eu.nome} usa ${acao.nome}: ${destino.nome} recupera ${curado} PV.`);
       }
@@ -477,7 +481,7 @@ const combateSolo = (() => {
     return linhas.join(" ");
   }
 
-  return { tiposObstaculo, obstaculoEm, custosDe, linhaLivre, gerarObstaculos, largura, altura, movimentoPadrao, movimentoDe, penalidadesDe, defesaDe, efeitosCondicao, motivoBloqueio, alcanceEfetivo, tiposCondicao, alcance, distancia, validar, iniciar, mover, usarAcao, finalizarTurno, turnoAutomatico, convencer, resultado, resumo, atual, vivos };
+  return { bonusCobertura, tiposObstaculo, obstaculoEm, custosDe, linhaLivre, gerarObstaculos, largura, altura, movimentoPadrao, movimentoDe, penalidadesDe, defesaDe, efeitosCondicao, motivoBloqueio, alcanceEfetivo, tiposCondicao, alcance, distancia, validar, iniciar, mover, usarAcao, finalizarTurno, turnoAutomatico, convencer, resultado, resumo, atual, vivos };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = combateSolo;

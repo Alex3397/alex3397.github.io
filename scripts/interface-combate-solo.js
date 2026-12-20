@@ -173,8 +173,8 @@ function criarCombateSolo({ obterEstado, atualizar, obterFonte, obterFontes, obt
       const alcancavel = custo !== undefined && custo > 0 && custo <= combateSolo.movimentoDe(jogador) - c.movido;
       if (alcancavel) b.classList.add("combate-alcance");
       if (obstaculo) b.classList.add(`combate-${obstaculo}`);
-      b.textContent = obstaculo === "parede" ? "▓" : obstaculo === "dificil" ? "≈" : "";
-      b.setAttribute("aria-label", `Hexágono ${x + 1},${y + 1}${obstaculo === "parede" ? ", parede" : obstaculo === "dificil" ? ", terreno difícil (custa 2)" : ""}${alcancavel ? ", ao alcance do movimento" : ""}`);
+      b.textContent = obstaculo === "parede" ? "▓" : obstaculo === "dificil" ? "≈" : obstaculo === "cobertura" ? "◈" : "";
+      b.setAttribute("aria-label", `Hexágono ${x + 1},${y + 1}${obstaculo === "parede" ? ", parede" : obstaculo === "dificil" ? ", terreno difícil (custa 2)" : obstaculo === "cobertura" ? ", cobertura (+2 de armadura)" : ""}${alcancavel ? ", ao alcance do movimento" : ""}`);
     }
     if (pendente && pendente.x === x && pendente.y === y) b.classList.add("combate-pendente");
     b.disabled = !minhaVez;
