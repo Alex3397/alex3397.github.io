@@ -606,27 +606,41 @@
     listaFases.append(linhaRemovivel([seletor], `Remover fase ${numero}`, () => {}));
   }
 
-  function adicionarRecompensa(dados = { nome: "", quantidade: 1, descricao: "" }) {
+  const rotulosTipo = { item: "Itens", arma: "Armas", ritual: "Rituais" };
+  let catalogoItens = [];
+
+  function adicionarRecompensa(dados = { tipo: "", nome: "", quantidade: 1 }) {
     if (!editor) {
       const item = document.createElement("li");
-      item.textContent = `${dados.quantidade}× ${dados.nome}${dados.descricao ? `: ${dados.descricao}` : ""}`;
+      item.textContent = `${dados.quantidade}× ${dados.nome}`;
       listaRecompensas.append(item);
       return;
     }
-    const campo = (nomeCampo, tipo, valor, rotulo, extra = {}) => {
-      const entrada = document.createElement("input");
-      entrada.type = tipo;
-      entrada.className = `recompensa-${nomeCampo}`;
-      entrada.value = valor;
-      entrada.setAttribute("aria-label", rotulo);
-      Object.assign(entrada, extra);
-      return entrada;
-    };
-    listaRecompensas.append(linhaRemovivel([
-      campo("nome", "text", dados.nome, "Nome da recompensa", { maxLength: 200, placeholder: "Item, ritual ou recompensa" }),
-      campo("quantidade", "number", dados.quantidade, "Quantidade", { min: 1, step: 1 }),
-      campo("descricao", "text", dados.descricao || "", "Descrição da recompensa", { maxLength: 1000, placeholder: "Detalhes (opcional)" })
-    ], "Remover recompensa", () => {}));
+    const seletor = document.createElement("select");
+    seletor.className = "recompensa-item";
+    seletor.setAttribute("aria-label", "Item do catálogo");
+    seletor.append(new Option("Escolha um item do catálogo", ""));
+    for (const tipo of [...new Set(catalogoItens.map((i) => i.tipo))]) {
+      const grupo = document.createElement("optgroup");
+      grupo.label = rotulosTipo[tipo] || tipo;
+      for (const entrada of catalogoItens.filter((i) => i.tipo === tipo)) grupo.append(new Option(entrada.nome, `${tipo}::${entrada.nome}`));
+      seletor.append(grupo);
+    }
+    const atual = dados.nome ? `${dados.tipo}::${dados.nome}` : "";
+    seletor.value = atual;
+    if (seletor.value !== atual) {
+      seletor.append(new Option(`Fora do catálogo (${dados.nome})`, atual));
+      seletor.value = atual;
+    }
+    const quantidade = document.createElement("input");
+    quantidade.type = "number";
+    quantidade.className = "recompensa-quantidade";
+    quantidade.min = 1;
+    quantidade.max = 99;
+    quantidade.step = 1;
+    quantidade.value = dados.quantidade;
+    quantidade.setAttribute("aria-label", "Quantidade");
+    listaRecompensas.append(linhaRemovivel([seletor, quantidade], "Remover recompensa", () => {}));
   }
 
   function lerFases() {
@@ -634,11 +648,10 @@
   }
 
   function lerRecompensas() {
-    return [...listaRecompensas.children].map((item) => ({
-      nome: item.querySelector(".recompensa-nome").value.trim(),
-      quantidade: Number(item.querySelector(".recompensa-quantidade").value),
-      ...(item.querySelector(".recompensa-descricao").value.trim() ? { descricao: item.querySelector(".recompensa-descricao").value.trim() } : {})
-    })).filter((r) => r.nome);
+    return [...listaRecompensas.children].map((item) => {
+      const [tipo, ...resto] = item.querySelector(".recompensa-item").value.split("::");
+      return { tipo, nome: resto.join("::"), quantidade: Number(item.querySelector(".recompensa-quantidade").value) };
+    }).filter((r) => r.nome);
   }
 
   function atualizarSecaoChefe() {
@@ -1034,9 +1047,13 @@
   async function carregarLista() {
     ({ criaturas, sha } = await repositorio.carregar());
     if (editor) {
+      catalogoItens = await fetch("solo/loot-catalogo.json").then((r) => (r.ok ? r.json() : [])).catch(() => []);
       const fases = lerFases();
+      const recompensas = lerRecompensas();
       listaFases.replaceChildren();
+      listaRecompensas.replaceChildren();
       fases.forEach(adicionarFase);
+      recompensas.forEach(adicionarRecompensa);
     }
   }
 

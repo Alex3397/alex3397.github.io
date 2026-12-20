@@ -215,6 +215,6 @@ Na ficha de edição, marque **Pode ser chefe** para que a criatura possa ser so
 
 Com a caixa marcada, a ficha mostra:
 - **Fases do chefe** (`fases`): lista de ids de outras criaturas do bestiário, na ordem de entrada. A primeira fase é a própria ficha; cada fase seguinte tem ficha separada. As regras de poder de cada fase ficam na ficha da criatura dela.
-- **Recompensas** (`recompensas`): lista de `{ nome, quantidade, descricao? }` (a descrição é opcional).
+- **Recompensas** (`recompensas`): lista de `{ tipo, nome, quantidade }`, escolhida só entre os itens do catálogo (`rpg/solo/loot-catalogo.json`); não é possível criar item na ficha da criatura. Novos itens entram pelo catálogo do mestre.
 
-Os dois campos só valem em criaturas marcadas como chefe, e as fases precisam existir no bestiário. Ao remover uma criatura usada como fase, a referência é retirada dos chefes. O encontro com chefe e a sala do chefe do calabouço mostram fases e recompensas.
+Os dois campos só valem em criaturas marcadas como chefe, e as fases precisam existir no bestiário. Ao remover uma criatura usada como fase, a referência é retirada dos chefes. O encontro com chefe e a sala do chefe do calabouço mostram fases e recompensas, e as recompensas podem ser deixadas no chão pelo botão do gerador.

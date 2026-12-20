@@ -576,7 +576,7 @@
           [opcaoQtd[id] || "quantidade"]: $("gerador-qtd").value,
           pontas: [...(estado.fios || []), ...(estado.npcs || []), ...(estado.locais || [])] };
         if (["nhp", "criatura", "encontro", "calabouco"].includes(id)) opcoes.bestiario = await carregarExterno("bestiario", "bestiario/criaturas.json");
-        if (["loot", "calabouco", "ruinas"].includes(id)) opcoes.catalogo = await carregarExterno("catalogo", "solo/loot-catalogo.json");
+        if (["loot", "calabouco", "ruinas", "encontro"].includes(id)) opcoes.catalogo = await carregarExterno("catalogo", "solo/loot-catalogo.json");
         ultimo = geradoresSolo.gerar(id, tabelas, opcoes);
         $("gerador-semente").placeholder = String(ultimo.semente);
         desenharResultado(ultimo);

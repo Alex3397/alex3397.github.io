@@ -28,11 +28,12 @@ const bestiarioRepositorio = (() => {
       && fases.every((id) => typeof id === "string" && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id));
   }
 
+  // Recompensa é uma referência a um item do catálogo (tipo + nome); itens não são criados na ficha da criatura.
   function recompensasValidas(recompensas) {
     return Array.isArray(recompensas) && recompensas.length <= 30 && recompensas.every((r) => ehObjeto(r)
-      && typeof r.nome === "string" && r.nome.trim() && r.nome.length <= 200
-      && inteiro(r.quantidade, 1)
-      && (r.descricao === undefined || (typeof r.descricao === "string" && r.descricao.length <= 1000)));
+      && Object.keys(r).every((campo) => ["tipo", "nome", "quantidade"].includes(campo))
+      && typeof r.tipo === "string" && r.tipo.trim() && typeof r.nome === "string" && r.nome.trim()
+      && inteiro(r.quantidade, 1) && r.quantidade <= 99);
   }
 
   function criaturaValida(criatura) {

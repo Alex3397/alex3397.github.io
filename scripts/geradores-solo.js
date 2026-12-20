@@ -206,6 +206,7 @@ const geradoresSolo = (() => {
           const boss = maisProxima(marcados, limitar(opcoes.nivel, 1, 100, 5), rng);
           const fases = fasesDoChefe(boss, criaturasDoBestiario(opcoes));
           const recompensas = recompensasDoChefe(boss);
+          sorteados.push(...itensDasRecompensas(boss, opcoes.catalogo));
           conteudo += ` Chefe do bestiário: ${boss.nome} (nível ${boss.nivel}).${fases ? ` ${fases}.` : ""}${recompensas ? ` Recompensas: ${recompensas}.` : ""}`;
         }
       }
@@ -353,7 +354,17 @@ const geradoresSolo = (() => {
   }
 
   function recompensasDoChefe(chefe) {
-    return (chefe.recompensas || []).map((r) => `${r.quantidade}× ${r.nome}${r.descricao ? ` (${r.descricao})` : ""}`).join("; ");
+    return (chefe.recompensas || []).map((r) => `${r.quantidade}× ${r.nome}`).join("; ");
+  }
+
+  // Cada recompensa vira itens do chão, procurados no catálogo por tipo e nome; os que não existem mais são ignorados.
+  function itensDasRecompensas(chefe, catalogo) {
+    const itens = [];
+    for (const r of chefe.recompensas || []) {
+      const entrada = (Array.isArray(catalogo) ? catalogo : []).find((i) => i?.recurso && i.tipo === r.tipo && i.nome === r.nome);
+      if (entrada) for (let n = 0; n < r.quantidade; n++) itens.push({ nome: entrada.nome, ...entrada.recurso });
+    }
+    return itens;
   }
 
   function escolherBase(c, bestiario, chefes, nivel, querChefe) {
@@ -455,11 +466,12 @@ const geradoresSolo = (() => {
       if (fases) c.campo("fases", "Fases do chefe", `Fase 1: ${chefeEscolhido.nome}; ${fases}`);
       if (recompensas) c.campo("recompensas", "Recompensas do chefe", recompensas);
     }
+    const itens = chefeEscolhido ? itensDasRecompensas(chefeEscolhido, opcoes.catalogo) : [];
     c.campo("ameaca", "Soma de níveis", `${gasto} (alvo ${orcamento})`);
     c.campo("comportamento", "Comportamento", c.rolar("comportamento-criaturas"));
     c.campo("onde", "Onde", c.rolar("locais"));
     c.campo("clima", "Clima", c.rolar("clima"));
-    return resultado("encontro", "Encontro", c);
+    return resultado("encontro", "Encontro", c, { itens });
   }
 
   // --- Tesouro e loot ---

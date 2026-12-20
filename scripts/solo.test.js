@@ -188,16 +188,19 @@ test("fases e recompensas do chefe aparecem no encontro e são validadas", () =>
   const geradores = require("./geradores-solo.js");
   const bes = require("./bestiario.js");
   const [a, b] = bestiario();
-  const chefe = { ...a, chefe: true, fases: [b.id], recompensas: [{ nome: "Chave antiga", quantidade: 2, descricao: "abre a cripta" }] };
+  const chefe = { ...a, chefe: true, fases: [b.id], recompensas: [{ tipo: catalogoLoot()[0].tipo, nome: catalogoLoot()[0].nome, quantidade: 2 }] };
   const lista = [chefe, b];
   assert.doesNotThrow(() => bes.validar(lista));
-  const e = geradores.gerar("encontro", carregarTabelas(), { semente: 2, nivel: 10, bestiario: lista, chefe: true });
+  const e = geradores.gerar("encontro", carregarTabelas(), { semente: 2, nivel: 10, bestiario: lista, chefe: true, catalogo: catalogoLoot() });
   assert.match(e.campos.find((x) => x.chave === "fases").texto, new RegExp(`Fase 2: ${b.nome}`));
-  assert.match(e.campos.find((x) => x.chave === "recompensas").texto, /2× Chave antiga \(abre a cripta\)/);
+  assert.match(e.campos.find((x) => x.chave === "recompensas").texto, new RegExp(`2× ${catalogoLoot()[0].nome.replace(/[()/]/g, "\\$&")}`));
+  assert.equal(e.itens.length, 2);
+  assert.equal(e.itens[0].nome, catalogoLoot()[0].nome);
   assert.throws(() => bes.validar([{ ...chefe, fases: ["nao-existe"] }, b]), /inexistentes/);
   assert.throws(() => bes.validar([{ ...chefe, fases: [a.id] }, b]), /inexistentes/);
   assert.throws(() => bes.validar([{ ...b, fases: [a.id] }, a]), /inválida/);
-  assert.throws(() => bes.validar([{ ...chefe, recompensas: [{ nome: "x", quantidade: 0 }] }, b]), /inválida/);
+  assert.throws(() => bes.validar([{ ...chefe, recompensas: [{ nome: "x", quantidade: 0, tipo: "item" }] }, b]), /inválida/);
+  assert.throws(() => bes.validar([{ ...chefe, recompensas: [{ tipo: "item", nome: "Item criado", quantidade: 1, descricao: "livre" }] }, b]), /inválida/);
 });
 
 test("o bestiário aceita a marcação de chefe apenas como booleano", () => {
