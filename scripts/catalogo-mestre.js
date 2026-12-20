@@ -1,7 +1,7 @@
 const catalogoMestre = (() => {
   const fisico = { peso: 1, largura: 1, altura: 1 };
   const ritual = {
-    nome: "", custo: 0, alcance: 1, resistencia: { teste: "", dificuldade: 0 }, descricao: "",
+    nome: "", custo: 0, alcance: 1, duracaoRodadas: 0, resistencia: { atributo: "", pericia: "", dificuldade: 0 }, descricao: "",
     isDano: false, isCura: false, quantidadeDadosDano: 0, quantidadeDadosCura: 0,
     tipoDados: "d6", tipoDadosCura: "d6", bonusArmadura: 0, bonusDano: 0, bonusCura: 0,
     efeito: "", duracao: "", bonusPericia: { nome: "", bonus: 0 }, bonusAtributo: { nome: "", bonus: 0 }
@@ -10,7 +10,8 @@ const catalogoMestre = (() => {
     Itens: { nome: "", descricao: "", categoria: "consumivel", empilhavel: false, ...fisico },
     Armas: {
       nome: "", descricao: "", categoria: "", pericia: "", alcance: 1,
-      dano: { dados: "", tipo: "", bonus: 0 }, propriedades: [], propriedadesPossiveis: [],
+      dano: { dados: "", tipo: "", bonus: 0 }, quantidadeDadosCura: 0, tipoDadosCura: "", bonusCura: 0, duracaoRodadas: 0,
+      resistencia: { atributo: "", pericia: "", dificuldade: 0 }, propriedades: [], propriedadesPossiveis: [],
       porcentagemRouboVida: 0, ...fisico
     },
     Armaduras: {
@@ -231,7 +232,7 @@ if (typeof document !== "undefined") {
     largura: "Largura (células)", altura: "Altura (células)", colunas: "Colunas", linhas: "Linhas",
     categoria: "Categoria", categoriaPeso: "Categoria de peso", slot: "Espaço da armadura",
     bonusPericias: "Bônus de perícias", reducaoDano: "Redução de dano", armaduraEmbutida: "Armadura embutida",
-    empilhavel: "Empilhável", equipada: "Equipada", pericia: "Perícia", alcance: "Alcance",
+    duracaoRodadas: "Duração do efeito (rodadas; 0 = instantâneo)", empilhavel: "Empilhável", equipada: "Equipada", pericia: "Perícia", alcance: "Alcance",
     dano: "Dano", dados: "Dados", tipo: "Tipo", bonus: "Bônus",
     propriedades: "Propriedades", propriedadesPossiveis: "Propriedades possíveis", caracteristicas: "Características",
     penalidades: "Penalidades", porcentagemRouboVida: "Roubo de vida (%)", custo: "Custo",
@@ -248,7 +249,8 @@ if (typeof document !== "undefined") {
     if (!caminhoCampo.length && !Object.hasOwn(objeto, "imagem")) entradas.push(["imagem", ""]);
     for (const [chave, valor] of entradas) {
       const caminhoAtual = [...caminhoCampo, chave];
-      const nome = rotulos[chave] || chave;
+      const emResistencia = caminhoCampo[0] === "resistencia";
+      const nome = (emResistencia && { atributo: "Atributo do teste", pericia: "Perícia do teste", dificuldade: "Dificuldade (0 = sem teste)" }[chave]) || rotulos[chave] || chave;
       if (valor && typeof valor === "object" && !Array.isArray(valor)) {
         const grupoCampos = document.createElement("fieldset");
         const legenda = document.createElement("legend");
@@ -263,7 +265,10 @@ if (typeof document !== "undefined") {
       const listaTexto = Array.isArray(valor) && valor.every((entrada) => typeof entrada === "string");
       const complexo = (Array.isArray(valor) && !listaTexto) || valor === null;
       const amplo = complexo || listaTexto || ["descricao", "imagem", "efeito", "duracao"].includes(chave);
-      const opcoes = chave === "slot" ? [["cabeca", "Cabeça"], ["tronco", "Tronco"], ["pernas", "Pernas"]]
+      const opcoes = emResistencia && chave === "atributo" ? [["", "Nenhum"], ["fisico", "Físico"], ["mente", "Mente"], ["emocao", "Emoção"]]
+        : emResistencia && chave === "pericia" ? [["", "Nenhuma"], ...["acrobacia", "animais", "aptidao", "atletismo", "bruxaria", "carisma", "crime", "disciplina", "enganacao",
+          "furtividade", "inspecionar", "intimidar", "intuicao", "luta", "medicina", "oficio", "percepcao", "pontaria", "sobrevivencia", "vigor"].map((p) => [p, p.charAt(0).toUpperCase() + p.slice(1)])]
+          : chave === "slot" ? [["cabeca", "Cabeça"], ["tronco", "Tronco"], ["pernas", "Pernas"]]
         : chave === "categoriaPeso" ? [["leve", "Leve"], ["normal", "Normal"], ["pesada", "Pesada"]]
           : chave === "categoria" && grupo === "Itens"
             ? ["consumivel", "municao", "ritualistico", "ferramenta", "cura", "tatico"].map((opcao) => [opcao, opcao])
@@ -285,7 +290,7 @@ if (typeof document !== "undefined") {
         if (campo.type === "number") {
           campo.step = "any";
           campo.required = true;
-          if (chave === "alcance") { campo.min = "0"; campo.max = "100"; campo.step = "1"; }
+          if (chave === "alcance" || chave === "duracaoRodadas") { campo.min = "0"; campo.max = "100"; campo.step = "1"; }
         }
       }
       if (chave === "imagem" && caminhoCampo.length === 0) {
@@ -323,7 +328,7 @@ if (typeof document !== "undefined") {
       else if (typeof valor === "number") {
         if (!campo.value.trim() || !Number.isFinite(campo.valueAsNumber)) throw new Error(`Informe um número válido em ${caminho.join(".")}.`);
         novoValor = campo.valueAsNumber;
-        if (caminho[caminho.length - 1] === "alcance" && (!Number.isInteger(novoValor) || novoValor < 0 || novoValor > 100)) throw new Error("O alcance deve ser um número inteiro de 0 a 100.");
+        if (["alcance", "duracaoRodadas"].includes(caminho[caminho.length - 1]) && (!Number.isInteger(novoValor) || novoValor < 0 || novoValor > 100)) throw new Error("Alcance e duração devem ser números inteiros de 0 a 100.");
       } else if (listaTexto) novoValor = campo.value.split(/\r?\n/).map((linha) => linha.trim()).filter(Boolean);
       else if (Array.isArray(valor) || valor === null) {
         try { novoValor = JSON.parse(campo.value); }

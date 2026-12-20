@@ -285,7 +285,9 @@ function criarAssistenteFicha({ formulario, botao, obterDados, aplicarDados, car
     if (d.bonusArmadura) partes.push(`Armadura +${d.bonusArmadura}`);
     if (d.bonusPericia && d.bonusPericia.bonus) partes.push(`${d.bonusPericia.nome} +${d.bonusPericia.bonus}`);
     if (d.bonusAtributo && d.bonusAtributo.bonus) partes.push(`${d.bonusAtributo.nome} +${d.bonusAtributo.bonus}`);
-    if (d.resistencia && d.resistencia.teste) partes.push(`Resistência: ${d.resistencia.teste} ${d.resistencia.dificuldade}`);
+    const testeRes = [d.resistencia?.atributo, d.resistencia?.pericia || d.resistencia?.teste].filter(Boolean).join(" + ");
+    if (testeRes) partes.push(`Resistência: ${testeRes} ${d.resistencia.dificuldade}`);
+    if (d.duracaoRodadas) partes.push(`${d.duracaoRodadas} rodada(s)`);
     if (d.duracao) partes.push(d.duracao);
     if (d.persistente) partes.push("Persistente");
     return partes.join(" · ") || "Sem números.";

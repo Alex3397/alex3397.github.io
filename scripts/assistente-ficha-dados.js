@@ -323,7 +323,8 @@ const assistenteFichaDados = (() => {
     }
     if (aleatorio() < 0.4) detalhes.bonusAtributo = { nome: ATRIBUTO_POR_ARQUETIPO[foco], bonus: 1 };
     if (modelo.resistencia) {
-      detalhes.resistencia = { teste: escolher(TESTES_RESISTENCIA, aleatorio), dificuldade: 12 };
+      const teste = escolher(TESTES_RESISTENCIA, aleatorio);
+      detalhes.resistencia = { teste, atributo: "", pericia: teste, dificuldade: 12 };
     }
     const avaliacao = avaliarPoder(detalhes);
     if (modelo.resistencia) detalhes.resistencia.dificuldade = dificuldadeSugerida(avaliacao.pontos);
@@ -577,7 +578,7 @@ const assistenteFichaDados = (() => {
       ["Instantâneo, Próximo turno, Até 3 rodadas, Até o fim da cena."]),
     resistencia: campo("Resistência", "Teste que o alvo faz para evitar ou reduzir o efeito.",
       "Dar uma chance de defesa.",
-      "Informe a perícia do alvo e a dificuldade.",
+      "Informe o atributo e a perícia do alvo (testados separadamente) e a dificuldade.",
       "A dificuldade sobe com o grau (de +3 no grau 1 até +18 no grau 10) e, em místicos, +2. O assistente sugere 10 + piso(pontos/8), até 16.",
       ["Vigor para efeitos físicos; Disciplina para efeitos mentais."]),
     bonusPericia: campo("Bônus de perícia", "Bônus somado a um teste de perícia.",
@@ -755,11 +756,13 @@ const assistenteFichaDados = (() => {
     campoDef("bonusAtributo.nome", "Atributo beneficiado", "opcoes", "bonusAtributo",
       (c, a) => escolher(ATRIBUTOS.map((x) => x.nome), a), { opcoes: ATRIBUTOS.map((x) => x.nome), vazio: "Nenhum" }),
     campoDef("bonusAtributo.bonus", "Bônus de atributo", "inteiro", "bonusAtributo", (c, a) => inteiro(1, 3, a), { minimo: 0 }),
-    campoDef("resistencia.teste", "Teste de resistência", "opcoes", "resistencia", (c, a) => escolher(TESTES_RESISTENCIA, a), { opcoes: TESTES_RESISTENCIA, vazio: "Sem resistência" }),
+    campoDef("resistencia.atributo", "Atributo do teste de resistência", "opcoes", "resistencia", () => "", { opcoes: ATRIBUTOS.map((x) => x.nome), vazio: "Nenhum" }),
+    campoDef("resistencia.pericia", "Perícia do teste de resistência", "opcoes", "resistencia", (c, a) => escolher(TESTES_RESISTENCIA, a), { opcoes: TESTES_RESISTENCIA, vazio: "Nenhuma" }),
     campoDef("resistencia.dificuldade", "Dificuldade da resistência", "inteiro", "resistencia-dificuldade",
       (c, a, item) => dificuldadeSugerida(avaliarPoder(item).pontos), { minimo: 0 }),
     campoDef("efeito", "Efeito", "texto", "efeito", (c, a, item) => escolher(EFEITOS[tipoDoPoder(item)], a), { sugestoes: Object.values(EFEITOS).flat() }),
     campoDef("duracao", "Duração", "texto", "duracao", (c, a) => escolher(DURACOES, a), { sugestoes: DURACOES }),
+    campoDef("duracaoRodadas", "Duração do efeito (rodadas; 0 = instantâneo)", "inteiro", "duracao", () => 0, { minimo: 0, maximo: 100 }),
     campoDef("alcance", "Alcance (casas)", "inteiro", "arma-alcance", (c, a, item) => (item.isDano ? 4 : item.isCura ? 1 : 0), { minimo: 0, maximo: 100 })
   ];
   const campoCusto = (extras) => campoDef("custo", "Custo (PD)", "inteiro", extras.ajuda, (c, a, item) => aplicarRisco(item, c.risco || "nenhum").custo, { minimo: 0 });

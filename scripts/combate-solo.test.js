@@ -118,3 +118,38 @@ test("validar rejeita combate corrompido", () => {
   assert.throws(() => combate.validar({ ...c, turno: 9 }), /inválidos/);
   assert.throws(() => combate.validar({ ...c, combatentes: [c.combatentes[0], { ...c.combatentes[1], vida: 99 }] }), /inválidos/);
 });
+
+const veneno = { nome: "Veneno", tipo: "Habilidade", pericia: "bruxaria", dano: "1d6", alcanceTexto: 12, duracao: 2, resistencia: { atributo: "fisico", pericia: "vigor", dificuldade: 12 } };
+
+test("resistência reduz o dano à metade e evita o efeito contínuo", () => {
+  let c = combate.iniciar({ jogador, inimigos: [{ ...goblin, vida: 20, vidaMaxima: 20 }] });
+  c = combate.mover(c, 2, 4);
+  const resistiu = combate.usarAcao(c, "inimigo-1", veneno, dano(8), () => ({ total: 15, dificuldade: 12, sucesso: true }));
+  assert.equal(resistiu.combatentes[1].vida, 16);
+  assert.equal(resistiu.combatentes[1].efeitos, undefined);
+  assert.match(resistiu.historico.at(-1), /resiste \(15 contra 12\)/);
+  const falhou = combate.usarAcao(c, "inimigo-1", veneno, dano(8), () => ({ total: 5, dificuldade: 12, sucesso: false }));
+  assert.equal(falhou.combatentes[1].vida, 12);
+  assert.equal(falhou.combatentes[1].efeitos[0].rodadas, 2);
+});
+
+test("efeitos com duração agem no início do turno do alvo, ignoram a defesa e expiram", () => {
+  let c = combate.iniciar({ jogador, inimigos: [{ ...goblin, vida: 20, vidaMaxima: 20, defesa: 5 }] });
+  c = combate.mover(c, 2, 4);
+  c = combate.usarAcao(c, "inimigo-1", veneno, dano(8), () => ({ total: 1, dificuldade: 12, sucesso: false }));
+  assert.equal(c.combatentes[1].vida, 17);
+  c = combate.finalizarTurno(c);
+  assert.equal(c.combatentes[1].vida, 9);
+  assert.equal(c.combatentes[1].efeitos[0].rodadas, 1);
+  c = combate.finalizarTurno(combate.finalizarTurno(c));
+  assert.equal(c.combatentes[1].vida, 1);
+  assert.equal(c.combatentes[1].efeitos, undefined);
+});
+
+test("efeito contínuo pode derrotar o alvo sem ação do jogador", () => {
+  let c = combate.iniciar({ jogador, inimigos: [{ ...goblin, vida: 10, vidaMaxima: 10 }] });
+  c = combate.mover(c, 2, 4);
+  c = combate.usarAcao(c, "inimigo-1", { ...veneno, resistencia: null }, dano(8));
+  c = combate.finalizarTurno(c);
+  assert.equal(combate.resultado(c), "vitoria");
+});

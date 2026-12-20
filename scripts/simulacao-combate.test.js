@@ -63,3 +63,15 @@ test("criaturas usam dados de dano e cura descritos nas habilidades", () => {
   const cura = simulacao.resolver(criatura, pulso, sempre(0));
   assert.deepEqual(cura.efeitos, [{ tipo: "cura", valor: 10 }]);
 });
+
+test("armas e habilidades expõem duração, resistência separada em atributo e perícia e cura de arma", () => {
+  const dados = JSON.parse(JSON.stringify(ficha.dados));
+  dados.equipamentos.armas[0] = { ...dados.equipamentos.armas[0], quantidadeDadosCura: 1, tipoDadosCura: "d4", bonusCura: 2, duracaoRodadas: 3,
+    resistencia: { atributo: "Físico", pericia: "Vigor", dificuldade: 14 } };
+  dados.equipamentos.rituais[0].resistencia = { teste: "Disciplina", dificuldade: 10 };
+  const [espada, cura] = simulacao.listarAcoes({ ...ficha, dados });
+  assert.deepEqual([espada.cura, espada.bonusCura, espada.duracao, espada.resistencia], ["1d4", 2, 3, { atributo: "fisico", pericia: "vigor", dificuldade: 14 }]);
+  assert.deepEqual([cura.resistencia.atributo, cura.resistencia.pericia], ["", "disciplina"]);
+  const teste = simulacao.resistir(ficha, { atributo: "fisico", pericia: "luta", dificuldade: 1 }, sempre(0.5));
+  assert.equal(teste.sucesso, teste.total >= 1);
+});

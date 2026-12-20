@@ -5,6 +5,12 @@ function criarCombateSolo({ obterEstado, atualizar, obterFonte, obterFontes, obt
   const fonteDe = (c) => (c.tipo === "npc" ? obterFontes().get(c.fonteId) : { tipo: "Criatura", nome: c.nome, dados: c.dados });
   const acoesAutomaticas = (c) => (c.tipo === "npc" ? equipamentoSolo.acoes(fonteDe(c)) : sim.listarAcoes(fonteDe(c)));
   const resolverAutomatico = (c, acao) => (c.tipo === "npc" ? equipamentoSolo.resolver(fonteDe(c), acao) : sim.resolver(fonteDe(c), acao));
+  // O alvo rola sozinho o teste de resistência da ação (atributo + perícia) contra a dificuldade.
+  const resistirAlvo = (alvo, acao) => {
+    const fonte = alvo.lado === "jogador" ? obterFonte() : fonteDe(alvo);
+    const comEquipamento = alvo.lado === "jogador" || alvo.tipo === "npc";
+    return sim.resistir(fonte, acao.resistencia, undefined, comEquipamento ? (f, a, rng) => equipamentoSolo.resolver(f, a, rng) : undefined);
+  };
   const aviso = (texto) => { $("combate-aviso").textContent = texto; avisoGeral(texto); };
   const rolagemIniciativa = (fonte) => sim.resolver(fonte, { pericia: "aptidao", atributo: "emocao" }).teste?.total || 0;
   let pendente = null;
@@ -37,7 +43,7 @@ function criarCombateSolo({ obterEstado, atualizar, obterFonte, obterFontes, obt
   function avancar(c) {
     let atual = combateSolo.finalizarTurno(c);
     for (let i = 0; i < 200 && !combateSolo.resultado(atual) && combateSolo.atual(atual).lado !== "jogador"; i++) {
-      atual = combateSolo.turnoAutomatico(atual, { acoesDe: acoesAutomaticas, resolver: resolverAutomatico });
+      atual = combateSolo.turnoAutomatico(atual, { acoesDe: acoesAutomaticas, resolver: resolverAutomatico, resistir: resistirAlvo });
       if (combateSolo.resultado(atual)) break;
       atual = combateSolo.finalizarTurno(atual);
     }
@@ -75,7 +81,7 @@ function criarCombateSolo({ obterEstado, atualizar, obterFonte, obterFontes, obt
       if (jogador.vida <= 0) return aviso("O personagem está com 0 PV.");
       let c = combateSolo.iniciar({ jogador, aliados: npcs("aliado"), inimigos: [...npcs("inimigo"), ...bestiario] });
       while (!combateSolo.resultado(c) && combateSolo.atual(c).lado !== "jogador") {
-        c = combateSolo.turnoAutomatico(c, { acoesDe: acoesAutomaticas, resolver: resolverAutomatico });
+        c = combateSolo.turnoAutomatico(c, { acoesDe: acoesAutomaticas, resolver: resolverAutomatico, resistir: resistirAlvo });
         c = combateSolo.finalizarTurno(c);
       }
       pendente = null;
@@ -120,7 +126,7 @@ function criarCombateSolo({ obterEstado, atualizar, obterFonte, obterFontes, obt
         const acao = acaoEscolhida();
         if (!acao) return aviso("Escolha uma ação.");
         if ($("combate-pd").checked && acao.custoPD) base = solo.gastarDeterminacao(base, acao.custoPD);
-        proximo = combateSolo.usarAcao(c, alvo.id, acao, equipamentoSolo.resolver(fonte, acao));
+        proximo = combateSolo.usarAcao(c, alvo.id, acao, equipamentoSolo.resolver(fonte, acao), resistirAlvo);
       }
       pendente = null;
       if (!concluirSeFim(proximo)) gravar(proximo, base);
@@ -145,8 +151,9 @@ function criarCombateSolo({ obterEstado, atualizar, obterFonte, obterFontes, obt
     if (o) {
       b.classList.add(o.lado === "jogador" ? "combate-jogador" : o.lado === "aliado" ? "combate-aliado" : "combate-inimigo");
       b.textContent = o.lado === "jogador" ? "★" : o.id.split("-")[1];
-      b.setAttribute("aria-label", `${o.nome}, ${o.vida} de ${o.vidaMaxima} PV`);
-      b.title = o.nome;
+      const ativos = (o.efeitos || []).map((e) => `${e.nome} (${e.rodadas})`).join(", ");
+      b.setAttribute("aria-label", `${o.nome}, ${o.vida} de ${o.vidaMaxima} PV${ativos ? `, efeitos: ${ativos}` : ""}`);
+      b.title = ativos ? `${o.nome} · ${ativos}` : o.nome;
     } else {
       const alcancavel = minhaVez && combateSolo.distancia(jogador, { x, y }) <= jogador.movimento - c.movido;
       if (alcancavel) b.classList.add("combate-alcance");
@@ -214,7 +221,7 @@ function criarCombateSolo({ obterEstado, atualizar, obterFonte, obterFontes, obt
     const anterior = escolhaManual;
     const opcoes = acoes.map((a, i) => {
       const alcance = combateSolo.alcance(a);
-      const o = new Option(`${a.nome}${a.custoPD ? ` (${a.custoPD} PD)` : ""} · ${alcance === null ? "sem alcance definido" : alcance === 0 ? "pessoal" : `alcance ${alcance}`}`, String(i));
+      const o = new Option(`${a.nome}${a.custoPD ? ` (${a.custoPD} PD)` : ""} · ${alcance === null ? "sem alcance definido" : alcance === 0 ? "pessoal" : `alcance ${alcance}`}${a.duracao ? ` · ${a.duracao} rodada(s)` : ""}${a.resistencia ? ` · resistência ${a.resistencia.dificuldade}` : ""}`, String(i));
       o.disabled = alcance === null;
       return o;
     });

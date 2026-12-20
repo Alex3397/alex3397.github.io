@@ -35,14 +35,30 @@ const simulacaoCombate = (() => {
     return chave in rotulos ? chave : "";
   }
 
+  // Resistência do alvo: atributo e perícia separados, mais a dificuldade. Fichas antigas guardavam só o nome de um teste.
+  function resistenciaDe(r) {
+    if (!r || typeof r !== "object") return null;
+    const dificuldade = inteiro(r.dificuldade);
+    const atributo = nomeAtributo(r.atributo || r.teste);
+    const pericia = normalizar(r.pericia || (nomeAtributo(r.teste) ? "" : r.teste));
+    return dificuldade && (atributo || pericia) ? { atributo, pericia, dificuldade } : null;
+  }
+
+  // Teste de resistência de quem sofre o efeito, rolado e comparado à dificuldade.
+  function resistir(fonte, resistencia, aleatorio = aleatorioSeguro, resolverTeste = resolver) {
+    const teste = resolverTeste(fonte, { tipo: "Teste", atributo: resistencia.atributo, pericia: resistencia.pericia, dano: "", bonusDano: 0, cura: "", bonusCura: 0, ataque: false }, aleatorio).teste;
+    const total = teste ? teste.total : 0;
+    return { total, dificuldade: resistencia.dificuldade, sucesso: total >= resistencia.dificuldade };
+  }
+
   function acoesFicha(dados, p) {
     const acoes = [];
     for (const arma of dados.equipamentos?.armas || []) {
       const config = dependencias.equipamentos.dadosRolagem(arma, "Arma");
       const pericia = normalizar(arma.pericia);
       acoes.push({ id: `arma:${acoes.length}`, tipo: "Arma", nome: arma.nome, pericia: nomesAtaque.includes(pericia) ? pericia : "luta",
-        atributo: "fisico", dano: config.dano, bonusDano: config.bonusDano, cura: "", bonusCura: 0, ataque: true, descricao: arma.categoria || "",
-        alcanceTexto: arma.alcance ?? "" });
+        atributo: "fisico", dano: config.dano, bonusDano: config.bonusDano, cura: config.cura, bonusCura: config.bonusCura, ataque: true, descricao: arma.categoria || "",
+        alcanceTexto: arma.alcance ?? "", duracao: inteiro(arma.duracaoRodadas), resistencia: resistenciaDe(arma.resistencia) });
     }
     const poderes = [...(dados.equipamentos?.rituais || []).map((detalhes) => ({ nome: detalhes.nome, detalhes })),
       ...(dados.habilidades || []).filter((h) => h.detalhes).map((h) => ({ nome: h.nome || h.detalhes.nome, detalhes: h.detalhes }))];
@@ -63,7 +79,8 @@ const simulacaoCombate = (() => {
         atributo: nomeAtributo(detalhes.bonusAtributo?.nome), bonusTestePericia: inteiro(detalhes.bonusPericia?.bonus),
         bonusTesteAtributo: inteiro(detalhes.bonusAtributo?.bonus), dano: config.dano, bonusDano: config.bonusDano,
         cura: config.cura, bonusCura: config.bonusCura, ataque: config.temDano && nomesAtaque.includes(pericia), custo: detalhes.custo,
-        descricao: detalhes.efeito || detalhes.descricao || "", alcanceTexto: detalhes.alcance ?? "" });
+        descricao: detalhes.efeito || detalhes.descricao || "", alcanceTexto: detalhes.alcance ?? "",
+        duracao: inteiro(detalhes.duracaoRodadas), resistencia: resistenciaDe(detalhes.resistencia) });
     }
     return acoes;
   }
@@ -166,7 +183,7 @@ const simulacaoCombate = (() => {
     return { autor: p.nome, acao, nivel, grupos, teste, ataque, partes, efeitos, dados, critico };
   }
 
-  return { listarAcoes, resolver, perfil };
+  return { listarAcoes, resolver, resistir, perfil };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = simulacaoCombate;

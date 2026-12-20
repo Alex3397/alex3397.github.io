@@ -42,6 +42,11 @@ const combateSolo = (() => {
       && Number.isSafeInteger(f.defesa) && f.defesa >= 0 && Number.isSafeInteger(f.nivel) && f.nivel >= 1;
   }
 
+  function efeitoValido(e) {
+    return e && typeof e.nome === "string" && ["dano", "cura"].includes(e.tipo) && Number.isSafeInteger(e.valor) && e.valor >= 0
+      && Number.isSafeInteger(e.rodadas) && e.rodadas >= 1 && e.rodadas <= 100 && typeof e.origem === "string";
+  }
+
   function validar(c) {
     if (!c || c.versao !== 1 || !Array.isArray(c.combatentes) || c.combatentes.length < 2 || c.combatentes.length > maxCombatentes
       || !Array.isArray(c.ordem) || c.ordem.length !== c.combatentes.length
@@ -53,6 +58,7 @@ const combateSolo = (() => {
         || !["jogador", "aliado", "inimigo"].includes(x.lado) || !dentro(x.x, x.y)
         || !Number.isSafeInteger(x.vida) || !Number.isSafeInteger(x.vidaMaxima) || x.vida < 0 || x.vida > x.vidaMaxima
         || !Number.isSafeInteger(x.defesa) || x.defesa < 0 || !Number.isSafeInteger(x.movimento) || x.movimento < 0
+        || (x.efeitos !== undefined && (!Array.isArray(x.efeitos) || x.efeitos.length > 20 || !x.efeitos.every(efeitoValido)))
         || (x.proximasFases !== undefined && (!Array.isArray(x.proximasFases) || x.proximasFases.length > 10 || !x.proximasFases.every(faseValida))))
       || new Set(c.combatentes.map((x) => x.id)).size !== c.combatentes.length
       || c.combatentes.filter((x) => x.lado === "jogador").length !== 1
@@ -116,8 +122,43 @@ const combateSolo = (() => {
       `${eu.nome} se move ${custo} casa(s).`);
   }
 
+  // Aplica dano a um combatente (fase de chefe, derrota e estatísticas). A defesa só vale para golpes diretos.
+  function causarDano(parcial, destinoId, valor, texto, defesa = true) {
+    const destino = parcial.combatentes.find((x) => x.id === destinoId);
+    const efetivo = Math.min(destino.vida, Math.max(0, valor - (defesa ? destino.defesa : 0)));
+    const campo = destino.lado === "inimigo" ? "danoCausado" : "danoSofrido";
+    let estatisticas = { ...parcial.estatisticas, [campo]: parcial.estatisticas[campo] + efetivo };
+    let combatentes = parcial.combatentes;
+    const eventos = [texto(efetivo)];
+    const vida = destino.vida - efetivo;
+    const proxima = vida === 0 && destino.proximasFases?.length ? destino.proximasFases[0] : null;
+    if (proxima) {
+      const { proximasFases: [, ...restantes], ...base } = destino;
+      combatentes = combatentes.map((x) => x.id === destino.id ? { ...base, nome: proxima.nome, vida: proxima.vidaMaxima, vidaMaxima: proxima.vidaMaxima,
+        defesa: proxima.defesa, nivel: proxima.nivel, dados: proxima.dados, imagem: proxima.imagem, fase: (destino.fase || 1) + 1, efeitos: undefined,
+        ...(restantes.length ? { proximasFases: restantes } : {}) } : x);
+      estatisticas = { ...estatisticas, fases: [...estatisticas.fases, `${destino.nome} → ${proxima.nome}`] };
+      eventos.push(`${destino.nome} cai e ${proxima.nome} entra em cena.`);
+    } else {
+      combatentes = combatentes.map((x) => x.id === destino.id ? { ...x, vida } : x);
+      if (vida === 0) {
+        estatisticas = { ...estatisticas, derrotados: [...estatisticas.derrotados, destino.nome] };
+        eventos.push(`${destino.nome} foi derrotado.`);
+      }
+    }
+    return { combatentes, estatisticas, eventos };
+  }
+
+  const curar = (parcial, destinoId, valor, texto) => {
+    const destino = parcial.combatentes.find((x) => x.id === destinoId);
+    const vida = Math.min(destino.vidaMaxima, destino.vida + valor);
+    return { combatentes: parcial.combatentes.map((x) => x.id === destino.id ? { ...x, vida } : x), estatisticas: parcial.estatisticas, eventos: [texto(vida - destino.vida)] };
+  };
+
   // Aplica o resultado de uma rolagem (efeitos de `simulacaoCombate.resolver`) a um alvo. Cura vai para quem agiu quando a ação também causa dano.
-  function usarAcao(c, alvoId, acao, resolucao) {
+  // `resistir(alvo, acao)` devolve o teste de resistência já rolado ({ total, dificuldade, sucesso }): quem resiste sofre metade do dano e escapa do efeito contínuo.
+  // Ações com duração em rodadas repetem o mesmo valor no início de cada turno do alvo (dano sem defesa) até acabar.
+  function usarAcao(c, alvoId, acao, resolucao, resistir) {
     validar(c);
     const eu = atual(c);
     const alvo = c.combatentes.find((x) => x.id === alvoId);
@@ -129,39 +170,57 @@ const combateSolo = (() => {
     if (distancia(eu, alvo) > alcanceAcao) throw new Error(`Alvo fora de alcance (${alcanceAcao} casa(s)).`);
     const efeitos = resolucao.efeitos || [];
     const temDano = efeitos.some((e) => e.tipo === "dano");
-    let combatentes = c.combatentes;
-    let estatisticas = c.estatisticas;
+    const duracao = inteiro(acao.duracao);
+    let parcial = { combatentes: c.combatentes, estatisticas: c.estatisticas };
     const eventos = [];
+    const teste = temDano && acao.resistencia && alvo.id !== eu.id && typeof resistir === "function" ? resistir(alvo, acao) : null;
+    const rotuloTeste = teste ? ` ${alvo.nome} ${teste.sucesso ? "resiste" : "falha na resistência"} (${teste.total} contra ${teste.dificuldade}).` : "";
     for (const efeito of efeitos) {
       const destinoId = efeito.tipo === "cura" && temDano ? eu.id : alvo.id;
-      const destino = combatentes.find((x) => x.id === destinoId);
+      const destino = parcial.combatentes.find((x) => x.id === destinoId);
+      const resistiu = efeito.tipo === "dano" && Boolean(teste?.sucesso);
+      let aplicado;
       if (efeito.tipo === "dano") {
-        const efetivo = Math.min(destino.vida, Math.max(0, efeito.valor - destino.defesa));
-        const vida = destino.vida - efetivo;
-        eventos.push(`${eu.nome} usa ${acao.nome}${resolucao.critico ? " (crítico)" : ""} em ${destino.nome}: ${efeito.valor} de dano${destino.defesa ? `, −${destino.defesa} de armadura` : ""} = ${efetivo} PV.`);
-        estatisticas = { ...estatisticas, [destino.lado === "inimigo" ? "danoCausado" : "danoSofrido"]: estatisticas[destino.lado === "inimigo" ? "danoCausado" : "danoSofrido"] + efetivo };
-        const proxima = vida === 0 && destino.proximasFases?.length ? destino.proximasFases[0] : null;
-        if (proxima) {
-          const { proximasFases: [, ...restantes], ...base } = destino;
-          combatentes = combatentes.map((x) => x.id === destino.id ? { ...base, nome: proxima.nome, vida: proxima.vidaMaxima, vidaMaxima: proxima.vidaMaxima,
-            defesa: proxima.defesa, nivel: proxima.nivel, dados: proxima.dados, imagem: proxima.imagem, fase: (destino.fase || 1) + 1, ...(restantes.length ? { proximasFases: restantes } : {}) } : x);
-          estatisticas = { ...estatisticas, fases: [...estatisticas.fases, `${destino.nome} → ${proxima.nome}`] };
-          eventos.push(`${destino.nome} cai e ${proxima.nome} entra em cena.`);
-        } else {
-          combatentes = combatentes.map((x) => x.id === destino.id ? { ...x, vida } : x);
-          if (vida === 0) {
-            estatisticas = { ...estatisticas, derrotados: [...estatisticas.derrotados, destino.nome] };
-            eventos.push(`${destino.nome} foi derrotado.`);
-          }
-        }
+        const valor = resistiu ? Math.floor(efeito.valor / 2) : efeito.valor;
+        aplicado = causarDano(parcial, destino.id, valor, (efetivo) => `${eu.nome} usa ${acao.nome}${resolucao.critico ? " (crítico)" : ""} em ${destino.nome}: ${valor} de dano${resistiu ? " (metade)" : ""}${destino.defesa ? `, −${destino.defesa} de armadura` : ""} = ${efetivo} PV.${rotuloTeste}`);
       } else {
-        const vida = Math.min(destino.vidaMaxima, destino.vida + efeito.valor);
-        eventos.push(`${eu.nome} usa ${acao.nome}: ${destino.nome} recupera ${vida - destino.vida} PV.`);
-        combatentes = combatentes.map((x) => x.id === destino.id ? { ...x, vida } : x);
+        aplicado = curar(parcial, destino.id, efeito.valor, (curado) => `${eu.nome} usa ${acao.nome}: ${destino.nome} recupera ${curado} PV.`);
+      }
+      parcial = { combatentes: aplicado.combatentes, estatisticas: aplicado.estatisticas };
+      eventos.push(...aplicado.eventos);
+      const depois = parcial.combatentes.find((x) => x.id === destino.id);
+      if (duracao > 0 && !resistiu && depois.vida > 0 && depois.fase === destino.fase) {
+        const novo = { nome: acao.nome, tipo: efeito.tipo, valor: efeito.valor, rodadas: duracao, origem: eu.nome };
+        parcial = { ...parcial, combatentes: parcial.combatentes.map((x) => x.id === depois.id ? { ...x, efeitos: [...(x.efeitos || []), novo].slice(-20) } : x) };
+        eventos.push(`${acao.nome} continua em ${depois.nome} por ${duracao} rodada(s).`);
       }
     }
     if (!efeitos.length) eventos.push(`${eu.nome} usa ${acao.nome} em ${alvo.nome}, sem efeito.`);
-    return validar({ ...c, agiu: true, combatentes, estatisticas, historico: [...c.historico, ...eventos].slice(-maxHistorico) });
+    return validar({ ...c, agiu: true, combatentes: parcial.combatentes, estatisticas: parcial.estatisticas, historico: [...c.historico, ...eventos].slice(-maxHistorico) });
+  }
+
+  // No início do turno, os efeitos contínuos do combatente agem e perdem uma rodada.
+  function aplicarContinuos(c, id) {
+    const alvo = c.combatentes.find((x) => x.id === id);
+    if (!alvo?.efeitos?.length) return c;
+    let parcial = { combatentes: c.combatentes, estatisticas: c.estatisticas };
+    const eventos = [];
+    for (const efeito of alvo.efeitos) {
+      const atualAlvo = parcial.combatentes.find((x) => x.id === id);
+      if (atualAlvo.vida <= 0) break;
+      const aplicado = efeito.tipo === "dano"
+        ? causarDano(parcial, id, efeito.valor, (efetivo) => `${efeito.nome} (de ${efeito.origem}) causa ${efetivo} PV a ${atualAlvo.nome}.`, false)
+        : curar(parcial, id, efeito.valor, (curado) => `${efeito.nome} (de ${efeito.origem}) cura ${curado} PV de ${atualAlvo.nome}.`);
+      parcial = { combatentes: aplicado.combatentes, estatisticas: aplicado.estatisticas };
+      eventos.push(...aplicado.eventos);
+    }
+    const restantes = alvo.efeitos.map((e) => ({ ...e, rodadas: e.rodadas - 1 })).filter((e) => e.rodadas > 0);
+    const combatentes = parcial.combatentes.map((x) => {
+      if (x.id !== id) return x;
+      const { efeitos: _, ...resto } = x;
+      return restantes.length && x.vida > 0 ? { ...resto, efeitos: restantes } : resto;
+    });
+    return { ...c, combatentes, estatisticas: parcial.estatisticas, historico: [...c.historico, ...eventos].slice(-maxHistorico) };
   }
 
   function resultado(c) {
@@ -171,14 +230,16 @@ const combateSolo = (() => {
 
   function finalizarTurno(c) {
     validar(c);
-    let turno = c.turno;
-    let rodada = c.rodada;
+    let estado = c;
     for (let i = 0; i < c.ordem.length; i++) {
-      turno = (turno + 1) % c.ordem.length;
-      if (turno === 0) rodada++;
-      if (c.combatentes.find((x) => x.id === c.ordem[turno]).vida > 0) break;
+      const turno = (estado.turno + 1) % c.ordem.length;
+      estado = { ...estado, turno, rodada: turno === 0 ? estado.rodada + 1 : estado.rodada };
+      const id = c.ordem[turno];
+      if (estado.combatentes.find((x) => x.id === id).vida <= 0) continue;
+      estado = aplicarContinuos(estado, id);
+      if (estado.combatentes.find((x) => x.id === id).vida > 0) break;
     }
-    return validar({ ...c, turno, rodada, movido: 0, agiu: false });
+    return validar({ ...estado, movido: 0, agiu: false });
   }
 
   // Melhor casa alcançável para chegar ao alcance do alvo; sem casa que alcance, a que fica mais perto.
@@ -218,7 +279,7 @@ const combateSolo = (() => {
   }
 
   // Criaturas e NPCs agem sozinhos contra o oponente mais próximo. Só NPCs hesitam (d6 = 1); um 6 faz o combatente preferir habilidades.
-  function turnoAutomatico(c, { acoesDe, resolver, rng = Math.random }) {
+  function turnoAutomatico(c, { acoesDe, resolver, resistir, rng = Math.random }) {
     validar(c);
     const eu = atual(c);
     const alvos = oponentes(c, eu);
@@ -243,7 +304,7 @@ const combateSolo = (() => {
     const agora = atual(proximo);
     if (!acao) return registrar(proximo, `${eu.nome} não tem ação ofensiva utilizável e se aproxima.`);
     if (distancia(agora, alvo) > alcanceAcao) return registrar(proximo, `${eu.nome} não alcança ${alvo.nome} neste turno.`);
-    return usarAcao(proximo, alvo.id, acao, resolver(agora, acao));
+    return usarAcao(proximo, alvo.id, acao, resolver(agora, acao), resistir);
   }
 
   function resumo(c) {
