@@ -193,12 +193,6 @@
   },
   {
     "tipo": "ritual",
-    "nome": "Lâminas de Titânio",
-    "categoria": "",
-    "descricao": "Cortam até diamante"
-  },
-  {
-    "tipo": "ritual",
     "nome": "Manto de Cinzas",
     "categoria": "",
     "descricao": "Envolve o corpo em névoa e sigilos protetores durante a cena, reforçando sua guarda."
@@ -229,18 +223,6 @@
   },
   {
     "tipo": "ritual",
-    "nome": "Removedor de Consoante",
-    "categoria": "",
-    "descricao": "O enfeitiçado não vai poder usar consoantes no mundo real por 10 minutos"
-  },
-  {
-    "tipo": "ritual",
-    "nome": "Removedor de Sílabas",
-    "categoria": "",
-    "descricao": "O enfeitiçado não vai poder usar sílabas no mundo real por 10 minutos"
-  },
-  {
-    "tipo": "ritual",
     "nome": "Selo da Centelha Oculta",
     "categoria": "",
     "descricao": "Canaliza energia em um glifo para atingir um alvo à distância com descarga."
@@ -256,24 +238,6 @@
     "nome": "Sopro do Pomar Podre",
     "categoria": "",
     "descricao": "Usa um mofo que sussurra para fechar feridas e devolver o fôlego de um aliado próximo."
-  },
-  {
-    "tipo": "ritual",
-    "nome": "Suco de",
-    "categoria": "",
-    "descricao": ""
-  },
-  {
-    "tipo": "ritual",
-    "nome": "Suco de Laranja ou Copo de Coca Cola",
-    "categoria": "",
-    "descricao": "Enfeitiçado terá que buscar um copo de suco de laranja ou de coca cola na cozinha e trazer"
-  },
-  {
-    "tipo": "ritual",
-    "nome": "Suco de Laranja ou Copo de Cola",
-    "categoria": "",
-    "descricao": ""
   },
   {
     "tipo": "ritual",
