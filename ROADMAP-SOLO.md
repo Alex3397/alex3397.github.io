@@ -67,7 +67,7 @@ Estado hoje (levantado nos scripts): o solo já usa `armazenamento-fichas`, `pro
 - [x] Gatilho: usar `assimilacoes-ficha.js` (`limiarAtingido`: cruzar de mais de 5% para no máximo 5% da Determinação restante) sempre que a PD cair no solo, por qualquer causa (ritual, dano de sanidade, evento, tabela), respeitando NPC com valores ocultos.
 - [x] Teste de Assimilação: rolar com a mesma regra (`rolarTeste`, `classificarDado`, `quantidadeDados`; baixa gera Inoportuna, média Evolutiva, alta Adaptativa), montar a pilha às cegas (`montarPilha`, metade dos dados, nunca todas) e escolher as cartas, com a interface de cartas da ficha reaproveitada.
 - [~] Cartas e níveis (feito: gaveta, adicionar/remover, Vida máxima, diário; falta aplicar `efeitos` de perícia/dados e `condicionais` nos testes): catálogo e arte (`assimilacoes-catalogo.js`, `assimilacoes-arte.js`, `rpg/assimilacoes/`), adicionar, remover e subir nível; aplicar `efeitos` (bônus em perícias, dados e Vida) e `condicionais` (cartas ativadas na rolagem) em todos os testes do solo.
-- [ ] Narrativa: registrar gatilho, cartas e efeitos no diário; ligar com a tabela `assimilacao-gatilhos` e com os gatilhos de Assimilação da Lore; pedir teste manual quando o oráculo ou um evento mandar.
+- [ ] Narrativa: registrar gatilho, cartas e efeitos no diário e usar a tabela `assimilacao-gatilhos` apenas como ambientação do que acontece quando a sanidade fica baixa. O único gatilho é a sanidade baixa (PD em 5% ou menos); oráculo, eventos e estresse narrativo não disparam o teste.
 
 ### D. Rolagens
 - [ ] Mesmas regras de rolagem da ficha em toda ação do solo: quantidade e passo de dados por perícia, vantagem/desvantagem (`ajuste-dados.js`, limite de remoção), críticos que dobram dano (`calcularRolagem`, `identificarCriticos`, `calcularDano`), dano e cura de vida e de sanidade, dano de longo prazo, resistência/dificuldade e efeito de habilidade (`calcularEfeitoHabilidade`).
@@ -160,7 +160,7 @@ Meta: uma sessão completa, do início ao fim, sem papel nem ferramentas externa
 - [x] Bônus de armadura das habilidades persistentes com a progressão de classe e nível.
 - [ ] Combate solo embutido: criaturas agem sozinhas pela tabela de comportamento; PV e turnos atualizados na tela.
 - [x] Sistema de cenas: o fim de cena ajusta o Fator de Caos, sorteia o caos da cena nova e rola um evento se ela for alterada ou interrompida.
-- [ ] Gatilhos de Assimilação por estresse, com sorteio e aplicação da carta na ficha.
+- [x] Gatilho de Assimilação somente por sanidade baixa (seção C), com sorteio e aplicação da carta na ficha.
 - [ ] Geração de conteúdo: usar os geradores da Fase 3.5 (calabouço, localidade, NPC, criatura, missão etc.) dentro da tela de jogo.
 - [ ] Salvamento automático da sessão, com retomada ao reabrir e funcionamento offline (como o resto do app).
 - [x] Exportar a história jogada (diário completo) em Markdown ou JSON.

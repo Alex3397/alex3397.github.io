@@ -81,7 +81,7 @@ Mantenha também listas curtas: **fios da trama** (objetivos em aberto), **NPCs*
 
 Estas ideias seguem a Lore; adapte livremente.
 
-- **Assimilações:** em momentos de grande estresse (ferimento grave, perda de alguém, terror), considere perguntar ao oráculo se uma mutação gravada nos genes se manifesta. Se “sim”, escolha uma carta de `rpg/assimilacoes/`. O fungo de Abya Yala pode ser usado como tratamento para as inoportunas.
+- **Assimilações:** o único gatilho é a sanidade baixa: quando a Determinação (PD) cai de mais de 5% para no máximo 5% do máximo, faz-se o teste de Assimilação e escolhe-se uma carta de `rpg/assimilacoes/`. O fungo de Abya Yala pode ser usado como tratamento para as inoportunas.
 - **NHPs:** criaturas paranormais não humanas vêm de NHPs; pergunte ao oráculo qual NHP está por trás de uma ameaça. NPCs e personagens humanos escolhem a quem servir e podem ser violentos, dóceis ou misteriosos.
 - **Nova localização, NPC ou criatura:** registre no diário e, se a história ficar importante, adicione à Lore ou ao bestiário.
 
