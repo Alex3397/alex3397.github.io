@@ -49,3 +49,8 @@ test("combate: Quebra-armadura ignora armadura sem somar dano e Não letal para 
   assert.deepEqual([letal.vida, naoLetal.vida], [0, 1]);
   assert.equal(usar(alvo(1, 2), golpe({ naoLetal: true }), 9).combatentes[1].vida, 1);
 });
+
+test("atualizarNomes troca grafias antigas e preserva nomes desconhecidos", () => {
+  assert.deepEqual(prop.atualizarNomes(["Resistência a frio", "reforçada", "Inventada"], "armadura"), ["Resistente a frio", "Reforçada", "Inventada"]);
+  assert.deepEqual(prop.atualizarNomes(["precisa", "Precisa"], "arma"), ["Precisa"]);
+});

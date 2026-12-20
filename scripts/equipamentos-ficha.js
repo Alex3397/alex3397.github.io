@@ -1320,13 +1320,17 @@ function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa
     selecionarArmadura(slot, seletor.value === "" ? null : Number(seletor.value));
   }));
 
+  // Fichas antigas passam a usar os nomes da lista de seleção.
+  const nomesAtuais = (item, campo, tipo) => typeof propriedadesEquipamento !== "undefined" && Array.isArray(item[campo])
+    ? { ...item, [campo]: propriedadesEquipamento.atualizarNomes(item[campo], tipo) } : item;
+
   function carregar(novos, coleteSalvo = null) {
     if (!equipamentosFicha.valido(novos)) throw new Error("Os equipamentos da ficha são inválidos.");
     dados = novos === undefined ? equipamentosFicha.vazio() : {
       ...novos,
-      armas: novos.armas.map(equipamentosFicha.unificarDados),
+      armas: novos.armas.map(equipamentosFicha.unificarDados).map((arma) => nomesAtuais(arma, "propriedades", "arma")),
       rituais: novos.rituais.map(equipamentosFicha.unificarDados),
-      armaduras: novos.armaduras.map(equipamentosFicha.unificarDados)
+      armaduras: novos.armaduras.map(equipamentosFicha.unificarDados).map((armadura) => nomesAtuais(armadura, "caracteristicas", "armadura"))
     };
     colete = coleteSalvo;
     status.textContent = "";

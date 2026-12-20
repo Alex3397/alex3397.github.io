@@ -51,6 +51,12 @@ const propriedadesEquipamento = (() => {
   const indiceArmadura = indice(armadura, apelidosArmadura);
   const nomesConhecidos = (lista, mapa) => [...new Set((Array.isArray(lista) ? lista : []).map((n) => mapa.get(normalizar(n))).filter(Boolean))];
 
+  // Troca grafias antigas e sem acento pelo nome da tabela; nomes desconhecidos ficam como estão.
+  const atualizarNomes = (lista, tipo) => {
+    const mapa = tipo === "arma" ? indiceArma : indiceArmadura;
+    return [...new Set((Array.isArray(lista) ? lista : []).map((nome) => mapa.get(normalizar(nome)) || nome))];
+  };
+
   function efeitoArma(propriedades) {
     const total = { teste: 0, dano: 0, iniciativa: 0, alcanceExtra: 0, alcanceMin: 0, perfura: 0, naoLetal: false, aplicadas: [], notas: [] };
     for (const nome of nomesConhecidos(propriedades, indiceArma)) {
@@ -148,7 +154,7 @@ const propriedadesEquipamento = (() => {
     return grupo;
   }
 
-  return { arma, armadura, efeitoArma, efeitoArmadura, condicoes, criarSeletor };
+  return { arma, armadura, efeitoArma, efeitoArmadura, condicoes, atualizarNomes, criarSeletor };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = propriedadesEquipamento;
