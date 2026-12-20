@@ -5,7 +5,8 @@ const combate = require("./combate-solo.js");
 const jogador = { nome: "Ana", vida: 20, vidaMaxima: 20, defesa: 1, nivel: 1, iniciativa: 10 };
 const goblin = { nome: "Goblin", vida: 6, vidaMaxima: 6, defesa: 0, nivel: 1, iniciativa: 5 };
 const golpe = { nome: "Golpe", tipo: "Arma", pericia: "luta", dano: "1d6" };
-const tiro = { nome: "Tiro", tipo: "Arma", pericia: "pontaria", dano: "1d6" };
+const tiro = { nome: "Tiro", tipo: "Arma", pericia: "pontaria", dano: "1d6", alcanceTexto: "Longo" };
+const bruxaria = { nome: "Ataque de Bruxaria", tipo: "Ataque", pericia: "bruxaria", dano: "1d6" };
 const dano = (valor) => ({ efeitos: [{ tipo: "dano", valor }] });
 
 test("iniciar ordena por iniciativa e posiciona sem sobrepor", () => {
@@ -36,10 +37,14 @@ test("ação corpo a corpo exige alcance 1 e aplica armadura", () => {
   assert.throws(() => combate.usarAcao(c, "inimigo-1", golpe, dano(5)), /já foi usada/);
 });
 
-test("ataque à distância alcança 8 casas", () => {
+test("o alcance vem do texto da arma ou do ritual; sem alcance a ação não vale", () => {
   let c = combate.iniciar({ jogador, inimigos: [goblin] });
   c = combate.mover(c, 2, 4);
-  assert.ok(combate.distancia(c.combatentes[0], c.combatentes[1]) <= 8);
+  assert.ok(combate.distancia(c.combatentes[0], c.combatentes[1]) <= 12);
+  assert.throws(() => combate.usarAcao(c, "inimigo-1", bruxaria, dano(6)), /não tem alcance definido/);
+  assert.equal(combate.alcance({ alcanceTexto: "Médio" }), 8);
+  assert.equal(combate.alcance({ alcanceTexto: "Pessoal" }), 0);
+  assert.equal(combate.alcance(bruxaria), null);
   c = combate.usarAcao(c, "inimigo-1", tiro, dano(6));
   assert.equal(combate.resultado(c), "vitoria");
   assert.match(combate.resumo(c), /vitória.*Derrotados: Goblin/);
@@ -64,20 +69,46 @@ test("finalizarTurno avança a ordem e a rodada, pulando caídos", () => {
   assert.equal(combate.atual(c).id, "jogador");
 });
 
-test("turno do inimigo aproxima e ataca; instinto 1 só se move", () => {
+test("criaturas nunca hesitam, nem com instinto 1", () => {
   const ctx = (valor) => ({ acoesDe: () => [golpe], resolver: () => dano(4), rng: () => valor });
-  let c = combate.iniciar({ jogador, inimigos: [{ ...goblin, iniciativa: 99 }] });
-  const atacado = combate.turnoInimigo(c, ctx(0.5));
+  const c = combate.iniciar({ jogador, inimigos: [{ ...goblin, iniciativa: 99 }] });
+  const atacado = combate.turnoAutomatico(c, ctx(0));
   assert.equal(atacado.combatentes[0].vida, 17);
   assert.equal(combate.distancia(atacado.combatentes[0], atacado.combatentes[1]), 1);
-  const hesita = combate.turnoInimigo(c, ctx(0));
-  assert.equal(hesita.combatentes[0].vida, 20);
-  assert.match(hesita.historico.at(-1), /hesita/);
+});
+
+test("NPCs hesitam e podem ser convencidos a lutar contra os seus", () => {
+  const npc = { ...goblin, nome: "Rex", tipo: "npc", iniciativa: 99, nivel: 2 };
+  let c = combate.iniciar({ jogador, inimigos: [npc, { ...goblin, iniciativa: 1 }] });
+  const ctx = { acoesDe: () => [golpe], resolver: () => dano(4), rng: () => 0 };
+  c = combate.turnoAutomatico(c, ctx);
+  assert.match(c.historico.at(-1), /hesita/);
+  assert.equal(c.combatentes.find((x) => x.id === "inimigo-1").hesitou, true);
+  c = combate.finalizarTurno(c);
+  assert.throws(() => combate.convencer(c, "inimigo-1", 99), /longe/);
+  c = combate.mover(c, c.combatentes[1].x - 3, c.combatentes[1].y);
+  const falha = combate.convencer(c, "inimigo-1", 9);
+  assert.equal(falha.combatentes[1].lado, "inimigo");
+  const ok = combate.convencer(c, "inimigo-1", 10);
+  assert.equal(ok.combatentes[1].lado, "aliado");
+  assert.match(combate.resumo(ok), /NPCs convencidos: Rex/);
+  const vez = combate.finalizarTurno(combate.finalizarTurno(ok));
+  assert.equal(combate.atual(vez).id, "inimigo-1");
+  const depois = combate.turnoAutomatico(vez, { ...ctx, rng: () => 0.5 });
+  assert.match(depois.historico.at(-1), /Rex/);
+  assert.equal(depois.combatentes[0].vida, 20);
+});
+
+test("a distância usa hexágonos", () => {
+  assert.equal(combate.distancia({ x: 0, y: 0 }, { x: 1, y: 0 }), 1);
+  assert.equal(combate.distancia({ x: 0, y: 0 }, { x: 0, y: 1 }), 1);
+  assert.equal(combate.distancia({ x: 1, y: 1 }, { x: 2, y: 0 }), 1);
+  assert.equal(combate.distancia({ x: 0, y: 0 }, { x: 2, y: 2 }), 3);
 });
 
 test("derrota quando o personagem cai", () => {
   let c = combate.iniciar({ jogador: { ...jogador, vida: 2 }, inimigos: [{ ...goblin, iniciativa: 99 }] });
-  c = combate.turnoInimigo(c, { acoesDe: () => [tiro], resolver: () => dano(9), rng: () => 0.5 });
+  c = combate.turnoAutomatico(c, { acoesDe: () => [tiro], resolver: () => dano(9), rng: () => 0.5 });
   assert.equal(combate.resultado(c), "derrota");
 });
 

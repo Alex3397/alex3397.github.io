@@ -1,22 +1,34 @@
 // Combate do modo solo: rodadas por iniciativa numa grade tática, com movimento, alcance e uma ação por turno.
-// Os valores de grade, movimento e alcance são sugestões para playtest. O módulo é puro: as rolagens chegam prontas.
+// Os valores de grade, movimento, alcance e dificuldade de convencer são sugestões para playtest. O módulo é puro: as rolagens chegam prontas.
+// Criaturas e NPCs jogam sozinhos; só NPCs hesitam, e o jogador pode convencer um NPC inimigo a se voltar contra os seus.
 const combateSolo = (() => {
   const largura = 10;
   const altura = 8;
   const movimentoPadrao = 6;
-  const alcances = { luta: 1, pontaria: 8, bruxaria: 6 };
+  const casasPorAlcance = { curto: 4, medio: 8, longo: 12 };
+  const alcanceConversa = 4;
   const maxCombatentes = 30;
   const maxHistorico = 200;
   const inteiro = (valor) => Math.max(0, Math.trunc(Number(valor)) || 0);
-  const distancia = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
+  // Grade hexagonal em linhas deslocadas ("odd-r"): x é a coluna e y a linha; a distância conta hexágonos.
+  const cubo = ({ x, y }) => { const q = x - (y - (y & 1)) / 2; return { q, r: y, s: -q - y }; };
+  const distancia = (a, b) => {
+    const p = cubo(a);
+    const o = cubo(b);
+    return Math.max(Math.abs(p.q - o.q), Math.abs(p.r - o.r), Math.abs(p.s - o.s));
+  };
 
   const ofensiva = (acao) => Boolean(acao.dano || acao.ataque || acao.bonusDano);
 
-  // Alcance em casas: 0 só vale para quem age (cura sem ataque).
+  // Alcance em casas, lido do texto da arma, do ritual ou da criatura. Sem alcance definido (ou bruxaria genérica) a ação não pode ser usada.
   function alcance(acao) {
-    if (Number.isInteger(acao.alcance)) return acao.alcance;
-    if (!ofensiva(acao)) return 0;
-    return alcances[acao.pericia] ?? 1;
+    const t = String(acao.alcanceTexto || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    if (/corpo|toque|adjacente/.test(t)) return 1;
+    if (/pessoal|si mesmo/.test(t)) return 0;
+    for (const [nome, casas] of Object.entries(casasPorAlcance)) if (t.includes(nome)) return casas;
+    const metros = /(\d+)\s*m\b/.exec(t);
+    if (metros) return Math.max(1, Math.round(Number(metros[1]) / 1.5));
+    return !t && acao.pericia === "luta" && acao.tipo !== "Habilidade" ? 1 : null;
   }
 
   const atual = (c) => c.combatentes.find((x) => x.id === c.ordem[c.turno]);
@@ -37,7 +49,7 @@ const combateSolo = (() => {
       || typeof c.agiu !== "boolean" || !Array.isArray(c.historico) || c.historico.some((t) => typeof t !== "string")
       || !c.estatisticas || !Array.isArray(c.estatisticas.derrotados)
       || c.combatentes.some((x) => !x || typeof x.id !== "string" || !x.id || typeof x.nome !== "string" || !x.nome.trim()
-        || !["jogador", "inimigo"].includes(x.lado) || !dentro(x.x, x.y)
+        || !["jogador", "aliado", "inimigo"].includes(x.lado) || !dentro(x.x, x.y)
         || !Number.isSafeInteger(x.vida) || !Number.isSafeInteger(x.vidaMaxima) || x.vida < 0 || x.vida > x.vidaMaxima
         || !Number.isSafeInteger(x.defesa) || x.defesa < 0 || !Number.isSafeInteger(x.movimento) || x.movimento < 0
         || (x.proximasFases !== undefined && (!Array.isArray(x.proximasFases) || x.proximasFases.length > 10 || !x.proximasFases.every(faseValida))))
@@ -61,10 +73,10 @@ const combateSolo = (() => {
     throw new Error("Não há espaço na grade.");
   }
 
-  // jogador e inimigos: { nome, vida, vidaMaxima, defesa, nivel, iniciativa, [movimento], [base], [fase], [proximasFases] }.
-  function iniciar({ jogador, inimigos }) {
-    if (!jogador || !Array.isArray(inimigos) || !inimigos.length || inimigos.length >= maxCombatentes) {
-      throw new Error("O combate precisa do personagem e de 1 a 29 inimigos.");
+  // jogador, aliados e inimigos: { nome, vida, vidaMaxima, defesa, nivel, iniciativa, [tipo: "criatura" | "npc"], [movimento], [fase], [proximasFases] }.
+  function iniciar({ jogador, aliados = [], inimigos }) {
+    if (!jogador || !Array.isArray(aliados) || !Array.isArray(inimigos) || !inimigos.length || inimigos.length + aliados.length >= maxCombatentes) {
+      throw new Error("O combate precisa do personagem e de inimigos (no máximo 30 combatentes).");
     }
     const ocupadas = new Set();
     const posicionar = (x, y) => {
@@ -74,14 +86,18 @@ const combateSolo = (() => {
     };
     const combatentes = [{ ...jogador, id: "jogador", lado: "jogador", movimento: jogador.movimento ?? movimentoPadrao,
       ...posicionar(1, Math.floor(altura / 2)) }];
+    aliados.forEach((aliado, i) => {
+      combatentes.push({ tipo: "npc", ...aliado, id: `aliado-${i + 1}`, lado: "aliado", movimento: aliado.movimento ?? movimentoPadrao,
+        ...posicionar(0, Math.min(altura - 1, Math.floor(((i + 0.5) * altura) / aliados.length))) });
+    });
     inimigos.forEach((inimigo, i) => {
-      combatentes.push({ ...inimigo, id: `inimigo-${i + 1}`, lado: "inimigo", movimento: inimigo.movimento ?? movimentoPadrao,
+      combatentes.push({ tipo: "criatura", ...inimigo, id: `inimigo-${i + 1}`, lado: "inimigo", movimento: inimigo.movimento ?? movimentoPadrao,
         ...posicionar(largura - 2 - (i % 2), Math.min(altura - 1, Math.floor(((i + 0.5) * altura) / inimigos.length))) });
     });
     const ordem = [...combatentes].sort((a, b) => (b.iniciativa || 0) - (a.iniciativa || 0) || (a.lado === "jogador" ? -1 : 1)).map((x) => x.id);
     const c = { versao: 1, rodada: 1, turno: 0, movido: 0, agiu: false, ordem, combatentes,
       historico: [`Iniciativa: ${ordem.map((id) => combatentes.find((x) => x.id === id)).map((x) => `${x.nome} (${x.iniciativa || 0})`).join(", ")}.`],
-      estatisticas: { danoCausado: 0, danoSofrido: 0, derrotados: [], fases: [] } };
+      estatisticas: { danoCausado: 0, danoSofrido: 0, derrotados: [], fases: [], convencidos: [] } };
     return validar(c);
   }
 
@@ -107,6 +123,7 @@ const combateSolo = (() => {
     if (c.agiu) throw new Error("A ação deste turno já foi usada.");
     if (!alvo || alvo.vida <= 0) throw new Error("Escolha um alvo em pé.");
     const alcanceAcao = alcance(acao);
+    if (alcanceAcao === null) throw new Error("Esta ação não tem alcance definido: defina o alcance no equipamento ou no ritual.");
     if (alcanceAcao === 0 && alvo.id !== eu.id) throw new Error("Essa ação só vale para quem a usa.");
     if (distancia(eu, alvo) > alcanceAcao) throw new Error(`Alvo fora de alcance (${alcanceAcao} casa(s)).`);
     const efeitos = resolucao.efeitos || [];
@@ -121,7 +138,7 @@ const combateSolo = (() => {
         const efetivo = Math.min(destino.vida, Math.max(0, efeito.valor - destino.defesa));
         const vida = destino.vida - efetivo;
         eventos.push(`${eu.nome} usa ${acao.nome}${resolucao.critico ? " (crítico)" : ""} em ${destino.nome}: ${efeito.valor} de dano${destino.defesa ? `, −${destino.defesa} de armadura` : ""} = ${efetivo} PV.`);
-        estatisticas = { ...estatisticas, [destino.lado === "jogador" ? "danoSofrido" : "danoCausado"]: estatisticas[destino.lado === "jogador" ? "danoSofrido" : "danoCausado"] + efetivo };
+        estatisticas = { ...estatisticas, [destino.lado === "inimigo" ? "danoCausado" : "danoSofrido"]: estatisticas[destino.lado === "inimigo" ? "danoCausado" : "danoSofrido"] + efetivo };
         const proxima = vida === 0 && destino.proximasFases?.length ? destino.proximasFases[0] : null;
         if (proxima) {
           const { proximasFases: [, ...restantes], ...base } = destino;
@@ -179,26 +196,53 @@ const combateSolo = (() => {
     return melhor;
   }
 
-  // Instinto (d6): 1 hesita e só se move; 2 a 5 aproxima e ataca; 6 age com fúria e prefere habilidades.
-  function turnoInimigo(c, { acoesDe, resolver, rng = Math.random }) {
+  const oponentes = (c, eu) => c.combatentes.filter((x) => x.vida > 0 && (eu.lado === "inimigo" ? x.lado !== "inimigo" : x.lado === "inimigo"));
+
+  // Convencer um NPC inimigo: o teste do jogador (Carisma, por exemplo) precisa alcançar 12 + nível do NPC, 4 a menos se ele hesitou.
+  function convencer(c, alvoId, total) {
     validar(c);
     const eu = atual(c);
-    const alvo = c.combatentes.find((x) => x.lado === "jogador");
+    const alvo = c.combatentes.find((x) => x.id === alvoId);
+    if (eu.lado !== "jogador") throw new Error("Só o personagem pode convencer.");
+    if (c.agiu) throw new Error("A ação deste turno já foi usada.");
+    if (!alvo || alvo.vida <= 0 || alvo.tipo !== "npc" || alvo.lado !== "inimigo") throw new Error("Só dá para convencer um NPC inimigo em pé.");
+    if (distancia(eu, alvo) > alcanceConversa) throw new Error(`O NPC está longe para conversar (${alcanceConversa} casas).`);
+    const dificuldade = 12 + alvo.nivel - (alvo.hesitou ? 4 : 0);
+    const ok = total >= dificuldade;
+    const texto = ok ? `${eu.nome} convence ${alvo.nome} (${total} contra ${dificuldade}): ele se volta contra seus antigos companheiros.`
+      : `${eu.nome} tenta convencer ${alvo.nome}, mas ${total} não alcança ${dificuldade}.`;
+    const combatentes = c.combatentes.map((x) => x.id === alvo.id && ok ? { ...x, lado: "aliado", hesitou: false } : x);
+    const estatisticas = ok ? { ...c.estatisticas, convencidos: [...(c.estatisticas.convencidos || []), alvo.nome] } : c.estatisticas;
+    return validar({ ...registrar(c, texto), agiu: true, combatentes, estatisticas });
+  }
+
+  // Criaturas e NPCs agem sozinhos contra o oponente mais próximo. Só NPCs hesitam (d6 = 1); um 6 faz o combatente preferir habilidades.
+  function turnoAutomatico(c, { acoesDe, resolver, rng = Math.random }) {
+    validar(c);
+    const eu = atual(c);
+    const alvos = oponentes(c, eu);
+    if (!alvos.length) return c;
+    const alvo = alvos.reduce((melhor, x) => (distancia(eu, x) < distancia(eu, melhor) ? x : melhor));
     const instinto = Math.floor(rng() * 6) + 1;
+    if (eu.tipo === "npc" && instinto === 1) {
+      return registrar({ ...c, combatentes: c.combatentes.map((x) => x.id === eu.id ? { ...x, hesitou: true } : x) },
+        `${eu.nome} hesita e baixa a guarda: talvez dê para convencê-lo.`);
+    }
+    const base = eu.hesitou ? { ...c, combatentes: c.combatentes.map((x) => x.id === eu.id ? { ...x, hesitou: false } : x) } : c;
     const acoes = acoesDe(eu).filter((a) => ofensiva(a) && alcance(a) > 0);
-    if (!acoes.length) return registrar(c, `${eu.nome} não tem ação ofensiva e observa.`);
     const furia = instinto === 6 && acoes.some((a) => a.tipo === "Habilidade");
     const candidatas = furia ? acoes.filter((a) => a.tipo === "Habilidade") : acoes;
-    const acao = candidatas[Math.min(candidatas.length - 1, Math.floor(rng() * candidatas.length))];
-    let proximo = c;
-    if (distancia(eu, alvo) > alcance(acao)) {
-      const casa = casaDeAproximacao(c, eu, alvo, alcance(acao));
-      if (casa && (casa.x !== eu.x || casa.y !== eu.y)) proximo = mover(c, casa.x, casa.y);
+    const acao = candidatas.length ? candidatas[Math.min(candidatas.length - 1, Math.floor(rng() * candidatas.length))] : null;
+    const alcanceAcao = acao ? alcance(acao) : 1;
+    let proximo = base;
+    if (distancia(eu, alvo) > alcanceAcao) {
+      const casa = casaDeAproximacao(base, eu, alvo, alcanceAcao);
+      if (casa && (casa.x !== eu.x || casa.y !== eu.y)) proximo = mover(base, casa.x, casa.y);
     }
-    if (instinto === 1) return registrar(proximo, `${eu.nome} hesita e não ataca.`);
-    const eleAgora = atual(proximo);
-    if (distancia(eleAgora, alvo) > alcance(acao)) return registrar(proximo, `${eu.nome} não alcança o alvo neste turno.`);
-    return usarAcao(proximo, alvo.id, acao, resolver(eleAgora, acao));
+    const agora = atual(proximo);
+    if (!acao) return registrar(proximo, `${eu.nome} não tem ação ofensiva utilizável e se aproxima.`);
+    if (distancia(agora, alvo) > alcanceAcao) return registrar(proximo, `${eu.nome} não alcança ${alvo.nome} neste turno.`);
+    return usarAcao(proximo, alvo.id, acao, resolver(agora, acao));
   }
 
   function resumo(c) {
@@ -207,13 +251,14 @@ const combateSolo = (() => {
     const linhas = [`Combate: ${fim === "vitoria" ? "vitória" : fim === "derrota" ? "derrota" : "encerrado antes do fim"} em ${c.rodada} rodada(s).`,
       `${jogador.nome} causou ${c.estatisticas.danoCausado} PV de dano e sofreu ${c.estatisticas.danoSofrido} PV (restam ${jogador.vida} de ${jogador.vidaMaxima}).`];
     if (c.estatisticas.derrotados.length) linhas.push(`Derrotados: ${c.estatisticas.derrotados.join(", ")}.`);
+    if (c.estatisticas.convencidos?.length) linhas.push(`NPCs convencidos: ${c.estatisticas.convencidos.join(", ")}.`);
     if (c.estatisticas.fases.length) linhas.push(`Fases do chefe: ${c.estatisticas.fases.join("; ")}.`);
     const foragidos = vivos(c, "inimigo").map((x) => x.nome);
     if (foragidos.length) linhas.push(`Ainda em pé: ${foragidos.join(", ")}.`);
     return linhas.join(" ");
   }
 
-  return { largura, altura, movimentoPadrao, alcance, distancia, validar, iniciar, mover, usarAcao, finalizarTurno, turnoInimigo, resultado, resumo, atual, vivos };
+  return { largura, altura, movimentoPadrao, alcance, distancia, validar, iniciar, mover, usarAcao, finalizarTurno, turnoAutomatico, convencer, resultado, resumo, atual, vivos };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = combateSolo;

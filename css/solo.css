@@ -47,13 +47,22 @@
 .pagina-solo .dialogo-assimilacao { -webkit-backdrop-filter: none; backdrop-filter: none; }
 
 .combate-corpo { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 16px; align-items: start; }
-.combate-grade { display: grid; grid-template-columns: repeat(var(--colunas, 10), minmax(0, 1fr)); gap: 3px; background: #0b0d1a; padding: 6px; border-radius: 8px; }
-.combate-celula { aspect-ratio: 1; min-height: 34px; padding: 0; border: 1px solid #2c3050; border-radius: 4px; background: #151833; color: inherit; font-weight: 700; cursor: pointer; }
-.combate-celula:disabled { cursor: default; opacity: .85; }
-.combate-alcance { background: #1d2f4a; border-color: #4f8fd6; }
-.combate-jogador { background: #1c5b3a; border-color: #5ad68f; }
-.combate-inimigo { background: #6b1c28; border-color: #e0586b; }
-.combate-alvo { outline: 2px solid #ffd166; }
+.combate-grade { background: #0b0d1a; padding: 8px 8px 10px; border-radius: 8px; overflow: hidden; }
+.combate-linha { display: flex; margin-top: -2.75%; }
+.combate-linha:first-child { margin-top: 0; }
+.combate-impar { margin-left: calc(100% / 21); }
+.pagina-solo .combate-hex { position: relative; flex: 0 0 calc(100% / 10.5); width: calc(100% / 10.5); min-width: 0; min-height: 0; margin: 0; box-sizing: border-box; aspect-ratio: 0.866; padding: 0; border: 0; background: #2c3050; color: inherit; font-weight: 700; cursor: pointer;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+.pagina-solo .combate-hex::before { content: ""; position: absolute; inset: 3px; background: var(--hex-fundo, #151833); clip-path: inherit; z-index: -1; }
+.pagina-solo .combate-hex { z-index: 0; isolation: isolate; }
+.pagina-solo .combate-hex:disabled { cursor: default; opacity: .85; }
+.pagina-solo .combate-hex.combate-alcance { --hex-fundo: #1d2f4a; background: #4f8fd6; }
+.pagina-solo .combate-hex.combate-jogador { --hex-fundo: #1c5b3a; background: #5ad68f; }
+.pagina-solo .combate-hex.combate-aliado { --hex-fundo: #1c4f6b; background: #5ab6d6; }
+.pagina-solo .combate-hex.combate-inimigo { --hex-fundo: #6b1c28; background: #e0586b; }
+.pagina-solo .combate-hex.combate-pendente { background: #ffd166; }
 .combate-lista { margin: 0 0 12px; padding-left: 20px; font-size: .9rem; }
 .combate-caido { text-decoration: line-through; opacity: .6; }
 @media (max-width: 760px) { .combate-corpo { grid-template-columns: 1fr; } }
+
+#painel-combate button:disabled:not(.combate-hex) { opacity: .45; cursor: not-allowed; }

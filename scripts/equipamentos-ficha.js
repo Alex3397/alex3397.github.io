@@ -617,7 +617,7 @@ function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa
   const modelos = {
     armas: () => ({ nome: "", descricao: "", categoria: "", pericia: "", alcance: "",
       dano: { dados: "", tipo: "", bonus: 0 }, propriedades: [], porcentagemRouboVida: 0, peso: 0, largura: 1, altura: 1 }),
-    rituais: () => ({ nome: "", custo: 0, resistencia: null, descricao: "", isDano: false, isCura: false,
+    rituais: () => ({ nome: "", custo: 0, alcance: "", resistencia: null, descricao: "", isDano: false, isCura: false,
       quantidadeDadosDano: 0, quantidadeDadosCura: 0, tipoDados: "", tipoDadosCura: "", bonusArmadura: 0, bonusDano: 0,
       bonusCura: 0, efeito: "", duracao: "", persistente: false, bonusPericia: { nome: "", bonus: 0 }, bonusAtributo: { nome: "", bonus: 0 } }),
     armaduras: () => ({ nome: "", descricao: "", categoria: "", slot: "tronco", categoriaPeso: "normal", bonusPericias: 0,
@@ -630,6 +630,7 @@ function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa
       ["porcentagemRouboVida", "Roubo de vida (%)", "numero"], ["peso", "Peso", "numero"],
       ["largura", "Largura (células)", "dimensao"], ["altura", "Altura (células)", "dimensao"]],
     rituais: [["nome", "Nome"], ["descricao", "Descrição", "texto"], ["custo", "Custo", "numero"],
+      ["alcance", "Alcance (Pessoal, Corpo a corpo, Curto, Médio ou Longo)"],
       ["resistencia.teste", "Teste de resistência"], ["resistencia.dificuldade", "Dificuldade da resistência", "numeroOpcional"],
       ["isDano", "Causa dano", "booleano"], ["isCura", "Causa cura", "booleano"],
       ["quantidadeDadosDano", "Quantidade de dados de dano", "numero"], ["quantidadeDadosCura", "Quantidade de dados de cura", "numero"],

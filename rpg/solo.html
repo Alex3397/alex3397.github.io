@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="../css/ficha-rpg.css?v=139">
   <link rel="stylesheet" href="../css/assimilacoes.css?v=13">
   <link rel="stylesheet" href="../css/inventario-ficha.css?v=27">
-  <link rel="stylesheet" href="../css/solo.css?v=6">
+  <link rel="stylesheet" href="../css/solo.css?v=9">
 </head>
 <body class="pagina-solo">
   <main class="solo-conteudo">
@@ -107,25 +107,39 @@
 
       <section class="solo-painel solo-largo" id="painel-combate" aria-labelledby="t-combate">
         <h2 id="t-combate">Combate</h2>
-        <p>Rodadas por iniciativa numa grade. No seu turno: mova-se tocando numa casa livre (até 6 casas) e use uma ação tocando numa criatura. Alcance: 1 casa corpo a corpo, 8 à distância, 6 com bruxaria (valores para playtest).</p>
-        <button id="combate-iniciar" class="principal" type="button" disabled>Iniciar combate com o encontro gerado</button>
+        <p>Rodadas por iniciativa (teste de Emoção e Aptidão) numa grade hexagonal. No seu turno, toque num hexágono para mover (até 6) ou numa criatura para agir, e confirme. O alcance vem da arma ou do ritual; criaturas e NPCs jogam sozinhos. Valores para playtest.</p>
         <p id="combate-aviso" class="solo-resultado" role="alert"></p>
+        <div id="combate-preparo">
+          <div class="solo-linha">
+            <div><label for="combate-npc">NPC no combate</label><select id="combate-npc"></select></div>
+            <button id="combate-npc-aliado" type="button">Adicionar como aliado</button>
+            <button id="combate-npc-inimigo" type="button">Adicionar como inimigo</button>
+          </div>
+          <ul id="combate-npcs" class="combate-lista"></ul>
+          <button id="combate-iniciar" class="principal" type="button" disabled>Iniciar combate com o encontro gerado</button>
+        </div>
         <div id="combate-ativo" hidden>
           <p id="combate-status" class="solo-resultado" aria-live="polite"></p>
           <div class="solo-linha">
             <div><label for="combate-acao">Ação do turno</label><select id="combate-acao"></select></div>
             <label class="solo-marca"><input id="combate-pd" type="checkbox" checked> Gastar PD ao usar</label>
-            <button id="combate-turno" type="button">Encerrar turno</button>
-            <button id="combate-fugir" type="button">Encerrar combate</button>
           </div>
           <div class="combate-corpo">
-            <div id="combate-grade" class="combate-grade" role="group" aria-label="Grade do combate"></div>
+            <div id="combate-grade" class="combate-grade" role="group" aria-label="Grade hexagonal do combate"></div>
             <div>
-              <h3>Criaturas</h3>
+              <h3>Combatentes</h3>
               <ul id="combate-inimigos" class="combate-lista"></ul>
               <h3>Registro</h3>
               <ol id="combate-log" class="combate-lista" aria-live="polite"></ol>
             </div>
+          </div>
+          <p id="combate-pendente" class="solo-resultado" aria-live="polite"></p>
+          <div class="solo-linha">
+            <button id="combate-confirmar-mover" class="principal" type="button" disabled>Confirmar movimento</button>
+            <button id="combate-confirmar-acao" class="principal" type="button" disabled>Confirmar ação</button>
+            <button id="combate-cancelar" type="button" disabled>Cancelar seleção</button>
+            <button id="combate-turno" type="button">Encerrar turno</button>
+            <button id="combate-fugir" type="button">Encerrar combate</button>
           </div>
         </div>
       </section>
@@ -265,12 +279,12 @@
   </main>
   <script src="../scripts/armazenamento-fichas.js?v=12"></script>
   <script src="../scripts/progressao-ficha.js?v=32"></script>
-  <script src="../scripts/equipamentos-ficha.js?v=34"></script>
+  <script src="../scripts/equipamentos-ficha.js?v=35"></script>
   <script src="../scripts/simbolos-popups.js?v=18"></script>
   <script src="../scripts/inventario-ficha.js?v=23"></script>
   <script src="../scripts/interface-inventario.js?v=31"></script>
   <script src="../scripts/progressao-classes.js?v=20"></script>
-  <script src="../scripts/simulacao-combate.js?v=1"></script>
+  <script src="../scripts/simulacao-combate.js?v=2"></script>
   <script src="../scripts/assimilacoes-catalogo.js?v=9"></script>
   <script src="../scripts/assimilacoes-arte.js?v=6"></script>
   <script src="../scripts/assimilacoes-ficha.js?v=18"></script>
@@ -278,10 +292,10 @@
   <script src="../scripts/chao-ficha.js?v=11"></script>
   <script src="../scripts/dado-3d.js?v=20"></script>
   <script src="../scripts/solo.js?v=9"></script>
-  <script src="../scripts/combate-solo.js?v=1"></script>
+  <script src="../scripts/combate-solo.js?v=2"></script>
   <script src="../scripts/geradores-solo.js?v=9"></script>
   <script src="../scripts/equipamento-solo.js?v=3"></script>
-  <script src="../scripts/interface-combate-solo.js?v=2"></script>
-  <script src="../scripts/interface-solo.js?v=21"></script>
+  <script src="../scripts/interface-combate-solo.js?v=4"></script>
+  <script src="../scripts/interface-solo.js?v=22"></script>
 </body>
 </html>

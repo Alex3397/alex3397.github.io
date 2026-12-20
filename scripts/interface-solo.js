@@ -265,7 +265,7 @@
 
   let acoes = [];
   let encontroAtual = null;
-  const painelCombate = criarCombateSolo({ obterEstado: () => estado, atualizar: (novo) => atualizar(novo), obterFonte: () => fonteAtual(),
+  const painelCombate = criarCombateSolo({ obterEstado: () => estado, atualizar: (novo) => atualizar(novo), obterFonte: () => fonteAtual(), obterFontes: () => fontes,
     obterAcoes: () => acoes, obterEncontro: () => encontroAtual, aviso });
   const fonteAtual = () => fontes.get(estado.personagem?.fonte);
 

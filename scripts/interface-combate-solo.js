@@ -1,36 +1,37 @@
-// Painel do combate do modo solo: grade tática clicável, ações do personagem e turnos das criaturas.
-function criarCombateSolo({ obterEstado, atualizar, obterFonte, obterAcoes, obterEncontro, aviso: avisoGeral }) {
+// Painel do combate do modo solo: grade hexagonal clicável, confirmação de movimento e ação, e turnos automáticos de criaturas e NPCs.
+function criarCombateSolo({ obterEstado, atualizar, obterFonte, obterFontes, obterAcoes, obterEncontro, aviso: avisoGeral }) {
   const $ = (id) => document.getElementById(id);
-  const aviso = (texto) => { $("combate-aviso").textContent = texto; avisoGeral(texto); };
   const sim = simulacaoCombate;
-  const fonteCriatura = (c) => ({ tipo: "Criatura", nome: c.nome, dados: c.dados });
-  const acoesInimigo = (c) => sim.listarAcoes(fonteCriatura(c));
-  const resolverInimigo = (c, acao) => sim.resolver(fonteCriatura(c), acao);
-  let alvoSelecionado = null;
+  const fonteDe = (c) => (c.tipo === "npc" ? obterFontes().get(c.fonteId) : { tipo: "Criatura", nome: c.nome, dados: c.dados });
+  const acoesAutomaticas = (c) => (c.tipo === "npc" ? equipamentoSolo.acoes(fonteDe(c)) : sim.listarAcoes(fonteDe(c)));
+  const resolverAutomatico = (c, acao) => (c.tipo === "npc" ? equipamentoSolo.resolver(fonteDe(c), acao) : sim.resolver(fonteDe(c), acao));
+  const aviso = (texto) => { $("combate-aviso").textContent = texto; avisoGeral(texto); };
+  const rolagemIniciativa = (fonte) => sim.resolver(fonte, { pericia: "aptidao", atributo: "emocao" }).teste?.total || 0;
+  let pendente = null;
+  let npcsEscolhidos = [];
+  let escolhaManual = null;
 
   const combate = () => obterEstado().combate || null;
-  const gravar = (c, estadoBase = obterEstado()) => {
-    const jogador = c.combatentes.find((x) => x.lado === "jogador");
-    let proximo = { ...estadoBase, combate: c };
-    if (proximo.personagem && proximo.personagem.vida !== jogador.vida) proximo = solo.ajustarRecurso(proximo, "vida", jogador.vida);
-    atualizar(proximo);
+  const jogadorDe = (c) => c.combatentes.find((x) => x.lado === "jogador");
+  const comVida = (estadoBase, c) => {
+    const jogador = jogadorDe(c);
+    return estadoBase.personagem && estadoBase.personagem.vida !== jogador.vida ? solo.ajustarRecurso(estadoBase, "vida", jogador.vida) : estadoBase;
   };
+  const gravar = (c, estadoBase = obterEstado()) => atualizar(comVida({ ...estadoBase, combate: c }, c));
 
   function encerrar(c, estadoBase = obterEstado()) {
     const { combate: _, ...resto } = estadoBase;
-    const jogador = c.combatentes.find((x) => x.lado === "jogador");
-    let proximo = resto;
-    if (proximo.personagem && proximo.personagem.vida !== jogador.vida) proximo = solo.ajustarRecurso(proximo, "vida", jogador.vida);
-    atualizar(solo.registrar(proximo, "combate", combateSolo.resumo(c)));
+    atualizar(solo.registrar(comVida(resto, c), "combate", combateSolo.resumo(c)));
+    pendente = null;
     const fim = combateSolo.resultado(c);
     aviso(fim === "derrota" ? "O personagem caiu em combate." : fim === "vitoria" ? "Vitória! Veja o loot do chefe nos geradores." : "Combate encerrado.");
   }
 
-  // Roda os turnos das criaturas até voltar ao personagem ou o combate acabar.
+  // Roda os turnos automáticos até voltar ao personagem ou o combate acabar.
   function avancar(c) {
     let atual = combateSolo.finalizarTurno(c);
-    for (let i = 0; i < 200 && !combateSolo.resultado(atual) && combateSolo.atual(atual).lado === "inimigo"; i++) {
-      atual = combateSolo.turnoInimigo(atual, { acoesDe: acoesInimigo, resolver: resolverInimigo });
+    for (let i = 0; i < 200 && !combateSolo.resultado(atual) && combateSolo.atual(atual).lado !== "jogador"; i++) {
+      atual = combateSolo.turnoAutomatico(atual, { acoesDe: acoesAutomaticas, resolver: resolverAutomatico });
       if (combateSolo.resultado(atual)) break;
       atual = combateSolo.finalizarTurno(atual);
     }
@@ -43,127 +44,212 @@ function criarCombateSolo({ obterEstado, atualizar, obterFonte, obterAcoes, obte
     return true;
   }
 
+  function combatenteNpc(fonte) {
+    const r = solo.resumoPersonagem(fonte.id, fonte.dados);
+    const vidaMaxima = r.vidaMaxima || 1;
+    return { tipo: "npc", fonteId: fonte.id, nome: fonte.nome, nivel: r.nivel, vida: r.vida || vidaMaxima, vidaMaxima,
+      defesa: equipamentoSolo.armadura(fonte.dados, []).defesa, iniciativa: rolagemIniciativa(fonte) };
+  }
+
   function iniciar() {
     const fonte = obterFonte();
     const encontro = obterEncontro();
-    if (!fonte || !estadoTemPersonagem()) return aviso("Escolha um personagem.");
-    if (!encontro?.criaturas?.length) return aviso("Gere um encontro com criaturas do bestiário primeiro.");
+    if (!fonte || !obterEstado().personagem) return aviso("Escolha um personagem.");
+    if (!encontro?.criaturas?.length && !npcsEscolhidos.some((n) => n.lado === "inimigo")) return aviso("Gere um encontro ou adicione um NPC inimigo.");
     try {
       const p = obterEstado().personagem;
-      const iniciativaDe = (f) => sim.resolver(f, { pericia: "acrobacia", atributo: "fisico" }).teste?.total || 0;
-      const inimigos = encontro.criaturas.map((b) => ({ nome: b.nome, nivel: Number(b.nivel) || 1, vida: Number(b.vida) || 1, vidaMaxima: Number(b.vida) || 1,
-        defesa: Math.max(0, Math.trunc(Number(b.armadura)) || 0), iniciativa: iniciativaDe(fonteCriatura({ nome: b.nome, dados: b })), dados: b, imagem: b.imagem,
+      const bestiario = (encontro?.criaturas || []).map((b) => ({ tipo: "criatura", nome: b.nome, nivel: Number(b.nivel) || 1, vida: Number(b.vida) || 1, vidaMaxima: Number(b.vida) || 1,
+        defesa: Math.max(0, Math.trunc(Number(b.armadura)) || 0), iniciativa: rolagemIniciativa({ tipo: "Criatura", nome: b.nome, dados: b }), dados: b, imagem: b.imagem,
         ...(b.fases?.length ? { proximasFases: b.fases.map((f) => ({ nome: f.nome, nivel: Number(f.nivel) || 1, vidaMaxima: Number(f.vida) || 1,
           defesa: Math.max(0, Math.trunc(Number(f.armadura)) || 0), dados: f, imagem: f.imagem })) } : {}) }));
+      const npcs = (lado) => npcsEscolhidos.filter((n) => n.lado === lado).map((n) => obterFontes().get(n.id)).filter(Boolean).map(combatenteNpc);
       const jogador = { nome: p.nome, nivel: p.nivel, vida: p.vida, vidaMaxima: p.vidaMaxima,
-        defesa: equipamentoSolo.armadura(fonte.dados, obterEstado().ativos || []).defesa, iniciativa: iniciativaDe(fonte) };
+        defesa: equipamentoSolo.armadura(fonte.dados, obterEstado().ativos || []).defesa, iniciativa: rolagemIniciativa(fonte) };
       if (jogador.vida <= 0) return aviso("O personagem está com 0 PV.");
-      let c = combateSolo.iniciar({ jogador, inimigos });
-      while (!combateSolo.resultado(c) && combateSolo.atual(c).lado === "inimigo") {
-        c = combateSolo.turnoInimigo(c, { acoesDe: acoesInimigo, resolver: resolverInimigo });
+      let c = combateSolo.iniciar({ jogador, aliados: npcs("aliado"), inimigos: [...npcs("inimigo"), ...bestiario] });
+      while (!combateSolo.resultado(c) && combateSolo.atual(c).lado !== "jogador") {
+        c = combateSolo.turnoAutomatico(c, { acoesDe: acoesAutomaticas, resolver: resolverAutomatico });
         c = combateSolo.finalizarTurno(c);
       }
-      alvoSelecionado = null;
+      pendente = null;
       if (!concluirSeFim(c)) gravar(c);
     } catch (erro) { aviso(`Não foi possível iniciar o combate: ${erro.message}`); }
   }
 
-  const estadoTemPersonagem = () => Boolean(obterEstado().personagem);
+  const escolha = () => $("combate-acao").value;
+  const acaoEscolhida = () => (escolha() === "convencer" ? null : obterAcoes()[Number(escolha())]);
+  const ocupante = (c, x, y) => c.combatentes.find((o) => o.vida > 0 && o.x === x && o.y === y);
 
-  function acaoEscolhida() { return obterAcoes()[Number($("combate-acao").value)]; }
+  function selecionar(x, y) {
+    const c = combate();
+    if (!c || combateSolo.atual(c).lado !== "jogador") return;
+    pendente = pendente && pendente.x === x && pendente.y === y ? null : { x, y };
+    $("combate-aviso").textContent = "";
+    desenhar();
+  }
 
-  function agir(destino) {
+  function confirmarMovimento() {
+    const c = combate();
+    if (!c || !pendente || ocupante(c, pendente.x, pendente.y)) return;
+    try {
+      const destino = pendente;
+      pendente = null;
+      gravar(combateSolo.mover(c, destino.x, destino.y));
+    } catch (erro) { aviso(erro.message); desenhar(); }
+  }
+
+  function confirmarAcao() {
     const c = combate();
     const fonte = obterFonte();
-    $("combate-aviso").textContent = "";
-    if (!c || combateSolo.atual(c).lado !== "jogador") return;
+    const alvo = c && pendente ? ocupante(c, pendente.x, pendente.y) : null;
+    if (!c || !alvo) return;
     try {
-      const alvo = c.combatentes.find((x) => x.vida > 0 && x.x === destino.x && x.y === destino.y);
-      if (!alvo) {
-        gravar(combateSolo.mover(c, destino.x, destino.y));
-        return;
-      }
-      const acao = acaoEscolhida();
-      if (!acao) return aviso("Escolha uma ação.");
+      let proximo;
       let base = obterEstado();
-      if ($("combate-pd").checked && acao.custoPD) base = solo.gastarDeterminacao(base, acao.custoPD);
-      const resolucao = equipamentoSolo.resolver(fonte, acao);
-      const proximo = combateSolo.usarAcao(c, alvo.id, acao, resolucao);
-      alvoSelecionado = alvo.id;
-      if (concluirSeFim(proximo)) return;
-      gravar(proximo, base);
-    } catch (erro) { aviso(erro.message); }
+      if (escolha() === "convencer") {
+        const teste = equipamentoSolo.resolver(fonte, { pericia: "carisma", atributo: "emocao" }).teste;
+        proximo = combateSolo.convencer(c, alvo.id, teste?.total || 0);
+      } else {
+        const acao = acaoEscolhida();
+        if (!acao) return aviso("Escolha uma ação.");
+        if ($("combate-pd").checked && acao.custoPD) base = solo.gastarDeterminacao(base, acao.custoPD);
+        proximo = combateSolo.usarAcao(c, alvo.id, acao, equipamentoSolo.resolver(fonte, acao));
+      }
+      pendente = null;
+      if (!concluirSeFim(proximo)) gravar(proximo, base);
+    } catch (erro) { aviso(erro.message); desenhar(); }
   }
 
   function terminarTurno() {
     const c = combate();
     if (!c || combateSolo.atual(c).lado !== "jogador") return;
     try {
+      pendente = null;
       const proximo = avancar(c);
       if (!concluirSeFim(proximo)) gravar(proximo);
     } catch (erro) { aviso(erro.message); }
   }
 
-  function celula(c, x, y, eu, combatentes) {
+  function hexagono(c, x, y, jogador, minhaVez) {
     const b = document.createElement("button");
     b.type = "button";
-    b.className = "combate-celula";
-    b.dataset.x = String(x);
-    b.dataset.y = String(y);
-    const ocupante = combatentes.find((o) => o.vida > 0 && o.x === x && o.y === y);
-    const minhaVez = combateSolo.atual(c).lado === "jogador";
-    if (ocupante) {
-      b.classList.add(ocupante.lado === "jogador" ? "combate-jogador" : "combate-inimigo");
-      if (ocupante.id === alvoSelecionado) b.classList.add("combate-alvo");
-      b.textContent = ocupante.lado === "jogador" ? "★" : String(ocupante.id.split("-")[1]);
-      b.setAttribute("aria-label", `${ocupante.nome}, ${ocupante.vida} de ${ocupante.vidaMaxima} PV${ocupante.lado === "inimigo" ? ", atacar" : ""}`);
+    b.className = "combate-hex";
+    const o = ocupante(c, x, y);
+    if (o) {
+      b.classList.add(o.lado === "jogador" ? "combate-jogador" : o.lado === "aliado" ? "combate-aliado" : "combate-inimigo");
+      b.textContent = o.lado === "jogador" ? "★" : o.id.split("-")[1];
+      b.setAttribute("aria-label", `${o.nome}, ${o.vida} de ${o.vidaMaxima} PV`);
+      b.title = o.nome;
     } else {
-      const alcancavel = minhaVez && combateSolo.distancia(eu, { x, y }) <= eu.movimento - c.movido;
+      const alcancavel = minhaVez && combateSolo.distancia(jogador, { x, y }) <= jogador.movimento - c.movido;
       if (alcancavel) b.classList.add("combate-alcance");
-      b.setAttribute("aria-label", `Casa ${x + 1},${y + 1}${alcancavel ? ", mover" : ""}`);
+      b.setAttribute("aria-label", `Hexágono ${x + 1},${y + 1}${alcancavel ? ", ao alcance do movimento" : ""}`);
     }
+    if (pendente && pendente.x === x && pendente.y === y) b.classList.add("combate-pendente");
     b.disabled = !minhaVez;
-    b.addEventListener("click", () => agir({ x, y }));
+    b.addEventListener("click", () => selecionar(x, y));
     return b;
+  }
+
+  function desenharPendente(c, jogador, minhaVez) {
+    const alvo = pendente ? ocupante(c, pendente.x, pendente.y) : null;
+    const mover = $("combate-confirmar-mover");
+    const agir = $("combate-confirmar-acao");
+    const info = $("combate-pendente");
+    mover.disabled = agir.disabled = $("combate-cancelar").disabled = true;
+    if (!minhaVez || !pendente) {
+      info.textContent = minhaVez ? "Toque num hexágono livre para mover ou numa criatura para agir." : "Aguarde os turnos automáticos.";
+      return;
+    }
+    $("combate-cancelar").disabled = false;
+    if (!alvo) {
+      const custo = combateSolo.distancia(jogador, pendente);
+      const restante = jogador.movimento - c.movido;
+      info.textContent = `Mover ${custo} hexágono(s) (restam ${restante}).`;
+      mover.disabled = custo < 1 || custo > restante;
+      return;
+    }
+    const acao = acaoEscolhida();
+    const distancia = combateSolo.distancia(jogador, alvo);
+    if (escolha() === "convencer") info.textContent = `Convencer ${alvo.nome} (distância ${distancia}; ${alvo.tipo === "npc" && alvo.lado === "inimigo" ? "NPC inimigo" : "só vale para NPC inimigo"}).`;
+    else info.textContent = `Usar ${acao?.nome || "—"} em ${alvo.nome} (distância ${distancia}${acao ? `; alcance ${combateSolo.alcance(acao) ?? "indefinido"}` : ""}).`;
+    agir.disabled = c.agiu;
+  }
+
+  function desenharPreparacao() {
+    const seletor = $("combate-npc");
+    const fontes = [...obterFontes().values()].filter((f) => f.id !== obterEstado().personagem?.fonte);
+    seletor.replaceChildren(...fontes.map((f) => new Option(f.nome, f.id)));
+    $("combate-npc-aliado").disabled = $("combate-npc-inimigo").disabled = !fontes.length;
+    $("combate-npcs").replaceChildren(...npcsEscolhidos.map((n, i) => {
+      const li = document.createElement("li");
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = "Remover";
+      b.addEventListener("click", () => { npcsEscolhidos = npcsEscolhidos.filter((_, j) => j !== i); desenharPreparacao(); });
+      li.append(`${obterFontes().get(n.id)?.nome || n.id} (${n.lado}) `, b);
+      return li;
+    }));
   }
 
   function desenhar() {
     const c = combate();
-    const painel = $("painel-combate");
     $("combate-ativo").hidden = !c;
-    $("combate-iniciar").hidden = Boolean(c);
-    $("combate-iniciar").disabled = !estadoTemPersonagem();
-    if (!c) return;
+    $("combate-preparo").hidden = Boolean(c);
+    $("combate-iniciar").disabled = !obterEstado().personagem;
+    if (!c) { desenharPreparacao(); return; }
     const eu = combateSolo.atual(c);
-    const jogador = c.combatentes.find((x) => x.lado === "jogador");
+    const jogador = jogadorDe(c);
     const minhaVez = eu.lado === "jogador";
     const acoes = obterAcoes();
     const seletor = $("combate-acao");
-    const anterior = seletor.value;
-    seletor.replaceChildren(...acoes.map((a, i) => new Option(`${a.nome}${a.custoPD ? ` (${a.custoPD} PD)` : ""} · alcance ${combateSolo.alcance(a)}`, String(i))));
-    if (acoes[Number(anterior)]) seletor.value = anterior;
+    const anterior = escolhaManual;
+    const opcoes = acoes.map((a, i) => {
+      const alcance = combateSolo.alcance(a);
+      const o = new Option(`${a.nome}${a.custoPD ? ` (${a.custoPD} PD)` : ""} · ${alcance === null ? "sem alcance definido" : alcance === 0 ? "pessoal" : `alcance ${alcance}`}`, String(i));
+      o.disabled = alcance === null;
+      return o;
+    });
+    opcoes.push(new Option("Convencer NPC (Carisma + Emoção)", "convencer"));
+    seletor.replaceChildren(...opcoes);
+    if ([...seletor.options].some((o) => o.value === anterior && !o.disabled)) seletor.value = anterior;
+    else seletor.value = (opcoes.find((o) => !o.disabled) || opcoes.at(-1)).value;
     $("combate-status").textContent = `Rodada ${c.rodada} · vez de ${eu.nome} · ${jogador.nome}: ${jogador.vida}/${jogador.vidaMaxima} PV`
       + (minhaVez ? ` · movimento restante ${jogador.movimento - c.movido} · ${c.agiu ? "ação usada" : "ação disponível"}` : "");
     const grade = $("combate-grade");
-    grade.style.setProperty("--colunas", combateSolo.largura);
-    const celulas = [];
-    for (let y = 0; y < combateSolo.altura; y++) for (let x = 0; x < combateSolo.largura; x++) celulas.push(celula(c, x, y, jogador, c.combatentes));
-    grade.replaceChildren(...celulas);
+    const linhas = [];
+    for (let y = 0; y < combateSolo.altura; y++) {
+      const linha = document.createElement("div");
+      linha.className = `combate-linha${y % 2 ? " combate-impar" : ""}`;
+      for (let x = 0; x < combateSolo.largura; x++) linha.append(hexagono(c, x, y, jogador, minhaVez));
+      linhas.push(linha);
+    }
+    grade.replaceChildren(...linhas);
+    desenharPendente(c, jogador, minhaVez);
     $("combate-turno").disabled = !minhaVez;
-    $("combate-inimigos").replaceChildren(...c.combatentes.filter((x) => x.lado === "inimigo").map((x) => {
+    $("combate-inimigos").replaceChildren(...c.combatentes.filter((x) => x.lado !== "jogador").map((x) => {
       const li = document.createElement("li");
-      li.textContent = `${x.id.split("-")[1]}. ${x.nome}${x.fase ? ` (fase ${x.fase})` : ""} — ${x.vida}/${x.vidaMaxima} PV`;
+      li.textContent = `${x.id.split("-")[1]}. ${x.nome} (${x.lado}${x.tipo === "npc" ? ", NPC" : ""})${x.fase ? ` · fase ${x.fase}` : ""} — ${x.vida}/${x.vidaMaxima} PV`;
       if (x.vida <= 0) li.className = "combate-caido";
       return li;
     }));
-    const log = $("combate-log");
-    log.replaceChildren(...c.historico.slice(-12).map((t) => Object.assign(document.createElement("li"), { textContent: t })));
-    painel.dataset.rodada = String(c.rodada);
+    $("combate-log").replaceChildren(...c.historico.slice(-12).map((t) => Object.assign(document.createElement("li"), { textContent: t })));
   }
 
   function ligar() {
+    const adicionar = (lado) => () => {
+      const id = $("combate-npc").value;
+      if (id && !npcsEscolhidos.some((n) => n.id === id)) npcsEscolhidos = [...npcsEscolhidos, { id, lado }];
+      desenharPreparacao();
+    };
+    $("combate-npc-aliado").addEventListener("click", adicionar("aliado"));
+    $("combate-npc-inimigo").addEventListener("click", adicionar("inimigo"));
     $("combate-iniciar").addEventListener("click", iniciar);
     $("combate-turno").addEventListener("click", terminarTurno);
+    $("combate-acao").addEventListener("change", () => { escolhaManual = escolha(); desenhar(); });
+    $("combate-confirmar-mover").addEventListener("click", confirmarMovimento);
+    $("combate-confirmar-acao").addEventListener("click", confirmarAcao);
+    $("combate-cancelar").addEventListener("click", () => { pendente = null; desenhar(); });
     $("combate-fugir").addEventListener("click", () => {
       const c = combate();
       if (c && confirm("Encerrar o combate agora? O resumo vai para o diário.")) encerrar(c);

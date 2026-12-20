@@ -41,7 +41,8 @@ const simulacaoCombate = (() => {
       const config = dependencias.equipamentos.dadosRolagem(arma, "Arma");
       const pericia = normalizar(arma.pericia);
       acoes.push({ id: `arma:${acoes.length}`, tipo: "Arma", nome: arma.nome, pericia: nomesAtaque.includes(pericia) ? pericia : "luta",
-        atributo: "fisico", dano: config.dano, bonusDano: config.bonusDano, cura: "", bonusCura: 0, ataque: true, descricao: arma.categoria || "" });
+        atributo: "fisico", dano: config.dano, bonusDano: config.bonusDano, cura: "", bonusCura: 0, ataque: true, descricao: arma.categoria || "",
+        alcanceTexto: arma.alcance || "" });
     }
     const poderes = [...(dados.equipamentos?.rituais || []).map((detalhes) => ({ nome: detalhes.nome, detalhes })),
       ...(dados.habilidades || []).filter((h) => h.detalhes).map((h) => ({ nome: h.nome || h.detalhes.nome, detalhes: h.detalhes }))];
@@ -62,7 +63,7 @@ const simulacaoCombate = (() => {
         atributo: nomeAtributo(detalhes.bonusAtributo?.nome), bonusTestePericia: inteiro(detalhes.bonusPericia?.bonus),
         bonusTesteAtributo: inteiro(detalhes.bonusAtributo?.bonus), dano: config.dano, bonusDano: config.bonusDano,
         cura: config.cura, bonusCura: config.bonusCura, ataque: config.temDano && nomesAtaque.includes(pericia), custo: detalhes.custo,
-        descricao: detalhes.efeito || detalhes.descricao || "" });
+        descricao: detalhes.efeito || detalhes.descricao || "", alcanceTexto: detalhes.alcance || "" });
     }
     return acoes;
   }
@@ -73,6 +74,15 @@ const simulacaoCombate = (() => {
     if (/distancia|alcance/.test(t)) return "pontaria";
     if (/corpo a corpo|ameaca/.test(t)) return "luta";
     return ["luta", "pontaria", "bruxaria"].sort((a, b) => valorPasso(p, b) - valorPasso(p, a))[0];
+  }
+
+  // O bestiário não tem campo de alcance: ele sai da descrição da habilidade.
+  function alcanceDaDescricao(texto, pericia) {
+    const t = normalizar(texto);
+    const nome = /(curto|medio|longo)/.exec(t);
+    if (/corpo a corpo/.test(t)) return "Corpo a corpo";
+    if (nome) return nome[1] === "medio" ? "Médio" : nome[1] === "curto" ? "Curto" : "Longo";
+    return pericia === "luta" ? "Corpo a corpo" : "Médio";
   }
 
   function acoesCriatura(dados, p) {
@@ -87,7 +97,7 @@ const simulacaoCombate = (() => {
       } else if (dano) {
         acoes.push({ id: `habilidade:${indice}`, tipo: "Habilidade", nome: habilidade.nome, pericia: periciaDaDescricao(texto, p),
           atributo: p.criatura ? "fisico" : "", dano: `${dano[1]}d${dano[2]}`, bonusDano: inteiro(dano[3]), cura: "", bonusCura: 0,
-          ataque: true, descricao: texto });
+          ataque: true, descricao: texto, alcanceTexto: alcanceDaDescricao(texto, periciaDaDescricao(texto, p)) });
       }
     });
     return acoes;
