@@ -256,7 +256,16 @@
     }
   },
   "inventario": {
-    "mochila": null,
+    "mochila": {
+      "nome": "Gunslinger",
+      "descricao": "Valores provisórios: o mestre pode ajustar este modelo.",
+      "peso": 1,
+      "colunas": 5,
+      "linhas": 5,
+      "imagem": "imagens/mochilas/costas/Gunslinger.png",
+      "equipado": true,
+      "itens": []
+    },
     "rig": {
       "nome": "5.11 Tactical TacTec plate carrier (Storm)",
       "descricao": "Classe própria: 3; placas padrão: Front - 5, Back - 5. Proteção própria: Thorax, Back. Classe máxima usada na ficha: 5.",
@@ -285,7 +294,8 @@
     },
     "recebimentosChao": [
       "41559ceb-d494-4c01-813d-9b0cdecefb79",
-      "3021ab32-8cbd-48cb-91ed-131a171ac547"
+      "3021ab32-8cbd-48cb-91ed-131a171ac547",
+      "c3138891-368a-480c-a7d5-fdc1069ec281"
     ]
   },
   "furtividadeGuardados": [],
