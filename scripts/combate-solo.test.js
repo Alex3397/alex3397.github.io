@@ -44,6 +44,7 @@ test("o alcance vem do texto da arma ou do ritual; sem alcance a ação não val
   assert.throws(() => combate.usarAcao(c, "inimigo-1", bruxaria, dano(6)), /não tem alcance definido/);
   assert.equal(combate.alcance({ alcanceTexto: "Médio" }), 8);
   assert.equal(combate.alcance({ alcanceTexto: "Pessoal" }), 0);
+  assert.deepEqual([0, 7, "25", 100, 250].map((n) => combate.alcance({ alcanceTexto: n })), [0, 7, 25, 100, 100]);
   assert.equal(combate.alcance(bruxaria), null);
   c = combate.usarAcao(c, "inimigo-1", tiro, dano(6));
   assert.equal(combate.resultado(c), "vitoria");

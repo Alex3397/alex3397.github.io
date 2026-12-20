@@ -42,7 +42,7 @@ const simulacaoCombate = (() => {
       const pericia = normalizar(arma.pericia);
       acoes.push({ id: `arma:${acoes.length}`, tipo: "Arma", nome: arma.nome, pericia: nomesAtaque.includes(pericia) ? pericia : "luta",
         atributo: "fisico", dano: config.dano, bonusDano: config.bonusDano, cura: "", bonusCura: 0, ataque: true, descricao: arma.categoria || "",
-        alcanceTexto: arma.alcance || "" });
+        alcanceTexto: arma.alcance ?? "" });
     }
     const poderes = [...(dados.equipamentos?.rituais || []).map((detalhes) => ({ nome: detalhes.nome, detalhes })),
       ...(dados.habilidades || []).filter((h) => h.detalhes).map((h) => ({ nome: h.nome || h.detalhes.nome, detalhes: h.detalhes }))];
@@ -63,7 +63,7 @@ const simulacaoCombate = (() => {
         atributo: nomeAtributo(detalhes.bonusAtributo?.nome), bonusTestePericia: inteiro(detalhes.bonusPericia?.bonus),
         bonusTesteAtributo: inteiro(detalhes.bonusAtributo?.bonus), dano: config.dano, bonusDano: config.bonusDano,
         cura: config.cura, bonusCura: config.bonusCura, ataque: config.temDano && nomesAtaque.includes(pericia), custo: detalhes.custo,
-        descricao: detalhes.efeito || detalhes.descricao || "", alcanceTexto: detalhes.alcance || "" });
+        descricao: detalhes.efeito || detalhes.descricao || "", alcanceTexto: detalhes.alcance ?? "" });
     }
     return acoes;
   }

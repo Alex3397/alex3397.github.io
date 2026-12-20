@@ -22,7 +22,8 @@ const combateSolo = (() => {
 
   // Alcance em casas, lido do texto da arma, do ritual ou da criatura. Sem alcance definido (ou bruxaria genérica) a ação não pode ser usada.
   function alcance(acao) {
-    const t = String(acao.alcanceTexto || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    const t = String(acao.alcanceTexto ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    if (/^\d+$/.test(t)) return Math.min(100, Number(t));
     if (/corpo|toque|adjacente/.test(t)) return 1;
     if (/pessoal|si mesmo/.test(t)) return 0;
     for (const [nome, casas] of Object.entries(casasPorAlcance)) if (t.includes(nome)) return casas;

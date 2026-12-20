@@ -1,7 +1,7 @@
 const catalogoMestre = (() => {
   const fisico = { peso: 1, largura: 1, altura: 1 };
   const ritual = {
-    nome: "", custo: 0, resistencia: { teste: "", dificuldade: 0 }, descricao: "",
+    nome: "", custo: 0, alcance: 1, resistencia: { teste: "", dificuldade: 0 }, descricao: "",
     isDano: false, isCura: false, quantidadeDadosDano: 0, quantidadeDadosCura: 0,
     tipoDados: "d6", tipoDadosCura: "d6", bonusArmadura: 0, bonusDano: 0, bonusCura: 0,
     efeito: "", duracao: "", bonusPericia: { nome: "", bonus: 0 }, bonusAtributo: { nome: "", bonus: 0 }
@@ -285,6 +285,7 @@ if (typeof document !== "undefined") {
         if (campo.type === "number") {
           campo.step = "any";
           campo.required = true;
+          if (chave === "alcance") { campo.min = "0"; campo.max = "100"; campo.step = "1"; }
         }
       }
       if (chave === "imagem" && caminhoCampo.length === 0) {
@@ -322,6 +323,7 @@ if (typeof document !== "undefined") {
       else if (typeof valor === "number") {
         if (!campo.value.trim() || !Number.isFinite(campo.valueAsNumber)) throw new Error(`Informe um número válido em ${caminho.join(".")}.`);
         novoValor = campo.valueAsNumber;
+        if (caminho[caminho.length - 1] === "alcance" && (!Number.isInteger(novoValor) || novoValor < 0 || novoValor > 100)) throw new Error("O alcance deve ser um número inteiro de 0 a 100.");
       } else if (listaTexto) novoValor = campo.value.split(/\r?\n/).map((linha) => linha.trim()).filter(Boolean);
       else if (Array.isArray(valor) || valor === null) {
         try { novoValor = JSON.parse(campo.value); }

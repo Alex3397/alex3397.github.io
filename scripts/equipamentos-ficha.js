@@ -120,7 +120,9 @@ const equipamentosFicha = (() => {
     const texto = (valor) => valor === undefined || typeof valor === "string";
     const lista = (valor) => valor === undefined || (Array.isArray(valor) && valor.every((entrada) => typeof entrada === "string"));
     function formatoPublico(tipo, item) {
-      if (!["categoria", "pericia", "alcance", "duracao", "tipoDados", "tipoDadosCura"].every((campo) => texto(item[campo]))) return false;
+      if (!["categoria", "pericia", "duracao", "tipoDados", "tipoDadosCura"].every((campo) => texto(item[campo]))) return false;
+      // Alcance: texto (Curto, Médio...) ou número de casas de 0 a 100.
+      if (!texto(item.alcance) && !(Number.isSafeInteger(item.alcance) && item.alcance >= 0 && item.alcance <= 100)) return false;
       if (!["peso", "porcentagemRouboVida"].every((campo) => numero(item[campo]))) return false;
       if (!["reducaoDano", "custo", "quantidadeDadosDano", "quantidadeDadosCura", "bonusArmadura", "bonusDano", "bonusCura"]
         .every((campo) => numero(item[campo], true))) return false;
@@ -630,7 +632,7 @@ function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa
       ["porcentagemRouboVida", "Roubo de vida (%)", "numero"], ["peso", "Peso", "numero"],
       ["largura", "Largura (células)", "dimensao"], ["altura", "Altura (células)", "dimensao"]],
     rituais: [["nome", "Nome"], ["descricao", "Descrição", "texto"], ["custo", "Custo", "numero"],
-      ["alcance", "Alcance (Pessoal, Corpo a corpo, Curto, Médio ou Longo)"],
+      ["alcance", "Alcance em casas (0 a 100; 0 = só em si)", "alcance"],
       ["resistencia.teste", "Teste de resistência"], ["resistencia.dificuldade", "Dificuldade da resistência", "numeroOpcional"],
       ["isDano", "Causa dano", "booleano"], ["isCura", "Causa cura", "booleano"],
       ["quantidadeDadosDano", "Quantidade de dados de dano", "numero"], ["quantidadeDadosCura", "Quantidade de dados de cura", "numero"],
@@ -945,20 +947,23 @@ function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa
           entrada.type = "checkbox";
           entrada.checked = Boolean(obter());
         } else {
-          if (formato === "numero" || formato === "numeroOpcional" || formato === "dimensao") {
+          if (formato === "numero" || formato === "numeroOpcional" || formato === "dimensao" || formato === "alcance") {
             entrada.type = "number";
             entrada.min = formato === "dimensao" ? "1" : "0";
+            if (formato === "alcance") entrada.max = "100";
             if (caminho.startsWith("quantidadeDados") || caminho === "porcentagemRouboVida") entrada.max = "100";
             entrada.step = caminho === "peso" ? "any" : "1";
-            entrada.required = formato !== "numeroOpcional";
+            entrada.required = formato !== "numeroOpcional" && formato !== "alcance";
           }
           entrada.value = formato === "lista" && Array.isArray(obter()) ? obter().join("\n")
+            : formato === "alcance" ? (typeof obter() === "number" ? obter() : /^\d+$/.test(String(obter() ?? "")) ? Number(obter()) : "")
             : (obter() === undefined || obter() === null ? (formato === "dimensao" || caminho === "peso" ? 1 : formato === "numero" ? 0 : "") : obter());
         }
         entrada.addEventListener("input", () => {
           let valor = entrada.value;
           if (formato === "booleano") valor = entrada.checked;
           else if (formato === "lista") valor = entrada.value.split("\n").map((linha) => linha.trim()).filter(Boolean);
+          else if (formato === "alcance") valor = entrada.value === "" ? "" : Math.min(100, Math.max(0, Math.trunc(Number(entrada.value))));
           else if (formato === "numero" || formato === "numeroOpcional" || formato === "dimensao") valor = entrada.value === "" ? null : Number(entrada.value);
           if (formato === "numeroOpcional" && valor === null) {
             if (partes.length === 1) delete item[partes[0]];
@@ -1042,7 +1047,7 @@ function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa
 
     if (tipo === "rituais" && !novoFormato(tipo, item)) {
       criarCamposNovos([
-        ["descricao", "Descrição", "texto"], ["custo", "Custo", "numeroOpcional"],
+        ["descricao", "Descrição", "texto"], ["custo", "Custo", "numeroOpcional"], ["alcance", "Alcance em casas (0 a 100; 0 = só em si)", "alcance"],
         ["resistencia.teste", "Teste de resistência"], ["resistencia.dificuldade", "Dificuldade da resistência", "numeroOpcional"],
         ["bonusDano", "Bônus de dano", "numeroOpcional"], ["bonusCura", "Bônus de cura", "numeroOpcional"],
         ["bonusArmadura", "Bônus de armadura", "numeroOpcional"], ["bonusPericia.nome", "Perícia beneficiada"],
