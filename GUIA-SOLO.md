@@ -106,7 +106,7 @@ Sanidade é a Determinação (PD). O descanso recupera **PV e PD** (mínimo 1 de
 | --- | --- | --- | --- | --- |
 | Curto | respiro sem perigo imediato | 10 % do máximo | 1 h | teste de caos |
 | Longo | noite em lugar defensável | 50 % do máximo | 8 h | teste de caos; encerra habilidades mantidas |
-| Completo (downtime) | lugar seguro, com cuidados | 100 % do máximo | 3 dias | sem teste de caos; encerra habilidades mantidas |
+| Completo (downtime) | lugar seguro, com cuidados | 100 % do máximo | 1 dia | sem teste de caos; encerra habilidades mantidas |
 
 - **Teste de caos:** role 1d10 contra o Fator de Caos. Resultado par e dentro do Fator: descanso **interrompido** (recupera só metade; narre um evento da tabela de eventos). Ímpar: o local mudou, ajuste a cena.
 - Com 0 PD, qualquer descanso devolve PD e, portanto, o controle.
@@ -168,3 +168,9 @@ Outras regras: o bônus de dano soma ao dano base (e dobra no crítico); o de te
 | Regenerativa | regenera PV a cada turno (condição regenerando). |
 
 A grafia antiga "Resistência a frio" vale como "Resistente a frio". Só peças equipadas contam; bônus de redução entram na Defesa.
+
+## Downtime jogável e testes
+
+- **Downtime:** no painel de descanso, escolha de 1 a 30 dias e jogue um dia por clique. Cada dia é um descanso completo (1 dia) seguido de um teste de caos: pode trazer uma oportunidade ou um ataque ao personagem ou ao local, que abre um combate.
+- **Fim de sessão:** registra o resumo e sobe 1 nível se a sessão teve 5 cenas ou mais.
+- **Rolagens:** todo teste combina um atributo e uma perícia do personagem; não há dados avulsos.

@@ -8,7 +8,7 @@ Sugestão, por dependência e esforço:
 
 1. ✅ **Feito – NPC/NHP nível 200+.** Liberar o gerador de NPC acima de 100, escalar atributos, perícias e recursos, e dar um retrato próprio de NHP. Reaproveita o `ficha-gerada.js` que já existe.
 2. ✅ **Feito (parcial) – Geração automática de NPCs:** `gerarNpcAutomatico` e `soloCriarNpcAutomatico`; falta a tela de jogo chamá-los. Uma função que cria e salva a ficha sem botão, para a tela de jogo chamar depois. Já existe a base: `criarFichaNpc` e a gravação.
-3. **Gerador de criaturas e imagens (grande, mas independente).** Todos os tipos, chefes e fases, com ficha no bestiário e retrato procedural.
+3. **Gerador de criaturas e imagens (feito):** `gerador-criaturas.js` (8 tipos, chefes e fases, imagem SVG). Falta a geração automática pela tela de jogo e retratos mais variados.
 4. ✅ **Feito (base) – Relógio e estado do mundo (`mundo-solo.js`, painel “Relógio e mundo”); faltam NPCs com vida própria, facções, sonhos e a tela de jogo chamar o relógio.** Dias, localidades vivas e NHPs agindo. Todo o mundo vivo depende disso, e é a parte que exige mais desenho.
 
 Recomendação: começar por **1 e 2**: são rápidos, testáveis e destravam o resto. Depois, **4**, porque define como NHPs e localidades agem sozinhas.
@@ -33,6 +33,7 @@ Recomendação: começar por **1 e 2**: são rápidos, testáveis e destravam o 
 
 - Mapa ligado ao calabouço gerado e ao alcance de rituais.
 - Teste sobre todas as fichas de `rpg/personagens` e `rpg/npcs`.
-- Ganho de progressão no fim da sessão.
-- Extrair o restante de `rolagem-dados.js`.
-- Classes: as 8 que faltavam foram geradas por `scripts/gerador-classes.js`; falta revisar o equilíbrio e a ambientação delas.
+- Ligar `rolagemPura.rolar` (rolagem completa sem DOM) à ficha, no lugar do cálculo embutido em `rolagem-dados.js`.
+- Classes: as 8 que faltavam foram geradas por `scripts/gerador-classes.js`; o equilíbrio por habilidade tem teste (`progressao-classes.test.js`); falta revisar só a ambientação delas.
+- Criaturas paranormais: o campo `paranormal` (caixa na edição da ficha de criatura, `bestiario.js` valida) é lido pelo modo solo; antes do MONISTA-1 os geradores de encontro/criatura ignoram criaturas paranormais. Os robôs gigantes (níveis 4 e 8) foram removidos do bestiário, que hoje só tem criaturas paranormais; o gerador de criaturas também cria criaturas comuns (fera, réptil, ave, inseto, saqueador), usadas nos encontros antes do evento; falta cadastrá-las no bestiário se quiser fichas fixas.
+- Feito: bestiário com 15 criaturas comuns fixas (`scripts/gerar-criaturas-comuns.js`); calendário da Lore com o MONISTA-1 no dia 1 de 2998 U (7898 DT) e `dataUniversal` no resumo do mundo; retratos com roupas, acessórios e espécies; "Encerrar sessão" sobe 1 nível após 5 cenas e o downtime é jogado dia a dia (descanso completo de 1 dia; eventos e ataques ao personagem ou ao local); sem dados avulsos: toda rolagem usa atributo + perícia; criaturas geradas são guardadas sozinhas (bestiário do GitHub com token; senão neste navegador).

@@ -32,6 +32,10 @@ As mensagens foram enviadas antes da União, quando o universo ainda estava morr
 
 `Cronología.md` e `Burocracia.md` foram reatribuídos a Abya Yala: fundação da União (0 U), as mensagens dos mortos (1400 U), a estação com o estaleiro Teseu (1430 U), a expansão pelo sistema (1700 U) e o CentCom. Os cofres Massif foram descobertos nas ruínas da antiga Terra e em estações espaciais recuperadas, e depois trazidos a Abya Yala.
 
+## Modo solo: ano zero
+
+O "ano zero" do modo solo termina com o MONISTA-1 se criando: o evento cai no **dia 1 do ano 2998 U (7898 DT)** e o personagem começa 120 dias antes (calendário do jogo: 360 dias por ano, 4 estações de 90 dias), isto é, no dia 242 de 2997 U, alguns meses antes do evento. Antes do MONISTA-1 não há rituais nem criaturas paranormais; depois dele, as NHPs influenciam o universo e os rituais passam a funcionar.
+
 ## Pontos a confirmar
 
 - [ ] “Berço” passa a significar Abya Yala nos textos; conferir se quer outro nome (em `AbyaYala.md` o termo aparece como “berço de tecnologias”).

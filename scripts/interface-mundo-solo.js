@@ -29,7 +29,7 @@ const interfaceMundoSolo = (() => {
       if (!mundo) { $("mundo-resumo").textContent = "Nenhum mundo criado."; return; }
       const r = mundoSolo.resumo(mundo);
       const c = r.localidades;
-      $("mundo-resumo").textContent = `${r.texto}. Localidades: ${c["florescendo"]} florescendo, ${c["estável"]} estáveis, ${c["em crise"]} em crise, ${c["em ruínas"]} em ruínas. NHPs: ${r.nhps}. NPCs vivos: ${r.npcsVivos}. Facções ativas: ${r.faccoesAtivas}. ${r.monista ? "O MONISTA-1 já se criou: rituais liberados." : `Faltam ${r.diasParaMonista} dia(s) para o MONISTA-1 se criar; antes disso não há rituais.`}`;
+      $("mundo-resumo").textContent = `${r.texto} (${r.dataUniversal.texto}). Localidades: ${c["florescendo"]} florescendo, ${c["estável"]} estáveis, ${c["em crise"]} em crise, ${c["em ruínas"]} em ruínas. NHPs: ${r.nhps}. NPCs vivos: ${r.npcsVivos}. Facções ativas: ${r.faccoesAtivas}. ${r.monista ? "O MONISTA-1 já se criou: rituais liberados." : `Faltam ${r.diasParaMonista} dia(s) para o MONISTA-1 se criar; antes disso não há rituais.`}`;
     }
 
     function guardar() {

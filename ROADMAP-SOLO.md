@@ -182,10 +182,10 @@ Tudo o que o solo gera como personagem do mundo vira uma ficha salva como se o d
 - [ ] Separar as duas formas de uso: o painel de geradores com botões continua como ferramenta fora do jogo; a tela de jogo (Fase 5) dispara os mesmos geradores sozinha e só mostra botões de ação do personagem. Isso vale para NPCs, NHPs, criaturas, chefes, loot, localidades e eventos.
 - [ ] Geração automática e sem intervenção (feito: `fichaGerada.gerarNpcAutomatico` e `window.soloCriarNpcAutomatico` criam e salvam NPC/NHP sem botão; falta a tela de jogo chamá-los e fazer o mesmo para criaturas): o solo cria e salva sozinho as fichas de NPCs, NHPs e criaturas quando surgem no mundo (o botão manual atual é só provisório); o jogador só age e reage.
 - [x] NHPs como NPCs de nível acima de 200 (nível até 1000, `origemSolo.tipo` = `nhp`, recursos escalam pelo bônus de nível, retrato com aura): o gerador de NPC aceita nível maior que 100 (hoje o limite é 100) e escala atributos, perícias e recursos; retrato próprio de NHP.
-- [ ] Criaturas: gerar qualquer tipo de criatura (todos os tipos do bestiário e das tabelas), salvar no bestiário como se o dono a tivesse criado, com imagem gerada para cada uma.
+- [x] Criaturas: `scripts/gerador-criaturas.js` gera criaturas completas (8 tipos, nível 1–100, chefes com 2–3 fases) no formato do bestiário, com imagem SVG própria; o gerador "Criatura paranormal" mostra a ficha e o botão "Salvar no bestiário" (com token do GitHub; sem ele baixa o JSON). Falta a tela de jogo chamar o gerador e salvar sozinha.
 - [ ] Chefes e fases: gerar chefes com todas as suas fases e recompensas, cada fase com ficha e imagem próprias.
 - [ ] Localidades não geram ficha (ver Fase 4).
-- [ ] Gerador de imagem de criaturas (qualquer tipo, chefes e cada fase) e retratos mais variados (roupas, acessórios, espécies) para NPCs e NHPs.
+- [ ] (feito: imagem SVG de criaturas, chefes com aura e uma forma por fase) Gerador de imagem de criaturas (qualquer tipo, chefes e cada fase) e retratos mais variados (roupas, acessórios, espécies) para NPCs e NHPs.
 - [ ] Sincronização solo → ficha para o que o solo muda nas fichas geradas (já vale para as fichas jogáveis e NPCs pelo `gravarFicha`).
 
 ## Fase 5 – Jogar o modo solo totalmente pelo site
@@ -214,7 +214,8 @@ Meta: uma sessão completa, do início ao fim, sem papel nem ferramentas externa
 
 ## Fase 5.5 – Modo downtime
 Jogo sem combate obrigatório: tempo entre aventuras, com interações com NPCs.
-- [ ] Calendário de downtime: dias, prazos de missões e contrato, e eventos do período (descanso completo já gasta 3 dias).
+- [x] Downtime jogável dia a dia (descanso completo de 1 dia, teste de caos, ataques ao personagem ou ao local).
+- [ ] Calendário de downtime: prazos de missões e contrato.
 - [ ] Atividades por dia: descansar, treinar, trabalhar, pesquisar, buscar rumores, reparar ou comprar equipamento, cuidar de ferimentos e de sanidade.
 - [ ] Interações com NPCs: conversa guiada pelo oráculo, atitude e segredo (gerador de NPC), relacionamento (confiança) registrado nos rastreadores e consequências na história.
 - [ ] Eventos de downtime por tabela (rumores, convites, conflitos, visitas), com Fator de Caos e ligação com a Lore e as facções da localidade.
@@ -232,10 +233,11 @@ Jogo sem combate obrigatório: tempo entre aventuras, com interações com NPCs.
 ## Lore (em paralelo)
 Ver `Lore/README.md`.
 - [x] Assimilação, Ordem Paranormal + Lancer, calendário e União em Abya Yala.
-- [ ] Pontos em aberto em `Lore/Calendario.md`.
+- [x] Calendário do modo solo definido em `Lore/Calendario.md` (MONISTA-1 no dia 1 de 2998 U); [ ] demais pontos em aberto.
 - [ ] Entradas para localizações, NPCs e criaturas existentes.
 - [ ] Cronologia depois do ano 4500 da União.
 
 ### Armaduras com efeito
 - Fora do combate, o painel de defesa do solo e o resumo da ficha mostram as passivas e imunidades, e o bônus de defesa das passivas (protegido) entra no dano recebido.
 - Cada armadura tem `condicoesPassivas` (condições ativas durante todo o combate, ex.: protegido, regenerando) e `imunidades` (condições que ela impede). Editáveis na ficha e no catálogo do mestre; valem para jogador e NPCs com a peça equipada.
+- Criaturas paranormais: o campo `paranormal` (caixa na edição da ficha de criatura, `bestiario.js` valida) é lido pelo modo solo; antes do MONISTA-1 os geradores de encontro/criatura ignoram criaturas paranormais. Os robôs gigantes (níveis 4 e 8) foram removidos do bestiário, que hoje só tem criaturas paranormais; o gerador de criaturas também cria criaturas comuns (fera, réptil, ave, inseto, saqueador), usadas nos encontros antes do evento; falta cadastrá-las no bestiário se quiser fichas fixas.

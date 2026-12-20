@@ -1,5 +1,5 @@
 // Atualize a versão ao alterar os recursos locais para não modificar o cache da instalação ativa.
-const VERSAO = "site-v254";
+const VERSAO = "site-v259";
 const META = "fichas-meta-v1";
 const PREFIXO = "fichas-dados-";
 const ARVORE = "https://api.github.com/repos/Alex3397/alex3397.github.io/git/trees/master?recursive=1";
@@ -21,14 +21,11 @@ const arquivos = [
     "peregrino-do-ponteiro", "jardineiro-do-ocaso", "eco-das-horas", "guardiao-da-ampulheta", "mariposa-do-crepusculo",
     "escriba-sem-rosto", "bibliotecario-do-vazio", "mascara-interrogadora", "cartografo-cego", "coruja-de-vidro",
     "enguia-de-antena", "dancarino-de-estatica", "coro-das-frequencias", "motor-da-tempestade", "estilhaco-de-neon",
-    "sentinela-ferrugem", "vespa-de-fronteira", "muralha-de-po", "fio-fantasma", "escavador-de-ion",
-    "lince-do-vacuo", "farol-partido", "trilho-de-cerco", "casulo-de-drones", "rastro-de-vidro",
-    "alvorada-quebrada", "fornalha-de-sal", "veu-de-sucata", "oraculo-de-cobre", "caranguejo-de-estacao",
-    "falcao-de-carga", "sussurro-de-plasma", "no-de-interferencia", "tita-da-pedreira", "lamina-de-horizonte",
-    "rasga-selo", "arauto-dos-susurros", "nekroklang", "susurros"].map((nome) => `rpg/imagens/bestiario/${nome}.webp`),
+    "rasga-selo", "arauto-dos-susurros", "nekroklang", "susurros",
+    "lobo-da-estrada", "cao-selvagem-da-estrada", "lobo-faminto", "cobra-cinza", "crocodilo-da-pedreira", "lagarto-de-escamas-claras", "gaviao-da-serra", "gaviao-das-torres", "condor-das-torres", "vespa-de-carapaca", "aranha-gigante", "besouro-cinzenta", "bandido-cicatrizado", "bandido-da-estrada", "capanga-do-canion"].map((nome) => `rpg/imagens/bestiario/${nome}.webp`),
   "rpg/imagens/rituais/fundo-moldura.webp", "rpg/imagens/rituais/molduras/moldura.svg", "rpg/imagens/rituais/papel-rasgado.svg", "rpg/imagens/rituais/aura-chamas.svg", "rpg/imagens/rituais/aura-raios.svg", "rpg/imagens/rituais/aura-garras.svg", "rpg/imagens/rituais/aura-carnificina.svg",
   ...["moldura-simbolos", "tela-cheia", "armazenamento-fichas", "retrato-ficha", "fundo-ficha", "metadados-ficha", "simbolos-popups", "habilidades-ficha", "furtividade-guardados", "assimilacoes-catalogo", "assimilacoes-arte", "assimilacoes-ficha",
-    "equipamentos-ficha", "inventario-ficha", "interface-inventario", "progressao-ficha", "progressao-classes", "assistente-ficha-dados", "assistente-ficha", "visualizacao-progressao", "ajuda-caracteristicas", "repositorio-fichas", "marcador-github", "importacao-github", "sincronizacao-fichas", "chao-ficha", "interface-sincronizacao", "menu-ficha", "catalogo-mestre", "bestiario", "criatura-ficha", "criatura-rolagem", "voltar", "localizacoes", "dado-3d", "rolagem-dados", "rolagem-pura", "propriedades-equipamento", "ajuste-dados", "offline", "cena-combate", "simulacao-combate", "interface-cena-combate", "solo", "combate-solo", "interface-combate-solo", "interface-mapa-solo", "calabouco-solo", "interface-calabouco-solo", "mundo-solo", "interface-mundo-solo", "retrato-procedural", "ficha-gerada", "geradores-solo", "equipamento-solo", "itens-combate", "interface-solo"]
+    "equipamentos-ficha", "inventario-ficha", "interface-inventario", "progressao-ficha", "progressao-classes", "assistente-ficha-dados", "assistente-ficha", "visualizacao-progressao", "ajuda-caracteristicas", "repositorio-fichas", "marcador-github", "importacao-github", "sincronizacao-fichas", "chao-ficha", "interface-sincronizacao", "menu-ficha", "catalogo-mestre", "bestiario", "criatura-ficha", "criatura-rolagem", "voltar", "localizacoes", "dado-3d", "rolagem-dados", "rolagem-pura", "propriedades-equipamento", "ajuste-dados", "offline", "cena-combate", "simulacao-combate", "interface-cena-combate", "solo", "downtime-solo", "combate-solo", "interface-combate-solo", "interface-mapa-solo", "calabouco-solo", "interface-calabouco-solo", "mundo-solo", "interface-mundo-solo", "retrato-procedural", "ficha-gerada", "gerador-criaturas", "geradores-solo", "equipamento-solo", "itens-combate", "interface-solo"]
     .map((nome) => `scripts/${nome}.js`),
   "rpg/imagens/rituais/otimizados/circulos-popup.webp", "rpg/imagens/rituais/otimizados/letras-popup.webp",
   "rpg/imagens/rituais/otimizados/letras-fundo-1.svg", "rpg/imagens/rituais/otimizados/letras-fundo-2.svg",

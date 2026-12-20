@@ -415,7 +415,7 @@ const solo = (() => {
   const descansos = {
     curto: { nome: "Descanso curto", fracao: 0.1, horas: 1, caos: true, encerraAtivos: false },
     longo: { nome: "Descanso longo", fracao: 0.5, horas: 8, caos: true, encerraAtivos: true },
-    completo: { nome: "Descanso completo (downtime)", fracao: 1, horas: 72, caos: false, encerraAtivos: true }
+    completo: { nome: "Descanso completo (downtime)", fracao: 1, horas: 24, caos: false, encerraAtivos: true }
   };
 
   // Recupera PV e PD (mínimo 1 se faltar algo); descanso interrompido pelo caos recupera só metade e deixa um evento para narrar.
@@ -462,6 +462,19 @@ const solo = (() => {
     if (p) partes.push(`${p.nome}: PV ${p.vida}/${p.vidaMaxima}, PD ${p.determinacao}/${p.determinacaoMaxima}`);
     if (estado.fios.length) partes.push(`fios em aberto: ${estado.fios.join("; ")}`);
     return partes.join(" · ");
+  }
+
+  const cenasParaNivel = 5;
+
+  // Encerra a sessão: registra o resumo e, se a sessão teve cenas suficientes, sobe um nível. O downtime é jogado à parte.
+  function encerrarSessao(estado, dados) {
+    validar(estado);
+    const anterior = [...estado.entradas].reverse().find((e) => e.tipo === "sessao");
+    const cenas = estado.cena - (anterior ? anterior.cena : 1);
+    let novo = registrar(estado, "sessao", resumoSessao(estado));
+    const subiu = Boolean(novo.personagem) && cenas >= cenasParaNivel && novo.personagem.nivel < nivelMaximo;
+    if (subiu) novo = subirNivel(novo, dados || {});
+    return { estado: novo, subiu, cenas };
   }
 
   // O chão pertence ao local: cada item do chão fica marcado com o local onde foi visto pela primeira vez e só aparece nele.
@@ -583,7 +596,7 @@ const solo = (() => {
     return linhas.join("\n");
   }
 
-  return { chave, resumoPersonagem, definirPersonagem, receberDano, receberCura, gastarDeterminacao, perderDeterminacao, dificuldadeControle: 14, semControle, recuperarControle, alternarAtivo, subirNivel, registrarCriado, sincronizarCriados, interpretarDuracao, mapa, posicaoNoMapa, marcasDoLocal, moverNoMapa, desenharRitual, definirAjuste, guardarFurtividade, descartarFurtividade, modificadoresRolagem, concluirRolagem, rouboDeVida, definirLocal, visivelNoLocal, marcarChao, resumoSessao, definirCenario, descansos, descansar, usarItem, ajustarRecurso, definirAssimilacoes, aplicarNaFicha, descontarUsados, ativosDaFicha, textoTeste, chances, oraculo, testarCaos, rolarTabela, novoEstado, validar, registrar,
+  return { chave, resumoPersonagem, definirPersonagem, receberDano, receberCura, gastarDeterminacao, perderDeterminacao, dificuldadeControle: 14, semControle, recuperarControle, alternarAtivo, subirNivel, registrarCriado, sincronizarCriados, interpretarDuracao, mapa, posicaoNoMapa, marcasDoLocal, moverNoMapa, desenharRitual, definirAjuste, guardarFurtividade, descartarFurtividade, modificadoresRolagem, concluirRolagem, rouboDeVida, definirLocal, visivelNoLocal, marcarChao, resumoSessao, encerrarSessao, cenasParaNivel, definirCenario, descansos, descansar, usarItem, ajustarRecurso, definirAssimilacoes, aplicarNaFicha, descontarUsados, ativosDaFicha, textoTeste, chances, oraculo, testarCaos, rolarTabela, novoEstado, validar, registrar,
     adicionarItem, removerItem, encerrarCena, proximaCena, paraMarkdown };
 })();
 

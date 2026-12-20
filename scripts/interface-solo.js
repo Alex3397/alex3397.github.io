@@ -327,8 +327,9 @@
     aoMover: () => painelMundo?.passarHoras(1 / 6),
     aoEnfrentar: async (sala) => {
       const nivel = estado.calabouco.nivel;
-      encontroAtual = geradoresSolo.gerar("encontro", tabelas, { semente: (estado.calabouco.semente + sala.n * 131) >>> 0, nivel, chefe: sala.tipo === "chefe",
+      encontroAtual = geradoresSolo.gerar("encontro", tabelas, { semente: (estado.calabouco.semente + sala.n * 131) >>> 0, nivel, chefe: sala.tipo === "chefe", paranormais: rituaisLiberados(),
         bestiario: await carregarExterno("bestiario", "bestiario/criaturas.json"), catalogo: await carregarExterno("catalogo", "solo/loot-catalogo.json") });
+      window.soloGuardarCriaturasGeradas?.(encontroAtual);
       $("combate-iniciar").click();
     },
     aoSair: async (itens) => {
@@ -569,6 +570,7 @@
     $("local").value = estado.local || "";
     $("locais-conhecidos").replaceChildren(...estado.locais.map((l) => new Option(l)));
     for (const tipo of Object.keys(solo.descansos)) $(`descanso-${tipo}`).disabled = !p;
+    $("downtime-iniciar").disabled = !p;
     $("subir-nivel").disabled = !p;
     const horas = estado.horas || 0;
     $("tempo-jogo").textContent = `Tempo de jogo: ${Math.floor(horas / 24)} dia(s) e ${horas % 24} h`;
@@ -638,13 +640,22 @@
 
   // Geradores: dados externos (bestiário e catálogo de itens) são carregados na primeira vez que forem necessários.
   const externos = {};
+  const chaveBestiarioLocal = "solo-bestiario-local";
   async function carregarExterno(nome, url) {
-    if (!externos[nome]) externos[nome] = fetch(url).then((r) => (r.ok ? r.json() : [])).catch(() => []);
+    if (!externos[nome]) {
+      externos[nome] = fetch(url).then((r) => (r.ok ? r.json() : [])).catch(() => []).then((lista) => {
+        if (nome !== "bestiario") return lista;
+        let locais = [];
+        try { locais = JSON.parse(localStorage.getItem(chaveBestiarioLocal) || "[]"); } catch { /* armazenamento local inválido */ }
+        const ids = new Set(lista.map((c) => c.id));
+        return [...lista, ...locais.filter((c) => c && !ids.has(c.id))];
+      });
+    }
     return externos[nome];
   }
 
   const camposDoGerador = { calabouco: ["forma", "tema", "qtd"], ruinas: ["qtd"], sonhos: ["qtd"], viagem: ["qtd"], loot: ["qtd"], npc: ["nivel"],
-    criatura: ["nivel", "chefe"], encontro: ["nivel", "chefe"] };
+    criatura: ["nivel", "chefe", "tipocriatura"], encontro: ["nivel", "chefe"] };
   const rotuloQtd = { calabouco: "Salas (3 a 20)", ruinas: "Andares (1 a 8)", sonhos: "Camadas (1 a 7)", viagem: "Etapas (1 a 8)", loot: "Achados (1 a 10)" };
   const opcaoQtd = { calabouco: "salas", ruinas: "andares", sonhos: "camadas", viagem: "etapas", loot: "quantidade" };
 
@@ -658,6 +669,7 @@
       $("gerador-qtd-caixa").hidden = !usa.includes("qtd");
       $("gerador-nivel-caixa").hidden = !usa.includes("nivel");
       $("gerador-chefe-caixa").hidden = !usa.includes("chefe");
+      $("gerador-tipocriatura-caixa").hidden = !usa.includes("tipocriatura");
       $("gerador-qtd-rotulo").textContent = rotuloQtd[tipo.value] || "Quantidade";
     };
     tipo.addEventListener("change", mostrarOpcoes);
@@ -686,8 +698,10 @@
       $("gerar-salvar").disabled = $("gerar-exportar").disabled = false;
       $("gerar-chao").hidden = !r.itens?.length;
       $("gerar-ficha").hidden = r.id !== "npc";
+      $("gerar-bestiario").hidden = !r.ficha;
       const retrato = $("gerar-retrato");
-      retrato.hidden = r.id !== "npc";
+      retrato.hidden = r.id !== "npc" && !r.ficha;
+      if (r.ficha) retrato.src = retratoProcedural.dataUrlSvg(geradorCriaturas.imagemSvg(r.ficha));
       if (r.id === "npc") retrato.src = retratoProcedural.dataUrlSvg(retratoProcedural.svg(r.semente, { marca: r.campos.find((c) => c.chave === "marca")?.texto, nhp: Number($("gerador-nivel").value) > fichaGerada.nivelNhp }));
     }
 
@@ -707,6 +721,52 @@
     }
     window.soloCriarNpcAutomatico = criarNpcAutomatico;
     window.soloRegistrarFichaNpc = registrarFichaNpc;
+
+    $("gerador-tipocriatura").replaceChildren(new Option("Aleatório", ""), ...Object.entries(geradorCriaturas.tipos).map(([id, t]) => new Option(`${t.nome}${t.paranormal ? "" : " (comum)"}`, id)));
+
+    // Salva a criatura gerada no bestiário (com imagem própria em PNG). Sem token do GitHub, guarda no navegador e o solo passa a usá-la.
+    async function salvarNoBestiario(ficha) {
+      const { semente, tipo, ...criatura } = ficha;
+      const token = localStorage.getItem("fichas-github-token-sessao") || "";
+      if (!token) {
+        const locais = JSON.parse(localStorage.getItem(chaveBestiarioLocal) || "[]");
+        if (!locais.some((c) => c.id === ficha.id || c.nome === ficha.nome)) localStorage.setItem(chaveBestiarioLocal, JSON.stringify([...locais, criatura].slice(-100)));
+        externos.bestiario = null;
+        return "local";
+      }
+      const repo = bestiarioRepositorio.criar({ token: () => token });
+      const { criaturas, sha } = await repo.carregar();
+      const base64 = async (fase) => (await retratoProcedural.paraPng(geradorCriaturas.imagemSvg(ficha, fase), 256)).split(",")[1];
+      const enviar = async (caminho, fase) => { await repo.salvarImagem(caminho, await base64(fase)); return caminho; };
+      criatura.imagem = await enviar(`imagens/bestiario/${ficha.id}.png`, 0);
+      for (const [i, f] of (criatura.fases || []).entries()) f.imagem = await enviar(`imagens/bestiario/${ficha.id}-fase-${i + 1}.png`, i + 1);
+      await repo.salvar([...criaturas, { ...criatura, id: bestiarioRepositorio.novoId(criatura.nome, criaturas) }], sha);
+      externos.bestiario = null;
+      return "repositorio";
+    }
+
+    // O jogo guarda sozinho as criaturas geradas (criatura avulsa ou encontro), sem botão.
+    async function guardarCriaturasGeradas(resultado) {
+      const fichas = [resultado?.ficha, ...(resultado?.criaturas || [])].filter((f) => f && f.semente !== undefined);
+      const vistos = new Set();
+      for (const ficha of fichas) {
+        if (vistos.has(ficha.id)) continue;
+        vistos.add(ficha.id);
+        try { await salvarNoBestiario(ficha); } catch (erro) { aviso(`Não foi possível guardar ${ficha.nome}: ${erro.message}`); }
+      }
+      return vistos.size;
+    }
+    window.soloGuardarCriaturasGeradas = guardarCriaturasGeradas;
+
+    $("gerar-bestiario").addEventListener("click", async () => {
+      const ficha = ultimo?.ficha;
+      if (!ficha) return;
+      try {
+        const onde = await salvarNoBestiario(ficha);
+        $("gerar-bestiario").hidden = true;
+        aviso(onde === "local" ? `${ficha.nome} foi guardada neste navegador (sem token do GitHub).` : `${ficha.nome} foi salva no bestiário.`);
+      } catch (erro) { aviso(`Não foi possível salvar no bestiário: ${erro.message}`); }
+    });
 
     $("gerar-ficha").addEventListener("click", async () => {
       if (ultimo?.id !== "npc") return;
@@ -754,13 +814,14 @@
         }
         const fonte = fonteAtual();
         const nivel = Number($("gerador-nivel").value) || Number(fonte?.dados?.identificacao?.nivel) || 5;
-        const opcoes = { semente: $("gerador-semente").value, travados, nivel, chefe: $("gerador-chefe").checked, forma: $("gerador-forma").value, tema: $("gerador-tema").value,
+        const opcoes = { semente: $("gerador-semente").value, travados, nivel, chefe: $("gerador-chefe").checked, forma: $("gerador-forma").value, tema: $("gerador-tema").value, tipoCriatura: $("gerador-tipocriatura").value, paranormais: rituaisLiberados(),
           [opcaoQtd[id] || "quantidade"]: $("gerador-qtd").value,
           pontas: [...(estado.fios || []), ...(estado.npcs || []), ...(estado.locais || [])] };
         if (["nhp", "criatura", "encontro", "calabouco"].includes(id)) opcoes.bestiario = await carregarExterno("bestiario", "bestiario/criaturas.json");
         if (["loot", "calabouco", "ruinas", "encontro", "missao"].includes(id)) opcoes.catalogo = await carregarExterno("catalogo", "solo/loot-catalogo.json");
         ultimo = geradoresSolo.gerar(id, tabelas, opcoes);
         if (id === "encontro") encontroAtual = ultimo;
+        if (["criatura", "encontro"].includes(id)) guardarCriaturasGeradas(ultimo);
         $("gerador-semente").placeholder = String(ultimo.semente);
         desenharResultado(ultimo);
       } catch (erro) { aviso(`Não foi possível gerar: ${erro.message}`); }
@@ -878,10 +939,11 @@
       const pericia = $("pericia").value;
       if (!fonte || !pericia) return aviso("Escolha uma ficha e uma perícia.");
       const atributo = $("atributo").value;
+      if (!atributo) return aviso("Escolha um atributo: todo teste combina atributo e perícia.");
       try {
         const resolucao = rolarComModificadores(fonte, { tipo: "Teste", atributo, pericia, dano: "", bonusDano: 0,
           cura: "", bonusCura: 0, ataque: true });
-        const rotulo = `${$("pericia").selectedOptions[0].textContent}${atributo ? ` + ${$("atributo").selectedOptions[0].textContent}` : ""}`;
+        const rotulo = `${$("pericia").selectedOptions[0].textContent} + ${$("atributo").selectedOptions[0].textContent}`;
         const texto = solo.textoTeste(resolucao, rotulo, Number($("dificuldade").value));
         $("resultado-teste").textContent = texto;
         atualizar(solo.registrar(solo.concluirRolagem(estado, resolucao), "teste", texto));
@@ -905,15 +967,6 @@
       const r = solo.rolarTabela(tabela);
       $("resultado-tabela").textContent = r.texto;
       atualizar(solo.registrar(estado, "tabela", `${r.nome} → ${r.texto}`));
-    });
-
-    $("rolar-dados").addEventListener("click", () => {
-      const lados = Number($("lados").value);
-      const quantidade = Math.max(1, Math.min(20, Number($("quantidade").value) || 1));
-      const valores = Array.from({ length: quantidade }, () => Math.floor(Math.random() * lados) + 1);
-      const texto = `${quantidade}d${lados}: ${valores.join(", ")} (soma ${valores.reduce((a, b) => a + b, 0)})`;
-      $("resultado-dados").textContent = texto;
-      atualizar(solo.registrar(estado, "teste", texto));
     });
 
     $("testar-caos").addEventListener("click", () => {
@@ -948,7 +1001,42 @@
       atualizar(solo.registrar(novo, "nota", texto));
       await desenharChao();
     });
-    $("fim-sessao").addEventListener("click", () => atualizar(solo.registrar(estado, "sessao", solo.resumoSessao(estado))));
+    $("fim-sessao").addEventListener("click", () => {
+      try {
+        const fonte = fontes.get(estado.personagem?.fonte);
+        const r = solo.encerrarSessao(estado, fonte?.dados || {});
+        atualizar(r.estado);
+        aviso(r.subiu ? `Sessão encerrada com novo nível (${r.cenas} cenas). Distribua os pontos na ficha jogável e jogue o downtime.` : `Sessão encerrada. São necessárias ${solo.cenasParaNivel} cenas para subir de nível (jogadas: ${r.cenas}).`);
+      } catch (erro) { aviso(erro.message); }
+    });
+
+    // Downtime jogável: um dia por clique; ataques abrem um combate com um encontro do nível do personagem.
+    let downtime = null;
+    const desenharDowntime = () => {
+      const p = estado.personagem;
+      $("downtime-iniciar").disabled = !p;
+      $("downtime-dia").disabled = !p || !downtime || downtime.dia >= downtime.total;
+      $("downtime-estado").textContent = downtime ? `Dia ${downtime.dia} de ${downtime.total}.` : "";
+    };
+    $("downtime-iniciar").addEventListener("click", () => {
+      try { downtime = downtimeSolo.iniciar($("downtime-dias").value); desenharDowntime(); aviso("Downtime iniciado."); } catch (erro) { aviso(erro.message); }
+    });
+    $("downtime-dia").addEventListener("click", async () => {
+      try {
+        const r = downtimeSolo.jogarDia(estado, downtime);
+        downtime = r.downtime;
+        atualizar(r.estado);
+        painelMundo?.passarHoras(24);
+        desenharDowntime();
+        aviso(`Dia ${r.evento.dia}: ${r.evento.texto}${r.fim ? " Fim do downtime." : ""}`);
+        if (downtimeSolo.ehAtaque(r.evento)) {
+          encontroAtual = geradoresSolo.gerar("encontro", tabelas, { semente: Math.floor(Math.random() * 2 ** 32), nivel: estado.personagem.nivel, chefe: false, paranormais: rituaisLiberados(),
+            bestiario: await carregarExterno("bestiario", "bestiario/criaturas.json"), catalogo: await carregarExterno("catalogo", "solo/loot-catalogo.json") });
+          window.soloGuardarCriaturasGeradas?.(encontroAtual);
+          $("combate-iniciar").click();
+        }
+      } catch (erro) { aviso(erro.message); }
+    });
     $("cenario").addEventListener("change", () => {
       const nome = $("cenario").value;
       const novo = solo.definirCenario(estado, nome);
@@ -1004,7 +1092,7 @@
       aoExplorar: async (r) => {
         if (estado.calabouco) throw new Error("Já há um calabouço aberto; saia dele antes de explorar outra ruína.");
         const nivel = Number(fonteAtual()?.dados?.identificacao?.nivel) || 5;
-        const gerado = geradoresSolo.gerar("calabouco", tabelas, { semente: r.semente, salas: 8, nivel, tema: "ruina-terra",
+        const gerado = geradoresSolo.gerar("calabouco", tabelas, { semente: r.semente, salas: 8, nivel, tema: "ruina-terra", paranormais: true,
           bestiario: await carregarExterno("bestiario", "bestiario/criaturas.json"), catalogo: await carregarExterno("catalogo", "solo/loot-catalogo.json") });
         atualizar(calaboucoSolo.abrir(estado, gerado, { nome: `Ruínas de ${r.nome}`, semente: r.semente, nivel }));
       },

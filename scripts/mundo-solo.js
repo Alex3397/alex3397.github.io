@@ -613,12 +613,20 @@ const mundoSolo = (() => {
 
   const rituaisLiberados = (mundo) => !mundo || Boolean(mundo.monista);
 
+  // Escala da Lore (Lore/Calendario.md): o MONISTA-1 se cria no dia 1 do ano 2998 U (7898 DT); o solo começa `diaMonista - 1` dias antes.
+  const anoMonistaU = 2998;
+  function dataUniversal(dia, diaMonista = diasAteMonista) {
+    const total = anoMonistaU * diasPorAno + (dia - diaMonista);
+    const anoU = Math.floor(total / diasPorAno);
+    return { anoU, anoDT: 4900 + anoU, diaDoAno: total - anoU * diasPorAno + 1, texto: `dia ${total - anoU * diasPorAno + 1} do ano ${anoU} U (${4900 + anoU} DT)` };
+  }
+
   function resumo(mundo) {
     validar(mundo);
     const contagem = Object.fromEntries(estadosLocalidade.map((e) => [e, mundo.localidades.filter((l) => l.estado === e).length]));
     const diaMonista = mundo.diaMonista ?? diasAteMonista;
     return {
-      relogio: relogio(mundo.dia), texto: textoRelogio(mundo.dia), localidades: contagem,
+      relogio: relogio(mundo.dia), texto: textoRelogio(mundo.dia), dataUniversal: dataUniversal(mundo.dia, diaMonista), localidades: contagem,
       populacao: mundo.localidades.reduce((t, l) => t + l.populacao, 0), nhps: mundo.nhps.length,
       npcsVivos: (mundo.npcs || []).filter((n) => n.vivo).length, faccoesAtivas: (mundo.faccoes || []).filter((f) => f.ativa).length,
       reputacao: mundo.reputacao || {}, ruinas: mundo.localidades.filter((l) => l.ruina).length, monista: Boolean(mundo.monista), diasParaMonista: mundo.monista ? 0 : Math.max(0, diaMonista - mundo.dia), rituais: rituaisLiberados(mundo)
@@ -630,7 +638,7 @@ const mundoSolo = (() => {
     return eventos.map((e) => ({ tipo: e.tipo === "rumor" ? "rumor" : "nota", texto: `Dia ${e.dia}: ${e.texto}` }));
   }
 
-  return { novoMundo, avancar, passarHoras, intervir, agirFaccao, marcarEncontrado, explorarRuina, sonhar, rituaisLiberados, relogio, textoRelogio, validar, exportar, importar, resumo, paraDiario, estadosLocalidade, diasPorPeriodo, diasPorAno, diasAteMonista };
+  return { novoMundo, avancar, passarHoras, intervir, agirFaccao, marcarEncontrado, explorarRuina, sonhar, rituaisLiberados, relogio, textoRelogio, dataUniversal, validar, exportar, importar, resumo, paraDiario, estadosLocalidade, diasPorPeriodo, diasPorAno, diasAteMonista };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = mundoSolo;

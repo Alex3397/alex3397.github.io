@@ -42,13 +42,22 @@
 
       <section class="solo-painel" aria-labelledby="t-descanso">
         <h2 id="t-descanso">Descanso e downtime</h2>
-        <p>Recupera PV e PD da ficha e registra no diário. Curto: 10% em 1 h. Longo: 50% em 8 h. Completo (lugar seguro): 100% em 3 dias. Curto e longo podem ser interrompidos pelo Fator de Caos; longo e completo encerram habilidades mantidas.</p>
+        <p>Recupera PV e PD da ficha e registra no diário. Curto: 10% em 1 h. Longo: 50% em 8 h. Completo (lugar seguro): 100% em 1 dia. Curto e longo podem ser interrompidos pelo Fator de Caos; longo e completo encerram habilidades mantidas.</p>
         <div class="solo-linha">
           <button id="descanso-curto" type="button" disabled>Descanso curto</button>
           <button id="descanso-longo" type="button" disabled>Descanso longo</button>
           <button id="descanso-completo" type="button" disabled>Descanso completo</button>
         </div>
-        <button id="fim-sessao" type="button">Encerrar sessão (resumo no diário)</button>
+        <button id="fim-sessao" type="button">Encerrar sessão (resumo e nível)</button>
+        <h3>Downtime jogável</h3>
+        <p>Cada dia é um descanso completo e um teste de caos: pode surgir uma oportunidade ou um ataque ao personagem ou ao local.</p>
+        <div class="solo-linha">
+          <label for="downtime-dias">Dias (1 a 30)</label>
+          <input id="downtime-dias" type="number" min="1" max="30" value="7">
+          <button id="downtime-iniciar" type="button" disabled>Iniciar downtime</button>
+          <button id="downtime-dia" type="button" disabled>Jogar próximo dia</button>
+        </div>
+        <p id="downtime-estado" class="solo-resultado" aria-live="polite"></p>
         <p id="tempo-jogo" class="solo-resultado" aria-live="polite"></p>
       </section>
 
@@ -132,7 +141,7 @@
       <section class="solo-painel" aria-labelledby="t-pericia">
         <h2 id="t-pericia">Teste da ficha</h2>
         <label for="atributo">Atributo</label>
-        <select id="atributo"><option value="">Nenhum</option><option value="fisico">Físico</option><option value="mente">Mente</option><option value="emocao">Emoção</option></select>
+        <select id="atributo"><option value="fisico">Físico</option><option value="mente">Mente</option><option value="emocao">Emoção</option></select>
         <label for="pericia">Perícia</label>
         <select id="pericia" disabled></select>
         <label for="dificuldade">Dificuldade (opcional)</label>
@@ -316,6 +325,7 @@
           <div><label for="gerador-tipo">Gerador</label><select id="gerador-tipo"></select></div>
           <div><label for="gerador-semente">Semente (opcional)</label><input id="gerador-semente" type="number" min="1" placeholder="aleatória"></div>
           <div id="gerador-nivel-caixa" hidden><label for="gerador-nivel">Nível do personagem</label><input id="gerador-nivel" type="number" min="1" max="1000" placeholder="da ficha"></div>
+          <div id="gerador-tipocriatura-caixa" hidden><label for="gerador-tipocriatura">Tipo de criatura</label><select id="gerador-tipocriatura"></select></div>
           <div id="gerador-chefe-caixa" hidden><label><input id="gerador-chefe" type="checkbox"> Com chefe (só criaturas marcadas)</label></div>
           <div id="gerador-qtd-caixa" hidden><label for="gerador-qtd" id="gerador-qtd-rotulo">Quantidade</label><input id="gerador-qtd" type="number" min="1" max="20" placeholder="aleatório"></div>
           <div id="gerador-forma-caixa" hidden><label for="gerador-forma">Forma</label>
@@ -329,21 +339,12 @@
           <button id="gerar-exportar" type="button" disabled>Exportar Markdown</button>
           <button id="gerar-chao" type="button" hidden>Enviar loot ao chão</button>
           <button id="gerar-ficha" type="button" hidden>Salvar como ficha de NPC</button>
+          <button id="gerar-bestiario" type="button" hidden>Salvar no bestiário</button>
         </div>
         <img id="gerar-retrato" class="solo-retrato" alt="Retrato gerado do NPC" width="128" height="128" hidden>
         <div id="resultado-mapa" class="solo-mapa" hidden></div>
         <h3 id="resultado-titulo" hidden></h3>
         <ul id="resultado-campos" class="solo-campos" aria-live="polite"></ul>
-      </section>
-
-      <section class="solo-painel" aria-labelledby="t-teste">
-        <h2 id="t-teste">Dados avulsos</h2>
-        <label for="lados">Dado</label>
-        <select id="lados"><option>4</option><option>6</option><option>8</option><option>10</option><option>12</option><option selected>20</option></select>
-        <label for="quantidade">Quantidade</label>
-        <input id="quantidade" type="number" min="1" max="20" value="1">
-        <button id="rolar-dados" type="button">Rolar dados</button>
-        <p id="resultado-dados" class="solo-resultado" aria-live="polite"></p>
       </section>
 
       <section class="solo-painel solo-largo" aria-labelledby="t-diario">
@@ -386,19 +387,22 @@
   <script src="../scripts/dado-3d.js?v=20"></script>
   <script src="../scripts/localizacoes.js?v=6"></script>
   <script src="../scripts/furtividade-guardados.js?v=7"></script>
-  <script src="../scripts/retrato-procedural.js?v=2"></script>
+  <script src="../scripts/retrato-procedural.js?v=3"></script>
   <script src="../scripts/ficha-gerada.js?v=2"></script>
-  <script src="../scripts/solo.js?v=20"></script>
+  <script src="../scripts/solo.js?v=22"></script>
+  <script src="../scripts/downtime-solo.js?v=1"></script>
   <script src="../scripts/combate-solo.js?v=16"></script>
-  <script src="../scripts/geradores-solo.js?v=15"></script>
+  <script src="../scripts/bestiario.js?v=20"></script>
+  <script src="../scripts/gerador-criaturas.js?v=2"></script>
+  <script src="../scripts/geradores-solo.js?v=17"></script>
   <script src="../scripts/equipamento-solo.js?v=7"></script>
   <script src="../scripts/itens-combate.js?v=2"></script>
   <script src="../scripts/interface-combate-solo.js?v=21"></script>
   <script src="../scripts/interface-mapa-solo.js?v=2"></script>
   <script src="../scripts/calabouco-solo.js?v=1"></script>
   <script src="../scripts/interface-calabouco-solo.js?v=1"></script>
-  <script src="../scripts/mundo-solo.js?v=7"></script>
-  <script src="../scripts/interface-mundo-solo.js?v=6"></script>
-  <script src="../scripts/interface-solo.js?v=44"></script>
+  <script src="../scripts/mundo-solo.js?v=8"></script>
+  <script src="../scripts/interface-mundo-solo.js?v=7"></script>
+  <script src="../scripts/interface-solo.js?v=48"></script>
 </body>
 </html>

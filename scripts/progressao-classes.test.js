@@ -161,3 +161,21 @@ test("classes que usam semArquivo não são buscadas pelo carregador", async () 
     global.fetch = original;
   }
 });
+
+test("equilíbrio: cada habilidade de dano ou cura das classes fica na faixa das classes originais", () => {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const pasta = path.join(__dirname, "..", "rpg", "progressao");
+  for (const nome of fs.readdirSync(pasta).filter((f) => f.endsWith(".json") && f !== "arquetipos.json")) {
+    const dados = JSON.parse(fs.readFileSync(path.join(pasta, nome), "utf8"));
+    for (const h of dados.habilidades) {
+      const soma = {};
+      for (const marco of Object.values(h.marcos)) for (const [k, v] of Object.entries(marco)) soma[k] = (soma[k] || 0) + v;
+      const rotulo = `${nome}: ${h.nome}`;
+      for (const chave of ["bonusDano", "bonusCura"]) if (soma[chave]) assert.ok(soma[chave] >= 14 && soma[chave] <= 24, `${rotulo} ${chave}=${soma[chave]}`);
+      for (const chave of ["quantidadeDadosDano", "quantidadeDadosCura"]) if (soma[chave]) assert.ok(soma[chave] >= 6 && soma[chave] <= 8, `${rotulo} ${chave}=${soma[chave]}`);
+      for (const chave of ["passosTipoDados", "passosTipoDadosCura"]) if (soma[chave]) assert.ok(soma[chave] <= 5, `${rotulo} ${chave}=${soma[chave]}`);
+      for (const chave of ["bonusPericia", "bonusAtributo"]) if (soma[chave]) assert.ok(soma[chave] <= 7, `${rotulo} ${chave}=${soma[chave]}`);
+    }
+  }
+});

@@ -314,7 +314,7 @@ test("descanso recupera PV e PD por tipo, gasta tempo e encerra habilidades mant
   const longo = solo.descansar(base, "longo", fixo(0.9));
   assert.deepEqual([longo.estado.personagem.vida, longo.estado.personagem.determinacao, longo.estado.horas, longo.estado.ativos], [60, 20, 8, []]);
   const completo = solo.descansar(base, "completo", fixo(0)); // sem teste de caos
-  assert.deepEqual([completo.estado.personagem.vida, completo.estado.personagem.determinacao, completo.estado.horas, completo.interrompido], [100, 40, 72, false]);
+  assert.deepEqual([completo.estado.personagem.vida, completo.estado.personagem.determinacao, completo.estado.horas, completo.interrompido], [100, 40, 24, false]);
   assert.equal(completo.estado.entradas.at(-1).tipo, "descanso");
   assert.throws(() => solo.descansar(base, "inexistente"));
 });
@@ -766,4 +766,62 @@ test("calabouço das ruínas é jogável: revela salas, exige resolver, abre por
   assert.equal(saida.itens.length, r.itens.length);
   assert.ok(saida.estado.entradas.some((x) => x.tipo === "calabouco"));
   assert.throws(() => solo.validar({ ...e, calabouco: { ...e.calabouco, atual: 99 } }));
+});
+
+test("criaturas paranormais só existem depois do MONISTA-1 e o bestiário não tem robôs gigantes", () => {
+  const geradores = require("./geradores-solo.js");
+  const bestiarioDados = require("../rpg/bestiario/criaturas.json");
+  const tabelas = carregarTabelas();
+  assert.ok(bestiarioDados.every((c) => typeof c.paranormal === "boolean"), "toda criatura declara se é paranormal");
+  assert.ok(bestiarioDados.filter((c) => !c.paranormal).length >= 10, "há criaturas comuns cadastradas");
+  assert.ok(!bestiarioDados.some((c) => /mecha|drone|plataforma|robô/i.test(c.descricao)), "sem robôs gigantes");
+  const antes = geradores.gerar("encontro", tabelas, { semente: 5, nivel: 5, bestiario: bestiarioDados, paranormais: false });
+  assert.ok(antes.criaturas.length > 0 && antes.criaturas.every((c) => c.paranormal !== true));
+  const semNenhuma = geradores.gerar("encontro", tabelas, { semente: 5, nivel: 5, bestiario: bestiarioDados.filter((c) => c.paranormal), paranormais: false });
+  assert.ok(semNenhuma.criaturas.length > 0 && semNenhuma.criaturas.every((c) => c.paranormal === false), "o gerador cria criaturas comuns");
+  assert.throws(() => geradores.gerar("criatura", tabelas, { semente: 5, paranormais: false, tipoCriatura: "morto" }), /MONISTA-1/);
+  const comumGerada = geradores.gerar("criatura", tabelas, { semente: 5, paranormais: false, bestiario: bestiarioDados });
+  assert.equal(comumGerada.ficha.paranormal, false);
+  assert.ok(!comumGerada.campos.some((x) => x.chave === "mutacao"));
+  const depois = geradores.gerar("encontro", tabelas, { semente: 5, nivel: 5, bestiario: bestiarioDados, paranormais: true });
+  assert.ok(depois.criaturas.length > 0);
+});
+
+test("calendário da Lore: o MONISTA-1 cai no dia 1 de 2998 U (7898 DT) e o solo começa meses antes", () => {
+  const mundoSolo = require("./mundo-solo.js");
+  assert.equal(mundoSolo.dataUniversal(120, 120).anoU, 2998);
+  assert.equal(mundoSolo.dataUniversal(120, 120).diaDoAno, 1);
+  assert.equal(mundoSolo.dataUniversal(120, 120).anoDT, 7898);
+  const inicio = mundoSolo.dataUniversal(1, 120);
+  assert.equal(inicio.anoU, 2997);
+  assert.equal(inicio.diaDoAno, 242);
+});
+
+test("encerrar sessão só sobe de nível com cenas suficientes e o downtime é jogado dia a dia", () => {
+  const dados = { identificacao: { nome: "A", nivel: 1 }, recursos: { "vida-maxima": 100, "vida-atual": 40, "determinacao-maxima": 40, "determinacao-atual": 10 } };
+  let e = solo.definirPersonagem(solo.novoEstado(), solo.resumoPersonagem("f", dados));
+  let r = solo.encerrarSessao(e, dados);
+  assert.equal(r.subiu, false);
+  e = { ...r.estado, cena: r.estado.cena + solo.cenasParaNivel };
+  r = solo.encerrarSessao(e, dados);
+  assert.equal(r.subiu, true);
+  assert.equal(r.estado.personagem.nivel, 2);
+  assert.equal(solo.encerrarSessao(solo.novoEstado()).subiu, false);
+
+  const downtime = require("./downtime-solo.js");
+  assert.equal(solo.descansos.completo.horas, 24);
+  assert.throws(() => downtime.iniciar(0));
+  assert.throws(() => downtime.iniciar(31));
+  let dt = downtime.iniciar(2);
+  let estado = { ...r.estado, caos: 9 };
+  let dia = downtime.jogarDia(estado, dt, () => 0.15);
+  assert.equal(dia.estado.personagem.vida, dia.estado.personagem.vidaMaxima);
+  assert.equal(dia.estado.horas, (estado.horas || 0) + 24);
+  assert.ok(downtime.ehAtaque(dia.evento));
+  assert.equal(dia.fim, false);
+  dia = downtime.jogarDia(dia.estado, dia.downtime, () => 0.99);
+  assert.equal(dia.evento.tipo, "tranquilo");
+  assert.equal(dia.fim, true);
+  assert.throws(() => downtime.jogarDia(dia.estado, dia.downtime));
+  assert.doesNotThrow(() => solo.validar(dia.estado));
 });
