@@ -9,6 +9,10 @@ Decisões do dono do projeto (valem para o desenvolvimento):
 - O modo downtime (Fase 5.5) é uma forma de jogo própria: sem combate obrigatório e com interações com NPCs.
 - Regras de descanso, de propriedades de armas e de características de armaduras foram definidas por mim como rascunho para playtest (`GUIA-SOLO.md` §10 e §12); o dono ajusta ou acrescenta depois. Propriedades, características e condições são escolhidas em listas (catálogo do mestre e editor da ficha), sem texto livre.
 - Sem campanhas pré-definidas: o mundo é vivo (Fase 4). Tudo o que o solo gera como ficha (NPCs, NHPs, criaturas…) é salvo como se o dono a tivesse criado e as edições na ficha voltam ao solo.
+- Nenhuma intervenção do dono no que o solo gera: ele só decide e age com o próprio personagem e reage ao que acontece no mundo. Tudo (NPCs, NHPs, criaturas, chefes, localidades, eventos, consequências) é gerado e resolvido sozinho, sem pedir texto, escolha ou aprovação ao jogador.
+- NHPs são NPCs de nível acima de 200 (mesma ficha de NPC). Por padrão, as vontades das NHPs podem afetar o universo inteiro.
+- Localidades não geram ficha: ficam no estado do mundo (Fase 4).
+- Todo tipo de criatura pode ser gerado, com imagem própria, inclusive chefes e suas fases.
 - Ficha da Briar sem armadura e "Armaruda 1" removida do catálogo; fichas antigas trocam grafias velhas ("Resistência a frio") pelos nomes da lista ao carregar.
 
 Feito até aqui: descanso (curto, longo, completo), fim de sessão, cenário e próxima cena, chão por local, rolagem pura compartilhada (`rolagem-pura.js`) com "Dados extras", Furtividade guardada e dados 3D, roubo de vida, propriedades e características com efeito no solo e na cena (`propriedades-equipamento.js`), condições passivas e imunidades por lista, duração dos efeitos mantidos por cena. Seção 4 (armas, armaduras, rituais e habilidades) concluída.
@@ -159,9 +163,9 @@ Vale para o modo solo e para fora dele (ficha jogável, catálogo do mestre e ch
 ## Fase 4 – Mundo vivo (em vez de campanhas prontas)
 Decisão do dono: não haverá campanhas pré-definidas. O mundo e o universo são vivos e mudam com o tempo: cidades nascem, crescem e podem ser destruídas; NPCs são gerados com histórias e narrativas próprias; as NHPs têm vontade própria; o mundo dos sonhos e o resto do mundo também agem sozinhos.
 - [ ] Persistência do mundo: relógio do mundo (dias e estações), localidades, NPCs, NHPs, facções, mundo dos sonhos, ficha e progressão, tudo salvo e exportável/importável offline.
-- [ ] Cidades e localidades vivas: cada uma tem população, recursos, estado (florescendo, estável, em crise, em ruínas) e muda a cada período por tabelas e pelo Fator de Caos; pode crescer, ser tomada, ser destruída e virar ruína (ligada ao gerador de ruínas); fundação de novas localidades.
+- [ ] Cidades e localidades vivas (não geram ficha; vivem só no estado do mundo): cada uma tem população, recursos, estado (florescendo, estável, em crise, em ruínas) e muda a cada período por tabelas e pelo Fator de Caos; pode crescer, ser tomada, ser destruída e virar ruína (ligada ao gerador de ruínas); fundação de novas localidades.
 - [ ] NPCs com vida própria: história de vida, objetivos, relações e segredos que avançam com o tempo (viajam, mudam de papel, envelhecem, morrem, deixam descendentes); suas ações entram no diário como rumores e consequências.
-- [ ] NHPs com vontade própria: cada uma tem desejo, planos e agentes (NPCs e criaturas) e age entre as cenas; seus planos mudam localidades, facções e o mundo dos sonhos, e podem ser descobertos, impedidos ou apoiados.
+- [ ] NHPs com vontade própria: cada uma é um NPC de nível acima de 200 (mesma ficha e mesmo gerador de NPC, com nível e poder à altura) e a vontade, por padrão, pode afetar o universo inteiro (não só uma localidade); tem planos e agentes (NPCs e criaturas) e age entre as cenas, sem intervenção do jogador; seus planos mudam localidades, facções e o mundo dos sonhos, e podem ser descobertos, impedidos ou apoiados.
 - [ ] Mundo dos sonhos vivo: camadas, habitantes e eventos que mudam com o tempo e com o que as NHPs e o jogador fazem.
 - [ ] Linhas do tempo e consequências: o que o jogador faz altera o mundo (localidades, facções, NPCs, NHPs) e o mundo reage na sessão seguinte; missões, masmorras e ameaças nascem desse estado, não de roteiros prontos.
 - [ ] Consequências de morte e descanso entre sessões.
@@ -172,8 +176,12 @@ Tudo o que o solo gera como personagem do mundo vira uma ficha salva como se o d
 - [x] NPCs: o gerador de NPC cria a ficha completa (atributos e perícias dentro dos pontos do nível, PV e PD pela fórmula, papel como classe, escolhas de perícias pelo papel) e o botão "Salvar como ficha de NPC" a grava (`ficha-gerada.js`).
 - [x] Gerador de imagem para NPCs: retrato procedural (SVG convertido em PNG) por semente, com marcas de Assimilação (chifres, folhas, olhos que brilham) (`retrato-procedural.js`); o mesmo número gera a mesma imagem.
 - [x] Sincronização ficha → solo para as fichas criadas no solo (ao focar a página).
-- [ ] Mesma criação de ficha para NHPs, criaturas (bestiário), localidades e qualquer outro gerador, cada uma com o seu formato e retrato.
-- [ ] Retratos mais variados (roupas, acessórios, espécies) e retratos de NHPs e criaturas.
+- [ ] Geração automática e sem intervenção: o solo cria e salva sozinho as fichas de NPCs, NHPs e criaturas quando surgem no mundo (o botão manual atual é só provisório); o jogador só age e reage.
+- [ ] NHPs como NPCs de nível acima de 200: o gerador de NPC aceita nível maior que 100 (hoje o limite é 100) e escala atributos, perícias e recursos; retrato próprio de NHP.
+- [ ] Criaturas: gerar qualquer tipo de criatura (todos os tipos do bestiário e das tabelas), salvar no bestiário como se o dono a tivesse criado, com imagem gerada para cada uma.
+- [ ] Chefes e fases: gerar chefes com todas as suas fases e recompensas, cada fase com ficha e imagem próprias.
+- [ ] Localidades não geram ficha (ver Fase 4).
+- [ ] Gerador de imagem de criaturas (qualquer tipo, chefes e cada fase) e retratos mais variados (roupas, acessórios, espécies) para NPCs e NHPs.
 - [ ] Sincronização solo → ficha para o que o solo muda nas fichas geradas (já vale para as fichas jogáveis e NPCs pelo `gravarFicha`).
 
 ## Fase 5 – Jogar o modo solo totalmente pelo site
