@@ -260,7 +260,7 @@ if (typeof document !== "undefined") {
     bonusPericias: "Bônus de perícias", reducaoDano: "Redução de dano", armaduraEmbutida: "Armadura embutida",
     duracaoRodadas: "Duração do efeito (rodadas; 0 = instantâneo)", condicao: "Condição aplicada ao alvo", empilhavel: "Empilhável", equipada: "Equipada", pericia: "Perícia", alcance: "Alcance",
     dano: "Dano", dados: "Dados", tipo: "Tipo", bonus: "Bônus",
-    propriedades: "Propriedades", propriedadesPossiveis: "Propriedades possíveis", caracteristicas: "Características",
+    propriedades: "Propriedades", propriedadesPossiveis: "Propriedades possíveis", caracteristicas: "Características", caracteristicasPossiveis: "Características possíveis",
     penalidades: "Penalidades", porcentagemRouboVida: "Roubo de vida (%)", custo: "Custo",
     resistencia: "Resistência", teste: "Teste", dificuldade: "Dificuldade", efeito: "Efeito",
     duracao: "Duração", rodadas: "Rodadas", isDano: "Causa dano", isCura: "Cura",
@@ -378,6 +378,17 @@ if (typeof document !== "undefined") {
       label.append(campo);
       campos.push({ caminho: caminhoAtual, campo, valor, listaTexto });
       destino.append(label);
+      // Propriedades e características: lista de seleção; o texto oculto continua sendo a fonte lida ao salvar.
+      const tabelas = typeof propriedadesEquipamento !== "undefined" && caminhoCampo.length === 0 && listaTexto
+        ? { propriedades: propriedadesEquipamento.arma, propriedadesPossiveis: propriedadesEquipamento.arma,
+          caracteristicas: propriedadesEquipamento.armadura, caracteristicasPossiveis: propriedadesEquipamento.armadura }[chave] : null;
+      if (tabelas) {
+        label.hidden = true;
+        const seletor = propriedadesEquipamento.criarSeletor({ titulo: nome, tabela: tabelas, atuais: valor,
+          aoAlterar: (marcados) => { campo.value = marcados.join("\n"); } });
+        seletor.classList.add("campo-amplo-catalogo");
+        destino.append(seletor);
+      }
     }
   }
 

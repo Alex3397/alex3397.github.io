@@ -696,7 +696,7 @@ function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa
       ["duracaoRodadas", "Duração do efeito (rodadas; 0 = instantâneo)", "alcance"],
       ["condicao", "Condição aplicada ao alvo", "condicao"],
       ["resistencia.atributo", "Atributo do teste de resistência", "atributo"], ["resistencia.pericia", "Perícia do teste de resistência", "pericia"],
-      ["resistencia.dificuldade", "Dificuldade da resistência (0 = sem teste)", "numero"], ["propriedades", "Propriedades (uma por linha)", "lista"],
+      ["resistencia.dificuldade", "Dificuldade da resistência (0 = sem teste)", "numero"], ["propriedades", "Propriedades", "marcas"],
       ["porcentagemRouboVida", "Roubo de vida (%)", "numero"], ["peso", "Peso", "numero"],
       ["largura", "Largura (células)", "dimensao"], ["altura", "Altura (células)", "dimensao"]],
     rituais: [["nome", "Nome"], ["descricao", "Descrição", "texto"], ["custo", "Custo", "numero"],
@@ -713,7 +713,7 @@ function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa
       ["bonusAtributo.bonus", "Bônus de atributo", "numero"], ["efeito", "Efeito", "texto"], ["duracao", "Duração (texto)"], ["duracaoRodadas", "Duração do efeito (rodadas; 0 = instantâneo)", "alcance"],
       ["persistente", "Persistente (manter exige gastar PD)", "booleano"]],
     armaduras: [["nome", "Nome"], ["descricao", "Descrição", "texto"], ["categoria", "Categoria"],
-      ["reducaoDano", "Redução de dano / Defesa", "numero"], ["caracteristicas", "Características (uma por linha)", "lista"],
+      ["reducaoDano", "Redução de dano / Defesa", "numero"], ["caracteristicas", "Características", "marcas"],
       ["penalidades", "Penalidades (uma por linha)", "lista"],
       ["condicoesPassivas", "Condições passivas no combate (uma por linha, ex.: protegido, regenerando)", "lista"],
       ["imunidades", "Imune a estas condições (uma por linha, ex.: envenenado)", "lista"], ["peso", "Peso", "numero"],
@@ -1033,10 +1033,18 @@ function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa
           camposItem.append(rotulo);
           return;
         }
+        const catalogo = typeof propriedadesEquipamento !== "undefined" ? propriedadesEquipamento : null;
+        if (formato === "marcas" && catalogo) {
+          const grupo = catalogo.criarSeletor({ titulo, tabela: caminho === "propriedades" ? catalogo.arma : catalogo.armadura, atuais: obter(),
+            aoAlterar: (valor) => { definir(valor); atualizarResumo(); aoAlterar(); } });
+          grupo.classList.add("campo-equipamento-amplo");
+          camposItem.append(grupo);
+          return;
+        }
         const label = document.createElement("label");
         label.textContent = titulo;
-        if (formato === "texto" || formato === "lista") label.className = "campo-equipamento-amplo";
-        const entrada = document.createElement(formato === "texto" || formato === "lista" ? "textarea" : "input");
+        if (formato === "texto" || formato === "lista" || formato === "marcas") label.className = "campo-equipamento-amplo";
+        const entrada = document.createElement(formato === "texto" || formato === "lista" || formato === "marcas" ? "textarea" : "input");
         if (formato === "booleano") {
           entrada.type = "checkbox";
           entrada.checked = Boolean(obter());
@@ -1049,14 +1057,14 @@ function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa
             entrada.step = caminho === "peso" ? "any" : "1";
             entrada.required = formato !== "numeroOpcional" && formato !== "alcance";
           }
-          entrada.value = formato === "lista" && Array.isArray(obter()) ? obter().join("\n")
+          entrada.value = (formato === "lista" || formato === "marcas") && Array.isArray(obter()) ? obter().join("\n")
             : formato === "alcance" ? alcanceEmCasas(obter())
             : (obter() === undefined || obter() === null ? (formato === "dimensao" || caminho === "peso" ? 1 : formato === "numero" ? 0 : "") : obter());
         }
         entrada.addEventListener("input", () => {
           let valor = entrada.value;
           if (formato === "booleano") valor = entrada.checked;
-          else if (formato === "lista") valor = entrada.value.split("\n").map((linha) => linha.trim()).filter(Boolean);
+          else if (formato === "lista" || formato === "marcas") valor = entrada.value.split("\n").map((linha) => linha.trim()).filter(Boolean);
           else if (formato === "alcance") valor = entrada.value === "" ? (caminho === "duracaoRodadas" ? 0 : "") : Math.min(100, Math.max(0, Math.trunc(Number(entrada.value))));
           else if (formato === "numero" || formato === "numeroOpcional" || formato === "dimensao") valor = entrada.value === "" ? null : Number(entrada.value);
           if (formato === "numeroOpcional" && valor === null) {

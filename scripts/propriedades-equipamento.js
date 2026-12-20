@@ -78,7 +78,36 @@ const propriedadesEquipamento = (() => {
     return total;
   }
 
-  return { arma, armadura, efeitoArma, efeitoArmadura };
+  // Lista de caixas com todas as opções e a regra de cada uma (só no navegador). Valores fora da tabela
+  // (fichas antigas) continuam marcáveis. `aoAlterar` recebe a lista marcada.
+  function criarSeletor({ titulo, tabela, atuais, aoAlterar }) {
+    const lista = Array.isArray(atuais) ? atuais : [];
+    const nomes = [...Object.keys(tabela), ...lista.filter((nome) => !(nome in tabela))];
+    const grupo = document.createElement("fieldset");
+    grupo.className = "campo-marcas";
+    const legenda = document.createElement("legend");
+    legenda.textContent = titulo;
+    grupo.append(legenda);
+    const caixas = nomes.map((nome) => {
+      const rotulo = document.createElement("label");
+      rotulo.className = "opcao-marca";
+      const caixa = document.createElement("input");
+      caixa.type = "checkbox";
+      caixa.value = nome;
+      caixa.checked = lista.includes(nome);
+      const texto = document.createElement("span");
+      texto.textContent = nome;
+      const regra = document.createElement("small");
+      regra.textContent = tabela[nome]?.descricao || "Sem regra definida no solo.";
+      rotulo.append(caixa, texto, regra);
+      grupo.append(rotulo);
+      return caixa;
+    });
+    grupo.addEventListener("change", () => aoAlterar(caixas.filter((c) => c.checked).map((c) => c.value)));
+    return grupo;
+  }
+
+  return { arma, armadura, efeitoArma, efeitoArmadura, criarSeletor };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = propriedadesEquipamento;
