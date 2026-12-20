@@ -18,10 +18,10 @@ Objetivo: poder jogar o sistema sozinho, com a Lore principal como pano de fundo
 - [x] Rastreadores: fios da trama, NPCs, locais e Fator de Caos.
 
 ## Fase 3 – Combate e exploração solo
-- [ ] Combate sem mestre: tabela de comportamento das criaturas no bestiário.
-- [ ] Criaturas geradas por nível a partir do bestiário.
-- [ ] Exploração por tabelas de local e evento; `localizacoes.html` como cenário.
-- [ ] Loot a partir do catálogo.
+- [x] Combate sem mestre: tabela de comportamento das criaturas (`comportamento-criaturas`), usada pelos geradores de criatura e encontro.
+- [x] Criaturas geradas por nível a partir do bestiário.
+- [x] Exploração por tabelas de local e evento; cenário escolhido entre as imagens de `localizacoes.html` e salvo na aventura.
+- [x] Loot a partir do catálogo.
 
 ## Fase 3.5 – Geradores
 Geradores combinam tabelas para criar conteúdo pronto; cada um deve ter versão em papel (no guia) e botão no site.
@@ -166,10 +166,20 @@ Meta: uma sessão completa, do início ao fim, sem papel nem ferramentas externa
 - [ ] Geração de conteúdo: usar os geradores da Fase 3.5 (calabouço, localidade, NPC, criatura, missão etc.) dentro da tela de jogo.
 - [ ] Salvamento automático da sessão, com retomada ao reabrir e funcionamento offline (como o resto do app).
 - [ ] Exportar a história jogada (diário completo) em Markdown ou JSON.
-- [ ] Fim de sessão: resumo, ganho de progressão e descanso.
+- [x] Descanso curto, longo e completo no solo (regras na seção 10 do guia): PV e PD, tempo de jogo, interrupção pelo caos, registro no diário.
+- [ ] Fim de sessão: resumo e ganho de progressão.
 - [ ] Interface para celular, para jogar em qualquer lugar.
 - [ ] Interface própria de jogo para o modo solo: uma interface dedicada ao jogo, em vez dos painéis de ferramentas atuais. O desenho ainda não foi pensado, então nada está definido (layout, fluxo e estilo); a ideia será desenvolvida antes de implementar, reaproveitando os scripts existentes.
 - [ ] Playtest de uma campanha completa só pelo site.
+
+## Fase 5.5 – Modo downtime
+Jogo sem combate obrigatório: tempo entre aventuras, com interações com NPCs.
+- [ ] Calendário de downtime: dias, prazos de missões e contrato, e eventos do período (descanso completo já gasta 3 dias).
+- [ ] Atividades por dia: descansar, treinar, trabalhar, pesquisar, buscar rumores, reparar ou comprar equipamento, cuidar de ferimentos e de sanidade.
+- [ ] Interações com NPCs: conversa guiada pelo oráculo, atitude e segredo (gerador de NPC), relacionamento (confiança) registrado nos rastreadores e consequências na história.
+- [ ] Eventos de downtime por tabela (rumores, convites, conflitos, visitas), com Fator de Caos e ligação com a Lore e as facções da localidade.
+- [ ] Custos e ganhos: dinheiro, tempo, itens e progressão por treino; sem combate a menos que um evento o exija.
+- [ ] Tela e diário próprios para o downtime, e testes das regras.
 
 ## Fase 6 – Polimento
 - [x] Testes em `scripts/solo.test.js` para o oráculo, o caos, as tabelas e o diário.

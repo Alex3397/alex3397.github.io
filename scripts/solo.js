@@ -71,6 +71,8 @@ const solo = (() => {
       || !personagemValido(estado.personagem)
       || (estado.ativos !== undefined && (!Array.isArray(estado.ativos) || estado.ativos.length > maxLista
         || estado.ativos.some((n) => typeof n !== "string")))
+      || (estado.cenario !== undefined && (typeof estado.cenario !== "string" || estado.cenario.length > 180 || /[\\/\x00-\x1f\x7f]/.test(estado.cenario)))
+      || (estado.horas !== undefined && (!Number.isSafeInteger(estado.horas) || estado.horas < 0))
       || (estado.usados !== undefined && (!estado.usados || typeof estado.usados !== "object" || Array.isArray(estado.usados)
         || Object.values(estado.usados).some((n) => !Number.isSafeInteger(n) || n < 0)))
       || typeof estado.titulo !== "string" || typeof estado.objetivo !== "string"
@@ -240,6 +242,47 @@ const solo = (() => {
     return comPersonagem(estado, { determinacao: 1 });
   }
 
+  // Regras de descanso (GUIA-SOLO.md, seção 9): fração de PV e PD, tempo gasto e se o Fator de Caos pode interromper.
+  const descansos = {
+    curto: { nome: "Descanso curto", fracao: 0.1, horas: 1, caos: true, encerraAtivos: false },
+    longo: { nome: "Descanso longo", fracao: 0.5, horas: 8, caos: true, encerraAtivos: true },
+    completo: { nome: "Descanso completo (downtime)", fracao: 1, horas: 72, caos: false, encerraAtivos: true }
+  };
+
+  // Recupera PV e PD (mínimo 1 se faltar algo); descanso interrompido pelo caos recupera só metade e deixa um evento para narrar.
+  function descansar(estado, tipo, rng = Math.random) {
+    const p = exigirPersonagem(estado);
+    const regra = descansos[tipo];
+    if (!regra) throw new Error("Tipo de descanso inválido.");
+    const teste = regra.caos ? testarCaos(estado.caos, rng) : null;
+    const interrompido = Boolean(teste) && teste.tipo === "interrompida";
+    const recuperar = (atual, maximo) => {
+      if (atual >= maximo) return 0;
+      const total = Math.max(1, Math.floor(maximo * regra.fracao));
+      return Math.min(maximo - atual, interrompido ? Math.floor(total / 2) : total);
+    };
+    const ganhoVida = recuperar(p.vida, p.vidaMaxima);
+    const ganhoDeterminacao = recuperar(p.determinacao, p.determinacaoMaxima);
+    const horas = (estado.horas || 0) + regra.horas;
+    const encerrados = regra.encerraAtivos ? (estado.ativos || []).length : 0;
+    const partes = [`${regra.nome} (${regra.horas} h): +${ganhoVida} PV, +${ganhoDeterminacao} PD`];
+    if (teste) partes.push(`d10 ${teste.d10} contra Fator ${estado.caos}: ${interrompido ? "interrompido, recuperou só metade; narre o evento (tabela de eventos)" : teste.tipo === "alterada" ? "sem interrupção; o local mudou, ajuste a cena" : "sem interrupção"}`);
+    if (encerrados) partes.push(`${encerrados} efeito(s) mantido(s) encerrado(s)`);
+    partes.push(`tempo total: ${Math.floor(horas / 24)} dia(s) e ${horas % 24} h`);
+    const novo = comPersonagem({ ...estado, horas, ativos: regra.encerraAtivos ? [] : estado.ativos }, { vida: p.vida + ganhoVida, determinacao: p.determinacao + ganhoDeterminacao });
+    return { estado: registrar(novo, "descanso", partes.join(" · ")), interrompido, ganhoVida, ganhoDeterminacao };
+  }
+
+  // O cenário é o nome de um arquivo de `rpg/imagens/cenarios` (vazio remove).
+  function definirCenario(estado, nome) {
+    validar(estado);
+    const limpo = String(nome || "").trim();
+    if (!limpo) { const { cenario, ...resto } = estado; return resto; }
+    const novo = { ...estado, cenario: limpo };
+    validar(novo);
+    return novo;
+  }
+
   function alternarAtivo(estado, nome) {
     validar(estado);
     const ativos = estado.ativos || [];
@@ -262,7 +305,7 @@ const solo = (() => {
     return `${base} contra DT ${dificuldade}: ${t.total >= dificuldade ? "sucesso" : "falha"}`;
   }
 
-  const rotulos = { oraculo: "Oráculo", tabela: "Tabela", teste: "Teste", caos: "Caos", nota: "Nota", fim: "Fim de cena", acao: "Ação", cura: "Cura", dano: "Dano", item: "Item" };
+  const rotulos = { oraculo: "Oráculo", tabela: "Tabela", teste: "Teste", caos: "Caos", nota: "Nota", fim: "Fim de cena", acao: "Ação", cura: "Cura", dano: "Dano", item: "Item", descanso: "Descanso" };
 
   function paraMarkdown(estado) {
     validar(estado);
@@ -272,6 +315,7 @@ const solo = (() => {
       const c = estado.personagem;
       linhas.push(`**Personagem:** ${c.nome} (nível ${c.nivel}) · PV ${c.vida}/${c.vidaMaxima} · PD ${c.determinacao}/${c.determinacaoMaxima}`, "");
     }
+    if (estado.cenario) linhas.push(`**Cenário:** ${estado.cenario.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ")}`, "");
     linhas.push(`**Fator de Caos:** ${estado.caos}`, "");
     const cenas = [...new Set(estado.entradas.map((e) => e.cena))];
     for (const cena of cenas) {
@@ -287,7 +331,7 @@ const solo = (() => {
     return linhas.join("\n");
   }
 
-  return { chave, resumoPersonagem, definirPersonagem, receberDano, receberCura, gastarDeterminacao, perderDeterminacao, dificuldadeControle: 14, semControle, recuperarControle, alternarAtivo, usarItem, ajustarRecurso, definirAssimilacoes, aplicarNaFicha, descontarUsados, ativosDaFicha, textoTeste, chances, oraculo, testarCaos, rolarTabela, novoEstado, validar, registrar,
+  return { chave, resumoPersonagem, definirPersonagem, receberDano, receberCura, gastarDeterminacao, perderDeterminacao, dificuldadeControle: 14, semControle, recuperarControle, alternarAtivo, definirCenario, descansos, descansar, usarItem, ajustarRecurso, definirAssimilacoes, aplicarNaFicha, descontarUsados, ativosDaFicha, textoTeste, chances, oraculo, testarCaos, rolarTabela, novoEstado, validar, registrar,
     adicionarItem, removerItem, encerrarCena, paraMarkdown };
 })();
 

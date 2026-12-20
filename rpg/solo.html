@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="../css/ficha-rpg.css?v=139">
   <link rel="stylesheet" href="../css/assimilacoes.css?v=13">
   <link rel="stylesheet" href="../css/inventario-ficha.css?v=27">
-  <link rel="stylesheet" href="../css/solo.css?v=11">
+  <link rel="stylesheet" href="../css/solo.css?v=12">
 </head>
 <body class="pagina-solo">
   <main class="solo-conteudo">
@@ -26,12 +26,26 @@
         <input id="titulo" maxlength="120">
         <label for="objetivo">Objetivo (uma frase)</label>
         <input id="objetivo" maxlength="240">
+        <label for="cenario">Cenário (imagem de Localizações)</label>
+        <select id="cenario"><option value="">Nenhum</option></select>
+        <img id="cenario-imagem" class="solo-cenario" alt="" hidden>
         <p class="solo-linha">Cena <strong id="cena">1</strong> · Fator de Caos <strong id="caos">5</strong></p>
         <button id="testar-caos" type="button">Testar caos da nova cena</button>
         <div class="solo-linha">
           <button id="controle-sim" type="button">Fim de cena: mantive o controle</button>
           <button id="controle-nao" type="button">Fim de cena: perdi o controle</button>
         </div>
+      </section>
+
+      <section class="solo-painel" aria-labelledby="t-descanso">
+        <h2 id="t-descanso">Descanso e downtime</h2>
+        <p>Recupera PV e PD da ficha e registra no diário. Curto: 10% em 1 h. Longo: 50% em 8 h. Completo (lugar seguro): 100% em 3 dias. Curto e longo podem ser interrompidos pelo Fator de Caos; longo e completo encerram habilidades mantidas.</p>
+        <div class="solo-linha">
+          <button id="descanso-curto" type="button" disabled>Descanso curto</button>
+          <button id="descanso-longo" type="button" disabled>Descanso longo</button>
+          <button id="descanso-completo" type="button" disabled>Descanso completo</button>
+        </div>
+        <p id="tempo-jogo" class="solo-resultado" aria-live="polite"></p>
       </section>
 
       <section class="solo-painel" aria-labelledby="t-oraculo">
@@ -292,12 +306,13 @@
   <script src="../scripts/sincronizacao-fichas.js?v=33"></script>
   <script src="../scripts/chao-ficha.js?v=11"></script>
   <script src="../scripts/dado-3d.js?v=20"></script>
-  <script src="../scripts/solo.js?v=9"></script>
+  <script src="../scripts/localizacoes.js?v=1"></script>
+  <script src="../scripts/solo.js?v=11"></script>
   <script src="../scripts/combate-solo.js?v=15"></script>
-  <script src="../scripts/geradores-solo.js?v=9"></script>
+  <script src="../scripts/geradores-solo.js?v=11"></script>
   <script src="../scripts/equipamento-solo.js?v=5"></script>
   <script src="../scripts/itens-combate.js?v=2"></script>
   <script src="../scripts/interface-combate-solo.js?v=15"></script>
-  <script src="../scripts/interface-solo.js?v=24"></script>
+  <script src="../scripts/interface-solo.js?v=26"></script>
 </body>
 </html>

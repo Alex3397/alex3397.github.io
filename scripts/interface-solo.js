@@ -167,6 +167,26 @@
     if (atual && !fontes.has(atual)) $("ficha").append(new Option(`${estado.personagem.nome} (ficha indisponível)`, atual, false, true));
   }
 
+  const pastaCenarios = "../rpg/imagens/cenarios/";
+
+  function desenharCenario() {
+    const atual = estado.cenario || "";
+    const seletor = $("cenario");
+    if (atual && ![...seletor.options].some((o) => o.value === atual)) seletor.append(new Option(localizacoes.nomeLegivel(atual), atual));
+    seletor.value = atual;
+    const imagem = $("cenario-imagem");
+    imagem.hidden = !atual;
+    if (atual) { imagem.src = pastaCenarios + encodeURIComponent(atual); imagem.alt = localizacoes.nomeLegivel(atual); }
+  }
+
+  async function carregarCenarios() {
+    try {
+      const nomes = await localizacoes.listar();
+      $("cenario").replaceChildren(new Option("Nenhum", ""), ...nomes.map((n) => new Option(localizacoes.nomeLegivel(n), n)));
+      desenharCenario();
+    } catch (erro) { aviso(`Cenários indisponíveis: ${erro.message}`); }
+  }
+
   async function carregarFichas() {
     try {
       for (const ficha of await armazenamentoFichas.listar()) {
@@ -468,6 +488,10 @@
     $("objetivo").value = estado.objetivo;
     $("cena").textContent = estado.cena;
     $("caos").textContent = estado.caos;
+    desenharCenario();
+    for (const tipo of Object.keys(solo.descansos)) $(`descanso-${tipo}`).disabled = !p;
+    const horas = estado.horas || 0;
+    $("tempo-jogo").textContent = `Tempo de jogo: ${Math.floor(horas / 24)} dia(s) e ${horas % 24} h`;
     const diario = $("diario");
     diario.replaceChildren(...estado.entradas.map((e) => {
       const li = document.createElement("li");
@@ -759,6 +783,20 @@
     $("controle-sim").addEventListener("click", () => atualizar(solo.encerrarCena(estado, true)));
     $("controle-nao").addEventListener("click", () => atualizar(solo.encerrarCena(estado, false)));
 
+    $("cenario").addEventListener("change", () => {
+      const nome = $("cenario").value;
+      const novo = solo.definirCenario(estado, nome);
+      atualizar(nome ? solo.registrar(novo, "nota", `Cenário: ${localizacoes.nomeLegivel(nome)}.`) : novo);
+    });
+    for (const tipo of Object.keys(solo.descansos)) {
+      $(`descanso-${tipo}`).addEventListener("click", () => {
+        try {
+          const r = solo.descansar(estado, tipo);
+          atualizar(r.estado);
+          aviso(r.interrompido ? "Descanso interrompido: narre o evento." : "Descanso registrado.");
+        } catch (erro) { aviso(erro.message); }
+      });
+    }
     $("anotar").addEventListener("click", () => {
       atualizar(solo.registrar(estado, "nota", $("nota").value));
       $("nota").value = "";
@@ -789,6 +827,7 @@
     desenhar();
     iniciarGeradores();
     carregarTabelas();
+    carregarCenarios();
     Promise.resolve(typeof progressaoClasses !== "undefined" ? progressaoClasses.carregar() : null).catch(() => {}).then(carregarFichas);
   }
 

@@ -305,3 +305,32 @@ test("catálogo de loot traz os rituais como pergaminhos aceitos pelo chão", ()
     assert.equal(require("./inventario-ficha.js").itemChaoValido("pergaminho", r.recurso.item), true);
   }
 });
+
+test("descanso recupera PV e PD por tipo, gasta tempo e encerra habilidades mantidas", () => {
+  const base = { ...solo.novoEstado(), caos: 3, ativos: ["Postura"], personagem: { fonte: "x", nome: "A", nivel: 1, vida: 10, vidaMaxima: 100, determinacao: 0, determinacaoMaxima: 40, assimilacoes: { cartas: [] } } };
+  const curto = solo.descansar(base, "curto", fixo(0.9)); // d10 = 10, sem interrupção
+  assert.deepEqual([curto.estado.personagem.vida, curto.estado.personagem.determinacao, curto.estado.horas], [20, 4, 1]);
+  assert.deepEqual(curto.estado.ativos, ["Postura"]);
+  const longo = solo.descansar(base, "longo", fixo(0.9));
+  assert.deepEqual([longo.estado.personagem.vida, longo.estado.personagem.determinacao, longo.estado.horas, longo.estado.ativos], [60, 20, 8, []]);
+  const completo = solo.descansar(base, "completo", fixo(0)); // sem teste de caos
+  assert.deepEqual([completo.estado.personagem.vida, completo.estado.personagem.determinacao, completo.estado.horas, completo.interrompido], [100, 40, 72, false]);
+  assert.equal(completo.estado.entradas.at(-1).tipo, "descanso");
+  assert.throws(() => solo.descansar(base, "inexistente"));
+});
+
+test("descanso interrompido pelo caos recupera só metade e nunca passa do máximo", () => {
+  const base = { ...solo.novoEstado(), caos: 9, personagem: { fonte: "x", nome: "A", nivel: 1, vida: 95, vidaMaxima: 100, determinacao: 40, determinacaoMaxima: 40, assimilacoes: { cartas: [] } } };
+  const r = solo.descansar(base, "longo", fixo(0.3)); // d10 = 4: par, interrompida
+  assert.equal(r.interrompido, true);
+  assert.deepEqual([r.estado.personagem.vida, r.ganhoDeterminacao], [100, 0]);
+  const fraco = solo.descansar({ ...base, personagem: { ...base.personagem, vida: 10 } }, "longo", fixo(0.3));
+  assert.equal(fraco.estado.personagem.vida, 35);
+});
+
+test("cenário guarda só o nome do arquivo e entra no Markdown", () => {
+  const e = solo.definirCenario(solo.novoEstado(), "ruina-antiga.jpg");
+  assert.match(solo.paraMarkdown(e), /\*\*Cenário:\*\* ruina antiga/);
+  assert.equal("cenario" in solo.definirCenario(e, ""), false);
+  assert.throws(() => solo.definirCenario(e, "../x.png"));
+});

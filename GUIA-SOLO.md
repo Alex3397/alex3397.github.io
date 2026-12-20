@@ -98,7 +98,23 @@ As tabelas ficam em `rpg/solo/tabelas/` (JSON; o campo `dado` indica o dado a ro
 
 Tabelas de ambientação da Lore, todas d12 (uma coluna por rolagem): `salas` (colunas por tema: estação, ruína da antiga Terra, selva, sonho), `armadilhas`, `enigmas`, `chefes`, `inimigos`, `ruinas`, `mundo-sonhos`, `localidades`, `facoes`, `missoes`, `viagem`, `campanha` e `criaturas-extras`. No site, a página do modo solo tem **Geradores** que combinam essas tabelas: calabouço (com mapa sem texto), ruínas, mundo dos sonhos, localidade, NHP, criatura, NPC, missão, viagem, encontro, loot, reviravolta e campanha. A mesma semente repete o resultado e é possível travar partes ao gerar de novo.
 
-## 10. Próximos passos
+## 10. Descanso e downtime
+
+Sanidade é a Determinação (PD). O descanso recupera **PV e PD** (mínimo 1 de cada, se faltar) e custa tempo e risco:
+
+| Tipo | Quando | PV e PD | Tempo | Custo |
+| --- | --- | --- | --- | --- |
+| Curto | respiro sem perigo imediato | 10 % do máximo | 1 h | teste de caos |
+| Longo | noite em lugar defensável | 50 % do máximo | 8 h | teste de caos; encerra habilidades mantidas |
+| Completo (downtime) | lugar seguro, com cuidados | 100 % do máximo | 3 dias | sem teste de caos; encerra habilidades mantidas |
+
+- **Teste de caos:** role 1d10 contra o Fator de Caos. Resultado par e dentro do Fator: descanso **interrompido** (recupera só metade; narre um evento da tabela de eventos). Ímpar: o local mudou, ajuste a cena.
+- Com 0 PD, qualquer descanso devolve PD e, portanto, o controle.
+- O site registra o descanso no diário e soma as horas ao tempo de jogo.
+
+## 11. Próximos passos
+
+- Modo downtime (dias sem combate, com atividades e NPCs): ver `ROADMAP-SOLO.md`.
 
 - Página `rpg/solo.html` com oráculo, diário e rastreadores.
 - Comportamento das criaturas para o combate sem mestre.
