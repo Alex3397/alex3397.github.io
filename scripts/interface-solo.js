@@ -4,6 +4,7 @@
     "sonhos", "comportamento-criaturas", "nhps", "nomes", "assimilacao-gatilhos"];
   const nomesListas = { fios: "Fios da trama", npcs: "NPCs", locais: "Locais" };
   const tabelas = new Map();
+  const fontes = new Map();
   let estado = carregar();
 
   function aviso(texto) { $("status-solo").textContent = texto; }
@@ -28,7 +29,65 @@
     desenhar();
   }
 
+  function adicionarFonte(id, dados, tipo) {
+    const nome = dados?.identificacao?.nome;
+    if (typeof nome === "string" && nome.trim() && !fontes.has(id)) fontes.set(id, { id, nome, dados, tipo });
+  }
+
+  async function carregarFichas() {
+    try {
+      for (const ficha of await armazenamentoFichas.listar()) {
+        adicionarFonte(`local:${ficha.id}`, await armazenamentoFichas.ler(ficha.id), ficha.npc ? "NPC" : "Personagem");
+      }
+      if ("caches" in window) {
+        const meta = await caches.open("fichas-meta-v1");
+        const resposta = await meta.match(new URL("../snapshot-fichas", location.href).href);
+        const snapshot = resposta ? await resposta.json() : null;
+        if (Array.isArray(snapshot?.tree) && typeof snapshot.cache === "string") {
+          const cache = await caches.open(snapshot.cache);
+          for (const item of snapshot.tree) {
+            if (item.type !== "blob" || !/^rpg\/(personagens|npcs)\/ficha-[a-z0-9-]+\.json$/i.test(item.path)) continue;
+            const npc = item.path.startsWith("rpg/npcs/");
+            const arquivo = item.path.split("/").pop();
+            if (fontes.has(`local:remoto:${npc ? "npc:" : ""}${arquivo}`)) continue;
+            const salvo = await cache.match(`https://raw.githubusercontent.com/Alex3397/alex3397.github.io/master/${item.path}`);
+            if (salvo) adicionarFonte(`snapshot:${item.path}`, await salvo.json(), npc ? "NPC" : "Personagem");
+          }
+        }
+      }
+    } catch (erro) {
+      aviso(`Não foi possível ler todas as fichas: ${erro.message}`);
+    }
+    const atual = estado.personagem?.fonte || "";
+    $("ficha").replaceChildren(new Option("Nenhum (sem ficha)", ""), ...[...fontes.values()]
+      .sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"))
+      .map((f) => new Option(`${f.nome} · ${f.tipo}`, f.id, false, f.id === atual)));
+    if (atual && !fontes.has(atual)) $("ficha").append(new Option(`${estado.personagem.nome} (ficha indisponível)`, atual, false, true));
+    desenharPericias();
+  }
+
+  function desenharPericias() {
+    const fonte = fontes.get(estado.personagem?.fonte);
+    const select = $("pericia");
+    const anterior = select.value;
+    const pericias = fonte ? Object.keys(simulacaoCombate.perfil(fonte).pericias).sort((a, b) => a.localeCompare(b, "pt-BR")) : [];
+    select.replaceChildren(...pericias.map((p) => new Option(p.charAt(0).toUpperCase() + p.slice(1), p)));
+    if (pericias.includes(anterior)) select.value = anterior;
+    select.disabled = $("testar").disabled = !fonte;
+  }
+
   function desenhar() {
+    const p = estado.personagem;
+    $("resumo-personagem").textContent = p ? `${p.nome} · nível ${p.nivel}` : "Nenhum personagem escolhido.";
+    $("recursos").hidden = !p;
+    if (p) {
+      $("vida").max = p.vidaMaxima;
+      $("vida").value = p.vida;
+      $("determinacao").max = p.determinacaoMaxima;
+      $("determinacao").value = p.determinacao;
+      $("vida").labels[0].textContent = `PV (máx. ${p.vidaMaxima})`;
+      $("determinacao").labels[0].textContent = `PD (máx. ${p.determinacaoMaxima})`;
+    }
     $("titulo").value = estado.titulo;
     $("objetivo").value = estado.objetivo;
     $("cena").textContent = estado.cena;
@@ -104,6 +163,32 @@
     $("objetivo").addEventListener("change", (e) => atualizar({ ...estado, objetivo: e.target.value.trim() }));
     $("tabela").addEventListener("change", mostrarUso);
 
+    $("ficha").addEventListener("change", (e) => {
+      const fonte = fontes.get(e.target.value);
+      if (e.target.value && !fonte) return;
+      atualizar(solo.definirPersonagem(estado, fonte ? solo.resumoPersonagem(fonte.id, fonte.dados) : null));
+      desenharPericias();
+    });
+    for (const recurso of ["vida", "determinacao"]) {
+      $(recurso).addEventListener("change", (e) => atualizar(solo.ajustarRecurso(estado, recurso, e.target.value)));
+    }
+    $("testar").addEventListener("click", () => {
+      const fonte = fontes.get(estado.personagem?.fonte);
+      const pericia = $("pericia").value;
+      if (!fonte || !pericia) return aviso("Escolha uma ficha e uma perícia.");
+      const atributo = $("atributo").value;
+      try {
+        const resolucao = simulacaoCombate.resolver(fonte, { tipo: "Teste", atributo, pericia, dano: "", bonusDano: 0,
+          cura: "", bonusCura: 0, ataque: true });
+        const rotulo = `${$("pericia").selectedOptions[0].textContent}${atributo ? ` + ${$("atributo").selectedOptions[0].textContent}` : ""}`;
+        const texto = solo.textoTeste(resolucao, rotulo, Number($("dificuldade").value));
+        $("resultado-teste").textContent = texto;
+        atualizar(solo.registrar(estado, "teste", texto));
+      } catch (erro) {
+        aviso(`Não foi possível rolar o teste: ${erro.message}`);
+      }
+    });
+
     $("perguntar").addEventListener("click", () => {
       const r = solo.oraculo($("chance").value);
       const pergunta = $("pergunta").value.trim();
@@ -161,6 +246,7 @@
       if (confirm("Apagar a aventura atual? Exporte antes se quiser guardá-la.")) atualizar(solo.novoEstado());
     });
     carregarTabelas();
+    carregarFichas();
   }
 
   iniciar();

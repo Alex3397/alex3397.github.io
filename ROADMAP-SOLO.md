@@ -12,7 +12,7 @@ Objetivo: poder jogar o sistema sozinho, com a Lore principal como pano de fundo
 - [ ] Playtest com uma aventura curta de 3 a 5 cenas e ajuste dos números do oráculo.
 
 ## Fase 2 – Ferramentas no site
-- [x] Página `rpg/solo.html` (primeira versão); falta integrar a ficha e o dado 3D de `dado.html`.
+- [x] Página `rpg/solo.html` (primeira versão); com ficha integrada (PV, PD e testes de perícia); falta o dado 3D de `dado.html`.
 - [x] Botões do oráculo e rolagem nas tabelas, com histórico.
 - [x] Diário de sessão salvo no navegador, exportável e importável em JSON ou Markdown.
 - [x] Rastreadores: fios da trama, NPCs, locais e Fator de Caos.
@@ -51,7 +51,7 @@ Geradores combinam tabelas para criar conteúdo pronto; cada um deve ter versão
 Meta: uma sessão completa, do início ao fim, sem papel nem ferramentas externas.
 - [ ] Fluxo de início: escolher personagem (ficha jogável), cenário e objetivo, e começar a campanha solo.
 - [ ] Tela de jogo única: cena atual, oráculo, rolagem de testes da ficha, combate e diário na mesma página.
-- [ ] Testes integrados: rolar perícias e atributos do personagem com as regras de críticos e dano, sem digitar resultados.
+- [x] Testes integrados: rolar perícias e atributos do personagem com as regras de críticos, sem digitar resultados (ataques e habilidades ainda por integrar).
 - [ ] Combate solo embutido: criaturas agem sozinhas pela tabela de comportamento; PV e turnos atualizados na tela.
 - [ ] Sistema de cenas: sorteio de caos, cena alterada ou interrompida e fim de cena com ajuste do Fator de Caos.
 - [ ] Gatilhos de Assimilação por estresse, com sorteio e aplicação da carta na ficha.

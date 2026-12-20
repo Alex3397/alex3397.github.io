@@ -54,9 +54,19 @@ const solo = (() => {
     return { versao: 1, caos: 5, cena: 1, titulo: "", objetivo: "", entradas: [], fios: [], npcs: [], locais: [] };
   }
 
+  const recursosPersonagem = ["vida", "determinacao"];
+
+  function personagemValido(p) {
+    return p === undefined || p === null || (typeof p === "object" && typeof p.fonte === "string" && p.fonte
+      && typeof p.nome === "string" && Number.isSafeInteger(p.nivel) && p.nivel >= 1
+      && recursosPersonagem.every((r) => Number.isSafeInteger(p[r]) && Number.isSafeInteger(p[`${r}Maxima`])
+        && p[r] >= 0 && p[r] <= p[`${r}Maxima`]));
+  }
+
   function validar(estado) {
     if (!estado || estado.versao !== 1 || !Number.isSafeInteger(estado.caos) || estado.caos < 1 || estado.caos > 9
       || !Number.isSafeInteger(estado.cena) || estado.cena < 1
+      || !personagemValido(estado.personagem)
       || typeof estado.titulo !== "string" || typeof estado.objetivo !== "string"
       || !Array.isArray(estado.entradas) || estado.entradas.length > maxEntradas
       || estado.entradas.some((e) => !e || typeof e.tipo !== "string" || typeof e.texto !== "string"
@@ -96,12 +106,53 @@ const solo = (() => {
     return { ...registro, caos, cena: estado.cena + 1 };
   }
 
+  const inteiroNaoNegativo = (valor) => Math.max(0, Math.trunc(Number(valor)) || 0);
+
+  // Guarda só um resumo da ficha; a ficha original nunca é alterada pelo modo solo.
+  function resumoPersonagem(fonte, dados) {
+    const recursos = dados?.recursos || {};
+    const vidaMaxima = inteiroNaoNegativo(recursos["vida-maxima"]);
+    const determinacaoMaxima = inteiroNaoNegativo(recursos["determinacao-maxima"]);
+    return {
+      fonte, nome: String(dados?.identificacao?.nome || "").trim() || "Sem nome",
+      nivel: Math.max(1, inteiroNaoNegativo(dados?.identificacao?.nivel)),
+      vida: Math.min(vidaMaxima, inteiroNaoNegativo(recursos["vida-atual"])), vidaMaxima,
+      determinacao: Math.min(determinacaoMaxima, inteiroNaoNegativo(recursos["determinacao-atual"])), determinacaoMaxima
+    };
+  }
+
+  function definirPersonagem(estado, personagem) {
+    validar(estado);
+    if (!personagemValido(personagem)) throw new Error("Personagem inválido.");
+    return { ...estado, personagem: personagem || undefined };
+  }
+
+  function ajustarRecurso(estado, recurso, valor) {
+    validar(estado);
+    if (!estado.personagem || !recursosPersonagem.includes(recurso)) throw new Error("Recurso inválido.");
+    const maximo = estado.personagem[`${recurso}Maxima`];
+    return { ...estado, personagem: { ...estado.personagem, [recurso]: Math.min(maximo, inteiroNaoNegativo(valor)) } };
+  }
+
+  function textoTeste(resolucao, rotulo, dificuldade) {
+    const t = resolucao.teste;
+    const dados = resolucao.dados.map((d) => `d${d.lados}:${d.valor}${d.critico ? "*" : ""}`).join(" ");
+    const bonus = t.bonusPasso + t.bonusPoder;
+    const base = `${resolucao.autor} · ${rotulo}: ${dados} → soma ${t.soma}${bonus ? ` +${bonus}` : ""}${t.critico ? " ×2 (CRÍTICO)" : ""} = ${t.total}`;
+    if (!Number.isFinite(dificuldade) || dificuldade <= 0) return base;
+    return `${base} contra DT ${dificuldade}: ${t.total >= dificuldade ? "sucesso" : "falha"}`;
+  }
+
   const rotulos = { oraculo: "Oráculo", tabela: "Tabela", teste: "Teste", caos: "Caos", nota: "Nota", fim: "Fim de cena" };
 
   function paraMarkdown(estado) {
     validar(estado);
     const linhas = [`# ${estado.titulo || "Diário do modo solo"}`, ""];
     if (estado.objetivo) linhas.push(`**Objetivo:** ${estado.objetivo}`, "");
+    if (estado.personagem) {
+      const c = estado.personagem;
+      linhas.push(`**Personagem:** ${c.nome} (nível ${c.nivel}) · PV ${c.vida}/${c.vidaMaxima} · PD ${c.determinacao}/${c.determinacaoMaxima}`, "");
+    }
     linhas.push(`**Fator de Caos:** ${estado.caos}`, "");
     const cenas = [...new Set(estado.entradas.map((e) => e.cena))];
     for (const cena of cenas) {
@@ -117,7 +168,7 @@ const solo = (() => {
     return linhas.join("\n");
   }
 
-  return { chave, chances, oraculo, testarCaos, rolarTabela, novoEstado, validar, registrar,
+  return { chave, resumoPersonagem, definirPersonagem, ajustarRecurso, textoTeste, chances, oraculo, testarCaos, rolarTabela, novoEstado, validar, registrar,
     adicionarItem, removerItem, encerrarCena, paraMarkdown };
 })();
 

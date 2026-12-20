@@ -3,6 +3,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const solo = require("./solo.js");
+const simulacao = require("./simulacao-combate.js");
 
 const fixo = (...valores) => { let i = 0; return () => valores[i++ % valores.length]; };
 
@@ -67,4 +68,34 @@ test("diário registra, valida e exporta em Markdown", () => {
   assert.match(md, /## NPCs\n- Maia/);
   assert.throws(() => solo.validar({ ...e, caos: 12 }));
   assert.throws(() => solo.adicionarItem(e, "outra", "x"));
+});
+
+test("personagem da ficha entra no estado, limita recursos e aparece no Markdown", () => {
+  const pasta = path.join(__dirname, "..", "rpg", "personagens");
+  const arquivo = fs.readdirSync(pasta).find((a) => a.startsWith("ficha-brock"));
+  const dados = JSON.parse(fs.readFileSync(path.join(pasta, arquivo), "utf8"));
+  const personagem = solo.resumoPersonagem("local:1", dados);
+  assert.equal(personagem.vidaMaxima, Number(dados.recursos["vida-maxima"]));
+  let e = solo.definirPersonagem(solo.novoEstado(), personagem);
+  e = solo.ajustarRecurso(e, "vida", 99999);
+  assert.equal(e.personagem.vida, personagem.vidaMaxima);
+  e = solo.ajustarRecurso(e, "vida", -5);
+  assert.equal(e.personagem.vida, 0);
+  assert.match(solo.paraMarkdown(e), /\*\*Personagem:\*\* Brock/);
+  assert.throws(() => solo.ajustarRecurso(solo.novoEstado(), "vida", 1));
+  assert.throws(() => solo.validar({ ...e, personagem: { ...e.personagem, vida: e.personagem.vidaMaxima + 1 } }));
+});
+
+test("teste de perícia usa as regras da ficha e compara com a dificuldade", () => {
+  const pasta = path.join(__dirname, "..", "rpg", "personagens");
+  const arquivo = fs.readdirSync(pasta).find((a) => a.startsWith("ficha-brock"));
+  const dados = JSON.parse(fs.readFileSync(path.join(pasta, arquivo), "utf8"));
+  const fonte = { id: "local:1", nome: dados.identificacao.nome, dados, tipo: "Personagem" };
+  const acao = { tipo: "Teste", atributo: "fisico", pericia: "luta", dano: "", bonusDano: 0, cura: "", bonusCura: 0, ataque: true };
+  const resolucao = simulacao.resolver(fonte, acao, () => 0.99);
+  assert.ok(resolucao.teste.total > 0);
+  const texto = solo.textoTeste(resolucao, "Luta + Físico", resolucao.teste.total + 1);
+  assert.match(texto, /falha$/);
+  assert.match(solo.textoTeste(resolucao, "Luta + Físico", 1), /sucesso$/);
+  assert.doesNotMatch(solo.textoTeste(resolucao, "Luta + Físico", 0), /DT/);
 });

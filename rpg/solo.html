@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Modo solo</title>
   <link rel="icon" type="image/svg+xml" href="../favicons/rpg/favicon.svg">
-  <link rel="stylesheet" href="../css/solo.css?v=1">
+  <link rel="stylesheet" href="../css/solo.css?v=2">
 </head>
 <body class="pagina-solo">
   <main class="solo-conteudo">
@@ -50,8 +50,34 @@
         <p id="resultado-tabela" class="solo-resultado" aria-live="polite"></p>
       </section>
 
+      <section class="solo-painel" aria-labelledby="t-personagem">
+        <h2 id="t-personagem">Personagem</h2>
+        <label for="ficha">Ficha</label>
+        <select id="ficha"><option value="">Carregando fichas...</option></select>
+        <p id="resumo-personagem"></p>
+        <div id="recursos" class="solo-linha" hidden>
+          <label for="vida">PV</label>
+          <input id="vida" type="number" min="0">
+          <label for="determinacao">PD</label>
+          <input id="determinacao" type="number" min="0">
+        </div>
+        <p class="solo-nota">As fichas não são alteradas: PV e PD valem só para esta aventura.</p>
+      </section>
+
+      <section class="solo-painel" aria-labelledby="t-pericia">
+        <h2 id="t-pericia">Teste da ficha</h2>
+        <label for="atributo">Atributo</label>
+        <select id="atributo"><option value="">Nenhum</option><option value="fisico">Físico</option><option value="mente">Mente</option><option value="emocao">Emoção</option></select>
+        <label for="pericia">Perícia</label>
+        <select id="pericia" disabled></select>
+        <label for="dificuldade">Dificuldade (opcional)</label>
+        <input id="dificuldade" type="number" min="0" max="99">
+        <button id="testar" class="principal" type="button" disabled>Testar</button>
+        <p id="resultado-teste" class="solo-resultado" aria-live="polite"></p>
+      </section>
+
       <section class="solo-painel" aria-labelledby="t-teste">
-        <h2 id="t-teste">Teste rápido</h2>
+        <h2 id="t-teste">Dados avulsos</h2>
         <label for="lados">Dado</label>
         <select id="lados"><option>4</option><option>6</option><option>8</option><option>10</option><option>12</option><option selected>20</option></select>
         <label for="quantidade">Quantidade</label>
@@ -80,7 +106,12 @@
       </section>
     </div>
   </main>
-  <script src="../scripts/solo.js?v=1"></script>
-  <script src="../scripts/interface-solo.js?v=1"></script>
+  <script src="../scripts/armazenamento-fichas.js?v=12"></script>
+  <script src="../scripts/progressao-ficha.js?v=32"></script>
+  <script src="../scripts/equipamentos-ficha.js?v=34"></script>
+  <script src="../scripts/progressao-classes.js?v=20"></script>
+  <script src="../scripts/simulacao-combate.js?v=1"></script>
+  <script src="../scripts/solo.js?v=2"></script>
+  <script src="../scripts/interface-solo.js?v=2"></script>
 </body>
 </html>

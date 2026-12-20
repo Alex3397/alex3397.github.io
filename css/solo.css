@@ -28,3 +28,6 @@
 .solo-rastreadores ul { padding-left: 20px; }
 .solo-rastreadores li button { margin: 0; padding: 0 7px; }
 #status-solo { min-height: 1.5em; text-align: center; color: #f6db85; }
+.solo-nota { font-size: .85rem; }
+.solo-painel input[type="number"] { width: 100%; }
+#resumo-personagem { min-height: 1.5em; }
