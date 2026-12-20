@@ -9,7 +9,7 @@ Cada funcionalidade da ficha e do repositório, o script responsável, o estado 
 | Gaveta de cartas (adicionar, remover, níveis) e arte | `assimilacoes-catalogo.js`, `assimilacoes-arte.js` | feito: botão "Assimilações"; cartas ficam em `personagem.assimilacoes` e vão ao diário | `solo.test.js` |
 | Cartas de Assimilação que mudam a Vida máxima | `assimilacoes-ficha.js` (`efeitos`) | feito: `solo.definirAssimilacoes` | `solo.test.js` |
 | Cartas que dão bônus de perícia e dados (`efeitos`, `condicionais`) nos testes do solo | `assimilacoes-ficha.js` | falta | |
-| Fichas locais e do repositório como personagem | `armazenamento-fichas.js`, `repositorio-fichas.js` | parcial: lê, mas não grava de volta | |
+| Fichas locais e do repositório como personagem | `armazenamento-fichas.js`, `repositorio-fichas.js` | parcial: lê; a gravação está na seção J do roadmap | |
 | Perícias, atributos, `dataLados`, penalidades de equipamento | `simulacao-combate.js`, `equipamento-solo.js`, `inventario-ficha.js` | feito | `solo.test.js`, `equipamento-solo.test.js` |
 | Armas, rituais, habilidades, custo em PD, persistentes | `equipamentos-ficha.js`, `habilidades-ficha.js`, `progressao-classes.js` | parcial: falta `resistencia`, `duracao`, `propriedades`, `porcentagemRouboVida` | `equipamento-solo.test.js` |
 | Armaduras, colete, mochila, bolsos, peso e volume | `inventario-ficha.js`, `equipamentos-ficha.js` | feito (leitura e uso); mover itens na grade falta | `inventario-ficha.test.js` |

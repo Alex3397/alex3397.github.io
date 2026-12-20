@@ -220,6 +220,7 @@
     "rituais": [
       {
         "nome": "Mãos Sepulcrais",
+        "descricao": "Você estende a mão para o chão diante do alvo e mãos espectrais emergem da terra, agarrando-o. Quem for agarrado sofre dano de Morte e fica imobilizado enquanto o ritual durar (3 rodadas); um teste para escapar (dificuldade 16) nega o dano.",
         "bonus": "6",
         "efeito": "Mãos espectrais surgem do chão e agarram o alvo, causando dano de Morte e imobilizando o alvo enquanto o ritual estiver ativo.",
         "dano": "1d12 + 1d12 + 1d12",

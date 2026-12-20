@@ -109,6 +109,18 @@ Levantamento do formato real das fichas (`schemaVersion` 1) e do que o solo aind
 - [ ] Ficha jogável (`ficha-rpg-jogavel.html`): "Dano de longo prazo", "Valor de dano ou cura" e "Efeito recebido" (aplicar dano/cura de Vida e de PD), "Jogar selecionados" (rolar vários dados de uma vez), painel de rolagem com resultado, subir/diminuir nível e redistribuir, backup original e baixar backup, substituir ficha, exportar/importar ficha, importar do repositório, editar/deletar personagem e tela cheia; cada ação precisa de equivalente (ou link direto) no solo.
 - [ ] Regras numéricas da ficha usadas sem cópia: 2 maiores dados de cada pool no dano base, bônus fixo de nível (cresce até +10 no nível 100), crítico por tipo de dado (d20: 20, 19 ou 18; d18: 18 ou 17; demais: máximo ou 1 abaixo) e quantidade de resultados iguais exigida por faixa de nível e dano dobrado (`rpg/regras/dano, combate e testes.md`, `progressão de nível.md`, `cálculos da ficha.md`).
 
+### J. Tudo o que muda no solo fica salvo na ficha
+- [ ] Gravar na ficha do personagem jogável ou do NPC tudo o que o solo alterar: PV e PD atuais, `vida-maxima` (cartas), nível e progressão, `assimilacoes.cartas`, `habilidades`/rituais ativos, `inventario` (mochila, rig, bolsos, posição e rotação dos itens), `equipamentos` (armas, rituais, armaduras, `armaduraEquipada` e `armadurasEquipadas`), `furtividadeGuardados` e `recebimentosChao`. Hoje o solo só lê a ficha e guarda os valores no estado da aventura.
+- [ ] Usar o mesmo caminho de salvar da ficha (`armazenamento-fichas.js`: `salvar`, backups, `substituirVersaoRemota`; `sincronizacao-fichas.js` para conflitos), sem gravar uma cópia paralela; fichas do repositório (`rpg/personagens/`, `rpg/npcs/`) viram ficha local antes de serem alteradas, com `origemRepositorio` preservada e aviso claro de que o arquivo do repositório não muda sozinho.
+- [ ] Gravar só o que mudou e manter todos os outros campos (ver seção I); abrir a mesma ficha em `ficha-rpg-jogavel.html` (ou a de NPC) depois de jogar deve mostrar exatamente o estado do solo.
+- [ ] Teste: jogar uma sequência (dano, ritual, assimilação, equipar, saque), reler a ficha pelo `armazenamento-fichas.js` e comparar com o estado do solo; o diário registra o que foi gravado.
+
+### K. Mochila e loot no chão
+- [ ] Todo personagem pode usar mochila, colete e bolsos no solo: equipar, trocar e retirar a mochila (`inventario.mochila`), guardar e tirar itens na grade com os limites de colunas, linhas, peso e volume (`inventario-ficha.js`, `interface-inventario.js`), mesmo sem ter começado com uma.
+- [ ] O loot encontrado (calabouço, tesouros, criaturas, recompensas) vai para o chão (`chao-ficha.js`, `rpg/Chão/itens.json`) e nunca direto para a mochila: cada item aparece no chão com nome, imagem e detalhes, e o jogador interage com ele (ver, pegar para a mochila, equipar, descartar), com `receberDoChao`, `equiparDoChao` e `recebimentosChao` para não duplicar.
+- [ ] O chão pertence à cena/local atual: sair da cena deixa os itens para trás, voltar os encontra, e o diário registra o que foi encontrado e pego.
+- [ ] Teste: gerar loot, conferir que só existe no chão, pegar para a mochila respeitando os limites e conferir ficha, inventário e diário.
+
 ### H. Testes de integração
 - [ ] Cenário completo: criação → ficha jogável → ação e ritual → combate com criatura do bestiário → crítico → loot do catálogo no chão → equipar → PD cai a 5% → teste de Assimilação e carta → descanso, confirmando que ficha, diário, inventário e PD continuam coerentes.
 - [ ] Teste de paridade: a mesma rolagem (mesma semente) na ficha e no solo dá o mesmo resultado, para atributos, perícias, ataques, rituais, habilidades e armaduras.

@@ -201,7 +201,7 @@
     "tipo": "ritual",
     "nome": "Mãos Sepulcrais",
     "categoria": "",
-    "descricao": ""
+    "descricao": "Você estende a mão para o chão diante do alvo e mãos espectrais emergem da terra, agarrando-o. Quem for agarrado sofre dano de Morte e fica imobilizado enquanto o ritual durar (3 rodadas); um teste para escapar (dificuldade 16) nega o dano."
   },
   {
     "tipo": "ritual",
