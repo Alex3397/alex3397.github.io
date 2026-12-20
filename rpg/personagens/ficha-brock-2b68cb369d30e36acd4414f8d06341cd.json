@@ -38,7 +38,7 @@
     "vida-maxima": "88",
     "determinacao-atual": "24",
     "determinacao-maxima": "48",
-    "defesa": "35"
+    "defesa": "20"
   },
   "dataLados": {
     "acrobacia": 4,
@@ -246,22 +246,6 @@
         "largura": 2,
         "altura": 2,
         "imagem": "imagens/armadura/capacetes/Capacete (5).png"
-      },
-      {
-        "nome": "Padrão",
-        "descricao": "Valores provisórios: o mestre pode ajustar este modelo.",
-        "categoria": "Armadura normal",
-        "slot": "pernas",
-        "categoriaPeso": "normal",
-        "bonusPericias": 0,
-        "equipada": false,
-        "reducaoDano": 15,
-        "caracteristicas": [],
-        "penalidades": [],
-        "peso": 3,
-        "largura": 2,
-        "altura": 3,
-        "imagem": "imagens/armadura/pernas/Padrão.png"
       }
     ],
     "armaduraEquipada": null,
@@ -269,7 +253,7 @@
     "armadurasEquipadas": {
       "cabeca": 0,
       "tronco": null,
-      "pernas": 1
+      "pernas": null
     }
   },
   "inventario": {
