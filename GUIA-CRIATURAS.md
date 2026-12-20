@@ -218,3 +218,5 @@ Com a caixa marcada, a ficha mostra:
 - **Recompensas** (`recompensas`): itens que podem cair ao derrotar o chefe, adicionados pelo botão **Adicionar item do catálogo**: lista de `{ tipo, nome, quantidade }`, escolhida só entre os itens do catálogo (`rpg/solo/loot-catalogo.json`); não é possível criar item na ficha da criatura. Novos itens entram pelo catálogo do mestre.
 
 Os dois campos só valem em criaturas marcadas como chefe. O encontro com chefe e a sala do chefe do calabouço mostram fases e recompensas, e as recompensas podem ser deixadas no chão pelo botão do gerador.
+
+Ao clicar em "Adicionar fase" num chefe ainda não publicado, o editor pede confirmação, publica o chefe e abre a ficha da nova fase.

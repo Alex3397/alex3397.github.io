@@ -552,3 +552,7 @@ body:not(.modo-edicao-criatura) .ficha-criatura .cartao-ficha .chefe-detalhes a 
   pointer-events: auto !important;
   color: inherit;
 }
+
+.ficha-criatura .chefe-detalhes[hidden] {
+  display: none;
+}

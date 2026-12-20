@@ -615,8 +615,7 @@
       }
       return item;
     }));
-    botaoFase.disabled = !criaturaAtual || fasesChefe.length >= 10;
-    botaoFase.title = criaturaAtual ? "" : "Salve o chefe antes de adicionar fases.";
+    botaoFase.disabled = fasesChefe.length >= 10;
     atualizarSecaoChefe();
   }
 
@@ -680,8 +679,16 @@
     desenharFases();
   }
 
+  // A ficha da fase fica dentro do chefe; um chefe ainda não publicado é salvo antes de abrir a nova fase.
+  let abrirFaseAoSalvar = false;
   botaoFase.addEventListener("click", () => {
-    if (criaturaAtual) location.href = `criatura-editar.html?id=${encodeURIComponent(criaturaAtual.id)}&fase=nova`;
+    if (criaturaAtual) {
+      location.href = `criatura-editar.html?id=${encodeURIComponent(criaturaAtual.id)}&fase=nova`;
+      return;
+    }
+    if (!confirm("O chefe será publicado agora no bestiário do GitHub para que a fase seja criada dentro dele. Continuar?")) return;
+    abrirFaseAoSalvar = true;
+    botaoSalvar.click();
   });
   botaoRecompensa.addEventListener("click", () => adicionarRecompensa());
   chefe.addEventListener("change", atualizarSecaoChefe);
@@ -767,6 +774,8 @@
   }
 
   botaoSalvar.addEventListener("click", async () => {
+    const abrirFase = abrirFaseAoSalvar;
+    abrirFaseAoSalvar = false;
     if (ocupado) return;
     const dados = coletar();
     if (carregamento) {
@@ -829,6 +838,10 @@
       atualizarLinks();
       desenharFases();
       botaoRemover.hidden = false;
+      if (abrirFase && !paiFase) {
+        location.href = `criatura-editar.html?id=${encodeURIComponent(id)}&fase=nova`;
+        return;
+      }
       history.replaceState(null, "", paiFase ? `?id=${encodeURIComponent(paiFase.id)}&fase=${indiceFase + 2}` : `?id=${encodeURIComponent(id)}`);
     }
   });
