@@ -1,0 +1,31 @@
+body {
+  margin: 0;
+  background: #100d10;
+  color: #f3efe8;
+}
+
+.cena-conteudo {
+  box-sizing: border-box;
+  max-width: 760px;
+  min-height: 100vh;
+  margin: auto;
+  padding: 2rem;
+  line-height: 1.5;
+}
+
+.cena-conteudo a { color: #e8ca76; }
+.cena-conteudo section, .cena-conteudo details { margin: 1.5rem 0; }
+.cena-conteudo label { display: block; margin-top: 1rem; }
+.cena-conteudo input, .cena-conteudo textarea {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  padding: .6rem;
+  color: #191314;
+  background: #fffaf0;
+  font: inherit;
+}
+.cena-conteudo button { margin: .5rem .5rem .5rem 0; padding: .5rem .8rem; cursor: pointer; }
+.cena-conteudo button:disabled { cursor: not-allowed; }
+.cena-conteudo li[aria-current="true"] { color: #ffdd76; font-weight: bold; }
+#status-cena { white-space: pre-wrap; }
