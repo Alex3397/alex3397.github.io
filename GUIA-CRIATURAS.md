@@ -211,4 +211,4 @@ Regras de validação:
 
 ## Criaturas chefes
 
-Na ficha de edição, marque **Pode ser chefe** para que a criatura possa ser sorteada como chefe. O campo `chefe` (booleano) é opcional; criaturas sem ele contam como não chefe. No modo solo, os geradores de criatura e de encontro só escolhem chefes entre as criaturas marcadas, e as criaturas marcadas não aparecem nos sorteios comuns.
+Na ficha de edição, marque **Pode ser chefe** para que a criatura possa ser sorteada como chefe. O campo `chefe` (booleano) é opcional; criaturas sem ele contam como não chefe. No modo solo, os geradores de criatura e de encontro só escolhem chefes entre as criaturas marcadas, e a sala do chefe do calabouço usa uma criatura marcada. As criaturas marcadas não aparecem nos sorteios comuns.

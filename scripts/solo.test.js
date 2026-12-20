@@ -174,6 +174,16 @@ test("chefes só saem de criaturas marcadas e as demais nunca são chefes", () =
   }
 });
 
+test("a sala do chefe do calabouço usa criatura marcada como chefe", () => {
+  const geradores = require("./geradores-solo.js");
+  const b = bestiario().map((x, i) => (i === 1 ? { ...x, chefe: true } : x));
+  const r = geradores.gerar("calabouco", carregarTabelas(), { semente: 8, nivel: 10, bestiario: b });
+  const sala = r.salas.find((s) => s.chefe);
+  assert.ok(sala.conteudo.includes(`Chefe do bestiário: ${b[1].nome}`));
+  const sem = geradores.gerar("calabouco", carregarTabelas(), { semente: 8, nivel: 10, bestiario: bestiario() });
+  assert.ok(!sem.salas.some((s) => s.conteudo.includes("Chefe do bestiário")));
+});
+
 test("o bestiário aceita a marcação de chefe apenas como booleano", () => {
   const bes = require("./bestiario.js");
   const base = bestiario()[0];

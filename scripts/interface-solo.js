@@ -575,7 +575,7 @@
         const opcoes = { semente: $("gerador-semente").value, travados, nivel, chefe: $("gerador-chefe").checked, forma: $("gerador-forma").value, tema: $("gerador-tema").value,
           [opcaoQtd[id] || "quantidade"]: $("gerador-qtd").value,
           pontas: [...(estado.fios || []), ...(estado.npcs || []), ...(estado.locais || [])] };
-        if (["nhp", "criatura", "encontro"].includes(id)) opcoes.bestiario = await carregarExterno("bestiario", "bestiario/criaturas.json");
+        if (["nhp", "criatura", "encontro", "calabouco"].includes(id)) opcoes.bestiario = await carregarExterno("bestiario", "bestiario/criaturas.json");
         if (["loot", "calabouco", "ruinas"].includes(id)) opcoes.catalogo = await carregarExterno("catalogo", "solo/loot-catalogo.json");
         ultimo = geradoresSolo.gerar(id, tabelas, opcoes);
         $("gerador-semente").placeholder = String(ultimo.semente);

@@ -200,6 +200,13 @@ const geradoresSolo = (() => {
       let conteudo = tabela ? c.rolar(tabela) : (sala.tipo === "descanso" ? "Um canto seguro para respirar; recupere um pouco de PV ou PD se fizer sentido." : "Nada de importante, além de pistas do que veio antes.");
       if (sala.numero === 1) conteudo = "Entrada do calabouço.";
       else if (sala.tipo === "tesouro" || sala.chefe) conteudo += sortearAchado(rng, opcoes, sorteados);
+      if (sala.chefe) {
+        const marcados = criaturasDoBestiario(opcoes).filter((b) => b.chefe === true);
+        if (marcados.length) {
+          const boss = maisProxima(marcados, limitar(opcoes.nivel, 1, 100, 5), rng);
+          conteudo += ` Chefe do bestiário: ${boss.nome} (nível ${boss.nivel}).`;
+        }
+      }
       sala.ambiente = ambiente;
       sala.conteudo = conteudo;
       sala.chaves = chaves.filter((k) => k.sala === sala.numero).map((k) => k.porta);
