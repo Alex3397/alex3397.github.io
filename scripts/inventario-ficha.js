@@ -461,11 +461,11 @@ const inventarioFicha = ((equipamentos) => {
 
   // Usar custa o custo normal do ritual; aprender custa 10 vezes, salvo redução vinda da análise do ritual.
   function custoUsarPergaminho(ritual) { return Math.max(0, Number(ritual?.custo) || 0); }
-  function custoAprenderPergaminho(ritual, custoAnalisado) {
-    const cheio = custoUsarPergaminho(ritual) * 10;
-    if (custoAnalisado === undefined || custoAnalisado === null) return cheio;
-    if (!Number.isInteger(custoAnalisado) || custoAnalisado < 0 || custoAnalisado > cheio) throw new Error("Custo de aprendizado inválido.");
-    return custoAnalisado;
+  // Cada ponto do total da rolagem de Inspecionar (Mente + perícia) tira 1 PD, sem ficar abaixo do custo de uso.
+  function custoAprenderPergaminho(ritual, totalInspecionar = 0) {
+    const uso = custoUsarPergaminho(ritual);
+    if (!Number.isFinite(totalInspecionar)) throw new Error("Total de Inspecionar inválido.");
+    return Math.max(uso, uso * 10 - Math.max(0, Math.floor(totalInspecionar)));
   }
 
   // Aprender: gasta o pergaminho e acrescenta o ritual à ficha, sem repetir um ritual já conhecido.
