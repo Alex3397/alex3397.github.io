@@ -51,7 +51,7 @@ Objetivo: o modo solo deve usar a lógica que já existe nos scripts da ficha e 
 Estado hoje (levantado nos scripts): o solo já usa `armazenamento-fichas`, `progressao-ficha`, `progressao-classes` (bônus de habilidades persistentes), `equipamentos-ficha`, `inventario-ficha` (peso, volume, armadura) e `simulacao-combate`. Ainda não usa: assimilação, aura, críticos/vantagem/dados guardados, furtividade guardada, chão, criação de ficha, sincronização, bestiário completo, cena de combate, localizações e ajuda.
 
 ### A. Inventário e controle
-- [ ] Inventário de integração em `rpg/solo/INTEGRACAO.md`: cada funcionalidade da ficha e das páginas, o script/arquivo responsável, o estado no solo (feito, parcial, falta, não se aplica com motivo) e o teste que a cobre. A fase só termina com tudo "feito" ou "não se aplica" justificado.
+- [~] Inventário de integração em `rpg/solo/INTEGRACAO.md` (criado; atualizar a cada passo): cada funcionalidade da ficha e das páginas, o script/arquivo responsável, o estado no solo (feito, parcial, falta, não se aplica com motivo) e o teste que a cobre. A fase só termina com tudo "feito" ou "não se aplica" justificado.
 - [ ] Teste de cobertura: lista as funções exportadas dos módulos puros (`module.exports`) e falha se alguma não estiver no inventário ou não for usada pelo solo.
 - [ ] Regra de manutenção: toda funcionalidade nova da ficha ou do repositório entra no inventário antes de ser dada como pronta.
 
@@ -65,9 +65,9 @@ Estado hoje (levantado nos scripts): o solo já usa `armazenamento-fichas`, `pro
 - [ ] Lacuna conhecida: classes sem arquivo em `rpg/progressao/` (aparecem como 404 no console: atirador, lutador, ocultista, elementalista, ojubo, bardo, iyawo, engenheiro) precisam de dados ou de um aviso claro, para o solo não ignorar a progressão delas.
 
 ### C. Assimilação
-- [ ] Gatilho: usar `assimilacoes-ficha.js` (`limiarAtingido`: cruzar de mais de 5% para no máximo 5% da Determinação restante) sempre que a PD cair no solo, por qualquer causa (ritual, dano de sanidade, evento, tabela), respeitando NPC com valores ocultos.
-- [ ] Teste de Assimilação: rolar com a mesma regra (`rolarTeste`, `classificarDado`, `quantidadeDados`; baixa gera Inoportuna, média Evolutiva, alta Adaptativa), montar a pilha às cegas (`montarPilha`, metade dos dados, nunca todas) e escolher as cartas, com a interface de cartas da ficha reaproveitada.
-- [ ] Cartas e níveis: catálogo e arte (`assimilacoes-catalogo.js`, `assimilacoes-arte.js`, `rpg/assimilacoes/`), adicionar, remover e subir nível; aplicar `efeitos` (bônus em perícias, dados e Vida) e `condicionais` (cartas ativadas na rolagem) em todos os testes do solo.
+- [x] Gatilho: usar `assimilacoes-ficha.js` (`limiarAtingido`: cruzar de mais de 5% para no máximo 5% da Determinação restante) sempre que a PD cair no solo, por qualquer causa (ritual, dano de sanidade, evento, tabela), respeitando NPC com valores ocultos.
+- [x] Teste de Assimilação: rolar com a mesma regra (`rolarTeste`, `classificarDado`, `quantidadeDados`; baixa gera Inoportuna, média Evolutiva, alta Adaptativa), montar a pilha às cegas (`montarPilha`, metade dos dados, nunca todas) e escolher as cartas, com a interface de cartas da ficha reaproveitada.
+- [~] Cartas e níveis (feito: gaveta, adicionar/remover, Vida máxima, diário; falta aplicar `efeitos` de perícia/dados e `condicionais` nos testes): catálogo e arte (`assimilacoes-catalogo.js`, `assimilacoes-arte.js`, `rpg/assimilacoes/`), adicionar, remover e subir nível; aplicar `efeitos` (bônus em perícias, dados e Vida) e `condicionais` (cartas ativadas na rolagem) em todos os testes do solo.
 - [ ] Narrativa: registrar gatilho, cartas e efeitos no diário; ligar com a tabela `assimilacao-gatilhos` e com os gatilhos de Assimilação da Lore; pedir teste manual quando o oráculo ou um evento mandar.
 
 ### D. Rolagens

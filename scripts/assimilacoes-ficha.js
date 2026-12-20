@@ -26,6 +26,9 @@ const assimilacoesFicha = (() => {
 
   const remover = (estado, id) => ({ cartas: estado.cartas.filter((carta) => carta.id !== id) });
 
+  // Cópia só com o que a ficha guarda (id e níveis), para estados que não devem compartilhar referências.
+  const cartasDe = (estado) => ({ cartas: estado.cartas.map((carta) => ({ id: carta.id, niveis: [...carta.niveis] })) });
+
   const nivelMaximo = (carta) => Math.max(0, ...carta.niveis);
 
   // Toda carta ganha sobe um nível; no nível máximo ela permanece como está.
@@ -646,7 +649,7 @@ const assimilacoesFicha = (() => {
     };
   }
 
-  return { NIVEIS, efeitos, condicionais, periciasDoTexto, vazio, valido, adicionar, remover, subirNivel, limiarAtingido, classificarDado, rolarTeste, montarPilha, criar };
+  return { NIVEIS, efeitos, condicionais, periciasDoTexto, vazio, valido, cartasDe, adicionar, remover, subirNivel, limiarAtingido, classificarDado, rolarTeste, montarPilha, criar };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = assimilacoesFicha;

@@ -5,7 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Modo solo</title>
   <link rel="icon" type="image/svg+xml" href="../favicons/rpg/favicon.svg">
-  <link rel="stylesheet" href="../css/solo.css?v=3">
+  <link rel="stylesheet" href="../css/ficha-rpg.css?v=139">
+  <link rel="stylesheet" href="../css/assimilacoes.css?v=13">
+  <link rel="stylesheet" href="../css/solo.css?v=5">
 </head>
 <body class="pagina-solo">
   <main class="solo-conteudo">
@@ -60,6 +62,11 @@
           <input id="vida" type="number" min="0">
           <label for="determinacao">PD</label>
           <input id="determinacao" type="number" min="0">
+        </div>
+        <div id="assimilacao-solo" hidden>
+          <button id="abrir-assimilacoes" type="button">Assimilações</button>
+          <input id="assimilacao-pd" type="hidden"><input id="assimilacao-pd-max" type="hidden">
+          <p id="resumo-assimilacoes"></p>
         </div>
         <p class="solo-nota">As fichas não são alteradas: PV e PD valem só para esta aventura.</p>
       </section>
@@ -161,9 +168,13 @@
   <script src="../scripts/inventario-ficha.js?v=20"></script>
   <script src="../scripts/progressao-classes.js?v=20"></script>
   <script src="../scripts/simulacao-combate.js?v=1"></script>
-  <script src="../scripts/solo.js?v=3"></script>
+  <script src="../scripts/assimilacoes-catalogo.js?v=9"></script>
+  <script src="../scripts/assimilacoes-arte.js?v=6"></script>
+  <script src="../scripts/assimilacoes-ficha.js?v=18"></script>
+  <script src="../scripts/dado-3d.js?v=20"></script>
+  <script src="../scripts/solo.js?v=4"></script>
   <script src="../scripts/geradores-solo.js?v=2"></script>
   <script src="../scripts/equipamento-solo.js?v=3"></script>
-  <script src="../scripts/interface-solo.js?v=7"></script>
+  <script src="../scripts/interface-solo.js?v=8"></script>
 </body>
 </html>

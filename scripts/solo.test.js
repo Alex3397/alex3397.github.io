@@ -160,3 +160,18 @@ test("encontro e criatura usam o bestiário perto do nível pedido", () => {
 test("o catálogo de loot do solo está em dia com rpg/equipamentos", () => {
   assert.deepEqual(catalogoLoot(), require("./gerar-loot-catalogo.js").catalogo());
 });
+
+test("cartas de Assimilação da ficha entram no personagem e ajustam a Vida máxima como na ficha", () => {
+  const dados = { identificacao: { nome: "A", nivel: 1 }, recursos: { "vida-maxima": 100, "vida-atual": 100, "determinacao-maxima": 40, "determinacao-atual": 40 },
+    assimilacoes: { cartas: [{ id: "vigorosa", niveis: [1] }] } };
+  let e = solo.definirPersonagem(solo.novoEstado(), solo.resumoPersonagem("f", dados));
+  assert.deepEqual(e.personagem.assimilacoes, { cartas: [{ id: "vigorosa", niveis: [1] }] });
+  e = solo.definirAssimilacoes(e, { cartas: [] });
+  assert.equal(e.personagem.vidaMaxima, 60);
+  assert.equal(e.personagem.vida, 60);
+  e = solo.definirAssimilacoes(e, { cartas: [{ id: "anatomica", niveis: [1] }] });
+  assert.deepEqual([e.personagem.vidaMaxima, e.personagem.vida], [90, 90]);
+  assert.throws(() => solo.definirAssimilacoes(e, { cartas: [{ id: "x", niveis: [1] }] }));
+  assert.doesNotThrow(() => solo.validar(e));
+  assert.deepEqual(solo.resumoPersonagem("f", { ...dados, assimilacoes: undefined }).assimilacoes, { cartas: [] });
+});

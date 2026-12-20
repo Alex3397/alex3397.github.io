@@ -42,3 +42,6 @@
 .solo-campos li { padding: 6px 0; border-bottom: 1px solid #2b2f4d; color: #d6d6e2; }
 .solo-campos strong { color: #f9dfa2; }
 .solo-diario li { white-space: pre-wrap; }
+
+/* O desfoque do diálogo da ficha prenderia os dados 3D (posição fixa) dentro dele. */
+.pagina-solo .dialogo-assimilacao { -webkit-backdrop-filter: none; backdrop-filter: none; }

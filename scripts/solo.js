@@ -1,4 +1,5 @@
 const solo = (() => {
+  const assimilacoes = typeof assimilacoesFicha !== "undefined" ? assimilacoesFicha : require("./assimilacoes-ficha.js");
   const chave = "solo-local-v1";
   const chances = {
     "quase-impossivel": { nome: "Quase impossível", limite: 4 },
@@ -59,6 +60,7 @@ const solo = (() => {
   function personagemValido(p) {
     return p === undefined || p === null || (typeof p === "object" && typeof p.fonte === "string" && p.fonte
       && typeof p.nome === "string" && Number.isSafeInteger(p.nivel) && p.nivel >= 1
+      && (p.assimilacoes === undefined || (p.assimilacoes && Array.isArray(p.assimilacoes.cartas)))
       && recursosPersonagem.every((r) => Number.isSafeInteger(p[r]) && Number.isSafeInteger(p[`${r}Maxima`])
         && p[r] >= 0 && p[r] <= p[`${r}Maxima`]));
   }
@@ -121,7 +123,8 @@ const solo = (() => {
       fonte, nome: String(dados?.identificacao?.nome || "").trim() || "Sem nome",
       nivel: Math.max(1, inteiroNaoNegativo(dados?.identificacao?.nivel)),
       vida: Math.min(vidaMaxima, inteiroNaoNegativo(recursos["vida-atual"])), vidaMaxima,
-      determinacao: Math.min(determinacaoMaxima, inteiroNaoNegativo(recursos["determinacao-atual"])), determinacaoMaxima
+      determinacao: Math.min(determinacaoMaxima, inteiroNaoNegativo(recursos["determinacao-atual"])), determinacaoMaxima,
+      assimilacoes: Array.isArray(dados?.assimilacoes?.cartas) ? assimilacoes.cartasDe(dados.assimilacoes) : assimilacoes.vazio()
     };
   }
 
@@ -136,6 +139,16 @@ const solo = (() => {
     if (!estado.personagem || !recursosPersonagem.includes(recurso)) throw new Error("Recurso inválido.");
     const maximo = estado.personagem[`${recurso}Maxima`];
     return { ...estado, personagem: { ...estado.personagem, [recurso]: Math.min(maximo, inteiroNaoNegativo(valor)) } };
+  }
+
+  // As cartas de Assimilação mudam a Vida máxima pelo mesmo cálculo da ficha (`assimilacoesFicha.efeitos`).
+  function definirAssimilacoes(estado, novas) {
+    const p = exigirPersonagem(estado);
+    if (!assimilacoes.valido(novas)) throw new Error("Cartas de Assimilação inválidas.");
+    const diferenca = assimilacoes.efeitos(novas).vida - assimilacoes.efeitos(p.assimilacoes).vida;
+    const vidaMaxima = Math.max(0, p.vidaMaxima + diferenca);
+    const vida = Math.min(vidaMaxima, Math.max(0, p.vida + Math.max(0, diferenca)));
+    return comPersonagem(estado, { assimilacoes: assimilacoes.cartasDe(novas), vidaMaxima, vida });
   }
 
   function exigirPersonagem(estado) {
@@ -213,7 +226,7 @@ const solo = (() => {
     return linhas.join("\n");
   }
 
-  return { chave, resumoPersonagem, definirPersonagem, receberDano, receberCura, gastarDeterminacao, alternarAtivo, usarItem, ajustarRecurso, textoTeste, chances, oraculo, testarCaos, rolarTabela, novoEstado, validar, registrar,
+  return { chave, resumoPersonagem, definirPersonagem, receberDano, receberCura, gastarDeterminacao, alternarAtivo, usarItem, ajustarRecurso, definirAssimilacoes, textoTeste, chances, oraculo, testarCaos, rolarTabela, novoEstado, validar, registrar,
     adicionarItem, removerItem, encerrarCena, paraMarkdown };
 })();
 

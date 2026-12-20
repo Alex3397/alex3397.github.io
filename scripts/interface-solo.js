@@ -79,6 +79,62 @@
     select.disabled = $("testar").disabled = !fonte;
   }
 
+  let assimilacao = null;
+  let fonteAssimilacao = null;
+
+  const nomesCartas = (cartas) => cartas.map((c) => `${assimilacoesCatalogo.porId(c.id)?.nome || c.id} (nível ${Math.max(...c.niveis)})`).join(", ") || "nenhuma";
+
+  // Reaproveita a gaveta e o teste de Assimilação da ficha; o campo de PD escondido avisa o componente quando a PD do solo muda.
+  function iniciarAssimilacao() {
+    if (typeof assimilacoesFicha === "undefined" || typeof assimilacoesCatalogo === "undefined") return;
+    assimilacao = assimilacoesFicha.criar({
+      raiz: document.body,
+      atual: $("assimilacao-pd"),
+      maximo: $("assimilacao-pd-max"),
+      aoAlterar: () => {
+        try {
+          const antes = estado.personagem.assimilacoes.cartas;
+          const novo = solo.definirAssimilacoes(estado, assimilacao.coletar());
+          atualizar(solo.registrar(novo, "assimilacao", `Cartas de Assimilação: ${nomesCartas(novo.personagem.assimilacoes.cartas)} (antes: ${nomesCartas(antes)}).`));
+        } catch (erro) { aviso(erro.message); }
+      },
+      fontes: () => {
+        const dados = fonteAtual()?.dados;
+        return dados ? [["emocao", "Emoção"], ["aptidao", "Aptidão"]].map(([chave, nome]) => ({ nome, lados: Number(dados.dataLados?.[chave] ?? dados.atributos?.[chave] ?? dados.pericias?.[chave]) }))
+          .filter((f) => f.lados >= 2) : [];
+      },
+      animar: () => {
+        let preferencia = null;
+        try { preferencia = localStorage.getItem("ficha-rpg-animacao-dados"); } catch { /* usa o padrão do sistema */ }
+        return preferencia ? preferencia === "ativada" : !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      }
+    });
+    assimilacoesCatalogo.carregar().then(() => assimilacao.carregar(estado.personagem?.assimilacoes)).catch(() => aviso("Não foi possível carregar as cartas de Assimilação."));
+    $("abrir-assimilacoes").addEventListener("click", () => assimilacao.abrir());
+  }
+
+  function sincronizarAssimilacao() {
+    const p = estado.personagem;
+    $("assimilacao-solo").hidden = !p || !assimilacao;
+    if (!p || !assimilacao) { fonteAssimilacao = null; return; }
+    const campo = $("assimilacao-pd");
+    const anterior = Number(campo.value);
+    $("assimilacao-pd-max").value = p.determinacaoMaxima;
+    if (fonteAssimilacao !== p.fonte) {
+      fonteAssimilacao = p.fonte;
+      campo.value = p.determinacao;
+      assimilacao.carregar(p.assimilacoes);
+    } else if (anterior !== p.determinacao) {
+      campo.value = p.determinacao;
+      if (assimilacoesFicha.limiarAtingido(anterior, p.determinacao, p.determinacaoMaxima)) {
+        estado = solo.registrar(estado, "assimilacao", `A Determinação caiu para ${p.determinacao} de ${p.determinacaoMaxima} PD (5% ou menos): limiar de Assimilação atingido.`);
+        salvar();
+      }
+      campo.dispatchEvent(new Event("change"));
+    }
+    $("resumo-assimilacoes").textContent = `Cartas: ${nomesCartas(p.assimilacoes?.cartas || [])}.`;
+  }
+
   let acoes = [];
   const fonteAtual = () => fontes.get(estado.personagem?.fonte);
 
@@ -175,6 +231,7 @@
   }
 
   function desenhar() {
+    sincronizarAssimilacao();
     desenharDefesa();
     desenharInventario();
     const p = estado.personagem;
@@ -344,6 +401,7 @@
     $("ficha").addEventListener("change", (e) => {
       const fonte = fontes.get(e.target.value);
       if (e.target.value && !fonte) return;
+      fonteAssimilacao = null;
       atualizar({ ...solo.definirPersonagem(estado, fonte ? solo.resumoPersonagem(fonte.id, fonte.dados) : null), ativos: [], usados: {} });
       desenharPericias();
       desenharAcoes();
@@ -456,6 +514,7 @@
       e.target.value = "";
       if (!arquivo || arquivo.size > 2_000_000) return aviso("Arquivo inválido ou grande demais.");
       try {
+        fonteAssimilacao = null;
         atualizar(solo.validar(JSON.parse(await arquivo.text())));
         aviso("Aventura importada.");
       } catch {
@@ -463,8 +522,10 @@
       }
     });
     $("nova").addEventListener("click", () => {
-      if (confirm("Apagar a aventura atual? Exporte antes se quiser guardá-la.")) atualizar(solo.novoEstado());
+      if (confirm("Apagar a aventura atual? Exporte antes se quiser guardá-la.")) fonteAssimilacao = null, atualizar(solo.novoEstado());
     });
+    iniciarAssimilacao();
+    desenhar();
     iniciarGeradores();
     carregarTabelas();
     Promise.resolve(typeof progressaoClasses !== "undefined" ? progressaoClasses.carregar() : null).catch(() => {}).then(carregarFichas);
