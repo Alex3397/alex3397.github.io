@@ -241,7 +241,9 @@
         "efeito": "Mãos espectrais surgem do chão e agarram o alvo, causando dano de Morte e imobilizando o alvo enquanto o ritual estiver ativo.",
         "dano": "1d12 + 1d12 + 1d12",
         "rodadas": "Lançamento Instantâneo,  dura 3 rodadas.",
-        "resistencia": "Teste para escapar, dificuldade 16. Escapar nega o dano."
+        "resistencia": "Teste para escapar, dificuldade 16. Escapar nega o dano.",
+        "alcance": 4,
+        "duracaoRodadas": 3
       }
     ],
     "armaduras": [],

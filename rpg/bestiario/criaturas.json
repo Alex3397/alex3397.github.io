@@ -24,7 +24,40 @@
       {
         "nome": "Garras",
         "custo": "",
-        "descricao": "ataque corpo a corpo, 1d8+3 de corte."
+        "descricao": "ataque corpo a corpo, 1d8+3 de corte.",
+        "detalhes": {
+          "nome": "Garras",
+          "descricao": "ataque corpo a corpo, 1d8+3 de corte.",
+          "isDano": true,
+          "isCura": false,
+          "quantidadeDadosDano": 1,
+          "quantidadeDadosCura": 0,
+          "tipoDados": "d8",
+          "tipoDadosCura": "",
+          "bonusArmadura": 0,
+          "bonusDano": 3,
+          "bonusCura": 0,
+          "efeito": "",
+          "duracao": "",
+          "custo": 0,
+          "resistencia": {
+            "teste": "",
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          },
+          "bonusPericia": {
+            "nome": "Luta",
+            "bonus": 0
+          },
+          "bonusAtributo": {
+            "nome": "",
+            "bonus": 0
+          },
+          "persistente": false,
+          "alcance": 1,
+          "duracaoRodadas": 0
+        }
       },
       {
         "nome": "Faro de sangue",
@@ -59,7 +92,40 @@
       {
         "nome": "Tentáculos",
         "custo": "",
-        "descricao": "dois ataques corpo a corpo, 1d8+4 de impacto cada."
+        "descricao": "dois ataques corpo a corpo, 1d8+4 de impacto cada.",
+        "detalhes": {
+          "nome": "Tentáculos",
+          "descricao": "dois ataques corpo a corpo, 1d8+4 de impacto cada.",
+          "isDano": true,
+          "isCura": false,
+          "quantidadeDadosDano": 1,
+          "quantidadeDadosCura": 0,
+          "tipoDados": "d8",
+          "tipoDadosCura": "",
+          "bonusArmadura": 0,
+          "bonusDano": 4,
+          "bonusCura": 0,
+          "efeito": "",
+          "duracao": "",
+          "custo": 0,
+          "resistencia": {
+            "teste": "",
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          },
+          "bonusPericia": {
+            "nome": "Luta",
+            "bonus": 0
+          },
+          "bonusAtributo": {
+            "nome": "",
+            "bonus": 0
+          },
+          "persistente": false,
+          "alcance": 1,
+          "duracaoRodadas": 0
+        }
       },
       {
         "nome": "Lama viva",
@@ -94,7 +160,40 @@
       {
         "nome": "Mordida",
         "custo": "",
-        "descricao": "ataque corpo a corpo, 1d8+2 de perfuração."
+        "descricao": "ataque corpo a corpo, 1d8+2 de perfuração.",
+        "detalhes": {
+          "nome": "Mordida",
+          "descricao": "ataque corpo a corpo, 1d8+2 de perfuração.",
+          "isDano": true,
+          "isCura": false,
+          "quantidadeDadosDano": 1,
+          "quantidadeDadosCura": 0,
+          "tipoDados": "d8",
+          "tipoDadosCura": "",
+          "bonusArmadura": 0,
+          "bonusDano": 2,
+          "bonusCura": 0,
+          "efeito": "",
+          "duracao": "",
+          "custo": 0,
+          "resistencia": {
+            "teste": "",
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          },
+          "bonusPericia": {
+            "nome": "Luta",
+            "bonus": 0
+          },
+          "bonusAtributo": {
+            "nome": "",
+            "bonus": 0
+          },
+          "persistente": false,
+          "alcance": 1,
+          "duracaoRodadas": 0
+        }
       },
       {
         "nome": "Investida",
@@ -129,12 +228,78 @@
       {
         "nome": "Agulhas",
         "custo": "",
-        "descricao": "ataque à distância, 2d6+3 de perfuração."
+        "descricao": "ataque à distância, 2d6+3 de perfuração.",
+        "detalhes": {
+          "nome": "Agulhas",
+          "descricao": "ataque à distância, 2d6+3 de perfuração.",
+          "isDano": true,
+          "isCura": false,
+          "quantidadeDadosDano": 2,
+          "quantidadeDadosCura": 0,
+          "tipoDados": "d6",
+          "tipoDadosCura": "",
+          "bonusArmadura": 0,
+          "bonusDano": 3,
+          "bonusCura": 0,
+          "efeito": "",
+          "duracao": "",
+          "custo": 0,
+          "resistencia": {
+            "teste": "",
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          },
+          "bonusPericia": {
+            "nome": "Pontaria",
+            "bonus": 0
+          },
+          "bonusAtributo": {
+            "nome": "",
+            "bonus": 0
+          },
+          "persistente": false,
+          "alcance": 8,
+          "duracaoRodadas": 0
+        }
       },
       {
         "nome": "Fios tensos",
         "custo": "",
-        "descricao": "prende temporariamente uma criatura próxima, permitindo resistência."
+        "descricao": "prende temporariamente uma criatura próxima, permitindo resistência.",
+        "detalhes": {
+          "nome": "Fios tensos",
+          "descricao": "prende temporariamente uma criatura próxima, permitindo resistência.",
+          "isDano": false,
+          "isCura": false,
+          "quantidadeDadosDano": 0,
+          "quantidadeDadosCura": 0,
+          "tipoDados": "",
+          "tipoDadosCura": "",
+          "bonusArmadura": 0,
+          "bonusDano": 0,
+          "bonusCura": 0,
+          "efeito": "",
+          "duracao": "",
+          "custo": 0,
+          "resistencia": {
+            "teste": "",
+            "atributo": "mente",
+            "pericia": "disciplina",
+            "dificuldade": 25
+          },
+          "bonusPericia": {
+            "nome": "",
+            "bonus": 0
+          },
+          "bonusAtributo": {
+            "nome": "",
+            "bonus": 0
+          },
+          "persistente": false,
+          "alcance": 4,
+          "duracaoRodadas": 0
+        }
       }
     ],
     "imagem": "imagens/bestiario/costureira-rubra.webp"
@@ -164,12 +329,78 @@
       {
         "nome": "Sopro febril",
         "custo": "",
-        "descricao": "causa 3d6 de dano em área curta, com resistência para reduzir."
+        "descricao": "causa 3d6 de dano em área curta, com resistência para reduzir.",
+        "detalhes": {
+          "nome": "Sopro febril",
+          "descricao": "causa 3d6 de dano em área curta, com resistência para reduzir.",
+          "isDano": true,
+          "isCura": false,
+          "quantidadeDadosDano": 3,
+          "quantidadeDadosCura": 0,
+          "tipoDados": "d6",
+          "tipoDadosCura": "",
+          "bonusArmadura": 0,
+          "bonusDano": 0,
+          "bonusCura": 0,
+          "efeito": "",
+          "duracao": "",
+          "custo": 0,
+          "resistencia": {
+            "teste": "",
+            "atributo": "fisico",
+            "pericia": "vigor",
+            "dificuldade": 30
+          },
+          "bonusPericia": {
+            "nome": "",
+            "bonus": 0
+          },
+          "bonusAtributo": {
+            "nome": "",
+            "bonus": 0
+          },
+          "persistente": false,
+          "alcance": 4,
+          "duracaoRodadas": 0
+        }
       },
       {
         "nome": "Pulso",
         "custo": "",
-        "descricao": "recupera 10 PV uma vez por cena."
+        "descricao": "recupera 10 PV uma vez por cena.",
+        "detalhes": {
+          "nome": "Pulso",
+          "descricao": "recupera 10 PV uma vez por cena.",
+          "isDano": false,
+          "isCura": true,
+          "quantidadeDadosDano": 0,
+          "quantidadeDadosCura": 0,
+          "tipoDados": "",
+          "tipoDadosCura": "",
+          "bonusArmadura": 0,
+          "bonusDano": 0,
+          "bonusCura": 10,
+          "efeito": "",
+          "duracao": "",
+          "custo": 0,
+          "resistencia": {
+            "teste": "",
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          },
+          "bonusPericia": {
+            "nome": "",
+            "bonus": 0
+          },
+          "bonusAtributo": {
+            "nome": "",
+            "bonus": 0
+          },
+          "persistente": false,
+          "alcance": 0,
+          "duracaoRodadas": 0
+        }
       }
     ],
     "imagem": "imagens/bestiario/arauto-da-febre.webp"
@@ -199,12 +430,78 @@
       {
         "nome": "Toque tardio",
         "custo": "",
-        "descricao": "ataque corpo a corpo, 1d8+2 de dano."
+        "descricao": "ataque corpo a corpo, 1d8+2 de dano.",
+        "detalhes": {
+          "nome": "Toque tardio",
+          "descricao": "ataque corpo a corpo, 1d8+2 de dano.",
+          "isDano": true,
+          "isCura": false,
+          "quantidadeDadosDano": 1,
+          "quantidadeDadosCura": 0,
+          "tipoDados": "d8",
+          "tipoDadosCura": "",
+          "bonusArmadura": 0,
+          "bonusDano": 2,
+          "bonusCura": 0,
+          "efeito": "",
+          "duracao": "",
+          "custo": 0,
+          "resistencia": {
+            "teste": "",
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          },
+          "bonusPericia": {
+            "nome": "Luta",
+            "bonus": 0
+          },
+          "bonusAtributo": {
+            "nome": "",
+            "bonus": 0
+          },
+          "persistente": false,
+          "alcance": 1,
+          "duracaoRodadas": 0
+        }
       },
       {
         "nome": "Passo suspenso",
         "custo": "",
-        "descricao": "pode reduzir o deslocamento de um alvo próximo por uma rodada."
+        "descricao": "pode reduzir o deslocamento de um alvo próximo por uma rodada.",
+        "detalhes": {
+          "nome": "Passo suspenso",
+          "descricao": "pode reduzir o deslocamento de um alvo próximo por uma rodada.",
+          "isDano": false,
+          "isCura": false,
+          "quantidadeDadosDano": 0,
+          "quantidadeDadosCura": 0,
+          "tipoDados": "",
+          "tipoDadosCura": "",
+          "bonusArmadura": 0,
+          "bonusDano": 0,
+          "bonusCura": 0,
+          "efeito": "",
+          "duracao": "",
+          "custo": 0,
+          "resistencia": {
+            "teste": "",
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          },
+          "bonusPericia": {
+            "nome": "",
+            "bonus": 0
+          },
+          "bonusAtributo": {
+            "nome": "",
+            "bonus": 0
+          },
+          "persistente": false,
+          "alcance": 4,
+          "duracaoRodadas": 1
+        }
       }
     ],
     "imagem": "imagens/bestiario/peregrino-do-ponteiro.webp"
@@ -234,12 +531,78 @@
       {
         "nome": "Foice",
         "custo": "",
-        "descricao": "ataque corpo a corpo, 2d6+2 de corte."
+        "descricao": "ataque corpo a corpo, 2d6+2 de corte.",
+        "detalhes": {
+          "nome": "Foice",
+          "descricao": "ataque corpo a corpo, 2d6+2 de corte.",
+          "isDano": true,
+          "isCura": false,
+          "quantidadeDadosDano": 2,
+          "quantidadeDadosCura": 0,
+          "tipoDados": "d6",
+          "tipoDadosCura": "",
+          "bonusArmadura": 0,
+          "bonusDano": 2,
+          "bonusCura": 0,
+          "efeito": "",
+          "duracao": "",
+          "custo": 0,
+          "resistencia": {
+            "teste": "",
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          },
+          "bonusPericia": {
+            "nome": "Luta",
+            "bonus": 0
+          },
+          "bonusAtributo": {
+            "nome": "",
+            "bonus": 0
+          },
+          "persistente": false,
+          "alcance": 1,
+          "duracaoRodadas": 0
+        }
       },
       {
         "nome": "Flores imóveis",
         "custo": "",
-        "descricao": "cria uma área curta que reduz deslocamento por uma rodada."
+        "descricao": "cria uma área curta que reduz deslocamento por uma rodada.",
+        "detalhes": {
+          "nome": "Flores imóveis",
+          "descricao": "cria uma área curta que reduz deslocamento por uma rodada.",
+          "isDano": false,
+          "isCura": false,
+          "quantidadeDadosDano": 0,
+          "quantidadeDadosCura": 0,
+          "tipoDados": "",
+          "tipoDadosCura": "",
+          "bonusArmadura": 0,
+          "bonusDano": 0,
+          "bonusCura": 0,
+          "efeito": "",
+          "duracao": "",
+          "custo": 0,
+          "resistencia": {
+            "teste": "",
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          },
+          "bonusPericia": {
+            "nome": "",
+            "bonus": 0
+          },
+          "bonusAtributo": {
+            "nome": "",
+            "bonus": 0
+          },
+          "persistente": false,
+          "alcance": 4,
+          "duracaoRodadas": 1
+        }
       }
     ],
     "imagem": "imagens/bestiario/jardineiro-do-ocaso.webp"
@@ -269,12 +632,78 @@
       {
         "nome": "Golpe repetido",
         "custo": "",
-        "descricao": "ataque corpo a corpo, 2d8+3 de impacto."
+        "descricao": "ataque corpo a corpo, 2d8+3 de impacto.",
+        "detalhes": {
+          "nome": "Golpe repetido",
+          "descricao": "ataque corpo a corpo, 2d8+3 de impacto.",
+          "isDano": true,
+          "isCura": false,
+          "quantidadeDadosDano": 2,
+          "quantidadeDadosCura": 0,
+          "tipoDados": "d8",
+          "tipoDadosCura": "",
+          "bonusArmadura": 0,
+          "bonusDano": 3,
+          "bonusCura": 0,
+          "efeito": "",
+          "duracao": "",
+          "custo": 0,
+          "resistencia": {
+            "teste": "",
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          },
+          "bonusPericia": {
+            "nome": "Luta",
+            "bonus": 0
+          },
+          "bonusAtributo": {
+            "nome": "",
+            "bonus": 0
+          },
+          "persistente": false,
+          "alcance": 1,
+          "duracaoRodadas": 0
+        }
       },
       {
         "nome": "Eco",
         "custo": "",
-        "descricao": "repete parte do dano no início do próximo turno do alvo."
+        "descricao": "repete parte do dano no início do próximo turno do alvo.",
+        "detalhes": {
+          "nome": "Eco",
+          "descricao": "repete parte do dano no início do próximo turno do alvo.",
+          "isDano": false,
+          "isCura": false,
+          "quantidadeDadosDano": 0,
+          "quantidadeDadosCura": 0,
+          "tipoDados": "",
+          "tipoDadosCura": "",
+          "bonusArmadura": 0,
+          "bonusDano": 0,
+          "bonusCura": 0,
+          "efeito": "",
+          "duracao": "",
+          "custo": 0,
+          "resistencia": {
+            "teste": "",
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          },
+          "bonusPericia": {
+            "nome": "",
+            "bonus": 0
+          },
+          "bonusAtributo": {
+            "nome": "",
+            "bonus": 0
+          },
+          "persistente": false,
+          "alcance": 4,
+          "duracaoRodadas": 1
+        }
       }
     ],
     "imagem": "imagens/bestiario/eco-das-horas.webp"
@@ -304,12 +733,78 @@
       {
         "nome": "Punho de pedra",
         "custo": "",
-        "descricao": "ataque corpo a corpo, 3d8+4 de impacto."
+        "descricao": "ataque corpo a corpo, 3d8+4 de impacto.",
+        "detalhes": {
+          "nome": "Punho de pedra",
+          "descricao": "ataque corpo a corpo, 3d8+4 de impacto.",
+          "isDano": true,
+          "isCura": false,
+          "quantidadeDadosDano": 3,
+          "quantidadeDadosCura": 0,
+          "tipoDados": "d8",
+          "tipoDadosCura": "",
+          "bonusArmadura": 0,
+          "bonusDano": 4,
+          "bonusCura": 0,
+          "efeito": "",
+          "duracao": "",
+          "custo": 0,
+          "resistencia": {
+            "teste": "",
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          },
+          "bonusPericia": {
+            "nome": "Luta",
+            "bonus": 0
+          },
+          "bonusAtributo": {
+            "nome": "",
+            "bonus": 0
+          },
+          "persistente": false,
+          "alcance": 1,
+          "duracaoRodadas": 0
+        }
       },
       {
         "nome": "Areia imóvel",
         "custo": "",
-        "descricao": "desacelera inimigos próximos por uma rodada, com resistência."
+        "descricao": "desacelera inimigos próximos por uma rodada, com resistência.",
+        "detalhes": {
+          "nome": "Areia imóvel",
+          "descricao": "desacelera inimigos próximos por uma rodada, com resistência.",
+          "isDano": false,
+          "isCura": false,
+          "quantidadeDadosDano": 0,
+          "quantidadeDadosCura": 0,
+          "tipoDados": "",
+          "tipoDadosCura": "",
+          "bonusArmadura": 0,
+          "bonusDano": 0,
+          "bonusCura": 0,
+          "efeito": "",
+          "duracao": "",
+          "custo": 0,
+          "resistencia": {
+            "teste": "",
+            "atributo": "fisico",
+            "pericia": "vigor",
+            "dificuldade": 30
+          },
+          "bonusPericia": {
+            "nome": "",
+            "bonus": 0
+          },
+          "bonusAtributo": {
+            "nome": "",
+            "bonus": 0
+          },
+          "persistente": false,
+          "alcance": 4,
+          "duracaoRodadas": 1
+        }
       }
     ],
     "imagem": "imagens/bestiario/guardiao-da-ampulheta.webp"
@@ -339,7 +834,40 @@
       {
         "nome": "Pó envelhecido",
         "custo": "",
-        "descricao": "causa 2d6 de dano em área curta, com resistência."
+        "descricao": "causa 2d6 de dano em área curta, com resistência.",
+        "detalhes": {
+          "nome": "Pó envelhecido",
+          "descricao": "causa 2d6 de dano em área curta, com resistência.",
+          "isDano": true,
+          "isCura": false,
+          "quantidadeDadosDano": 2,
+          "quantidadeDadosCura": 0,
+          "tipoDados": "d6",
+          "tipoDadosCura": "",
+          "bonusArmadura": 0,
+          "bonusDano": 0,
+          "bonusCura": 0,
+          "efeito": "",
+          "duracao": "",
+          "custo": 0,
+          "resistencia": {
+            "teste": "",
+            "atributo": "fisico",
+            "pericia": "vigor",
+            "dificuldade": 20
+          },
+          "bonusPericia": {
+            "nome": "",
+            "bonus": 0
+          },
+          "bonusAtributo": {
+            "nome": "",
+            "bonus": 0
+          },
+          "persistente": false,
+          "alcance": 4,
+          "duracaoRodadas": 0
+        }
       },
       {
         "nome": "Voo errante",
@@ -374,7 +902,40 @@
       {
         "nome": "Palavra cortante",
         "custo": "",
-        "descricao": "ataque à distância, 1d8+2 de dano mental."
+        "descricao": "ataque à distância, 1d8+2 de dano mental.",
+        "detalhes": {
+          "nome": "Palavra cortante",
+          "descricao": "ataque à distância, 1d8+2 de dano mental.",
+          "isDano": true,
+          "isCura": false,
+          "quantidadeDadosDano": 1,
+          "quantidadeDadosCura": 0,
+          "tipoDados": "d8",
+          "tipoDadosCura": "",
+          "bonusArmadura": 0,
+          "bonusDano": 2,
+          "bonusCura": 0,
+          "efeito": "",
+          "duracao": "",
+          "custo": 0,
+          "resistencia": {
+            "teste": "",
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          },
+          "bonusPericia": {
+            "nome": "Bruxaria",
+            "bonus": 0
+          },
+          "bonusAtributo": {
+            "nome": "",
+            "bonus": 0
+          },
+          "persistente": false,
+          "alcance": 8,
+          "duracaoRodadas": 0
+        }
       },
       {
         "nome": "Registro",
@@ -409,12 +970,78 @@
       {
         "nome": "Livro de ecos",
         "custo": "",
-        "descricao": "ataque à distância, 2d8+3 de dano mental."
+        "descricao": "ataque à distância, 2d8+3 de dano mental.",
+        "detalhes": {
+          "nome": "Livro de ecos",
+          "descricao": "ataque à distância, 2d8+3 de dano mental.",
+          "isDano": true,
+          "isCura": false,
+          "quantidadeDadosDano": 2,
+          "quantidadeDadosCura": 0,
+          "tipoDados": "d8",
+          "tipoDadosCura": "",
+          "bonusArmadura": 0,
+          "bonusDano": 3,
+          "bonusCura": 0,
+          "efeito": "",
+          "duracao": "",
+          "custo": 0,
+          "resistencia": {
+            "teste": "",
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          },
+          "bonusPericia": {
+            "nome": "Bruxaria",
+            "bonus": 0
+          },
+          "bonusAtributo": {
+            "nome": "",
+            "bonus": 0
+          },
+          "persistente": false,
+          "alcance": 8,
+          "duracaoRodadas": 0
+        }
       },
       {
         "nome": "Pergunta impossível",
         "custo": "",
-        "descricao": "deixa um alvo hesitante por uma rodada, com resistência."
+        "descricao": "deixa um alvo hesitante por uma rodada, com resistência.",
+        "detalhes": {
+          "nome": "Pergunta impossível",
+          "descricao": "deixa um alvo hesitante por uma rodada, com resistência.",
+          "isDano": false,
+          "isCura": false,
+          "quantidadeDadosDano": 0,
+          "quantidadeDadosCura": 0,
+          "tipoDados": "",
+          "tipoDadosCura": "",
+          "bonusArmadura": 0,
+          "bonusDano": 0,
+          "bonusCura": 0,
+          "efeito": "",
+          "duracao": "",
+          "custo": 0,
+          "resistencia": {
+            "teste": "",
+            "atributo": "fisico",
+            "pericia": "vigor",
+            "dificuldade": 25
+          },
+          "bonusPericia": {
+            "nome": "",
+            "bonus": 0
+          },
+          "bonusAtributo": {
+            "nome": "",
+            "bonus": 0
+          },
+          "persistente": false,
+          "alcance": 4,
+          "duracaoRodadas": 1
+        }
       }
     ],
     "imagem": "imagens/bestiario/bibliotecario-do-vazio.webp"
@@ -444,7 +1071,40 @@
       {
         "nome": "Voz intrusa",
         "custo": "",
-        "descricao": "ataque à distância, 2d6 de dano mental."
+        "descricao": "ataque à distância, 2d6 de dano mental.",
+        "detalhes": {
+          "nome": "Voz intrusa",
+          "descricao": "ataque à distância, 2d6 de dano mental.",
+          "isDano": true,
+          "isCura": false,
+          "quantidadeDadosDano": 2,
+          "quantidadeDadosCura": 0,
+          "tipoDados": "d6",
+          "tipoDadosCura": "",
+          "bonusArmadura": 0,
+          "bonusDano": 0,
+          "bonusCura": 0,
+          "efeito": "",
+          "duracao": "",
+          "custo": 0,
+          "resistencia": {
+            "teste": "",
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          },
+          "bonusPericia": {
+            "nome": "Bruxaria",
+            "bonus": 0
+          },
+          "bonusAtributo": {
+            "nome": "",
+            "bonus": 0
+          },
+          "persistente": false,
+          "alcance": 8,
+          "duracaoRodadas": 0
+        }
       },
       {
         "nome": "Falsa pista",
@@ -479,12 +1139,78 @@
       {
         "nome": "Linha de ruptura",
         "custo": "",
-        "descricao": "ataque à distância, 3d6+4 de dano."
+        "descricao": "ataque à distância, 3d6+4 de dano.",
+        "detalhes": {
+          "nome": "Linha de ruptura",
+          "descricao": "ataque à distância, 3d6+4 de dano.",
+          "isDano": true,
+          "isCura": false,
+          "quantidadeDadosDano": 3,
+          "quantidadeDadosCura": 0,
+          "tipoDados": "d6",
+          "tipoDadosCura": "",
+          "bonusArmadura": 0,
+          "bonusDano": 4,
+          "bonusCura": 0,
+          "efeito": "",
+          "duracao": "",
+          "custo": 0,
+          "resistencia": {
+            "teste": "",
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          },
+          "bonusPericia": {
+            "nome": "Pontaria",
+            "bonus": 0
+          },
+          "bonusAtributo": {
+            "nome": "",
+            "bonus": 0
+          },
+          "persistente": false,
+          "alcance": 8,
+          "duracaoRodadas": 0
+        }
       },
       {
         "nome": "Mapa impossível",
         "custo": "",
-        "descricao": "desloca a si ou um alvo próximo, com resistência para o alvo."
+        "descricao": "desloca a si ou um alvo próximo, com resistência para o alvo.",
+        "detalhes": {
+          "nome": "Mapa impossível",
+          "descricao": "desloca a si ou um alvo próximo, com resistência para o alvo.",
+          "isDano": false,
+          "isCura": false,
+          "quantidadeDadosDano": 0,
+          "quantidadeDadosCura": 0,
+          "tipoDados": "",
+          "tipoDadosCura": "",
+          "bonusArmadura": 0,
+          "bonusDano": 0,
+          "bonusCura": 0,
+          "efeito": "",
+          "duracao": "",
+          "custo": 0,
+          "resistencia": {
+            "teste": "",
+            "atributo": "fisico",
+            "pericia": "vigor",
+            "dificuldade": 30
+          },
+          "bonusPericia": {
+            "nome": "",
+            "bonus": 0
+          },
+          "bonusAtributo": {
+            "nome": "",
+            "bonus": 0
+          },
+          "persistente": false,
+          "alcance": 4,
+          "duracaoRodadas": 0
+        }
       }
     ],
     "imagem": "imagens/bestiario/cartografo-cego.webp"
@@ -514,7 +1240,40 @@
       {
         "nome": "Estilhaços",
         "custo": "",
-        "descricao": "ataque à distância, 1d6+2 de corte."
+        "descricao": "ataque à distância, 1d6+2 de corte.",
+        "detalhes": {
+          "nome": "Estilhaços",
+          "descricao": "ataque à distância, 1d6+2 de corte.",
+          "isDano": true,
+          "isCura": false,
+          "quantidadeDadosDano": 1,
+          "quantidadeDadosCura": 0,
+          "tipoDados": "d6",
+          "tipoDadosCura": "",
+          "bonusArmadura": 0,
+          "bonusDano": 2,
+          "bonusCura": 0,
+          "efeito": "",
+          "duracao": "",
+          "custo": 0,
+          "resistencia": {
+            "teste": "",
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          },
+          "bonusPericia": {
+            "nome": "Pontaria",
+            "bonus": 0
+          },
+          "bonusAtributo": {
+            "nome": "",
+            "bonus": 0
+          },
+          "persistente": false,
+          "alcance": 8,
+          "duracaoRodadas": 0
+        }
       },
       {
         "nome": "Reflexo",
@@ -549,12 +1308,78 @@
       {
         "nome": "Descarga",
         "custo": "",
-        "descricao": "ataque corpo a corpo, 1d8+2 de eletricidade."
+        "descricao": "ataque corpo a corpo, 1d8+2 de eletricidade.",
+        "detalhes": {
+          "nome": "Descarga",
+          "descricao": "ataque corpo a corpo, 1d8+2 de eletricidade.",
+          "isDano": true,
+          "isCura": false,
+          "quantidadeDadosDano": 1,
+          "quantidadeDadosCura": 0,
+          "tipoDados": "d8",
+          "tipoDadosCura": "",
+          "bonusArmadura": 0,
+          "bonusDano": 2,
+          "bonusCura": 0,
+          "efeito": "",
+          "duracao": "",
+          "custo": 0,
+          "resistencia": {
+            "teste": "",
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          },
+          "bonusPericia": {
+            "nome": "Luta",
+            "bonus": 0
+          },
+          "bonusAtributo": {
+            "nome": "",
+            "bonus": 0
+          },
+          "persistente": false,
+          "alcance": 1,
+          "duracaoRodadas": 0
+        }
       },
       {
         "nome": "Curto",
         "custo": "",
-        "descricao": "apaga um aparelho próximo até o fim da rodada."
+        "descricao": "apaga um aparelho próximo até o fim da rodada.",
+        "detalhes": {
+          "nome": "Curto",
+          "descricao": "apaga um aparelho próximo até o fim da rodada.",
+          "isDano": false,
+          "isCura": false,
+          "quantidadeDadosDano": 0,
+          "quantidadeDadosCura": 0,
+          "tipoDados": "",
+          "tipoDadosCura": "",
+          "bonusArmadura": 0,
+          "bonusDano": 0,
+          "bonusCura": 0,
+          "efeito": "",
+          "duracao": "",
+          "custo": 0,
+          "resistencia": {
+            "teste": "",
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          },
+          "bonusPericia": {
+            "nome": "",
+            "bonus": 0
+          },
+          "bonusAtributo": {
+            "nome": "",
+            "bonus": 0
+          },
+          "persistente": false,
+          "alcance": 4,
+          "duracaoRodadas": 1
+        }
       }
     ],
     "imagem": "imagens/bestiario/enguia-de-antena.webp"
@@ -584,7 +1409,40 @@
       {
         "nome": "Chicote elétrico",
         "custo": "",
-        "descricao": "ataque à distância, 2d6+2 de eletricidade."
+        "descricao": "ataque à distância, 2d6+2 de eletricidade.",
+        "detalhes": {
+          "nome": "Chicote elétrico",
+          "descricao": "ataque à distância, 2d6+2 de eletricidade.",
+          "isDano": true,
+          "isCura": false,
+          "quantidadeDadosDano": 2,
+          "quantidadeDadosCura": 0,
+          "tipoDados": "d6",
+          "tipoDadosCura": "",
+          "bonusArmadura": 0,
+          "bonusDano": 2,
+          "bonusCura": 0,
+          "efeito": "",
+          "duracao": "",
+          "custo": 0,
+          "resistencia": {
+            "teste": "",
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          },
+          "bonusPericia": {
+            "nome": "Pontaria",
+            "bonus": 0
+          },
+          "bonusAtributo": {
+            "nome": "",
+            "bonus": 0
+          },
+          "persistente": false,
+          "alcance": 8,
+          "duracaoRodadas": 0
+        }
       },
       {
         "nome": "Salto errático",
@@ -619,12 +1477,78 @@
       {
         "nome": "Onda sonora",
         "custo": "",
-        "descricao": "causa 2d8 de dano em área curta, com resistência."
+        "descricao": "causa 2d8 de dano em área curta, com resistência.",
+        "detalhes": {
+          "nome": "Onda sonora",
+          "descricao": "causa 2d8 de dano em área curta, com resistência.",
+          "isDano": true,
+          "isCura": false,
+          "quantidadeDadosDano": 2,
+          "quantidadeDadosCura": 0,
+          "tipoDados": "d8",
+          "tipoDadosCura": "",
+          "bonusArmadura": 0,
+          "bonusDano": 0,
+          "bonusCura": 0,
+          "efeito": "",
+          "duracao": "",
+          "custo": 0,
+          "resistencia": {
+            "teste": "",
+            "atributo": "fisico",
+            "pericia": "vigor",
+            "dificuldade": 25
+          },
+          "bonusPericia": {
+            "nome": "",
+            "bonus": 0
+          },
+          "bonusAtributo": {
+            "nome": "",
+            "bonus": 0
+          },
+          "persistente": false,
+          "alcance": 4,
+          "duracaoRodadas": 0
+        }
       },
       {
         "nome": "Interferência",
         "custo": "",
-        "descricao": "atrapalha comunicação eletrônica durante uma rodada."
+        "descricao": "atrapalha comunicação eletrônica durante uma rodada.",
+        "detalhes": {
+          "nome": "Interferência",
+          "descricao": "atrapalha comunicação eletrônica durante uma rodada.",
+          "isDano": false,
+          "isCura": false,
+          "quantidadeDadosDano": 0,
+          "quantidadeDadosCura": 0,
+          "tipoDados": "",
+          "tipoDadosCura": "",
+          "bonusArmadura": 0,
+          "bonusDano": 0,
+          "bonusCura": 0,
+          "efeito": "",
+          "duracao": "",
+          "custo": 0,
+          "resistencia": {
+            "teste": "",
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          },
+          "bonusPericia": {
+            "nome": "",
+            "bonus": 0
+          },
+          "bonusAtributo": {
+            "nome": "",
+            "bonus": 0
+          },
+          "persistente": false,
+          "alcance": 4,
+          "duracaoRodadas": 1
+        }
       }
     ],
     "imagem": "imagens/bestiario/coro-das-frequencias.webp"
@@ -654,12 +1578,78 @@
       {
         "nome": "Arco elétrico",
         "custo": "",
-        "descricao": "ataque à distância, 3d8 de eletricidade."
+        "descricao": "ataque à distância, 3d8 de eletricidade.",
+        "detalhes": {
+          "nome": "Arco elétrico",
+          "descricao": "ataque à distância, 3d8 de eletricidade.",
+          "isDano": true,
+          "isCura": false,
+          "quantidadeDadosDano": 3,
+          "quantidadeDadosCura": 0,
+          "tipoDados": "d8",
+          "tipoDadosCura": "",
+          "bonusArmadura": 0,
+          "bonusDano": 0,
+          "bonusCura": 0,
+          "efeito": "",
+          "duracao": "",
+          "custo": 0,
+          "resistencia": {
+            "teste": "",
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          },
+          "bonusPericia": {
+            "nome": "Pontaria",
+            "bonus": 0
+          },
+          "bonusAtributo": {
+            "nome": "",
+            "bonus": 0
+          },
+          "persistente": false,
+          "alcance": 8,
+          "duracaoRodadas": 0
+        }
       },
       {
         "nome": "Sobrecarga",
         "custo": "",
-        "descricao": "atinge inimigos próximos por 2d6, com resistência."
+        "descricao": "atinge inimigos próximos por 2d6, com resistência.",
+        "detalhes": {
+          "nome": "Sobrecarga",
+          "descricao": "atinge inimigos próximos por 2d6, com resistência.",
+          "isDano": true,
+          "isCura": false,
+          "quantidadeDadosDano": 2,
+          "quantidadeDadosCura": 0,
+          "tipoDados": "d6",
+          "tipoDadosCura": "",
+          "bonusArmadura": 0,
+          "bonusDano": 0,
+          "bonusCura": 0,
+          "efeito": "",
+          "duracao": "",
+          "custo": 0,
+          "resistencia": {
+            "teste": "",
+            "atributo": "fisico",
+            "pericia": "vigor",
+            "dificuldade": 30
+          },
+          "bonusPericia": {
+            "nome": "",
+            "bonus": 0
+          },
+          "bonusAtributo": {
+            "nome": "",
+            "bonus": 0
+          },
+          "persistente": false,
+          "alcance": 4,
+          "duracaoRodadas": 0
+        }
       }
     ],
     "imagem": "imagens/bestiario/motor-da-tempestade.webp"
@@ -689,7 +1679,40 @@
       {
         "nome": "Corte prismático",
         "custo": "",
-        "descricao": "ataque corpo a corpo, 2d6+2 de corte."
+        "descricao": "ataque corpo a corpo, 2d6+2 de corte.",
+        "detalhes": {
+          "nome": "Corte prismático",
+          "descricao": "ataque corpo a corpo, 2d6+2 de corte.",
+          "isDano": true,
+          "isCura": false,
+          "quantidadeDadosDano": 2,
+          "quantidadeDadosCura": 0,
+          "tipoDados": "d6",
+          "tipoDadosCura": "",
+          "bonusArmadura": 0,
+          "bonusDano": 2,
+          "bonusCura": 0,
+          "efeito": "",
+          "duracao": "",
+          "custo": 0,
+          "resistencia": {
+            "teste": "",
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          },
+          "bonusPericia": {
+            "nome": "Luta",
+            "bonus": 0
+          },
+          "bonusAtributo": {
+            "nome": "",
+            "bonus": 0
+          },
+          "persistente": false,
+          "alcance": 1,
+          "duracaoRodadas": 0
+        }
       },
       {
         "nome": "Reflexos",
@@ -724,7 +1747,40 @@
       {
         "nome": "Canhão curto",
         "custo": "",
-        "descricao": "alcance 8, dano 1d6 cinético."
+        "descricao": "alcance 8, dano 1d6 cinético.",
+        "detalhes": {
+          "nome": "Canhão curto",
+          "descricao": "alcance 8, dano 1d6 cinético.",
+          "isDano": true,
+          "isCura": false,
+          "quantidadeDadosDano": 1,
+          "quantidadeDadosCura": 0,
+          "tipoDados": "d6",
+          "tipoDadosCura": "",
+          "bonusArmadura": 0,
+          "bonusDano": 0,
+          "bonusCura": 0,
+          "efeito": "",
+          "duracao": "",
+          "custo": 0,
+          "resistencia": {
+            "teste": "",
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          },
+          "bonusPericia": {
+            "nome": "",
+            "bonus": 0
+          },
+          "bonusAtributo": {
+            "nome": "",
+            "bonus": 0
+          },
+          "persistente": false,
+          "alcance": 8,
+          "duracaoRodadas": 0
+        }
       },
       {
         "nome": "Cobertura móvel",
@@ -759,7 +1815,40 @@
       {
         "nome": "Carabina",
         "custo": "",
-        "descricao": "alcance 10, dano 1d6 cinético."
+        "descricao": "alcance 10, dano 1d6 cinético.",
+        "detalhes": {
+          "nome": "Carabina",
+          "descricao": "alcance 10, dano 1d6 cinético.",
+          "isDano": true,
+          "isCura": false,
+          "quantidadeDadosDano": 1,
+          "quantidadeDadosCura": 0,
+          "tipoDados": "d6",
+          "tipoDadosCura": "",
+          "bonusArmadura": 0,
+          "bonusDano": 0,
+          "bonusCura": 0,
+          "efeito": "",
+          "duracao": "",
+          "custo": 0,
+          "resistencia": {
+            "teste": "",
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          },
+          "bonusPericia": {
+            "nome": "",
+            "bonus": 0
+          },
+          "bonusAtributo": {
+            "nome": "",
+            "bonus": 0
+          },
+          "persistente": false,
+          "alcance": 10,
+          "duracaoRodadas": 0
+        }
       },
       {
         "nome": "Avanço veloz",
@@ -794,12 +1883,78 @@
       {
         "nome": "Canhão de defesa",
         "custo": "",
-        "descricao": "alcance 8, dano 1d6+2 cinético."
+        "descricao": "alcance 8, dano 1d6+2 cinético.",
+        "detalhes": {
+          "nome": "Canhão de defesa",
+          "descricao": "alcance 8, dano 1d6+2 cinético.",
+          "isDano": true,
+          "isCura": false,
+          "quantidadeDadosDano": 1,
+          "quantidadeDadosCura": 0,
+          "tipoDados": "d6",
+          "tipoDadosCura": "",
+          "bonusArmadura": 0,
+          "bonusDano": 2,
+          "bonusCura": 0,
+          "efeito": "",
+          "duracao": "",
+          "custo": 0,
+          "resistencia": {
+            "teste": "",
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          },
+          "bonusPericia": {
+            "nome": "",
+            "bonus": 0
+          },
+          "bonusAtributo": {
+            "nome": "",
+            "bonus": 0
+          },
+          "persistente": false,
+          "alcance": 8,
+          "duracaoRodadas": 0
+        }
       },
       {
         "nome": "Escudo de comboio",
         "custo": "",
-        "descricao": "protege um aliado adjacente até seu próximo turno."
+        "descricao": "protege um aliado adjacente até seu próximo turno.",
+        "detalhes": {
+          "nome": "Escudo de comboio",
+          "descricao": "protege um aliado adjacente até seu próximo turno.",
+          "isDano": false,
+          "isCura": false,
+          "quantidadeDadosDano": 0,
+          "quantidadeDadosCura": 0,
+          "tipoDados": "",
+          "tipoDadosCura": "",
+          "bonusArmadura": 0,
+          "bonusDano": 0,
+          "bonusCura": 0,
+          "efeito": "",
+          "duracao": "",
+          "custo": 0,
+          "resistencia": {
+            "teste": "",
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          },
+          "bonusPericia": {
+            "nome": "",
+            "bonus": 0
+          },
+          "bonusAtributo": {
+            "nome": "",
+            "bonus": 0
+          },
+          "persistente": false,
+          "alcance": 1,
+          "duracaoRodadas": 1
+        }
       }
     ],
     "imagem": "imagens/bestiario/muralha-de-po.webp"
@@ -829,12 +1984,78 @@
       {
         "nome": "Pulso",
         "custo": "",
-        "descricao": "alcance 8, dano 1d6 de energia."
+        "descricao": "alcance 8, dano 1d6 de energia.",
+        "detalhes": {
+          "nome": "Pulso",
+          "descricao": "alcance 8, dano 1d6 de energia.",
+          "isDano": true,
+          "isCura": false,
+          "quantidadeDadosDano": 1,
+          "quantidadeDadosCura": 0,
+          "tipoDados": "d6",
+          "tipoDadosCura": "",
+          "bonusArmadura": 0,
+          "bonusDano": 0,
+          "bonusCura": 0,
+          "efeito": "",
+          "duracao": "",
+          "custo": 0,
+          "resistencia": {
+            "teste": "",
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          },
+          "bonusPericia": {
+            "nome": "",
+            "bonus": 0
+          },
+          "bonusAtributo": {
+            "nome": "",
+            "bonus": 0
+          },
+          "persistente": false,
+          "alcance": 8,
+          "duracaoRodadas": 0
+        }
       },
       {
         "nome": "Sinal falso",
         "custo": "",
-        "descricao": "impõe dificuldade ao próximo ataque de um alvo nos sensores, com salvamento."
+        "descricao": "impõe dificuldade ao próximo ataque de um alvo nos sensores, com salvamento.",
+        "detalhes": {
+          "nome": "Sinal falso",
+          "descricao": "impõe dificuldade ao próximo ataque de um alvo nos sensores, com salvamento.",
+          "isDano": false,
+          "isCura": false,
+          "quantidadeDadosDano": 0,
+          "quantidadeDadosCura": 0,
+          "tipoDados": "",
+          "tipoDadosCura": "",
+          "bonusArmadura": 0,
+          "bonusDano": 0,
+          "bonusCura": 0,
+          "efeito": "",
+          "duracao": "",
+          "custo": 0,
+          "resistencia": {
+            "teste": "",
+            "atributo": "fisico",
+            "pericia": "vigor",
+            "dificuldade": 14
+          },
+          "bonusPericia": {
+            "nome": "",
+            "bonus": 0
+          },
+          "bonusAtributo": {
+            "nome": "",
+            "bonus": 0
+          },
+          "persistente": false,
+          "alcance": 4,
+          "duracaoRodadas": 0
+        }
       }
     ],
     "imagem": "imagens/bestiario/fio-fantasma.webp"
@@ -864,7 +2085,40 @@
       {
         "nome": "Broca",
         "custo": "",
-        "descricao": "ameaça 1, dano 1d6+3 cinético."
+        "descricao": "ameaça 1, dano 1d6+3 cinético.",
+        "detalhes": {
+          "nome": "Broca",
+          "descricao": "ameaça 1, dano 1d6+3 cinético.",
+          "isDano": true,
+          "isCura": false,
+          "quantidadeDadosDano": 1,
+          "quantidadeDadosCura": 0,
+          "tipoDados": "d6",
+          "tipoDadosCura": "",
+          "bonusArmadura": 0,
+          "bonusDano": 3,
+          "bonusCura": 0,
+          "efeito": "",
+          "duracao": "",
+          "custo": 0,
+          "resistencia": {
+            "teste": "",
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          },
+          "bonusPericia": {
+            "nome": "",
+            "bonus": 0
+          },
+          "bonusAtributo": {
+            "nome": "",
+            "bonus": 0
+          },
+          "persistente": false,
+          "alcance": 1,
+          "duracaoRodadas": 0
+        }
       },
       {
         "nome": "Perfuração",
@@ -899,7 +2153,40 @@
       {
         "nome": "Lâmina de abordagem",
         "custo": "",
-        "descricao": "ameaça 1, dano 1d6+2 cinético."
+        "descricao": "ameaça 1, dano 1d6+2 cinético.",
+        "detalhes": {
+          "nome": "Lâmina de abordagem",
+          "descricao": "ameaça 1, dano 1d6+2 cinético.",
+          "isDano": true,
+          "isCura": false,
+          "quantidadeDadosDano": 1,
+          "quantidadeDadosCura": 0,
+          "tipoDados": "d6",
+          "tipoDadosCura": "",
+          "bonusArmadura": 0,
+          "bonusDano": 2,
+          "bonusCura": 0,
+          "efeito": "",
+          "duracao": "",
+          "custo": 0,
+          "resistencia": {
+            "teste": "",
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          },
+          "bonusPericia": {
+            "nome": "",
+            "bonus": 0
+          },
+          "bonusAtributo": {
+            "nome": "",
+            "bonus": 0
+          },
+          "persistente": false,
+          "alcance": 1,
+          "duracaoRodadas": 0
+        }
       },
       {
         "nome": "Propulsores",
@@ -934,7 +2221,40 @@
       {
         "nome": "Pistola de serviço",
         "custo": "",
-        "descricao": "alcance 8, dano 1d6 cinético."
+        "descricao": "alcance 8, dano 1d6 cinético.",
+        "detalhes": {
+          "nome": "Pistola de serviço",
+          "descricao": "alcance 8, dano 1d6 cinético.",
+          "isDano": true,
+          "isCura": false,
+          "quantidadeDadosDano": 1,
+          "quantidadeDadosCura": 0,
+          "tipoDados": "d6",
+          "tipoDadosCura": "",
+          "bonusArmadura": 0,
+          "bonusDano": 0,
+          "bonusCura": 0,
+          "efeito": "",
+          "duracao": "",
+          "custo": 0,
+          "resistencia": {
+            "teste": "",
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          },
+          "bonusPericia": {
+            "nome": "",
+            "bonus": 0
+          },
+          "bonusAtributo": {
+            "nome": "",
+            "bonus": 0
+          },
+          "persistente": false,
+          "alcance": 8,
+          "duracaoRodadas": 0
+        }
       },
       {
         "nome": "Marcação",
@@ -969,7 +2289,40 @@
       {
         "nome": "Canhão linear",
         "custo": "",
-        "descricao": "alcance 15, dano 2d6 cinético."
+        "descricao": "alcance 15, dano 2d6 cinético.",
+        "detalhes": {
+          "nome": "Canhão linear",
+          "descricao": "alcance 15, dano 2d6 cinético.",
+          "isDano": true,
+          "isCura": false,
+          "quantidadeDadosDano": 2,
+          "quantidadeDadosCura": 0,
+          "tipoDados": "d6",
+          "tipoDadosCura": "",
+          "bonusArmadura": 0,
+          "bonusDano": 0,
+          "bonusCura": 0,
+          "efeito": "",
+          "duracao": "",
+          "custo": 0,
+          "resistencia": {
+            "teste": "",
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          },
+          "bonusPericia": {
+            "nome": "",
+            "bonus": 0
+          },
+          "bonusAtributo": {
+            "nome": "",
+            "bonus": 0
+          },
+          "persistente": false,
+          "alcance": 15,
+          "duracaoRodadas": 0
+        }
       },
       {
         "nome": "Preparação",
@@ -1004,7 +2357,40 @@
       {
         "nome": "Drones reparadores",
         "custo": "",
-        "descricao": "restaura 1d6 PV de um aliado próximo uma vez por cena."
+        "descricao": "restaura 1d6 PV de um aliado próximo uma vez por cena.",
+        "detalhes": {
+          "nome": "Drones reparadores",
+          "descricao": "restaura 1d6 PV de um aliado próximo uma vez por cena.",
+          "isDano": false,
+          "isCura": true,
+          "quantidadeDadosDano": 0,
+          "quantidadeDadosCura": 1,
+          "tipoDados": "",
+          "tipoDadosCura": "d6",
+          "bonusArmadura": 0,
+          "bonusDano": 0,
+          "bonusCura": 0,
+          "efeito": "",
+          "duracao": "",
+          "custo": 0,
+          "resistencia": {
+            "teste": "",
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          },
+          "bonusPericia": {
+            "nome": "",
+            "bonus": 0
+          },
+          "bonusAtributo": {
+            "nome": "",
+            "bonus": 0
+          },
+          "persistente": false,
+          "alcance": 1,
+          "duracaoRodadas": 0
+        }
       },
       {
         "nome": "Drones de distração",
@@ -1039,12 +2425,78 @@
       {
         "nome": "Minas",
         "custo": "",
-        "descricao": "coloca uma zona pequena que causa 1d6 de energia ao ser atravessada."
+        "descricao": "coloca uma zona pequena que causa 1d6 de energia ao ser atravessada.",
+        "detalhes": {
+          "nome": "Minas",
+          "descricao": "coloca uma zona pequena que causa 1d6 de energia ao ser atravessada.",
+          "isDano": true,
+          "isCura": false,
+          "quantidadeDadosDano": 1,
+          "quantidadeDadosCura": 0,
+          "tipoDados": "d6",
+          "tipoDadosCura": "",
+          "bonusArmadura": 0,
+          "bonusDano": 0,
+          "bonusCura": 0,
+          "efeito": "",
+          "duracao": "",
+          "custo": 0,
+          "resistencia": {
+            "teste": "",
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          },
+          "bonusPericia": {
+            "nome": "",
+            "bonus": 0
+          },
+          "bonusAtributo": {
+            "nome": "",
+            "bonus": 0
+          },
+          "persistente": false,
+          "alcance": 4,
+          "duracaoRodadas": 0
+        }
       },
       {
         "nome": "Submetralhadora",
         "custo": "",
-        "descricao": "alcance 8, dano 1d6 cinético."
+        "descricao": "alcance 8, dano 1d6 cinético.",
+        "detalhes": {
+          "nome": "Submetralhadora",
+          "descricao": "alcance 8, dano 1d6 cinético.",
+          "isDano": true,
+          "isCura": false,
+          "quantidadeDadosDano": 1,
+          "quantidadeDadosCura": 0,
+          "tipoDados": "d6",
+          "tipoDadosCura": "",
+          "bonusArmadura": 0,
+          "bonusDano": 0,
+          "bonusCura": 0,
+          "efeito": "",
+          "duracao": "",
+          "custo": 0,
+          "resistencia": {
+            "teste": "",
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          },
+          "bonusPericia": {
+            "nome": "",
+            "bonus": 0
+          },
+          "bonusAtributo": {
+            "nome": "",
+            "bonus": 0
+          },
+          "persistente": false,
+          "alcance": 8,
+          "duracaoRodadas": 0
+        }
       }
     ],
     "imagem": "imagens/bestiario/rastro-de-vidro.webp"
@@ -1074,7 +2526,40 @@
       {
         "nome": "Sabre térmico",
         "custo": "",
-        "descricao": "ameaça 1, dano 2d6 de energia."
+        "descricao": "ameaça 1, dano 2d6 de energia.",
+        "detalhes": {
+          "nome": "Sabre térmico",
+          "descricao": "ameaça 1, dano 2d6 de energia.",
+          "isDano": true,
+          "isCura": false,
+          "quantidadeDadosDano": 2,
+          "quantidadeDadosCura": 0,
+          "tipoDados": "d6",
+          "tipoDadosCura": "",
+          "bonusArmadura": 0,
+          "bonusDano": 0,
+          "bonusCura": 0,
+          "efeito": "",
+          "duracao": "",
+          "custo": 0,
+          "resistencia": {
+            "teste": "",
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          },
+          "bonusPericia": {
+            "nome": "",
+            "bonus": 0
+          },
+          "bonusAtributo": {
+            "nome": "",
+            "bonus": 0
+          },
+          "persistente": false,
+          "alcance": 1,
+          "duracaoRodadas": 0
+        }
       },
       {
         "nome": "Arranque",
@@ -1109,7 +2594,40 @@
       {
         "nome": "Morteiro",
         "custo": "",
-        "descricao": "alcance 12, explosão pequena, 2d6 explosivo; alvos podem resistir. A arma não dispara contra alvos adjacentes."
+        "descricao": "alcance 12, explosão pequena, 2d6 explosivo; alvos podem resistir. A arma não dispara contra alvos adjacentes.",
+        "detalhes": {
+          "nome": "Morteiro",
+          "descricao": "alcance 12, explosão pequena, 2d6 explosivo; alvos podem resistir. A arma não dispara contra alvos adjacentes.",
+          "isDano": true,
+          "isCura": false,
+          "quantidadeDadosDano": 2,
+          "quantidadeDadosCura": 0,
+          "tipoDados": "d6",
+          "tipoDadosCura": "",
+          "bonusArmadura": 0,
+          "bonusDano": 0,
+          "bonusCura": 0,
+          "efeito": "",
+          "duracao": "",
+          "custo": 0,
+          "resistencia": {
+            "teste": "",
+            "atributo": "fisico",
+            "pericia": "vigor",
+            "dificuldade": 18
+          },
+          "bonusPericia": {
+            "nome": "",
+            "bonus": 0
+          },
+          "bonusAtributo": {
+            "nome": "",
+            "bonus": 0
+          },
+          "persistente": false,
+          "alcance": 12,
+          "duracaoRodadas": 0
+        }
       }
     ],
     "imagem": "imagens/bestiario/fornalha-de-sal.webp"
@@ -1144,7 +2662,40 @@
       {
         "nome": "Maça hidráulica",
         "custo": "",
-        "descricao": "ameaça 1, dano 2d6 cinético."
+        "descricao": "ameaça 1, dano 2d6 cinético.",
+        "detalhes": {
+          "nome": "Maça hidráulica",
+          "descricao": "ameaça 1, dano 2d6 cinético.",
+          "isDano": true,
+          "isCura": false,
+          "quantidadeDadosDano": 2,
+          "quantidadeDadosCura": 0,
+          "tipoDados": "d6",
+          "tipoDadosCura": "",
+          "bonusArmadura": 0,
+          "bonusDano": 0,
+          "bonusCura": 0,
+          "efeito": "",
+          "duracao": "",
+          "custo": 0,
+          "resistencia": {
+            "teste": "",
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          },
+          "bonusPericia": {
+            "nome": "",
+            "bonus": 0
+          },
+          "bonusAtributo": {
+            "nome": "",
+            "bonus": 0
+          },
+          "persistente": false,
+          "alcance": 1,
+          "duracaoRodadas": 0
+        }
       }
     ],
     "imagem": "imagens/bestiario/veu-de-sucata.webp"
@@ -1179,7 +2730,40 @@
       {
         "nome": "Previsão",
         "custo": "",
-        "descricao": "reduz o deslocamento de um alvo por uma rodada, com salvamento."
+        "descricao": "reduz o deslocamento de um alvo por uma rodada, com salvamento.",
+        "detalhes": {
+          "nome": "Previsão",
+          "descricao": "reduz o deslocamento de um alvo por uma rodada, com salvamento.",
+          "isDano": false,
+          "isCura": false,
+          "quantidadeDadosDano": 0,
+          "quantidadeDadosCura": 0,
+          "tipoDados": "",
+          "tipoDadosCura": "",
+          "bonusArmadura": 0,
+          "bonusDano": 0,
+          "bonusCura": 0,
+          "efeito": "",
+          "duracao": "",
+          "custo": 0,
+          "resistencia": {
+            "teste": "",
+            "atributo": "fisico",
+            "pericia": "vigor",
+            "dificuldade": 18
+          },
+          "bonusPericia": {
+            "nome": "",
+            "bonus": 0
+          },
+          "bonusAtributo": {
+            "nome": "",
+            "bonus": 0
+          },
+          "persistente": false,
+          "alcance": 4,
+          "duracaoRodadas": 1
+        }
       }
     ],
     "imagem": "imagens/bestiario/oraculo-de-cobre.webp"
@@ -1209,7 +2793,40 @@
       {
         "nome": "Pinças",
         "custo": "",
-        "descricao": "ameaça 1, dano 2d6 cinético."
+        "descricao": "ameaça 1, dano 2d6 cinético.",
+        "detalhes": {
+          "nome": "Pinças",
+          "descricao": "ameaça 1, dano 2d6 cinético.",
+          "isDano": true,
+          "isCura": false,
+          "quantidadeDadosDano": 2,
+          "quantidadeDadosCura": 0,
+          "tipoDados": "d6",
+          "tipoDadosCura": "",
+          "bonusArmadura": 0,
+          "bonusDano": 0,
+          "bonusCura": 0,
+          "efeito": "",
+          "duracao": "",
+          "custo": 0,
+          "resistencia": {
+            "teste": "",
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          },
+          "bonusPericia": {
+            "nome": "",
+            "bonus": 0
+          },
+          "bonusAtributo": {
+            "nome": "",
+            "bonus": 0
+          },
+          "persistente": false,
+          "alcance": 1,
+          "duracaoRodadas": 0
+        }
       },
       {
         "nome": "Fixação",
@@ -1249,7 +2866,40 @@
       {
         "nome": "Canhão leve",
         "custo": "",
-        "descricao": "alcance 10, dano 1d6+2 cinético."
+        "descricao": "alcance 10, dano 1d6+2 cinético.",
+        "detalhes": {
+          "nome": "Canhão leve",
+          "descricao": "alcance 10, dano 1d6+2 cinético.",
+          "isDano": true,
+          "isCura": false,
+          "quantidadeDadosDano": 1,
+          "quantidadeDadosCura": 0,
+          "tipoDados": "d6",
+          "tipoDadosCura": "",
+          "bonusArmadura": 0,
+          "bonusDano": 2,
+          "bonusCura": 0,
+          "efeito": "",
+          "duracao": "",
+          "custo": 0,
+          "resistencia": {
+            "teste": "",
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          },
+          "bonusPericia": {
+            "nome": "",
+            "bonus": 0
+          },
+          "bonusAtributo": {
+            "nome": "",
+            "bonus": 0
+          },
+          "persistente": false,
+          "alcance": 10,
+          "duracaoRodadas": 0
+        }
       }
     ],
     "imagem": "imagens/bestiario/falcao-de-carga.webp"
@@ -1279,7 +2929,40 @@
       {
         "nome": "Pistolas de plasma",
         "custo": "",
-        "descricao": "alcance 8, dano 2d6 de energia."
+        "descricao": "alcance 8, dano 2d6 de energia.",
+        "detalhes": {
+          "nome": "Pistolas de plasma",
+          "descricao": "alcance 8, dano 2d6 de energia.",
+          "isDano": true,
+          "isCura": false,
+          "quantidadeDadosDano": 2,
+          "quantidadeDadosCura": 0,
+          "tipoDados": "d6",
+          "tipoDadosCura": "",
+          "bonusArmadura": 0,
+          "bonusDano": 0,
+          "bonusCura": 0,
+          "efeito": "",
+          "duracao": "",
+          "custo": 0,
+          "resistencia": {
+            "teste": "",
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          },
+          "bonusPericia": {
+            "nome": "",
+            "bonus": 0
+          },
+          "bonusAtributo": {
+            "nome": "",
+            "bonus": 0
+          },
+          "persistente": false,
+          "alcance": 8,
+          "duracaoRodadas": 0
+        }
       },
       {
         "nome": "Ocultação",
@@ -1314,12 +2997,78 @@
       {
         "nome": "Ruído",
         "custo": "",
-        "descricao": "um alvo nos sensores sofre dificuldade em sistemas até o próximo turno, com salvamento."
+        "descricao": "um alvo nos sensores sofre dificuldade em sistemas até o próximo turno, com salvamento.",
+        "detalhes": {
+          "nome": "Ruído",
+          "descricao": "um alvo nos sensores sofre dificuldade em sistemas até o próximo turno, com salvamento.",
+          "isDano": false,
+          "isCura": false,
+          "quantidadeDadosDano": 0,
+          "quantidadeDadosCura": 0,
+          "tipoDados": "",
+          "tipoDadosCura": "",
+          "bonusArmadura": 0,
+          "bonusDano": 0,
+          "bonusCura": 0,
+          "efeito": "",
+          "duracao": "",
+          "custo": 0,
+          "resistencia": {
+            "teste": "",
+            "atributo": "fisico",
+            "pericia": "vigor",
+            "dificuldade": 18
+          },
+          "bonusPericia": {
+            "nome": "",
+            "bonus": 0
+          },
+          "bonusAtributo": {
+            "nome": "",
+            "bonus": 0
+          },
+          "persistente": false,
+          "alcance": 4,
+          "duracaoRodadas": 1
+        }
       },
       {
         "nome": "Emissor",
         "custo": "",
-        "descricao": "alcance 10, dano 1d6 de energia."
+        "descricao": "alcance 10, dano 1d6 de energia.",
+        "detalhes": {
+          "nome": "Emissor",
+          "descricao": "alcance 10, dano 1d6 de energia.",
+          "isDano": true,
+          "isCura": false,
+          "quantidadeDadosDano": 1,
+          "quantidadeDadosCura": 0,
+          "tipoDados": "d6",
+          "tipoDadosCura": "",
+          "bonusArmadura": 0,
+          "bonusDano": 0,
+          "bonusCura": 0,
+          "efeito": "",
+          "duracao": "",
+          "custo": 0,
+          "resistencia": {
+            "teste": "",
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          },
+          "bonusPericia": {
+            "nome": "",
+            "bonus": 0
+          },
+          "bonusAtributo": {
+            "nome": "",
+            "bonus": 0
+          },
+          "persistente": false,
+          "alcance": 10,
+          "duracaoRodadas": 0
+        }
       }
     ],
     "imagem": "imagens/bestiario/no-de-interferencia.webp"
@@ -1349,12 +3098,78 @@
       {
         "nome": "Martelo sísmico",
         "custo": "",
-        "descricao": "ameaça 1, dano 2d6+3 cinético."
+        "descricao": "ameaça 1, dano 2d6+3 cinético.",
+        "detalhes": {
+          "nome": "Martelo sísmico",
+          "descricao": "ameaça 1, dano 2d6+3 cinético.",
+          "isDano": true,
+          "isCura": false,
+          "quantidadeDadosDano": 2,
+          "quantidadeDadosCura": 0,
+          "tipoDados": "d6",
+          "tipoDadosCura": "",
+          "bonusArmadura": 0,
+          "bonusDano": 3,
+          "bonusCura": 0,
+          "efeito": "",
+          "duracao": "",
+          "custo": 0,
+          "resistencia": {
+            "teste": "",
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          },
+          "bonusPericia": {
+            "nome": "",
+            "bonus": 0
+          },
+          "bonusAtributo": {
+            "nome": "",
+            "bonus": 0
+          },
+          "persistente": false,
+          "alcance": 1,
+          "duracaoRodadas": 0
+        }
       },
       {
         "nome": "Tremor",
         "custo": "",
-        "descricao": "inimigos adjacentes resistem ou são empurrados 1 espaço."
+        "descricao": "inimigos adjacentes resistem ou são empurrados 1 espaço.",
+        "detalhes": {
+          "nome": "Tremor",
+          "descricao": "inimigos adjacentes resistem ou são empurrados 1 espaço.",
+          "isDano": false,
+          "isCura": false,
+          "quantidadeDadosDano": 0,
+          "quantidadeDadosCura": 0,
+          "tipoDados": "",
+          "tipoDadosCura": "",
+          "bonusArmadura": 0,
+          "bonusDano": 0,
+          "bonusCura": 0,
+          "efeito": "",
+          "duracao": "",
+          "custo": 0,
+          "resistencia": {
+            "teste": "",
+            "atributo": "fisico",
+            "pericia": "vigor",
+            "dificuldade": 18
+          },
+          "bonusPericia": {
+            "nome": "",
+            "bonus": 0
+          },
+          "bonusAtributo": {
+            "nome": "",
+            "bonus": 0
+          },
+          "persistente": false,
+          "alcance": 1,
+          "duracaoRodadas": 0
+        }
       }
     ],
     "imagem": "imagens/bestiario/tita-da-pedreira.webp"
@@ -1384,7 +3199,40 @@
       {
         "nome": "Feixe",
         "custo": "",
-        "descricao": "alcance 15, dano 2d6 de energia."
+        "descricao": "alcance 15, dano 2d6 de energia.",
+        "detalhes": {
+          "nome": "Feixe",
+          "descricao": "alcance 15, dano 2d6 de energia.",
+          "isDano": true,
+          "isCura": false,
+          "quantidadeDadosDano": 2,
+          "quantidadeDadosCura": 0,
+          "tipoDados": "d6",
+          "tipoDadosCura": "",
+          "bonusArmadura": 0,
+          "bonusDano": 0,
+          "bonusCura": 0,
+          "efeito": "",
+          "duracao": "",
+          "custo": 0,
+          "resistencia": {
+            "teste": "",
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          },
+          "bonusPericia": {
+            "nome": "",
+            "bonus": 0
+          },
+          "bonusAtributo": {
+            "nome": "",
+            "bonus": 0
+          },
+          "persistente": false,
+          "alcance": 15,
+          "duracaoRodadas": 0
+        }
       },
       {
         "nome": "Mirar",

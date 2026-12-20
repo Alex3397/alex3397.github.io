@@ -270,7 +270,9 @@
         "custo": 4,
         "resistencia": {
           "teste": "",
-          "dificuldade": 0
+          "dificuldade": 0,
+          "atributo": "",
+          "pericia": ""
         },
         "descricao": "Usa um mofo que sussurra para fechar feridas e devolver o fôlego de um aliado próximo.",
         "isDano": false,
@@ -291,7 +293,9 @@
         "bonusAtributo": {
           "nome": "Mente",
           "bonus": 1
-        }
+        },
+        "alcance": 1,
+        "duracaoRodadas": 1
       }
     ],
     "armaduras": [

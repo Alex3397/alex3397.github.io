@@ -106,6 +106,20 @@ const simulacaoCombate = (() => {
     const acoes = [];
     (dados.habilidades || []).forEach((habilidade, indice) => {
       const texto = `${habilidade.descricao || ""}`;
+      const d = habilidade.detalhes;
+      if (d && (d.isDano !== undefined || d.isCura !== undefined)) {
+        // Habilidade estruturada: dano, cura, alcance, duração e resistência vêm dos campos, sem ler o texto.
+        const config = dependencias.equipamentos.dadosRolagem(d, "Ritual");
+        if (!config.temDano && !config.temCura) return;
+        const pericia = normalizar(d.bonusPericia?.nome) || periciaDaDescricao(texto, p);
+        acoes.push({ id: `habilidade:${indice}`, tipo: "Habilidade", nome: habilidade.nome, pericia: config.temDano ? pericia : "",
+          atributo: config.temDano ? (nomeAtributo(d.bonusAtributo?.nome) || (p.criatura ? "fisico" : "")) : "",
+          bonusTestePericia: inteiro(d.bonusPericia?.bonus), bonusTesteAtributo: inteiro(d.bonusAtributo?.bonus),
+          dano: config.dano, bonusDano: config.bonusDano, cura: config.cura, bonusCura: config.bonusCura,
+          ataque: config.temDano && /ataque/i.test(texto), descricao: texto, alcanceTexto: d.alcance ?? "",
+          duracao: inteiro(d.duracaoRodadas), resistencia: resistenciaDe(d.resistencia) });
+        return;
+      }
       const dano = /(\d+)d(\d+)(?:\s*\+\s*(\d+))?/i.exec(texto);
       const cura = /(?:recupera|restaura)\s+(?:(\d+)d(\d+)|(\d+))\s*(?:\+\s*(\d+)\s*)?PV/i.exec(texto);
       if (cura) {

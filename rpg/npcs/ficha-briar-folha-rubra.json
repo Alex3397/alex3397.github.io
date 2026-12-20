@@ -214,16 +214,7 @@
   ],
   "equipamentos": {
     "armas": [],
-    "rituais": [
-      {
-        "nome": "Ritual 1",
-        "bonus": "12",
-        "efeito": "",
-        "dano": "1d20 + 1d20 + 1d14 + 1d14 + 1d14 + 1d8 + 1d8 + 1d8",
-        "rodadas": "",
-        "resistencia": ""
-      }
-    ],
+    "rituais": [],
     "armaduras": [
       {
         "nome": "Armaruda 1",

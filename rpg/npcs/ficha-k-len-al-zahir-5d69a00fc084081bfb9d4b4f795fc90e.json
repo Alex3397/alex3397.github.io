@@ -272,7 +272,9 @@
         "custo": 5,
         "resistencia": {
           "teste": "Vigor",
-          "dificuldade": 25
+          "dificuldade": 25,
+          "atributo": "mente",
+          "pericia": "vigor"
         },
         "descricao": "Você toca o solo ou projeta uma runa incandescente de suas tatuagens na direção de um inimigo. Correntes feitas de fumaça densa e brasas ardentes emergem do chão, enrolando-se nos membros do alvo para prender seus movimentos e queimar sua pele caso ele tente escapar.",
         "isDano": true,
@@ -293,7 +295,9 @@
         "bonusAtributo": {
           "nome": "Mente",
           "bonus": 4
-        }
+        },
+        "alcance": 4,
+        "duracaoRodadas": 0
       }
     ],
     "armaduras": [

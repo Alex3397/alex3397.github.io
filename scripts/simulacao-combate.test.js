@@ -75,3 +75,16 @@ test("armas e habilidades expõem duração, resistência separada em atributo e
   const teste = simulacao.resistir(ficha, { atributo: "fisico", pericia: "luta", dificuldade: 1 }, sempre(0.5));
   assert.equal(teste.sucesso, teste.total >= 1);
 });
+
+test("habilidade de criatura com detalhes usa alcance, duração e resistência estruturados", () => {
+  const criatura = { tipo: "criatura", dados: { nome: "Vigia", nivel: 5, atributos: { fisico: 4, mente: 2, emocao: 2 }, pericias: { luta: 4 },
+    habilidades: [{ nome: "Sopro", custo: "", descricao: "causa 3d6 de dano em área curta, com resistência.",
+      detalhes: { isDano: true, isCura: false, quantidadeDadosDano: 3, tipoDados: "d6", bonusDano: 2, alcance: 6, duracaoRodadas: 2,
+        resistencia: { atributo: "fisico", pericia: "vigor", dificuldade: 15 } } }] } };
+  const acao = simulacao.listarAcoes(criatura).find((a) => a.nome === "Sopro");
+  assert.equal(acao.dano, "3d6");
+  assert.equal(acao.bonusDano, 2);
+  assert.equal(acao.alcanceTexto, 6);
+  assert.equal(acao.duracao, 2);
+  assert.equal(acao.resistencia.dificuldade, 15);
+});
