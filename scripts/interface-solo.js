@@ -387,7 +387,7 @@
       if (confirm("Apagar a aventura atual? Exporte antes se quiser guardá-la.")) atualizar(solo.novoEstado());
     });
     carregarTabelas();
-    carregarFichas();
+    Promise.resolve(typeof progressaoClasses !== "undefined" ? progressaoClasses.carregar() : null).catch(() => {}).then(carregarFichas);
   }
 
   iniciar();

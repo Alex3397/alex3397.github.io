@@ -80,3 +80,13 @@ test("peso, volume e armadura reduzem os dados do teste e armadura leve soma bô
   assert.ok(equipamentoSolo.carga(pesada).passosArmadura >= 1);
   assert.equal(equipamentoSolo.ajustar({ tipo: "Criatura", dados: {} }, acao).acao, acao);
 });
+
+test("bônus de armadura de habilidade persistente acompanha a progressão de classe e nível", () => {
+  const classes = require("./progressao-classes.js");
+  const dados = ler("personagens", "ficha-brock");
+  const poder = equipamentoSolo.persistentes(dados).find((p) => p.bonusArmadura > 0);
+  const detalhes = [...(dados.equipamentos.rituais || []), ...(dados.habilidades || []).map((h) => h.detalhes).filter(Boolean)].find((d) => d.nome === poder.nome);
+  const id = dados.identificacao;
+  const esperado = classes.habilidade(poder.nome, id.classe, id.subclasse, Number(id.nivel) || 1, { ...detalhes }).bonusArmadura;
+  assert.equal(poder.bonusArmadura, Math.max(0, Math.trunc(Number(esperado))));
+});

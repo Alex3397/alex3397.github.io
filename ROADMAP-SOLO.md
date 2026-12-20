@@ -55,7 +55,7 @@ Meta: uma sessão completa, do início ao fim, sem papel nem ferramentas externa
 - [x] Ataques, armas, rituais e habilidades da ficha usáveis na página, com custo em PD, dano e cura.
 - [x] Armaduras, defesa (RD), mochila, colete e bolsos: dano reduzido pela armadura, habilidades persistentes ativas e uso de itens.
 - [x] Penalidades de peso, volume e armadura pesada, e bônus de armadura leve, aplicados nos testes e ações do solo.
-- [ ] Bônus de armadura das habilidades com a progressão de classe.
+- [x] Bônus de armadura das habilidades persistentes com a progressão de classe e nível.
 - [ ] Combate solo embutido: criaturas agem sozinhas pela tabela de comportamento; PV e turnos atualizados na tela.
 - [ ] Sistema de cenas: sorteio de caos, cena alterada ou interrompida e fim de cena com ajuste do Fator de Caos.
 - [ ] Gatilhos de Assimilação por estresse, com sorteio e aplicação da carta na ficha.

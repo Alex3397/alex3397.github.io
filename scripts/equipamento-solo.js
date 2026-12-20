@@ -1,8 +1,8 @@
 // Lê equipamentos e inventário de uma ficha para o modo solo, usando as mesmas regras da ficha jogável.
 const equipamentoSolo = (() => {
   const dependencias = typeof module !== "undefined" && module.exports
-    ? { equipamentos: require("./equipamentos-ficha.js"), inventario: require("./inventario-ficha.js"), simulacao: require("./simulacao-combate.js") }
-    : { equipamentos: equipamentosFicha, inventario: inventarioFicha, simulacao: simulacaoCombate };
+    ? { equipamentos: require("./equipamentos-ficha.js"), inventario: require("./inventario-ficha.js"), classes: require("./progressao-classes.js"), simulacao: require("./simulacao-combate.js") }
+    : { equipamentos: equipamentosFicha, inventario: inventarioFicha, classes: typeof progressaoClasses !== "undefined" ? progressaoClasses : null, simulacao: simulacaoCombate };
   const inteiro = (valor) => Math.max(0, Math.trunc(Number(valor)) || 0);
   const nomesSlots = { cabeca: "Cabeça", tronco: "Tronco", pernas: "Pernas" };
 
@@ -13,9 +13,18 @@ const equipamentoSolo = (() => {
   }
 
   // Habilidades persistentes podem ser ligadas e desligadas; só as ativas somam à Defesa.
+  // O bônus de armadura soma a progressão de classe e nível quando ela já foi carregada.
   function persistentes(dados) {
+    const id = dados.identificacao || {};
+    const nivel = inteiro(id.nivel) || 1;
     return poderes(dados).filter((p) => p.detalhes.persistente === true)
-      .map((p) => ({ nome: p.nome, bonusArmadura: inteiro(p.detalhes.bonusArmadura) }));
+      .map((p) => {
+        let detalhes = p.detalhes;
+        try {
+          detalhes = dependencias.classes?.habilidade(p.nome, id.classe || "", id.subclasse || "", nivel, { ...p.detalhes }) || detalhes;
+        } catch { /* mantém os valores cadastrados */ }
+        return { nome: p.nome, bonusArmadura: inteiro(detalhes.bonusArmadura) };
+      });
   }
 
   function armadura(dados, ativos = []) {
