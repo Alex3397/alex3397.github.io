@@ -723,12 +723,19 @@ function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa
 
   function atualizarDefesa() {
     const selecao = selecaoAtual();
+    const textoEfeitos = (dadosFicha, sel) => {
+      const pecas = Object.values(sel).filter((i) => i !== null && dadosFicha.armaduras?.[i]).map((i) => dadosFicha.armaduras[i]);
+      const juntar = (campo) => [...new Set(pecas.flatMap((peca) => peca[campo] || []))].join(", ");
+      const passivas = juntar("condicoesPassivas");
+      const imunes = juntar("imunidades");
+      return `${passivas ? ` · Passivas: ${passivas}` : ""}${imunes ? ` · Imune a: ${imunes}` : ""}`;
+    };
     const equipada = equipamentosFicha.temProtecao(selecao, colete);
     if (defesa.tagName === "INPUT") defesa.readOnly = equipada;
     if (equipamentosFicha.valido(dados)) {
       const resumo = equipamentosFicha.resumoArmaduras(dados, selecao, colete);
       if (equipada) defesa.value = resumo.reducaoDano;
-      resumoArmaduras.textContent = `RD total: ${resumo.reducaoDano} · Bônus: +${resumo.bonusPericias} Furt/Atl/Acr/Vig · Penalidade: -${resumo.passosPenalidade} passo(s)`;
+      resumoArmaduras.textContent = `RD total: ${resumo.reducaoDano} · Bônus: +${resumo.bonusPericias} Furt/Atl/Acr/Vig · Penalidade: -${resumo.passosPenalidade} passo(s)${textoEfeitos(dados, selecao)}`;
     } else {
       resumoArmaduras.textContent = "Corrija os dados inválidos da armadura para atualizar o resumo.";
     }

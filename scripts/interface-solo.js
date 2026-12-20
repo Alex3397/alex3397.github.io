@@ -298,6 +298,13 @@
       a.dano && `Dano: ${a.dano}${a.bonusDano ? ` +${a.bonusDano}` : ""}`, a.cura && `Cura: ${a.cura}`, a.descricao].filter(Boolean).join(" · ") : "";
   }
 
+  // Defesa final: armadura + bônus de condições passivas da armadura (ex.: protegido).
+  function defesaComEfeitos(dados) {
+    const a = equipamentoSolo.armadura(dados, estado.ativos || []);
+    const { passivas, imunidades } = equipamentoSolo.efeitosArmadura(dados);
+    return { ...a, passivas, imunidades, defesa: combateSolo.defesaDe({ defesa: a.defesa, passivas }) };
+  }
+
   function desenharDefesa() {
     const fonte = fonteAtual();
     const lista = $("pecas-armadura");
@@ -309,8 +316,9 @@
       persistentes.hidden = true;
       return;
     }
-    const a = equipamentoSolo.armadura(fonte.dados, estado.ativos || []);
-    $("resumo-defesa").textContent = `Defesa ${a.defesa}${a.bonusAtivo ? ` (base ${a.defesaBase} + ${a.bonusAtivo} de habilidades)` : ""} · redução de dano ${a.defesa}`;
+    const a = defesaComEfeitos(fonte.dados);
+    const bonusEfeito = a.defesa - a.defesaBase - a.bonusAtivo;
+    $("resumo-defesa").textContent = `Defesa ${a.defesa}${a.bonusAtivo || bonusEfeito ? ` (base ${a.defesaBase}${a.bonusAtivo ? ` + ${a.bonusAtivo} de habilidades` : ""}${bonusEfeito ? ` ${bonusEfeito > 0 ? "+" : "−"} ${Math.abs(bonusEfeito)} de efeitos` : ""})` : ""} · redução de dano ${a.defesa}`;
     const c = equipamentoSolo.carga(fonte.dados);
     const extras = [c.passosPeso && `peso −${c.passosPeso} passo(s)`, c.passosVolume && `volume −${c.passosVolume} passo(s)`,
       c.passosArmadura && `armadura pesada −${c.passosArmadura} passo(s)`, c.bonusPericias && `armadura leve +${c.bonusPericias} em Furtividade, Atletismo, Acrobacia e Vigor`].filter(Boolean);
@@ -320,6 +328,8 @@
       li.textContent = `${p.slot}: ${p.nome} (RD ${p.reducaoDano})`;
       return li;
     }));
+    if (a.passivas.length) lista.append(Object.assign(document.createElement("li"), { textContent: `Condições passivas: ${a.passivas.join(", ")}` }));
+    if (a.imunidades.length) lista.append(Object.assign(document.createElement("li"), { textContent: `Imune a: ${a.imunidades.join(", ")}` }));
     if (!a.pecas.length && !a.colete) lista.append(Object.assign(document.createElement("li"), { textContent: "Sem armadura equipada." }));
     const poderes = equipamentoSolo.persistentes(fonte.dados);
     persistentes.hidden = !poderes.length;
@@ -690,7 +700,7 @@
       const fonte = fonteAtual();
       if (!fonte) return;
       try {
-        const reducao = equipamentoSolo.armadura(fonte.dados, estado.ativos || []).defesa;
+        const reducao = defesaComEfeitos(fonte.dados).defesa;
         const bruto = Math.max(0, Math.trunc(Number($("dano-recebido").value)) || 0);
         const r = solo.receberDano(estado, bruto, reducao);
         $("dano-recebido").value = "";

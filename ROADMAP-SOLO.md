@@ -184,4 +184,5 @@ Ver `Lore/README.md`.
 - [ ] Cronologia depois do ano 4500 da União.
 
 ### Armaduras com efeito
+- Fora do combate, o painel de defesa do solo e o resumo da ficha mostram as passivas e imunidades, e o bônus de defesa das passivas (protegido) entra no dano recebido.
 - Cada armadura tem `condicoesPassivas` (condições ativas durante todo o combate, ex.: protegido, regenerando) e `imunidades` (condições que ela impede). Editáveis na ficha e no catálogo do mestre; valem para jogador e NPCs com a peça equipada.
