@@ -182,3 +182,6 @@ Ver `Lore/README.md`.
 - [ ] Pontos em aberto em `Lore/Calendario.md`.
 - [ ] Entradas para localizações, NPCs e criaturas existentes.
 - [ ] Cronologia depois do ano 4500 da União.
+
+### Armaduras com efeito
+- Cada armadura tem `condicoesPassivas` (condições ativas durante todo o combate, ex.: protegido, regenerando) e `imunidades` (condições que ela impede). Editáveis na ficha e no catálogo do mestre; valem para jogador e NPCs com a peça equipada.

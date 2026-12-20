@@ -49,6 +49,16 @@ const equipamentoSolo = (() => {
     return { protecao, pecas, colete: coleteAtivo, reducaoDano: resumo.reducaoDano, defesaBase, bonusAtivo, defesa: defesaBase + bonusAtivo };
   }
 
+  // Condições passivas e imunidades das peças de armadura equipadas (campos `condicoesPassivas` e `imunidades`).
+  function efeitosArmadura(dados) {
+    const equipamentos = dados.equipamentos || {};
+    let selecao;
+    try { selecao = dependencias.equipamentos.selecaoArmadurasLegada(equipamentos); } catch { return { passivas: [], imunidades: [] }; }
+    const pecas = Object.values(selecao).filter((indice) => indice !== null && equipamentos.armaduras?.[indice]).map((indice) => equipamentos.armaduras[indice]);
+    const juntar = (campo) => [...new Set(pecas.flatMap((peca) => (Array.isArray(peca[campo]) ? peca[campo] : [])))];
+    return { passivas: juntar("condicoesPassivas"), imunidades: juntar("imunidades") };
+  }
+
   function containers(dados, usados = {}) {
     return [["mochila", "Mochila"], ["rig", "Colete"], ["bolsos", "Bolsos"]]
       .map(([id, rotulo]) => ({ id, rotulo, container: dados.inventario?.[id] }))
@@ -115,7 +125,7 @@ const equipamentoSolo = (() => {
     return dependencias.simulacao.resolver(ajustado.fonte, ajustado.acao, aleatorio);
   }
 
-  return { armadura, carga, ajustar, resolver, containers, persistentes, acoes, custoPD };
+  return { efeitosArmadura, armadura, carga, ajustar, resolver, containers, persistentes, acoes, custoPD };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = equipamentoSolo;

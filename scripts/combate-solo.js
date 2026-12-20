@@ -121,13 +121,15 @@ const combateSolo = (() => {
   const tiposCondicao = Object.keys(efeitosCondicao);
   const condicaoValida = (k) => k && tiposCondicao.includes(k.tipo) && Number.isSafeInteger(k.rodadas) && k.rodadas >= 1 && k.rodadas <= 100 && typeof k.origem === "string";
 
-  const efeitosDe = (eu) => (eu.condicoes || []).map((k) => efeitosCondicao[k.tipo]).filter(Boolean);
+  // Condições passivas vêm da armadura equipada e valem o combate inteiro.
+  const efeitosDe = (eu) => [...(eu.condicoes || []).map((k) => k.tipo), ...(eu.passivas || [])].map((tipo) => efeitosCondicao[tipo]).filter(Boolean);
   const soma = (eu, campo) => efeitosDe(eu).reduce((total, e) => total + (e[campo] || 0), 0);
-  const tem = (eu, tipo) => (eu.condicoes || []).some((k) => k.tipo === tipo);
+  const tem = (eu, tipo) => (eu.condicoes || []).some((k) => k.tipo === tipo) || (eu.passivas || []).includes(tipo);
   const temEfeito = (eu, campo) => efeitosDe(eu).some((e) => e[campo]);
   const penalidadesDe = (eu) => ({ medo: temEfeito(eu, "medo"), dano: soma(eu, "dano"), teste: soma(eu, "teste") });
   const defesaDe = (eu) => (temEfeito(eu, "ignoraDefesa") ? 0 : Math.max(0, eu.defesa + soma(eu, "defesa")));
-  const pvPorTurno = (eu) => (eu.condicoes || []).filter((k) => efeitosCondicao[k.tipo]?.pv).map((k) => ({ nome: k.tipo, tipo: efeitosCondicao[k.tipo].pv < 0 ? "dano" : "cura", valor: Math.abs(efeitosCondicao[k.tipo].pv), origem: k.origem }));
+  const pvPorTurno = (eu) => [...(eu.condicoes || []), ...(eu.passivas || []).map((tipo) => ({ tipo, origem: "armadura" }))].filter((k) => efeitosCondicao[k.tipo]?.pv)
+    .map((k) => ({ nome: k.tipo, tipo: efeitosCondicao[k.tipo].pv < 0 ? "dano" : "cura", valor: Math.abs(efeitosCondicao[k.tipo].pv), origem: k.origem }));
   function motivoBloqueio(eu, acao) {
     if (tem(eu, "silenciado") && acao.tipo === "Habilidade") return "silenciado: não pode usar habilidades nem rituais";
     if (tem(eu, "desarmado") && acao.tipo === "Arma") return "desarmado: não pode usar armas";
@@ -164,6 +166,7 @@ const combateSolo = (() => {
         || !Number.isSafeInteger(x.vida) || !Number.isSafeInteger(x.vidaMaxima) || x.vida < 0 || x.vida > x.vidaMaxima
         || !Number.isSafeInteger(x.defesa) || x.defesa < 0 || !Number.isSafeInteger(x.movimento) || x.movimento < 0
         || (x.condicoes !== undefined && (!Array.isArray(x.condicoes) || x.condicoes.length > 10 || !x.condicoes.every(condicaoValida)))
+        || [x.passivas, x.imunidades].some((l) => l !== undefined && (!Array.isArray(l) || l.length > 20 || !l.every((t) => tiposCondicao.includes(t))))
         || (x.efeitos !== undefined && (!Array.isArray(x.efeitos) || x.efeitos.length > 20 || !x.efeitos.every(efeitoValido)))
         || (x.proximasFases !== undefined && (!Array.isArray(x.proximasFases) || x.proximasFases.length > 10 || !x.proximasFases.every(faseValida))))
       || new Set(c.combatentes.map((x) => x.id)).size !== c.combatentes.length
@@ -313,7 +316,8 @@ const combateSolo = (() => {
     if (condicao) {
       const depois = parcial.combatentes.find((x) => x.id === alvo.id);
       if (teste?.sucesso && !temDano) eventos.push(`${eu.nome} usa ${acao.nome} em ${alvo.nome}: ${alvo.nome} resiste (${teste.total} contra ${teste.dificuldade}).`);
-      else if (!teste?.sucesso && depois.vida > 0 && depois.fase === alvo.fase ) {
+      else if ((depois.imunidades || []).includes(condicao)) eventos.push(`${alvo.nome} é imune a ${condicao} (armadura).`);
+      else if (!teste?.sucesso && depois.vida > 0 && depois.fase === alvo.fase) {
         const rodadas = Math.max(1, duracao);
         const nova = { tipo: condicao, rodadas, origem: eu.nome };
         parcial = { ...parcial, combatentes: parcial.combatentes.map((x) => x.id === alvo.id ? { ...x, condicoes: [...(x.condicoes || []).filter((k) => k.tipo !== condicao), nova] } : x) };

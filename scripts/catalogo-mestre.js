@@ -19,7 +19,7 @@ const catalogoMestre = (() => {
     },
     Armaduras: {
       nome: "", descricao: "", categoria: "", slot: "tronco", categoriaPeso: "normal", bonusPericias: 0, equipada: false, reducaoDano: 0,
-      caracteristicas: [], penalidades: [], ...fisico
+      caracteristicas: [], penalidades: [], condicoesPassivas: [], imunidades: [], ...fisico
     },
     Rituais: ritual,
     Habilidades: ritual,
@@ -77,9 +77,16 @@ const catalogoMestre = (() => {
   }
 
   // Itens sem efeito não guardam o bloco `efeito`; fichas antigas ganham os campos vazios para edição.
-  const comPadroes = (tipo, item) => (tipo === "Itens" && item ? { ...item, efeito: { ...modelos.Itens.efeito, ...item.efeito } } : item);
+  const listasArmadura = ["condicoesPassivas", "imunidades"];
+  const comPadroes = (tipo, item) => {
+    if (!item) return item;
+    if (tipo === "Itens") return { ...item, efeito: { ...modelos.Itens.efeito, ...item.efeito } };
+    return tipo === "Armaduras" ? { ...Object.fromEntries(listasArmadura.map((campo) => [campo, []])), ...item } : item;
+  };
   const normalizar = (tipo, item) => {
-    if (tipo !== "Itens" || !item || !Object.hasOwn(item, "efeito") || !efeitoVazio(item.efeito)) return item;
+    if (!item) return item;
+    if (tipo === "Armaduras") return Object.fromEntries(Object.entries(item).filter(([campo, valor]) => !(listasArmadura.includes(campo) && Array.isArray(valor) && !valor.length)));
+    if (tipo !== "Itens" || !Object.hasOwn(item, "efeito") || !efeitoVazio(item.efeito)) return item;
     const { efeito: _, ...resto } = item;
     return resto;
   };
@@ -260,7 +267,7 @@ if (typeof document !== "undefined") {
     quantidadeDadosDano: "Quantidade de dados de dano", quantidadeDadosCura: "Quantidade de dados de cura",
     tipoDados: "Tipo de dado de dano", tipoDadosCura: "Tipo de dado de cura",
     bonusArmadura: "Bônus de armadura", bonusDano: "Bônus de dano", bonusCura: "Bônus de cura",
-    bonusPericia: "Bônus de perícia", bonusAtributo: "Bônus de atributo"
+    condicoesPassivas: "Condições passivas no combate (uma por linha)", imunidades: "Imune a estas condições (uma por linha)", bonusPericia: "Bônus de perícia", bonusAtributo: "Bônus de atributo"
   };
 
   function adicionarCampos(objeto, destino, grupo, campos, caminhoCampo = []) {

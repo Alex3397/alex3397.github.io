@@ -269,3 +269,13 @@ test("cobertura: +2 de armadura para quem está nela, sem bloquear a visão nem 
   assert.equal(abrigado.combatentes[1].vida, 18);
   assert.match(abrigado.historico.at(-1), /cobertura/);
 });
+
+test("armadura: condições passivas valem o combate todo e imunidades barram condições", () => {
+  const base = combate.iniciar({ jogador, inimigos: [{ ...goblin, vida: 10, vidaMaxima: 20 }] });
+  const com = (campos) => ({ ...base, combatentes: base.combatentes.map((x) => x.id === "inimigo-1" ? { ...x, ...campos } : x) });
+  const passiva = com({ passivas: ["regenerando", "protegido"] });
+  assert.equal(combate.defesaDe(passiva.combatentes[1]), goblin.defesa + 2);
+  assert.equal(combate.finalizarTurno(passiva).combatentes[1].vida, 12);
+  assert.throws(() => combate.validar(com({ passivas: ["nada"] })), /inválid/);
+  assert.throws(() => combate.validar(com({ imunidades: "lento" })), /inválid/);
+});

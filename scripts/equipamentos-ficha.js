@@ -181,7 +181,8 @@ const equipamentosFicha = (() => {
       if (!["peso", "porcentagemRouboVida"].every((campo) => numero(item[campo]))) return false;
       if (!["reducaoDano", "custo", "quantidadeDadosDano", "quantidadeDadosCura", "bonusArmadura", "bonusDano", "bonusCura"]
         .every((campo) => numero(item[campo], true))) return false;
-      if (!["propriedades", "caracteristicas", "penalidades"].every((campo) => lista(item[campo]))) return false;
+      if (!["propriedades", "caracteristicas", "penalidades", "condicoesPassivas", "imunidades"].every((campo) => lista(item[campo]))) return false;
+      if (["condicoesPassivas", "imunidades"].some((campo) => (item[campo] || []).some((c) => !condicoes.some(([valor]) => valor && valor === c)))) return false;
       if (!["isDano", "isCura", "equipada", "persistente", "ativo"].every((campo) => item[campo] === undefined || typeof item[campo] === "boolean")) return false;
       if (tipo === "armas" && item.dano && typeof item.dano === "object"
         && (!texto(item.dano.dados) || !texto(item.dano.tipo) || !numero(item.dano.bonus, true))) return false;
@@ -685,7 +686,7 @@ function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa
       quantidadeDadosDano: 0, quantidadeDadosCura: 0, tipoDados: "", tipoDadosCura: "", bonusArmadura: 0, bonusDano: 0,
       bonusCura: 0, efeito: "", duracao: "", persistente: false, bonusPericia: { nome: "", bonus: 0 }, bonusAtributo: { nome: "", bonus: 0 } }),
     armaduras: () => ({ nome: "", descricao: "", categoria: "", slot: "tronco", categoriaPeso: "normal", bonusPericias: 0,
-      reducaoDano: 0, caracteristicas: [], penalidades: [], peso: 0, largura: 1, altura: 1 })
+      reducaoDano: 0, caracteristicas: [], penalidades: [], condicoesPassivas: [], imunidades: [], peso: 0, largura: 1, altura: 1 })
   };
   const camposNovos = {
     armas: [["nome", "Nome"], ["descricao", "Descrição", "texto"], ["categoria", "Categoria"], ["pericia", "Perícia"],
@@ -713,7 +714,9 @@ function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa
       ["persistente", "Persistente (manter exige gastar PD)", "booleano"]],
     armaduras: [["nome", "Nome"], ["descricao", "Descrição", "texto"], ["categoria", "Categoria"],
       ["reducaoDano", "Redução de dano / Defesa", "numero"], ["caracteristicas", "Características (uma por linha)", "lista"],
-      ["penalidades", "Penalidades (uma por linha)", "lista"], ["peso", "Peso", "numero"],
+      ["penalidades", "Penalidades (uma por linha)", "lista"],
+      ["condicoesPassivas", "Condições passivas no combate (uma por linha, ex.: protegido, regenerando)", "lista"],
+      ["imunidades", "Imune a estas condições (uma por linha, ex.: envenenado)", "lista"], ["peso", "Peso", "numero"],
       ["largura", "Largura (células)", "dimensao"], ["altura", "Altura (células)", "dimensao"]]
   };
   const novoFormato = equipamentosFicha.novoFormato;

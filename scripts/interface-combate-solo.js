@@ -57,11 +57,16 @@ function criarCombateSolo({ obterEstado, atualizar, obterFonte, obterFontes, obt
     return true;
   }
 
+  const efeitosDeArmadura = (fonte) => {
+    const { passivas, imunidades } = equipamentoSolo.efeitosArmadura(fonte.dados);
+    return { ...(passivas.length ? { passivas } : {}), ...(imunidades.length ? { imunidades } : {}) };
+  };
+
   function combatenteNpc(fonte) {
     const r = solo.resumoPersonagem(fonte.id, fonte.dados);
     const vidaMaxima = r.vidaMaxima || 1;
     return { tipo: "npc", fonteId: fonte.id, nome: fonte.nome, nivel: r.nivel, vida: r.vida || vidaMaxima, vidaMaxima,
-      defesa: equipamentoSolo.armadura(fonte.dados, []).defesa, iniciativa: rolagemIniciativa(fonte) };
+      defesa: equipamentoSolo.armadura(fonte.dados, []).defesa, iniciativa: rolagemIniciativa(fonte), ...efeitosDeArmadura(fonte) };
   }
 
   function iniciar() {
@@ -78,7 +83,7 @@ function criarCombateSolo({ obterEstado, atualizar, obterFonte, obterFontes, obt
           defesa: Math.max(0, Math.trunc(Number(f.armadura)) || 0), dados: f, imagem: f.imagem })) } : {}) }));
       const npcs = (lado) => npcsEscolhidos.filter((n) => n.lado === lado).map((n) => obterFontes().get(n.id)).filter(Boolean).map(combatenteNpc);
       const jogador = { nome: p.nome, nivel: p.nivel, vida: p.vida, vidaMaxima: p.vidaMaxima,
-        defesa: equipamentoSolo.armadura(fonte.dados, obterEstado().ativos || []).defesa, iniciativa: rolagemIniciativa(fonte) };
+        defesa: equipamentoSolo.armadura(fonte.dados, obterEstado().ativos || []).defesa, iniciativa: rolagemIniciativa(fonte), ...efeitosDeArmadura(fonte) };
       if (jogador.vida <= 0) return aviso("O personagem está com 0 PV.");
       let c = combateSolo.iniciar({ jogador, aliados: npcs("aliado"), inimigos: [...npcs("inimigo"), ...bestiario], obstaculos: combateSolo.gerarObstaculos() });
       while (!combateSolo.resultado(c) && combateSolo.atual(c).lado !== "jogador") {
@@ -164,7 +169,7 @@ function criarCombateSolo({ obterEstado, atualizar, obterFonte, obterFontes, obt
     if (o) {
       b.classList.add(o.lado === "jogador" ? "combate-jogador" : o.lado === "aliado" ? "combate-aliado" : "combate-inimigo");
       b.textContent = o.lado === "jogador" ? "★" : o.id.split("-")[1];
-      const ativos = [...(o.efeitos || []).map((e) => `${e.nome} (${e.rodadas})`), ...(o.condicoes || []).map((k) => `${k.tipo} (${k.rodadas})`)].join(", ");
+      const ativos = [...(o.efeitos || []).map((e) => `${e.nome} (${e.rodadas})`), ...(o.condicoes || []).map((k) => `${k.tipo} (${k.rodadas})`), ...(o.passivas || []).map((t) => `${t} (armadura)`)].join(", ");
       b.setAttribute("aria-label", `${o.nome}, ${o.vida} de ${o.vidaMaxima} PV${ativos ? `, efeitos: ${ativos}` : ""}`);
       b.title = ativos ? `${o.nome} · ${ativos}` : o.nome;
     } else {
