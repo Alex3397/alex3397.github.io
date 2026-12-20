@@ -243,7 +243,8 @@
         "rodadas": "Lançamento Instantâneo,  dura 3 rodadas.",
         "resistencia": "Teste para escapar, dificuldade 16. Escapar nega o dano.",
         "alcance": 4,
-        "duracaoRodadas": 3
+        "duracaoRodadas": 3,
+        "condicao": "imobilizado"
       }
     ],
     "armaduras": [],

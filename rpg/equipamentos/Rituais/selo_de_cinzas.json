@@ -24,5 +24,6 @@
     "nome": "Mente",
     "bonus": 4
   },
-  "tipoDadosCura": ""
+  "tipoDadosCura": "",
+  "condicao": "imobilizado"
 }

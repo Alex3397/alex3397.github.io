@@ -297,7 +297,8 @@
           "bonus": 4
         },
         "alcance": 4,
-        "duracaoRodadas": 0
+        "duracaoRodadas": 0,
+        "condicao": "imobilizado"
       }
     ],
     "armaduras": [

@@ -4,10 +4,11 @@ function criarCombateSolo({ obterEstado, atualizar, obterFonte, obterFontes, obt
   const sim = simulacaoCombate;
   const fonteDe = (c) => (c.tipo === "npc" ? obterFontes().get(c.fonteId) : { tipo: "Criatura", nome: c.nome, dados: c.dados });
   const acoesAutomaticas = (c) => (c.tipo === "npc" ? equipamentoSolo.acoes(fonteDe(c)) : sim.listarAcoes(fonteDe(c)));
-  const resolverAutomatico = (c, acao) => (c.tipo === "npc" ? equipamentoSolo.resolver(fonteDe(c), acao) : sim.resolver(fonteDe(c), acao));
+  const comPenalidades = (fonte, c) => ({ ...fonte, penalidades: combateSolo.penalidadesDe(c) });
+  const resolverAutomatico = (c, acao) => (c.tipo === "npc" ? equipamentoSolo.resolver(comPenalidades(fonteDe(c), c), acao) : sim.resolver(comPenalidades(fonteDe(c), c), acao));
   // O alvo rola sozinho o teste de resistência da ação (atributo + perícia) contra a dificuldade.
   const resistirAlvo = (alvo, acao) => {
-    const fonte = alvo.lado === "jogador" ? obterFonte() : fonteDe(alvo);
+    const fonte = comPenalidades(alvo.lado === "jogador" ? obterFonte() : fonteDe(alvo), alvo);
     const comEquipamento = alvo.lado === "jogador" || alvo.tipo === "npc";
     return sim.resistir(fonte, acao.resistencia, undefined, comEquipamento ? (f, a, rng) => equipamentoSolo.resolver(f, a, rng) : undefined);
   };
@@ -120,13 +121,13 @@ function criarCombateSolo({ obterEstado, atualizar, obterFonte, obterFontes, obt
       let proximo;
       let base = obterEstado();
       if (escolha() === "convencer") {
-        const teste = equipamentoSolo.resolver(fonte, { pericia: "carisma", atributo: "emocao" }).teste;
+        const teste = equipamentoSolo.resolver(comPenalidades(fonte, jogadorDe(c)), { pericia: "carisma", atributo: "emocao" }).teste;
         proximo = combateSolo.convencer(c, alvo.id, teste?.total || 0);
       } else {
         const acao = acaoEscolhida();
         if (!acao) return aviso("Escolha uma ação.");
         if ($("combate-pd").checked && acao.custoPD) base = solo.gastarDeterminacao(base, acao.custoPD);
-        proximo = combateSolo.usarAcao(c, alvo.id, acao, equipamentoSolo.resolver(fonte, acao), resistirAlvo);
+        proximo = combateSolo.usarAcao(c, alvo.id, acao, equipamentoSolo.resolver(comPenalidades(fonte, jogadorDe(c)), acao), resistirAlvo);
       }
       pendente = null;
       if (!concluirSeFim(proximo)) gravar(proximo, base);

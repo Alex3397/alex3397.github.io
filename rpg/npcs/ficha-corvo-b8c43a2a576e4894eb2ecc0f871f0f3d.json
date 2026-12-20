@@ -273,7 +273,8 @@
           "bonus": 2
         },
         "alcance": 4,
-        "duracaoRodadas": 1
+        "duracaoRodadas": 1,
+        "condicao": "atordoado"
       }
     ],
     "armaduras": [],

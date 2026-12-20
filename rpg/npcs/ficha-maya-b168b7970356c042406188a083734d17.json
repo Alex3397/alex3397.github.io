@@ -259,7 +259,8 @@
           "bonus": 2
         },
         "alcance": 4,
-        "duracaoRodadas": 2
+        "duracaoRodadas": 2,
+        "condicao": "lento"
       },
       {
         "nome": "Elixir da Coragem Emprestada",

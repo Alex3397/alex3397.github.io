@@ -137,7 +137,8 @@
         },
         "persistente": false,
         "alcance": 4,
-        "duracaoRodadas": 3
+        "duracaoRodadas": 3,
+        "condicao": "imobilizado"
       },
       "nome": "Grilhão da Hera",
       "descricao": "O personagem faz um mofo que sussurra, e se dobra ao redor do alvo e do ambiente para cercar e sufocar o inimigo."

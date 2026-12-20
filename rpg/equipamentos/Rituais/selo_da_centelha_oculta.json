@@ -24,5 +24,6 @@
     "nome": "Emoção",
     "bonus": 2
   },
-  "tipoDadosCura": ""
+  "tipoDadosCura": "",
+  "condicao": "atordoado"
 }

@@ -206,7 +206,8 @@
           "bonus": 2
         },
         "alcance": 4,
-        "duracaoRodadas": 0
+        "duracaoRodadas": 0,
+        "condicao": "imobilizado"
       },
       "nome": "Circulo de Raízes",
       "descricao": "Desenha um sigilo no solo fazendo as raízes e vinhas brotarem. Prende e estrangula inimigos enquanto o ritual estiver ativo"

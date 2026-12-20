@@ -187,3 +187,9 @@ test("cego limita o alcance a 1; silenciado e desarmado bloqueiam tipos de açã
   assert.throws(() => combate.usarAcao(com("silenciado"), "inimigo-1", { ...veneno }, dano(3)), /silenciado/);
   assert.throws(() => combate.usarAcao(com("desarmado"), "inimigo-1", tiro, dano(3)), /desarmado/);
 });
+
+test("penalidadesDe soma os efeitos de amedrontado e enfraquecido", () => {
+  const eu = { condicoes: [{ tipo: "amedrontado", rodadas: 1, origem: "x" }, { tipo: "enfraquecido", rodadas: 1, origem: "x" }] };
+  assert.deepEqual(combate.penalidadesDe(eu), { teste: 2, dano: 2 });
+  assert.deepEqual(combate.penalidadesDe({}), { teste: 0, dano: 0 });
+});

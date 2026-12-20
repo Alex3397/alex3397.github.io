@@ -25,5 +25,6 @@
     "nome": "Mente",
     "bonus": 8
   },
-  "persistente": false
+  "persistente": false,
+  "condicao": "imobilizado"
 }

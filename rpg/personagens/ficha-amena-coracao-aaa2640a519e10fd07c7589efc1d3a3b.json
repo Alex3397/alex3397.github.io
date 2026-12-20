@@ -98,7 +98,8 @@
         "persistente": false,
         "custo": 5,
         "alcance": 1,
-        "duracaoRodadas": 1
+        "duracaoRodadas": 1,
+        "condicao": "atordoado"
       },
       "nome": "Choque do trovão",
       "descricao": "Como uma enguia a energia sai das mãos da personagem, precisa tocar no personagem para surtir efeito."

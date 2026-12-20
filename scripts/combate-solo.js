@@ -42,11 +42,13 @@ const combateSolo = (() => {
       && Number.isSafeInteger(f.defesa) && f.defesa >= 0 && Number.isSafeInteger(f.nivel) && f.nivel >= 1;
   }
 
-  const tiposCondicao = ["lento", "imobilizado", "atordoado", "cego", "silenciado", "desarmado"];
+  const tiposCondicao = ["lento", "imobilizado", "atordoado", "cego", "silenciado", "desarmado", "amedrontado", "enfraquecido"];
   const condicaoValida = (k) => k && tiposCondicao.includes(k.tipo) && Number.isSafeInteger(k.rodadas) && k.rodadas >= 1 && k.rodadas <= 100 && typeof k.origem === "string";
 
   // Lento: metade do movimento (arredondado para baixo). Imobilizado: não se move. Atordoado: perde o turno.
   // Cego: alcance máximo de 1 casa. Silenciado: sem habilidades e rituais. Desarmado: sem armas.
+  // Amedrontado: −2 em todos os testes (ataque, resistência, convencer). Enfraquecido: −2 no dano causado.
+  const penalidadesDe = (eu) => ({ teste: tem(eu, "amedrontado") ? 2 : 0, dano: tem(eu, "enfraquecido") ? 2 : 0 });
   const tem = (eu, tipo) => (eu.condicoes || []).some((k) => k.tipo === tipo);
   function motivoBloqueio(eu, acao) {
     if (tem(eu, "silenciado") && acao.tipo === "Habilidade") return "silenciado: não pode usar habilidades nem rituais";
@@ -372,7 +374,7 @@ const combateSolo = (() => {
     return linhas.join(" ");
   }
 
-  return { largura, altura, movimentoPadrao, movimentoDe, motivoBloqueio, alcanceEfetivo, tiposCondicao, alcance, distancia, validar, iniciar, mover, usarAcao, finalizarTurno, turnoAutomatico, convencer, resultado, resumo, atual, vivos };
+  return { largura, altura, movimentoPadrao, movimentoDe, penalidadesDe, motivoBloqueio, alcanceEfetivo, tiposCondicao, alcance, distancia, validar, iniciar, mover, usarAcao, finalizarTurno, turnoAutomatico, convencer, resultado, resumo, atual, vivos };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = combateSolo;

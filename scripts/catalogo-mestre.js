@@ -266,7 +266,8 @@ if (typeof document !== "undefined") {
       const complexo = (Array.isArray(valor) && !listaTexto) || valor === null;
       const amplo = complexo || listaTexto || ["descricao", "imagem", "efeito", "duracao"].includes(chave);
       const opcoes = chave === "condicao" ? [["", "Nenhuma"], ["lento", "Lento (metade do movimento)"], ["imobilizado", "Imobilizado (sem movimento)"],
-        ["atordoado", "Atordoado (perde o turno)"], ["cego", "Cego (alcance máximo 1)"], ["silenciado", "Silenciado (sem habilidades e rituais)"], ["desarmado", "Desarmado (sem armas)"]]
+        ["atordoado", "Atordoado (perde o turno)"], ["cego", "Cego (alcance máximo 1)"], ["silenciado", "Silenciado (sem habilidades e rituais)"], ["desarmado", "Desarmado (sem armas)"],
+        ["amedrontado", "Amedrontado (−2 em testes)"], ["enfraquecido", "Enfraquecido (−2 no dano)"]]
         : emResistencia && chave === "atributo" ? [["", "Nenhum"], ["fisico", "Físico"], ["mente", "Mente"], ["emocao", "Emoção"]]
         : emResistencia && chave === "pericia" ? [["", "Nenhuma"], ...["acrobacia", "animais", "aptidao", "atletismo", "bruxaria", "carisma", "crime", "disciplina", "enganacao",
           "furtividade", "inspecionar", "intimidar", "intuicao", "luta", "medicina", "oficio", "percepcao", "pontaria", "sobrevivencia", "vigor"].map((p) => [p, p.charAt(0).toUpperCase() + p.slice(1)])]

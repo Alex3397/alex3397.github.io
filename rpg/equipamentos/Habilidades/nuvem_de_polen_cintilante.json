@@ -25,5 +25,6 @@
     "bonus": 4
   },
   "persistente": true,
-  "custo": 2
+  "custo": 2,
+  "condicao": "cego"
 }

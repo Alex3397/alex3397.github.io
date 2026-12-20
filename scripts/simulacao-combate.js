@@ -105,14 +105,16 @@ const simulacaoCombate = (() => {
 
   // Condição explícita (`condicao`) ou deduzida das palavras do efeito/descrição.
   function condicaoDe(detalhes, texto) {
-    if (["lento", "imobilizado", "atordoado", "cego", "silenciado", "desarmado"].includes(detalhes?.condicao)) return detalhes.condicao;
+    if (["lento", "imobilizado", "atordoado", "cego", "silenciado", "desarmado", "amedrontado", "enfraquecido"].includes(detalhes?.condicao)) return detalhes.condicao;
     const t = normalizar(`${detalhes?.efeito || ""} ${texto || ""}`);
     if (/paralis|atordo/.test(t)) return "atordoado";
     if (/prende|imobiliz|agarra/.test(t)) return "imobilizado";
+    if (/amedront|apavor|aterroriz/.test(t)) return "amedrontado";
+    if (/enfraquec|debilit/.test(t)) return "enfraquecido";
     if (/\bceg[oa]|cegueira|ofusca/.test(t)) return "cego";
     if (/silenci|\bmud[oa]\b|nao pode (?:falar|conjurar)/.test(t)) return "silenciado";
     if (/desarma/.test(t)) return "desarmado";
-    if (/reduz o deslocamento|desacelera|\blent[oa]\b|metade do deslocamento/.test(t)) return "lento";
+    if (/reduz o deslocamento|desacelera|\blent[oa]s?\b|metade do deslocamento/.test(t)) return "lento";
     return "";
   }
 
@@ -175,6 +177,7 @@ const simulacaoCombate = (() => {
   function resolver(fonte, acao, aleatorio = aleatorioSeguro) {
     const p = perfil(fonte);
     const nivel = p.nivel;
+    const penalidade = { teste: inteiro(fonte.penalidades?.teste), dano: inteiro(fonte.penalidades?.dano) };
     const pools = [acao.atributo && rotulos[acao.atributo] ? { rotulo: rotulos[acao.atributo], chave: acao.atributo } : null,
       acao.pericia ? { rotulo: acao.pericia.charAt(0).toUpperCase() + acao.pericia.slice(1), chave: acao.pericia } : null].filter(Boolean);
     const grupos = pools.map((pool) => rolarGrupo(pool.rotulo, valorPasso(p, pool.chave), aleatorio));
@@ -186,7 +189,7 @@ const simulacaoCombate = (() => {
       const calculo = dependencias.ficha.calcularRolagem(nivel, planos.flat(), critico);
       const bonusPoder = inteiro(acao.bonusTestePericia) + inteiro(acao.bonusTesteAtributo);
       teste = { indices: calculo.indices, soma: calculo.soma, bonusPasso: calculo.bonus, bonusPoder, critico,
-        total: calculo.total + bonusPoder * (critico ? 2 : 1) };
+        total: Math.max(0, calculo.total + bonusPoder * (critico ? 2 : 1) - penalidade.teste) };
     }
     const partes = [];
     if (acao.dano || (acao.tipo !== "Arma" && acao.bonusDano)) {
@@ -195,7 +198,8 @@ const simulacaoCombate = (() => {
     if (acao.cura || acao.bonusCura) {
       partes.push({ tipo: "cura", ...parteEfeito("Cura", acao.cura, acao.bonusCura, nivel, aleatorio, teste ? teste.total : 0) });
     }
-    const danoTotal = (ataque ? ataque.total : 0) + partes.filter((parte) => parte.tipo === "dano").reduce((soma, parte) => soma + parte.total, 0);
+    const danoBruto = (ataque ? ataque.total : 0) + partes.filter((parte) => parte.tipo === "dano").reduce((soma, parte) => soma + parte.total, 0);
+    const danoTotal = danoBruto > 0 ? Math.max(0, danoBruto - penalidade.dano) : 0;
     const curaTotal = partes.filter((parte) => parte.tipo === "cura").reduce((soma, parte) => soma + parte.total, 0);
     const efeitos = [];
     if (danoTotal > 0) efeitos.push({ tipo: "dano", valor: danoTotal });

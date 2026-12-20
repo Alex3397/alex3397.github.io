@@ -812,7 +812,8 @@
           "bonusAtributo": {
             "nome": "",
             "bonus": 0
-          }
+          },
+          "condicao": "imobilizado"
         }
       }
     }
@@ -901,7 +902,8 @@
             "nome": "Emoção",
             "bonus": 2
           },
-          "tipoDadosCura": ""
+          "tipoDadosCura": "",
+          "condicao": "lento"
         }
       }
     }
@@ -989,7 +991,8 @@
             "nome": "Emoção",
             "bonus": 2
           },
-          "tipoDadosCura": ""
+          "tipoDadosCura": "",
+          "condicao": "atordoado"
         }
       }
     }
@@ -1033,7 +1036,8 @@
             "nome": "Mente",
             "bonus": 4
           },
-          "tipoDadosCura": ""
+          "tipoDadosCura": "",
+          "condicao": "imobilizado"
         }
       }
     }

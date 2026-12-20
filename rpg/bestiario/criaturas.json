@@ -298,7 +298,8 @@
           },
           "persistente": false,
           "alcance": 4,
-          "duracaoRodadas": 0
+          "duracaoRodadas": 0,
+          "condicao": "imobilizado"
         }
       }
     ],
@@ -803,7 +804,8 @@
           },
           "persistente": false,
           "alcance": 4,
-          "duracaoRodadas": 1
+          "duracaoRodadas": 1,
+          "condicao": "lento"
         }
       }
     ],
@@ -2762,7 +2764,8 @@
           },
           "persistente": false,
           "alcance": 4,
-          "duracaoRodadas": 1
+          "duracaoRodadas": 1,
+          "condicao": "lento"
         }
       }
     ],
@@ -3674,7 +3677,8 @@
           "isCura": false,
           "quantidadeDadosCura": 0,
           "tipoDadosCura": "",
-          "bonusCura": 0
+          "bonusCura": 0,
+          "condicao": "amedrontado"
         }
       },
       {

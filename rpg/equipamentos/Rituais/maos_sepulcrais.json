@@ -24,5 +24,6 @@
   "bonusAtributo": {
     "nome": "",
     "bonus": 0
-  }
+  },
+  "condicao": "imobilizado"
 }

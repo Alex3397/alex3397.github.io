@@ -88,3 +88,16 @@ test("habilidade de criatura com detalhes usa alcance, duração e resistência 
   assert.equal(acao.duracao, 2);
   assert.equal(acao.resistencia.dificuldade, 15);
 });
+
+test("penalidades de condição reduzem testes (amedrontado) e dano (enfraquecido)", () => {
+  const sempre = () => 0.99;
+  const base = { tipo: "Criatura", nome: "Vigia", dados: { nivel: 5, atributos: { fisico: 6 }, pericias: { vigor: 6 } } };
+  const teste = { tipo: "Teste", atributo: "fisico", pericia: "vigor", dano: "", bonusDano: 0, cura: "", bonusCura: 0, ataque: false };
+  const normal = simulacao.resolver(base, teste, sempre).teste.total;
+  const medo = simulacao.resolver({ ...base, penalidades: { teste: 2, dano: 0 } }, teste, sempre).teste.total;
+  assert.equal(medo, normal - 2);
+  const golpe = { tipo: "Habilidade", atributo: "fisico", pericia: "luta", dano: "1d6", bonusDano: 5, ataque: true };
+  const forte = simulacao.resolver(base, golpe, sempre).efeitos[0].valor;
+  const fraco = simulacao.resolver({ ...base, penalidades: { teste: 0, dano: 2 } }, golpe, sempre).efeitos[0].valor;
+  assert.equal(fraco, forte - 2);
+});

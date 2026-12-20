@@ -8,7 +8,8 @@ const equipamentosFicha = (() => {
   const origensCatalogo = new WeakMap();
   const slotsArmadura = ["cabeca", "tronco", "pernas"];
   const condicoes = [["", "Nenhuma"], ["lento", "Lento (metade do movimento)"], ["imobilizado", "Imobilizado (sem movimento)"], ["atordoado", "Atordoado (perde o turno)"],
-    ["cego", "Cego (alcance máximo 1)"], ["silenciado", "Silenciado (sem habilidades e rituais)"], ["desarmado", "Desarmado (sem armas)"]];
+    ["cego", "Cego (alcance máximo 1)"], ["silenciado", "Silenciado (sem habilidades e rituais)"], ["desarmado", "Desarmado (sem armas)"],
+    ["amedrontado", "Amedrontado (−2 em testes)"], ["enfraquecido", "Enfraquecido (−2 no dano)"]];
   const atributosResistencia = [["fisico", "Físico"], ["mente", "Mente"], ["emocao", "Emoção"]];
   const periciasResistencia = [["acrobacia", "Acrobacia"], ["animais", "Animais"], ["aptidao", "Aptidão"], ["atletismo", "Atletismo"],
     ["bruxaria", "Bruxaria"], ["carisma", "Carisma"], ["crime", "Crime"], ["disciplina", "Disciplina"], ["enganacao", "Enganação"],
