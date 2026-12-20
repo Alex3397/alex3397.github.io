@@ -38,7 +38,7 @@
     "vida-maxima": "88",
     "determinacao-atual": "24",
     "determinacao-maxima": "48",
-    "defesa": "45"
+    "defesa": "70"
   },
   "dataLados": {
     "acrobacia": 4,
@@ -245,6 +245,22 @@
         "largura": 2,
         "altura": 2,
         "imagem": "imagens/armadura/capacetes/Capacete (5).png"
+      },
+      {
+        "nome": "Proteção de Pernas Normal",
+        "descricao": "Valores provisórios: o mestre pode ajustar este modelo.",
+        "categoria": "Armadura normal",
+        "slot": "pernas",
+        "categoriaPeso": "normal",
+        "bonusPericias": 0,
+        "equipada": false,
+        "reducaoDano": 25,
+        "caracteristicas": [],
+        "penalidades": [],
+        "peso": 3,
+        "largura": 2,
+        "altura": 3,
+        "imagem": "imagens/armadura/pernas/Normal.png"
       }
     ],
     "armaduraEquipada": null,
@@ -252,7 +268,7 @@
     "armadurasEquipadas": {
       "cabeca": 0,
       "tronco": null,
-      "pernas": null
+      "pernas": 1
     }
   },
   "inventario": {
@@ -264,31 +280,7 @@
       "linhas": 5,
       "imagem": "imagens/mochilas/costas/Gunslinger.png",
       "equipado": true,
-      "itens": [
-        {
-          "tipo": "armadura",
-          "item": {
-            "nome": "Proteção de Pernas Normal",
-            "descricao": "Valores provisórios: o mestre pode ajustar este modelo.",
-            "categoria": "Armadura normal",
-            "slot": "pernas",
-            "categoriaPeso": "normal",
-            "bonusPericias": 0,
-            "equipada": false,
-            "reducaoDano": 25,
-            "caracteristicas": [],
-            "penalidades": [],
-            "peso": 3,
-            "largura": 2,
-            "altura": 3,
-            "imagem": "imagens/armadura/pernas/Normal.png"
-          },
-          "quantidade": 1,
-          "x": 0,
-          "y": 0,
-          "rotacao": false
-        }
-      ]
+      "itens": []
     },
     "rig": {
       "nome": "5.11 Tactical TacTec plate carrier (Storm)",
