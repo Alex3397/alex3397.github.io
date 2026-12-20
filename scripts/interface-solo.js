@@ -780,9 +780,17 @@
       atualizar(solo.registrar(estado, "caos", `d10 ${r.d10} contra Fator ${estado.caos}: ${r.texto}.`));
       aviso(r.texto);
     });
-    $("controle-sim").addEventListener("click", () => atualizar(solo.encerrarCena(estado, true)));
-    $("controle-nao").addEventListener("click", () => atualizar(solo.encerrarCena(estado, false)));
+    for (const [id, manteve] of [["controle-sim", true], ["controle-nao", false]]) {
+      $(id).addEventListener("click", () => {
+        try {
+          const r = solo.proximaCena(estado, manteve, tabelas.get("eventos"));
+          atualizar(r.estado);
+          aviso(r.teste.texto);
+        } catch (erro) { aviso(erro.message); }
+      });
+    }
 
+    $("fim-sessao").addEventListener("click", () => atualizar(solo.registrar(estado, "sessao", solo.resumoSessao(estado))));
     $("cenario").addEventListener("change", () => {
       const nome = $("cenario").value;
       const novo = solo.definirCenario(estado, nome);

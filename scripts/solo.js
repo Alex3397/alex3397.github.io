@@ -114,6 +114,15 @@ const solo = (() => {
     return { ...registro, caos, cena: estado.cena + 1 };
   }
 
+  // Fim de cena seguido do teste de caos da cena nova; cena alterada ou interrompida pede um evento (rolado em `eventos`, se houver a tabela).
+  function proximaCena(estado, manteveControle, tabelaEventos, rng = Math.random) {
+    const fim = encerrarCena(estado, manteveControle);
+    const teste = testarCaos(fim.caos, rng);
+    let texto = `Cena ${fim.cena}: d10 ${teste.d10} contra Fator ${fim.caos}: ${teste.texto}.`;
+    if (teste.tipo !== "normal" && tabelaEventos) texto += ` Evento: ${rolarTabela(tabelaEventos, rng).texto}`;
+    return { estado: registrar(fim, "caos", texto), teste };
+  }
+
   const inteiroNaoNegativo = (valor) => Math.max(0, Math.trunc(Number(valor)) || 0);
 
   // Guarda só um resumo da ficha; a ficha original nunca é alterada pelo modo solo.
@@ -283,6 +292,18 @@ const solo = (() => {
     return novo;
   }
 
+  // Resumo de fim de sessão a partir do diário e do estado atual.
+  function resumoSessao(estado) {
+    validar(estado);
+    const conta = (tipo) => estado.entradas.filter((e) => e.tipo === tipo).length;
+    const horas = estado.horas || 0;
+    const partes = [`Fim de sessão: ${estado.cena} cena(s)`, `${conta("oraculo")} pergunta(s) ao oráculo`, `${conta("teste")} teste(s)`, `${conta("descanso")} descanso(s)`, `Fator de Caos ${estado.caos}`, `tempo de jogo ${Math.floor(horas / 24)} dia(s) e ${horas % 24} h`];
+    const p = estado.personagem;
+    if (p) partes.push(`${p.nome}: PV ${p.vida}/${p.vidaMaxima}, PD ${p.determinacao}/${p.determinacaoMaxima}`);
+    if (estado.fios.length) partes.push(`fios em aberto: ${estado.fios.join("; ")}`);
+    return partes.join(" · ");
+  }
+
   function alternarAtivo(estado, nome) {
     validar(estado);
     const ativos = estado.ativos || [];
@@ -305,7 +326,7 @@ const solo = (() => {
     return `${base} contra DT ${dificuldade}: ${t.total >= dificuldade ? "sucesso" : "falha"}`;
   }
 
-  const rotulos = { oraculo: "Oráculo", tabela: "Tabela", teste: "Teste", caos: "Caos", nota: "Nota", fim: "Fim de cena", acao: "Ação", cura: "Cura", dano: "Dano", item: "Item", descanso: "Descanso" };
+  const rotulos = { oraculo: "Oráculo", tabela: "Tabela", teste: "Teste", caos: "Caos", nota: "Nota", fim: "Fim de cena", acao: "Ação", cura: "Cura", dano: "Dano", item: "Item", descanso: "Descanso", sessao: "Sessão" };
 
   function paraMarkdown(estado) {
     validar(estado);
@@ -331,8 +352,8 @@ const solo = (() => {
     return linhas.join("\n");
   }
 
-  return { chave, resumoPersonagem, definirPersonagem, receberDano, receberCura, gastarDeterminacao, perderDeterminacao, dificuldadeControle: 14, semControle, recuperarControle, alternarAtivo, definirCenario, descansos, descansar, usarItem, ajustarRecurso, definirAssimilacoes, aplicarNaFicha, descontarUsados, ativosDaFicha, textoTeste, chances, oraculo, testarCaos, rolarTabela, novoEstado, validar, registrar,
-    adicionarItem, removerItem, encerrarCena, paraMarkdown };
+  return { chave, resumoPersonagem, definirPersonagem, receberDano, receberCura, gastarDeterminacao, perderDeterminacao, dificuldadeControle: 14, semControle, recuperarControle, alternarAtivo, resumoSessao, definirCenario, descansos, descansar, usarItem, ajustarRecurso, definirAssimilacoes, aplicarNaFicha, descontarUsados, ativosDaFicha, textoTeste, chances, oraculo, testarCaos, rolarTabela, novoEstado, validar, registrar,
+    adicionarItem, removerItem, encerrarCena, proximaCena, paraMarkdown };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = solo;

@@ -334,3 +334,21 @@ test("cenário guarda só o nome do arquivo e entra no Markdown", () => {
   assert.equal("cenario" in solo.definirCenario(e, ""), false);
   assert.throws(() => solo.definirCenario(e, "../x.png"));
 });
+
+test("próxima cena ajusta o caos, sorteia o caos da nova cena e rola um evento quando afetada", () => {
+  const tabela = { id: "eventos", nome: "Eventos", entradas: ["A", "B"] };
+  // d10 = 4 (par, dentro do fator 4): interrompida; evento d2 = 2
+  const r = solo.proximaCena({ ...solo.novoEstado(), caos: 3 }, false, tabela, fixo(0.3, 0.9));
+  assert.deepEqual([r.estado.cena, r.estado.caos, r.teste.tipo], [2, 4, "interrompida"]);
+  assert.match(r.estado.entradas.at(-1).texto, /Evento: B$/);
+  const normal = solo.proximaCena(solo.novoEstado(), true, tabela, fixo(0.99));
+  assert.equal(normal.teste.tipo, "normal");
+  assert.doesNotMatch(normal.estado.entradas.at(-1).texto, /Evento/);
+});
+
+test("resumo de sessão junta cenas, testes, tempo, recursos e fios em aberto", () => {
+  let e = solo.adicionarItem(solo.novoEstado(), "fios", "Achar a chave");
+  e = solo.registrar(e, "teste", "x");
+  const r = solo.resumoSessao({ ...e, horas: 30 });
+  assert.match(r, /1 cena\(s\).*1 teste\(s\).*1 dia\(s\) e 6 h.*fios em aberto: Achar a chave/);
+});

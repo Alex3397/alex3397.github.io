@@ -30,9 +30,9 @@
         <select id="cenario"><option value="">Nenhum</option></select>
         <img id="cenario-imagem" class="solo-cenario" alt="" hidden>
         <p class="solo-linha">Cena <strong id="cena">1</strong> · Fator de Caos <strong id="caos">5</strong></p>
-        <button id="testar-caos" type="button">Testar caos da nova cena</button>
+        <button id="testar-caos" type="button">Testar caos manualmente</button>
         <div class="solo-linha">
-          <button id="controle-sim" type="button">Fim de cena: mantive o controle</button>
+          <button id="controle-sim" type="button">Fim de cena: mantive o controle (testa o caos da próxima)</button>
           <button id="controle-nao" type="button">Fim de cena: perdi o controle</button>
         </div>
       </section>
@@ -45,6 +45,7 @@
           <button id="descanso-longo" type="button" disabled>Descanso longo</button>
           <button id="descanso-completo" type="button" disabled>Descanso completo</button>
         </div>
+        <button id="fim-sessao" type="button">Encerrar sessão (resumo no diário)</button>
         <p id="tempo-jogo" class="solo-resultado" aria-live="polite"></p>
       </section>
 
@@ -307,12 +308,12 @@
   <script src="../scripts/chao-ficha.js?v=11"></script>
   <script src="../scripts/dado-3d.js?v=20"></script>
   <script src="../scripts/localizacoes.js?v=1"></script>
-  <script src="../scripts/solo.js?v=11"></script>
+  <script src="../scripts/solo.js?v=13"></script>
   <script src="../scripts/combate-solo.js?v=15"></script>
-  <script src="../scripts/geradores-solo.js?v=11"></script>
+  <script src="../scripts/geradores-solo.js?v=13"></script>
   <script src="../scripts/equipamento-solo.js?v=5"></script>
   <script src="../scripts/itens-combate.js?v=2"></script>
   <script src="../scripts/interface-combate-solo.js?v=15"></script>
-  <script src="../scripts/interface-solo.js?v=26"></script>
+  <script src="../scripts/interface-solo.js?v=28"></script>
 </body>
 </html>

@@ -9,7 +9,6 @@ Objetivo: poder jogar o sistema sozinho, com a Lore principal como pano de fundo
 ## Fase 1 – Jogável no papel (MVP, sem código)
 - [x] `GUIA-SOLO.md`: oráculo sim/não (d20 + d6), Fator de Caos, diário.
 - [x] Tabelas aleatórias em JSON (eventos, locais, NPCs, reviravoltas, ganchos, clima, tesouros, perigos, rumores, sonhos, NHPs, nomes etc.) em `rpg/solo/tabelas/`; primeira versão, para ampliar.
-- [ ] Playtest com uma aventura curta de 3 a 5 cenas e ajuste dos números do oráculo.
 
 ## Fase 2 – Ferramentas no site
 - [x] Página `rpg/solo.html` (primeira versão); com ficha integrada (PV, PD e testes de perícia); falta o dado 3D de `dado.html`.
@@ -130,7 +129,6 @@ Levantamento do formato real das fichas (`schemaVersion` 1) e do que o solo aind
 ### H. Testes de integração
 - [ ] Cenário completo: criação → ficha jogável → ação e ritual → combate com criatura do bestiário → crítico → loot do catálogo no chão → equipar → PD cai a 5% → teste de Assimilação e carta → descanso, confirmando que ficha, diário, inventário e PD continuam coerentes.
 - [ ] Teste de paridade: a mesma rolagem (mesma semente) na ficha e no solo dá o mesmo resultado, para atributos, perícias, ataques, rituais, habilidades e armaduras.
-- [ ] Playtest guiado cobrindo cada linha do inventário de integração e registro das lacunas encontradas.
 
 ## Fase 3.7 – Pergaminhos de ritual (modo solo e ficha)
 Vale para o modo solo e para fora dele (ficha jogável, catálogo do mestre e chão). Reaproveitar `inventario-ficha.js`, `chao-ficha.js`, `interface-inventario.js` e `equipamentos-ficha.js`.
@@ -161,16 +159,16 @@ Meta: uma sessão completa, do início ao fim, sem papel nem ferramentas externa
 - [x] Penalidades de peso, volume e armadura pesada, e bônus de armadura leve, aplicados nos testes e ações do solo.
 - [x] Bônus de armadura das habilidades persistentes com a progressão de classe e nível.
 - [ ] Combate solo embutido: criaturas agem sozinhas pela tabela de comportamento; PV e turnos atualizados na tela.
-- [ ] Sistema de cenas: sorteio de caos, cena alterada ou interrompida e fim de cena com ajuste do Fator de Caos.
+- [x] Sistema de cenas: o fim de cena ajusta o Fator de Caos, sorteia o caos da cena nova e rola um evento se ela for alterada ou interrompida.
 - [ ] Gatilhos de Assimilação por estresse, com sorteio e aplicação da carta na ficha.
 - [ ] Geração de conteúdo: usar os geradores da Fase 3.5 (calabouço, localidade, NPC, criatura, missão etc.) dentro da tela de jogo.
 - [ ] Salvamento automático da sessão, com retomada ao reabrir e funcionamento offline (como o resto do app).
-- [ ] Exportar a história jogada (diário completo) em Markdown ou JSON.
+- [x] Exportar a história jogada (diário completo) em Markdown ou JSON.
 - [x] Descanso curto, longo e completo no solo (regras na seção 10 do guia): PV e PD, tempo de jogo, interrupção pelo caos, registro no diário.
-- [ ] Fim de sessão: resumo e ganho de progressão.
+- [x] Fim de sessão: botão que registra o resumo no diário (cenas, testes, tempo, PV/PD e fios em aberto).
+- [ ] Ganho de progressão no fim da sessão (marcos da campanha).
 - [ ] Interface para celular, para jogar em qualquer lugar.
 - [ ] Interface própria de jogo para o modo solo: uma interface dedicada ao jogo, em vez dos painéis de ferramentas atuais. O desenho ainda não foi pensado, então nada está definido (layout, fluxo e estilo); a ideia será desenvolvida antes de implementar, reaproveitando os scripts existentes.
-- [ ] Playtest de uma campanha completa só pelo site.
 
 ## Fase 5.5 – Modo downtime
 Jogo sem combate obrigatório: tempo entre aventuras, com interações com NPCs.
@@ -184,6 +182,9 @@ Jogo sem combate obrigatório: tempo entre aventuras, com interações com NPCs.
 ## Fase 6 – Polimento
 - [x] Testes em `scripts/solo.test.js` para o oráculo, o caos, as tabelas e o diário.
 - [ ] Documentação no `README.md` e aventuras de exemplo.
+- [ ] Playtest com uma aventura curta de 3 a 5 cenas e ajuste dos números do oráculo.
+- [ ] Playtest guiado cobrindo cada linha do inventário de integração e registro das lacunas encontradas.
+- [ ] Playtest de uma campanha completa só pelo site.
 - [ ] Balanceamento a partir dos playtests.
 
 ## Lore (em paralelo)
