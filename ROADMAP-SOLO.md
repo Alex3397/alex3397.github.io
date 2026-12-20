@@ -8,7 +8,7 @@ Objetivo: poder jogar o sistema sozinho, com a Lore principal como pano de fundo
 
 ## Fase 1 – Jogável no papel (MVP, sem código)
 - [x] `GUIA-SOLO.md`: oráculo sim/não (d20 + d6), Fator de Caos, diário.
-- [x] Tabelas aleatórias em JSON (eventos, locais, NPCs, reviravoltas, ganchos) em `rpg/solo/tabelas/`; primeira versão, para ampliar.
+- [x] Tabelas aleatórias em JSON (eventos, locais, NPCs, reviravoltas, ganchos, clima, tesouros, perigos, rumores, sonhos, NHPs, nomes etc.) em `rpg/solo/tabelas/`; primeira versão, para ampliar.
 - [ ] Playtest com uma aventura curta de 3 a 5 cenas e ajuste dos números do oráculo.
 
 ## Fase 2 – Ferramentas no site
@@ -22,6 +22,24 @@ Objetivo: poder jogar o sistema sozinho, com a Lore principal como pano de fundo
 - [ ] Criaturas geradas por nível a partir do bestiário.
 - [ ] Exploração por tabelas de local e evento; `localizacoes.html` como cenário.
 - [ ] Loot a partir do catálogo.
+
+## Fase 3.5 – Geradores
+Geradores combinam tabelas para criar conteúdo pronto; cada um deve ter versão em papel (no guia) e botão no site.
+- [ ] Gerador de calabouço/masmorra: número de salas, forma (linear, ramificada, circular), tipo de sala (combate, armadilha, enigma, tesouro, descanso, sonho), portas, chefe e saída; mapa em grade simples.
+- [ ] Gerador de ruínas e estações recuperadas (antiga Terra, cofres Massif) com andares e perigos.
+- [ ] Gerador de mundo de sonhos: camadas, símbolos e guardiões.
+- [ ] Gerador de localidade: assentamento, facção dominante, problema, NPCs e rumores.
+- [ ] Gerador de NHP e servos: natureza, desejo, cultos e criaturas derivadas.
+- [ ] Gerador de criatura paranormal: base do bestiário, nível, origem (NHP), mutação e comportamento.
+- [ ] Gerador de NPC completo: nome, papel, atitude, segredo, assimilação e a qual NHP serve.
+- [ ] Gerador de missão/contrato: cliente (órgão da União, barônios, facção), objetivo, complicação, recompensa e prazo.
+- [ ] Gerador de viagem/expedição: rota, clima, encontros, perigos e pontos de descanso.
+- [ ] Gerador de encontro balanceado por nível, com comportamento das criaturas.
+- [ ] Gerador de tesouro e loot a partir do catálogo.
+- [ ] Gerador de nomes e de reviravoltas ligadas às pontas soltas do diário.
+- [ ] Gerador de campanha: premissa, ameaça central, três atos e fios da trama.
+- [ ] Opções: semente numérica para repetir resultados, travar partes do resultado, salvar no diário e exportar.
+- [ ] Novas tabelas de apoio: salas, armadilhas, enigmas, chefes, facções, missões, ruínas.
 
 ## Fase 4 – Campanha
 - [ ] Persistência de campanha: mundo, NPCs, ficha e progressão.
@@ -37,7 +55,7 @@ Meta: uma sessão completa, do início ao fim, sem papel nem ferramentas externa
 - [ ] Combate solo embutido: criaturas agem sozinhas pela tabela de comportamento; PV e turnos atualizados na tela.
 - [ ] Sistema de cenas: sorteio de caos, cena alterada ou interrompida e fim de cena com ajuste do Fator de Caos.
 - [ ] Gatilhos de Assimilação por estresse, com sorteio e aplicação da carta na ficha.
-- [ ] Geração de conteúdo: NPCs, locais, criaturas e eventos a partir das tabelas e da Lore.
+- [ ] Geração de conteúdo: usar os geradores da Fase 3.5 (calabouço, localidade, NPC, criatura, missão etc.) dentro da tela de jogo.
 - [ ] Salvamento automático da sessão, com retomada ao reabrir e funcionamento offline (como o resto do app).
 - [ ] Exportar a história jogada (diário completo) em Markdown ou JSON.
 - [ ] Fim de sessão: resumo, ganho de progressão e descanso.
