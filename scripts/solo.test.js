@@ -212,6 +212,8 @@ test("o que o solo altera volta para a ficha sem perder os outros campos", () =>
   assert.equal(dados.recursos["vida-atual"], "100");
   assert.deepEqual(solo.ativosDaFicha(ficha), ["Pele"]);
   assert.deepEqual(solo.ativosDaFicha(dados), []);
+  const desligada = solo.aplicarNaFicha(ficha, solo.alternarAtivo(e, "Pele"));
+  assert.equal("ativa" in desligada.habilidades[0], false);
 });
 
 test("itens usados saem do inventário da ficha e depois são descontados do estado", () => {

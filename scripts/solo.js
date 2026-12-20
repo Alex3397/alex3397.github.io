@@ -167,8 +167,12 @@ const solo = (() => {
     ficha.assimilacoes = assimilacoes.cartasDe(p.assimilacoes || assimilacoes.vazio());
     if (Array.isArray(ficha.habilidades)) {
       const ativos = estado.ativos || [];
-      ficha.habilidades = ficha.habilidades.map((h) => (h?.detalhes?.persistente === true
-        ? { ...h, ativa: ativos.includes(h.detalhes.nome) } : h));
+      // A ficha jogável só aceita "ativa" ausente ou true.
+      ficha.habilidades = ficha.habilidades.map((h) => {
+        if (h?.detalhes?.persistente !== true) return h;
+        const { ativa, ...resto } = h;
+        return ativos.includes(h.detalhes.nome) ? { ...resto, ativa: true } : resto;
+      });
     }
     for (const [chave, gasto] of Object.entries(estado.usados || {})) {
       const separador = chave.indexOf(":");
