@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Batalha offline</title>
   <link rel="icon" type="image/svg+xml" href="../favicons/rpg/favicon.svg">
-  <link rel="stylesheet" href="../css/cena-combate.css?v=4">
+  <link rel="stylesheet" href="../css/cena-combate.css?v=5">
 </head>
 <body class="pagina-cena">
   <main class="cena-conteudo">
@@ -46,19 +46,28 @@
         <aside class="cena-painel comandos" aria-label="Comandos da batalha">
           <p class="cena-etiqueta">Comando do mestre</p>
           <h2>Ação</h2>
-          <p>Role na ficha e informe o resultado confirmado. Os PV ficam apenas nesta batalha.</p>
-          <label for="comando">Comando</label>
-          <select id="comando"><option value="Ataque">Ataque</option><option value="Habilidade">Habilidade</option><option value="Defesa">Defesa</option><option value="Outra ação">Outra ação</option></select>
-          <label for="tipo-acao">Tipo</label>
-          <select id="tipo-acao"><option value="dano">Dano</option><option value="cura">Cura</option><option value="acao">Outra ação</option></select>
-          <label for="alvo">Alvo</label>
-          <select id="alvo"></select>
-          <label for="valor">Valor de PV</label>
-          <input id="valor" type="number" min="0" step="1" value="0">
+          <p>Escolha uma ação da ficha do participante da vez: os dados são rolados na tela e o dano ou a cura é aplicado automaticamente. Os PV ficam apenas nesta batalha.</p>
+          <label for="acao-auto">Ação da ficha</label>
+          <select id="acao-auto"></select>
+          <label for="alvo-auto">Alvo</label>
+          <select id="alvo-auto"></select>
           <div class="botoes">
-            <button id="aplicar" type="button">Confirmar ação</button>
-            <button id="avancar" class="principal" type="button">Próximo turno →</button>
+            <button id="rolar-auto" class="principal" type="button">Rolar e aplicar</button>
+            <button id="avancar" type="button">Próximo turno →</button>
           </div>
+          <p id="resumo-auto" role="status" aria-live="polite"></p>
+          <details class="acao-manual">
+            <summary>Informar resultado manualmente</summary>
+            <label for="comando">Comando</label>
+            <select id="comando"><option value="Ataque">Ataque</option><option value="Habilidade">Habilidade</option><option value="Defesa">Defesa</option><option value="Outra ação">Outra ação</option></select>
+            <label for="tipo-acao">Tipo</label>
+            <select id="tipo-acao"><option value="dano">Dano</option><option value="cura">Cura</option><option value="acao">Outra ação</option></select>
+            <label for="alvo">Alvo</label>
+            <select id="alvo"></select>
+            <label for="valor">Valor de PV</label>
+            <input id="valor" type="number" min="0" step="1" value="0">
+            <div class="botoes"><button id="aplicar" type="button">Confirmar ação</button></div>
+          </details>
         </aside>
         <div class="painel-status" aria-label="Vida dos participantes">
           <span class="cena-etiqueta">Condição da equipe</span>
@@ -75,8 +84,18 @@
       </details>
     </section>
   </main>
+  <div id="area-dados" class="area-animacao-dados" aria-hidden="true" hidden></div>
+  <aside id="painel-dados" class="painel-rolagem" aria-label="Resultado dos dados" hidden>
+    <div class="cabecalho-rolagem"><strong>Rolagem de dados</strong><button id="fechar-dados" type="button" aria-label="Fechar resultado da rolagem">×</button></div>
+    <div id="resultado-dados" role="status" aria-live="polite"></div>
+  </aside>
   <script src="../scripts/armazenamento-fichas.js?v=12" defer></script>
-  <script src="../scripts/cena-combate.js?v=3" defer></script>
-  <script src="../scripts/interface-cena-combate.js?v=4" defer></script>
+  <script src="../scripts/cena-combate.js?v=4" defer></script>
+  <script src="../scripts/dado-3d.js?v=20" defer></script>
+  <script src="../scripts/progressao-ficha.js?v=32" defer></script>
+  <script src="../scripts/equipamentos-ficha.js?v=34" defer></script>
+  <script src="../scripts/progressao-classes.js?v=20" defer></script>
+  <script src="../scripts/simulacao-combate.js?v=1" defer></script>
+  <script src="../scripts/interface-cena-combate.js?v=5" defer></script>
 </body>
 </html>

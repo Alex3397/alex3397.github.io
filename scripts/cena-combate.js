@@ -25,7 +25,7 @@ const cenaCombate = (() => {
     return validar({ ...cena, turno, rodada: cena.rodada + (turno === 0 ? 1 : 0) });
   }
 
-  function aplicar(cena, alvoId, tipo, valor, comando = "Outra ação") {
+  function aplicar(cena, alvoId, tipo, valor, comando = "Outra ação", detalhe = "") {
     validar(cena);
     if (!["dano", "cura", "acao"].includes(tipo) || !["Ataque", "Habilidade", "Defesa", "Outra ação"].includes(comando)
       || !Number.isSafeInteger(valor) || valor < 0) {
@@ -36,8 +36,9 @@ const cenaCombate = (() => {
     const vida = tipo === "dano" ? Math.max(0, alvo.vida - valor)
       : tipo === "cura" ? Math.min(alvo.vidaMaxima, alvo.vida + valor) : alvo.vida;
     const autor = cena.participantes[cena.turno];
-    const mensagem = tipo === "acao" ? `${autor.nome}: ${comando} em ${alvo.nome}.`
-      : `${autor.nome}: ${comando} em ${alvo.nome}, ${tipo === "dano" ? "dano" : "cura"} de ${Math.abs(vida - alvo.vida)} PV.`;
+    const sufixo = detalhe ? ` (${detalhe})` : "";
+    const mensagem = tipo === "acao" ? `${autor.nome}: ${comando} em ${alvo.nome}${sufixo}.`
+      : `${autor.nome}: ${comando} em ${alvo.nome}, ${tipo === "dano" ? "dano" : "cura"} de ${Math.abs(vida - alvo.vida)} PV${sufixo}.`;
     return validar({ ...cena, participantes: cena.participantes.map((p) => p.id === alvoId ? { ...p, vida } : p),
       historico: [...cena.historico, mensagem].slice(-50) });
   }
