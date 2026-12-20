@@ -1,6 +1,7 @@
 const solo = (() => {
   const assimilacoes = typeof assimilacoesFicha !== "undefined" ? assimilacoesFicha : require("./assimilacoes-ficha.js");
   const furtividade = typeof furtividadeGuardados !== "undefined" ? furtividadeGuardados : require("./furtividade-guardados.js");
+  const progressao = typeof progressaoFicha !== "undefined" ? progressaoFicha : require("./progressao-ficha.js");
   const chave = "solo-local-v1";
   const chances = {
     "quase-impossivel": { nome: "Quase impossível", limite: 4 },
@@ -191,6 +192,30 @@ const solo = (() => {
 
   const inteiroNaoNegativo = (valor) => Math.max(0, Math.trunc(Number(valor)) || 0);
 
+  const nivelMaximo = 100;
+
+  // Sobe um nível (marco da campanha): o máximo de PV e PD acompanha a fórmula da ficha e o dano já sofrido é preservado.
+  // Os pontos novos de atributos e perícias são distribuídos depois, na ficha jogável.
+  function subirNivel(estado, dados) {
+    const p = exigirPersonagem(estado);
+    if (p.nivel >= nivelMaximo) throw new Error(`O nível máximo é ${nivelMaximo}.`);
+    const nivel = p.nivel + 1;
+    const bonusVida = assimilacoes.efeitos(p.assimilacoes || assimilacoes.vazio()).vida;
+    let vidaMaxima = p.vidaMaxima;
+    let determinacaoMaxima = p.determinacaoMaxima;
+    try {
+      const antes = progressao.calcularRecursos(p.nivel, dados.atributos, dados.pericias, bonusVida);
+      const depois = progressao.calcularRecursos(nivel, dados.atributos, dados.pericias, bonusVida);
+      vidaMaxima = Math.max(0, p.vidaMaxima + depois.vida - antes.vida);
+      determinacaoMaxima = Math.max(0, p.determinacaoMaxima + depois.determinacao - antes.determinacao);
+    } catch { /* atributos fora do padrão: o máximo não muda */ }
+    const vida = Math.min(vidaMaxima, p.vida + Math.max(0, vidaMaxima - p.vidaMaxima));
+    const determinacao = Math.min(determinacaoMaxima, p.determinacao + Math.max(0, determinacaoMaxima - p.determinacaoMaxima));
+    const novo = comPersonagem(estado, { nivel, vidaMaxima, determinacaoMaxima, vida, determinacao });
+    const texto = `${p.nome} subiu para o nível ${nivel}: PV máximo ${vidaMaxima} (${vidaMaxima - p.vidaMaxima >= 0 ? "+" : ""}${vidaMaxima - p.vidaMaxima}), PD máximo ${determinacaoMaxima} (${determinacaoMaxima - p.determinacaoMaxima >= 0 ? "+" : ""}${determinacaoMaxima - p.determinacaoMaxima}). Distribua os pontos novos na ficha jogável.`;
+    return registrar(novo, "nota", texto);
+  }
+
   // Guarda só um resumo da ficha; a ficha original nunca é alterada pelo modo solo.
   function resumoPersonagem(fonte, dados) {
     const recursos = dados?.recursos || {};
@@ -238,10 +263,11 @@ const solo = (() => {
     const ficha = JSON.parse(JSON.stringify(dados));
     const mesmoTipo = (antigo, valor) => (typeof antigo === "number" ? valor : String(valor));
     const recursos = { ...(ficha.recursos || {}) };
-    for (const [chave, valor] of [["vida-atual", p.vida], ["vida-maxima", p.vidaMaxima], ["determinacao-atual", p.determinacao]]) {
+    for (const [chave, valor] of [["vida-atual", p.vida], ["vida-maxima", p.vidaMaxima], ["determinacao-atual", p.determinacao], ["determinacao-maxima", p.determinacaoMaxima]]) {
       recursos[chave] = mesmoTipo(recursos[chave], valor);
     }
     ficha.recursos = recursos;
+    if (Number(ficha.identificacao?.nivel) !== p.nivel) ficha.identificacao = { ...(ficha.identificacao || {}), nivel: mesmoTipo(ficha.identificacao?.nivel, p.nivel) };
     if (p.furtividadeGuardados && (p.furtividadeGuardados.length || ficha.furtividadeGuardados !== undefined)) ficha.furtividadeGuardados = p.furtividadeGuardados.map((d) => ({ ...d }));
     ficha.assimilacoes = assimilacoes.cartasDe(p.assimilacoes || assimilacoes.vazio());
     if (Array.isArray(ficha.habilidades)) {
@@ -491,7 +517,7 @@ const solo = (() => {
     return linhas.join("\n");
   }
 
-  return { chave, resumoPersonagem, definirPersonagem, receberDano, receberCura, gastarDeterminacao, perderDeterminacao, dificuldadeControle: 14, semControle, recuperarControle, alternarAtivo, interpretarDuracao, mapa, posicaoNoMapa, marcasDoLocal, moverNoMapa, desenharRitual, definirAjuste, guardarFurtividade, descartarFurtividade, modificadoresRolagem, concluirRolagem, rouboDeVida, definirLocal, visivelNoLocal, marcarChao, resumoSessao, definirCenario, descansos, descansar, usarItem, ajustarRecurso, definirAssimilacoes, aplicarNaFicha, descontarUsados, ativosDaFicha, textoTeste, chances, oraculo, testarCaos, rolarTabela, novoEstado, validar, registrar,
+  return { chave, resumoPersonagem, definirPersonagem, receberDano, receberCura, gastarDeterminacao, perderDeterminacao, dificuldadeControle: 14, semControle, recuperarControle, alternarAtivo, subirNivel, interpretarDuracao, mapa, posicaoNoMapa, marcasDoLocal, moverNoMapa, desenharRitual, definirAjuste, guardarFurtividade, descartarFurtividade, modificadoresRolagem, concluirRolagem, rouboDeVida, definirLocal, visivelNoLocal, marcarChao, resumoSessao, definirCenario, descansos, descansar, usarItem, ajustarRecurso, definirAssimilacoes, aplicarNaFicha, descontarUsados, ativosDaFicha, textoTeste, chances, oraculo, testarCaos, rolarTabela, novoEstado, validar, registrar,
     adicionarItem, removerItem, encerrarCena, proximaCena, paraMarkdown };
 })();
 

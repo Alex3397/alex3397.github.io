@@ -541,6 +541,7 @@
     $("local").value = estado.local || "";
     $("locais-conhecidos").replaceChildren(...estado.locais.map((l) => new Option(l)));
     for (const tipo of Object.keys(solo.descansos)) $(`descanso-${tipo}`).disabled = !p;
+    $("subir-nivel").disabled = !p;
     const horas = estado.horas || 0;
     $("tempo-jogo").textContent = `Tempo de jogo: ${Math.floor(horas / 24)} dia(s) e ${horas % 24} h`;
     const diario = $("diario");
@@ -878,6 +879,13 @@
         } catch (erro) { aviso(erro.message); }
       });
     }
+    $("subir-nivel").addEventListener("click", () => {
+      try {
+        const fonte = fontes.get(estado.personagem?.fonte);
+        atualizar(solo.subirNivel(estado, fonte?.dados || {}));
+        aviso("Nível aumentado e gravado na ficha; distribua os pontos novos na ficha jogável.");
+      } catch (erro) { aviso(erro.message); }
+    });
     $("anotar").addEventListener("click", () => {
       atualizar(solo.registrar(estado, "nota", $("nota").value));
       $("nota").value = "";

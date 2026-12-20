@@ -452,3 +452,56 @@ test("mapa de exploração: mover, desenhar o círculo do ritual no hexágono do
   assert.equal(solo.marcasDoLocal(solo.definirLocal(e, "Outro lugar")).length, 0);
   assert.throws(() => solo.validar({ ...e, mapa: { marcas: [{ x: 99, y: 0, nome: "A", imagem: 1, duracao: "", local: "" }] } }));
 });
+
+test("subir de nível ajusta os máximos, preserva o dano e grava o nível na ficha", () => {
+  const dados = { identificacao: { nome: "A", nivel: "9" }, atributos: { fisico: "8", mente: "8", emocao: "6" },
+    pericias: { vigor: "6", sobrevivencia: "4", disciplina: "6" },
+    recursos: { "vida-maxima": "100", "vida-atual": "90", "determinacao-maxima": "50", "determinacao-atual": "50" }, assimilacoes: { cartas: [] } };
+  let e = solo.definirPersonagem(solo.novoEstado(), solo.resumoPersonagem("f", dados));
+  e = solo.subirNivel(e, dados);
+  const p = e.personagem;
+  // nível 10: bônus +1 → PV +8+10, PD +14+6
+  assert.deepEqual([p.nivel, p.vidaMaxima, p.vida, p.determinacaoMaxima], [10, 118, 108, 70]);
+  assert.match(e.entradas.at(-1).texto, /nível 10/);
+  const ficha = solo.aplicarNaFicha(dados, e);
+  assert.equal(ficha.identificacao.nivel, "10");
+  assert.equal(ficha.recursos["vida-maxima"], "118");
+  assert.equal(ficha.recursos["determinacao-maxima"], "70");
+});
+
+test("sequência: dano, ritual, equipar e saque gravados na ficha e relidos iguais ao estado", () => {
+  const dados = { identificacao: { nome: "B", nivel: "3" }, recursos: { "vida-maxima": "40", "vida-atual": "40", "determinacao-maxima": "20", "determinacao-atual": "20" },
+    assimilacoes: { cartas: [] }, equipamentos: { armas: [{ nome: "Faca" }] }, inventario: { mochila: { itens: [{ tipo: "item", quantidade: 1, item: { nome: "Corda" } }] } },
+    furtividadeGuardados: [], retrato: "r.png" };
+  let e = solo.definirPersonagem(solo.novoEstado(), solo.resumoPersonagem("f", dados));
+  e = solo.receberDano(e, 15).estado;
+  e = solo.gastarDeterminacao(e, 5);
+  e = solo.definirAssimilacoes(e, { cartas: [{ id: "vigorosa", niveis: [1] }] });
+  e = solo.usarItem(e, "mochila:Corda", 1);
+  const ficha = solo.aplicarNaFicha(dados, e);
+  const relida = JSON.parse(JSON.stringify(ficha));
+  const volta = solo.resumoPersonagem("f", relida);
+  assert.deepEqual([volta.vida, volta.determinacao, volta.vidaMaxima], [e.personagem.vida, e.personagem.determinacao, e.personagem.vidaMaxima]);
+  assert.deepEqual(relida.assimilacoes, { cartas: [{ id: "vigorosa", niveis: [1] }] });
+  assert.deepEqual(relida.inventario.mochila.itens, []);
+  assert.deepEqual([relida.equipamentos, relida.retrato], [dados.equipamentos, "r.png"]);
+});
+
+test("loot gerado só chega à mochila ao ser pego do chão, respeitando espaço e sem repetir o recebimento", () => {
+  const geradores = require("./geradores-solo.js");
+  const inventario = require("./inventario-ficha.js");
+  const r = geradores.gerar("loot", carregarTabelas(), { semente: 5, catalogo: catalogoLoot(), quantidade: 3 });
+  assert.ok(r.itens.length > 0);
+  const mochila = { nome: "Mochila", descricao: "", peso: 1, colunas: 8, linhas: 8, equipado: true, itens: [] };
+  const base = { mochila, rig: null };
+  const { tipo, item } = r.itens[0];
+  const entrada = { id: "11111111-1111-4111-8111-111111111111", tipo, item };
+  // sem pegar, nada entra na mochila
+  assert.equal(base.mochila.itens.length, 0);
+  const depois = inventario.receberDoChao(base, entrada);
+  assert.equal(depois.mochila.itens.length, 1);
+  assert.deepEqual(depois.recebimentosChao, [entrada.id]);
+  assert.equal(inventario.valido(depois), true);
+  assert.throws(() => inventario.receberDoChao({ ...base, mochila: { ...mochila, colunas: 0, linhas: 0 } }, entrada));
+  assert.throws(() => inventario.receberDoChao({ mochila: null, rig: null }, entrada));
+});
