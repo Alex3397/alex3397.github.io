@@ -29,7 +29,22 @@ Objetivo: poder jogar o sistema sozinho, com a Lore principal como pano de fundo
 - [ ] Consequências de morte e descanso entre sessões.
 - [ ] Exportar e importar campanha, funcionando offline.
 
-## Fase 5 – Polimento
+## Fase 5 – Jogar o modo solo totalmente pelo site
+Meta: uma sessão completa, do início ao fim, sem papel nem ferramentas externas.
+- [ ] Fluxo de início: escolher personagem (ficha jogável), cenário e objetivo, e começar a campanha solo.
+- [ ] Tela de jogo única: cena atual, oráculo, rolagem de testes da ficha, combate e diário na mesma página.
+- [ ] Testes integrados: rolar perícias e atributos do personagem com as regras de críticos e dano, sem digitar resultados.
+- [ ] Combate solo embutido: criaturas agem sozinhas pela tabela de comportamento; PV e turnos atualizados na tela.
+- [ ] Sistema de cenas: sorteio de caos, cena alterada ou interrompida e fim de cena com ajuste do Fator de Caos.
+- [ ] Gatilhos de Assimilação por estresse, com sorteio e aplicação da carta na ficha.
+- [ ] Geração de conteúdo: NPCs, locais, criaturas e eventos a partir das tabelas e da Lore.
+- [ ] Salvamento automático da sessão, com retomada ao reabrir e funcionamento offline (como o resto do app).
+- [ ] Exportar a história jogada (diário completo) em Markdown ou JSON.
+- [ ] Fim de sessão: resumo, ganho de progressão e descanso.
+- [ ] Interface para celular, para jogar em qualquer lugar.
+- [ ] Playtest de uma campanha completa só pelo site.
+
+## Fase 6 – Polimento
 - [ ] Testes em `scripts/*.test.js` para o oráculo e as tabelas.
 - [ ] Documentação no `README.md` e aventuras de exemplo.
 - [ ] Balanceamento a partir dos playtests.
