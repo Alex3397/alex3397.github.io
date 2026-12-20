@@ -1945,7 +1945,7 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
       alterar(analisado.inventario[tipoAtual]);
       selecionado = indice;
       renderizar();
-      status.textContent = `${rolagem.texto ? `${rolagem.texto} = ` : "Inspecionar "}${rolagem.total}: o custo de aprender agora é ${analisado.custoAprender} PD.`;
+      status.textContent = `${rolagem.texto || `Inspecionar ${rolagem.total}`}: o custo de aprender agora é ${analisado.custoAprender} PD.`;
       const sanidade = inventarioFicha.sanidadeAnalise(analisado.inventario[tipoAtual].itens[indice].item.ritual, rolagem.total);
       if (sanidade.falhou && sanidade.dano) {
         pergaminhos.perderDeterminacao(sanidade.dano);
