@@ -13,7 +13,9 @@
   function carregar() {
     try {
       const salvo = localStorage.getItem(solo.chave);
-      return salvo ? solo.validar(JSON.parse(salvo)) : solo.novoEstado();
+      const lido = salvo ? solo.validar(JSON.parse(salvo)) : solo.novoEstado();
+      if (lido.combate) combateSolo.validar(lido.combate);
+      return lido;
     } catch {
       return solo.novoEstado();
     }
@@ -262,6 +264,9 @@
   }
 
   let acoes = [];
+  let encontroAtual = null;
+  const painelCombate = criarCombateSolo({ obterEstado: () => estado, atualizar: (novo) => atualizar(novo), obterFonte: () => fonteAtual(),
+    obterAcoes: () => acoes, obterEncontro: () => encontroAtual, aviso });
   const fonteAtual = () => fontes.get(estado.personagem?.fonte);
 
   function desenharAcoes() {
@@ -426,6 +431,7 @@
   }
 
   function desenhar() {
+    painelCombate.desenhar();
     desenharControle();
     carregarInterfaceInventario();
     sincronizarAssimilacao();
@@ -578,6 +584,7 @@
         if (["nhp", "criatura", "encontro", "calabouco"].includes(id)) opcoes.bestiario = await carregarExterno("bestiario", "bestiario/criaturas.json");
         if (["loot", "calabouco", "ruinas", "encontro"].includes(id)) opcoes.catalogo = await carregarExterno("catalogo", "solo/loot-catalogo.json");
         ultimo = geradoresSolo.gerar(id, tabelas, opcoes);
+        if (id === "encontro") encontroAtual = ultimo;
         $("gerador-semente").placeholder = String(ultimo.semente);
         desenharResultado(ultimo);
       } catch (erro) { aviso(`Não foi possível gerar: ${erro.message}`); }
@@ -760,6 +767,7 @@
       if (confirm("Apagar a aventura atual? Exporte antes se quiser guardá-la.")) fonteAssimilacao = null, atualizar(solo.novoEstado());
     });
     iniciarInterfaceInventario();
+    painelCombate.ligar();
     $("chao-atualizar").addEventListener("click", desenharChao);
     iniciarAssimilacao();
     desenhar();

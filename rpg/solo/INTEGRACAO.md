@@ -16,7 +16,8 @@ Cada funcionalidade da ficha e do repositório, o script responsável, o estado 
 | Chão e saque | `chao-ficha.js` | falta | |
 | Críticos, vantagem/desvantagem, dados guardados, Furtividade guardada | `rolagem-dados.js`, `ajuste-dados.js`, `furtividade-guardados.js` | falta (exige módulo puro extraído de `rolagem-dados.js`) | |
 | Bestiário completo e ficha de criatura | `bestiario.js`, `criatura-ficha.js` | parcial: os geradores usam nome e nível | `solo.test.js` |
-| Cena de combate | `cena-combate.js`, `interface-cena-combate.js` | falta | |
+| Combate do solo (grade, turnos, fases de chefe) | `combate-solo.js`, `interface-combate-solo.js` | feito | `combate-solo.test.js` |
+| Cena de combate (ferramenta do mestre, fora do solo) | `cena-combate.js`, `interface-cena-combate.js` | feito | `cena-combate.test.js` |
 | Criação de ficha | `assistente-ficha.js`, `assistente-ficha-dados.js`, `menu-ficha.js` | falta | |
 | Progressão (nível, redistribuição) | `progressao-ficha.js`, `visualizacao-progressao.js` | falta | |
 | Localizações e cenários | `localizacoes.js` | falta | |

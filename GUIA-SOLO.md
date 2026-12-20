@@ -16,7 +16,7 @@ Jogue sozinho com um personagem da ficha, um caderno (ou documento) e dados. Voc
 
 1. **Cena:** descreva onde você está e o que quer fazer.
 2. **Perguntas:** quando não souber algo sobre o mundo, pergunte ao oráculo.
-3. **Ação:** se houver risco, faça um teste da ficha (seção 4) ou, havendo combate, use a Cena de combate.
+3. **Ação:** se houver risco, faça um teste da ficha (seção 4) ou, havendo combate, gere um encontro e use o painel **Combate** do solo (a Cena de combate é para mestres com outros jogadores).
 4. **Consequência:** narre o resultado, dê a ele o peso que os dados indicarem.
 5. **Diário:** registre o essencial e passe para a próxima cena.
 

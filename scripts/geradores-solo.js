@@ -470,7 +470,7 @@ const geradoresSolo = (() => {
     c.campo("comportamento", "Comportamento", c.rolar("comportamento-criaturas"));
     c.campo("onde", "Onde", c.rolar("locais"));
     c.campo("clima", "Clima", c.rolar("clima"));
-    return resultado("encontro", "Encontro", c, { itens });
+    return resultado("encontro", "Encontro", c, { itens, criaturas: lista });
   }
 
   // --- Tesouro e loot ---

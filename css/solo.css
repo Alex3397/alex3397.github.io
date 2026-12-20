@@ -45,3 +45,15 @@
 
 /* O desfoque do diálogo da ficha prenderia os dados 3D (posição fixa) dentro dele. */
 .pagina-solo .dialogo-assimilacao { -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+.combate-corpo { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.combate-grade { display: grid; grid-template-columns: repeat(var(--colunas, 10), minmax(0, 1fr)); gap: 3px; background: #0b0d1a; padding: 6px; border-radius: 8px; }
+.combate-celula { aspect-ratio: 1; min-height: 34px; padding: 0; border: 1px solid #2c3050; border-radius: 4px; background: #151833; color: inherit; font-weight: 700; cursor: pointer; }
+.combate-celula:disabled { cursor: default; opacity: .85; }
+.combate-alcance { background: #1d2f4a; border-color: #4f8fd6; }
+.combate-jogador { background: #1c5b3a; border-color: #5ad68f; }
+.combate-inimigo { background: #6b1c28; border-color: #e0586b; }
+.combate-alvo { outline: 2px solid #ffd166; }
+.combate-lista { margin: 0 0 12px; padding-left: 20px; font-size: .9rem; }
+.combate-caido { text-decoration: line-through; opacity: .6; }
+@media (max-width: 760px) { .combate-corpo { grid-template-columns: 1fr; } }
