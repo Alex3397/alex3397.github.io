@@ -117,6 +117,10 @@
     }
     const a = equipamentoSolo.armadura(fonte.dados, estado.ativos || []);
     $("resumo-defesa").textContent = `Defesa ${a.defesa}${a.bonusAtivo ? ` (base ${a.defesaBase} + ${a.bonusAtivo} de habilidades)` : ""} · redução de dano ${a.defesa}`;
+    const c = equipamentoSolo.carga(fonte.dados);
+    const extras = [c.passosPeso && `peso −${c.passosPeso} passo(s)`, c.passosVolume && `volume −${c.passosVolume} passo(s)`,
+      c.passosArmadura && `armadura pesada −${c.passosArmadura} passo(s)`, c.bonusPericias && `armadura leve +${c.bonusPericias} em Furtividade, Atletismo, Acrobacia e Vigor`].filter(Boolean);
+    $("resumo-defesa").textContent += extras.length ? ` · Penalidades e bônus: ${extras.join("; ")}` : "";
     lista.replaceChildren(...[...a.pecas, ...(a.colete ? [{ slot: "Colete", ...a.colete }] : [])].map((p) => {
       const li = document.createElement("li");
       li.textContent = `${p.slot}: ${p.nome} (RD ${p.reducaoDano})`;
@@ -277,7 +281,7 @@
       try {
         let proximo = estado;
         if ($("gastar-pd").checked && acao.custoPD) proximo = solo.gastarDeterminacao(proximo, acao.custoPD);
-        const resolucao = simulacaoCombate.resolver(fonte, acao);
+        const resolucao = equipamentoSolo.resolver(fonte, acao);
         const efeitos = resolucao.efeitos.map((e) => `${e.tipo === "dano" ? "dano" : "cura"} ${e.valor}`).join(", ");
         const teste = resolucao.teste ? solo.textoTeste(resolucao, acao.nome, Number.NaN) : `${resolucao.autor} · ${acao.nome}`;
         const texto = `${teste}${efeitos ? ` → ${efeitos}` : ""}${acao.custoPD && $("gastar-pd").checked ? ` (−${acao.custoPD} PD)` : ""}`;
@@ -315,7 +319,7 @@
       if (!fonte || !pericia) return aviso("Escolha uma ficha e uma perícia.");
       const atributo = $("atributo").value;
       try {
-        const resolucao = simulacaoCombate.resolver(fonte, { tipo: "Teste", atributo, pericia, dano: "", bonusDano: 0,
+        const resolucao = equipamentoSolo.resolver(fonte, { tipo: "Teste", atributo, pericia, dano: "", bonusDano: 0,
           cura: "", bonusCura: 0, ataque: true });
         const rotulo = `${$("pericia").selectedOptions[0].textContent}${atributo ? ` + ${$("atributo").selectedOptions[0].textContent}` : ""}`;
         const texto = solo.textoTeste(resolucao, rotulo, Number($("dificuldade").value));

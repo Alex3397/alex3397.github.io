@@ -1,8 +1,8 @@
 // Lê equipamentos e inventário de uma ficha para o modo solo, usando as mesmas regras da ficha jogável.
 const equipamentoSolo = (() => {
   const dependencias = typeof module !== "undefined" && module.exports
-    ? { equipamentos: require("./equipamentos-ficha.js"), simulacao: require("./simulacao-combate.js") }
-    : { equipamentos: equipamentosFicha, simulacao: simulacaoCombate };
+    ? { equipamentos: require("./equipamentos-ficha.js"), inventario: require("./inventario-ficha.js"), simulacao: require("./simulacao-combate.js") }
+    : { equipamentos: equipamentosFicha, inventario: inventarioFicha, simulacao: simulacaoCombate };
   const inteiro = (valor) => Math.max(0, Math.trunc(Number(valor)) || 0);
   const nomesSlots = { cabeca: "Cabeça", tronco: "Tronco", pernas: "Pernas" };
 
@@ -69,7 +69,44 @@ const equipamentoSolo = (() => {
     return lista.map((acao) => ({ ...acao, grupo: grupo(acao) }));
   }
 
-  return { armadura, containers, persistentes, acoes, custoPD };
+  // Peso, volume e armadura pesada reduzem os dados; armadura leve soma bônus fixo, como na ficha jogável.
+  function carga(dados) {
+    try {
+      const c = dependencias.inventario.carga(dados.inventario, dados.equipamentos);
+      const r = dependencias.equipamentos.resumoArmaduras(dados.equipamentos || {}, dependencias.equipamentos.selecaoArmadurasLegada(dados.equipamentos || {}), dados.inventario?.rig);
+      return { passosPeso: c.passosPeso, passosVolume: c.passosVolume, passosArmadura: r.passosPenalidade, bonusPericias: r.bonusPericias, peso: c.peso, ocupadas: c.ocupadas };
+    } catch {
+      return { passosPeso: 0, passosVolume: 0, passosArmadura: 0, bonusPericias: 0, peso: 0, ocupadas: 0 };
+    }
+  }
+
+  function ajustar(fonte, acao) {
+    if (fonte.tipo === "Criatura" || !fonte.dados?.inventario) return { fonte, acao };
+    const { inventario } = dependencias;
+    const dados = fonte.dados;
+    const dataLados = { ...(dados.dataLados || {}) };
+    try {
+      for (const grupo of [dados.atributos || {}, dados.pericias || {}]) {
+        for (const [nome, valor] of Object.entries(grupo)) {
+          const bruto = Number(dataLados[nome] ?? valor);
+          if (Number.isInteger(bruto) && bruto >= 4 && bruto <= 20 && bruto % 2 === 0) {
+            dataLados[nome] = inventario.dadoComPenalidade(bruto, nome, dados.inventario, dados.equipamentos);
+          }
+        }
+      }
+      const bonus = acao.pericia ? inventario.bonusArmadura(acao.pericia, dados.equipamentos || {}, dados.inventario.rig) : 0;
+      return { fonte: { ...fonte, dados: { ...dados, dataLados } }, acao: { ...acao, bonusTestePericia: (Number(acao.bonusTestePericia) || 0) + bonus } };
+    } catch {
+      return { fonte, acao };
+    }
+  }
+
+  function resolver(fonte, acao, aleatorio) {
+    const ajustado = ajustar(fonte, acao);
+    return dependencias.simulacao.resolver(ajustado.fonte, ajustado.acao, aleatorio);
+  }
+
+  return { armadura, carga, ajustar, resolver, containers, persistentes, acoes, custoPD };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = equipamentoSolo;

@@ -64,3 +64,19 @@ test("estado: dano reduzido pela armadura, cura limitada, PD e itens", () => {
   assert.throws(() => solo.usarItem(solo.usarItem(e, "m:i", 1), "m:i", 1));
   assert.throws(() => solo.receberDano(solo.novoEstado(), 1));
 });
+
+test("peso, volume e armadura reduzem os dados do teste e armadura leve soma bônus", () => {
+  const dados = ler("personagens", "ficha-brock");
+  const pesada = structuredClone(dados);
+  pesada.equipamentos.armaduras.forEach((a) => { a.categoriaPeso = "pesada"; });
+  const leve = structuredClone(dados);
+  leve.equipamentos.armaduras.forEach((a) => { a.categoriaPeso = "leve"; a.bonusPericias = 3; });
+  const fonte = (d) => ({ tipo: "Ficha", nome: "T", dados: d });
+  const acao = { pericia: "furtividade", atributo: "" };
+  const base = equipamentoSolo.ajustar(fonte({ ...dados, inventario: { ...dados.inventario } }), acao);
+  const aj = (d) => equipamentoSolo.ajustar(fonte(d), acao);
+  assert.ok(aj(pesada).fonte.dados.dataLados.furtividade <= base.fonte.dados.dataLados.furtividade);
+  assert.equal(aj(leve).acao.bonusTestePericia, equipamentoSolo.carga(leve).bonusPericias);
+  assert.ok(equipamentoSolo.carga(pesada).passosArmadura >= 1);
+  assert.equal(equipamentoSolo.ajustar({ tipo: "Criatura", dados: {} }, acao).acao, acao);
+});
