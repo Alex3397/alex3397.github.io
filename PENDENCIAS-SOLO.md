@@ -1,6 +1,6 @@
 # Pendências do modo solo
 
-Estado: PR #91 (branch `bookish-disco`). Fonte de verdade: `ROADMAP-SOLO.md`. Testes: `node --test scripts` (432 passam). Ao editar scripts, suba o `?v=` em `rpg/*.html` e a `VERSAO` do `service-worker.js`.
+Estado: PR #91 (branch `bookish-disco`). Fonte de verdade: `ROADMAP-SOLO.md`. Testes: `node --test scripts` (435 passam). Ao editar scripts, suba o `?v=` em `rpg/*.html` e a `VERSAO` do `service-worker.js`.
 
 ## O que podemos começar a desenvolver agora
 
@@ -54,6 +54,6 @@ O 404 de `rpg/downtime/estado/<id>.json` no console é esperado: sem estado salv
 ## Ainda em aberto (sem a tela única)
 
 - Playtest humano de campanha completa e balanceamento (ver `rpg/solo/PLAYTEST.md`).
-- Mais condições de combate, obstáculos e linha de visão; alcance dos rituais já cadastrados.
-- Revisar a ambientação das 8 classes geradas; Lore (cronologia após 4500 U, entradas de localizações).
-- Identidade visual da ficha no cartão do solo; teste de toque e teclado das interfaces reaproveitadas.
+- Alcance (`alcance`, 0–100 casas) das 82 habilidades em `rpg/equipamentos/Habilidades`: as 48 com dano ou cura não têm alcance e ficam indisponíveis no combate; o texto delas não informa a distância, então é decisão de design. Os 11 rituais já têm alcance (valores de playtest). Condições (35), obstáculos e linha de visão já existem; falta cenário de fundo.
+- Decisões de Lore que dependem do autor (não inventadas): cronologia depois de 4500 U (`Lore/Cronología.md`), ambientação das 8 classes geradas e entradas da Lore para localizações, NPCs e criaturas (ver lacunas em `Lore/README.md`).
+- Cartão do personagem já mostra retrato, fundo e barras; falta moldura de símbolos e popups de símbolos. Teste de toque e teclado das interfaces reaproveitadas.

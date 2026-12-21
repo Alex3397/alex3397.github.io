@@ -24,5 +24,6 @@
     "nome": "Mente",
     "bonus": 1
   },
-  "tipoDadosCura": "d10"
+  "tipoDadosCura": "d10",
+  "alcance": 1
 }

@@ -90,3 +90,14 @@
 .dt-form .principal { grid-column: 1 / -1; }
 @media (max-width: 600px) { .dt-aba, .dt-lista button { min-height: 44px; } }
 .dt-lista li.dt-urgente { border-color: #d9a441; }
+
+.cartao-personagem { display: flex; gap: .75rem; align-items: center; padding: .6rem; margin: .5rem 0; border: 1px solid rgba(255, 243, 212, .35); border-radius: 8px; background: rgba(0, 0, 0, .35) center / cover; }
+.cartao-personagem[hidden] { display: none; }
+.cartao-personagem img { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; flex: none; }
+.cartao-personagem div { display: grid; gap: .25rem; min-width: 0; flex: 1; }
+.cartao-barra { height: 8px; border-radius: 4px; background: rgba(255, 255, 255, .15); overflow: hidden; }
+.cartao-barra span { display: block; height: 100%; background: #6bbf6b; }
+.cartao-barra:nth-of-type(2) span { background: #6b9fe0; }
+.cartao-ferido span { filter: saturate(.7) brightness(.9); }
+.cartao-critico span, .cartao-zerado span { background: #d9534f; }
+@media (prefers-reduced-motion: no-preference) { .cartao-barra span { transition: width .3s; } }

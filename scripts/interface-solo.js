@@ -320,6 +320,37 @@
   }
 
   let assimilacao = null;
+  // Cartão visual do personagem: retrato, fundo e barras de Vida e Determinação lidos da ficha.
+  function desenharCartao(dados) {
+    const raiz = $("cartao-personagem");
+    const c = cartaoPersonagem.montar(dados);
+    raiz.hidden = !c;
+    if (!c) { raiz.replaceChildren(); return; }
+    raiz.style.backgroundImage = c.fundo ? `linear-gradient(rgba(0,0,0,.65),rgba(0,0,0,.65)), url("${c.fundo}")` : "";
+    const img = document.createElement("img");
+    img.alt = `Retrato de ${c.nome}`;
+    img.width = img.height = 64;
+    img.hidden = !c.retrato;
+    if (c.retrato) img.src = c.retrato;
+    const info = document.createElement("div");
+    const titulo = document.createElement("strong");
+    titulo.textContent = c.nome;
+    const sub = document.createElement("span");
+    sub.textContent = ["nível " + c.nivel, c.classe, c.subclasse].filter(Boolean).join(" · ");
+    const barra = (nome, b) => {
+      const el = document.createElement("div");
+      el.className = `cartao-barra cartao-${b.estado}`;
+      el.setAttribute("role", "img");
+      el.setAttribute("aria-label", `${nome} ${b.atual} de ${b.maximo}`);
+      const preenchimento = document.createElement("span");
+      preenchimento.style.width = `${b.pct}%`;
+      el.append(preenchimento);
+      return el;
+    };
+    info.append(titulo, sub, barra("Vida", c.vida), barra("Determinação", c.determinacao));
+    raiz.replaceChildren(img, info);
+  }
+
   let fonteAssimilacao = null;
 
   const nomesCartas = (cartas) => cartas.map((c) => `${assimilacoesCatalogo.porId(c.id)?.nome || c.id} (nível ${Math.max(...c.niveis)})`).join(", ") || "nenhuma";
@@ -642,6 +673,7 @@
     desenharInventario();
     const p = estado.personagem;
     $("resumo-personagem").textContent = p ? `${p.nome} · nível ${p.nivel}` : "Nenhum personagem escolhido.";
+    desenharCartao(p ? fonteAtual()?.dados : null);
     $("recursos").hidden = !p;
     $("ajuste-dados").value = estado.ajuste || 0;
     const guardados = p?.furtividadeGuardados || [];

@@ -25,5 +25,6 @@
     "nome": "",
     "bonus": 0
   },
-  "condicao": "imobilizado"
+  "condicao": "imobilizado",
+  "alcance": 4
 }
