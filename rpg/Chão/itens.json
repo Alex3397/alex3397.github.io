@@ -10090,8 +10090,12 @@
         "altura": 1,
         "imagem": "imagens/itens/catalogo/recurso-a330ad46b04b3117789ea4bd17a6f9a97c4d10756a00c1f80a60ef50de5c7140.jpg"
       },
-      "reservado": null,
-      "retirado": false,
+      "reservado": {
+        "id": "local-5d69a00fc084081bfb9d4b4f795fc90e:be6da5df-9b73-415c-a805-732b6ca2aae1",
+        "nome": "Kælen Al-Zahir",
+        "retrato": "imagens/npcs/k-len-al-zahir-27f63d73cf250c51a9bd6531c9e579df619aa01c7626b56349e3acbbe035af0b.png"
+      },
+      "retirado": true,
       "marcacoes": [
         {
           "id": "local-5d69a00fc084081bfb9d4b4f795fc90e:be6da5df-9b73-415c-a805-732b6ca2aae1",
@@ -10144,8 +10148,12 @@
         "altura": 2,
         "imagem": "imagens/itens/catalogo/recurso-1d197fa25f9f4498d8a28c134fd5a61fef71f9935dd5c24dc0dda97099d01f35.jpg"
       },
-      "reservado": null,
-      "retirado": false,
+      "reservado": {
+        "id": "local-5d69a00fc084081bfb9d4b4f795fc90e:be6da5df-9b73-415c-a805-732b6ca2aae1",
+        "nome": "Kælen Al-Zahir",
+        "retrato": "imagens/npcs/k-len-al-zahir-27f63d73cf250c51a9bd6531c9e579df619aa01c7626b56349e3acbbe035af0b.png"
+      },
+      "retirado": true,
       "marcacoes": [
         {
           "id": "local-5d69a00fc084081bfb9d4b4f795fc90e:be6da5df-9b73-415c-a805-732b6ca2aae1",
@@ -10167,8 +10175,12 @@
         "altura": 1,
         "imagem": "imagens/itens/catalogo/recurso-f5ea56f8d1283ff4218d4369fd3c407c197f51073b23ca0c782f3effaaab9066.jpg"
       },
-      "reservado": null,
-      "retirado": false,
+      "reservado": {
+        "id": "local-5d69a00fc084081bfb9d4b4f795fc90e:be6da5df-9b73-415c-a805-732b6ca2aae1",
+        "nome": "Kælen Al-Zahir",
+        "retrato": "imagens/npcs/k-len-al-zahir-27f63d73cf250c51a9bd6531c9e579df619aa01c7626b56349e3acbbe035af0b.png"
+      },
+      "retirado": true,
       "marcacoes": [
         {
           "id": "local-5d69a00fc084081bfb9d4b4f795fc90e:be6da5df-9b73-415c-a805-732b6ca2aae1",
@@ -10222,8 +10234,12 @@
         "altura": 1,
         "imagem": "imagens/itens/catalogo/recurso-5874d8d71d8b6a3beab871d6784a422be533915c1404e7d8994e616a6b87ae58.jpg"
       },
-      "reservado": null,
-      "retirado": false,
+      "reservado": {
+        "id": "local-5d69a00fc084081bfb9d4b4f795fc90e:be6da5df-9b73-415c-a805-732b6ca2aae1",
+        "nome": "Kælen Al-Zahir",
+        "retrato": "imagens/npcs/k-len-al-zahir-27f63d73cf250c51a9bd6531c9e579df619aa01c7626b56349e3acbbe035af0b.png"
+      },
+      "retirado": true,
       "marcacoes": [
         {
           "id": "local-5d69a00fc084081bfb9d4b4f795fc90e:be6da5df-9b73-415c-a805-732b6ca2aae1",
@@ -10245,8 +10261,12 @@
         "altura": 1,
         "imagem": "imagens/itens/catalogo/recurso-20e3bb8e6fed4838890622e193aa08c42a9795f175df9b01ef7f4529cb71dc43.jpg"
       },
-      "reservado": null,
-      "retirado": false,
+      "reservado": {
+        "id": "local-5d69a00fc084081bfb9d4b4f795fc90e:be6da5df-9b73-415c-a805-732b6ca2aae1",
+        "nome": "Kælen Al-Zahir",
+        "retrato": "imagens/npcs/k-len-al-zahir-27f63d73cf250c51a9bd6531c9e579df619aa01c7626b56349e3acbbe035af0b.png"
+      },
+      "retirado": true,
       "marcacoes": [
         {
           "id": "local-5d69a00fc084081bfb9d4b4f795fc90e:be6da5df-9b73-415c-a805-732b6ca2aae1",
