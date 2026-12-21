@@ -170,6 +170,22 @@ test("instala os cenários e retratos do bestiário usados na batalha offline", 
   }
 });
 
+test("instala todas as imagens de equipamentos para uso offline", async () => {
+  const a = ambiente();
+  let instalacao;
+  a.eventos.install({ waitUntil(promessa) { instalacao = promessa; } });
+  await instalacao;
+  const precache = new Set(a.arquivosPrecache.map((url) => decodeURIComponent(new URL(url).pathname).slice(1)));
+  for (const pasta of ["armadura", "itens", "mochilas"]) {
+    const raiz = path.join(__dirname, "../rpg/imagens", pasta);
+    for (const arquivo of fs.readdirSync(raiz, { recursive: true, withFileTypes: true })) {
+      if (!arquivo.isFile() || arquivo.name.startsWith(".")) continue;
+      const relativo = path.relative(path.join(__dirname, ".."), path.join(arquivo.parentPath, arquivo.name)).split(path.sep).join("/");
+      assert.ok(precache.has(relativo), `Imagem fora da cópia offline: ${relativo}`);
+    }
+  }
+});
+
 test("busca imagens decorativas no cache antes da rede e baixa quando faltam", async () => {
   const a = ambiente();
   const cache = await a.caches.open(VERSAO_ATUAL);

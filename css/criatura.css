@@ -61,63 +61,8 @@
   margin: 10px 0 0;
 }
 
-.ficha-criatura .chefe-criatura {
-  grid-template-columns: auto 1fr;
-  align-items: center;
-}
-
 .ficha-criatura {
   --cor-chefe: rgb(var(--tema-principal, 196, 18, 34));
-}
-
-.ficha-criatura .chefe-criatura {
-  grid-column: 1 / -1;
-  width: fit-content;
-  gap: 10px;
-  cursor: pointer;
-}
-
-.ficha-criatura .chefe-criatura input {
-  appearance: none;
-  display: grid;
-  place-content: center;
-  width: 26px;
-  height: 26px;
-  margin: 0;
-  border: 2px solid var(--cor-chefe);
-  border-radius: 6px;
-  background: rgba(8, 4, 6, 0.75);
-  box-shadow: 0 0 8px color-mix(in srgb, var(--cor-chefe) 55%, transparent);
-  cursor: pointer;
-  transition: background 0.15s, box-shadow 0.15s;
-}
-
-.ficha-criatura .chefe-criatura input::after {
-  content: "";
-  width: 6px;
-  height: 12px;
-  margin-top: -2px;
-  border: solid #ffffff;
-  border-width: 0 3px 3px 0;
-  transform: rotate(45deg) scale(0);
-  transition: transform 0.15s;
-}
-
-.ficha-criatura .chefe-criatura input:checked {
-  background: var(--cor-chefe);
-}
-
-.ficha-criatura .chefe-criatura input:checked::after {
-  transform: rotate(45deg) scale(1);
-}
-
-.ficha-criatura .chefe-criatura input:focus-visible {
-  outline: 2px solid #ffffff;
-  outline-offset: 2px;
-}
-
-.ficha-criatura .chefe-criatura input:disabled {
-  cursor: default;
 }
 
 .ficha-criatura .descricao-criatura span {
@@ -625,10 +570,6 @@ body:not(.modo-edicao-criatura) .ficha-criatura .cartao-ficha :is(.acionar-dado-
 
 .ficha-criatura .chefe-detalhes .recompensa-quantidade {
   flex: 0 0 70px;
-}
-
-body.modo-fase-chefe .ficha-criatura .chefe-criatura {
-  display: none;
 }
 
 body:not(.modo-edicao-criatura) .ficha-criatura .cartao-ficha .chefe-detalhes a {

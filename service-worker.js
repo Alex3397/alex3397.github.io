@@ -1,5 +1,5 @@
 // Atualize a versão ao alterar os recursos locais para não modificar o cache da instalação ativa.
-const VERSAO = "site-v288";
+const VERSAO = "site-v290";
 const META = "fichas-meta-v1";
 const PREFIXO = "fichas-dados-";
 const ARVORE = "https://api.github.com/repos/Alex3397/alex3397.github.io/git/trees/master?recursive=1";
@@ -33,9 +33,19 @@ const arquivos = [
   "rpg/imagens/rituais/otimizados/faixa-horizontal.svg", "rpg/imagens/rituais/otimizados/faixa-vertical.svg",
   "rpg/imagens/rituais/otimizados/faixa-dourada-horizontal.svg", "rpg/imagens/rituais/otimizados/faixa-dourada-vertical.svg",
   ...Array.from({ length: 33 }, (_, i) => `rpg/imagens/rituais/otimizados/ritual-${String(i + 1).padStart(2, "0")}.webp`),
-  ..."abcdefghijklmnopqrstuvwxyz".split("").map((letra) => `rpg/imagens/rituais/alfabeto/simbolo-${letra}.svg`),
+  ...[..."abcdefghijklmnopqrstuvwxyz".split(""), "dois-pontos", "exclamacao", "interrogacao", "ponto", "ponto-e-virgula", "virgula"].map((letra) => `rpg/imagens/rituais/alfabeto/simbolo-${letra}.svg`),
   ...["aguia", "alto-reflexo", "anatomica", "anfibia", "astuta", "atenta", "atrofiada", "calcificada", "capivara", "cavalo", "corroida", "desfocada", "desgastada", "desordenada", "esguia", "fauna", "feromonios", "fisiologica", "flora", "fungi", "girafa", "gisoles-vegetal", "hedionda", "imponente", "inquieta", "insegura", "instavel", "involuntaria", "marinha", "preguica", "presa", "primata", "pujante", "reptil", "sensitiva", "sensivel", "silvestre", "sudoripara", "vigorosa"].map((id) => `rpg/imagens/assimilacoes/otimizados/${id}.webp`)
 ];
+
+// Imagens de equipamentos referenciadas pelos JSONs (relativas a rpg/imagens); precisam funcionar sem rede.
+const imagensEquipamentos = [
+  ["armadura/capacetes", ["Capacete (10).png", "Capacete (11).png", "Capacete (12).png", "Capacete (13).png", "Capacete (14).png", "Capacete (15).png", "Capacete (16).png", "Capacete (17).png", "Capacete (18).png", "Capacete (2).png", "Capacete (3).png", "Capacete (4).png", "Capacete (5).png", "Capacete (6).png", "Capacete (7).png", "Capacete (8).png", "Capacete (9).png", "Capacete.png", "Capate (1).png"]],
+  ["armadura/pernas", ["Leve.png", "Normal.png", "Ocultista Leve.png", "Ocultista Normal.png", "Ocultista Pesada.png", "Padrão.png", "Pesada.png"]],
+  ["itens/catalogo", ["007a5abfa17486787ea316f15ceb2d35a4bfcf68274f059fc79f6e437a2d1927", "06ec1c5ab5a6910a72daf75600225dad7f5897d9891bd6555fff163f538b88a6", "11b1835657f979f2af1c3ea94bf3b68ab32f8c9da4c21b102047c2184d2375d0", "173451f721dfe3d65f9b71c6462a59723e606421b30d6f346624a3b7a7d0b4d9", "1bfb07dbc1dca89a9d1e059cbbe6ce6ab2bb20f7f262e841e6c1341e228edd2c", "1d197fa25f9f4498d8a28c134fd5a61fef71f9935dd5c24dc0dda97099d01f35", "20e3bb8e6fed4838890622e193aa08c42a9795f175df9b01ef7f4529cb71dc43", "3e35de93f9fe15f2ddc98c63436b7d9f7cebdbf4086f961bdc2def5e27a406d1", "5874d8d71d8b6a3beab871d6784a422be533915c1404e7d8994e616a6b87ae58", "657b59b5ffbb463f3ceddfed17cb2131954607fe6e2ad0e0d0b3eb56a6af5b89", "81918968752afe8c55bc17c6683cb367402ee46913701f89f29355fd4f922f08", "95302a0baa34d70112d3f70a2f4812ce2db70c0a70cf3636a243c344eb7c1421", "a330ad46b04b3117789ea4bd17a6f9a97c4d10756a00c1f80a60ef50de5c7140", "b0cbdb2bd155e58b343a8a942dace36e38df7464571b748501a132d01e7cb8fb", "bb06a568c279f431dadad4501871797941e89719e7757db2f3582357ef38c518", "c491324d0b18edaa8fe482ef9bb308e128d22b5e7fd871f8ea9fd5cf4509d611", "c5456b137179d230ca7ca4a5afd6771290feafc143cf404811e85bb20c1e1cc7", "cbf3e0a708fe6a93cb673fcdaca690338a2e8245b86638ea2454ad6d240837ba", "cc8b68f4fe6c809367886b076cabafc033758594cff0814b6373143ef26a5775", "eeac0333042a6c19d5444a109c39d1bc3131626e0a1a3ceac201f88dc4cc8bed", "ef4a69f7cd9a7e40a1a966672c6476a0601e00b7a7256c65c0e92ee69649beb2", "f5ea56f8d1283ff4218d4369fd3c407c197f51073b23ca0c782f3effaaab9066"], (nome) => `recurso-${nome}.jpg`],
+  ["mochilas/costas", ["3V G Paratus.png", "5.11 Tactical Rush.png", "6SH118.png", "Army Pack.png", "Attack Inventory.png", "Beta 2.png", "COMM 3 BVS.png", "Camelbak Tri Zip.png", "Day Pack.png", "Dragon Egg MkII.png", "Duffel.png", "Eberlestock F5.png", "F4 Terminator.png", "Flyye MBSS.png", "Gruppa 99 T20.png", "Gruppa 99 T30.png", "Gruppa 99 T31.png", "Gunslinger.png", "Hazard 4 Takedown.png", "Hazard Drawbridge.png", "Hazard Pillbox.png", "LBT-1476A 3Day Miliatry.png", "LBT-1476A 3Day.png", "LBT-2670.png", "LK 3F.png", "Mystery Ranch 2 Day Assault Pack.png", "Mystery Ranch NICE Frame Load Sling.png", "Mystery Ranch Terraframe.png", "Oakley Mechanism.png", "Partizans.png", "Pilgrim.png", "Ranch Blackjack.png", "SATL Foliage.png", "Sanitar.png", "Santas Pilgrim.png", "ScavBP.png", "Sling.png", "T Bag.png", "Tasmanian Tiger.png", "Tasmanian trooper.png", "Tehinkom RK PT.png", "Vertx Ready.png", "Wartech Berkut VV 102.png"]],
+  ["mochilas/rigs", ["Rig (1).png", "Rig (10).png", "Rig (11).png", "Rig (12).png", "Rig (13).png", "Rig (14).png", "Rig (15).png", "Rig (16).png", "Rig (17).png", "Rig (18).png", "Rig (19).png", "Rig (2).png", "Rig (20).png", "Rig (21).png", "Rig (22).png", "Rig (23).png", "Rig (24).png", "Rig (25).png", "Rig (26).png", "Rig (27).png", "Rig (28).png", "Rig (29).png", "Rig (3).png", "Rig (4).png", "Rig (5).png", "Rig (6).png", "Rig (7).png", "Rig (8).png", "Rig (9).png"]]
+].flatMap(([pasta, nomes, nome = (arquivo) => arquivo]) => nomes.map((arquivo) => `rpg/imagens/${pasta}/${nome(arquivo)}`));
+arquivos.push(...imagensEquipamentos);
 
 const fontes = [
   "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap",

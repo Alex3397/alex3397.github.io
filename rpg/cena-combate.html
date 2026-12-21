@@ -3,41 +3,48 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Batalha offline</title>
+  <title>Batalha Offline</title>
   <link rel="icon" type="image/svg+xml" href="../favicons/rpg/favicon.svg">
-  <link rel="stylesheet" href="../css/cena-combate.css?v=8">
+  <link rel="stylesheet" href="../css/cena-combate.css?v=9">
 </head>
 <body class="pagina-cena">
   <main class="cena-conteudo">
-    <a class="cena-voltar" href="menu-ficha.html">← Voltar ao menu</a>
+    <header class="cena-topo">
+      <a class="cena-voltar" href="menu-ficha.html">← Voltar ao menu</a>
+      <h1>Batalha Offline</h1>
+      <button id="combate-ia" class="alternador-ia" type="button" aria-pressed="false" hidden>IA Ativa</button>
+    </header>
     <p id="status-cena" role="status" aria-live="polite"></p>
     <section id="batalha" hidden aria-label="Batalha">
       <div class="arena" id="arena">
         <div class="arena-cabecalho">
-          <div class="arena-iniciativa">
-            <span class="cena-etiqueta">Ordem dos turnos</span>
-            <ol id="ordem" aria-label="Ordem dos turnos a partir do participante atual"></ol>
-          </div>
+          <ol id="ordem" aria-label="Ordem dos turnos a partir do participante atual"></ol>
           <div class="arena-vez"><span id="rodada"></span><strong id="turno"></strong></div>
         </div>
         <div class="equipes">
           <div id="combate-grade" class="combate-grade" role="group" aria-label="Grade hexagonal do combate"></div>
         </div>
         <aside class="cena-painel comandos" aria-label="Comandos da batalha">
-          <p class="cena-etiqueta">Comando do mestre</p>
-          <h2 id="combate-vez">Ação</h2>
-          <p>Toque num hexágono para mover (até 6) ou numa criatura para agir, e confirme. O alcance vem da arma ou do ritual. PV, PD e itens gastos ficam apenas nesta batalha; as fichas não mudam. Com a IA ativa, os demais participantes jogam sozinhos; desativada, você decide o turno de cada um.</p>
+          <div id="combate-resumo" class="resumo-ativo"></div>
+          <h2 id="combate-vez" class="esconder-visual">Ação</h2>
+          <ul id="combate-badges" class="badges-status" aria-label="Condições e status"></ul>
           <fieldset id="combate-persistentes" hidden></fieldset>
           <label for="combate-acao">Ação do turno</label>
           <select id="combate-acao"></select>
-          <label class="marca"><input id="combate-pd" type="checkbox" checked> Gastar PD ao usar</label>
-          <p id="combate-pendente" role="status" aria-live="polite"></p>
-          <div class="botoes">
+          <div class="dica-linha">
+            <p id="combate-pendente" role="status" aria-live="polite"></p>
+            <button id="combate-ajuda" class="botao-ajuda" type="button" aria-expanded="false" aria-controls="combate-ajuda-texto" aria-label="Ajuda">(?)</button>
+          </div>
+          <p id="combate-ajuda-texto" class="ajuda-texto" hidden>Toque num hexágono para mover (até 6) ou numa criatura para agir, e confirme. O alcance vem da arma ou do ritual. PV, PD e itens gastos ficam apenas nesta batalha; as fichas não mudam. Com a IA ativa, os demais participantes jogam sozinhos; desativada, você decide o turno de cada um.</p>
+          <div class="botoes acoes-contextuais">
             <button id="combate-confirmar-mover" class="principal" type="button" disabled>Confirmar movimento</button>
             <button id="combate-confirmar-acao" class="principal" type="button" disabled>Confirmar ação</button>
-            <button id="combate-cancelar" type="button" disabled>Cancelar seleção</button>
-            <button id="combate-turno" type="button">Encerrar turno</button>
-            <button id="combate-ia" type="button" aria-pressed="false">Desativar IA (controlar todos)</button>
+            <button id="combate-turno" class="encerrar-turno" type="button">Encerrar turno</button>
+            <label class="marca secundario"><input id="combate-pd" type="checkbox" checked> Gastar PD ao usar</label>
+            <button id="combate-cancelar" class="secundario" type="button" disabled>Cancelar seleção</button>
+          </div>
+          <div class="zona-perigo">
+            <button id="encerrar" class="perigo" type="button">Encerrar batalha</button>
           </div>
         </aside>
         <div class="painel-status" aria-label="Vida dos participantes">
@@ -45,13 +52,9 @@
           <div id="status-combatentes"></div>
         </div>
       </div>
-      <details class="cena-painel registro-batalha">
-        <summary>Histórico e opções da batalha</summary>
-        <div>
-          <h3>Registro</h3>
-          <ol id="historico"></ol>
-          <button id="encerrar" type="button">Encerrar batalha</button>
-        </div>
+      <details class="cena-painel registro-batalha" open>
+        <summary>Registro da batalha</summary>
+        <ol id="historico"></ol>
       </details>
     </section>
     <section id="preparacao" class="cena-painel">
@@ -103,6 +106,6 @@
   <script src="../scripts/interface-mapa-solo.js?v=4" defer></script>
   <script src="../scripts/itens-combate.js?v=4" defer></script>
   <script src="../scripts/persistentes-combate.js?v=1" defer></script>
-  <script src="../scripts/interface-cena-combate.js?v=11" defer></script>
+  <script src="../scripts/interface-cena-combate.js?v=12" defer></script>
 </body>
 </html>

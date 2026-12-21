@@ -2,7 +2,12 @@
 .pagina-cena * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 .cena-conteudo { width: min(1440px, 100% - 32px); margin: auto; padding: 24px 0 60px; }
-.cena-voltar { color: #e6cc8b; }
+.cena-topo { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; padding: 8px 14px; border: 1px solid #5e5436; border-radius: 10px; background: #0c0d19f2; backdrop-filter: blur(6px); }
+.cena-topo h1 { flex: 1; margin: 0; font-size: clamp(1.1rem, 3vw, 1.6rem); font-weight: normal; color: #f9dfa2; text-align: center; }
+.cena-voltar { color: #e6cc8b; white-space: nowrap; }
+.alternador-ia { min-height: 36px; padding: 4px 14px; border-radius: 999px; border-color: #5ad6c4; background: #11343a; color: #bff5ec; font-size: .85rem; white-space: nowrap; }
+.alternador-ia[aria-pressed="true"] { border-color: #d6a35a; background: #3b2b12; color: #ffe0ae; }
+.esconder-visual { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .cena-cabecalho { text-align: center; padding: 24px 0; }
 .cena-cabecalho h1 { margin: 0; font-size: clamp(2rem, 5vw, 3.8rem); font-weight: normal; }
 .cena-cabecalho p { margin: 4px; color: #c9c4c7; }
@@ -18,14 +23,15 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible { outline: 3px solid #f6db85; outline-offset: 3px; }
 .principal { background: #dbc07d; color: #21180c; font-weight: bold; }
 .principal:hover:not(:disabled) { background: #f3dfaa; }
-#adicionar, #iniciar, #encerrar { margin-top: 16px; }
+#adicionar, #iniciar { margin-top: 16px; }
 #preparados { padding-left: 26px; }
 #preparados li { padding: 5px; }
 #preparados button { padding: 4px 9px; margin-left: 8px; }
 .arena {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(220px, 275px);
+  grid-template-columns: minmax(0, 1fr) clamp(280px, 30vw, 340px);
   grid-template-areas: "cabecalho cabecalho" "campo comandos" "status status";
+  align-items: start;
   min-height: 630px;
   border: 1px solid #96aeb9;
   border-radius: 8px 8px 0 0;
@@ -50,27 +56,52 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 .arena-vez { display: grid; text-align: right; text-shadow: 0 2px 4px #000; }
 .arena-vez span { color: #e6cd98; font-size: .8rem; }
 .arena-vez strong { overflow-wrap: anywhere; }
-#ordem {
-  display: flex;
-  gap: 8px;
-  max-width: 100%;
-  margin: 8px 0 0;
-  padding: 0 0 8px;
-  overflow-x: auto;
-  list-style: none;
-}
-#ordem li { display: grid; flex: 0 0 64px; justify-items: center; gap: 3px; color: #e3e7e9; font-size: .7rem; text-align: center; overflow-wrap: anywhere; }
-#ordem li[aria-current="true"] { color: #ffe3a2; font-weight: bold; }
-.iniciativa-icone { display: grid; width: 40px; height: 40px; border: 1px solid #9faab5; border-radius: 8px; background: #152337; overflow: hidden; place-items: center; font-size: 1rem; }
+#ordem { display: flex; gap: 8px; min-width: 0; flex: 1; margin: 0; padding: 4px 2px 8px; overflow-x: auto; list-style: none; scroll-snap-type: x proximity; }
+#ordem li { position: relative; display: grid; grid-template-columns: 38px minmax(0, 1fr); grid-template-areas: "icone nome" "icone pv"; align-items: center; gap: 2px 8px; flex: 0 0 132px; padding: 6px 8px; border: 1px solid #ffffff2e; border-left: 4px solid var(--equipe, #9faab5); border-radius: 8px; background: #0a1220d9; color: #e3e7e9; font-size: .78rem; scroll-snap-align: start; }
+#ordem li.turno-jogador, .resumo-retrato.turno-jogador { --equipe: #5ad68f; }
+#ordem li.turno-aliado, .resumo-retrato.turno-aliado { --equipe: #5ab6d6; }
+#ordem li.turno-inimigo, .resumo-retrato.turno-inimigo { --equipe: #e0586b; }
+#ordem li[aria-current="true"] { flex-basis: 160px; border-color: #f4d781; background: #251f0cf0; color: #ffe3a2; font-weight: bold; box-shadow: 0 0 14px #f4d781a8, inset 0 0 0 1px #f4d78180; }
+.iniciativa-nome { grid-area: nome; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.iniciativa-pv { grid-area: pv; display: block; height: 5px; border-radius: 3px; background: #ffffff24; overflow: hidden; }
+.iniciativa-pv i { display: block; height: 100%; background: #77d7a2; }
+.iniciativa-icone { grid-area: icone; display: grid; width: 38px; height: 38px; border: 2px solid var(--equipe, #9faab5); border-radius: 50%; background: #152337; overflow: hidden; place-items: center; font-size: 1rem; }
 .iniciativa-icone img { width: 100%; height: 100%; object-fit: cover; }
-#ordem li[aria-current="true"] .iniciativa-icone { border: 2px solid #f4d781; box-shadow: 0 0 12px #f4d7819c; }
 .equipes { grid-area: campo; min-width: 0; padding: 14px 20px; }
-.comandos { grid-area: comandos; align-self: start; margin: 4px 14px 20px 0; padding: 16px; border-color: #99b7c8; border-radius: 5px; background: linear-gradient(145deg, #163352ed, #0b182ded); box-shadow: inset 0 0 0 2px #ffffff12, 0 8px 22px #0008; }
-.comandos h2 { font-size: 1.25rem; }
-.comandos p { margin: 4px 0; font-size: .78rem; }
-.comandos label { margin-top: 9px; }
+.comandos { grid-area: comandos; position: sticky; top: 64px; align-self: start; max-height: calc(100vh - 80px); margin: 4px 14px 20px 0; padding: 14px; overflow-y: auto; border-color: #99b7c8; border-radius: 8px; background: linear-gradient(145deg, #163352ed, #0b182ded); box-shadow: inset 0 0 0 2px #ffffff12, 0 8px 22px #0008; }
+.comandos p { margin: 4px 0; font-size: .8rem; }
+.comandos label { margin: 10px 0 4px; }
 .comandos select, .comandos input { padding: 7px 9px; font-size: .9rem; }
-.comandos .botoes button { flex: 1 1 100%; }
+.resumo-ativo { display: grid; gap: 6px; }
+.resumo-topo { display: flex; align-items: center; gap: 10px; }
+.resumo-retrato { display: grid; flex: 0 0 52px; width: 52px; height: 52px; border: 2px solid var(--equipe, #9faab5); border-radius: 50%; background: #152337; overflow: hidden; place-items: center; font-size: 1.3rem; }
+.resumo-retrato img { width: 100%; height: 100%; object-fit: cover; }
+.resumo-nome { display: grid; min-width: 0; }
+.resumo-nome strong { overflow-wrap: anywhere; color: #f9dfa2; }
+.resumo-nome small { color: #b9c9d6; }
+.barra-resumo { display: grid; gap: 2px; font-size: .78rem; color: #e4ecf2; }
+.barra-trilho { height: 9px; border-radius: 5px; background: #ffffff1f; overflow: hidden; }
+.barra-trilho i { display: block; height: 100%; }
+.barra-pv .barra-trilho i { background: linear-gradient(90deg, #d94f5c, #77d7a2); }
+.barra-pd .barra-trilho i { background: #6ab4ff; }
+.badges-status { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0 0; padding: 0; list-style: none; }
+.badges-status li { padding: 1px 8px; border-radius: 999px; font-size: .7rem; border: 1px solid; }
+.badge-condicao { color: #ffd08a; border-color: #b98536; background: #3a2a0f; }
+.badge-bonus { color: #bff5d4; border-color: #3f9a68; background: #123324; }
+.badge-dano { color: #ffb4bb; border-color: #b94a56; background: #3a1219; }
+.dica-linha { display: flex; align-items: center; gap: 6px; margin-top: 10px; }
+.dica-linha p { flex: 1; min-height: 1.4em; margin: 0; color: #f3e6c2; font-size: .85rem; }
+.botao-ajuda { min-width: 36px; min-height: 36px; padding: 0 6px; border-radius: 50%; }
+.ajuda-texto { padding: 8px; border-radius: 6px; background: #ffffff10; }
+.acoes-contextuais { display: grid; gap: 8px; margin-top: 10px; }
+.acoes-contextuais button { min-height: 44px; width: 100%; }
+.acoes-contextuais .principal { background: #7fd1ff; color: #06202f; box-shadow: 0 0 0 2px #7fd1ff55; }
+#combate-confirmar-acao.principal { background: #ff8a8f; color: #2b0508; box-shadow: 0 0 0 2px #ff8a8f55; }
+.acoes-contextuais .secundario { min-height: 36px; border-color: #ffffff30; background: transparent; color: #c9d4de; font-size: .85rem; }
+.acoes-contextuais .encerrar-turno { font-size: 1.05rem; font-weight: bold; background: #dbc07d; color: #21180c; }
+.acoes-contextuais .encerrar-turno:hover:not(:disabled) { background: #f3dfaa; }
+.zona-perigo { margin-top: 18px; padding-top: 12px; border-top: 1px solid #ffffff22; }
+.zona-perigo .perigo { width: 100%; margin: 0; border-color: #b94a56; background: #2b1015; color: #ffb4bb; font-size: .85rem; }
 .painel-status { grid-area: status; min-width: 0; padding: 12px 16px 16px; background: linear-gradient(0deg, #070e19f5, #0b1828d9); }
 #status-combatentes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .status-combatente { display: grid; flex: 1 1 140px; min-width: 0; gap: 3px; padding: 8px 10px; border: 1px solid #89a0ac; background: #17283bdd; font-size: .78rem; }
@@ -78,25 +109,32 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 .status-combatente span { color: #a9e3ca; }
 .status-combatente progress { width: 100%; height: 7px; accent-color: #77d7a2; }
 .status-atual { border-color: #f2d889; }
-.registro-batalha { border-radius: 0 0 8px 8px; }
+.registro-batalha { margin-top: 12px; padding: 12px 16px; border-radius: 8px; }
 .registro-batalha summary { color: #f3deb1; cursor: pointer; }
-.registro-batalha h3 { margin-top: 18px; }
 .botoes { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
-#historico { max-height: 200px; padding-left: 24px; overflow-y: auto; overflow-wrap: anywhere; }
+#historico { max-height: 220px; margin: 8px 0 0; padding: 0; overflow-y: auto; overflow-wrap: anywhere; list-style: none; font-size: .82rem; }
+#historico li { padding: 3px 8px; border-left: 3px solid #6b6f8c; }
+#historico li:nth-child(odd) { background: #ffffff08; }
+#historico .evento-movimento { border-color: #5ab6d6; }
+#historico .evento-dano { border-color: #e0586b; }
+#historico .evento-condicao { border-color: #d6a35a; }
+#historico .evento-cura { border-color: #6fd08c; }
 #status-cena:not(:empty) { padding: 12px; border-left: 3px solid #f5d477; background: #25253a; overflow-wrap: anywhere; }
-@media (max-width: 720px) {
-  .arena { grid-template-columns: minmax(0, 1fr); grid-template-areas: "cabecalho" "campo" "status" "comandos"; min-height: 0; }
+@media (max-width: 860px) {
+  .arena { grid-template-columns: minmax(0, 1fr); grid-template-areas: "cabecalho" "campo" "comandos" "status"; min-height: 0; }
   .arena-cabecalho { flex-direction: column; }
-  .arena-iniciativa { width: 100%; }
   .arena-vez { text-align: left; }
   .equipes { padding: 12px; }
-  .comandos { margin: 0 12px 12px; }
-  .comandos .botoes button { flex: 1 1 140px; }
+  .comandos { position: static; max-height: none; margin: 0 12px 12px; }
+  .cena-topo { flex-wrap: wrap; }
+  .cena-topo h1 { order: -1; flex-basis: 100%; }
+  .lista-fontes { max-height: 50vh; }
+  .fonte-acoes button, .filtros button, #preparados button { min-height: 40px; }
 }
 
 .area-animacao-dados { position: fixed; z-index: 19; inset: 0; overflow: hidden; pointer-events: none; }
 .area-animacao-dados canvas { position: absolute; top: 0; left: 0; display: block; filter: drop-shadow(0 3px 4px #000c); }
-.painel-rolagem { position: fixed; z-index: 20; top: 20px; left: 20px; width: min(360px, calc(100vw - 40px)); max-height: calc(100vh - 40px); overflow-y: auto; padding: 14px; border: 1px solid #dfc06c; border-radius: 8px; color: #f3efe8; background: #141729f2; box-shadow: 0 18px 64px #000a; }
+.painel-rolagem { position: fixed; z-index: 20; bottom: 16px; left: 16px; width: min(320px, calc(100vw - 32px)); max-height: 45vh; overflow-y: auto; padding: 14px; border: 1px solid #dfc06c; border-radius: 8px; color: #f3efe8; background: #141729f2; box-shadow: 0 18px 64px #000a; }
 .cabecalho-rolagem { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; color: #f9dfa2; }
 .cabecalho-rolagem button { padding: 2px 10px; }
 #resultado-dados h3 { margin: 10px 0 4px; font-size: 1rem; color: #f9dfa2; }
@@ -107,6 +145,8 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 #resultado-dados .total { padding: 6px 10px; border-left: 4px solid #dbc07d; background: #ffffff10; }
 #resultado-dados .total.dano { border-color: #e0605a; }
 #resultado-dados .total.cura { border-color: #6fd08c; }
+#resultado-dados .total.aplicado { border-color: #f4d781; font-weight: bold; }
+#resultado-dados .total.sucesso { border-color: #6fd08c; }
 #resultado-dados .dado-critico { color: #ffd45e; font-weight: bold; }
 
 .combate-grade { position: relative; padding: 8px 8px 10px; border-radius: 8px; background: #0b0d1ae6; overflow: hidden; }
@@ -117,6 +157,7 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 .pagina-cena .combate-hex::before { content: ""; position: absolute; inset: 1.5px; z-index: -1; background: var(--hex-fundo, #151833); clip-path: inherit; }
 .pagina-cena .combate-hex:disabled { cursor: default; opacity: .85; }
 .pagina-cena .combate-hex.combate-alcance { --hex-fundo: #1d2f4a; background: #4f8fd6; }
+.pagina-cena .combate-hex.combate-ameaca { --hex-fundo: #3d1822; background: #e0586b; }
 .pagina-cena .combate-hex.combate-jogador { --hex-fundo: #1c5b3a; background: #5ad68f; }
 .pagina-cena .combate-hex.combate-aliado { --hex-fundo: #1c4f6b; background: #5ab6d6; }
 .pagina-cena .combate-hex.combate-inimigo { --hex-fundo: #6b1c28; background: #e0586b; }

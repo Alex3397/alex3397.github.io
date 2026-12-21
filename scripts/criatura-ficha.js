@@ -14,8 +14,9 @@
   const nome = $(".nome-personagem");
   const descricao = $("[name=descricao]");
   const fraqueza = $("[name=fraqueza]");
-  const chefe = $("[name=chefe]");
-  const paranormal = $("[name=paranormal]");
+  // O tipo da criatura (chefe e paranormal) é editado na gaveta de IA e só guardado aqui.
+  const chefe = { checked: false };
+  const paranormal = { checked: false };
   const secaoChefe = $(".chefe-detalhes");
   const listaFases = $(".fases-chefe");
   const listaRecompensas = $(".recompensas-chefe");
@@ -343,8 +344,6 @@
   function definirEdicao(editando) {
     corpo.classList.toggle("modo-edicao-criatura", editando);
     camposEditaveis().forEach((campo) => { campo.readOnly = !editando; });
-    chefe.disabled = !editando;
-    paranormal.disabled = !editando;
     botaoImagem.disabled = !editando;
   }
 
@@ -702,7 +701,6 @@
     botaoSalvar.click();
   });
   botaoRecompensa.addEventListener("click", () => adicionarRecompensa());
-  chefe.addEventListener("change", atualizarSecaoChefe);
 
   function preencher(criatura) {
     nome.value = criatura.nome;
@@ -1167,7 +1165,11 @@
     raiz: document.body,
     acoes: () => simulacaoCombate.listarAcoes({ tipo: "Criatura", nome: nome.value, dados: coletar() }),
     alcance: (acao) => combateSolo.alcance(acao),
-    aoAlterar: (ia) => { iaCriatura = ia; }
+    aoAlterar: (ia) => { iaCriatura = ia; },
+    criatura: {
+      obter: () => ({ chefe: chefe.checked, paranormal: paranormal.checked, podeSerChefe: !paiFase }),
+      aoAlterar: (tipo) => { chefe.checked = tipo.chefe; paranormal.checked = tipo.paranormal; atualizarSecaoChefe(); }
+    }
   }) : null;
   botaoIa?.addEventListener("click", () => gavetaDeIa?.abrir());
 
