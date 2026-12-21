@@ -443,10 +443,10 @@
     return Boolean(estado.personagem && !estado.combate && a.mundo());
   }
 
-  const segundosPorTurno = 6;
+  const segundosPorTurno = 10;
   let segundosNoTurno = 0;
 
-  // A cada turno (6 s de jogo) inimigos e NPCs procuram o jogador; achado, o inimigo luta e o NPC só avisa no diário.
+  // A cada turno (10 s de jogo) inimigos e NPCs procuram o jogador; achado, o inimigo luta e o NPC só avisa no diário.
   function procurarNoTurno() {
     const a = api();
     const r = T.procurarJogador(a.estado(), Math.random);

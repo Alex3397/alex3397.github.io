@@ -1,10 +1,15 @@
 // Teste da camada de DOM da tela única: carrega rpg/solo.html no jsdom (sem rede) e exercita gavetas, foco e o menu Mestre.
 const test = require("node:test");
+const { after } = test;
 const assert = require("node:assert/strict");
 const path = require("node:path");
 const { JSDOM, VirtualConsole } = require("jsdom");
 
 const arquivo = path.join(__dirname, "..", "rpg", "solo.html");
+
+const janelas = [];
+// Garante que o relógio da página não mantenha o processo vivo se um teste falhar antes do close.
+after(() => janelas.forEach((w) => w.close()));
 
 async function abrir() {
   const erros = [];
@@ -12,8 +17,13 @@ async function abrir() {
   virtual.on("jsdomError", (e) => erros.push(e.message));
   const dom = await JSDOM.fromFile(arquivo, {
     runScripts: "dangerously", resources: "usable", pretendToBeVisual: true, virtualConsole: virtual,
-    beforeParse(window) { window.structuredClone = structuredClone; window.fetch = () => Promise.reject(new Error("sem rede")); }
+    beforeParse(window) {
+      // Em file:// o jsdom nega o localStorage; usa um armazenamento em memória.
+      const memoria = new Map();
+      Object.defineProperty(window, "localStorage", { value: { getItem: (k) => (memoria.has(k) ? memoria.get(k) : null), setItem: (k, v) => memoria.set(k, String(v)), removeItem: (k) => memoria.delete(k), clear: () => memoria.clear() } });
+      window.structuredClone = structuredClone; window.fetch = () => Promise.reject(new Error("sem rede")); }
   });
+  janelas.push(dom.window);
   await new Promise((resolver) => { if (dom.window.document.readyState === "complete") resolver(); else dom.window.addEventListener("load", resolver); });
   await new Promise((resolver) => setTimeout(resolver, 200));
   return { dom, document: dom.window.document, erros };
@@ -70,5 +80,42 @@ test("o relógio do jogo não corre sem personagem nem mundo", async () => {
   const antes = document.getElementById("tu-relogio").textContent;
   await new Promise((resolver) => setTimeout(resolver, 2200));
   assert.equal(document.getElementById("tu-relogio").textContent, antes);
+  dom.window.close();
+});
+
+const comPersonagem = async (dom) => {
+  const { soloTela } = dom.window;
+  soloTela.atualizar({ ...dom.window.eval("solo.novoEstado()"), local: "Refeitório",
+    personagem: { fonte: "local:a", nome: "Kaelen", nivel: 2, vida: 10, vidaMaxima: 10, determinacao: 5, determinacaoMaxima: 5, furtividadeGuardados: [] } });
+  await new Promise((resolver) => setTimeout(resolver, 100));
+};
+
+test("com personagem, o tutorial aparece, avança e não volta depois de pular", async () => {
+  const { dom, document } = await abrir();
+  await comPersonagem(dom);
+  const caixa = document.getElementById("tu-tutorial");
+  assert.equal(caixa.hidden, false);
+  assert.match(caixa.textContent, /Dica 1\//);
+  caixa.querySelector("button.principal").click();
+  assert.match(caixa.textContent, /Dica 2\//);
+  [...caixa.querySelectorAll("button")].find((b) => b.textContent === "Pular").click();
+  assert.equal(caixa.hidden, true);
+  assert.equal(dom.window.localStorage.getItem("solo-tutorial-visto"), "1");
+  await comPersonagem(dom);
+  assert.equal(caixa.hidden, true);
+  dom.window.close();
+});
+
+test("com personagem, o dock liga e o cartão de um marcador mostra as ações e fecha", async () => {
+  const { dom, document } = await abrir();
+  await comPersonagem(dom);
+  assert.equal(document.getElementById("tu-d-mochila").disabled, false);
+  assert.match(document.getElementById("tu-d-nome").textContent, /Kaelen/);
+  dom.window.soloTelaGancho.aoMarcador({ id: "p1", origem: "ponto", tipo: "npc", x: 1, y: 1, rotulo: "NPC: Mercador", texto: "Alguém.", ponto: {} });
+  const cartao = document.getElementById("tu-cartao");
+  assert.equal(cartao.hidden, false);
+  assert.match(cartao.textContent, /Falar/);
+  cartao.querySelector(".tu-fechar").click();
+  assert.equal(cartao.hidden, true);
   dom.window.close();
 });
