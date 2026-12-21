@@ -29,5 +29,8 @@
   "custo": 6,
   "alcance": 4,
   "duracaoRodadas": 3,
-  "condicao": "em chamas"
+  "condicao": "em chamas",
+  "tipoDadosCura": "",
+  "danoSanidade": "",
+  "bonusDanoSanidade": 0
 }
