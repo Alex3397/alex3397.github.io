@@ -186,6 +186,9 @@ const combateSolo = (() => {
   const iaValida = (ia) => Boolean(ia) && typeof ia === "object"
     && (ia.acoes === undefined || (Array.isArray(ia.acoes) && ia.acoes.length <= 60 && ia.acoes.every((n) => typeof n === "string" && n.length <= 120)))
     && (ia.distancia === undefined || (Number.isSafeInteger(ia.distancia) && ia.distancia >= 1 && ia.distancia <= 30));
+  // A IA vem da ficha do NPC ou da criatura (campo `ia`); valores inválidos são ignorados.
+  const iaDe = (dados) => (dados && iaValida(dados.ia) ? dados.ia : undefined);
+  const iaEfetiva = (c) => (iaValida(c.ia) ? c.ia : iaDe(c.dados));
 
   function celulaLivre(ocupadas, x, y) {
     const livre = (cx, cy) => dentro(cx, cy) && !ocupadas.has(`${cx},${cy}`);
@@ -516,10 +519,11 @@ const combateSolo = (() => {
     // NPCs só usam o que os PD pagam; criaturas não têm PD e os custos não se aplicam a elas.
     const pd = eu.tipo === "npc" && Number.isSafeInteger(eu.determinacao) ? eu.determinacao : Infinity;
     const usaveis = acoesDe(eu).filter((a) => ofensiva(a) && alcanceEfetivo(eu, a) > 0 && !motivoBloqueio(eu, a) && (a.custoPD || 0) <= pd);
-    const acoes = eu.ia?.acoes ? usaveis.filter((a) => eu.ia.acoes.includes(a.nome)) : usaveis;
+    const ia = iaEfetiva(eu);
+    const acoes = ia?.acoes ? usaveis.filter((a) => ia.acoes.includes(a.nome)) : usaveis;
     const maiorAlcance = Math.max(1, ...acoes.map((a) => alcanceEfetivo(eu, a)));
     // Sem distância definida, quem tem ação à distância prefere ficar no alcance máximo; os demais ficam colados.
-    const ideal = Math.min(eu.ia?.distancia ?? maiorAlcance, maiorAlcance);
+    const ideal = Math.min(ia?.distancia ?? maiorAlcance, maiorAlcance);
     let proximo = base;
     const casa = melhorCasa(base, eu, alvo, ideal, maiorAlcance);
     if (casa && (casa.x !== eu.x || casa.y !== eu.y)) proximo = mover(base, casa.x, casa.y);
@@ -527,7 +531,7 @@ const combateSolo = (() => {
     const alcancaveis = acoes.filter((a) => alcanceEfetivo(eu, a) >= distanciaFinal);
     // Sem preferência do mestre, habilidades têm prioridade sempre que puderem ser usadas.
     const habilidades = alcancaveis.filter((a) => a.tipo === "Habilidade");
-    const candidatas = !eu.ia?.acoes && habilidades.length ? habilidades : alcancaveis;
+    const candidatas = !ia?.acoes && habilidades.length ? habilidades : alcancaveis;
     const acao = candidatas.length ? candidatas[Math.min(candidatas.length - 1, Math.floor(rng() * candidatas.length))] : null;
     const alcanceAcao = acao ? alcanceEfetivo(eu, acao) : maiorAlcance;
     const agora = atual(proximo);
@@ -593,7 +597,7 @@ const combateSolo = (() => {
     return linhas.join(" ");
   }
 
-  return { bonusCobertura, tiposObstaculo, obstaculoEm, custosDe, linhaLivre, gerarObstaculos, largura, altura, movimentoPadrao, movimentoDe, penalidadesDe, passosDeReacao, resolverReacao, defesaDe, efeitosCondicao, motivoBloqueio, alcanceEfetivo, tiposCondicao, alcance, distancia, validar, iniciar, adicionarCombatentes, ofensiva, mover, usarAcao, finalizarTurno, turnoAutomatico, convencer, resultado, resumo, atual, vivos };
+  return { bonusCobertura, tiposObstaculo, obstaculoEm, custosDe, linhaLivre, gerarObstaculos, largura, altura, movimentoPadrao, movimentoDe, penalidadesDe, passosDeReacao, resolverReacao, defesaDe, efeitosCondicao, motivoBloqueio, alcanceEfetivo, tiposCondicao, alcance, distancia, validar, iniciar, adicionarCombatentes, ofensiva, iaDe, iaValida, mover, usarAcao, finalizarTurno, turnoAutomatico, convencer, resultado, resumo, atual, vivos };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = combateSolo;

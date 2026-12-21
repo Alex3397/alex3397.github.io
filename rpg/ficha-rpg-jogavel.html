@@ -614,6 +614,7 @@
     const chaveFicha = `ficha-rpg-jogavel-v1:${fichaNPC ? "npc:" : ""}${arquivoPersonagem || "local"}`;
     const chaveBanco = idLocal || `remoto:${fichaNPC ? "npc:" : ""}${arquivoPersonagem}`;
     let retratoBase64 = null;
+    let iaCombate;
     let origemRepositorio = null;
     let origemSolo = null;
     let verificacaoNivel = 0;
@@ -826,6 +827,8 @@
         inventario: inventario.coletar(),
         furtividadeGuardados: furtividade.coletar(),
         assimilacoes: assimilacoes.coletar(),
+        // A IA de combate só é editada na ficha editável; aqui ela é preservada.
+        ...(iaCombate !== undefined ? { ia: iaCombate } : {}),
         retrato: retratoBase64,
         fundo: fundo.obter(),
         origemRepositorio,
@@ -947,6 +950,7 @@
       inventario.carregar(dados.inventario);
       furtividade.carregar(dados.furtividadeGuardados);
       assimilacoes.carregar(dados.assimilacoes);
+      iaCombate = dados.ia;
       atualizarDadosAssimilacao();
       atualizarPreviewRetrato(dados.retrato);
       fundo.atualizar(dados.fundo);

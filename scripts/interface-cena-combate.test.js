@@ -8,7 +8,7 @@ const { JSDOM } = require("jsdom");
 
 const raiz = path.join(__dirname, "..");
 const scripts = ["combate-solo", "cena-combate", "progressao-ficha", "equipamentos-ficha", "inventario-ficha", "progressao-classes", "rolagem-pura",
-  "propriedades-equipamento", "simulacao-combate", "equipamento-solo", "interface-mapa-solo", "itens-combate", "persistentes-combate", "editor-ia", "interface-cena-combate"];
+  "propriedades-equipamento", "simulacao-combate", "equipamento-solo", "interface-mapa-solo", "itens-combate", "persistentes-combate", "interface-cena-combate"];
 
 async function abrir(criaturas = [{ id: "vigia", nome: "Vigia", vida: 8, nivel: 1, armadura: 0 }]) {
   const html = fs.readFileSync(path.join(raiz, "rpg", "cena-combate.html"), "utf8").replace(/<script[^>]*><\/script>/g, "");
@@ -188,20 +188,19 @@ test("o seletor não repete fichas, filtra por tipo e busca pelo nome", async ()
   window.close();
 });
 
-test("a IA de cada criatura pode ser editada antes da batalha e vale para o combate", async () => {
-  const { window, document, salva } = await abrir();
+test("a cena lê a IA salva na ficha de cada criatura e não oferece editor próprio", async () => {
+  const { window, document, salva } = await abrir([{ id: "vigia", nome: "Vigia", vida: 8, nivel: 1, armadura: 0, ia: { distancia: 3 } }, { id: "lobo", nome: "Lobo", vida: 8, nivel: 1, armadura: 0 }]);
   const esperar = () => new Promise((resolver) => setTimeout(resolver, 20));
   const adicionar = (id, lado) => { document.getElementById("origem").value = id; document.getElementById("lado").value = lado; document.getElementById("adicionar").click(); };
   adicionar("local:luna", "aliado");
   adicionar("criatura:vigia", "inimigo");
-  const editor = [...document.querySelectorAll("#preparados li")].find((li) => /Vigia/.test(li.textContent)).querySelector(".editor-ia");
-  const distancia = editor.querySelector('input[type="number"]');
-  distancia.value = "3";
-  distancia.dispatchEvent(new window.Event("change"));
+  adicionar("criatura:lobo", "inimigo");
+  assert.equal(document.querySelector(".editor-ia, #editor-ia-batalha"), null);
   document.getElementById("iniciar").click();
   await esperar();
-  const vigia = salva().combate.combatentes.find((c) => c.lado === "inimigo");
-  assert.deepEqual(vigia.ia, { distancia: 3 });
+  const [vigia, lobo] = ["Vigia", "Lobo"].map((nome) => salva().combate.combatentes.find((c) => c.nome === nome));
+  assert.deepEqual(vigia.dados.ia, { distancia: 3 });
+  assert.equal(lobo.dados.ia, undefined);
   assert.equal(document.getElementById("reforcos").hidden, true);
   window.close();
 });

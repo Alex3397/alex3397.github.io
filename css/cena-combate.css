@@ -156,12 +156,3 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 .fonte-tipo-Criatura .fonte-info { color: #e6a1a8; }
 #preparados { list-style: decimal; }
 #preparados li { padding: 6px 0; }
-.editor-ia { margin-top: 6px; padding: 6px 10px; border: 1px solid #4a4f7a; border-radius: 6px; background: #0d1021; }
-.editor-ia summary { cursor: pointer; color: #f3deb1; }
-.editor-ia label.marca { display: flex; align-items: center; gap: 8px; margin: 6px 0; }
-.editor-ia label.marca input { width: auto; }
-.editor-ia input[type="number"] { max-width: 9em; }
-.editor-ia-dica { font-size: .78rem; }
-#editor-ia-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; margin-top: 10px; }
-.painel-ia-editor { margin-top: 0; border-radius: 0; }
-.painel-ia-editor > summary { color: #f3deb1; cursor: pointer; }

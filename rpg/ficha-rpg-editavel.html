@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="../css/ficha-rpg.css?v=141">
   <link rel="stylesheet" href="../css/assistente-ficha.css?v=9">
   <link rel="stylesheet" href="../css/inventario-ficha.css?v=27">
+  <link rel="stylesheet" href="../css/gaveta-ia.css?v=1">
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -192,6 +193,7 @@
           <button class="botao-ficha remover-fundo" type="button" hidden>Remover fundo</button>
           <input class="arquivo-fundo" type="file" accept="image/png,image/jpeg,image/webp,image/gif" aria-label="Selecionar imagem de fundo" hidden>
           <button class="botao-ficha" type="button" data-acao="progressao">Progressão</button>
+          <button class="botao-ficha" type="button" data-acao="ia" aria-controls="gaveta-ia">IA de combate</button>
           <button class="botao-ficha botao-limpar-ficha" type="button" data-acao="limpar">Limpar Ficha</button>
           <input class="arquivo-importar-ficha" type="file" accept=".json,application/json" aria-label="Selecionar arquivo JSON da ficha" hidden>
         </div>
@@ -246,6 +248,11 @@
   <script src="../scripts/sincronizacao-fichas.js?v=33"></script>
   <script src="../scripts/chao-ficha.js?v=12"></script>
   <script src="../scripts/interface-sincronizacao.js?v=11"></script>
+  <script src="../scripts/rolagem-pura.js?v=2"></script>
+  <script src="../scripts/simulacao-combate.js?v=19"></script>
+  <script src="../scripts/equipamento-solo.js?v=9"></script>
+  <script src="../scripts/combate-solo.js?v=22"></script>
+  <script src="../scripts/gaveta-ia.js?v=1"></script>
   <script>
     window.addEventListener("pageshow", () => simbolosPopups.sortearFundo(document.querySelector(".ficha-cv")));
     // Os nomes também definem as chaves persistidas; mudanças exigem compatibilidade com fichas antigas e a ficha jogável.
@@ -615,6 +622,7 @@
 
       if (!furtividadeGuardados.valido(dados.furtividadeGuardados)) return false;
       if (!assimilacoesFicha.valido(dados.assimilacoes)) return false;
+      if (dados.ia !== undefined && !combateSolo.iaValida(dados.ia)) return false;
 
       return retratoFicha.valido(dados.retrato) && fundoFicha.valido(dados.fundo);
     }
@@ -671,8 +679,10 @@
       inventario.carregar(dados.inventario);
       dadosJogaveis = {
         ...(dados.furtividadeGuardados !== undefined ? { furtividadeGuardados: dados.furtividadeGuardados } : {}),
-        ...(dados.assimilacoes !== undefined ? { assimilacoes: dados.assimilacoes } : {})
+        ...(dados.assimilacoes !== undefined ? { assimilacoes: dados.assimilacoes } : {}),
+        ...(dados.ia !== undefined ? { ia: dados.ia } : {})
       };
+      gavetaDeIa.carregar(dados.ia);
       atualizarPreviewRetrato(dados.retrato);
       fundo.atualizar(dados.fundo);
       indicadoresEstado.atualizar();
@@ -708,6 +718,18 @@
       clearTimeout(temporizadorSalvamento);
       temporizadorSalvamento = setTimeout(() => salvarDadosFicha(), 300);
     }
+
+    // A IA de combate fica na ficha e é lida pela cena de combate e pelo RPG solo.
+    const gavetaDeIa = gavetaIa.criar({
+      raiz: document.body,
+      acoes: () => equipamentoSolo.acoes({ tipo: fichaNPC ? "NPC" : "Personagem", nome: nomePersonagem.value, dados: coletarDadosFicha(), ativos: [] }),
+      alcance: (acao) => combateSolo.alcance(acao),
+      aoAlterar: (ia) => {
+        if (ia) dadosJogaveis = { ...dadosJogaveis, ia };
+        else { const { ia: _, ...resto } = dadosJogaveis; dadosJogaveis = resto; }
+        agendarSalvamentoFicha();
+      }
+    });
 
     const fundo = fundoFicha.criar({
       raiz: botoesAcaoFicha,
@@ -784,6 +806,7 @@
       equipamentos.carregar(undefined);
       inventario.carregar(undefined);
       dadosJogaveis = {};
+      gavetaDeIa.carregar(undefined);
       atualizarPreviewRetrato(null);
       fundo.atualizar(null);
       ajustarNomePersonagem();
@@ -947,6 +970,7 @@
       if (acao === "exportar") exportarFicha();
       if (acao === "importar") arquivoImportarFicha.click();
       if (acao === "progressao") progressao.mostrar();
+      if (acao === "ia") gavetaDeIa.abrir();
       if (acao === "deletar") {
         if (!confirm(`Deletar ${fichaNPC ? "este NPC" : "este personagem"} deste navegador, incluindo seus backups? Uma versão no GitHub não será apagada e continuará disponível no menu.`)) return;
         fichaPronta = false;

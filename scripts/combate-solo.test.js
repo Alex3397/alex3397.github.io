@@ -398,3 +398,13 @@ test("reforços entram na batalha vencida sem mudar o turno", () => {
   assert.equal(new Set(novo.combatentes.map((x) => `${x.x},${x.y}`)).size, novo.combatentes.length);
   assert.throws(() => combate.adicionarCombatentes(c, {}), /pelo menos um/);
 });
+
+test("a IA vem da ficha: a criatura usa as ações e a distância salvas em dados.ia", () => {
+  const arqueiro = { ...goblin, iniciativa: 99, dados: { ia: { acoes: ["Tiro"], distancia: 3 } } };
+  let c = combate.iniciar({ jogador, inimigos: [arqueiro] });
+  c = combate.turnoAutomatico(c, { acoesDe: () => [golpe, tiro], resolver: () => dano(1), rng: () => 0 });
+  assert.equal(combate.distancia(c.combatentes[0], c.combatentes[1]), 3);
+  assert.match(c.historico.at(-1), /Tiro/);
+  assert.equal(combate.iaDe({ ia: { distancia: 99 } }), undefined);
+  assert.deepEqual(combate.iaDe({ ia: { distancia: 5 } }), { distancia: 5 });
+});

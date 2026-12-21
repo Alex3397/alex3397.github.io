@@ -207,24 +207,12 @@
       defesa: equipamentoSolo.armadura(fonte.dados, []).defesa, imagem: imagemLocal(fonte.dados.retrato),
       determinacaoMaxima: inteiroSeguro(recursos?.["determinacao-maxima"]),
       determinacao: Math.min(inteiroSeguro(recursos?.["determinacao-maxima"]), inteiroSeguro(recursos?.["determinacao-atual"])),
-      ...(passivas.length ? { passivas } : {}), ...(imunidades.length ? { imunidades } : {}) };
+      ...(passivas.length ? { passivas } : {}), ...(imunidades.length ? { imunidades } : {}),
+      ...(combateSolo.iaDe(fonte.dados) ? { ia: combateSolo.iaDe(fonte.dados) } : {}) };
   }
 
   function controladoId() {
     return preparados.some((p) => p.id === heroi && p.lado === "aliado") ? heroi : preparados.find((p) => p.lado === "aliado")?.id;
-  }
-  const iaAbertas = new Set();
-  const editorDe = (combatente, aoMudar) => editorIa.criar({ combatente, acoes: acoesDe(combatente), alcance: (a) => combateSolo.alcance(a), aoMudar,
-    aberto: iaAbertas.has(combatente.id), aoAlternar: (aberto) => { if (aberto) iaAbertas.add(combatente.id); else iaAbertas.delete(combatente.id); } });
-  // Durante a batalha o mestre ajusta a IA de qualquer combatente em pé que não seja o personagem controlado.
-  function desenharEditorBatalha(c) {
-    const lista = c.combatentes.filter((x) => x.vida > 0 && x.lado !== "jogador").map((x) => editorDe(x, (ia) => {
-      const atualizado = mudar(combate(), x.id, () => ({ ia }));
-      if (!ia) delete atualizado.combatentes.find((o) => o.id === x.id).ia;
-      gravar(atualizado);
-    }));
-    $("editor-ia-batalha").hidden = !lista.length;
-    if (!$("editor-ia-batalha").contains(document.activeElement)) $("editor-ia-lista").replaceChildren(...lista);
   }
   function desenharPreparados() {
     const controlado = controladoId();
@@ -247,7 +235,6 @@
       remover.setAttribute("aria-label", `Remover ${p.nome}`);
       remover.addEventListener("click", () => { preparados.splice(i, 1); desenharPreparados(); });
       li.append(remover);
-      if (p.lado === "inimigo" || p.id !== controlado) li.append(editorDe(p, (ia) => { if (ia) p.ia = ia; else delete p.ia; }));
       return li;
     }));
   }
@@ -645,7 +632,6 @@
     $("campo-cenario").hidden = $("iniciar").hidden = reforco;
     $("reforcos").hidden = !reforco;
     $("batalha").hidden = false;
-    desenharEditorBatalha(c);
     $("rodada").textContent = `Rodada ${c.rodada}`;
     $("turno").textContent = `Turno de ${eu.nome}`;
     $("combate-vez").textContent = `Vez de ${eu.nome}`;

@@ -40,6 +40,13 @@ const bestiarioRepositorio = (() => {
       && inteiro(r.quantidade, 1) && r.quantidade <= 99);
   }
 
+  // IA de combate: ações liberadas (nomes) e melhor distância do alvo em casas.
+  function iaValida(ia) {
+    return ehObjeto(ia) && Object.keys(ia).every((campo) => ["acoes", "distancia"].includes(campo))
+      && (ia.acoes === undefined || (Array.isArray(ia.acoes) && ia.acoes.length <= 60 && ia.acoes.every((n) => typeof n === "string" && n.length <= 120)))
+      && (ia.distancia === undefined || (Number.isSafeInteger(ia.distancia) && ia.distancia >= 1 && ia.distancia <= 30));
+  }
+
   function criaturaValida(criatura) {
     return ehObjeto(criatura)
       && ["nome"].every((campo) => typeof criatura[campo] === "string" && criatura[campo].trim())
@@ -47,6 +54,7 @@ const bestiarioRepositorio = (() => {
       && (criatura.fraqueza === undefined || typeof criatura.fraqueza === "string")
       && (criatura.paranormal === undefined || typeof criatura.paranormal === "boolean")
       && (criatura.chefe === undefined || typeof criatura.chefe === "boolean")
+      && (criatura.ia === undefined || iaValida(criatura.ia))
       && (criatura.fases === undefined || (criatura.chefe === true && fasesValidas(criatura.fases)))
       && (criatura.recompensas === undefined || (criatura.chefe === true && recompensasValidas(criatura.recompensas)))
       && inteiro(criatura.nivel, 1) && inteiro(criatura.vida, 0) && inteiro(criatura.armadura, 0)

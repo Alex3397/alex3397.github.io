@@ -43,6 +43,7 @@
   let criaturas = [];
   let sha = null;
   let criaturaAtual = null;
+  let iaCriatura;
   // Ao editar ou ler uma fase, criaturaAtual é a ficha da fase (com id sintético) e paiFase é o chefe que a contém.
   let paiFase = null;
   let indiceFase = -1;
@@ -715,6 +716,8 @@
     fraqueza.value = criatura.fraqueza || "";
     chefe.checked = criatura.chefe === true;
     paranormal.checked = criatura.paranormal === true;
+    iaCriatura = criatura.ia;
+    gavetaDeIa?.carregar(iaCriatura);
     preencherChefe(criatura);
     for (const campo of bestiarioRepositorio.atributos) {
       formulario.elements[campo].value = criatura.atributos[campo];
@@ -753,6 +756,7 @@
       ...(fraqueza.value.trim() ? { fraqueza: fraqueza.value.trim() } : {}),
       ...(paranormal.checked ? { paranormal: true } : {}),
       ...(chefe.checked ? { chefe: true } : {}),
+      ...(iaCriatura ? { ia: iaCriatura } : {}),
       ...(chefe.checked && lerFases().length ? { fases: lerFases() } : {}),
       ...(chefe.checked && lerRecompensas().length ? { recompensas: lerRecompensas() } : {}),
       vida: bestiarioRepositorio.calcularVida(inteiro("nivel"), inteiro("fisico"), inteiro("vigor")),
@@ -1156,6 +1160,16 @@
       mostrar(`Não foi possível carregar a criatura: ${erro.message}`, "erro");
     }
   }
+
+  // A IA de combate fica na ficha da criatura e é lida pela cena de combate e pelo RPG solo.
+  const botaoIa = opcional(".botao-ia-criatura");
+  const gavetaDeIa = editor && botaoIa ? gavetaIa.criar({
+    raiz: document.body,
+    acoes: () => simulacaoCombate.listarAcoes({ tipo: "Criatura", nome: nome.value, dados: coletar() }),
+    alcance: (acao) => combateSolo.alcance(acao),
+    aoAlterar: (ia) => { iaCriatura = ia; }
+  }) : null;
+  botaoIa?.addEventListener("click", () => gavetaDeIa?.abrir());
 
   iniciar();
 })();
