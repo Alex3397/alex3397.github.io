@@ -13,7 +13,9 @@
   "duracao": "A cena.",
   "resistencia": {
     "teste": "",
-    "dificuldade": 0
+    "dificuldade": 0,
+    "atributo": "",
+    "pericia": ""
   },
   "bonusPericia": {
     "nome": "Bruxaria",
@@ -25,5 +27,6 @@
   },
   "persistente": true,
   "custo": 12,
-  "alcance": 0
+  "alcance": 4,
+  "duracaoRodadas": 0
 }
