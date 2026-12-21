@@ -117,10 +117,12 @@ test("com a IA desligada o mestre controla cada turno; itens e PD ficam só na b
   const opcoes = [...document.getElementById("combate-acao").options];
   const ataduras = opcoes.find((o) => /Ataduras/.test(o.textContent));
   assert.ok(ataduras);
-  document.getElementById("combate-acao").value = ataduras.value;
-  document.getElementById("combate-acao").dispatchEvent(new window.Event("change"));
   const eu = salva().combate.combatentes.find((c) => c.lado === "jogador");
   document.querySelector(`#combate-grade .combate-jogador`).click();
+  const botaoItem = [...document.querySelectorAll("#combate-menu-eu .menu-personagem-painel button")].find((b) => /Ataduras/.test(b.textContent));
+  botaoItem.click();
+  assert.equal(document.getElementById("combate-menu-eu"), null);
+  assert.equal(document.getElementById("combate-acao").value, ataduras.value);
   document.getElementById("combate-confirmar-acao").click();
   await esperar();
   const depois = salva().combate.combatentes.find((c) => c.lado === "jogador");
@@ -145,13 +147,25 @@ test("persistentes: ativar cobra PD na hora sem gastar a ação e cada turno ped
   await esperar();
   while (!/Turno de Luna/.test(document.getElementById("turno").textContent)) { document.getElementById("combate-turno").click(); await esperar(); }
 
-  const caixas = [...document.querySelectorAll("#combate-persistentes input")];
+  document.querySelector("#combate-grade .combate-jogador").click();
+  assert.ok(document.getElementById("combate-menu-eu"));
+  document.querySelector('#combate-menu-eu [data-aba="persistentes"]').click();
+  const caixas = [...document.querySelectorAll("#combate-menu-eu input")];
   assert.equal(caixas.length, 2);
-  for (const caixa of caixas) { caixa.checked = true; caixa.dispatchEvent(new window.Event("change")); await esperar(); }
+  for (const caixa of caixas) { caixa.checked = true; caixa.dispatchEvent(new window.Event("change")); }
+  [...document.querySelectorAll("#combate-menu-eu button")].find((b) => b.textContent === "Revisar ativação").click();
+  assert.equal(document.getElementById("combate-menu-eu"), null);
+  // Nada é cobrado até confirmar no balão abaixo do personagem.
+  assert.equal(salva().combate.combatentes.find((c) => c.lado === "jogador").ativos?.length || 0, 0);
+  const balao = document.getElementById("combate-confirmar-ativacao");
+  assert.ok(balao);
+  [...balao.querySelectorAll("button")].find((x) => x.textContent === "Confirmar").click();
+  await esperar();
   let eu = salva().combate.combatentes.find((c) => c.lado === "jogador");
   assert.deepEqual(eu.ativos, ["Escudo", "Foco"]);
   assert.equal(eu.determinacao, 1);
   assert.equal(salva().combate.agiu, false);
+  assert.equal(document.getElementById("combate-confirmar-ativacao"), null);
 
   document.getElementById("combate-turno").click();
   await esperar();

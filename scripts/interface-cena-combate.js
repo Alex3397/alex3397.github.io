@@ -311,15 +311,19 @@
   }
   const avancar = (c) => ate(combateSolo.finalizarTurno(c));
 
-  function alternarPersistente(poder, ligar) {
+  // Aplica de uma vez as habilidades persistentes escolhidas no menu do personagem; ativar custa PD e não gasta a ação.
+  function aplicarPersistentes({ ativar, desativar }) {
     const c = combate();
     if (!c || ocupado || !minhaVezEm(c)) return;
     try {
       const eu = ator(c);
-      const estado = { ativos: eu.ativos || [], determinacao: eu.determinacao || 0 };
-      const novo = ligar ? persistentesCombate.ativar(estado, poder) : persistentesCombate.desativar(estado, poder.nome);
-      let proximo = mudar(c, eu.id, (x) => ({ ...novo, ...defesaCom(x, novo.ativos) }));
-      if (ligar) proximo = registrarHistorico(proximo, `${eu.nome} ativou ${poder.nome}${poder.custo ? ` (−${poder.custo} PD)` : ""}.`);
+      let estado = { ativos: eu.ativos || [], determinacao: eu.determinacao || 0 };
+      for (const nome of desativar) estado = persistentesCombate.desativar(estado, nome);
+      for (const poder of ativar) estado = persistentesCombate.ativar(estado, poder);
+      let proximo = mudar(c, eu.id, (x) => ({ ...estado, ...defesaCom(x, estado.ativos) }));
+      for (const nome of desativar) proximo = registrarHistorico(proximo, `${eu.nome} encerrou ${nome}.`);
+      for (const poder of ativar) proximo = registrarHistorico(proximo, `${eu.nome} ativou ${poder.nome}${poder.custo ? ` (−${poder.custo} PD)` : ""}.`);
+      ativacao = null;
       gravar(proximo);
     } catch (erro) { aviso(erro.message); desenhar(); }
   }
@@ -380,26 +384,166 @@
     document.body.append(janela);
   }
 
-  function desenharPersistentes(c, eu, minhaVez) {
-    const campo = $("combate-persistentes");
+  // Clicar no próprio personagem abre o menu com abas: itens do inventário e habilidades persistentes.
+  let menuEu = null;
+  // Ativação aguardando confirmação (balão abaixo do personagem).
+  let ativacao = null;
+  const elemento = (tag, classe, texto) => {
+    const e = document.createElement(tag);
+    if (classe) e.className = classe;
+    if (texto) e.textContent = texto;
+    return e;
+  };
+
+  function abrirMenuEu(c) {
+    const eu = ator(c);
+    menuEu = { id: eu.id, aba: "itens", marcados: new Set(eu.ativos || []) };
+    ativacao = null;
+    pendente = null;
+    desenhar();
+  }
+  function fecharMenuEu() {
+    if (!menuEu) return;
+    menuEu = null;
+    desenhar();
+  }
+
+  function mudancasDoMenu(eu) {
+    const ativosAgora = eu.ativos || [];
     const poderes = poderesDe(eu);
-    campo.hidden = !poderes.length;
-    campo.replaceChildren(Object.assign(document.createElement("legend"), { textContent: "Habilidades persistentes (ativar não gasta a ação)" }), ...poderes.map((p) => {
-      const rotulo = document.createElement("label");
-      rotulo.className = "marca";
-      const marca = document.createElement("input");
-      marca.type = "checkbox";
-      marca.checked = (eu.ativos || []).includes(p.nome);
-      marca.disabled = !minhaVez || ocupado;
-      marca.addEventListener("change", () => alternarPersistente(p, marca.checked));
-      rotulo.append(marca, ` ${p.nome} (${p.custo} PD)`);
-      return rotulo;
-    }));
+    return {
+      ativar: poderes.filter((p) => menuEu.marcados.has(p.nome) && !ativosAgora.includes(p.nome)),
+      desativar: poderes.filter((p) => !menuEu.marcados.has(p.nome) && ativosAgora.includes(p.nome)).map((p) => p.nome)
+    };
+  }
+
+  function desenharMenuEu(c, eu, minhaVez) {
+    let janela = $("combate-menu-eu");
+    if (menuEu && (!minhaVez || menuEu.id !== eu.id || ocupado)) menuEu = null;
+    if (!menuEu) { janela?.remove(); return; }
+    janela?.remove();
+    janela = elemento("div", "combate-reacao");
+    janela.id = "combate-menu-eu";
+    janela.addEventListener("click", (evento) => { if (evento.target === janela) fecharMenuEu(); });
+    const caixa = elemento("div", "combate-reacao-caixa menu-personagem");
+    caixa.setAttribute("role", "dialog");
+    caixa.setAttribute("aria-modal", "true");
+    caixa.setAttribute("aria-label", `Menu de ${eu.nome}`);
+    const cabecalho = elemento("div", "menu-personagem-cabecalho");
+    cabecalho.append(elemento("h3", "", eu.nome));
+    const fechar = elemento("button", "", "×");
+    fechar.type = "button";
+    fechar.setAttribute("aria-label", "Fechar menu");
+    fechar.addEventListener("click", fecharMenuEu);
+    cabecalho.append(fechar);
+    const abas = elemento("div", "menu-personagem-abas");
+    abas.setAttribute("role", "tablist");
+    for (const [chave, rotulo] of [["itens", "Itens"], ["persistentes", "Habilidades persistentes"]]) {
+      const aba = elemento("button", "", rotulo);
+      aba.type = "button";
+      aba.dataset.aba = chave;
+      aba.setAttribute("role", "tab");
+      aba.setAttribute("aria-selected", String(menuEu.aba === chave));
+      aba.addEventListener("click", () => { menuEu.aba = chave; desenhar(); });
+      abas.append(aba);
+    }
+    const painel = elemento("div", "menu-personagem-painel");
+    painel.setAttribute("role", "tabpanel");
+    if (menuEu.aba === "itens") {
+      const itens = acoesDoTurno(c).map((acao, indice) => ({ acao, indice })).filter(({ acao }) => acao.tipo === "Item");
+      if (!itens.length) painel.append(elemento("p", "", "Nenhum item utilizável equipado."));
+      for (const { acao, indice } of itens) {
+        const bloqueio = c.agiu ? "ação do turno já usada" : combateSolo.motivoBloqueio(eu, acao)?.split(":")[0];
+        const botao = elemento("button", "", `${acao.nome}${acao.totalItem ? ` (${Math.max(0, acao.totalItem - (eu.usados?.[acao.chaveItem] || 0))} restante(s))` : ""}${bloqueio ? ` · ${bloqueio}` : ""}`);
+        botao.type = "button";
+        botao.disabled = Boolean(bloqueio);
+        botao.addEventListener("click", () => {
+          escolhaManual = String(indice);
+          pendente = { x: eu.x, y: eu.y };
+          menuEu = null;
+          desenhar();
+        });
+        painel.append(botao);
+      }
+      painel.append(elemento("p", "dica-menu", "Escolha um item e confirme a ação no painel lateral."));
+    } else {
+      const poderes = poderesDe(eu);
+      const resumo = elemento("p", "dica-menu");
+      const revisar = elemento("button", "principal", "Revisar ativação");
+      revisar.type = "button";
+      const atualizar = () => {
+        const { ativar, desativar } = mudancasDoMenu(eu);
+        const custo = ativar.reduce((soma, p) => soma + p.custo, 0);
+        resumo.textContent = `Custo: ${custo} PD de ${eu.determinacao || 0} disponíveis. Ativar não gasta a ação.`;
+        revisar.disabled = !ativar.length && !desativar.length;
+      };
+      if (!poderes.length) painel.append(elemento("p", "", "Este personagem não tem habilidades persistentes."));
+      for (const p of poderes) {
+        const rotulo = elemento("label", "marca");
+        const marca = document.createElement("input");
+        marca.type = "checkbox";
+        marca.checked = menuEu.marcados.has(p.nome);
+        marca.addEventListener("change", () => { if (marca.checked) menuEu.marcados.add(p.nome); else menuEu.marcados.delete(p.nome); atualizar(); });
+        rotulo.append(marca, ` ${p.nome} (${p.custo} PD${(eu.ativos || []).includes(p.nome) ? " · ativa" : ""})`);
+        painel.append(rotulo);
+      }
+      revisar.addEventListener("click", () => {
+        ativacao = { id: eu.id, ...mudancasDoMenu(eu) };
+        menuEu = null;
+        desenhar();
+      });
+      atualizar();
+      painel.append(resumo, revisar);
+    }
+    caixa.append(cabecalho, abas, painel);
+    janela.append(caixa);
+    document.body.append(janela);
+  }
+
+  // O balão de confirmação nasce logo abaixo do personagem no mapa.
+  function posicionarAtivacao() {
+    const balao = $("combate-confirmar-ativacao");
+    const area = document.querySelector(".equipes");
+    const hex = ativacao && document.querySelector(`#combate-grade .combate-hex[data-x="${ator(combate()).x}"][data-y="${ator(combate()).y}"]`);
+    if (!balao || !area || !hex) return;
+    const r = hex.getBoundingClientRect();
+    const a = area.getBoundingClientRect();
+    const meio = r.left - a.left + r.width / 2;
+    const metade = balao.offsetWidth / 2;
+    balao.style.left = `${Math.max(metade, Math.min(a.width - metade, meio))}px`;
+    balao.style.top = `${r.bottom - a.top + 6}px`;
+  }
+
+  function desenharAtivacao(c, eu, minhaVez) {
+    $("combate-confirmar-ativacao")?.remove();
+    if (ativacao && (!minhaVez || ativacao.id !== eu.id || ocupado)) ativacao = null;
+    if (!ativacao) return;
+    const custo = ativacao.ativar.reduce((soma, p) => soma + p.custo, 0);
+    const balao = elemento("div", "balao-ativacao");
+    balao.id = "combate-confirmar-ativacao";
+    balao.setAttribute("role", "alertdialog");
+    balao.setAttribute("aria-label", "Confirmar ativação das habilidades");
+    const lista = elemento("ul");
+    for (const p of ativacao.ativar) lista.append(elemento("li", "", `Ativar ${p.nome}${p.custo ? ` (−${p.custo} PD)` : ""}`));
+    for (const nome of ativacao.desativar) lista.append(elemento("li", "", `Encerrar ${nome}`));
+    const confirmar = elemento("button", "principal", "Confirmar");
+    confirmar.type = "button";
+    confirmar.addEventListener("click", () => aplicarPersistentes(ativacao));
+    const cancelar = elemento("button", "secundario", "Cancelar");
+    cancelar.type = "button";
+    cancelar.addEventListener("click", () => { ativacao = null; desenhar(); });
+    const botoes = elemento("div", "botoes");
+    botoes.append(confirmar, cancelar);
+    balao.append(elemento("strong", "", "Confirmar ativação?"), lista, elemento("small", "", `Custo total: ${custo} PD de ${eu.determinacao || 0}.`), botoes);
+    document.querySelector(".equipes").append(balao);
+    posicionarAtivacao();
   }
 
   function selecionar(x, y) {
     const c = combate();
     if (!c || ocupado || !minhaVezEm(c)) return;
+    const eu = ator(c);
+    if (eu.x === x && eu.y === y && (poderesDe(eu).length || acoesDoTurno(c).some((a) => a.tipo === "Item"))) { abrirMenuEu(c); return; }
     pendente = pendente && pendente.x === x && pendente.y === y ? null : { x, y };
     aviso("");
     desenhar();
@@ -557,6 +701,8 @@
     const b = document.createElement("button");
     b.type = "button";
     b.className = "combate-hex";
+    b.dataset.x = String(x);
+    b.dataset.y = String(y);
     const o = ocupante(c, x, y);
     if (o) {
       b.classList.add(o.lado === "jogador" ? "combate-jogador" : o.lado === "aliado" ? "combate-aliado" : "combate-inimigo");
@@ -733,7 +879,6 @@
       ? `linear-gradient(180deg, rgba(7,8,19,.3), rgba(7,8,19,.8)), url("imagens/cenarios/${cena.cenario}")` : "";
     desenharReacao(c);
     desenharManutencao(c);
-    desenharPersistentes(c, eu, minhaVez);
     const fila = [...c.ordem.slice(c.turno), ...c.ordem.slice(0, c.turno)].map((id) => c.combatentes.find((x) => x.id === id)).filter((x) => x.vida > 0);
     $("ordem").replaceChildren(...fila.map((p, i) => {
       const li = document.createElement("li");
@@ -786,6 +931,8 @@
     grade.replaceChildren(...linhas);
     if (typeof criarEnfeitesHex === "function") grade.append(criarEnfeitesHex(combateSolo));
     desenharPendente(c, eu, minhaVez && !ocupado);
+    desenharMenuEu(c, eu, minhaVez);
+    desenharAtivacao(c, eu, minhaVez);
     $("combate-turno").disabled = !minhaVez || ocupado;
     $("historico").replaceChildren(...c.historico.slice(-30).reverse().map((texto) => {
       const li = document.createElement("li");
@@ -878,6 +1025,12 @@
   document.addEventListener("pointerdown", (evento) => {
     if (!$("painel-dados").hidden && !$("painel-dados").contains(evento.target) && !evento.target.closest?.("#combate-grade, .comandos")) fecharDados();
   });
+  document.addEventListener("keydown", (evento) => {
+    if (evento.key !== "Escape") return;
+    if (menuEu) fecharMenuEu();
+    else if (ativacao) { ativacao = null; desenhar(); }
+  });
+  window.addEventListener("resize", posicionarAtivacao);
   $("combate-ajuda").addEventListener("click", () => {
     const aberta = $("combate-ajuda-texto").hidden;
     $("combate-ajuda-texto").hidden = !aberta;

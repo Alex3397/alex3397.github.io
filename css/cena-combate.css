@@ -67,7 +67,7 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 .iniciativa-pv i { display: block; height: 100%; background: #77d7a2; }
 .iniciativa-icone { grid-area: icone; display: grid; width: 38px; height: 38px; border: 2px solid var(--equipe, #9faab5); border-radius: 50%; background: #152337; overflow: hidden; place-items: center; font-size: 1rem; }
 .iniciativa-icone img { width: 100%; height: 100%; object-fit: cover; }
-.equipes { grid-area: campo; min-width: 0; padding: 14px 20px; }
+.equipes { position: relative; grid-area: campo; min-width: 0; padding: 14px 20px; }
 .comandos { grid-area: comandos; position: sticky; top: 64px; align-self: start; max-height: calc(100vh - 80px); margin: 4px 14px 20px 0; padding: 14px; overflow-y: auto; border-color: #99b7c8; border-radius: 8px; background: linear-gradient(145deg, #163352ed, #0b182ded); box-shadow: inset 0 0 0 2px #ffffff12, 0 8px 22px #0008; }
 .comandos p { margin: 4px 0; font-size: .8rem; }
 .comandos label { margin: 10px 0 4px; }
@@ -197,3 +197,20 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 .fonte-tipo-Criatura .fonte-info { color: #e6a1a8; }
 #preparados { list-style: decimal; }
 #preparados li { padding: 6px 0; }
+
+.menu-personagem { width: min(420px, 100%); }
+.menu-personagem-cabecalho { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.menu-personagem-cabecalho button { min-width: 40px; min-height: 40px; }
+.menu-personagem-abas { display: flex; gap: 6px; border-bottom: 1px solid #ffffff2e; }
+.menu-personagem-abas button { flex: 1; min-height: 44px; border-bottom: 0; border-radius: 6px 6px 0 0; background: transparent; }
+.menu-personagem-abas button[aria-selected="true"] { background: #dbc07d; color: #21180c; font-weight: bold; }
+.menu-personagem-painel { display: grid; gap: 8px; padding-top: 4px; }
+.menu-personagem-painel button { min-height: 44px; }
+.menu-personagem-painel .marca { display: flex; align-items: center; gap: 8px; min-height: 36px; }
+.menu-personagem-painel .marca input { width: auto; }
+.dica-menu { margin: 0; color: #b9bccc; font-size: .82rem; }
+.balao-ativacao { position: absolute; z-index: 5; width: min(260px, 90%); display: grid; gap: 6px; padding: 10px 12px; border: 1px solid #f4d781; border-radius: 8px; background: #141729; box-shadow: 0 8px 24px #000a; transform: translateX(-50%); }
+.balao-ativacao::before { content: ""; position: absolute; top: -7px; left: 50%; width: 12px; height: 12px; border-top: 1px solid #f4d781; border-left: 1px solid #f4d781; background: #141729; transform: translateX(-50%) rotate(45deg); }
+.balao-ativacao ul { margin: 0; padding-left: 18px; font-size: .85rem; }
+.balao-ativacao .botoes { margin: 0; gap: 8px; }
+.balao-ativacao .botoes button { flex: 1; min-height: 40px; }
