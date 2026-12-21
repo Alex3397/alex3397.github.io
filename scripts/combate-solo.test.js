@@ -338,3 +338,21 @@ test("o contador de reações zera quando volta a vez do personagem", () => {
   const c = { ...duelo(), ordem: ["inimigo-1", "jogador"], turno: 0, reacoes: 3 };
   assert.equal(combate.finalizarTurno({ ...c, agiu: true }).reacoes, 0);
 });
+
+test("a IA prefere habilidades; NPCs gastam PD e só usam as que podem pagar, criaturas não têm PD", () => {
+  const raio = { nome: "Raio", tipo: "Habilidade", pericia: "bruxaria", dano: "1d6", alcanceTexto: "Longo", custoPD: 3 };
+  const ctx = { acoesDe: () => [golpe, raio], resolver: () => dano(4), rng: () => 0.9 };
+  const npc = { ...goblin, nome: "Rex", tipo: "npc", iniciativa: 99, determinacao: 4, determinacaoMaxima: 4 };
+  let c = combate.iniciar({ jogador, inimigos: [npc] });
+  c = combate.turnoAutomatico(c, ctx);
+  assert.match(c.historico.at(-1), /Raio/);
+  assert.equal(c.combatentes.find((x) => x.id === "inimigo-1").determinacao, 1);
+  c = combate.turnoAutomatico(combate.finalizarTurno(combate.finalizarTurno(c)), ctx);
+  assert.equal(c.combatentes.find((x) => x.id === "inimigo-1").determinacao, 1);
+  assert.match(c.historico.at(-1), /Golpe/);
+
+  const criatura = combate.iniciar({ jogador, inimigos: [{ ...goblin, iniciativa: 99 }] });
+  const r = combate.turnoAutomatico(criatura, ctx);
+  assert.match(r.historico.at(-1), /Raio/);
+  assert.equal(r.combatentes.find((x) => x.id === "inimigo-1").determinacao, undefined);
+});
