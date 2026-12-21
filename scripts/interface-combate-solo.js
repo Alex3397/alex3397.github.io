@@ -87,7 +87,8 @@ function criarCombateSolo({ obterEstado, atualizar, obterFonte, obterFontes, obt
     const r = solo.resumoPersonagem(fonte.id, fonte.dados);
     const vidaMaxima = r.vidaMaxima || 1;
     return { tipo: "npc", fonteId: fonte.id, nome: fonte.nome, nivel: r.nivel, vida: r.vida || vidaMaxima, vidaMaxima,
-      defesa: equipamentoSolo.armadura(fonte.dados, []).defesa, iniciativa: rolagemIniciativa(fonte), ...efeitosDeArmadura(fonte) };
+      defesa: equipamentoSolo.armadura(fonte.dados, []).defesa, iniciativa: rolagemIniciativa(fonte), ...efeitosDeArmadura(fonte),
+      ...(combateSolo.iaDe(fonte.dados) ? { ia: combateSolo.iaDe(fonte.dados) } : {}) };
   }
 
   function iniciar() {
@@ -297,7 +298,12 @@ function criarCombateSolo({ obterEstado, atualizar, obterFonte, obterFontes, obt
         const fonte = { ...obterFonte(), penalidades: { ...combateSolo.penalidadesDe(jogadorDe(c)), passosDado: combateSolo.passosDeReacao(c) } };
         total = equipamentoSolo.resolver(fonte, reacoes[escolhaReacao].acao).teste?.total || 0;
       }
-      let proximo = combateSolo.resolverReacao(c, escolhaReacao, total, resistirAlvo);
+      let danoContra;
+      if (escolhaReacao === "contra-atacar" && total >= c.reacaoPendente.resolucao.teste.total) {
+        const arma = equipamentoSolo.armaPrincipal(equipamentoSolo.acoes(obterFonte()));
+        if (arma) danoContra = equipamentoSolo.danoCausado(equipamentoSolo.resolver(comPenalidades(obterFonte(), jogadorDe(c)), arma));
+      }
+      let proximo = combateSolo.resolverReacao(c, escolhaReacao, total, resistirAlvo, danoContra);
       if (!combateSolo.resultado(proximo)) proximo = avancar(proximo);
       if (!concluirSeFim(proximo)) gravar(proximo);
     } catch (erro) { aviso(erro.message); desenhar(); }

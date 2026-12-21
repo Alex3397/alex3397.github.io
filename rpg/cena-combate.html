@@ -5,32 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Batalha offline</title>
   <link rel="icon" type="image/svg+xml" href="../favicons/rpg/favicon.svg">
-  <link rel="stylesheet" href="../css/cena-combate.css?v=7">
+  <link rel="stylesheet" href="../css/cena-combate.css?v=8">
 </head>
 <body class="pagina-cena">
   <main class="cena-conteudo">
     <a class="cena-voltar" href="menu-ficha.html">← Voltar ao menu</a>
-    <header class="cena-cabecalho">
-      <p class="cena-etiqueta">Mesa do mestre · Offline</p>
-      <h1>Cena de combate</h1>
-      <p>Prepare o encontro e conduza cada turno.</p>
-    </header>
     <p id="status-cena" role="status" aria-live="polite"></p>
-    <section id="preparacao" class="cena-painel">
-      <h2>Preparar batalha</h2>
-      <p>Escolha fichas salvas neste navegador ou disponíveis na cópia offline e criaturas do bestiário. A ordem abaixo define os turnos.</p>
-      <label for="cenario">Cenário</label>
-      <select id="cenario"><option value="">Sem imagem</option></select>
-      <label for="origem">Personagem, NPC ou criatura</label>
-      <select id="origem"><option value="">Carregando participantes...</option></select>
-      <label for="lado">Equipe</label>
-      <select id="lado"><option value="aliado">Aliados</option><option value="inimigo">Inimigos</option></select>
-      <button id="adicionar" type="button">Adicionar participante</button>
-      <h3>Participantes</h3>
-      <p>A iniciativa é rolada (Emoção e Aptidão). Você controla um aliado; os demais agem sozinhos, a menos que você desative a IA durante a batalha.</p>
-      <ol id="preparados"></ol>
-      <button id="iniciar" class="principal" type="button">Iniciar batalha</button>
-    </section>
     <section id="batalha" hidden aria-label="Batalha">
       <div class="arena" id="arena">
         <div class="arena-cabecalho">
@@ -74,6 +54,34 @@
         </div>
       </details>
     </section>
+    <section id="preparacao" class="cena-painel">
+      <h2 id="titulo-preparacao">Preparar batalha</h2>
+      <p id="texto-preparacao">Escolha fichas salvas neste navegador ou disponíveis na cópia offline e criaturas do bestiário. A ordem abaixo define os turnos.</p>
+      <div id="campo-cenario">
+        <label for="cenario">Cenário</label>
+        <select id="cenario"><option value="">Sem imagem</option></select>
+      </div>
+      <h3>Escolher participantes</h3>
+      <label for="busca">Buscar por nome</label>
+      <input id="busca" type="search" placeholder="Digite parte do nome" autocomplete="off">
+      <div id="filtros" class="filtros" role="group" aria-label="Filtrar por tipo">
+        <button type="button" data-tipo="" aria-pressed="true">Todos</button>
+        <button type="button" data-tipo="Personagem" aria-pressed="false">Personagens</button>
+        <button type="button" data-tipo="NPC" aria-pressed="false">NPCs</button>
+        <button type="button" data-tipo="Criatura" aria-pressed="false">Criaturas</button>
+      </div>
+      <input id="origem" type="hidden" value="">
+      <p id="contagem-fontes" role="status" aria-live="polite">Carregando participantes...</p>
+      <ul id="lista-fontes" class="lista-fontes" aria-label="Participantes disponíveis"></ul>
+      <label for="lado">Equipe</label>
+      <select id="lado"><option value="aliado">Aliados</option><option value="inimigo">Inimigos</option></select>
+      <button id="adicionar" type="button">Adicionar participante selecionado</button>
+      <h3>Participantes</h3>
+      <p>A iniciativa é rolada (Emoção e Aptidão). Você controla um aliado; os demais agem sozinhos, a menos que você desative a IA durante a batalha. As ações e a melhor distância de cada um vêm da IA definida na ficha dele (modo de edição).</p>
+      <ol id="preparados"></ol>
+      <button id="iniciar" class="principal" type="button">Iniciar batalha</button>
+      <button id="reforcos" class="principal" type="button" hidden>Chamar reforços para a batalha</button>
+    </section>
   </main>
   <div id="area-dados" class="area-animacao-dados" aria-hidden="true" hidden></div>
   <aside id="painel-dados" class="painel-rolagem" aria-label="Resultado dos dados" hidden>
@@ -81,7 +89,7 @@
     <div id="resultado-dados" role="status" aria-live="polite"></div>
   </aside>
   <script src="../scripts/armazenamento-fichas.js?v=12" defer></script>
-  <script src="../scripts/combate-solo.js?v=20" defer></script>
+  <script src="../scripts/combate-solo.js?v=22" defer></script>
   <script src="../scripts/cena-combate.js?v=6" defer></script>
   <script src="../scripts/dado-3d.js?v=20" defer></script>
   <script src="../scripts/progressao-ficha.js?v=33" defer></script>
@@ -90,11 +98,11 @@
   <script src="../scripts/progressao-classes.js?v=21" defer></script>
   <script src="../scripts/rolagem-pura.js?v=2"></script>
   <script src="../scripts/propriedades-equipamento.js?v=4"></script>
-  <script src="../scripts/simulacao-combate.js?v=18" defer></script>
-  <script src="../scripts/equipamento-solo.js?v=8" defer></script>
+  <script src="../scripts/simulacao-combate.js?v=19" defer></script>
+  <script src="../scripts/equipamento-solo.js?v=9" defer></script>
   <script src="../scripts/interface-mapa-solo.js?v=4" defer></script>
   <script src="../scripts/itens-combate.js?v=4" defer></script>
   <script src="../scripts/persistentes-combate.js?v=1" defer></script>
-  <script src="../scripts/interface-cena-combate.js?v=9" defer></script>
+  <script src="../scripts/interface-cena-combate.js?v=11" defer></script>
 </body>
 </html>

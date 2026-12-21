@@ -157,3 +157,10 @@ test("calcula vida (3× a do jogador) e armadura por nível", () => {
   assert.equal(bestiario.calcularArmadura(3, 1), 3);
   assert.equal(bestiario.calcularArmadura(3, 20), 22);
 });
+
+test("a IA de combate da criatura é validada", () => {
+  const base = { nome: "Lobo", descricao: "", nivel: 1, vida: 5, armadura: 0, atributos: { fisico: 4, mente: 4, emocao: 4 }, pericias: {}, habilidades: [] };
+  assert.equal(bestiario.criaturaValida({ ...base, ia: { acoes: ["Mordida"], distancia: 2 } }), true);
+  assert.equal(bestiario.criaturaValida({ ...base, ia: { distancia: 0 } }), false);
+  assert.equal(bestiario.criaturaValida({ ...base, ia: { outro: 1 } }), false);
+});

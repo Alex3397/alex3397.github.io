@@ -96,7 +96,19 @@ test("habilidades persistentes ativas somam bônus de perícia, atributo, dano e
     bonusPericia: { nome: "Luta", bonus: 3 }, bonusAtributo: { nome: "Físico", bonus: 1 } }] } };
   assert.equal(equipamentoSolo.persistentes(dados)[0].custo, 3);
   const luta = { nome: "Soco", pericia: "luta", atributo: "fisico", ataque: true };
-  assert.deepEqual(equipamentoSolo.bonusAtivos(dados, ["Fúria"], luta), { bonusTestePericia: 3, bonusTesteAtributo: 1, bonusDano: 2, bonusCura: 0 });
-  assert.deepEqual(equipamentoSolo.bonusAtivos(dados, [], luta), { bonusTestePericia: 0, bonusTesteAtributo: 0, bonusDano: 0, bonusCura: 0 });
+  assert.deepEqual(equipamentoSolo.bonusAtivos(dados, ["Fúria"], luta), { bonusTestePericia: 3, bonusTesteAtributo: 1, bonusDano: 0, bonusCura: 0, poderesDano: [{ nome: "Fúria", dano: "", bonusDano: 2 }] });
+  assert.deepEqual(equipamentoSolo.bonusAtivos(dados, [], luta), { bonusTestePericia: 0, bonusTesteAtributo: 0, bonusDano: 0, bonusCura: 0, poderesDano: [] });
   assert.equal(equipamentoSolo.bonusAtivos(dados, ["Fúria"], { nome: "Tiro", pericia: "pontaria", atributo: "mente", ataque: true }).bonusTestePericia, 0);
+});
+
+test("persistentes de habilidade cobram o custo da própria habilidade na ficha e rolam o dano dela no ataque", () => {
+  const dados = { identificacao: { nivel: "1" }, equipamentos: { armas: [] },
+    habilidades: [{ nome: "Fúria", custo: "12 pd", detalhes: { nome: "Fúria", persistente: true, custo: 0, isDano: true, quantidadeDadosDano: 2, tipoDados: 6, bonusDano: 3 } }] };
+  const [poder] = equipamentoSolo.persistentes(dados);
+  assert.equal(poder.custo, 12);
+  const acao = { nome: "Soco", pericia: "luta", atributo: "fisico", ataque: true };
+  const { poderesDano } = equipamentoSolo.bonusAtivos(dados, ["Fúria"], acao);
+  assert.equal(poderesDano.length, 1);
+  assert.equal(poderesDano[0].bonusDano, 3);
+  assert.equal(equipamentoSolo.armaPrincipal([{ id: "ataque:desarmado", tipo: "Ataque" }, { tipo: "Arma", nome: "A" }, { tipo: "Arma", nome: "B" }]).nome, "A");
 });

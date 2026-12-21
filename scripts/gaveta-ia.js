@@ -1,0 +1,114 @@
+// Gaveta lateral esquerda da IA de combate, usada só nas páginas de edição de personagens, NPCs e criaturas.
+// A IA fica na ficha (campo `ia`): { acoes: nomes das ações que ela pode usar (ausente = todas), distancia: casas em que prefere ficar do alvo (ausente = automática) }.
+const gavetaIa = (() => {
+  const ofensiva = (acao) => Boolean(acao.dano || acao.ataque || acao.bonusDano || acao.condicao || acao.danoSanidade);
+
+  // Sem restrições nem distância a IA volta ao comportamento automático e o campo `ia` some da ficha.
+  function montar(acoesLiberadas, distancia) {
+    const ia = {};
+    if (acoesLiberadas) ia.acoes = acoesLiberadas;
+    if (Number.isSafeInteger(distancia) && distancia >= 1) ia.distancia = Math.min(30, distancia);
+    return Object.keys(ia).length ? ia : undefined;
+  }
+
+  function criarElemento(tag, classe, texto) {
+    const elemento = document.createElement(tag);
+    if (classe) elemento.className = classe;
+    if (texto) elemento.textContent = texto;
+    return elemento;
+  }
+
+  // `acoes()` devolve as ações atuais da ficha; `alcance(acao)` o alcance em casas; `aoAlterar(ia | undefined)` recebe o ajuste.
+  function criar({ raiz, acoes, alcance, aoAlterar }) {
+    let ia;
+    let aberta = false;
+    let origemFoco = null;
+    const fundo = criarElemento("div", "gaveta-ia-fundo");
+    fundo.hidden = true;
+    const gaveta = criarElemento("aside", "gaveta-ia");
+    gaveta.id = "gaveta-ia";
+    gaveta.setAttribute("aria-label", "Gaveta da IA de combate");
+    gaveta.inert = true;
+    const cabecalho = criarElemento("header", "gaveta-ia-cabecalho");
+    const fechar = criarElemento("button", "gaveta-ia-fechar", "×");
+    fechar.type = "button";
+    fechar.setAttribute("aria-label", "Fechar gaveta da IA de combate");
+    cabecalho.append(criarElemento("h2", "", "IA de combate"), fechar);
+    const corpo = criarElemento("div", "gaveta-ia-corpo");
+    gaveta.append(cabecalho, corpo);
+    raiz.append(fundo, gaveta);
+
+    function emitir(caixas, nomes, campo) {
+      const marcadas = caixas.filter((marca) => marca.checked).map((marca) => marca.value);
+      const distancia = campo.value === "" ? undefined : Math.trunc(Number(campo.value));
+      ia = montar(marcadas.length === nomes.length ? undefined : marcadas, distancia);
+      aoAlterar(ia);
+    }
+
+    function desenhar() {
+      let lista = [];
+      try { lista = acoes(); } catch { /* ficha incompleta: sem ações para listar */ }
+      const ofensivas = lista.filter((a) => ofensiva(a) && alcance(a) > 0);
+      const nomes = [...new Set(ofensivas.map((a) => a.nome))];
+      const liberadas = ia?.acoes;
+      const caixas = nomes.map((nome) => {
+        const rotulo = criarElemento("label", "gaveta-ia-acao");
+        const marca = document.createElement("input");
+        marca.type = "checkbox";
+        marca.value = nome;
+        marca.checked = !liberadas || liberadas.includes(nome);
+        rotulo.append(marca, ` ${nome} · alcance ${alcance(ofensivas.find((a) => a.nome === nome))}`);
+        return { marca, rotulo };
+      });
+      const campo = document.createElement("input");
+      campo.type = "number";
+      campo.min = "1";
+      campo.max = "30";
+      campo.placeholder = "Automática";
+      campo.id = "gaveta-ia-distancia";
+      campo.value = ia?.distancia ?? "";
+      const rotuloCampo = criarElemento("label", "", "Melhor distância do alvo (casas)");
+      rotuloCampo.htmlFor = campo.id;
+      const marcas = caixas.map(({ marca }) => marca);
+      for (const marca of marcas) marca.addEventListener("change", () => emitir(marcas, nomes, campo));
+      campo.addEventListener("change", () => emitir(marcas, nomes, campo));
+      const secaoAcoes = criarElemento("section", "gaveta-ia-secao");
+      secaoAcoes.append(criarElemento("h3", "", "Ações que a IA pode usar"),
+        ...(caixas.length ? caixas.map(({ rotulo }) => rotulo) : [criarElemento("p", "gaveta-ia-dica", "Sem ações ofensivas nesta ficha.")]));
+      const secaoDistancia = criarElemento("section", "gaveta-ia-secao");
+      secaoDistancia.append(criarElemento("h3", "", "Posicionamento"), rotuloCampo, campo,
+        criarElemento("p", "gaveta-ia-dica", "Na cena de combate e no RPG solo ela tenta terminar o movimento a essa distância e escolhe uma ação que alcance daí. Vazio = a maior distância entre as ações liberadas."));
+      corpo.replaceChildren(secaoAcoes, secaoDistancia);
+    }
+
+    function abrir() {
+      if (aberta) return;
+      aberta = true;
+      origemFoco = document.activeElement;
+      desenhar();
+      gaveta.inert = false;
+      gaveta.classList.add("aberta");
+      fundo.hidden = false;
+      fechar.focus({ preventScroll: true });
+    }
+
+    function fecharGaveta() {
+      if (!aberta) return;
+      aberta = false;
+      gaveta.classList.remove("aberta");
+      gaveta.inert = true;
+      fundo.hidden = true;
+      if (origemFoco instanceof HTMLElement && document.contains(origemFoco)) origemFoco.focus({ preventScroll: true });
+    }
+
+    fechar.addEventListener("click", fecharGaveta);
+    fundo.addEventListener("click", fecharGaveta);
+    document.addEventListener("keydown", (evento) => { if (aberta && evento.key === "Escape") fecharGaveta(); });
+
+    return { abrir, fechar: fecharGaveta, carregar: (novo) => { ia = novo; if (aberta) desenhar(); }, coletar: () => ia };
+  }
+
+  return { criar, montar, ofensiva };
+})();
+
+if (typeof module !== "undefined" && module.exports) module.exports = gavetaIa;

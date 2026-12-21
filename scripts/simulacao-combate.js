@@ -69,7 +69,7 @@ const simulacaoCombate = (() => {
         rouboVida: Array.isArray(arma.propriedades) && arma.propriedades.includes("Vampírica") ? Math.max(0, Math.min(100, inteiro(arma.porcentagemRouboVida))) : 0 });
     }
     const poderes = [...(dados.equipamentos?.rituais || []).map((detalhes) => ({ nome: detalhes.nome, detalhes })),
-      ...(dados.habilidades || []).filter((h) => h.detalhes).map((h) => ({ nome: h.nome || h.detalhes.nome, detalhes: h.detalhes }))];
+      ...(dados.habilidades || []).filter((h) => h.detalhes).map((h) => ({ nome: h.nome || h.detalhes.nome, detalhes: h.detalhes, custo: h.custo }))];
     const vistos = new Set();
     for (const poder of poderes) {
       if (!poder.nome || vistos.has(normalizar(poder.nome))) continue;
@@ -77,7 +77,7 @@ const simulacaoCombate = (() => {
       let detalhes = poder.detalhes;
       try {
         // Aplica a progressão de classe quando ela já foi carregada; caso contrário usa os valores da ficha.
-        detalhes = dependencias.classes?.habilidade(poder.nome, p.classe, p.subclasse, p.nivel, { ...detalhes }) || detalhes;
+        detalhes = dependencias.classes?.habilidade(poder.nome, p.classe, p.subclasse, p.nivel, { ...detalhes, ...(/^\s*\d+/.test(String(poder.custo ?? "")) ? { custo: Number(/^\s*(\d+)/.exec(poder.custo)[1]) } : {}) }) || detalhes;
       } catch { /* mantém os valores cadastrados */ }
       if (detalhes.isDano === undefined && detalhes.isCura === undefined) continue;
       const config = dependencias.equipamentos.dadosRolagem(detalhes, "Ritual");
@@ -252,6 +252,8 @@ const simulacaoCombate = (() => {
     if (acao.dano || (acao.tipo !== "Arma" && acao.bonusDano)) {
       partes.push({ tipo: "dano", ...parteEfeito("Dano", acao.dano, acao.tipo === "Arma" ? 0 : acao.bonusDano, nivel, aleatorio, 0, medo) });
     }
+    // Habilidades persistentes ativas rolam o próprio dano como seção separada, igual à ficha.
+    for (const poder of acao.poderesDano || []) partes.push({ tipo: "dano", ...parteEfeito(`Dano (${poder.nome})`, poder.dano, poder.bonusDano, nivel, aleatorio, 0, medo) });
     if (acao.danoSanidade) partes.push({ tipo: "sanidade", ...parteEfeito("Sanidade", acao.danoSanidade, acao.bonusDanoSanidade, nivel, aleatorio, 0, medo) });
     if (acao.cura || acao.bonusCura) {
       partes.push({ tipo: "cura", ...parteEfeito("Cura", acao.cura, acao.bonusCura, nivel, aleatorio, teste ? teste.total : 0, medo) });
