@@ -37,7 +37,7 @@
   "recursos": {
     "vida-atual": "740",
     "vida-maxima": "740",
-    "determinacao-atual": "740",
+    "determinacao-atual": "712",
     "determinacao-maxima": "760",
     "defesa": "50"
   },
@@ -139,6 +139,7 @@
         "alcance": 4,
         "duracaoRodadas": 0
       },
+      "ativa": true,
       "nome": "Despertar Carmesim",
       "descricao": "Ativa os símbolos arcanos gravados na pele dos braços e pernas, aumentando a velocidade e o poder físico."
     },
@@ -450,24 +451,7 @@
       "itens": []
     }
   },
-  "furtividadeGuardados": [
-    {
-      "lados": 20,
-      "valor": 11
-    },
-    {
-      "lados": 20,
-      "valor": 15
-    },
-    {
-      "lados": 20,
-      "valor": 19
-    },
-    {
-      "lados": 20,
-      "valor": 12
-    }
-  ],
+  "furtividadeGuardados": [],
   "assimilacoes": {
     "cartas": []
   },
