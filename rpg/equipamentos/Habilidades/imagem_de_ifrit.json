@@ -5,7 +5,9 @@
   "duracao": "A cena",
   "resistencia": {
     "teste": "Bruxaria e Disciplina",
-    "dificuldade": 25
+    "dificuldade": 25,
+    "atributo": "",
+    "pericia": "bruxaria"
   },
   "bonusPericia": {
     "nome": "Bruxaria",
@@ -24,5 +26,7 @@
   "bonusDano": 0,
   "bonusCura": 0,
   "persistente": true,
-  "custo": 15
+  "custo": 15,
+  "alcance": 0,
+  "duracaoRodadas": 0
 }
