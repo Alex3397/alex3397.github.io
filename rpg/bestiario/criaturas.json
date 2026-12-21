@@ -1750,7 +1750,8 @@
     "nivel": 5,
     "descricao": "Criatura pálida e esquelética de múltiplos membros com garras afiadas e cauda longa, envolta em uma aura rosada entre sigilos profanos. Move-se em silêncio e deixa o cheiro metálico de sangue e incenso queimado.",
     "fraqueza": "Luz intensa ou purificação sobre os sigilos ao redor enfraquece sua emboscada.",
-    "vida": 96,
+    "paranormal": true,
+    "vida": 108,
     "armadura": 8,
     "atributos": {
       "fisico": 8,
@@ -1759,7 +1760,7 @@
     },
     "pericias": {
       "acrobacia": 10,
-      "aptidao": 2,
+      "aptidao": 4,
       "atletismo": 12,
       "disciplina": 4,
       "furtividade": 12,
@@ -1778,11 +1779,11 @@
           "isDano": true,
           "nome": "Dilacerar",
           "descricao": "Ataque corpo a corpo com alcance curto; desfere um golpe rápido com garras e cauda.",
-          "quantidadeDadosDano": 1,
-          "tipoDados": "d8",
+          "quantidadeDadosDano": 4,
+          "tipoDados": "d12",
           "quantidadeDadosCura": 0,
           "bonusArmadura": 0,
-          "bonusDano": 2,
+          "bonusDano": 6,
           "bonusCura": 0,
           "efeito": "Nenhum",
           "duracao": "Instantânea",
@@ -1792,14 +1793,18 @@
           },
           "bonusPericia": {
             "nome": "Luta",
-            "bonus": 2
+            "bonus": 6
           },
           "bonusAtributo": {
             "nome": "Físico",
-            "bonus": 2
+            "bonus": 6
           },
           "isCura": false,
-          "persistente": false
+          "persistente": false,
+          "alcance": 1,
+          "tipoDadosCura": "",
+          "danoSanidade": "",
+          "bonusDanoSanidade": 0
         }
       },
       {
@@ -1819,7 +1824,7 @@
           "duracao": "1 turno",
           "resistencia": {
             "teste": "Emoção",
-            "dificuldade": 14
+            "dificuldade": 16
           },
           "bonusPericia": {
             "nome": "Furtividade",
@@ -1831,7 +1836,10 @@
           },
           "isDano": false,
           "isCura": false,
-          "persistente": false
+          "persistente": false,
+          "tipoDadosCura": "",
+          "danoSanidade": "",
+          "bonusDanoSanidade": 0
         }
       },
       {
@@ -1844,14 +1852,14 @@
           "descricao": "Golpe varrido em alcance curto que busca derrubar o alvo.",
           "resistencia": {
             "teste": "Vigor ou acrobacia. Jogador pode decidir.",
-            "dificuldade": 12
+            "dificuldade": 16
           },
           "efeito": "Derrubado",
           "duracao": "Até o alvo levantar.",
           "tipoDados": "d4",
-          "quantidadeDadosDano": 1,
+          "quantidadeDadosDano": 3,
           "bonusCura": 0,
-          "bonusDano": 2,
+          "bonusDano": 4,
           "bonusArmadura": 0,
           "quantidadeDadosCura": 0,
           "bonusPericia": {
@@ -1863,7 +1871,11 @@
             "bonus": 6
           },
           "isCura": false,
-          "persistente": false
+          "persistente": false,
+          "alcance": 1,
+          "tipoDadosCura": "",
+          "danoSanidade": "",
+          "bonusDanoSanidade": 0
         }
       },
       {
@@ -1895,12 +1907,14 @@
             "bonus": 6
           },
           "isCura": false,
-          "persistente": true
+          "persistente": true,
+          "tipoDadosCura": "",
+          "danoSanidade": "",
+          "bonusDanoSanidade": 0
         }
       }
     ],
-    "imagem": "imagens/bestiario/rasga-selo.webp",
-    "paranormal": true
+    "imagem": "imagens/bestiario/rasga-selo.webp"
   },
   {
     "id": "arauto-dos-susurros",
