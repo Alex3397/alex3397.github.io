@@ -92,3 +92,9 @@ O 404 de `rpg/downtime/estado/<id>.json` no console é esperado: sem estado salv
 - [x] Personagem ou NPC sem retrato na ficha usa um retrato procedural de reserva (estável pelo nome) na miniatura.
 - [x] Miniaturas também aparecem no cartão do marcador e na lista de combatentes. O calabouço não tem criaturas visíveis nas salas, então não precisa delas.
 - [ ] Conferir em aparelho real o contraste dos hexágonos de enfeite e o tamanho das miniaturas no celular.
+
+## Ataques e munição no combate (decisão de design)
+- [x] Não há mais "Ataque de Luta/Pontaria/Bruxaria" genéricos. Com arma equipada só existem as ações da arma; sem arma equipada (ou criatura sem ataque próprio) a ação é "Ataque desarmado" (Luta, corpo a corpo).
+- [x] Arma de projétil ou de Pontaria exige munição (item de categoria `municao` em recipiente equipado); cada ataque gasta 1 unidade e, sem ela, a arma fica indisponível ("sem munição").
+- [ ] O dano do ataque desarmado ainda é só o teste (sem dado de dano); definir um valor (playtest).
+- [ ] Armas de projétil com a propriedade "Recarga" não têm regra própria de recarga além de gastar munição.

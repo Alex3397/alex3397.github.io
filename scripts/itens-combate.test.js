@@ -35,3 +35,14 @@ test("efeito vazio do item não anula a tabela por nome", () => {
   const [a] = itens.acoes([{ equipado: true, itens: [entrada("Ataduras", 1, { efeito: { cura: "", duracao: 0, condicao: "", remove: [] } })] }]);
   assert.equal(a.cura, "1d6");
 });
+
+test("arma de projétil usa a munição do recipiente equipado e fica sem munição quando ela acaba", () => {
+  const tiro = { nome: "Carabina", tipo: "Arma", precisaMunicao: true };
+  const containers = (quantidade) => [{ equipado: true, itens: [{ chave: "mochila:Munições", nome: "Munições", tipo: "item", categoria: "municao", quantidade, total: 5 }] }];
+  const [com] = itens.comMunicao([tiro], containers(2));
+  assert.equal(com.chaveItem, "mochila:Munições");
+  assert.equal(com.totalItem, 5);
+  const [sem] = itens.comMunicao([tiro], containers(0));
+  assert.equal(sem.semMunicao, true);
+  assert.deepEqual(itens.comMunicao([{ nome: "Espada", tipo: "Arma" }], containers(0)), [{ nome: "Espada", tipo: "Arma" }]);
+});

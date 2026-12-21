@@ -103,7 +103,11 @@ function criarCombateSolo({ obterEstado, atualizar, obterFonte, obterFontes, obt
     const fonte = obterFonte();
     return fonte?.dados ? itensCombate.acoes(equipamentoSolo.containers(fonte.dados, obterEstado().usados || {})) : [];
   };
-  const todasAcoes = () => [...obterAcoes(), ...itensDoCombate()];
+  const todasAcoes = () => {
+    const fonte = obterFonte();
+    const acoes = fonte?.dados ? itensCombate.comMunicao(obterAcoes(), equipamentoSolo.containers(fonte.dados, obterEstado().usados || {})) : obterAcoes();
+    return [...acoes, ...itensDoCombate()];
+  };
   const acaoEscolhida = () => (escolha() === "convencer" ? null : todasAcoes()[Number(escolha())]);
   const ocupante = (c, x, y) => c.combatentes.find((o) => o.vida > 0 && o.x === x && o.y === y);
 
@@ -140,7 +144,7 @@ function criarCombateSolo({ obterEstado, atualizar, obterFonte, obterFontes, obt
         const acao = acaoEscolhida();
         if (!acao) return aviso("Escolha uma ação.");
         if ($("combate-pd").checked && acao.custoPD) base = solo.gastarDeterminacao(base, acao.custoPD);
-        if (acao.chaveItem) base = solo.registrar(solo.usarItem(base, acao.chaveItem, acao.totalItem), "item", `Usou ${acao.nome.replace(/^Usar /, "")} em combate.`);
+        if (acao.chaveItem) base = solo.registrar(solo.usarItem(base, acao.chaveItem, acao.totalItem), "item", `Usou ${acao.rotuloItem || acao.nome.replace(/^Usar /, "")} em combate.`);
         const resolucao = equipamentoSolo.resolver(comPenalidades(fonte, jogadorDe(c)), { ...acao, ...solo.modificadoresRolagem(base, acao) });
         base = solo.concluirRolagem(base, resolucao);
         proximo = combateSolo.usarAcao(c, alvo.id, acao, resolucao, resistirAlvo);

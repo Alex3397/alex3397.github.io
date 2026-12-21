@@ -132,6 +132,7 @@ const combateSolo = (() => {
     .map((k) => ({ nome: k.tipo, tipo: efeitosCondicao[k.tipo].pv < 0 ? "dano" : "cura", valor: Math.abs(efeitosCondicao[k.tipo].pv), origem: k.origem }));
   function motivoBloqueio(eu, acao) {
     if (tem(eu, "silenciado") && acao.tipo === "Habilidade") return "silenciado: não pode usar habilidades nem rituais";
+    if (acao.semMunicao) return "sem munição: a arma precisa de munição na mochila ou no colete";
     if (tem(eu, "desarmado") && acao.tipo === "Arma") return "desarmado: não pode usar armas";
     if (tem(eu, "fascinado") && ofensiva(acao) && acao.tipo !== "Item") return "fascinado: não consegue agir contra ninguém";
     return "";

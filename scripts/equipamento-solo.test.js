@@ -26,11 +26,11 @@ test("sem proteção equipada a defesa vem do valor da ficha", () => {
   assert.equal(equipamentoSolo.armadura(dados).defesa, 12);
 });
 
-test("ações agrupam armas, rituais, habilidades e ataques e leem o custo em PD", () => {
+test("ações agrupam armas, rituais e habilidades (sem ataques genéricos) e leem o custo em PD", () => {
   const dados = ler("npcs", "ficha-k-len");
   const acoes = equipamentoSolo.acoes({ id: "x", nome: "K", dados, tipo: "NPC" });
   const grupos = new Set(acoes.map((a) => a.grupo));
-  assert.ok(grupos.has("Armas") && grupos.has("Ataques"));
+  assert.ok(grupos.has("Armas") && !grupos.has("Ataques"));
   assert.equal(equipamentoSolo.custoPD({ custo: "12 PD" }), 12);
   assert.equal(equipamentoSolo.custoPD({}), 0);
   const arma = acoes.find((a) => a.grupo === "Armas");
