@@ -96,5 +96,5 @@ O 404 de `rpg/downtime/estado/<id>.json` no console é esperado: sem estado salv
 ## Ataques e munição no combate (decisão de design)
 - [x] Não há mais "Ataque de Luta/Pontaria/Bruxaria" genéricos. Com arma equipada só existem as ações da arma; sem arma equipada (ou criatura sem ataque próprio) a ação é "Ataque desarmado" (Luta, corpo a corpo).
 - [x] Arma de projétil ou de Pontaria exige munição (item de categoria `municao` em recipiente equipado); cada ataque gasta 1 unidade e, sem ela, a arma fica indisponível ("sem munição").
-- [ ] O dano do ataque desarmado ainda é só o teste (sem dado de dano); definir um valor (playtest).
-- [ ] Armas de projétil com a propriedade "Recarga" não têm regra própria de recarga além de gastar munição.
+- [x] O dano do ataque desarmado é só o dado da rolagem (decisão do dono), sem bônus de arma.
+- [x] Arma com a propriedade "Recarga": depois de atacar, o próximo turno de quem atirou gasta a ação recarregando (o movimento continua livre); vale também para NPCs e aliados.

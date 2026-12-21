@@ -61,6 +61,7 @@ const simulacaoCombate = (() => {
         atributo: "fisico", dano: config.dano, bonusDano: config.bonusDano + prop.dano, cura: config.cura, bonusCura: config.bonusCura, ataque: true,
         bonusTestePericia: prop.teste, descricao: [arma.categoria, ...(Array.isArray(arma.propriedades) ? arma.propriedades : [])].filter(Boolean).join(" · "),
         efeitosPropriedades: [...prop.aplicadas, ...prop.notas],
+        ...(Array.isArray(arma.propriedades) && arma.propriedades.includes("Recarga") ? { recarga: true } : {}),
         precisaMunicao: pericia === "pontaria" || /proj[eé]til/i.test(String(arma.categoria || "")),
         alcanceTexto: arma.alcance ?? "", duracao: inteiro(arma.duracaoRodadas), resistencia: resistenciaDe(arma.resistencia),
         ...(prop.alcanceExtra ? { alcanceExtra: prop.alcanceExtra } : {}), ...(prop.alcanceMin ? { alcanceMin: prop.alcanceMin } : {}),
