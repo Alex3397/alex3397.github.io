@@ -209,6 +209,11 @@ Integração com o mundo: cada dia que fecha no downtime faz um teste de caos (o
 - **Calendário** do downtime: aba com prazos de missões, tarefas e manutenção de ração.
 - **Exportar/Importar sessão completa:** um só arquivo com diário, mundo e downtime. Aventuras de exemplo em `rpg/solo/aventuras/`.
 
-## Tela narrativa
+## Controle por voz e tela narrativa
 
-A tela principal do modo solo começa **narrativa**: mostra a cena, o objetivo e o que acabou de acontecer. Ela muda para a **exploração** (mapa ou calabouço) com o botão “Explorar” (ou “Mover” na barra de baixo) e para o **combate** quando ele começa. “Finalizar cena” volta à narrativa.
+A tela principal do modo solo começa **narrativa**: mostra a cena e o que acabou de acontecer. Ela muda sozinha para a **exploração** (mapa ou calabouço) quando você diz “explorar” e para o **combate** quando ele começa; “voltar à narrativa” ou “finalizar cena” a trazem de volta.
+
+- **🎙 Voz** (ou `Alt+V`): liga o microfone (Chrome ou Edge, em português). Diga **“ajuda”** para ouvir os comandos.
+- **🔊 Narração** (ou `Alt+N`): lê em voz alta o diário, o oráculo, os testes e o combate. `Alt+R` repete a última fala.
+- Exemplos: “ler a cena”, “oráculo provável, o guarda está dormindo?”, “listar o que há ao redor”, “falar com o segundo”, “mover norte 2”, “atacar inimigo 1”, “usar espada”, “aproximar do inimigo 2”, “encerrar turno”, “descanso longo”, “testar furtividade”, “usar kit médico”, “clicar em <nome do botão>”.
+- Avisos de confirmação são lidos e respondidos por voz (“confirmar”, “cancelar” ou o nome da opção).

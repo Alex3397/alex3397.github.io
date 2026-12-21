@@ -219,7 +219,9 @@
   function desenharPalco(estado) {
     const ativo = !$("combate-ativo").hidden;
     const vista = T.escolherVista({ combate: ativo, calabouco: Boolean(estado.calabouco), explorando });
+    const mudou = $("tu-palco").dataset.vista !== vista;
     $("tu-palco").dataset.vista = vista;
+    if (mudou) document.dispatchEvent(new CustomEvent("solo-vista", { detail: { vista } }));
     $("tu-vazio").hidden = Boolean(estado.personagem);
     const loot = !$("combate-loot").hidden;
     let botaoLoot = $("tu-loot");
@@ -438,6 +440,17 @@
     }).catch(() => miniaturas.delete(chave));
     return null;
   }
+
+  // Pontos de entrada usados pelo controle por voz (`interface-voz-solo.js`).
+  window.soloTelaVoz = {
+    vista: () => $("tu-palco").dataset.vista,
+    explorar: definirExploracao,
+    agirNoMarcador,
+    marcadores: () => window.soloTelaGancho.marcadores(),
+    aoSala,
+    abrirFolha, fecharFolha, folhaAberta: () => abertaAgora,
+    opcoesDoModal: () => (!$("tu-modal").hidden ? [...$("tu-modal").querySelectorAll("button")] : [])
+  };
 
   window.soloTelaGancho = {
     aoDesenhar: desenharTudo,

@@ -177,6 +177,8 @@ function criarCombateSolo({ obterEstado, atualizar, obterFonte, obterFontes, obt
     const b = document.createElement("button");
     b.type = "button";
     b.className = "combate-hex";
+    b.dataset.x = x;
+    b.dataset.y = y;
     const o = ocupante(c, x, y);
     if (o) {
       b.classList.add(o.lado === "jogador" ? "combate-jogador" : o.lado === "aliado" ? "combate-aliado" : "combate-inimigo");
