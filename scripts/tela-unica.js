@@ -116,6 +116,29 @@ const telaUnica = (() => {
     return mudou ? { ...estado, pontos: novos } : estado;
   }
 
+  // Busca por turno: cada inimigo e NPC do mapa rola um d6; se der exatamente o valor de um dado de Furtividade guardado, esse dado some.
+  // Sem dados guardados não há busca (o jogador já está à vista); ao perder o último dado, quem rolou o encontrou.
+  function procurarJogador(estado, rng) {
+    nucleo.validar(estado);
+    const procuradores = (estado.pontos || []).filter((p) => !p.resolvido && (p.tipo === "inimigo" || p.tipo === "npc"));
+    let dados = estado.personagem?.furtividadeGuardados || [];
+    const eventos = [];
+    let achadoPor = null;
+    if (!dados.length) return { estado, achadoPor, eventos };
+    for (const p of procuradores) {
+      const d6 = 1 + Math.floor(rng() * 6);
+      const indice = dados.findIndex((d) => d.valor === d6);
+      if (indice < 0) continue;
+      const perdido = dados[indice];
+      dados = dados.filter((_, i) => i !== indice);
+      eventos.push(`${p.nome} procurou por você (d6 ${d6}) e desfez um dado de Furtividade (d${perdido.lados}).`);
+      if (!dados.length) { achadoPor = p; eventos.push(`${p.nome} encontrou você!`); break; }
+    }
+    if (!eventos.length) return { estado, achadoPor, eventos };
+    const base = { ...estado, personagem: { ...estado.personagem, furtividadeGuardados: dados } };
+    return { estado: eventos.reduce((e, t) => nucleo.registrar(e, "nota", t), base), achadoPor, eventos };
+  }
+
   function resolverPonto(estado, id, texto) {
     nucleo.validar(estado);
     if (!(estado.pontos || []).some((p) => p.id === id)) return estado;
@@ -210,7 +233,7 @@ const telaUnica = (() => {
     return null;
   }
 
-  return { icones, mapa, rotuloCaos, relogio, hash, criarRng, chaveDaCena, precisaGerar, gerarPontos, definirPontos, moverNpcs, resolverPonto, marcadoresDoMapa,
+  return { icones, mapa, rotuloCaos, relogio, hash, criarRng, chaveDaCena, precisaGerar, gerarPontos, definirPontos, moverNpcs, procurarJogador, resolverPonto, marcadoresDoMapa,
     cartaoDoMarcador, cartaoDaSala, iconeDaSala, guardas, guardaDoElemento };
 })();
 

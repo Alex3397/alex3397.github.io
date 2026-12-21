@@ -443,11 +443,34 @@
     return Boolean(estado.personagem && !estado.combate && a.mundo());
   }
 
+  const segundosPorTurno = 6;
+  let segundosNoTurno = 0;
+
+  // A cada turno (6 s de jogo) inimigos e NPCs procuram o jogador; achado, o inimigo luta e o NPC só avisa no diário.
+  function procurarNoTurno() {
+    const a = api();
+    const r = T.procurarJogador(a.estado(), Math.random);
+    if (!r.eventos.length) return false;
+    a.atualizar(r.estado);
+    if (!r.achadoPor) return false;
+    if (r.achadoPor.tipo === "inimigo") {
+      pontoEmCombate = r.achadoPor.id;
+      a.iniciarEncontro({ semente: r.achadoPor.semente, nivel: r.achadoPor.nivel });
+      return true;
+    }
+    return false;
+  }
+
   function tiqueDoRelogio() {
     if (!relogioAtivo()) return;
     const a = api();
     a.passarHoras(1 / 3600);
     desenharTopo(a.estado());
+    segundosNoTurno += 1;
+    if (segundosNoTurno >= segundosPorTurno) {
+      segundosNoTurno = 0;
+      if (!a.estado().calabouco && procurarNoTurno()) return;
+    }
     if (a.estado().calabouco || !$("tu-modal").hidden) return;
     const estado = a.estado();
     const movido = T.moverNpcs(estado, Math.random, { ignorar: cartaoDe ? [cartaoDe] : [] });

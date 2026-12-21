@@ -105,3 +105,9 @@ O 404 de `rpg/downtime/estado/<id>.json` no console é esperado: sem estado salv
 - [x] Com o relógio rodando, cada NPC do mapa tem 10% de chance por segundo de ir para qualquer hexágono livre (`telaUnica.moverNpcs`); não anda com o cartão aberto, com confirmação aberta nem no calabouço.
 - [ ] Ajustar a frequência e a distância do movimento dos NPCs depois do playtest; hoje o salto é para qualquer hexágono.
 - [ ] Hoje o relógio grava o mundo (localStorage) a cada segundo; medir o custo em aparelhos fracos.
+
+## Busca pelo jogador (Furtividade)
+
+- [x] A cada turno (6 s de jogo, com o relógio rodando) cada inimigo e NPC do mapa rola 1 d6; se tirar exatamente o valor de um dado de Furtividade guardado, esse dado some (`telaUnica.procurarJogador`). Sem dados guardados não há busca. Ao perder o último dado, o jogador é encontrado: inimigo inicia o combate, NPC só avisa no diário.
+- [ ] Decisão assumida (confirmar): "dado quadrado" = d6, e o turno = 6 s do relógio. Dados guardados com valor acima de 6 só caem se forem descartados; avaliar se a busca deve usar o mesmo dado de quem se esconde.
+- [ ] "Esgueirar-se" do cartão ainda não conversa com a busca (a dificuldade não muda se o inimigo já está procurando).

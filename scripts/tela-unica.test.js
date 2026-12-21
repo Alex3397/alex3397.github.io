@@ -146,3 +146,23 @@ test("os NPCs andam para hexágonos livres com o relógio e ninguém pisa em out
   assert.equal(telaUnica.moverNpcs(comNpc, () => 0.99, { chance: 0.1 }), comNpc);
   assert.equal(telaUnica.moverNpcs(comNpc, sempre, { chance: 1, ignorar: ["p1"] }), comNpc);
 });
+
+test("a busca remove o dado de Furtividade com o valor exato do d6 e acha o jogador ao perder o último", () => {
+  const base = comPersonagem();
+  const ponto = (id, tipo) => ({ id, tipo, nome: id, texto: "x", x: 5, y: 5, semente: 1, nivel: 1, resolvido: false });
+  const pronto = telaUnica.definirPontos({ ...base, personagem: { ...base.personagem, furtividadeGuardados: [{ lados: 8, valor: 3 }, { lados: 6, valor: 5 }] } },
+    [ponto("a", "inimigo"), { ...ponto("b", "npc"), x: 6 }, { ...ponto("c", "loot"), x: 7 }]);
+  const rolar = (...d6) => { let i = 0; return () => (d6[i++] - 0.5) / 6; };
+  const errou = telaUnica.procurarJogador(pronto, rolar(1, 2));
+  assert.equal(errou.estado, pronto);
+  assert.equal(errou.achadoPor, null);
+  const parcial = telaUnica.procurarJogador(pronto, rolar(3, 1));
+  assert.deepEqual(parcial.estado.personagem.furtividadeGuardados, [{ lados: 6, valor: 5 }]);
+  assert.equal(parcial.achadoPor, null);
+  const achado = telaUnica.procurarJogador(pronto, rolar(3, 5));
+  assert.deepEqual(achado.estado.personagem.furtividadeGuardados, []);
+  assert.equal(achado.achadoPor.id, "b");
+  assert.ok(achado.estado.entradas.at(-1).texto.includes("encontrou você"));
+  const semDados = telaUnica.definirPontos(comPersonagem(), pronto.pontos);
+  assert.equal(telaUnica.procurarJogador(semDados, rolar(3, 5)).eventos.length, 0);
+});
