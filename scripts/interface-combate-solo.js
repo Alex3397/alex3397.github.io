@@ -1,5 +1,5 @@
 // Painel do combate do modo solo: grade hexagonal clicável, confirmação de movimento e ação, e turnos automáticos de criaturas e NPCs.
-function criarCombateSolo({ obterEstado, atualizar, obterFonte, obterFontes, obterAcoes, obterEncontro, aviso: avisoGeral, aoVencer, aoTerminar = () => {}, levarLoot, rituaisLiberados = () => true }) {
+function criarCombateSolo({ obterEstado, atualizar, obterFonte, obterFontes, obterAcoes, obterEncontro, aviso: avisoGeral, aoVencer, aoTerminar = () => {}, levarLoot, rituaisLiberados = () => true, miniatura = () => null }) {
   const $ = (id) => document.getElementById(id);
   const sim = simulacaoCombate;
   const fonteDe = (c) => (c.tipo === "npc" ? obterFontes().get(c.fonteId) : { tipo: "Criatura", nome: c.nome, dados: c.dados });
@@ -175,7 +175,18 @@ function criarCombateSolo({ obterEstado, atualizar, obterFonte, obterFontes, obt
     const o = ocupante(c, x, y);
     if (o) {
       b.classList.add(o.lado === "jogador" ? "combate-jogador" : o.lado === "aliado" ? "combate-aliado" : "combate-inimigo");
-      b.textContent = o.lado === "jogador" ? "★" : o.id.split("-")[1];
+      const mini = miniatura(o);
+      if (mini) {
+        const img = document.createElement("img");
+        img.className = "tu-mini";
+        img.src = mini;
+        img.alt = "";
+        img.draggable = false;
+        const numero = document.createElement("span");
+        numero.className = "tu-mini-numero";
+        numero.textContent = o.lado === "jogador" ? "★" : o.id.split("-")[1];
+        b.append(img, numero);
+      } else b.textContent = o.lado === "jogador" ? "★" : o.id.split("-")[1];
       const ativos = [...(o.efeitos || []).map((e) => `${e.nome} (${e.rodadas})`), ...(o.condicoes || []).map((k) => `${k.tipo} (${k.rodadas})`), ...(o.passivas || []).map((t) => `${t} (armadura)`)].join(", ");
       b.setAttribute("aria-label", `${o.nome}, ${o.vida} de ${o.vidaMaxima} PV${ativos ? `, efeitos: ${ativos}` : ""}`);
       b.title = ativos ? `${o.nome} · ${ativos}` : o.nome;
@@ -273,6 +284,7 @@ function criarCombateSolo({ obterEstado, atualizar, obterFonte, obterFontes, obt
       linhas.push(linha);
     }
     grade.replaceChildren(...linhas);
+    if (typeof criarEnfeitesHex === "function") grade.append(criarEnfeitesHex(combateSolo));
     desenharPendente(c, jogador, minhaVez);
     $("combate-turno").disabled = !minhaVez;
     $("combate-inimigos").replaceChildren(...c.combatentes.filter((x) => x.lado !== "jogador").map((x) => {

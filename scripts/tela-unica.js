@@ -1,5 +1,5 @@
 // Lógica pura da tela única do modo solo: relógio, marcadores do mapa, pontos de interesse gerados por cena,
-// cartões de ação, histórico para desfazer e guardas de confirmação. Sem DOM; a interface fica em `interface-tela-unica.js`.
+// cartões de ação, guardas de confirmação. Sem DOM; a interface fica em `interface-tela-unica.js`.
 const telaUnica = (() => {
   const nucleo = typeof module !== "undefined" && module.exports ? require("./solo.js") : solo;
   const horaInicial = 8;
@@ -170,35 +170,6 @@ const telaUnica = (() => {
   const iconeDaSala = (sala, trancada) => (!sala.visitada ? (trancada ? "🔒" : "?")
     : sala.resolvida && !["entrada", "tesouro"].includes(sala.tipo) ? "✔" : ({ entrada: "🚪", combate: "⚔️", chefe: "💀", armadilha: "⚙️", enigma: "❓", tesouro: "🎁", descanso: "🛏", sonho: "💤" })[sala.tipo] || "·");
 
-  // Histórico para "Desfazer": guarda o estado do solo (e do mundo) antes de cada passo; passos quase simultâneos viram um só.
-  function criarHistorico({ limite = 20, janelaMs = 250, agora = Date.now } = {}) {
-    let pilha = [];
-    let ultimo = 0;
-    return {
-      registrar(estado, mundo, rotulo = "") {
-        const t = agora();
-        const junto = pilha.length > 0 && t - ultimo < janelaMs;
-        ultimo = t;
-        if (junto) return false;
-        pilha = [...pilha, { estado, mundo, rotulo }].slice(-limite);
-        return true;
-      },
-      desfazer() {
-        const item = pilha.at(-1) || null;
-        pilha = pilha.slice(0, -1);
-        return item;
-      },
-      get tamanho() { return pilha.length; },
-      limpar() { pilha = []; }
-    };
-  }
-
-  // Frase curta do que o passo mudou, para o botão "Desfazer".
-  const rotuloDoPasso = (antes, depois) => {
-    const nova = depois.entradas.length > antes.entradas.length ? depois.entradas.at(-1) : null;
-    return nova ? nova.texto.slice(0, 80) : "último passo";
-  };
-
   // Gastos e escritas importantes pedem confirmação antes de acontecer; o contexto vem da interface.
   const guardas = [
     { seletor: "#usar-acao", quando: (c) => c.gastarPD && c.custoPD > 0, titulo: "Gastar determinação?", texto: (c) => `Esta ação gasta ${c.custoPD} PD (você tem ${c.pd}).`, ok: "Usar e gastar" },
@@ -216,7 +187,7 @@ const telaUnica = (() => {
   }
 
   return { icones, mapa, rotuloCaos, relogio, hash, criarRng, chaveDaCena, precisaGerar, gerarPontos, definirPontos, resolverPonto, marcadoresDoMapa,
-    cartaoDoMarcador, cartaoDaSala, iconeDaSala, criarHistorico, rotuloDoPasso, guardas, guardaDoElemento };
+    cartaoDoMarcador, cartaoDaSala, iconeDaSala, guardas, guardaDoElemento };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = telaUnica;

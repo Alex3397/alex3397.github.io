@@ -77,10 +77,18 @@ O 404 de `rpg/downtime/estado/<id>.json` no console é esperado: sem estado salv
 
 - [x] Esqueleto: `rpg/solo.html` com topo, palco, lateral, dock, gavetas e menu Mestre; todos os IDs antigos preservados.
 - [x] Pontos gerados por cena (inimigo, NPC, loot, perigo) como marcadores clicáveis com cartão de ações (`scripts/tela-unica.js`).
-- [x] Confirmações (gastar PD, usar item, encerrar sessão, descanso longo/completo, escrever no repositório) e botão Desfazer.
+- [x] Confirmações (gastar PD, usar item, encerrar sessão, descanso longo/completo, escrever no repositório); o botão Desfazer foi removido, só a confirmação fica.
 - [x] Mundo criado sozinho e relógio no topo; guia de primeira partida.
 - [ ] Teste em aparelho de toque real e com leitor de tela (hoje só verificado no navegador, desktop e 390 px).
-- [ ] Desfazer não devolve itens gastos nem gravações no repositório; avaliar compensação.
 - [ ] Testes da camada de interface (`interface-tela-unica.js`): hoje só a lógica pura tem teste automatizado.
 - [ ] Marcadores de loot sem token do GitHub só anotam o achado no diário.
 - [ ] Ritual lançado a partir do dock em combate depende do alcance da habilidade (ver pendência de alcance).
+
+## Miniaturas e bordas do mapa (novas pendências)
+
+- [x] Hexágonos de enfeite nas bordas do mapa e do combate (só decoração, sem clique), preenchendo os vãos laterais e as fileiras de cima e de baixo.
+- [x] Miniaturas redondas: personagem no mapa e no combate; inimigos (arte do bestiário ou imagem gerada); NPCs (retrato gerado, o mesmo da ficha criada ao interagir).
+- [ ] Miniatura do inimigo vem de uma prévia do encontro com a mesma semente; se o bestiário ou os rituais liberados mudarem antes do combate, a criatura pode diferir.
+- [ ] Personagem sem retrato na ficha aparece só com a estrela (sem retrato procedural de reserva).
+- [ ] Miniaturas ainda não aparecem no cartão do marcador, no calabouço nem na lista de combatentes.
+- [ ] Conferir em aparelho real o contraste dos hexágonos de enfeite e o tamanho das miniaturas no celular.

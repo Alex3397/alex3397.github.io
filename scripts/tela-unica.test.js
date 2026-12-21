@@ -110,25 +110,6 @@ test("cartão da sala: vizinha, porta trancada e sala atual", () => {
   assert.equal(telaUnica.iconeDaSala({ visitada: true, tipo: "chefe", resolvida: false }, false), "💀");
 });
 
-test("histórico: desfaz do último para o primeiro, junta passos simultâneos e respeita o limite", () => {
-  let agora = 1000;
-  const h = telaUnica.criarHistorico({ limite: 3, agora: () => agora });
-  assert.equal(h.registrar("a", "m1"), true);
-  agora += 10;
-  assert.equal(h.registrar("b", "m2"), false);
-  agora += 1000;
-  h.registrar("c", "m3");
-  agora += 1000;
-  h.registrar("d", "m4");
-  agora += 1000;
-  h.registrar("e", "m5");
-  assert.equal(h.tamanho, 3);
-  assert.deepEqual(h.desfazer(), { estado: "e", mundo: "m5", rotulo: "" });
-  assert.equal(h.desfazer().estado, "d");
-  assert.equal(h.desfazer().estado, "c");
-  assert.equal(h.desfazer(), null);
-});
-
 test("guardas pedem confirmação para gastar PD, usar item, encerrar sessão e escrever no repositório", () => {
   const botao = (...seletores) => ({ matches: (s) => s.split(",").some((parte) => seletores.includes(parte.trim())) });
   assert.equal(telaUnica.guardaDoElemento(botao("#usar-acao"), { gastarPD: true, custoPD: 2, pd: 5 }).titulo, "Gastar determinação?");

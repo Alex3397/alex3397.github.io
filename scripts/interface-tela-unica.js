@@ -129,34 +129,6 @@
     });
   }, true);
 
-  // ---------- Desfazer ----------
-  const historico = T.criarHistorico();
-  let restaurando = false;
-  let semHistorico = false;
-  let mundoAnterior = null;
-
-  function atualizarBotaoDesfazer() {
-    const b = $("tu-desfazer");
-    b.disabled = historico.tamanho === 0;
-    b.title = historico.tamanho ? "Desfazer o último passo" : "Nada para desfazer";
-  }
-
-  function desfazer() {
-    const item = historico.desfazer();
-    if (!item) return;
-    const atual = api().estado();
-    restaurando = true;
-    try {
-      api().atualizar({ ...item.estado, usados: atual.usados });
-      if (item.mundo) api().definirMundo(item.mundo);
-    } finally { restaurando = false; }
-    mundoAnterior = item.mundo;
-    atualizarBotaoDesfazer();
-    api().aviso(`Desfeito: ${item.rotulo}. Itens gastos e gravações no repositório não voltam.`);
-  }
-
-  const semRegistro = (fn) => { semHistorico = true; try { return fn(); } finally { semHistorico = false; } };
-
   // ---------- Feed, topo, dock ----------
   const iconesDiario = { oraculo: "🔮", rolagem: "🎲", loot: "🎁", item: "🧪", combate: "⚔️", nota: "📝", descanso: "🛏", mundo: "🌍", cena: "🎬" };
 
@@ -355,7 +327,6 @@
     $("tu-btn-oraculo").addEventListener("click", () => abrirFolha("oraculo"));
     $("tu-btn-diario").addEventListener("click", () => abrirFolha("diario"));
     $("tu-btn-mestre").addEventListener("click", () => abrirFolha("mestre"));
-    $("tu-desfazer").addEventListener("click", desfazer);
     $("tu-btn-lateral").addEventListener("click", () => {
       const aberta = $("tu-lateral").classList.toggle("aberta");
       $("tu-btn-lateral").setAttribute("aria-expanded", String(aberta));
@@ -406,7 +377,7 @@
     if (T.precisaGerar(estado)) {
       queueMicrotask(() => {
         const e = a.estado();
-        if (T.precisaGerar(e)) semRegistro(() => a.atualizar(T.definirPontos(e, T.gerarPontos(e, a.tabelas))));
+        if (T.precisaGerar(e)) a.atualizar(T.definirPontos(e, T.gerarPontos(e, a.tabelas)));
       });
     }
   }
@@ -418,34 +389,44 @@
     desenharFeed(estado);
     desenharDock(estado);
     desenharPalco(estado);
-    atualizarBotaoDesfazer();
     mostrarTutorial();
     automatizar(estado);
+  }
+
+  // Miniaturas dos inimigos e NPCs do mapa: geradas uma vez por ponto (mesma semente da ficha/encontro criados depois) e redesenhadas ao chegar.
+  const miniaturas = new Map();
+  function miniaturaDoMarcador(m) {
+    const p = m.ponto;
+    if (!p || !["inimigo", "npc"].includes(p.tipo)) return null;
+    const chave = `${p.tipo}:${p.semente}:${p.nivel}`;
+    if (miniaturas.has(chave)) return miniaturas.get(chave);
+    miniaturas.set(chave, null);
+    Promise.resolve().then(() => api().miniaturaDoPonto(p)).then((url) => {
+      if (!url) return miniaturas.delete(chave);
+      miniaturas.set(chave, url);
+      api().desenharMapa();
+    }).catch(() => miniaturas.delete(chave));
+    return null;
   }
 
   window.soloTelaGancho = {
     aoDesenhar: desenharTudo,
     aoMudar(antes, novo) {
-      if (antes === novo) return;
-      if (!restaurando && !semHistorico && antes.personagem) {
-        historico.registrar(antes, mundoAnterior, T.rotuloDoPasso(antes, novo));
-        atualizarBotaoDesfazer();
-      }
-      setTimeout(() => { mundoAnterior = api()?.mundo() || null; desenharTopo(api().estado()); }, 0);
+      if (antes !== novo) setTimeout(() => desenharTopo(api().estado()), 0);
     },
     aoVitoria() {
       if (!pontoEmCombate) return;
       const id = pontoEmCombate;
       pontoEmCombate = null;
-      setTimeout(() => { if (api().estado().pontos?.some((p) => p.id === id && !p.resolvido)) semRegistro(() => resolver(id, "Venceu o combate.")); }, 0);
+      setTimeout(() => { if (api().estado().pontos?.some((p) => p.id === id && !p.resolvido)) resolver(id, "Venceu o combate."); }, 0);
     },
     aoChao() {
       const assinatura = api().itensChao().map((i) => i.id).join();
       if (assinatura === window.soloTelaGancho.ultimaAssinatura) return;
       window.soloTelaGancho.ultimaAssinatura = assinatura;
-      semRegistro(() => api().atualizar(api().estado()));
+      api().atualizar(api().estado());
     },
-    marcadores: () => (api() ? T.marcadoresDoMapa(api().estado(), api().itensChao()) : []),
+    marcadores: () => (api() ? T.marcadoresDoMapa(api().estado(), api().itensChao()).map((m) => ({ ...m, miniatura: miniaturaDoMarcador(m) })) : []),
     aoMarcador,
     aoSala,
     iconeSala: T.iconeDaSala

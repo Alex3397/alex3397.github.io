@@ -23,7 +23,19 @@
 .tu-palco[data-vista="combate"] > #painel-mapa, .tu-palco[data-vista="combate"] > #painel-calabouco { display: none; }
 .tu-palco[data-vista="combate"] > #painel-combate, .tu-palco[data-vista="calabouco"] > #painel-calabouco { width: min(100%, 60rem); }
 #mapa-info { margin: 6px 0 0; font-size: .85rem !important; min-height: 0; }
-#mapa-grade { position: relative; }
+#mapa-grade, #combate-grade { position: relative; isolation: isolate; }
+
+/* Hexágonos de enfeite nas bordas do mapa e do combate: só decoração, sem clique. */
+.tu-enfeites { position: absolute; inset: 8px 8px 10px; container-type: inline-size; pointer-events: none; z-index: -1; }
+.tu-enfeite { position: absolute; width: calc(100cqw / 10.5); aspect-ratio: 0.866; left: calc((var(--x) + .5 + var(--impar) * .5) * 100cqw / 10.5); top: calc((var(--y) * .0825 + .055) * 100cqw); transform: translate(-50%, -50%); background: #3a3f66; opacity: .75; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+.tu-enfeite::before { content: ""; position: absolute; inset: 3px; background: #151833; clip-path: inherit; }
+
+/* Miniaturas redondas de personagens, NPCs e criaturas. */
+.tu-mini { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; pointer-events: none; -webkit-user-drag: none; user-select: none; }
+.tu-icone-mini { overflow: hidden; padding: 0; }
+.tu-jogador { position: absolute; z-index: 1; width: calc(100cqw / 10.5 * .86); aspect-ratio: 1; left: calc((var(--x) + .5 + var(--impar) * .5) * 100cqw / 10.5); top: calc((var(--y) * .0825 + .055) * 100cqw); transform: translate(-50%, -50%); border-radius: 50%; border: 2px solid #5ad68f; background: #1c5b3a; box-shadow: 0 0 10px rgba(0, 0, 0, .8); overflow: hidden; pointer-events: none; }
+.pagina-solo .combate-hex .tu-mini { position: absolute; inset: 14%; width: 72%; height: 72%; }
+.tu-mini-numero { position: absolute; right: 18%; bottom: 8%; padding: 0 4px; border-radius: 6px; background: rgba(0, 0, 0, .8); font-size: .7rem; line-height: 1.2; color: #fff3d4; pointer-events: none; }
 
 .tu-camada { position: absolute; inset: 8px 8px 10px; container-type: inline-size; pointer-events: none; }
 .tela-unica .tu-marcador { position: absolute; margin: 0; padding: 0; left: calc((var(--x) + .5 + var(--impar) * .5) * 100cqw / 10.5); top: calc((var(--y) * .0825 + .055) * 100cqw); transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; background: none; border: 0; pointer-events: auto; min-width: 44px; min-height: 44px; justify-content: center; z-index: 2; }

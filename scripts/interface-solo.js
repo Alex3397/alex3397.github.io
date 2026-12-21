@@ -411,7 +411,7 @@
   let acoes = [];
   let encontroAtual = null;
   const painelCombate = criarCombateSolo({ obterEstado: () => estado, atualizar: (novo) => atualizar(novo), obterFonte: () => fonteAtual(), obterFontes: () => fontes,
-    obterAcoes: () => acoes, obterEncontro: () => encontroAtual, aviso,
+    obterAcoes: () => acoes, obterEncontro: () => encontroAtual, aviso, miniatura: (o) => miniaturaCombatente(o),
     aoVencer: () => {
       encontroAtual = null;
       const sala = estado.calabouco && calaboucoSolo.salaAtual(estado.calabouco);
@@ -426,7 +426,7 @@
       await desenharChao();
     } });
   const painelMapa = criarMapaSolo({ obterEstado: () => estado, atualizar: (novo) => atualizar(novo), aoMover: () => painelMundo?.passarHoras(1 / 6),
-    obterMarcadores: () => window.soloTelaGancho?.marcadores() || [], aoMarcador: (m, botao) => window.soloTelaGancho?.aoMarcador(m, botao) });
+    obterJogador: () => urlRetrato(fonteAtual()?.dados), obterMarcadores: () => window.soloTelaGancho?.marcadores() || [], aoMarcador: (m, botao) => window.soloTelaGancho?.aoMarcador(m, botao) });
   const fonteAtual = () => fontes.get(estado.personagem?.fonte);
   const painelCalabouco = interfaceCalaboucoSolo.criar({ $, obterEstado: () => estado, atualizar: (novo) => atualizar(novo), aviso,
     aoMover: () => painelMundo?.passarHoras(1 / 6),
@@ -980,11 +980,33 @@
     });
   }
 
+  // Miniaturas do mapa e do combate: retrato da ficha (personagem ou NPC) ou imagem da criatura (do bestiário ou gerada).
+  const urlRetrato = (dados) => (dados?.retrato && retratoFicha.valido(dados.retrato) ? retratoFicha.caminhoAtual(dados.retrato) : null);
+  const urlCriatura = (criatura) => {
+    if (!criatura) return null;
+    if (criatura.imagem) return criatura.imagem;
+    try { return retratoProcedural.dataUrlSvg(geradorCriaturas.imagemSvg(criatura)); } catch { return null; }
+  };
+  const miniaturaCombatente = (o) => {
+    if (o.lado === "jogador") return urlRetrato(fonteAtual()?.dados);
+    if (o.tipo === "npc") return urlRetrato(fontes.get(o.fonteId)?.dados);
+    return urlCriatura({ ...o.dados, imagem: o.imagem || o.dados?.imagem });
+  };
+
   async function expor() {
     const catalogo = () => carregarExterno("catalogo", "solo/loot-catalogo.json");
     const bestiario = () => carregarExterno("bestiario", "bestiario/criaturas.json");
     window.soloTela = {
-      estado: () => estado, atualizar, tabelas, aviso, fonte: () => fonteAtual(), mundo: () => painelMundo?.obterMundo?.(), definirMundo: (m) => painelMundo?.definirMundo?.(m),
+      miniaturaDoPonto: async (ponto) => {
+        if (ponto.tipo === "npc") {
+          return fichaGerada.gerarNpcAutomatico({ geradores: geradoresSolo, tabelas, semente: ponto.semente, nivel: ponto.nivel, id: "previa", retratoProcedural }).ficha.retrato;
+        }
+        if (ponto.tipo !== "inimigo") return null;
+        const encontro = geradoresSolo.gerar("encontro", tabelas, { semente: ponto.semente, nivel: ponto.nivel, chefe: false, paranormais: rituaisLiberados(), bestiario: await bestiario(), catalogo: await catalogo() });
+        return urlCriatura(encontro.criaturas?.[0]);
+      },
+      desenharMapa: () => painelMapa.desenhar(),
+      estado: () => estado, atualizar, tabelas, aviso, fonte: () => fonteAtual(), mundo: () => painelMundo?.obterMundo?.(),
       passarHoras: (h) => painelMundo?.passarHoras(h), itensChao: () => itensDoChao, pegarDoChao, atualizarChao: desenharChao,
       testar: ({ atributo, pericia, dificuldade, rotulo }) => {
         const fonte = fonteAtual();
