@@ -39,6 +39,7 @@ Cada funcionalidade da ficha e do repositório, o script responsável, o estado 
 | Sessão completa (diário, mundo e downtime num arquivo) | `sessao-solo.js` | feito | `sessao-solo.test.js` |
 | Cartão do personagem (retrato, fundo e barras) | `cartao-personagem.js` | feito | `cartao-personagem.test.js` |
 | Tela única: pontos gerados por cena, marcadores, cartões, histórico e confirmações | `tela-unica.js` | feito | `tela-unica.test.js` |
+| Controle por voz e tela narrativa: comandos em português, vistas narrativa/exploração/combate e textos lidos em voz alta | `voz-solo.js` | feito | `voz-solo.test.js` |
 | Fichas geradas (NPC, NHP, criatura) e classes (`gerador-classes.js` é ferramenta de linha de comando: não se aplica no navegador) | `ficha-gerada.js`, `gerador-criaturas.js`, `gerador-classes.js`, `geradores-solo.js`, `retrato-procedural.js` | feito | `solo.test.js` |
 | Mundo vivo | `mundo-solo.js` | feito | `solo.test.js` |
 | Itens em combate e propriedades de armas | `itens-combate.js`, `propriedades-equipamento.js` | feito | `solo.test.js` |

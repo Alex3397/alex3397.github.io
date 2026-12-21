@@ -18,6 +18,17 @@
 .tu-palco > .solo-painel { position: relative; width: min(100%, calc((100dvh - 15rem) / .72)); margin: 0 auto; padding: 8px; background: rgba(13, 16, 33, .82); border-color: #3c4166; }
 .tu-palco > .solo-painel > h2, .tu-palco > #painel-mapa > p:not(.solo-resultado), .tu-palco > #painel-combate > p:not(.solo-resultado), .tu-palco > #painel-calabouco > p:not(.solo-resultado) { display: none; }
 .tu-palco:not([data-vista="mapa"]) > .tu-tutorial { display: none; }
+.tu-palco[data-vista="narrativa"] > #painel-mapa, .tu-palco[data-vista="narrativa"] > #painel-calabouco, .tu-palco[data-vista="narrativa"] > #painel-combate,
+.tu-palco:not([data-vista="narrativa"]) > #tu-narrativa { display: none; }
+.tu-narrativa { position: relative; width: min(100%, 46rem); margin: auto; padding: clamp(16px, 4vw, 32px); border: 1px solid #867343; border-radius: 10px; background: rgba(13, 16, 33, .88); user-select: text; -webkit-user-select: text; }
+.tu-narrativa h2 { margin: 0 0 6px; color: #f9dfa2; font-weight: normal; font-size: clamp(1.4rem, 4vw, 2rem); }
+.tu-narrativa-objetivo { margin: 0 0 14px; color: #c9c4c7; font-style: italic; }
+.tu-narrativa-texto { max-height: 50dvh; overflow-y: auto; font-size: clamp(1.1rem, 2.6vw, 1.35rem); line-height: 1.7; }
+.tu-narrativa-texto p { margin: 0 0 .8em; }
+.tu-narrativa-texto p:last-child { color: #fff3d4; }
+.tu-narrativa-acoes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.tu-btn-topo[aria-pressed="true"] { background: #dbc07d; color: #21180c; }
+.tu-btn-topo.tu-ouvindo { box-shadow: 0 0 0 3px #7be08a; }
 .tu-palco[data-vista="mapa"] > #painel-calabouco, .tu-palco[data-vista="mapa"] > #painel-combate,
 .tu-palco[data-vista="calabouco"] > #painel-mapa, .tu-palco[data-vista="calabouco"] > #painel-combate,
 .tu-palco[data-vista="combate"] > #painel-mapa, .tu-palco[data-vista="combate"] > #painel-calabouco { display: none; }

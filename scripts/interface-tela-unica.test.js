@@ -119,3 +119,28 @@ test("com personagem, o dock liga e o cartão de um marcador mostra as ações e
   assert.equal(cartao.hidden, true);
   dom.window.close();
 });
+
+test("a tela começa narrativa e a voz leva à exploração e de volta", async () => {
+  const { dom, document, erros } = await abrir();
+  const palco = document.getElementById("tu-palco");
+  assert.equal(palco.dataset.vista, "narrativa");
+  assert.ok(document.getElementById("tu-narrativa-texto").textContent.length > 0);
+  dom.window.soloVoz.executarTexto("explorar");
+  await new Promise((r) => setTimeout(r, 20));
+  assert.equal(palco.dataset.vista, "mapa");
+  dom.window.soloVoz.executarTexto("voltar para a narrativa");
+  await new Promise((r) => setTimeout(r, 20));
+  assert.equal(palco.dataset.vista, "narrativa");
+  assert.deepEqual(erros, []);
+  dom.window.close();
+});
+
+test("diálogos de confirmação respondem por voz", async () => {
+  const { dom, document } = await abrir();
+  document.getElementById("tu-nar-fim-cena").disabled = false;
+  document.getElementById("tu-fim-cena").click();
+  assert.equal(document.getElementById("tu-modal").hidden, false);
+  dom.window.soloVoz.executarTexto("cancelar");
+  assert.equal(document.getElementById("tu-modal").hidden, true);
+  dom.window.close();
+});

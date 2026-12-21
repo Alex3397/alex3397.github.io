@@ -3,6 +3,9 @@
 (() => {
   const $ = (id) => document.getElementById(id);
   const T = telaUnica;
+  const V = vozSolo;
+  // A tela é narrativa enquanto o personagem está numa cena; "explorando" leva ao mapa e o combate toma a tela sozinho.
+  let explorando = false;
   const api = () => window.soloTela;
   const chaveTutorial = "solo-tutorial-visto";
   const el = (tag, atributos = {}, ...filhos) => {
@@ -173,8 +176,15 @@
       el("button", { type: "button", id: "tu-d-defesa", class: "tu-d-defesa", onclick: () => abrirFolha("mochila") }));
   }
 
+  function definirExploracao(valor) {
+    explorando = Boolean(valor);
+    desenharPalco(api().estado());
+    desenharNarrativa(api().estado());
+  }
+
   function focarMapa() {
     fecharFolha(false);
+    if ($("tu-palco").dataset.vista === "narrativa") definirExploracao(true);
     const palco = $("tu-palco");
     palco.classList.add("tu-pulso");
     setTimeout(() => palco.classList.remove("tu-pulso"), 1600);
@@ -209,12 +219,26 @@
 
   function desenharPalco(estado) {
     const ativo = !$("combate-ativo").hidden;
-    $("tu-palco").dataset.vista = ativo ? "combate" : estado.calabouco ? "calabouco" : "mapa";
+    const vista = V.escolherVista({ combate: ativo, calabouco: Boolean(estado.calabouco), explorando });
+    const mudou = $("tu-palco").dataset.vista !== vista;
+    $("tu-palco").dataset.vista = vista;
+    if (mudou) document.dispatchEvent(new CustomEvent("solo-vista", { detail: { vista } }));
     $("tu-vazio").hidden = Boolean(estado.personagem);
     const loot = !$("combate-loot").hidden;
     let botaoLoot = $("tu-loot");
     if (loot && !botaoLoot) $("tu-lateral").querySelector(".tu-fluxo").prepend(el("button", { type: "button", id: "tu-loot", texto: "🎁 Deixar o loot no chão", onclick: () => $("combate-loot").click() }));
     if (!loot && botaoLoot) botaoLoot.remove();
+  }
+
+  function desenharNarrativa(estado) {
+    $("tu-narrativa-titulo").textContent = `Cena ${estado.cena}${estado.local ? ` · ${estado.local}` : ""}`;
+    $("tu-narrativa-objetivo").textContent = estado.objetivo ? `Objetivo: ${estado.objetivo}` : "";
+    const entradas = estado.entradas.slice(-6);
+    $("tu-narrativa-texto").replaceChildren(...(entradas.length ? entradas : [null]).map((e) => el("p", {}, ...(e
+      ? [el("span", { "aria-hidden": "true", texto: `${iconesDiario[e.tipo] || "•"} ` }), e.texto]
+      : ["A cena começa. Diga ou toque em “Explorar” para olhar ao redor, ou pergunte ao oráculo."]))));
+    $("tu-nar-combate").disabled = $("combate-iniciar").disabled || !estado.personagem;
+    for (const id of ["tu-nar-explorar", "tu-nar-oraculo", "tu-nar-fim-cena"]) $(id).disabled = !estado.personagem;
   }
 
   // ---------- Cartões de ação nos marcadores ----------
@@ -316,10 +340,16 @@
       if ($("combate-ativo").hidden) return api().aviso("Não há combate em andamento.");
       $("combate-turno").click();
     });
+    $("tu-nar-explorar").addEventListener("click", () => definirExploracao(true));
+    $("tu-nar-oraculo").addEventListener("click", () => $("tu-oraculo-rapido").click());
+    $("tu-nar-combate").addEventListener("click", () => $("combate-iniciar").click());
+    $("tu-nar-fim-cena").addEventListener("click", () => $("tu-fim-cena").click());
     $("tu-fim-cena").addEventListener("click", async () => {
       const r = await pedir({ titulo: "Finalizar a cena?", texto: "O Fator de Caos é testado e a próxima cena começa. Você manteve o controle da cena?",
         opcoes: [{ id: "controle-sim", rotulo: "Mantive o controle", principal: true }, { id: "controle-nao", rotulo: "Perdi o controle" }] });
-      if (r) $(r).click();
+      if (!r) return;
+      explorando = false;
+      $(r).click();
     });
     $("tu-oraculo-rapido").addEventListener("click", () => {
       $("perguntar").click();
@@ -391,6 +421,7 @@
     desenharFeed(estado);
     desenharDock(estado);
     desenharPalco(estado);
+    desenharNarrativa(estado);
     mostrarTutorial();
     automatizar(estado);
   }
@@ -410,6 +441,17 @@
     }).catch(() => miniaturas.delete(chave));
     return null;
   }
+
+  // Pontos de entrada usados pelo controle por voz (`interface-voz-solo.js`).
+  window.soloTelaVoz = {
+    vista: () => $("tu-palco").dataset.vista,
+    explorar: definirExploracao,
+    agirNoMarcador,
+    marcadores: () => window.soloTelaGancho.marcadores(),
+    aoSala,
+    abrirFolha, fecharFolha, folhaAberta: () => abertaAgora,
+    opcoesDoModal: () => (!$("tu-modal").hidden ? [...$("tu-modal").querySelectorAll("button")] : [])
+  };
 
   window.soloTelaGancho = {
     aoDesenhar: desenharTudo,
