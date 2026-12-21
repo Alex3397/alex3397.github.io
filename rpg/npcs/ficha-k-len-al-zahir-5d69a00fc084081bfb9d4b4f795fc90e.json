@@ -428,7 +428,93 @@
         "Tarkov (informativo): ergonomia -1%"
       ],
       "equipado": true,
-      "itens": []
+      "itens": [
+        {
+          "tipo": "item",
+          "item": {
+            "nome": "Ataduras",
+            "descricao": "Estancam sangramento e recuperam uma pequena quantidade de Vida.",
+            "categoria": "cura",
+            "empilhavel": true,
+            "peso": 0.2,
+            "largura": 1,
+            "altura": 1,
+            "imagem": "imagens/itens/catalogo/recurso-a330ad46b04b3117789ea4bd17a6f9a97c4d10756a00c1f80a60ef50de5c7140.jpg"
+          },
+          "quantidade": 5,
+          "x": 0,
+          "y": 0,
+          "rotacao": false
+        },
+        {
+          "tipo": "item",
+          "item": {
+            "nome": "Caixa de Primeiros Socorros",
+            "descricao": "Cura moderada de Vida e estabilização de aliados caídos.",
+            "categoria": "cura",
+            "empilhavel": false,
+            "peso": 1.5,
+            "largura": 1,
+            "altura": 2,
+            "imagem": "imagens/itens/catalogo/recurso-1d197fa25f9f4498d8a28c134fd5a61fef71f9935dd5c24dc0dda97099d01f35.jpg"
+          },
+          "quantidade": 1,
+          "x": 1,
+          "y": 0,
+          "rotacao": false
+        },
+        {
+          "tipo": "item",
+          "item": {
+            "nome": "Calmante / Sedativo Leve",
+            "descricao": "Recupera pontos de Determinação ou Sanidade ou reduz efeitos de pânico.",
+            "categoria": "cura",
+            "empilhavel": true,
+            "peso": 0.1,
+            "largura": 1,
+            "altura": 1,
+            "imagem": "imagens/itens/catalogo/recurso-f5ea56f8d1283ff4218d4369fd3c407c197f51073b23ca0c782f3effaaab9066.jpg"
+          },
+          "quantidade": 5,
+          "x": 2,
+          "y": 0,
+          "rotacao": false
+        },
+        {
+          "tipo": "item",
+          "item": {
+            "nome": "Granada de Fragmentação / Incendiária",
+            "descricao": "Causa dano explosivo em área.",
+            "categoria": "tatico",
+            "empilhavel": true,
+            "peso": 0.5,
+            "largura": 1,
+            "altura": 1,
+            "imagem": "imagens/itens/catalogo/recurso-5874d8d71d8b6a3beab871d6784a422be533915c1404e7d8994e616a6b87ae58.jpg"
+          },
+          "quantidade": 3,
+          "x": 3,
+          "y": 0,
+          "rotacao": false
+        },
+        {
+          "tipo": "item",
+          "item": {
+            "nome": "Granada de Fumaça/Clarão",
+            "descricao": "Cria cobertura visual para fuga ou furtividade, ou desorienta inimigos.",
+            "categoria": "tatico",
+            "empilhavel": true,
+            "peso": 0.4,
+            "largura": 1,
+            "altura": 1,
+            "imagem": "imagens/itens/catalogo/recurso-20e3bb8e6fed4838890622e193aa08c42a9795f175df9b01ef7f4529cb71dc43.jpg"
+          },
+          "quantidade": 3,
+          "x": 4,
+          "y": 0,
+          "rotacao": false
+        }
+      ]
     },
     "recebimentosChao": [
       "8bbc3f14-19b0-4b7e-a4e6-0d8ae8a434db",
@@ -442,7 +528,12 @@
       "359153a1-f3a6-46ca-8fe3-736335bcc2f3",
       "1511b99d-0a3f-4c65-a6f9-c879ca99351f",
       "823c300e-0772-452c-b09e-6be07a6c917f",
-      "ffa992f1-57c1-452f-8fee-b7ac2108273a"
+      "ffa992f1-57c1-452f-8fee-b7ac2108273a",
+      "f8c92675-20fc-4360-a5e2-c393c0404fba",
+      "f1bbfda7-ea59-456e-9bc2-8045a258b115",
+      "545627b8-e621-4ff2-a494-eaa590e2533c",
+      "ce207ec5-6c81-488b-8ac9-79f943afc402",
+      "5d53bd75-5957-47c0-b53b-9fefce7fb22c"
     ],
     "bolsos": {
       "nome": "Bolsos",
