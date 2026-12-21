@@ -9,7 +9,9 @@
   "duracao": "3 turnos",
   "resistencia": {
     "teste": "Físico + vigor ou acrobacia",
-    "dificuldade": 16
+    "dificuldade": 16,
+    "atributo": "fisico",
+    "pericia": "acrobacia"
   },
   "bonusPericia": {
     "nome": "Bruxaria",
@@ -25,6 +27,7 @@
   "bonusCura": 0,
   "persistente": false,
   "custo": 6,
-  "condicao": "em chamas",
-  "alcance": 1
+  "alcance": 4,
+  "duracaoRodadas": 3,
+  "condicao": "em chamas"
 }
