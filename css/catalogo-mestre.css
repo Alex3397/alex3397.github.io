@@ -577,3 +577,8 @@ button:disabled {
     gap: 10px;
   }
 }
+
+#campos-criacao-catalogo label[hidden],
+#conteudo-detalhes-catalogo label[hidden] {
+  display: none;
+}

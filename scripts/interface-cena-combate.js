@@ -148,7 +148,8 @@
   function detalhesDaAcao(acao) {
     const campos = [["Descrição", acao.descricao], ["Alcance", acao.alcanceTexto], ["Custo", acao.custoPD ? `${acao.custoPD} PD` : ""],
       ["Resistência", acao.resistencia ? `${[acao.resistencia.atributo, acao.resistencia.pericia].filter(Boolean).join(" + ")} · dificuldade ${acao.resistencia.dificuldade ?? ""}` : ""],
-      ["Duração", acao.duracao ? `${acao.duracao} rodada(s)` : ""]].filter(([, valor]) => valor);
+      ["Duração", acao.duracao ? `${acao.duracao} rodada(s)` : ""],
+      ["Efeitos do item", acao.tipo === "Item" ? itensCombate.resumo(acao) : ""]].filter(([, valor]) => valor);
     if (!campos.length) return null;
     const lista = elemento("dl");
     for (const [rotulo, valor] of campos) {
@@ -523,7 +524,7 @@
       if (!itens.length) painel.append(elemento("p", "", "Nenhum item utilizável equipado."));
       for (const { acao, indice } of itens) {
         const bloqueio = c.agiu ? "ação do turno já usada" : combateSolo.motivoBloqueio(eu, acao)?.split(":")[0];
-        const botao = elemento("button", "", `${acao.nome}${acao.totalItem ? ` (${Math.max(0, acao.totalItem - (eu.usados?.[acao.chaveItem] || 0))} restante(s))` : ""}${bloqueio ? ` · ${bloqueio}` : ""}`);
+        const botao = elemento("button", "", `${acao.nome}${itensCombate.resumo(acao) ? ` · ${itensCombate.resumo(acao)}` : ""}${acao.totalItem ? ` (${Math.max(0, acao.totalItem - (eu.usados?.[acao.chaveItem] || 0))} restante(s))` : ""}${bloqueio ? ` · ${bloqueio}` : ""}`);
         botao.type = "button";
         botao.disabled = Boolean(bloqueio);
         botao.addEventListener("click", () => {
@@ -901,7 +902,7 @@
     const anterior = escolhaManual;
     const opcoes = acoesDoTurno(c).map((a, i) => {
       const alcance = combateSolo.alcance(a);
-      const o = new Option(`${a.nome}${a.custoPD ? ` (${a.custoPD} PD)` : ""} · ${alcance === null ? "sem alcance definido" : alcance === 0 ? "pessoal" : `alcance ${alcance}`}${a.duracao ? ` · ${a.duracao} rodada(s)` : ""}${a.resistencia ? ` · resistência ${a.resistencia.dificuldade ?? ""}` : ""}`, String(i));
+      const o = new Option(`${a.nome}${a.custoPD ? ` (${a.custoPD} PD)` : ""} · ${alcance === null ? "sem alcance definido" : alcance === 0 ? "pessoal" : `alcance ${alcance}`}${a.duracao ? ` · ${a.duracao} rodada(s)` : ""}${a.resistencia ? ` · resistência ${a.resistencia.dificuldade ?? ""}` : ""}${a.tipo === "Item" && a.area > 1 ? ` · área ${a.area}` : ""}${a.negacao ? ` · negação ${a.negacao.dificuldade}` : ""}`, String(i));
       const bloqueio = combateSolo.motivoBloqueio(eu, a);
       if (bloqueio) o.textContent += ` · ${bloqueio.split(":")[0]}`;
       o.disabled = alcance === null || Boolean(bloqueio);

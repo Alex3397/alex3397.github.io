@@ -397,7 +397,7 @@ const combateSolo = (() => {
       parcial = { combatentes: aplicado.combatentes, estatisticas: aplicado.estatisticas };
       eventos.push(...aplicado.eventos);
       const depois = parcial.combatentes.find((x) => x.id === destino.id);
-      if (duracao > 0 && !resistiu && depois.vida > 0 && depois.fase === destino.fase) {
+      if (duracao > 0 && ["dano", "cura"].includes(efeito.tipo) && !resistiu && depois.vida > 0 && depois.fase === destino.fase) {
         const novo = { nome: acao.nome, tipo: efeito.tipo, valor: efeito.valor, rodadas: duracao, origem: eu.nome };
         parcial = { ...parcial, combatentes: parcial.combatentes.map((x) => x.id === depois.id ? { ...x, efeitos: [...(x.efeitos || []), novo].slice(-20) } : x) };
         eventos.push(`${acao.nome} continua em ${depois.nome} por ${duracao} rodada(s).`);

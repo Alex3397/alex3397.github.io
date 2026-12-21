@@ -38,6 +38,17 @@ const itensCombate = (() => {
       }));
   }
 
+  // Resumo curto dos efeitos de uma ação de item, para listas e detalhes: dados, área, condição e testes.
+  const rotuloTeste = (t) => [t.atributo, t.pericia].filter(Boolean).join(" + ");
+  function resumo(acao) {
+    const partes = [acao.dano && `dano à vida ${acao.dano}`, acao.danoSanidade && `dano à sanidade ${acao.danoSanidade}`,
+      acao.cura && `cura de vida ${acao.cura}`, acao.curaSanidade && `cura de sanidade ${acao.curaSanidade}`,
+      acao.area > 1 && `área ${acao.area} casas`, acao.condicao && `condição ${acao.condicao}${acao.duracao ? ` (${acao.duracao} turno(s))` : ""}`,
+      acao.remove?.length && `remove ${acao.remove.join(", ")}`,
+      acao.negacao && `negar ${rotuloTeste(acao.negacao)} ${acao.negacao.dificuldade}`, acao.resistencia && `resistir ${rotuloTeste(acao.resistencia)} ${acao.resistencia.dificuldade}`];
+    return partes.filter(Boolean).join(" · ");
+  }
+
   // Armas de projétil gastam uma munição por cena (item de categoria "municao" nos recipientes equipados); sem ela a arma fica indisponível.
   // Depois que a munição da cena foi gasta, os demais tiros da cena não gastam mais.
   function comMunicao(lista, containers, jaGastou = false) {
@@ -49,7 +60,7 @@ const itensCombate = (() => {
     });
   }
 
-  return { acoes, comMunicao, efeitoDe, tabela };
+  return { acoes, comMunicao, efeitoDe, tabela, resumo };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = itensCombate;

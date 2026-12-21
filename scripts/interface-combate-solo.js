@@ -452,7 +452,7 @@ function criarCombateSolo({ obterEstado, atualizar, obterFonte, obterFontes, obt
     const anterior = escolhaManual;
     const opcoes = acoes.map((a, i) => {
       const alcance = combateSolo.alcance(a);
-      const o = new Option(`${a.nome}${a.custoPD ? ` (${a.custoPD} PD)` : ""} · ${alcance === null ? "sem alcance definido" : alcance === 0 ? "pessoal" : `alcance ${alcance}`}${a.duracao ? ` · ${a.duracao} rodada(s)` : ""}${a.resistencia ? ` · resistência ${a.resistencia.dificuldade}` : ""}`, String(i));
+      const o = new Option(`${a.nome}${a.custoPD ? ` (${a.custoPD} PD)` : ""} · ${alcance === null ? "sem alcance definido" : alcance === 0 ? "pessoal" : `alcance ${alcance}`}${a.duracao ? ` · ${a.duracao} rodada(s)` : ""}${a.resistencia ? ` · resistência ${a.resistencia.dificuldade}` : ""}${a.tipo === "Item" && a.area > 1 ? ` · área ${a.area}` : ""}${a.negacao ? ` · negação ${a.negacao.dificuldade}` : ""}`, String(i));
       const bloqueio = combateSolo.motivoBloqueio(eu.lado === "jogador" ? jogador : eu, a);
       if (bloqueio) o.textContent += ` · ${bloqueio.split(":")[0]}`;
       o.disabled = alcance === null || Boolean(bloqueio);

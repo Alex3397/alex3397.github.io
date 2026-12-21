@@ -49,3 +49,16 @@ test("arma de projétil usa a munição do recipiente equipado e fica sem muniç
   assert.equal(livre.chaveItem, undefined);
   assert.deepEqual(itens.comMunicao([{ nome: "Espada", tipo: "Arma" }], containers(0)), [{ nome: "Espada", tipo: "Arma" }]);
 });
+
+test("campos novos do efeito viram a ação: dados, área, testes e alcance de arremesso", () => {
+  const efeito = { danoVida: "3d8", danoSanidade: "1d6", cura: "", curaSanidade: "1d4", area: 3, condicao: "lento", duracao: 2, remove: [],
+    negar: { atributo: "fisico", pericia: "acrobacia", dificuldade: 24 }, resistir: { atributo: "fisico", pericia: "vigor", dificuldade: 0 } };
+  const [granada] = itens.acoes([{ equipado: true, itens: [entrada("Granada", 1, { efeito })] }]);
+  assert.equal(granada.dano, "3d8");
+  assert.equal(granada.curaSanidade, "1d4");
+  assert.equal(granada.area, 3);
+  assert.equal(granada.alcanceTexto, "5");
+  assert.deepEqual(granada.negacao, { atributo: "fisico", pericia: "acrobacia", dificuldade: 24 });
+  assert.equal(granada.resistencia, null);
+  assert.match(itens.resumo(granada), /dano à vida 3d8.*área 3 casas.*negar fisico \+ acrobacia 24/);
+});

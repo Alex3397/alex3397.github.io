@@ -435,3 +435,13 @@ test("ação em área atinge quem está perto do alvo e o teste de negação anu
   assert.equal(nega.combatentes.find((x) => x.id === "inimigo-2").vida, 10);
   assert.match(nega.historico.join("\n"), /nega Granada/);
 });
+
+test("item com duração e cura de sanidade mantém a batalha válida", () => {
+  const base = combate.iniciar({ jogador: { ...jogador, determinacao: 2, determinacaoMaxima: 10 }, inimigos: [goblin] });
+  const kit = { nome: "Kit", tipo: "Item", alcanceTexto: "0", cura: "1d6", curaSanidade: "1d6", condicao: "regeneracao de determinacao", duracao: 3 };
+  const depois = combate.usarAcao(base, "jogador", kit, { efeitos: [{ tipo: "cura", valor: 2 }, { tipo: "curaSanidade", valor: 3 }] }, () => null);
+  const eu = depois.combatentes.find((x) => x.id === "jogador");
+  assert.equal(eu.determinacao, 5);
+  assert.equal(eu.condicoes[0].tipo, "regeneracao de determinacao");
+  assert.ok(!(eu.efeitos || []).some((e) => e.tipo === "curaSanidade"));
+});
