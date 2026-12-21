@@ -105,7 +105,7 @@ function criarCombateSolo({ obterEstado, atualizar, obterFonte, obterFontes, obt
   };
   const todasAcoes = () => {
     const fonte = obterFonte();
-    const acoes = fonte?.dados ? itensCombate.comMunicao(obterAcoes(), equipamentoSolo.containers(fonte.dados, obterEstado().usados || {})) : obterAcoes();
+    const acoes = fonte?.dados ? itensCombate.comMunicao(obterAcoes(), equipamentoSolo.containers(fonte.dados, obterEstado().usados || {}), Boolean(combate()?.municaoGasta)) : obterAcoes();
     return [...acoes, ...itensDoCombate()];
   };
   const acaoEscolhida = () => (escolha() === "convencer" ? null : todasAcoes()[Number(escolha())]);
@@ -148,6 +148,7 @@ function criarCombateSolo({ obterEstado, atualizar, obterFonte, obterFontes, obt
         const resolucao = equipamentoSolo.resolver(comPenalidades(fonte, jogadorDe(c)), { ...acao, ...solo.modificadoresRolagem(base, acao) });
         base = solo.concluirRolagem(base, resolucao);
         proximo = combateSolo.usarAcao(c, alvo.id, acao, resolucao, resistirAlvo);
+        if (acao.precisaMunicao && acao.chaveItem) proximo = { ...proximo, municaoGasta: true };
         const causado = alvo.vida - (proximo.combatentes.find((o) => o.id === alvo.id)?.vida ?? alvo.vida);
         base = solo.rouboDeVida(base, acao, causado);
       }

@@ -31,12 +31,13 @@ const itensCombate = (() => {
       }));
   }
 
-  // Armas de projétil gastam uma munição (item de categoria "municao" nos recipientes equipados); sem ela a arma fica indisponível.
-  function comMunicao(lista, containers) {
+  // Armas de projétil gastam uma munição por cena (item de categoria "municao" nos recipientes equipados); sem ela a arma fica indisponível.
+  // Depois que a munição da cena foi gasta, os demais tiros da cena não gastam mais.
+  function comMunicao(lista, containers, jaGastou = false) {
     const municao = containers.filter((c) => c.equipado).flatMap((c) => c.itens)
       .find((entrada) => normalizar(entrada.categoria) === "municao" && entrada.quantidade > 0);
     return lista.map((acao) => {
-      if (!acao.precisaMunicao) return acao;
+      if (!acao.precisaMunicao || jaGastou) return acao;
       return municao ? { ...acao, chaveItem: municao.chave, totalItem: municao.total, rotuloItem: `munição (${acao.nome})` } : { ...acao, semMunicao: true };
     });
   }

@@ -44,5 +44,8 @@ test("arma de projétil usa a munição do recipiente equipado e fica sem muniç
   assert.equal(com.totalItem, 5);
   const [sem] = itens.comMunicao([tiro], containers(0));
   assert.equal(sem.semMunicao, true);
+  const [livre] = itens.comMunicao([tiro], containers(0), true);
+  assert.equal(livre.semMunicao, undefined);
+  assert.equal(livre.chaveItem, undefined);
   assert.deepEqual(itens.comMunicao([{ nome: "Espada", tipo: "Arma" }], containers(0)), [{ nome: "Espada", tipo: "Arma" }]);
 });
