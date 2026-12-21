@@ -194,3 +194,11 @@ Integração com o mundo: cada dia que fecha no downtime faz um teste de caos (o
 - **Sincronizar com o GitHub**: os botões do painel Personagem usam o mesmo caminho da ficha (token, diálogo de conflito, backups). Fichas do repositório viram cópia local ao gravar.
 - **Mapa do calabouço**: as salas visitadas ficam marcadas e o botão "Exportar mapa (PNG)" salva a imagem do que você já explorou.
 - **Geradores no papel**: `rpg/solo/GERADORES-PAPEL.md` traz a receita de cada gerador e todas as tabelas numeradas, para rolar com dados de verdade (gerado por `node scripts/gerar-papel-geradores.js`).
+
+## Morte, marcos e sessão completa
+
+- **Marco:** registre-o com **Registrar marco** (usa a nota); concluir um calabouço ou vencer um chefe registra um sozinho. Com 5 cenas ou 2 marcos, **Fim de sessão** sobe 1 nível.
+- **Fim de sessão** também faz o descanso entre sessões (1 a 30 dias, cada dia é um descanso completo) e passa o tempo no mundo.
+- **Registrar morte:** zera a vida, sobe o Caos e entra no histórico do mundo; NPCs próximos reagem e os sonhos passam a mostrar a lápide.
+- **Calendário** do downtime: aba com prazos de missões, tarefas e manutenção de ração.
+- **Exportar/Importar sessão completa:** um só arquivo com diário, mundo e downtime. Aventuras de exemplo em `rpg/solo/aventuras/`.

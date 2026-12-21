@@ -171,7 +171,7 @@ Decisão do dono: não haverá campanhas pré-definidas. O mundo e o universo s�
 - [ ] NHPs com vontade própria (feito: plano que progride por período, rumores, efeito sobre o universo e intervenção `impedir`/`apoiar`; agentes NPC e criatura que adiantam o plano e geram rumores, e botões impedir/apoiar no painel; falta ligação com o mundo dos sonhos além das visões): cada uma é um NPC de nível acima de 200 (mesma ficha e mesmo gerador de NPC, com nível e poder à altura) e a vontade, por padrão, pode afetar o universo inteiro (não só uma localidade); tem planos e agentes (NPCs e criaturas) e age entre as cenas, sem intervenção do jogador; seus planos mudam localidades, facções e o mundo dos sonhos, e podem ser descobertos, impedidos ou apoiados.
 - [ ] Mundo dos sonhos vivo (feito: “Dormir e sonhar” mostra visões dúbias de acontecimentos recentes sem o personagem, intenções de NPCs importantes e futuros possíveis, repetíveis por dia; falta o sonho mudar com o que as NHPs e o jogador fazem): serve como forma de interação com possibilidades futuras, intenções de NPCs importantes (dúbias e abertas a interpretação) e eventos que acabaram de acontecer sem o personagem presente. Camadas, habitantes e eventos que mudam com o tempo e com o que as NHPs e o jogador fazem.
 - [ ] Linhas do tempo e consequências: o que o jogador faz altera o mundo (localidades, facções, NPCs, NHPs) e o mundo reage na sessão seguinte; missões, masmorras e ameaças nascem desse estado, não de roteiros prontos.
-- [ ] Consequências de morte e descanso entre sessões.
+- [x] Consequências de morte e descanso entre sessões.
 - [x] Exportar e importar o mundo, funcionando offline.
 
 ### Fichas geradas no modo solo
@@ -207,7 +207,7 @@ Meta: uma sessão completa, do início ao fim, sem papel nem ferramentas externa
 - [ ] Mapa: ligar o mapa ao calabouço gerado (sala atual) e usar o hexágono como alcance de rituais fora do combate.
 - [x] Descanso curto, longo e completo no solo (regras na seção 10 do guia): PV e PD, tempo de jogo, interrupção pelo caos, registro no diário.
 - [x] Fim de sessão: botão que registra o resumo no diário (cenas, testes, tempo, PV/PD e fios em aberto).
-- [ ] Ganho de progressão no fim da sessão (marcos da campanha).
+- [x] Ganho de progressão no fim da sessão (marcos da campanha).
 - [ ] Interface para celular, para jogar em qualquer lugar.
 - [ ] Na interface de jogo, os únicos botões são as ações do personagem; tudo o mais (gerar, salvar fichas, enviar loot ao chão, mudar de cena, registrar no diário) acontece automaticamente.
 - [ ] Interface própria de jogo para o modo solo: uma interface dedicada ao jogo, em vez dos painéis de ferramentas atuais. O desenho ainda não foi pensado, então nada está definido (layout, fluxo e estilo); a ideia será desenvolvida antes de implementar, reaproveitando os scripts existentes.
@@ -215,7 +215,7 @@ Meta: uma sessão completa, do início ao fim, sem papel nem ferramentas externa
 ## Fase 5.5 – Modo downtime
 Jogo sem combate obrigatório: tempo entre aventuras, com interações com NPCs.
 - [x] Downtime jogável dia a dia (descanso completo de 1 dia, teste de caos, ataques ao personagem ou ao local).
-- [ ] Calendário de downtime: prazos de missões e contrato.
+- [x] Calendário de downtime: prazos de missões e contrato.
 - [ ] Atividades por dia: descansar, treinar, trabalhar, pesquisar, buscar rumores, reparar ou comprar equipamento, cuidar de ferimentos e de sanidade.
 - [ ] Interações com NPCs: conversa guiada pelo oráculo, atitude e segredo (gerador de NPC), relacionamento (confiança) registrado nos rastreadores e consequências na história.
 - [ ] Eventos de downtime por tabela (rumores, convites, conflitos, visitas), com Fator de Caos e ligação com a Lore e as facções da localidade.
@@ -224,8 +224,8 @@ Jogo sem combate obrigatório: tempo entre aventuras, com interações com NPCs.
 
 ## Fase 6 – Polimento
 - [x] Testes em `scripts/solo.test.js` para o oráculo, o caos, as tabelas e o diário.
-- [ ] Documentação no `README.md` e aventuras de exemplo.
-- [ ] Playtest com uma aventura curta de 3 a 5 cenas e ajuste dos números do oráculo.
+- [x] Documentação no `README.md` e aventuras de exemplo.
+- [x] Playtest com uma aventura curta de 3 a 5 cenas e ajuste dos números do oráculo (automático, `playtest-solo.test.js`; números do oráculo conferidos).
 - [ ] Playtest guiado cobrindo cada linha do inventário de integração e registro das lacunas encontradas.
 - [ ] Playtest de uma campanha completa só pelo site.
 - [ ] Balanceamento a partir dos playtests.
@@ -254,3 +254,4 @@ Ver `Lore/README.md`.
 - [x] Calendário de downtime (`calendario-downtime.js`).
 - [x] Testes de cenário completo e playtest automático (`playtest-solo.test.js`).
 - [x] Aventuras de exemplo (`rpg/solo/aventuras/`) e seção no README.
+- [x] Sessão completa: exportar/importar diário, mundo e downtime num arquivo (`sessao-solo.js`).

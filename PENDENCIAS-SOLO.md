@@ -1,6 +1,6 @@
 # Pendências do modo solo
 
-Estado: PR #90 (branch `modo-solo`). Fonte de verdade: `ROADMAP-SOLO.md`. Testes: `node --test scripts` (370 passam). Ao editar scripts, suba o `?v=` em `rpg/*.html` e a `VERSAO` do `service-worker.js`.
+Estado: PR #91 (branch `bookish-disco`). Fonte de verdade: `ROADMAP-SOLO.md`. Testes: `node --test scripts` (432 passam). Ao editar scripts, suba o `?v=` em `rpg/*.html` e a `VERSAO` do `service-worker.js`.
 
 ## O que podemos começar a desenvolver agora
 
@@ -37,3 +37,23 @@ Recomendação: começar por **1 e 2**: são rápidos, testáveis e destravam o 
 - Classes: as 8 que faltavam foram geradas por `scripts/gerador-classes.js`; o equilíbrio por habilidade tem teste (`progressao-classes.test.js`); falta revisar só a ambientação delas.
 - Criaturas paranormais: o campo `paranormal` (caixa na edição da ficha de criatura, `bestiario.js` valida) é lido pelo modo solo; antes do MONISTA-1 os geradores de encontro/criatura ignoram criaturas paranormais. Os robôs gigantes (níveis 4 e 8) foram removidos do bestiário, que hoje só tem criaturas paranormais; o gerador de criaturas também cria criaturas comuns (fera, réptil, ave, inseto, saqueador), usadas nos encontros antes do evento; falta cadastrá-las no bestiário se quiser fichas fixas.
 - Feito: bestiário com 15 criaturas comuns fixas (`scripts/gerar-criaturas-comuns.js`); calendário da Lore com o MONISTA-1 no dia 1 de 2998 U (7898 DT) e `dataUniversal` no resumo do mundo; retratos com roupas, acessórios e espécies; "Encerrar sessão" sobe 1 nível após 5 cenas e o downtime é jogado dia a dia (descanso completo de 1 dia; eventos e ataques ao personagem ou ao local); sem dados avulsos: toda rolagem usa atributo + perícia; criaturas geradas são guardadas sozinhas (bestiário do GitHub com token; senão neste navegador).
+
+## Pronto para a tela única (estado atual)
+
+Tudo abaixo existe como módulo puro testado; a tela única só precisa chamar:
+
+- Sessão: `solo.js` (`encerrarSessao`, `descansoEntreSessoes`, `registrarMarco`, `registrarMorte`), `sessao-solo.js` (exportar/importar diário, mundo e downtime).
+- Mundo: `mundo-solo.js` (`passarHoras`, `sonhar`, `registrarMorteDoJogador`); UI em `interface-mundo-solo.js` (`passarHoras`, `registrarMorte`, `definirMundo`, `obterMundo`).
+- Downtime: `downtime-sistema.js`, `calendario-downtime.js`, UI em `interface-downtime.js`.
+- Geradores: `geradores-solo.js`, `gerador-criaturas.js` (chefes com recompensas), `gerar*Automatico` para criar sem botão.
+- Combate e calabouço: `interface-combate-solo.js`, `calabouco-solo.js` (marco ao concluir).
+- Rolagem: `rolagem-pura.js` (sem DOM).
+
+O 404 de `rpg/downtime/estado/<id>.json` no console é esperado: sem estado salvo no repositório o downtime começa um estado novo.
+
+## Ainda em aberto (sem a tela única)
+
+- Playtest humano de campanha completa e balanceamento (ver `rpg/solo/PLAYTEST.md`).
+- Mais condições de combate, obstáculos e linha de visão; alcance dos rituais já cadastrados.
+- Revisar a ambientação das 8 classes geradas; Lore (cronologia após 4500 U, entradas de localizações).
+- Identidade visual da ficha no cartão do solo; teste de toque e teclado das interfaces reaproveitadas.

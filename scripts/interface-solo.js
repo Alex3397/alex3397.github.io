@@ -1169,6 +1169,30 @@
         aviso("O arquivo não é um diário solo válido.");
       }
     });
+    $("sessao-exportar").addEventListener("click", () => {
+      try {
+        const downtime = {};
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k.startsWith("downtime-estado-")) downtime[k.slice("downtime-estado-".length)] = JSON.parse(localStorage.getItem(k));
+        }
+        baixar("sessao-solo.json", "application/json", sessaoSolo.empacotar({ diario: estado, mundo: painelMundo?.obterMundo(), downtime }));
+      } catch (erro) { aviso(erro.message); }
+    });
+    $("sessao-importar").addEventListener("change", async (e) => {
+      const arquivo = e.target.files[0];
+      e.target.value = "";
+      if (!arquivo) return;
+      try {
+        const sessao = sessaoSolo.desempacotar(await arquivo.text());
+        if (!confirm("Importar a sessão substitui o diário, o mundo e o downtime atuais. Continuar?")) return;
+        for (const [id, e2] of Object.entries(sessao.downtime || {})) localStorage.setItem(`downtime-estado-${id}`, JSON.stringify(e2));
+        if (sessao.mundo) painelMundo?.definirMundo(sessao.mundo);
+        if (sessao.diario) { fonteAssimilacao = null; atualizar(sessao.diario); }
+        painelDowntime.aoMudarPersonagem();
+        aviso("Sessão importada.");
+      } catch (erro) { aviso(erro.message); }
+    });
     $("nova").addEventListener("click", () => {
       if (confirm("Apagar a aventura atual? Exporte antes se quiser guardá-la.")) fonteAssimilacao = null, atualizar(solo.novoEstado());
     });

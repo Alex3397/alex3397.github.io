@@ -165,7 +165,7 @@ const interfaceMundoSolo = (() => {
       } catch (erro) { aviso(`Não foi possível registrar a morte no mundo: ${erro.message}`); }
     }
     desenhar();
-    return { passarHoras, registrarMorte, sonhar, agirFaccao, rumor, rituaisLiberados: () => mundoSolo.rituaisLiberados(mundo), obterMundo: () => mundo };
+    return { passarHoras, registrarMorte, sonhar, agirFaccao, rumor, rituaisLiberados: () => mundoSolo.rituaisLiberados(mundo), obterMundo: () => mundo, definirMundo: (novo) => { mundo = novo; guardar(); desenhar(); } };
   }
 
   return { ligar };

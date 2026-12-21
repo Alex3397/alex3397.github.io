@@ -36,6 +36,7 @@ Cada funcionalidade da ficha e do repositório, o script responsável, o estado 
 | Catálogo do mestre (fora do solo: o solo não usa catálogo próprio) | `catalogo-mestre.js`, `gerar-loot-catalogo.js` | não se aplica: o solo só lê `loot-catalogo.json` | `solo.test.js` |
 | Downtime por personagem | `downtime-solo.js`, `downtime-sistema.js`, `downtime-dados.js` | feito | `downtime-sistema.test.js` |
 | Calendário de downtime | `calendario-downtime.js` | feito | `consequencias-solo.test.js` |
+| Sessão completa (diário, mundo e downtime num arquivo) | `sessao-solo.js` | feito | `sessao-solo.test.js` |
 | Fichas geradas (NPC, NHP, criatura) e classes (`gerador-classes.js` é ferramenta de linha de comando: não se aplica no navegador) | `ficha-gerada.js`, `gerador-criaturas.js`, `gerador-classes.js`, `geradores-solo.js`, `retrato-procedural.js` | feito | `solo.test.js` |
 | Mundo vivo | `mundo-solo.js` | feito | `solo.test.js` |
 | Itens em combate e propriedades de armas | `itens-combate.js`, `propriedades-equipamento.js` | feito | `solo.test.js` |
