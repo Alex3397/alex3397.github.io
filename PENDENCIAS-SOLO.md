@@ -65,7 +65,7 @@ O 404 de `rpg/downtime/estado/<id>.json` no console é esperado: sem estado salv
 - [x] Alcance das 48 habilidades com dano ou cura em `rpg/equipamentos/Habilidades` (valores de playtest; ajustar depois de jogar).
 - [ ] Mapa ligado ao alcance de rituais e cenário de fundo.
 - [ ] Ligar `rolagemPura.rolar` à ficha, no lugar do cálculo embutido em `rolagem-dados.js`.
-- [ ] Teste sobre todas as fichas de `rpg/personagens` e `rpg/npcs`.
+- [x] Teste sobre todas as fichas de `rpg/personagens` e `rpg/npcs` (`scripts/fichas-repositorio.test.js`: validação, ações resolvíveis e início de combate).
 - [ ] Teste de toque e teclado das interfaces reaproveitadas.
 - [ ] Cartão do personagem: moldura de símbolos e popups de símbolos.
 - [ ] Confirmar com o dono o prazo de 120 dias até o MONISTA-1 e a relação com `Calendario.md`.
