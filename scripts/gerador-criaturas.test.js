@@ -35,3 +35,15 @@ test("criaturas não paranormais são válidas e ficam marcadas como comuns", ()
   }
   assert.equal(gerador.gerarCriatura({ semente: 1, paranormal: true }).paranormal, true);
 });
+
+test("chefes gerados com catálogo ganham recompensas válidas e fases com imagem própria", () => {
+  const catalogo = require("../rpg/solo/loot-catalogo.json");
+  const c = gerador.gerarCriatura({ semente: 11, nivel: 40, chefe: true, catalogo });
+  assert.ok(c.recompensas.length >= 3);
+  for (const r of c.recompensas) assert.ok(catalogo.some((i) => i.tipo === r.tipo && i.nome === r.nome));
+  assert.equal(new Set(c.recompensas.map((r) => `${r.tipo}/${r.nome}`)).size, c.recompensas.length);
+  assert.ok(bestiario.criaturaValida(c));
+  assert.deepEqual(gerador.gerarCriatura({ semente: 11, nivel: 40, chefe: true, catalogo }), c);
+  assert.equal(gerador.gerarCriatura({ semente: 11, nivel: 40, chefe: true }).recompensas, undefined);
+  assert.equal(gerador.gerarCriatura({ semente: 11, nivel: 40, catalogo }).recompensas, undefined);
+});

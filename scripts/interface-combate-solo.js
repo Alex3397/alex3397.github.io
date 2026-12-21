@@ -32,6 +32,7 @@ function criarCombateSolo({ obterEstado, atualizar, obterFonte, obterFontes, obt
     atualizar(solo.registrar(comVida(resto, c), "combate", combateSolo.resumo(c)));
     pendente = null;
     const fim = combateSolo.resultado(c);
+    if (fim === "vitoria" && c.estatisticas.fases.length && !obterEstado().calabouco) atualizar(solo.registrarMarco(obterEstado(), `Chefe derrotado: ${c.estatisticas.fases.at(-1).split(" → ").at(-1)}.`));
     // Cada rodada dura 6 segundos; mesmo um combate longo passa no máximo 10 minutos.
     aoTerminar(Math.min(600, c.rodada * 6));
     if (fim === "vitoria") {

@@ -1062,6 +1062,14 @@
       else mostrarStatusFicha("Aguarde o carregamento da ficha antes de continuar.", "erro");
     });
     document.addEventListener("DOMContentLoaded", carregarFichaSalva);
+    // Vindo do modo solo: abre o assistente assim que a ficha estiver pronta e, ao salvar, a página anterior volta para o solo.
+    if (parametrosFicha.has("solo") && !modoEdicao) {
+      const espera = setInterval(() => {
+        if (!fichaPronta) return;
+        clearInterval(espera);
+        document.querySelector(".botao-assistente").click();
+      }, 200);
+    }
 
     assistenteFicha = criarAssistenteFicha({
       formulario: formFicha,

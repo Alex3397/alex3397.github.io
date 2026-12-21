@@ -825,3 +825,20 @@ test("encerrar sessão só sobe de nível com cenas suficientes e o downtime é 
   assert.throws(() => downtime.jogarDia(dia.estado, dia.downtime));
   assert.doesNotThrow(() => solo.validar(dia.estado));
 });
+
+test("mapa do calabouço mostra só salas visitadas e vizinhas, e cresce ao explorar", () => {
+  const geradores = require("./geradores-solo.js");
+  const calabouco = require("./calabouco-solo.js");
+  const r = geradores.gerar("calabouco", carregarTabelas(), { semente: 21, salas: 8, forma: "ramificada", tema: "ruina-terra" });
+  let e = calabouco.abrir(solo.definirLocal(solo.novoEstado(), "Beira"), r, { nome: "Ruínas", semente: 21, nivel: 5 });
+  const antes = calabouco.mapaVisitado(e.calabouco);
+  assert.equal(antes.visitadas, 1);
+  assert.equal(antes.total, 8);
+  assert.ok(antes.salas.every((s) => s.visitada || antes.ligacoes.some((l) => l.de === s.n || l.para === s.n)));
+  const vizinha = e.calabouco.salas.find((s) => calabouco.salaAtual(e.calabouco).portas.includes(s.n) && !calabouco.trancada(e.calabouco, 1, s.n));
+  if (vizinha) {
+    e = calabouco.mover(e, vizinha.n);
+    assert.equal(calabouco.mapaVisitado(e.calabouco).visitadas, 2);
+    assert.equal(calabouco.mapaVisitado(e.calabouco).salas.find((s) => s.atual).n, vizinha.n);
+  }
+});

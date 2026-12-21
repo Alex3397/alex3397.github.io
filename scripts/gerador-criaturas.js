@@ -169,8 +169,20 @@ const geradorCriaturas = (() => {
     return `${escolher(rng, def.prefixos)} ${escolher(rng, def.sufixos)} ${Math.floor(rng() * 90) + 10}`;
   }
 
-  // Opções: semente, nivel (1 a 100), tipo (chave de `tipos`; sorteado se vazio, entre os paranormais ou não conforme `paranormal`), chefe (com 2 a 3 fases), nomesUsados, ids (ids já existentes no bestiário).
-  function gerarCriatura({ semente, nivel = 5, tipo, chefe = false, nomesUsados = [], ids = [], paranormal } = {}) {
+  // Recompensas do chefe: itens do catálogo (tipo + nome), mais itens e mais unidades quanto mais fases e nível.
+  function sortearRecompensas(rng, catalogo, nivel, fases) {
+    const candidatos = (Array.isArray(catalogo) ? catalogo : []).filter((i) => i?.recurso && typeof i.tipo === "string" && typeof i.nome === "string" && i.nome.trim());
+    const total = Math.min(candidatos.length, 1 + fases + (nivel >= 30 ? 1 : 0));
+    const escolhidos = [];
+    while (escolhidos.length < total) {
+      const i = candidatos.splice(Math.floor(rng() * candidatos.length), 1)[0];
+      escolhidos.push({ tipo: i.tipo, nome: i.nome, quantidade: 1 + Math.floor(rng() * (1 + Math.min(2, Math.floor(nivel / 20)))) });
+    }
+    return escolhidos;
+  }
+
+  // Opções: semente, nivel (1 a 100), tipo (chave de `tipos`; sorteado se vazio, entre os paranormais ou não conforme `paranormal`), chefe (com 2 a 3 fases), catalogo (itens de `loot-catalogo.json`: o chefe ganha recompensas), nomesUsados, ids (ids já existentes no bestiário).
+  function gerarCriatura({ semente, nivel = 5, tipo, chefe = false, nomesUsados = [], ids = [], paranormal, catalogo } = {}) {
     const s = (Number(semente) >>> 0) || (Math.floor(Math.random() * 2 ** 32) >>> 0) || 1;
     const rng = criarRng(s);
     const n = limitar(Math.trunc(Number(nivel)) || 5, 1, 100);
@@ -196,6 +208,8 @@ const geradorCriaturas = (() => {
         fase.fraqueza = escolher(rng, def.fraquezas);
         return fase;
       });
+      const recompensas = sortearRecompensas(rng, catalogo, n, criatura.fases.length);
+      if (recompensas.length) criatura.recompensas = recompensas;
     }
     if (!bestiario.criaturaValida(criatura)) throw new Error("A criatura gerada é inválida.");
     return criatura;

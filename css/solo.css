@@ -89,3 +89,4 @@
 .dt-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; align-items: center; }
 .dt-form .principal { grid-column: 1 / -1; }
 @media (max-width: 600px) { .dt-aba, .dt-lista button { min-height: 44px; } }
+.dt-lista li.dt-urgente { border-color: #d9a441; }

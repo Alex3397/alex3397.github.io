@@ -67,6 +67,7 @@ const calaboucoSolo = (() => {
     let novo = { ...estado, calabouco: { ...c, salas, coletadas, concluido } };
     const chaves = aqui.chaves.length ? ` Chave(s) recolhida(s): portas ${aqui.chaves.map(([a, b]) => `${a}–${b}`).join(", ")}.` : "";
     novo = nucleo.registrar(novo, "calabouco", `Sala ${aqui.n} (${rotulo(aqui)}) resolvida.${chaves}${concluido && !c.concluido ? " O chefe caiu: o calabouço está concluído." : ""}`);
+    if (concluido && !c.concluido) novo = nucleo.registrarMarco(novo, `Calabouço concluído: ${c.nome}.`);
     nucleo.validar(novo);
     return novo;
   }
@@ -82,9 +83,21 @@ const calaboucoSolo = (() => {
     return { estado: novo, itens: c.concluido ? c.itens : [] };
   }
 
-  const resumo = (c) => `${c.nome}: sala ${c.atual} (${rotulo(salaAtual(c))}) · ${c.salas.filter((s) => s.resolvida).length}/${c.salas.length} resolvidas${c.concluido ? " · concluído" : ""}`;
+  // Dados do mapa para desenhar/exportar: salas visíveis, ligações entre elas e as portas ainda trancadas.
+  function mapaVisitado(c) {
+    const vis = visiveis(c);
+    const numeros = new Set(vis.map((s) => s.n));
+    const ligacoes = [];
+    for (const s of vis) for (const p of s.portas) {
+      if (s.n < p && numeros.has(p) && (s.visitada || c.salas.find((o) => o.n === p).visitada)) ligacoes.push({ de: s.n, para: p, trancada: trancada(c, s.n, p) });
+    }
+    return { salas: vis.map(({ n, x, y, tipo, visitada, resolvida }) => ({ n, x, y, tipo, visitada, resolvida, atual: n === c.atual })), ligacoes,
+      visitadas: vis.filter((s) => s.visitada).length, total: c.salas.length };
+  }
 
-  return { abrir, mover, resolver, sair, salaAtual, visiveis, trancada, exigeResolver, resumo, rotulo };
+  const resumo = (c) => `${c.nome}: sala ${c.atual} (${rotulo(salaAtual(c))}) · ${c.salas.filter((s) => s.resolvida).length}/${c.salas.length} resolvidas · ${c.salas.filter((s) => s.visitada).length} visitadas${c.concluido ? " · concluído" : ""}`;
+
+  return { abrir, mover, resolver, sair, salaAtual, visiveis, mapaVisitado, trancada, exigeResolver, resumo, rotulo };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = calaboucoSolo;

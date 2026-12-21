@@ -26,7 +26,7 @@ const interfaceDowntime = (() => {
     let aba = "resumo";
     let filtros = { categoria: "", tempo: "" };
     let complicacoes = true;
-    const abas = [["resumo", "Resumo"], ["acoes", "Ações"], ["npcs", "NPCs"], ["missoes", "Missões"], ["dados", "Dados"]];
+    const abas = [["resumo", "Resumo"], ["acoes", "Ações"], ["npcs", "NPCs"], ["missoes", "Missões"], ["calendario", "Calendário"], ["dados", "Dados"]];
 
     const nomesRecursos = () => catalogo.config.recursos;
     const executa = (fn) => {
@@ -262,6 +262,21 @@ const interfaceDowntime = (() => {
           }), { id: "dt-missao-criar" })));
     }
 
+    // Calendário: prazos, conclusões e manutenção em ordem de tempo
+    function desenharCalendario() {
+      const cal = calendarioDowntime.montar(estado);
+      const grupos = calendarioDowntime.porDia(cal);
+      const rotulos = { prazo: "Prazo", tarefa: "Conclusão", manutencao: "Manutenção" };
+      return el("div", { id: "dt-calendario" },
+        el("p", { class: "solo-resultado", textContent: `Hoje: dia ${cal.agora.dia}, ${cal.agora.hora} h.` }),
+        grupos.length ? grupos.map((g) => el("div", {}, el("h3", { textContent: g.dia === cal.agora.dia ? `Dia ${g.dia} (hoje)` : `Dia ${g.dia} (em ${g.dia - cal.agora.dia} dia(s))` }),
+          el("ul", { class: "dt-lista" }, g.itens.map((i) => el("li", { class: i.urgente ? "dt-urgente" : "" },
+            el("strong", { textContent: `${String(i.hora).padStart(2, "0")} h · ${rotulos[i.tipo]}: ` }),
+            el("span", { textContent: `${i.titulo} (em ${sis.formatarTempo(i.restaMin || 1)})${i.urgente ? " — urgente" : ""}${i.consequencia ? `. Se falhar: ${i.consequencia}` : ""}` })))))) : el("p", { textContent: "Nada marcado: sem prazos, tarefas em andamento ou manutenção." }),
+        cal.semData.length ? el("div", {}, el("h3", { textContent: "Pausadas (sem data)" }),
+          el("ul", { class: "dt-lista" }, cal.semData.map((i) => el("li", { textContent: `${i.titulo}: restam ${sis.formatarTempo(i.restaMin)}` })))) : null);
+    }
+
     // Dados
     function desenharDados() {
       const arquivo = el("input", { type: "file", accept: "application/json", id: "dt-importar" });
@@ -284,7 +299,7 @@ const interfaceDowntime = (() => {
 
     function desenhar() {
       if (!catalogo || !estado) return;
-      const conteudo = { resumo: desenharResumo, acoes: desenharAcoes, npcs: desenharNpcs, missoes: desenharMissoes, dados: desenharDados }[aba]();
+      const conteudo = { resumo: desenharResumo, acoes: desenharAcoes, npcs: desenharNpcs, missoes: desenharMissoes, calendario: desenharCalendario, dados: desenharDados }[aba]();
       raiz.replaceChildren(
         el("div", { class: "dt-abas", role: "tablist" }, abas.map(([id, nome]) => el("button", { type: "button", role: "tab", ariaSelected: String(id === aba), class: id === aba ? "dt-aba ativa" : "dt-aba", textContent: nome, id: `dt-aba-${id}`,
           onclick: () => { aba = id; desenhar(); } }))),

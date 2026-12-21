@@ -237,6 +237,76 @@
     desenhar();
     desenharAcoes();
     if (sincronizarCriadasInicial) await sincronizarCriadasInicial();
+    selecionarFichaCriada();
+  }
+
+  const chaveCriacao = "solo-criar-ficha";
+
+  // Depois do assistente, escolhe como personagem a ficha nova que apareceu no armazenamento.
+  function selecionarFichaCriada() {
+    let anteriores = null;
+    try { anteriores = JSON.parse(sessionStorage.getItem(chaveCriacao) || "null"); sessionStorage.removeItem(chaveCriacao); } catch { return; }
+    if (!Array.isArray(anteriores)) return;
+    const nova = [...fontes.values()].filter((f) => f.id.startsWith("local:") && !anteriores.includes(f.id) && f.tipo === "Personagem").pop();
+    if (!nova) return aviso("Nenhuma ficha nova foi criada.");
+    $("ficha").value = nova.id;
+    $("ficha").dispatchEvent(new Event("change"));
+    aviso(`Ficha criada: ${nova.nome}. Ela já é o personagem do solo.`);
+  }
+
+  const documentosRegras = ["criação de ficha.md", "cálculos da ficha.md", "dano, combate e testes.md", "progressão de nível.md", "progressão de classe e subclasse.md"];
+
+  // As regras são lidas dos mesmos arquivos de rpg/regras/, sem copiar o texto.
+  function iniciarRegrasEAjuda() {
+    const mostrarAjuda = () => {
+      $("ajuda-teste").textContent = [$("atributo").value, $("pericia").value].filter(Boolean).map((c) => descricoesCaracteristicas[c] && `${c.charAt(0).toUpperCase()}${c.slice(1)}: ${descricoesCaracteristicas[c]}`).filter(Boolean).join("\n");
+    };
+    $("ajuda-teste").style.whiteSpace = "pre-line";
+    $("atributo").addEventListener("change", mostrarAjuda);
+    $("pericia").addEventListener("change", mostrarAjuda);
+    new MutationObserver(mostrarAjuda).observe($("pericia"), { childList: true });
+    mostrarAjuda();
+    $("regra").replaceChildren(...documentosRegras.map((nome) => new Option(nome.replace(/\.md$/, ""), nome)));
+    const ler = async () => {
+      try {
+        const r = await fetch(`../rpg/regras/${encodeURIComponent($("regra").value)}`);
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        $("regra-texto").textContent = await r.text();
+      } catch (erro) { $("regra-texto").textContent = `Não foi possível abrir as regras: ${erro.message}`; }
+    };
+    $("regra").addEventListener("change", ler);
+    $("regra-detalhes").addEventListener("toggle", () => { if ($("regra-detalhes").open && !$("regra-texto").textContent) ler(); });
+  }
+
+  function iniciarCriacaoEsincronizacao() {
+    $("criar-personagem").addEventListener("click", () => {
+      try { sessionStorage.setItem(chaveCriacao, JSON.stringify([...fontes.keys()])); } catch { /* segue sem selecionar a ficha nova */ }
+      location.href = "ficha-rpg-editavel.html?solo=1";
+    });
+    window.addEventListener("pageshow", (e) => { if (e.persisted) location.reload(); });
+    $("gravar-ficha-agora").addEventListener("click", async () => {
+      await gravarFicha(true);
+    });
+    if (typeof criarInterfaceSincronizacao !== "function") return;
+    const idLocal = () => {
+      const fonte = estado.personagem?.fonte || "";
+      return fonte.startsWith("local:") ? fonte.slice(6) : null;
+    };
+    criarInterfaceSincronizacao({
+      acoes: $("sincronizacao-ficha"),
+      chave: idLocal,
+      disponivel: () => Boolean(fontes.get(estado.personagem?.fonte)),
+      salvar: async () => {
+        clearTimeout(temporizadorFicha);
+        await gravacaoFicha;
+        await gravarFicha(true);
+        if (!idLocal()) { $("status-ficha").textContent = "A ficha não ficou salva neste navegador; nada foi sincronizado."; return false; }
+        return true;
+      },
+      substituirFicha: async (operacao) => { await operacao(); location.reload(); },
+      validar: validacaoFichaSolo.valida,
+      mostrarStatus: (texto) => { $("status-ficha").textContent = texto; }
+    });
   }
 
   function desenharPericias() {
@@ -594,7 +664,9 @@
     $("local").value = estado.local || "";
     $("locais-conhecidos").replaceChildren(...estado.locais.map((l) => new Option(l)));
     for (const tipo of Object.keys(solo.descansos)) $(`descanso-${tipo}`).disabled = !p;
+    $("gravar-ficha-agora").disabled = !p || !fontes.has(p.fonte);
     $("subir-nivel").disabled = !p;
+    $("registrar-morte").disabled = !p;
     const horas = estado.horas || 0;
     $("tempo-jogo").textContent = `Tempo de jogo: ${Math.floor(horas / 24)} dia(s) e ${horas % 24} h`;
     const diario = $("diario");
@@ -1028,8 +1100,12 @@
       try {
         const fonte = fontes.get(estado.personagem?.fonte);
         const r = solo.encerrarSessao(estado, fonte?.dados || {});
-        atualizar(r.estado);
-        aviso(r.subiu ? `Sessão encerrada com novo nível (${r.cenas} cenas). Distribua os pontos na ficha jogável e jogue o downtime.` : `Sessão encerrada. São necessárias ${solo.cenasParaNivel} cenas para subir de nível (jogadas: ${r.cenas}).`);
+        const dias = Number($("dias-entre-sessoes").value) || 1;
+        const descanso = solo.descansoEntreSessoes(r.estado, dias);
+        atualizar(descanso.estado);
+        painelMundo?.passarHoras(descanso.horas);
+        const base = r.subiu ? `Sessão encerrada com novo nível (${r.cenas} cenas, ${r.marcos} marco(s)). Distribua os pontos na ficha jogável.` : `Sessão encerrada. São necessárias ${solo.cenasParaNivel} cenas ou ${solo.marcosParaNivel} marcos para subir de nível (jogadas: ${r.cenas}; marcos: ${r.marcos}).`;
+        aviso(`${base} ${descanso.dias} dia(s) de descanso completo passaram.`);
       } catch (erro) { aviso(erro.message); }
     });
 
@@ -1048,6 +1124,24 @@
         } catch (erro) { aviso(erro.message); }
       });
     }
+    $("registrar-marco").addEventListener("click", () => {
+      const texto = $("nota").value.trim();
+      if (!texto) { aviso("Escreva o marco no campo de nota."); return; }
+      atualizar(solo.registrarMarco(estado, texto));
+      $("nota").value = "";
+      aviso("Marco registrado.");
+    });
+    $("registrar-morte").addEventListener("click", () => {
+      try {
+        const p = estado.personagem;
+        const causa = prompt(`Como ${p.nome} morreu? (opcional; cancelar não registra a morte)`);
+        if (causa === null) return;
+        const novo = solo.registrarMorte(estado, causa);
+        atualizar(novo);
+        painelMundo?.registrarMorte({ nome: p.nome, causa, local: novo.local || "" });
+        aviso("Morte registrada. Escolha outra ficha para continuar; o mundo vai reagir.");
+      } catch (erro) { aviso(erro.message); }
+    });
     $("subir-nivel").addEventListener("click", () => {
       try {
         const fonte = fontes.get(estado.personagem?.fonte);
@@ -1079,6 +1173,8 @@
       if (confirm("Apagar a aventura atual? Exporte antes se quiser guardá-la.")) fonteAssimilacao = null, atualizar(solo.novoEstado());
     });
     iniciarInterfaceInventario();
+    iniciarCriacaoEsincronizacao();
+    iniciarRegrasEAjuda();
     painelCombate.ligar();
     $("chao-atualizar").addEventListener("click", desenharChao);
     iniciarAssimilacao();

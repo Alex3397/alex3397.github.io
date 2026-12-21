@@ -331,7 +331,17 @@ const mundoSolo = (() => {
       } else {
         outro.progresso = Math.min(99, outro.progresso + 20);
       }
+      reagirAoLuto(outro, n, ligacao.tipo);
     }
+    for (const outro of mundo.npcs) outro.relacoes = outro.relacoes.filter((r) => r.com !== n.id);
+  }
+
+  // O objetivo de quem perdeu alguém muda com a relação: aliados e parentes passam a honrar a memória, rivais ocupam o espaço deixado.
+  // Quem já tem um objetivo de luto não o troca de novo, e o objetivo volta a ser sorteado quando o progresso fecha.
+  function reagirAoLuto(outro, morto, tipo) {
+    if (outro.objetivo.startsWith("honrar a memória de") || outro.objetivo.startsWith("ocupar o espaço de")) return;
+    if (tipo === "parente" || tipo === "aliado") outro.objetivo = `honrar a memória de ${morto.nome}`;
+    else if (tipo === "rival") outro.objetivo = `ocupar o espaço de ${morto.nome}`;
   }
 
   // NPCs vivem entre as cenas: viajam, mudam de papel, avançam objetivos, deixam descendentes, envelhecem e morrem.
@@ -534,6 +544,30 @@ const mundoSolo = (() => {
     "Há um fio esticado entre {nome} e um lugar sem nome. Alguém puxa, mas não se vê quem."
   ];
 
+  // 0 (raso) a 3 (profundo): soma o avanço das NHPs depois do MONISTA-1 e o que o jogador fez no último período (intervenções, facções e a própria morte).
+  function profundidadeDoSonho(m) {
+    const recente = m.historico.filter((e) => e.dia >= m.dia - diasPorPeriodo);
+    const nhps = m.monista && m.nhps.length ? m.nhps.reduce((t, n) => t + n.progresso, 0) / m.nhps.length : 0;
+    const feitos = recente.filter((e) => ["intervencao", "reputacao", "jogador"].includes(e.tipo)).length;
+    return Math.min(3, Math.floor(nhps / 35) + Math.min(2, feitos) + (recente.some((e) => e.tipo === "jogador") ? 1 : 0));
+  }
+
+  // O personagem morreu: o mundo guarda o fato, quem o conheceu passa a honrar sua memória e as facções esquecem metade do que sentiam.
+  function registrarMorteDoJogador(mundo, { nome, causa = "", local = "" } = {}) {
+    validar(mundo);
+    if (!String(nome || "").trim()) throw new Error("Informe o nome do personagem que morreu.");
+    const base = completar(JSON.parse(JSON.stringify(mundo)));
+    const texto = `${String(nome).trim()} morreu${local ? ` em ${local}` : ""}${causa ? `: ${causa}` : ""}.`.slice(0, 600);
+    const eventos = [{ dia: base.dia, tipo: "jogador", alvo: "", texto }];
+    for (const n of base.npcs.filter((x) => x.vivo && x.encontrado)) {
+      reagirAoLuto(n, { nome: String(nome).trim() }, "aliado");
+      if (n.importante) eventos.push({ dia: base.dia, tipo: "npc", alvo: n.id, texto: `${n.nome} soube da morte de ${String(nome).trim()} e passou a honrar a memória.` });
+    }
+    for (const id of Object.keys(base.reputacao)) base.reputacao[id] = Math.trunc(base.reputacao[id] / 2);
+    base.historico = [...base.historico, ...eventos].slice(-maxHistorico);
+    return { mundo: base, eventos };
+  }
+
   // Sonho do dia: mostra o que o personagem não viu (acontecimentos recentes), intenções dúbias de NPCs importantes e futuros possíveis.
   // É determinístico por mundo e dia, então dormir de novo no mesmo dia repete as mesmas visões.
   function sonhar(mundo, { tabelas } = {}) {
@@ -554,9 +588,15 @@ const mundoSolo = (() => {
       visoes.push({ tipo: "intencao", texto: escolher(rng, modelosIntencao).replace("{nome}", n.nome).replace("{objetivo}", n.servoDe ? "uma sombra que não é dele" : n.objetivo) });
     }
 
-    for (const e of m.historico.filter((x) => x.tipo === "intervencao" && x.dia >= m.dia - diasPorPeriodo).slice(-1)) {
+    const recenteTipo = (tipo) => m.historico.filter((x) => x.tipo === tipo && x.dia >= m.dia - diasPorPeriodo);
+    for (const e of recenteTipo("intervencao").slice(-2)) {
       const nome = m.nhps.find((n) => n.id === e.alvo)?.nome || "algo";
       visoes.push({ tipo: "futuro", texto: `O fio que você mexeu ainda vibra: ${nome} parece mudar de rumo. Ou é só o que você quer ver.` });
+    }
+    for (const e of recenteTipo("jogador").slice(-1)) visoes.push({ tipo: "passado", texto: `Há uma lápide sem data com um nome que você reconhece. Ao tocá-la, o mundo lembra: ${e.texto}` });
+    for (const e of recenteTipo("reputacao").slice(-1)) {
+      const f = m.faccoes.find((x) => x.id === e.alvo);
+      if (f) visoes.push({ tipo: "intencao", texto: `Gente de ${f.nome} cochicha seu nome num corredor de espelhos. Não dá para saber se é gratidão ou rancor.` });
     }
     const agentes = m.nhps.flatMap((n) => n.agentes);
     if (m.monista && agentes.length) visoes.push({ tipo: "intencao", texto: `Uma sombra com forma de «${escolher(rng, agentes).nome}» atravessa o sonho, a caminho de um lugar que você quase reconhece.` });
@@ -567,7 +607,13 @@ const mundoSolo = (() => {
     if (nhp) visoes.push({ tipo: "futuro", texto: `Algo que lembra «${nhp.desejo.toLowerCase()}» cresce em silêncio. Ainda dá tempo, ou talvez já seja tarde.` });
 
     if (!visoes.length) visoes.push({ tipo: "futuro", texto: "O sonho é só névoa; nada se firma." });
-    return { dia: m.dia, camada: sorteado("camada"), simbolo: sorteado("simbolo"), guardiao: sorteado("guardiao"), visoes };
+    const profundidade = profundidadeDoSonho(m);
+    const camadas = coluna("camada");
+    // Quanto mais o mundo e o jogador mexeram nas NHPs, mais fundo o sonho vai: a camada sai de uma janela que desce pela lista.
+    const janela = Math.min(4, camadas.length);
+    const inicio = Math.floor((camadas.length - janela) * profundidade / 3);
+    const camada = camadas.length ? camadas[inicio + Math.floor(rng() * janela)] : "";
+    return { dia: m.dia, profundidade, camada, simbolo: sorteado("simbolo"), guardiao: sorteado("guardiao"), visoes };
   }
 
   const textoValido = (v, max = 400) => typeof v === "string" && v.length <= max;
@@ -638,7 +684,7 @@ const mundoSolo = (() => {
     return eventos.map((e) => ({ tipo: e.tipo === "rumor" ? "rumor" : "nota", texto: `Dia ${e.dia}: ${e.texto}` }));
   }
 
-  return { novoMundo, avancar, passarHoras, intervir, agirFaccao, marcarEncontrado, explorarRuina, sonhar, rituaisLiberados, relogio, textoRelogio, dataUniversal, validar, exportar, importar, resumo, paraDiario, estadosLocalidade, diasPorPeriodo, diasPorAno, diasAteMonista };
+  return { novoMundo, avancar, passarHoras, intervir, agirFaccao, marcarEncontrado, explorarRuina, sonhar, registrarMorteDoJogador, profundidadeDoSonho, rituaisLiberados, relogio, textoRelogio, dataUniversal, validar, exportar, importar, resumo, paraDiario, estadosLocalidade, diasPorPeriodo, diasPorAno, diasAteMonista };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = mundoSolo;

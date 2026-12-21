@@ -156,6 +156,8 @@ const solo = (() => {
       || (estado.ajuste !== undefined && (!Number.isSafeInteger(estado.ajuste) || estado.ajuste < -10 || estado.ajuste > 20))
       || (estado.criados !== undefined && !criadosValidos(estado.criados))
       || (estado.horas !== undefined && (!Number.isSafeInteger(estado.horas) || estado.horas < 0))
+      || (estado.mortes !== undefined && (!Array.isArray(estado.mortes) || estado.mortes.length > 20
+        || estado.mortes.some((m) => !m || typeof m.nome !== "string" || typeof m.causa !== "string" || typeof m.local !== "string" || !Number.isSafeInteger(m.nivel) || !Number.isSafeInteger(m.cena))))
       || (estado.usados !== undefined && (!estado.usados || typeof estado.usados !== "object" || Array.isArray(estado.usados)
         || Object.values(estado.usados).some((n) => !Number.isSafeInteger(n) || n < 0)))
       || typeof estado.titulo !== "string" || typeof estado.objetivo !== "string"
@@ -465,16 +467,45 @@ const solo = (() => {
   }
 
   const cenasParaNivel = 5;
+  const marcosParaNivel = 2;
+
+  // Marco da campanha (calabouço concluído, chefe derrotado, objetivo cumprido): dois marcos numa sessão rendem um nível, mesmo com menos cenas.
+  function registrarMarco(estado, texto) {
+    return registrar(estado, "marco", texto);
+  }
 
   // Encerra a sessão: registra o resumo e, se a sessão teve cenas suficientes, sobe um nível. O downtime é jogado à parte.
   function encerrarSessao(estado, dados) {
     validar(estado);
     const anterior = [...estado.entradas].reverse().find((e) => e.tipo === "sessao");
     const cenas = estado.cena - (anterior ? anterior.cena : 1);
+    const desdeAnterior = anterior ? estado.entradas.slice(estado.entradas.lastIndexOf(anterior) + 1) : estado.entradas;
+    const marcos = desdeAnterior.filter((e) => e.tipo === "marco").length;
     let novo = registrar(estado, "sessao", resumoSessao(estado));
-    const subiu = Boolean(novo.personagem) && cenas >= cenasParaNivel && novo.personagem.nivel < nivelMaximo;
+    const subiu = Boolean(novo.personagem) && (cenas >= cenasParaNivel || marcos >= marcosParaNivel) && novo.personagem.nivel < nivelMaximo;
     if (subiu) novo = subirNivel(novo, dados || {});
-    return { estado: novo, subiu, cenas };
+    return { estado: novo, subiu, cenas, marcos };
+  }
+
+  const maxDiasEntreSessoes = 30;
+
+  // Descanso entre sessões: cada dia é um descanso completo (1 dia, sem teste de caos). Devolve também as horas para o relógio do mundo.
+  function descansoEntreSessoes(estado, dias = 1, rng = Math.random) {
+    const total = Math.trunc(Number(dias));
+    if (!Number.isInteger(total) || total < 1 || total > maxDiasEntreSessoes) throw new Error(`O descanso entre sessões vai de 1 a ${maxDiasEntreSessoes} dias.`);
+    let novo = estado;
+    for (let i = 0; i < total; i++) novo = descansar(novo, "completo", rng).estado;
+    return { estado: novo, horas: total * descansos.completo.horas, dias: total };
+  }
+
+  // A morte do personagem fica registrada, o Fator de Caos sobe e a ficha continua no repositório; o jogador escolhe outra ficha para seguir.
+  function registrarMorte(estado, causa = "") {
+    const p = exigirPersonagem(estado);
+    const motivo = String(causa).trim().slice(0, 160);
+    const morte = { nome: p.nome, nivel: p.nivel, cena: estado.cena, local: estado.local || "", causa: motivo };
+    const caos = Math.min(9, estado.caos + 1);
+    const novo = { ...comPersonagem(estado, { vida: 0 }), caos, mortes: [...(estado.mortes || []), morte].slice(-20) };
+    return registrar(novo, "morte", `${p.nome} (nível ${p.nivel}) morreu${estado.local ? ` em ${estado.local}` : ""}${motivo ? `: ${motivo}` : ""}. O Fator de Caos sobe para ${caos} e o mundo vai lembrar. Escolha outra ficha para continuar.`);
   }
 
   // O chão pertence ao local: cada item do chão fica marcado com o local onde foi visto pela primeira vez e só aparece nele.
@@ -569,7 +600,7 @@ const solo = (() => {
     return `${base} contra DT ${dificuldade}: ${t.total >= dificuldade ? "sucesso" : "falha"}`;
   }
 
-  const rotulos = { oraculo: "Oráculo", tabela: "Tabela", teste: "Teste", caos: "Caos", nota: "Nota", fim: "Fim de cena", acao: "Ação", cura: "Cura", dano: "Dano", item: "Item", descanso: "Descanso", sessao: "Sessão" };
+  const rotulos = { oraculo: "Oráculo", tabela: "Tabela", teste: "Teste", caos: "Caos", nota: "Nota", fim: "Fim de cena", acao: "Ação", cura: "Cura", dano: "Dano", item: "Item", descanso: "Descanso", sessao: "Sessão", marco: "Marco", morte: "Morte" };
 
   function paraMarkdown(estado) {
     validar(estado);
@@ -596,7 +627,7 @@ const solo = (() => {
     return linhas.join("\n");
   }
 
-  return { chave, resumoPersonagem, definirPersonagem, receberDano, receberCura, gastarDeterminacao, perderDeterminacao, dificuldadeControle: 14, semControle, recuperarControle, alternarAtivo, subirNivel, registrarCriado, sincronizarCriados, interpretarDuracao, mapa, posicaoNoMapa, marcasDoLocal, moverNoMapa, desenharRitual, definirAjuste, guardarFurtividade, descartarFurtividade, modificadoresRolagem, concluirRolagem, rouboDeVida, definirLocal, visivelNoLocal, marcarChao, resumoSessao, encerrarSessao, cenasParaNivel, definirCenario, descansos, descansar, usarItem, ajustarRecurso, definirAssimilacoes, aplicarNaFicha, descontarUsados, ativosDaFicha, textoTeste, chances, oraculo, testarCaos, rolarTabela, novoEstado, validar, registrar,
+  return { chave, resumoPersonagem, definirPersonagem, receberDano, receberCura, gastarDeterminacao, perderDeterminacao, dificuldadeControle: 14, semControle, recuperarControle, alternarAtivo, subirNivel, registrarCriado, sincronizarCriados, interpretarDuracao, mapa, posicaoNoMapa, marcasDoLocal, moverNoMapa, desenharRitual, definirAjuste, guardarFurtividade, descartarFurtividade, modificadoresRolagem, concluirRolagem, rouboDeVida, definirLocal, visivelNoLocal, marcarChao, resumoSessao, encerrarSessao, cenasParaNivel, marcosParaNivel, registrarMarco, descansoEntreSessoes, registrarMorte, maxDiasEntreSessoes, definirCenario, descansos, descansar, usarItem, ajustarRecurso, definirAssimilacoes, aplicarNaFicha, descontarUsados, ativosDaFicha, textoTeste, chances, oraculo, testarCaos, rolarTabela, novoEstado, validar, registrar,
     adicionarItem, removerItem, encerrarCena, proximaCena, paraMarkdown };
 })();
 

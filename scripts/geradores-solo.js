@@ -412,9 +412,10 @@ const geradoresSolo = (() => {
     }
     c.campo("comportamento", "Comportamento", c.rolar("comportamento-criaturas"));
     c.campo("onde", "Onde é encontrada", c.rolar("locais"));
-    const ficha = gerCriaturas.gerarCriatura({ semente: c.semente, nivel, tipo: opcoes.tipoCriatura, chefe: Boolean(opcoes.chefe), paranormal: paranormal ? undefined : false, ids: bestiario.map((b) => b.id).filter(Boolean), nomesUsados: bestiario.map((b) => b.nome) });
+    const ficha = gerCriaturas.gerarCriatura({ semente: c.semente, nivel, tipo: opcoes.tipoCriatura, chefe: Boolean(opcoes.chefe), catalogo: opcoes.catalogo, paranormal: paranormal ? undefined : false, ids: bestiario.map((b) => b.id).filter(Boolean), nomesUsados: bestiario.map((b) => b.nome) });
     c.campo("ficha", "Ficha completa", `${ficha.nome} · ${gerCriaturas.tipos[ficha.tipo].nome}, nível ${ficha.nivel}, PV ${ficha.vida}, armadura ${ficha.armadura}${ficha.fases ? `, ${ficha.fases.length} fases` : ""}. Fraqueza: ${ficha.fraqueza}.`);
-    return resultado("criatura", paranormal ? "Criatura paranormal" : "Criatura comum", c, { ficha });
+    if (ficha.recompensas) c.campo("recompensas", "Recompensas do chefe", recompensasDoChefe(ficha));
+    return resultado("criatura", paranormal ? "Criatura paranormal" : "Criatura comum", c, { ficha, itens: itensDasRecompensas(ficha, opcoes.catalogo) });
   }
 
   // --- NPC ---

@@ -4,6 +4,15 @@ Curriculum Link: https://alex3397.github.io/
 
 Os scripts e testes ficam em `scripts`, as folhas de estilo em `css` e os ícones em `favicons` (separados entre site e RPG). Execute os testes com `node --test scripts/*.test.js`.
 
+## Modo solo
+
+O modo solo (`rpg/solo.html`) permite jogar sem mestre: oráculo sim/não, Fator de Caos, diário, combate em grade hexagonal, mundo vivo (NPCs, facções, MONISTA-1, sonhos), geradores (NPCs, criaturas, calabouços), calabouço com mapa e exportação em PNG, downtime por personagem com estoque e calendário, e fim de sessão com marcos e descanso. Use a ficha jogável do repositório; o estado fica no navegador e pode ser sincronizado com o GitHub.
+
+- Como jogar: [GUIA-SOLO.md](./GUIA-SOLO.md)
+- Aventuras de exemplo: [O posto de sinal](./rpg/solo/aventuras/posto-de-sinal.md) e [As ruínas do vale](./rpg/solo/aventuras/ruinas-do-vale.md)
+- Geradores em papel: [GERADORES-PAPEL.md](./rpg/solo/GERADORES-PAPEL.md)
+- Plano e pendências: [ROADMAP-SOLO.md](./ROADMAP-SOLO.md)
+
 ## Fichas de RPG
 
 Use **Tela cheia** no menu e na ficha editável para ampliar a visualização. Na ficha jogável, o botão aparece em telas pequenas ou de toque. Ele fica oculto enquanto a tela cheia está ativa; para sair, use o controle do navegador ou do dispositivo.

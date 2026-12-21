@@ -153,8 +153,19 @@ const interfaceMundoSolo = (() => {
         aviso("Mundo importado.");
       } catch (erro) { aviso(erro.message); }
     });
+    // A morte do personagem fica no histórico do mundo e muda o que os NPCs conhecidos querem.
+    function registrarMorte(info) {
+      if (!mundo) return;
+      try {
+        const r = mundoSolo.registrarMorteDoJogador(mundo, info);
+        mundo = r.mundo;
+        guardar();
+        desenhar();
+        registrar(mundoSolo.paraDiario(r.eventos));
+      } catch (erro) { aviso(`Não foi possível registrar a morte no mundo: ${erro.message}`); }
+    }
     desenhar();
-    return { passarHoras, sonhar, agirFaccao, rumor, rituaisLiberados: () => mundoSolo.rituaisLiberados(mundo), obterMundo: () => mundo };
+    return { passarHoras, registrarMorte, sonhar, agirFaccao, rumor, rituaisLiberados: () => mundoSolo.rituaisLiberados(mundo), obterMundo: () => mundo };
   }
 
   return { ligar };

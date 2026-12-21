@@ -57,8 +57,8 @@ Geradores combinam tabelas para criar conteúdo pronto; cada um deve ter versão
 - [x] Gerador de campanha: premissa, ameaça central e três atos.
 - [x] Opções: semente numérica, travar partes do resultado, salvar no diário e exportar em Markdown.
 - [x] Novas tabelas de apoio d12 com ambientação da Lore: ruínas, mundo dos sonhos, localidades, facções, missões, viagem, campanha, criaturas extras (e salas, armadilhas, enigmas, chefes e inimigos reescritas).
-- [ ] Versão em papel de cada gerador no guia (rolar as colunas das tabelas d12).
-- [ ] Mapa do calabouço: marcar salas visitadas e exportar a imagem.
+- [x] Versão em papel de cada gerador (`rpg/solo/GERADORES-PAPEL.md`, gerada das tabelas por `scripts/gerar-papel-geradores.js`, com teste de atualização).
+- [x] Mapa do calabouço: salas visitadas marcadas (contador "N visitadas", `calaboucoSolo.mapaVisitado`) e botão "Exportar mapa (PNG)" (`interfaceCalaboucoSolo.desenharMapa`).
 
 ## Fase 3.6 – Integração total com os sistemas da ficha e do repositório
 Objetivo: o modo solo deve usar a lógica que já existe nos scripts da ficha e nas demais páginas, sem reimplementar regras. Fontes de verdade das regras: `rpg/regras/` (criação de ficha, cálculos da ficha, dano/combate/testes, progressão de nível e de classe/subclasse). Regra de implementação: onde a lógica hoje está presa ao DOM da ficha (`rolagem-dados.js`, `assimilacoes-ficha.js`, `habilidades-ficha.js`, `interface-inventario.js`), extrair a parte pura para um módulo comum, usado pela ficha e pelo solo, com testes; nunca copiar a regra.
@@ -69,13 +69,13 @@ Estado hoje (levantado nos scripts): o solo já usa `armazenamento-fichas`, `pro
 
 ### A. Inventário e controle
 - [~] Inventário de integração em `rpg/solo/INTEGRACAO.md` (criado; atualizar a cada passo): cada funcionalidade da ficha e das páginas, o script/arquivo responsável, o estado no solo (feito, parcial, falta, não se aplica com motivo) e o teste que a cobre. A fase só termina com tudo "feito" ou "não se aplica" justificado.
-- [ ] Teste de cobertura: lista as funções exportadas dos módulos puros (`module.exports`) e falha se alguma não estiver no inventário ou não for usada pelo solo.
+- [x] (`integracao-cobertura.test.js`) Teste de cobertura: lista as funções exportadas dos módulos puros (`module.exports`) e falha se alguma não estiver no inventário ou não for usada pelo solo.
 - [ ] Regra de manutenção: toda funcionalidade nova da ficha ou do repositório entra no inventário antes de ser dada como pronta.
 
 ### B. Personagem
-- [ ] Criação: abrir o assistente de criação (`assistente-ficha.js` e `assistente-ficha-dados.js`: início, identidade, atributos, perícias, habilidades, armas e rituais, revisão, sorteios) a partir do solo e voltar direto para jogar; ou criar/importar na `menu-ficha.html` (`menu-ficha.js`).
+- [x] Criação (feito: botão "Criar personagem (assistente)" abre `ficha-rpg-editavel.html?solo=1` com o assistente aberto; ao voltar, a ficha nova vira o personagem do solo): abrir o assistente de criação (`assistente-ficha.js` e `assistente-ficha-dados.js`: início, identidade, atributos, perícias, habilidades, armas e rituais, revisão, sorteios) a partir do solo e voltar direto para jogar; ou criar/importar na `menu-ficha.html` (`menu-ficha.js`).
 - [ ] Identidade visual da ficha: retrato, fundo, metadados, moldura de símbolos e popups de símbolos (`retrato-ficha.js`, `fundo-ficha.js`, `metadados-ficha.js`, `moldura-simbolos.js`, `simbolos-popups.js`) no cartão do personagem do solo.
-- [ ] Armazenamento e sincronização: fichas locais, backups, geração, importar/exportar, importar do repositório e sincronizar com o GitHub (`armazenamento-fichas.js`, `repositorio-fichas.js`, `importacao-github.js`, `sincronizacao-fichas.js`, `marcador-github.js`, `interface-sincronizacao.js`); alterações feitas no solo precisam passar pelo mesmo caminho de salvar/conflito da ficha.
+- [x] Armazenamento e sincronização (feito: botões Conectar/Sincronizar do `criarInterfaceSincronizacao` no painel Personagem, com o mesmo diálogo de conflito da ficha e a validação `validacao-ficha-solo.js`; "Gravar ficha agora" força a gravação): fichas locais, backups, geração, importar/exportar, importar do repositório e sincronizar com o GitHub (`armazenamento-fichas.js`, `repositorio-fichas.js`, `importacao-github.js`, `sincronizacao-fichas.js`, `marcador-github.js`, `interface-sincronizacao.js`); alterações feitas no solo precisam passar pelo mesmo caminho de salvar/conflito da ficha.
 - [ ] NPCs e modo mestre da ficha: NPCs de `rpg/npcs/` com valores ocultos/revelados (`ficha-npc-valores-ocultos`), usados como aliados e rivais no solo.
 - [ ] Ficha jogável: atributos, perícias, passo dos dados, PV, PD (sanidade/determinação), defesa, deslocamento, aura e estados de vida e sanidade (`progressao-ficha.js`: `estadoRecurso`, `estadoSanidade`, `intensidadeAura`, `calcularRecursos`, `aplicarEfeitoRecurso`), com as mesmas fórmulas e mensagens.
 - [ ] Progressão: subir/diminuir nível, redistribuir pontos, backups de progressão e visualização por classe e subclasse (`progressao-ficha.js`, `progressao-classes.js`, `visualizacao-progressao.js`, `rpg/progressao/`); o solo oferece subir de nível por marcos da campanha.
@@ -91,7 +91,7 @@ Estado hoje (levantado nos scripts): o solo já usa `armazenamento-fichas`, `pro
 - [ ] Mesmas regras de rolagem da ficha em toda ação do solo: quantidade e passo de dados por perícia, vantagem/desvantagem (`ajuste-dados.js`, limite de remoção), críticos que dobram dano (`calcularRolagem`, `identificarCriticos`, `calcularDano`), dano e cura de vida e de sanidade, dano de longo prazo, resistência/dificuldade e efeito de habilidade (`calcularEfeitoHabilidade`). Parcial: vantagem/desvantagem ("Dados extras") e Furtividade já vêm de `rolagem-pura.js`, usado também pela ficha; falta extrair o restante de `rolagem-dados.js`.
 - [x] Dados guardados e Furtividade guardada (`furtividade-guardados.js`, limite de 6): guardar, gastar e somar o bônus furtivo nos ataques. Feito: painel "Dados extras e Furtividade" no solo, guardada na ficha e gasta nos ataques (inclusive no combate).
 - [x] Dado 3D e animação (`dado-3d.js`, `dado.js`, `rolagem-dados.js`, `criatura-rolagem.js`) em todo teste, com opção de desligar para jogar rápido; resultado e detalhes vão para o diário. Feito: caixa "Animar dados 3D" no solo.
-- [ ] Extrair de `rolagem-dados.js` (1.216 linhas, preso ao DOM) um módulo puro de rolagem usado pela ficha, pelo solo, pela cena de combate e pela criatura.
+- [x] Extraído de `rolagem-dados.js` para `rolagem-pura.js` (`rolarGrupos`, `rotuloAjuste`, `totalTeste`, `textoTotalTeste`, com `aleatorio` injetável e testes) usado por ficha, criatura e `simulacao-combate.js`; falta separar a coleta de bônus (habilidades, armadura, assimilações) de `jogar`. Original: um módulo puro de rolagem usado pela ficha, pelo solo, pela cena de combate e pela criatura.
 
 ### E. Habilidades, rituais e equipamentos
 - [ ] Habilidades: listar por classe e nível, custo (`custoBase`, `cobrarDeterminacao`), ativas e persistentes (`estaAtiva`, `listarAtivas`, `custoPersistente`), bônus de armadura (`bonusArmaduraAtivas`), detalhes e efeito por nível (`habilidades-ficha.js`, `progressao-classes.js`).
@@ -113,13 +113,13 @@ Estado hoje (levantado nos scripts): o solo já usa `armazenamento-fichas`, `pro
 
 ### G. Mundo, regras e plataforma
 - [ ] Localizações: `localizacoes.html`/`localizacoes.js` para escolher o cenário da cena; locais, ruínas e localidades gerados podem ser salvos e reutilizados.
-- [ ] Regras e ajuda: abrir `rpg/regras/*.md` e as descrições de perícias e atributos (`ajuda-caracteristicas.js`) dentro do solo ao tocar num termo, sem duplicar texto.
+- [x] (feito: descrição da perícia no teste e painel Regras que lê `rpg/regras/*.md`) Regras e ajuda: abrir `rpg/regras/*.md` e as descrições de perícias e atributos (`ajuda-caracteristicas.js`) dentro do solo ao tocar num termo, sem duplicar texto.
 - [ ] Plataforma: `offline.js`, `tela-cheia.js`, `voltar.js` e o service worker cobrindo todos os arquivos que o solo passar a usar (scripts, JSON, imagens e progressões).
 - [ ] Acessibilidade e celular: as interfaces reaproveitadas da ficha (assimilação, inventário, combate) funcionam por toque e teclado na tela do solo.
 
 ### I. Campos e dados da ficha de personagem (`rpg/personagens/`, `rpg/npcs/`, `ficha-rpg-jogavel.html`)
 Levantamento do formato real das fichas (`schemaVersion` 1) e do que o solo ainda não lê ou grava (conferido em `solo.js`, `equipamento-solo.js`, `interface-solo.js` e `simulacao-combate.js`). O solo deve ler, usar e gravar todos os campos abaixo, sem perder nenhum ao salvar a ficha.
-- [ ] Preservar a ficha inteira: ao salvar, o solo só altera o que mudou e mantém todo o restante (`schemaVersion`, `tipoFicha` de NPC, `origemRepositorio`, `retrato`, `fundo`, `dataLados`); teste que carrega todas as fichas de `rpg/personagens/` e `rpg/npcs/`, passa por uma sessão do solo e confirma que nenhum campo desconhecido foi perdido.
+- [x] (`solo-preservacao.test.js` passa todas as fichas reais por uma sessão do solo) Preservar a ficha inteira: ao salvar, o solo só altera o que mudou e mantém todo o restante (`schemaVersion`, `tipoFicha` de NPC, `origemRepositorio`, `retrato`, `fundo`, `dataLados`); teste que carrega todas as fichas de `rpg/personagens/` e `rpg/npcs/`, passa por uma sessão do solo e confirma que nenhum campo desconhecido foi perdido.
 - [ ] `identificacao` (nome, nível, classe, subclasse), `atributos` (físico, mente, emoção) e `pericias` (as 20): usados em todos os testes, com `dataLados` (passo efetivo dos dados, já com penalidades) como fonte única do dado rolado, e com `recursos` (`vida-atual`, `vida-maxima`, `determinacao-atual`, `determinacao-maxima`, `defesa`).
 - [ ] Defesa: `recursos.defesa`, `equipamentos.defesaSemArmadura`, `armaduraEquipada` e `armadurasEquipadas` (cabeça, tronco, pernas), calculadas pela regra "Defesa e armadura" de `rpg/regras/cálculos da ficha.md`; redução de dano (`reducaoDano`) por peça e do rig com `armaduraEmbutida`.
 - [x] Armas: `pericia` (Luta, Pontaria, Bruxaria) que define o teste, `alcance`, `dano` (`dados` como "1d10 + 1d10", `tipo`, `bonus`), `propriedades` (Versátil, Canalizadora, Precisa, Rápida etc., hoje não usadas pelo solo), `porcentagemRouboVida` (cura parte do dano causado), `peso`, `largura` e `altura`. Feito: `Vampírica` + `porcentagemRouboVida` curam o portador no combate solo (`solo.rouboDeVida`) e as propriedades aparecem na descrição da ação. Regras definidas em `GUIA-SOLO.md` §12 (`propriedades-equipamento.js`): teste, dano, iniciativa, alcance, perfuração de armadura e não letal já valem no solo e na cena; Área, Recarga e Sokar ficam para a narração.
@@ -146,7 +146,7 @@ Levantamento do formato real das fichas (`schemaVersion` 1) e do que o solo aind
 
 ### H. Testes de integração
 - [ ] Cenário completo: criação → ficha jogável → ação e ritual → combate com criatura do bestiário → crítico → loot do catálogo no chão → equipar → PD cai a 5% → teste de Assimilação e carta → descanso, confirmando que ficha, diário, inventário e PD continuam coerentes.
-- [ ] Teste de paridade: a mesma rolagem (mesma semente) na ficha e no solo dá o mesmo resultado, para atributos, perícias, ataques, rituais, habilidades e armaduras.
+- [x] (`paridade-rolagem.test.js`, com todas as fichas reais) Teste de paridade: a mesma rolagem (mesma semente) na ficha e no solo dá o mesmo resultado, para atributos, perícias, ataques, rituais, habilidades e armaduras.
 
 ## Fase 3.7 – Pergaminhos de ritual (modo solo e ficha)
 Vale para o modo solo e para fora dele (ficha jogável, catálogo do mestre e chão). Reaproveitar `inventario-ficha.js`, `chao-ficha.js`, `interface-inventario.js` e `equipamentos-ficha.js`.
@@ -246,3 +246,11 @@ Ver `Lore/README.md`.
 - [x] Downtime unificado: o painel antigo dia a dia saiu; cada dia que passa faz teste de caos (oportunidade vira missão, ataque abre combate).
 - [x] Downtime ligado ao mundo vivo: recrutar NPCs do mundo (somem se morrem), colher rumores reais, sonhar, apoiar/sabotar facções e rituais bloqueados antes do MONISTA-1.
 - [ ] Mover o painel de downtime na tela única de jogo.
+
+## Consequências, calendário e playtest
+
+- [x] Morte do jogador e descanso entre sessões (`solo.registrarMorte`, `descansoEntreSessoes`); NPCs reagem a mortes (luto); sonhos mudam com o mundo (profundidade, intervenções, morte).
+- [x] Chefes com recompensas do catálogo; marcos (calabouço, chefe) e nível por marcos no fim da sessão.
+- [x] Calendário de downtime (`calendario-downtime.js`).
+- [x] Testes de cenário completo e playtest automático (`playtest-solo.test.js`).
+- [x] Aventuras de exemplo (`rpg/solo/aventuras/`) e seção no README.

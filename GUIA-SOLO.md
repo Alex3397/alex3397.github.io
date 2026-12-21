@@ -187,3 +187,10 @@ Painel "Downtime" em `solo.html`, por personagem, com estoque de recursos separa
 Ações livres podem ser criadas na hora e salvas no catálogo. Projetos longos têm etapas, pausa e retomada; NPCs podem executar tarefas em paralelo ou ajudar. Toda rolagem usa atributo + perícia da ficha. Quando a tela única de jogo for criada, o painel será movido de lugar.
 
 Integração com o mundo: cada dia que fecha no downtime faz um teste de caos (oportunidade vira missão no quadro; ataque ao personagem ou ao local abre combate) e avança o relógio do mundo. Na aba NPCs dá para recrutar pessoas do mundo vivo (se morrerem lá, ficam ausentes). As ações "Colher rumores", "Dormir e sonhar" e "Apoiar/Sabotar facção" usam o mundo (a facção é a escolhida no painel do mundo). "Estudar e preparar um ritual" exige que o MONISTA-1 já tenha se criado (`exige.ritual` no JSON). Para salvar em outro ramo do GitHub, defina `downtime-ramo` no localStorage.
+
+## Personagem, fichas e calabouço (atualização)
+
+- **Criar personagem**: o botão do painel Personagem abre o assistente de criação; ao voltar, a ficha nova já é o personagem do solo.
+- **Sincronizar com o GitHub**: os botões do painel Personagem usam o mesmo caminho da ficha (token, diálogo de conflito, backups). Fichas do repositório viram cópia local ao gravar.
+- **Mapa do calabouço**: as salas visitadas ficam marcadas e o botão "Exportar mapa (PNG)" salva a imagem do que você já explorou.
+- **Geradores no papel**: `rpg/solo/GERADORES-PAPEL.md` traz a receita de cada gerador e todas as tabelas numeradas, para rolar com dados de verdade (gerado por `node scripts/gerar-papel-geradores.js`).

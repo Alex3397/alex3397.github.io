@@ -9,19 +9,19 @@ Cada funcionalidade da ficha e do repositório, o script responsável, o estado 
 | Gaveta de cartas (adicionar, remover, níveis) e arte | `assimilacoes-catalogo.js`, `assimilacoes-arte.js` | feito: botão "Assimilações"; cartas ficam em `personagem.assimilacoes` e vão ao diário | `solo.test.js` |
 | Cartas de Assimilação que mudam a Vida máxima | `assimilacoes-ficha.js` (`efeitos`) | feito: `solo.definirAssimilacoes` | `solo.test.js` |
 | Cartas que dão bônus de perícia e dados (`efeitos`, `condicionais`) nos testes do solo | `assimilacoes-ficha.js` | falta | |
-| Fichas locais e do repositório como personagem | `armazenamento-fichas.js`, `repositorio-fichas.js` | parcial: lê; a gravação está na seção J do roadmap | |
+| Fichas locais e do repositório como personagem | `armazenamento-fichas.js`, `repositorio-fichas.js` | feito: lê e grava (`gravarFicha`), sem perder campos | `solo-preservacao.test.js` |
 | Perícias, atributos, `dataLados`, penalidades de equipamento | `simulacao-combate.js`, `equipamento-solo.js`, `inventario-ficha.js` | feito | `solo.test.js`, `equipamento-solo.test.js` |
 | Armas, rituais, habilidades, custo em PD, persistentes | `equipamentos-ficha.js`, `habilidades-ficha.js`, `progressao-classes.js` | parcial: falta `resistencia`, `duracao`, `propriedades`, `porcentagemRouboVida` | `equipamento-solo.test.js` |
 | Armaduras, colete, mochila, bolsos, peso e volume | `inventario-ficha.js`, `equipamentos-ficha.js` | feito (leitura e uso); mover itens na grade falta | `inventario-ficha.test.js` |
 | Chão e saque | `chao-ficha.js` | falta | |
-| Críticos, vantagem/desvantagem, dados guardados, Furtividade guardada | `rolagem-dados.js`, `ajuste-dados.js`, `furtividade-guardados.js` | falta (exige módulo puro extraído de `rolagem-dados.js`) | |
+| Críticos, vantagem/desvantagem, dados guardados, Furtividade guardada | `rolagem-pura.js`, `rolagem-dados.js`, `ajuste-dados.js`, `furtividade-guardados.js` | feito: sorteio, rótulos e total do teste em `rolagem-pura.js` (ficha, criatura e solo); falta separar a coleta de bônus de `jogar` | `rolagem-pura.test.js`, `simulacao-combate.test.js` |
 | Bestiário completo e ficha de criatura | `bestiario.js`, `criatura-ficha.js` | parcial: os geradores usam nome e nível | `solo.test.js` |
 | Combate do solo (grade, turnos, fases de chefe) | `combate-solo.js`, `interface-combate-solo.js` | feito | `combate-solo.test.js` |
-| Cena de combate (ferramenta do mestre, fora do solo) | `cena-combate.js`, `interface-cena-combate.js` | feito | `cena-combate.test.js` |
-| Criação de ficha | `assistente-ficha.js`, `assistente-ficha-dados.js`, `menu-ficha.js` | falta | |
+| Cena de combate (ferramenta do mestre, fora do solo) | `cena-combate.js`, `interface-cena-combate.js` | não se aplica: ferramenta do mestre fora do solo | `cena-combate.test.js` |
+| Criação de ficha | `assistente-ficha.js`, `assistente-ficha-dados.js`, `menu-ficha.js` | feito (o assistente roda na página da ficha, por isso `assistente-ficha-dados.js` não está no solo.html; não se aplica carregá-lo): "Criar personagem (assistente)" abre o assistente e volta com a ficha nova escolhida | `solo-preservacao.test.js` |
 | Progressão (nível, redistribuição) | `progressao-ficha.js`, `visualizacao-progressao.js` | falta | |
 | Localizações e cenários | `localizacoes.js` | falta | |
-| Sincronização com o GitHub | `sincronizacao-fichas.js`, `importacao-github.js` | falta | |
+| Sincronização com o GitHub | `sincronizacao-fichas.js`, `interface-sincronizacao.js`, `marcador-github.js`, `validacao-ficha-solo.js` | feito: mesmos botões e diálogo de conflito da ficha no painel Personagem; `importacao-github.js` fica só no menu (não se aplica) | `solo-preservacao.test.js` |
 | Regras e ajuda | `ajuda-caracteristicas.js`, `rpg/regras/*.md` | falta | |
 | Offline e tela cheia | `offline.js`, `tela-cheia.js`, `service-worker.js` | feito (cache atualizado a cada arquivo novo) | `service-worker.test.js` |
 - Gravação na ficha (seção J, parcial): `solo.aplicarNaFicha` + `armazenamentoFichas.salvar`; fichas do repositório viram cópia local `remoto:`. Sem script novo.
@@ -32,3 +32,14 @@ Cada funcionalidade da ficha e do repositório, o script responsável, o estado 
 - Loot de calabouço e ruínas: `geradores-solo` sorteia itens do `loot-catalogo.json` (`recurso`) e o botão "Enviar loot ao chão" os publica.
 - Pergaminhos de ritual: `inventarioFicha` (`usarPergaminho`, `aprenderPergaminho`, `analisarPergaminho`, custos) e botões em `interface-inventario.js` (ficha jogável e solo); o catálogo do mestre publica rituais como pergaminhos. Usar custa o PD do ritual; aprender, 10×, reduzido pela rolagem de Mente + Inspecionar e salvo no pergaminho.
 - Sanidade: falha na análise de pergaminho (< 12) rola 1d12 por PD de custo do ritual (`sanidadeAnalise`); no solo, a 0 PD o painel "Sem sanidade" sorteia ações e testa Disciplina + Mente/Emoção para voltar com 1 PD (`solo.perderDeterminacao`, `semControle`, `recuperarControle`).
+| Calabouço jogável e mapa exportável | `calabouco-solo.js`, `interface-calabouco-solo.js` | feito | `solo.test.js` |
+| Catálogo do mestre (fora do solo: o solo não usa catálogo próprio) | `catalogo-mestre.js`, `gerar-loot-catalogo.js` | não se aplica: o solo só lê `loot-catalogo.json` | `solo.test.js` |
+| Downtime por personagem | `downtime-solo.js`, `downtime-sistema.js`, `downtime-dados.js` | feito | `downtime-sistema.test.js` |
+| Calendário de downtime | `calendario-downtime.js` | feito | `consequencias-solo.test.js` |
+| Fichas geradas (NPC, NHP, criatura) e classes (`gerador-classes.js` é ferramenta de linha de comando: não se aplica no navegador) | `ficha-gerada.js`, `gerador-criaturas.js`, `gerador-classes.js`, `geradores-solo.js`, `retrato-procedural.js` | feito | `solo.test.js` |
+| Mundo vivo | `mundo-solo.js` | feito | `solo.test.js` |
+| Itens em combate e propriedades de armas | `itens-combate.js`, `propriedades-equipamento.js` | feito | `solo.test.js` |
+| Retrato, fundo e popups de símbolos | `retrato-ficha.js`, `fundo-ficha.js`, `simbolos-popups.js` | parcial: usados só para validar e sincronizar; o cartão do personagem não os mostra | `solo-preservacao.test.js` |
+| Estado, diário e regras do solo | `solo.js` | feito | `solo.test.js`, `solo-preservacao.test.js` |
+| Versão em papel dos geradores | `gerar-papel-geradores.js` | não se aplica: ferramenta de linha de comando que gera `GERADORES-PAPEL.md` | `gerar-papel-geradores.test.js` |
+| Descrições de atributos e perícias; documentos de regras | `descricoes-caracteristicas.js`, `ajuda-caracteristicas.js`, `rpg/regras/*.md` | feito: texto da perícia escolhida e painel Regras que lê os `.md` (`ajuda-caracteristicas.js` é só da ficha: não se aplica) | `integracao-cobertura.test.js` |

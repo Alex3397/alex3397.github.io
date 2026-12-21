@@ -48,7 +48,16 @@
           <button id="descanso-longo" type="button" disabled>Descanso longo</button>
           <button id="descanso-completo" type="button" disabled>Descanso completo</button>
         </div>
-        <button id="fim-sessao" type="button">Encerrar sessão (resumo e nível)</button>
+        <div class="solo-linha">
+          <label for="dias-entre-sessoes">Dias de descanso entre sessões</label>
+          <input id="dias-entre-sessoes" type="number" min="1" max="30" value="1">
+          <button id="fim-sessao" type="button">Encerrar sessão (resumo, nível e descanso)</button>
+        </div>
+        <p>Sobe de nível com 5 cenas na sessão ou 2 marcos (calabouço concluído, chefe derrotado ou marco anotado). Cada dia entre sessões é um descanso completo e o mundo segue.</p>
+        <div class="solo-linha">
+          <button id="registrar-marco" type="button">Anotar como marco da campanha</button>
+          <button id="registrar-morte" type="button" disabled>Registrar morte do personagem</button>
+        </div>
         <p>O downtime jogável (ações, NPCs, missões e eventos diários) fica no painel "Downtime".</p>
         <p id="tempo-jogo" class="solo-resultado" aria-live="polite"></p>
       </section>
@@ -114,6 +123,12 @@
         <h2 id="t-personagem">Personagem</h2>
         <label for="ficha">Ficha</label>
         <select id="ficha"><option value="">Carregando fichas...</option></select>
+        <div class="solo-linha">
+          <button id="criar-personagem" type="button">Criar personagem (assistente)</button>
+          <button id="gravar-ficha-agora" type="button" disabled>Gravar ficha agora</button>
+        </div>
+        <div id="sincronizacao-ficha" class="solo-linha" aria-label="Sincronização da ficha com o GitHub"></div>
+        <p id="status-ficha" class="solo-resultado" role="status" aria-live="polite"></p>
         <p id="resumo-personagem"></p>
         <div id="recursos" class="solo-linha" hidden>
           <label for="vida">PV</label>
@@ -136,6 +151,7 @@
         <select id="atributo"><option value="fisico">Físico</option><option value="mente">Mente</option><option value="emocao">Emoção</option></select>
         <label for="pericia">Perícia</label>
         <select id="pericia" disabled></select>
+        <p id="ajuda-teste" class="solo-resultado" aria-live="polite"></p>
         <label for="dificuldade">Dificuldade (opcional)</label>
         <input id="dificuldade" type="number" min="0" max="99">
         <button id="testar" class="principal" type="button" disabled>Testar</button>
@@ -188,6 +204,7 @@
         <div class="solo-linha">
           <button id="calabouco-enfrentar" type="button" hidden>Enfrentar sala</button>
           <button id="calabouco-resolver" type="button">Concluir sala</button>
+          <button id="calabouco-exportar" type="button">Exportar mapa (PNG)</button>
           <button id="calabouco-sair" type="button">Sair do calabouço</button>
         </div>
       </section>
@@ -359,6 +376,13 @@
         </div>
       </section>
 
+      <section class="solo-painel solo-largo" aria-labelledby="t-regras">
+        <h2 id="t-regras">Regras</h2>
+        <label for="regra">Documento de regras</label>
+        <select id="regra"></select>
+        <details id="regra-detalhes"><summary>Ler</summary><pre id="regra-texto" class="solo-resultado" style="white-space: pre-wrap"></pre></details>
+      </section>
+
       <section class="solo-painel solo-largo" aria-labelledby="t-rastreadores">
         <h2 id="t-rastreadores">Rastreadores</h2>
         <div class="solo-rastreadores" id="rastreadores"></div>
@@ -374,36 +398,44 @@
   <script src="../scripts/inventario-ficha.js?v=23"></script>
   <script src="../scripts/interface-inventario.js?v=33"></script>
   <script src="../scripts/progressao-classes.js?v=21"></script>
-  <script src="../scripts/rolagem-pura.js?v=1"></script>
+  <script src="../scripts/rolagem-pura.js?v=2"></script>
   <script src="../scripts/propriedades-equipamento.js?v=4"></script>
   <script src="../scripts/simulacao-combate.js?v=15"></script>
   <script src="../scripts/assimilacoes-catalogo.js?v=9"></script>
   <script src="../scripts/assimilacoes-arte.js?v=6"></script>
   <script src="../scripts/assimilacoes-ficha.js?v=18"></script>
+  <script src="../scripts/marcador-github.js?v=4"></script>
+  <script src="../scripts/repositorio-fichas.js?v=12"></script>
+  <script src="../scripts/retrato-ficha.js?v=8"></script>
+  <script src="../scripts/fundo-ficha.js?v=6"></script>
   <script src="../scripts/sincronizacao-fichas.js?v=33"></script>
+  <script src="../scripts/interface-sincronizacao.js?v=11"></script>
+  <script src="../scripts/validacao-ficha-solo.js?v=1"></script>
   <script src="../scripts/chao-ficha.js?v=11"></script>
   <script src="../scripts/dado-3d.js?v=20"></script>
   <script src="../scripts/localizacoes.js?v=6"></script>
   <script src="../scripts/furtividade-guardados.js?v=7"></script>
   <script src="../scripts/retrato-procedural.js?v=3"></script>
   <script src="../scripts/ficha-gerada.js?v=2"></script>
-  <script src="../scripts/solo.js?v=22"></script>
+  <script src="../scripts/descricoes-caracteristicas.js?v=1"></script>
+  <script src="../scripts/solo.js?v=23"></script>
   <script src="../scripts/downtime-solo.js?v=2"></script>
   <script src="../scripts/downtime-sistema.js?v=3"></script>
   <script src="../scripts/downtime-dados.js?v=2"></script>
-  <script src="../scripts/interface-downtime.js?v=4"></script>
+  <script src="../scripts/calendario-downtime.js?v=1"></script>
+  <script src="../scripts/interface-downtime.js?v=5"></script>
   <script src="../scripts/combate-solo.js?v=16"></script>
   <script src="../scripts/bestiario.js?v=20"></script>
-  <script src="../scripts/gerador-criaturas.js?v=2"></script>
-  <script src="../scripts/geradores-solo.js?v=17"></script>
+  <script src="../scripts/gerador-criaturas.js?v=3"></script>
+  <script src="../scripts/geradores-solo.js?v=18"></script>
   <script src="../scripts/equipamento-solo.js?v=7"></script>
   <script src="../scripts/itens-combate.js?v=2"></script>
-  <script src="../scripts/interface-combate-solo.js?v=21"></script>
+  <script src="../scripts/interface-combate-solo.js?v=22"></script>
   <script src="../scripts/interface-mapa-solo.js?v=2"></script>
-  <script src="../scripts/calabouco-solo.js?v=1"></script>
-  <script src="../scripts/interface-calabouco-solo.js?v=1"></script>
-  <script src="../scripts/mundo-solo.js?v=8"></script>
-  <script src="../scripts/interface-mundo-solo.js?v=8"></script>
-  <script src="../scripts/interface-solo.js?v=50"></script>
+  <script src="../scripts/calabouco-solo.js?v=3"></script>
+  <script src="../scripts/interface-calabouco-solo.js?v=3"></script>
+  <script src="../scripts/mundo-solo.js?v=9"></script>
+  <script src="../scripts/interface-mundo-solo.js?v=9"></script>
+  <script src="../scripts/interface-solo.js?v=54"></script>
 </body>
 </html>

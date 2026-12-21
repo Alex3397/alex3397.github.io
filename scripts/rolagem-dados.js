@@ -485,12 +485,6 @@
     dialogoAssimilacoes.showModal();
   }
 
-  function rotuloAjuste(indice, quantidadeBase, quantidade) {
-    if (quantidade > quantidadeBase && indice > quantidadeBase) return ", dado extra de vantagem";
-    if (quantidade < quantidadeBase && indice === 1) return `, desvantagem: ${quantidadeBase - quantidade} dado(s) a menos`;
-    return "";
-  }
-
   function jogar(botoes, habilidades = [], ativas = null, aoJogar = () => {}) {
     if (ativas === null && !botoes.some(valorNpcOculto) && !habilidades.some(habilidadeNpcOculta)) {
       const candidatas = assimilacoesFicha.condicionais(assimilacoes.coletar(), botoes.map((botao) => normalizarNome(botao.dataset.nome)));
@@ -570,12 +564,12 @@
     const nivelRolagem = Number(nivelPersonagem.value);
 
     const basesDados = dados.map((dado) => Math.max(1, progressaoFicha.quantidadeDados(dado.lados) + dado.dadosAssimilacao));
-    const quantidadesDados = window.ajusteDados.quantidades(dados.map((dado, grupo) => ({ lados: dado.lados, base: basesDados[grupo] })));
+    const sorteados = rolagemPura.rolarGrupos(dados.map((dado, grupo) => ({ lados: dado.lados, base: basesDados[grupo] })), window.ajusteDados.valor());
     dados.forEach((dado, grupo) => {
       const quantidadeBase = basesDados[grupo];
-      const quantidade = quantidadesDados[grupo];
-      for (let indice = 1; indice <= quantidade; indice += 1) {
-        const valor = Math.floor(Math.random() * dado.lados) + 1;
+      const { quantidade, valores } = sorteados[grupo];
+      valores.forEach((valor, posicao) => {
+        const indice = posicao + 1;
         const item = document.createElement("li");
         const canvas = document.createElement("canvas");
         canvas.width = 120;
@@ -583,12 +577,12 @@
         canvas.setAttribute("aria-hidden", "true");
         const texto = document.createElement("span");
         const descricao = dado.lados === 2 && quantidade === 1 ? "moeda" : `${quantidade}d${dado.lados}, dado ${indice}/${quantidade}`;
-        texto.textContent = `${dado.nome} (${descricao}${dado.dadosAssimilacao ? `, ${dado.dadosAssimilacao > 0 ? "+" : ""}${dado.dadosAssimilacao} dado(s) de Assimilações` : ""}${rotuloAjuste(indice, quantidadeBase, quantidade)}): ${valor}`;
+        texto.textContent = `${dado.nome} (${descricao}${dado.dadosAssimilacao ? `, ${dado.dadosAssimilacao > 0 ? "+" : ""}${dado.dadosAssimilacao} dado(s) de Assimilações` : ""}${rolagemPura.rotuloAjuste(indice, quantidadeBase, quantidade)}): ${valor}`;
         item.append(canvas, texto);
         if (dado.nome === "Furtividade") tornarGuardavel(item, dado.lados, valor);
         lista.append(item);
         cenas.push({ canvas, lados: dado.lados, valor, grupo });
-      }
+      });
     });
 
     const grupos = dados.map((dado, indice) => cenas.filter((cena) => cena.grupo === indice));
@@ -635,11 +629,9 @@
       const maiorPasso = Math.max(...dados.map((dado) => dado.lados));
       atualizarTeste = (bonusRitual = []) => {
         const todosBonus = [...parcelasBonus, ...bonusRitual];
-        const bonusTotal = todosBonus.reduce((soma, parcela) => soma + parcela.valor, 0);
-        resultadoTeste = calculo.total + bonusTotal * (critico ? 2 : 1) + bonusFurtivo;
-        const parcelas = [`${calculo.soma} (dados)`, `${calculo.bonus} (passo d${maiorPasso})`,
-          ...todosBonus.map((parcela) => `${parcela.valor} (${parcela.nome})`)];
-        total.operacao.textContent = `${critico ? `(${parcelas.join(" + ")}) × 2 (crítico)` : parcelas.join(" + ")}${textoFurtivo} =`;
+        const r = rolagemPura.totalTeste({ calculo, maiorPasso, parcelas: todosBonus, critico, bonusFurtivo, textoFurtivo });
+        resultadoTeste = r.total;
+        total.operacao.textContent = r.texto;
         total.valor.textContent = resultadoTeste;
         atualizadoresPoderes.forEach((atualizar) => atualizar());
       };
