@@ -44,6 +44,7 @@ Cada funcionalidade da ficha e do repositório, o script responsável, o estado 
 | Mundo vivo | `mundo-solo.js` | feito | `solo.test.js` |
 | Itens em combate e propriedades de armas | `itens-combate.js`, `propriedades-equipamento.js` | feito | `solo.test.js` |
 | Habilidades persistentes em combate (ativar, manter a cada turno) | `persistentes-combate.js` | feito | `persistentes-combate.test.js`, `interface-cena-combate.test.js` |
+| Editor da IA por criatura (ações liberadas e melhor distância do alvo) | `editor-ia.js` | feito | `combate-solo.test.js`, `interface-cena-combate.test.js` |
 | Retrato, fundo e popups de símbolos | `retrato-ficha.js`, `fundo-ficha.js`, `simbolos-popups.js` | parcial: usados só para validar e sincronizar; o cartão do personagem não os mostra | `solo-preservacao.test.js` |
 | Estado, diário e regras do solo | `solo.js` | feito | `solo.test.js`, `solo-preservacao.test.js` |
 | Versão em papel dos geradores | `gerar-papel-geradores.js` | não se aplica: ferramenta de linha de comando que gera `GERADORES-PAPEL.md` | `gerar-papel-geradores.test.js` |

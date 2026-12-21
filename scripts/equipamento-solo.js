@@ -6,9 +6,15 @@ const equipamentoSolo = (() => {
   const inteiro = (valor) => Math.max(0, Math.trunc(Number(valor)) || 0);
   const nomesSlots = { cabeca: "Cabeça", tronco: "Tronco", pernas: "Pernas" };
 
+  // A ficha guarda o custo da habilidade no próprio item ("12 pd"); os detalhes só têm o custo cadastrado.
+  function custoBase(custoItem, custoDetalhes) {
+    const achado = /^\s*(\d+)/.exec(String(custoItem ?? ""));
+    return achado ? Number(achado[1]) : custoDetalhes;
+  }
+
   function poderes(dados) {
     return [...(dados.equipamentos?.rituais || []).map((detalhes) => ({ nome: detalhes.nome, detalhes })),
-      ...(dados.habilidades || []).filter((h) => h.detalhes).map((h) => ({ nome: h.nome || h.detalhes.nome, detalhes: h.detalhes }))]
+      ...(dados.habilidades || []).filter((h) => h.detalhes).map((h) => ({ nome: h.nome || h.detalhes.nome, detalhes: h.detalhes, custo: h.custo }))]
       .filter((p) => p.nome);
   }
 
@@ -21,9 +27,10 @@ const equipamentoSolo = (() => {
       .map((p) => {
         let detalhes = p.detalhes;
         try {
-          detalhes = dependencias.classes?.habilidade(p.nome, id.classe || "", id.subclasse || "", nivel, { ...p.detalhes }) || detalhes;
+          detalhes = dependencias.classes?.habilidade(p.nome, id.classe || "", id.subclasse || "", nivel, { ...p.detalhes, custo: custoBase(p.custo, p.detalhes.custo) }) || detalhes;
         } catch { /* mantém os valores cadastrados */ }
-        return { nome: p.nome, custo: /^\d+$/.test(String(detalhes.custo ?? "").trim()) ? Number(detalhes.custo) : 0, bonusArmadura: inteiro(detalhes.bonusArmadura),
+        const config = dependencias.equipamentos.dadosRolagem(detalhes, "Ritual");
+        return { nome: p.nome, dano: detalhes.isDano && config.temDano ? config.dano : "", custo: /^\d+$/.test(String(detalhes.custo ?? "").trim()) ? Number(detalhes.custo) : 0, bonusArmadura: inteiro(detalhes.bonusArmadura),
           bonusPericia: detalhes.bonusPericia?.nome ? { nome: String(detalhes.bonusPericia.nome), bonus: Math.trunc(Number(detalhes.bonusPericia.bonus)) || 0 } : null,
           bonusAtributo: detalhes.bonusAtributo?.nome ? { nome: String(detalhes.bonusAtributo.nome), bonus: Math.trunc(Number(detalhes.bonusAtributo.bonus)) || 0 } : null,
           bonusDano: detalhes.isDano ? inteiro(detalhes.bonusDano) : 0, bonusCura: detalhes.isCura ? inteiro(detalhes.bonusCura) : 0, duracao: typeof detalhes.duracao === "string" ? detalhes.duracao : "", resistencia: detalhes.resistencia?.dificuldade > 0 ? detalhes.resistencia : null };
@@ -35,11 +42,11 @@ const equipamentoSolo = (() => {
 
   // Bônus das habilidades persistentes ativas que valem para a ação: testes de perícia e atributo, dano nos ataques e cura nas curas.
   function bonusAtivos(dados, ativos, acao) {
-    const total = { bonusTestePericia: 0, bonusTesteAtributo: 0, bonusDano: 0, bonusCura: 0 };
+    const total = { bonusTestePericia: 0, bonusTesteAtributo: 0, bonusDano: 0, bonusCura: 0, poderesDano: [] };
     for (const p of persistentes(dados).filter((x) => (ativos || []).includes(x.nome) && x.nome !== acao.nome)) {
       if (combina(p.bonusPericia, acao.pericia)) total.bonusTestePericia += p.bonusPericia.bonus;
       if (combina(p.bonusAtributo, acao.atributo)) total.bonusTesteAtributo += p.bonusAtributo.bonus;
-      if (acao.ataque || acao.dano) total.bonusDano += p.bonusDano;
+      if ((acao.ataque || acao.dano) && (p.dano || p.bonusDano)) total.poderesDano.push({ nome: p.nome, dano: p.dano, bonusDano: p.bonusDano });
       if (acao.cura || acao.bonusCura) total.bonusCura += p.bonusCura;
     }
     return total;
@@ -123,6 +130,13 @@ const equipamentoSolo = (() => {
     return lista.map((acao) => ({ ...acao, grupo: grupo(acao) }));
   }
 
+  // A arma principal é a primeira da lista de armas equipadas; sem arma, o golpe desarmado. O contra-ataque rola o dano dela.
+  function armaPrincipal(lista) {
+    return lista.find((acao) => acao.tipo === "Arma") || lista.find((acao) => acao.id === "ataque:desarmado") || null;
+  }
+
+  const danoCausado = (resolucao) => (resolucao.efeitos || []).filter((e) => e.tipo === "dano").reduce((soma, e) => soma + e.valor, 0);
+
   // Peso, volume e armadura pesada reduzem os dados; armadura leve soma bônus fixo, como na ficha jogável.
   function carga(dados) {
     try {
@@ -137,7 +151,7 @@ const equipamentoSolo = (() => {
   function ajustar(fonte, acaoOriginal) {
     const extra = fonte.tipo !== "Criatura" && fonte.dados && fonte.ativos?.length ? bonusAtivos(fonte.dados, fonte.ativos, acaoOriginal) : null;
     const acao = extra ? { ...acaoOriginal, bonusTestePericia: (Number(acaoOriginal.bonusTestePericia) || 0) + extra.bonusTestePericia,
-      bonusTesteAtributo: (Number(acaoOriginal.bonusTesteAtributo) || 0) + extra.bonusTesteAtributo, bonusDano: (Number(acaoOriginal.bonusDano) || 0) + extra.bonusDano,
+      bonusTesteAtributo: (Number(acaoOriginal.bonusTesteAtributo) || 0) + extra.bonusTesteAtributo, ...(extra.poderesDano.length ? { poderesDano: extra.poderesDano } : {}),
       bonusCura: (Number(acaoOriginal.bonusCura) || 0) + extra.bonusCura } : acaoOriginal;
     if (fonte.tipo === "Criatura" || !fonte.dados?.inventario) return { fonte, acao };
     const { inventario } = dependencias;
@@ -164,7 +178,7 @@ const equipamentoSolo = (() => {
     return dependencias.simulacao.resolver(ajustado.fonte, ajustado.acao, aleatorio);
   }
 
-  return { efeitosArmadura, caracteristicasEquipadas, bonusIniciativa, armadura, carga, ajustar, resolver, containers, persistentes, bonusAtivos, acoes, custoPD };
+  return { efeitosArmadura, caracteristicasEquipadas, bonusIniciativa, armadura, carga, ajustar, resolver, containers, persistentes, bonusAtivos, acoes, custoPD, armaPrincipal, danoCausado };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = equipamentoSolo;

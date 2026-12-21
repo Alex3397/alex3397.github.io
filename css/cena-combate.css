@@ -138,3 +138,30 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 .combate-reacao-caixa button { min-height: 44px; }
 .comandos label.marca { display: flex; align-items: center; gap: 8px; }
 .comandos label.marca input { width: auto; }
+
+.filtros { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.filtros button[aria-pressed="true"] { background: #dbc07d; color: #21180c; font-weight: bold; }
+#contagem-fontes { margin: 10px 0 6px; font-size: .85rem; }
+.lista-fontes { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; max-height: 360px; margin: 0; padding: 4px; overflow-y: auto; list-style: none; border: 1px solid #473f2c; border-radius: 6px; background: #0a0d1d; }
+.fonte-card { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 4px 10px; align-items: center; padding: 8px; border: 1px solid #4a4f7a; border-radius: 8px; background: #151833; cursor: pointer; }
+.fonte-card:hover { border-color: #b9a56b; }
+.fonte-card[aria-selected="true"] { border-color: #f4d781; box-shadow: 0 0 0 2px #f4d78155; background: #232650; }
+.fonte-retrato { display: grid; width: 44px; height: 44px; border-radius: 50%; overflow: hidden; background: #1c2a44; place-items: center; font-size: 1.1rem; grid-row: span 2; }
+.fonte-retrato img { width: 100%; height: 100%; object-fit: cover; }
+.fonte-nome { overflow-wrap: anywhere; font-weight: bold; }
+.fonte-info { color: #b9bccc; font-size: .78rem; }
+.fonte-acoes { display: flex; gap: 6px; grid-column: 1 / -1; }
+.fonte-acoes button { flex: 1; padding: 4px 6px; font-size: .8rem; }
+.fonte-tipo-NPC .fonte-info { color: #9fd5e6; }
+.fonte-tipo-Criatura .fonte-info { color: #e6a1a8; }
+#preparados { list-style: decimal; }
+#preparados li { padding: 6px 0; }
+.editor-ia { margin-top: 6px; padding: 6px 10px; border: 1px solid #4a4f7a; border-radius: 6px; background: #0d1021; }
+.editor-ia summary { cursor: pointer; color: #f3deb1; }
+.editor-ia label.marca { display: flex; align-items: center; gap: 8px; margin: 6px 0; }
+.editor-ia label.marca input { width: auto; }
+.editor-ia input[type="number"] { max-width: 9em; }
+.editor-ia-dica { font-size: .78rem; }
+#editor-ia-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; margin-top: 10px; }
+.painel-ia-editor { margin-top: 0; border-radius: 0; }
+.painel-ia-editor > summary { color: #f3deb1; cursor: pointer; }

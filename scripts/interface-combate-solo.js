@@ -28,6 +28,10 @@ function criarCombateSolo({ obterEstado, atualizar, obterFonte, obterFontes, obt
     if (atualizado.personagem && Number.isSafeInteger(jogador.determinacao) && atualizado.personagem.determinacao !== jogador.determinacao) atualizado = solo.ajustarRecurso(atualizado, "determinacao", jogador.determinacao);
     return atualizado;
   };
+  const iaAbertas = new Set();
+  const comIa = (combatente, ia) => { const { ia: _, ...resto } = combatente; return ia ? { ...resto, ia } : resto; };
+  const editorDe = (combatente, aoMudar) => editorIa.criar({ combatente, acoes: acoesAutomaticas(combatente), alcance: (a) => combateSolo.alcance(a), aoMudar,
+    aberto: iaAbertas.has(combatente.id), aoAlternar: (aberto) => { if (aberto) iaAbertas.add(combatente.id); else iaAbertas.delete(combatente.id); } });
   const turnoDosInimigos = (c) => combateSolo.turnoAutomatico(c, { acoesDe: acoesAutomaticas, resolver: resolverAutomatico, resistir: resistirAlvo, reagir: true });
   const gravar = (c, estadoBase = obterEstado()) => atualizar(comVida({ ...estadoBase, combate: c }, c));
 
@@ -102,7 +106,7 @@ function criarCombateSolo({ obterEstado, atualizar, obterFonte, obterFontes, obt
         defesa: Math.max(0, Math.trunc(Number(b.armadura)) || 0), iniciativa: rolagemIniciativa({ tipo: "Criatura", nome: b.nome, dados: b }), dados: b, imagem: b.imagem,
         ...(b.fases?.length ? { proximasFases: b.fases.map((f) => ({ nome: f.nome, nivel: Number(f.nivel) || 1, vidaMaxima: Number(f.vida) || 1,
           defesa: Math.max(0, Math.trunc(Number(f.armadura)) || 0), dados: f, imagem: f.imagem })) } : {}) }));
-      const npcs = (lado) => npcsEscolhidos.filter((n) => n.lado === lado).map((n) => obterFontes().get(n.id)).filter(Boolean).map(combatenteNpc);
+      const npcs = (lado) => npcsEscolhidos.filter((n) => n.lado === lado).map((n) => ({ fonte: obterFontes().get(n.id), ia: n.ia })).filter((n) => n.fonte).map((n) => comIa(combatenteNpc(n.fonte), n.ia));
       const jogador = { nome: p.nome, nivel: p.nivel, vida: p.vida, vidaMaxima: p.vidaMaxima,
         defesa: equipamentoSolo.armadura(fonte.dados, obterEstado().ativos || []).defesa, iniciativa: rolagemIniciativa(fonte), ...efeitosDeArmadura(fonte),
         determinacao: p.determinacao, determinacaoMaxima: p.determinacaoMaxima };
@@ -297,7 +301,12 @@ function criarCombateSolo({ obterEstado, atualizar, obterFonte, obterFontes, obt
         const fonte = { ...obterFonte(), penalidades: { ...combateSolo.penalidadesDe(jogadorDe(c)), passosDado: combateSolo.passosDeReacao(c) } };
         total = equipamentoSolo.resolver(fonte, reacoes[escolhaReacao].acao).teste?.total || 0;
       }
-      let proximo = combateSolo.resolverReacao(c, escolhaReacao, total, resistirAlvo);
+      let danoContra;
+      if (escolhaReacao === "contra-atacar" && total >= c.reacaoPendente.resolucao.teste.total) {
+        const arma = equipamentoSolo.armaPrincipal(equipamentoSolo.acoes(obterFonte()));
+        if (arma) danoContra = equipamentoSolo.danoCausado(equipamentoSolo.resolver(comPenalidades(obterFonte(), jogadorDe(c)), arma));
+      }
+      let proximo = combateSolo.resolverReacao(c, escolhaReacao, total, resistirAlvo, danoContra);
       if (!combateSolo.resultado(proximo)) proximo = avancar(proximo);
       if (!concluirSeFim(proximo)) gravar(proximo);
     } catch (erro) { aviso(erro.message); desenhar(); }
@@ -424,6 +433,10 @@ function criarCombateSolo({ obterEstado, atualizar, obterFonte, obterFontes, obt
       b.textContent = "Remover";
       b.addEventListener("click", () => { npcsEscolhidos = npcsEscolhidos.filter((_, j) => j !== i); desenharPreparacao(); });
       li.append(`${obterFontes().get(n.id)?.nome || n.id} (${n.lado}) `, b);
+      const fonte = obterFontes().get(n.id);
+      if (fonte) {
+        li.append(editorDe({ tipo: "npc", fonteId: fonte.id, nome: fonte.nome, id: `preparo-${n.id}`, ia: n.ia }, (ia) => { npcsEscolhidos = npcsEscolhidos.map((o, j) => (j === i ? (({ ia: _, ...resto }) => (ia ? { ...resto, ia } : resto))(o) : o)); }));
+      }
       return li;
     }));
   }
@@ -470,12 +483,14 @@ function criarCombateSolo({ obterEstado, atualizar, obterFonte, obterFontes, obt
     if (typeof criarEnfeitesHex === "function") grade.append(criarEnfeitesHex(combateSolo));
     desenharPendente(c, jogador, minhaVez);
     $("combate-turno").disabled = !minhaVez;
-    $("combate-inimigos").replaceChildren(...c.combatentes.filter((x) => x.lado !== "jogador").map((x) => {
+    const lista = $("combate-inimigos");
+    if (lista.contains(document.activeElement) && document.activeElement !== lista) { /* mantém o editor da IA aberto enquanto é usado */ } else lista.replaceChildren(...c.combatentes.filter((x) => x.lado !== "jogador").map((x) => {
       const li = document.createElement("li");
       const mini = miniatura(x);
       if (mini) li.append(Object.assign(document.createElement("img"), { className: "tu-mini-lista", src: mini, alt: "", width: 28, height: 28 }));
       li.append(`${x.id.split("-")[1]}. ${x.nome} (${x.lado}${x.tipo === "npc" ? ", NPC" : ""})${x.fase ? ` · fase ${x.fase}` : ""} — ${x.vida}/${x.vidaMaxima} PV`);
       if (x.vida <= 0) li.className = "combate-caido";
+      else li.append(editorDe(x, (ia) => gravar({ ...c, combatentes: c.combatentes.map((o) => (o.id === x.id ? comIa(o, ia) : o)) })));
       return li;
     }));
     $("combate-log").replaceChildren(...c.historico.slice(-12).map((t) => Object.assign(document.createElement("li"), { textContent: t })));

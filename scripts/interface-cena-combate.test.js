@@ -8,9 +8,9 @@ const { JSDOM } = require("jsdom");
 
 const raiz = path.join(__dirname, "..");
 const scripts = ["combate-solo", "cena-combate", "progressao-ficha", "equipamentos-ficha", "inventario-ficha", "progressao-classes", "rolagem-pura",
-  "propriedades-equipamento", "simulacao-combate", "equipamento-solo", "interface-mapa-solo", "itens-combate", "persistentes-combate", "interface-cena-combate"];
+  "propriedades-equipamento", "simulacao-combate", "equipamento-solo", "interface-mapa-solo", "itens-combate", "persistentes-combate", "editor-ia", "interface-cena-combate"];
 
-async function abrir() {
+async function abrir(criaturas = [{ id: "vigia", nome: "Vigia", vida: 8, nivel: 1, armadura: 0 }]) {
   const html = fs.readFileSync(path.join(raiz, "rpg", "cena-combate.html"), "utf8").replace(/<script[^>]*><\/script>/g, "");
   const dom = new JSDOM(html, { runScripts: "outside-only", pretendToBeVisual: true });
   const { window } = dom;
@@ -26,7 +26,7 @@ async function abrir() {
     async remover(id) { if (id === "cena-combate-local-v3") salva = undefined; },
     novoId: (() => { let n = 0; return () => `id-${++n}`; })()
   };
-  window.fetch = async () => ({ ok: true, json: async () => [{ id: "vigia", nome: "Vigia", vida: 8, nivel: 1, armadura: 0 }] });
+  window.fetch = async () => ({ ok: true, json: async () => criaturas });
   window.confirm = () => true;
   const contexto = dom.getInternalVMContext();
   for (const nome of scripts) new vm.Script(fs.readFileSync(path.join(__dirname, `${nome}.js`), "utf8"), { filename: nome }).runInContext(contexto);
@@ -169,5 +169,39 @@ test("persistentes: ativar cobra PD na hora sem gastar a ação e cada turno ped
   assert.equal(eu.determinacao, 0);
   assert.equal(salva().combate.manutencao, undefined);
   assert.equal(ficha.recursos["determinacao-atual"], "4");
+  window.close();
+});
+
+test("o seletor não repete fichas, filtra por tipo e busca pelo nome", async () => {
+  const { window, document } = await abrir([{ id: "a", nome: "Corvo", vida: 4, nivel: 1, armadura: 0 }, { id: "b", nome: "corvo", vida: 4, nivel: 1, armadura: 0 },
+    { id: "c", nome: "Lobo", vida: 6, nivel: 2, armadura: 0 }]);
+  const nomes = () => [...document.querySelectorAll("#lista-fontes .fonte-nome")].map((n) => n.textContent);
+  assert.deepEqual(nomes(), ["Corvo", "Lobo", "Luna"]);
+  document.getElementById("busca").value = "lo";
+  document.getElementById("busca").dispatchEvent(new window.Event("input"));
+  assert.deepEqual(nomes(), ["Lobo"]);
+  document.getElementById("busca").value = "";
+  document.querySelector('#filtros [data-tipo="Personagem"]').click();
+  assert.deepEqual(nomes(), ["Luna"]);
+  document.querySelector("#lista-fontes .fonte-acoes button").click();
+  assert.match(document.getElementById("preparados").textContent, /Luna · Aliado/);
+  window.close();
+});
+
+test("a IA de cada criatura pode ser editada antes da batalha e vale para o combate", async () => {
+  const { window, document, salva } = await abrir();
+  const esperar = () => new Promise((resolver) => setTimeout(resolver, 20));
+  const adicionar = (id, lado) => { document.getElementById("origem").value = id; document.getElementById("lado").value = lado; document.getElementById("adicionar").click(); };
+  adicionar("local:luna", "aliado");
+  adicionar("criatura:vigia", "inimigo");
+  const editor = [...document.querySelectorAll("#preparados li")].find((li) => /Vigia/.test(li.textContent)).querySelector(".editor-ia");
+  const distancia = editor.querySelector('input[type="number"]');
+  distancia.value = "3";
+  distancia.dispatchEvent(new window.Event("change"));
+  document.getElementById("iniciar").click();
+  await esperar();
+  const vigia = salva().combate.combatentes.find((c) => c.lado === "inimigo");
+  assert.deepEqual(vigia.ia, { distancia: 3 });
+  assert.equal(document.getElementById("reforcos").hidden, true);
   window.close();
 });

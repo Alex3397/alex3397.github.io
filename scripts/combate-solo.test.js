@@ -79,7 +79,7 @@ test("criaturas nunca hesitam, nem com instinto 1", () => {
 });
 
 test("NPCs hesitam e podem ser convencidos a lutar contra os seus", () => {
-  const npc = { ...goblin, nome: "Rex", tipo: "npc", iniciativa: 99, nivel: 2 };
+  const npc = { ...goblin, nome: "Rex", tipo: "npc", iniciativa: 99, ia: { distancia: 1 }, nivel: 2 };
   let c = combate.iniciar({ jogador, inimigos: [npc, { ...goblin, iniciativa: 1 }] });
   const ctx = { acoesDe: () => [golpe], resolver: () => dano(4), rng: () => 0 };
   c = combate.turnoAutomatico(c, ctx);
@@ -342,7 +342,7 @@ test("o contador de reações zera quando volta a vez do personagem", () => {
 test("a IA prefere habilidades; NPCs gastam PD e só usam as que podem pagar, criaturas não têm PD", () => {
   const raio = { nome: "Raio", tipo: "Habilidade", pericia: "bruxaria", dano: "1d6", alcanceTexto: "Longo", custoPD: 3 };
   const ctx = { acoesDe: () => [golpe, raio], resolver: () => dano(4), rng: () => 0.9 };
-  const npc = { ...goblin, nome: "Rex", tipo: "npc", iniciativa: 99, determinacao: 4, determinacaoMaxima: 4 };
+  const npc = { ...goblin, nome: "Rex", tipo: "npc", iniciativa: 99, ia: { distancia: 1 }, determinacao: 4, determinacaoMaxima: 4 };
   let c = combate.iniciar({ jogador, inimigos: [npc] });
   c = combate.turnoAutomatico(c, ctx);
   assert.match(c.historico.at(-1), /Raio/);
@@ -355,4 +355,46 @@ test("a IA prefere habilidades; NPCs gastam PD e só usam as que podem pagar, cr
   const r = combate.turnoAutomatico(criatura, ctx);
   assert.match(r.historico.at(-1), /Raio/);
   assert.equal(r.combatentes.find((x) => x.id === "inimigo-1").determinacao, undefined);
+});
+
+test("a IA à distância fica na melhor distância e usa a ação que alcança dali, sem correr para o corpo a corpo", () => {
+  const ctx = { acoesDe: () => [golpe, tiro], resolver: () => dano(1), rng: () => 0 };
+  let c = combate.iniciar({ jogador, inimigos: [{ ...goblin, iniciativa: 99, ia: { distancia: 4 } }] });
+  c = combate.turnoAutomatico(c, ctx);
+  const [eu, inimigo] = [c.combatentes[0], c.combatentes[1]];
+  assert.equal(combate.distancia(eu, inimigo), 4);
+  assert.match(c.historico.at(-1), /Tiro/);
+});
+
+test("a IA só usa as ações liberadas pelo mestre", () => {
+  const ctx = { acoesDe: () => [golpe, tiro], resolver: () => dano(1), rng: () => 0 };
+  let c = combate.iniciar({ jogador, inimigos: [{ ...goblin, iniciativa: 99, ia: { acoes: ["Golpe"] } }] });
+  for (let i = 0; i < 4 && !/Golpe/.test(c.historico.at(-1)); i++) {
+    c = combate.turnoAutomatico(c, ctx);
+    c = combate.finalizarTurno(combate.finalizarTurno(c));
+  }
+  assert.ok(c.historico.some((t) => /Golpe/.test(t)));
+  assert.ok(!c.historico.some((t) => /Tiro/.test(t)));
+  assert.throws(() => combate.validar({ ...c, combatentes: c.combatentes.map((x) => ({ ...x, ia: { distancia: 0 } })) }), /inválidos/);
+});
+
+test("o contra-ataque usa o dano rolado com a arma principal", () => {
+  let c = combate.iniciar({ jogador, inimigos: [{ ...goblin, vida: 30, vidaMaxima: 30, iniciativa: 99 }] });
+  const resolucao = { teste: { total: 3 }, efeitos: [{ tipo: "dano", valor: 5 }] };
+  c = { ...c, reacaoPendente: { atacanteId: "inimigo-1", acao: golpe, resolucao } };
+  const depois = combate.resolverReacao(c, "contra-atacar", 10, undefined, 12);
+  assert.equal(depois.combatentes.find((x) => x.id === "inimigo-1").vida, 18);
+});
+
+test("reforços entram na batalha vencida sem mudar o turno", () => {
+  let c = combate.iniciar({ jogador, inimigos: [goblin] });
+  c = { ...c, combatentes: c.combatentes.map((x) => (x.lado === "inimigo" ? { ...x, vida: 0 } : x)) };
+  assert.equal(combate.resultado(c), "vitoria");
+  const atual = combate.atual(c).id;
+  const novo = combate.adicionarCombatentes(c, { aliados: [{ ...goblin, nome: "Aliado", tipo: "npc" }], inimigos: [{ ...goblin, nome: "Orc", iniciativa: 50 }, goblin] });
+  assert.equal(combate.resultado(novo), null);
+  assert.equal(combate.atual(novo).id, atual);
+  assert.deepEqual(novo.combatentes.map((x) => x.id).slice(2), ["aliado-1", "inimigo-2", "inimigo-3"]);
+  assert.equal(new Set(novo.combatentes.map((x) => `${x.x},${x.y}`)).size, novo.combatentes.length);
+  assert.throws(() => combate.adicionarCombatentes(c, {}), /pelo menos um/);
 });
