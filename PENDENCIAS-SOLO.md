@@ -57,3 +57,30 @@ O 404 de `rpg/downtime/estado/<id>.json` no console é esperado: sem estado salv
 - Alcance (`alcance`, 0–100 casas) das 82 habilidades em `rpg/equipamentos/Habilidades`: as 48 com dano ou cura não têm alcance e ficam indisponíveis no combate; o texto delas não informa a distância, então é decisão de design. Os 11 rituais já têm alcance (valores de playtest). Condições (35), obstáculos e linha de visão já existem; falta cenário de fundo.
 - Decisões de Lore que dependem do autor (não inventadas): cronologia depois de 4500 U (`Lore/Cronología.md`), ambientação das 8 classes geradas e entradas da Lore para localizações, NPCs e criaturas (ver lacunas em `Lore/README.md`).
 - Cartão do personagem já mostra retrato, fundo e barras; falta moldura de símbolos e popups de símbolos. Teste de toque e teclado das interfaces reaproveitadas.
+
+## Pendências levantadas após o PR #91
+
+- [x] **Tela única do modo solo**: palco com mapa/calabouço/combate, barra superior, lateral de contexto e dock do personagem (ver "Tela única" abaixo para o que falta).
+- [ ] Playtest humano de uma campanha completa e balanceamento (`rpg/solo/PLAYTEST.md`).
+- [ ] Alcance das 48 habilidades com dano ou cura em `rpg/equipamentos/Habilidades` (decisão de design; sem alcance ficam indisponíveis no combate).
+- [ ] Mapa ligado ao alcance de rituais e cenário de fundo.
+- [ ] Ligar `rolagemPura.rolar` à ficha, no lugar do cálculo embutido em `rolagem-dados.js`.
+- [ ] Teste sobre todas as fichas de `rpg/personagens` e `rpg/npcs`.
+- [ ] Teste de toque e teclado das interfaces reaproveitadas.
+- [ ] Cartão do personagem: moldura de símbolos e popups de símbolos.
+- [ ] Confirmar com o dono o prazo de 120 dias até o MONISTA-1 e a relação com `Calendario.md`.
+- [ ] Criaturas do bestiário usam habilidades, não rituais: não há bloqueio de ritual para elas.
+- [ ] Decisões de Lore do autor: cronologia depois de 4500 U, ambientação das 8 classes geradas e entradas da Lore para localizações, NPCs e criaturas.
+- [x] `GUIA-SOLO.md` §11 atualizado (o downtime e a tela única já existem).
+
+## Tela única (acompanhamento)
+
+- [x] Esqueleto: `rpg/solo.html` com topo, palco, lateral, dock, gavetas e menu Mestre; todos os IDs antigos preservados.
+- [x] Pontos gerados por cena (inimigo, NPC, loot, perigo) como marcadores clicáveis com cartão de ações (`scripts/tela-unica.js`).
+- [x] Confirmações (gastar PD, usar item, encerrar sessão, descanso longo/completo, escrever no repositório) e botão Desfazer.
+- [x] Mundo criado sozinho e relógio no topo; guia de primeira partida.
+- [ ] Teste em aparelho de toque real e com leitor de tela (hoje só verificado no navegador, desktop e 390 px).
+- [ ] Desfazer não devolve itens gastos nem gravações no repositório; avaliar compensação.
+- [ ] Testes da camada de interface (`interface-tela-unica.js`): hoje só a lógica pura tem teste automatizado.
+- [ ] Marcadores de loot sem token do GitHub só anotam o achado no diário.
+- [ ] Ritual lançado a partir do dock em combate depende do alcance da habilidade (ver pendência de alcance).

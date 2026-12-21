@@ -8,18 +8,50 @@
   <link rel="stylesheet" href="../css/ficha-rpg.css?v=141">
   <link rel="stylesheet" href="../css/assimilacoes.css?v=13">
   <link rel="stylesheet" href="../css/inventario-ficha.css?v=27">
-  <link rel="stylesheet" href="../css/solo.css?v=15">
+  <link rel="stylesheet" href="../css/solo.css?v=16">
+  <link rel="stylesheet" href="../css/tela-unica.css?v=3">
 </head>
-<body class="pagina-solo">
-  <main class="solo-conteudo">
-    <a class="solo-voltar" href="menu-ficha.html">← Voltar ao menu</a>
-    <header class="solo-cabecalho">
-      <p class="solo-etiqueta">Jogue sem mestre · Offline</p>
-      <h1>Modo solo</h1>
-      <p>Faça perguntas ao oráculo, role tabelas e registre a história. Veja o <a href="../GUIA-SOLO.md">guia</a>.</p>
+<body class="pagina-solo tela-unica">
+  <div class="tu-app">
+    <header class="tu-topo">
+      <a class="tu-voltar" href="menu-ficha.html" aria-label="Voltar ao menu">←</a>
+      <strong class="tu-marca">Modo solo</strong>
+      <span class="tu-chip" id="tu-aventura">Sem título</span>
+      <span class="tu-chip">Cena <strong id="tu-cena">1</strong></span>
+      <span class="tu-chip">Caos <strong id="tu-caos">5</strong> <small id="tu-caos-rotulo"></small></span>
+      <span class="tu-chip" id="tu-relogio">Dia 1, 08:00</span>
+      <span class="tu-espaco"></span>
+      <button type="button" id="tu-btn-oraculo" aria-label="Oráculo" class="tu-btn-topo principal" aria-expanded="false" aria-controls="tu-folha-oraculo">🔮<span class="tu-txt"> Oráculo</span></button>
+      <button type="button" id="tu-btn-diario" aria-label="Diário" class="tu-btn-topo" aria-expanded="false" aria-controls="tu-folha-diario">📖<span class="tu-txt"> Diário</span></button>
+      <button type="button" id="tu-desfazer" aria-label="Desfazer" class="tu-btn-topo" disabled>↶<span class="tu-txt"> Desfazer</span></button>
+      <button type="button" id="tu-btn-mestre" aria-label="Mestre" class="tu-btn-topo" aria-expanded="false" aria-controls="tu-folha-mestre">⚙<span class="tu-txt"> Mestre</span></button>
     </header>
-    <p id="status-solo" role="status" aria-live="polite"></p>
-    <div class="solo-grade">
+    <main class="tu-corpo">
+      <section id="tu-palco" class="tu-palco" data-vista="mapa" aria-label="Palco do jogo">
+        <div id="tu-vazio" class="tu-vazio" hidden>
+          <p>Escolha ou crie um personagem para começar.</p>
+          <button type="button" class="principal" data-tu-abrir="mestre-personagem">Escolher personagem</button>
+        </div>
+        <div id="tu-cartao" class="tu-cartao" role="dialog" aria-label="Ações" hidden></div>
+        <div id="tu-tutorial" class="tu-tutorial" role="status" hidden></div>
+      </section>
+      <aside id="tu-lateral" class="tu-lateral" aria-label="O que acabou de acontecer">
+        <h2>Agora</h2>
+        <ol id="tu-feed" class="tu-feed" aria-live="polite"></ol>
+        <div class="tu-fluxo">
+          <button type="button" id="tu-fim-turno">⏭ Encerrar turno</button>
+          <button type="button" id="tu-fim-cena">🎬 Finalizar cena</button>
+          <button type="button" id="tu-oraculo-rapido">🔮 Oráculo rápido</button>
+        </div>
+      </aside>
+    </main>
+    <button type="button" id="tu-btn-lateral" class="tu-btn-lateral" aria-expanded="false" aria-controls="tu-lateral">📜 Agora</button>
+    <footer id="tu-dock" class="tu-dock" aria-label="Personagem"></footer>
+    <p id="status-solo" class="tu-toast" role="status" aria-live="polite"></p>
+  </div>
+  <div id="tu-folhas"></div>
+  <div id="tu-modal" class="tu-modal" role="alertdialog" aria-modal="true" aria-labelledby="tu-modal-titulo" hidden></div>
+  <div class="solo-grade" id="tu-deposito" hidden>
       <section class="solo-painel" aria-labelledby="t-aventura">
         <h2 id="t-aventura">Aventura</h2>
         <label for="titulo">Título</label>
@@ -391,7 +423,6 @@
         <div class="solo-rastreadores" id="rastreadores"></div>
       </section>
     </div>
-  </main>
   <div id="area-dados" class="area-animacao-dados" aria-hidden="true" hidden></div>
   <div id="painel-dados" hidden></div>
   <script src="../scripts/armazenamento-fichas.js?v=12"></script>
@@ -441,6 +472,8 @@
   <script src="../scripts/interface-mundo-solo.js?v=10"></script>
   <script src="../scripts/sessao-solo.js?v=1"></script>
   <script src="../scripts/cartao-personagem.js?v=1"></script>
+  <script src="../scripts/tela-unica.js?v=1"></script>
+  <script src="../scripts/interface-tela-unica.js?v=1"></script>
   <script src="../scripts/interface-solo.js?v=56"></script>
 </body>
 </html>

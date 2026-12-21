@@ -1,5 +1,5 @@
 // Mapa de exploração do modo solo: grade hexagonal com o personagem e os círculos dos rituais lançados fora do combate.
-function criarMapaSolo({ obterEstado, atualizar, aoMover = () => {} }) {
+function criarMapaSolo({ obterEstado, atualizar, aoMover = () => {}, obterMarcadores = () => [], aoMarcador = null }) {
   const $ = (id) => document.getElementById(id);
   const pasta = "../rpg/imagens/rituais/otimizados/";
 
@@ -21,6 +21,31 @@ function criarMapaSolo({ obterEstado, atualizar, aoMover = () => {} }) {
     return b;
   }
 
+  // Marcadores clicáveis (inimigos, NPCs, loot, perigos, círculos e itens do chão) sobre a grade; a posição segue a geometria dos hexágonos.
+  function camadaMarcadores() {
+    const camada = document.createElement("div");
+    camada.className = "tu-camada";
+    for (const m of obterMarcadores()) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = `tu-marcador tu-marcador-${m.tipo}`;
+      b.style.setProperty("--x", String(m.x));
+      b.style.setProperty("--y", String(m.y));
+      b.style.setProperty("--impar", String(m.y % 2));
+      b.setAttribute("aria-label", `${m.rotulo}. Toque para ver as ações.`);
+      const icone = document.createElement("span");
+      icone.className = "tu-icone";
+      icone.textContent = m.icone;
+      const rotulo = document.createElement("span");
+      rotulo.className = "tu-rotulo";
+      rotulo.textContent = m.rotulo;
+      b.append(icone, rotulo);
+      b.addEventListener("click", () => aoMarcador?.(m, b));
+      camada.append(b);
+    }
+    return camada;
+  }
+
   function desenhar() {
     const estado = obterEstado();
     const posicao = solo.posicaoNoMapa(estado);
@@ -32,7 +57,7 @@ function criarMapaSolo({ obterEstado, atualizar, aoMover = () => {} }) {
       for (let x = 0; x < solo.mapa.largura; x++) linha.append(hexagono(estado, x, y, posicao, marcas));
       linhas.push(linha);
     }
-    $("mapa-grade").replaceChildren(...linhas);
+    $("mapa-grade").replaceChildren(...linhas, camadaMarcadores());
     $("mapa-info").textContent = `Hexágono ${posicao.x + 1},${posicao.y + 1}${estado.local ? ` · ${estado.local}` : ""} · ${marcas.length} círculo(s) no chão.`;
   }
 

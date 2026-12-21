@@ -170,9 +170,11 @@
     return resolucao;
   }
   function atualizar(novo) {
+    const antes = estado;
     estado = novo;
     salvar();
     desenhar();
+    window.soloTelaGancho?.aoMudar(antes, novo);
   }
 
   function adicionarFonte(id, dados, tipo) {
@@ -414,6 +416,7 @@
       encontroAtual = null;
       const sala = estado.calabouco && calaboucoSolo.salaAtual(estado.calabouco);
       if (sala && !sala.resolvida && ["combate", "chefe"].includes(sala.tipo)) atualizar(calaboucoSolo.resolver(estado));
+      window.soloTelaGancho?.aoVitoria();
     },
     aoTerminar: (segundos) => painelMundo?.passarHoras(segundos / 3600),
     rituaisLiberados: () => rituaisLiberados(),
@@ -422,10 +425,12 @@
       atualizar(solo.registrar(estado, "loot", `Loot do combate deixado no chão: ${itens.map((i) => i.nome).join(", ")}.`));
       await desenharChao();
     } });
-  const painelMapa = criarMapaSolo({ obterEstado: () => estado, atualizar: (novo) => atualizar(novo), aoMover: () => painelMundo?.passarHoras(1 / 6) });
+  const painelMapa = criarMapaSolo({ obterEstado: () => estado, atualizar: (novo) => atualizar(novo), aoMover: () => painelMundo?.passarHoras(1 / 6),
+    obterMarcadores: () => window.soloTelaGancho?.marcadores() || [], aoMarcador: (m, botao) => window.soloTelaGancho?.aoMarcador(m, botao) });
   const fonteAtual = () => fontes.get(estado.personagem?.fonte);
   const painelCalabouco = interfaceCalaboucoSolo.criar({ $, obterEstado: () => estado, atualizar: (novo) => atualizar(novo), aviso,
     aoMover: () => painelMundo?.passarHoras(1 / 6),
+    aoEscolher: (sala, botao) => window.soloTelaGancho?.aoSala(sala, botao), icone: (sala, trancada) => window.soloTelaGancho?.iconeSala(sala, trancada) || (sala.visitada ? "" : "?"),
     aoEnfrentar: async (sala) => {
       const nivel = estado.calabouco.nivel;
       encontroAtual = geradoresSolo.gerar("encontro", tabelas, { semente: (estado.calabouco.semente + sala.n * 131) >>> 0, nivel, chefe: sala.tipo === "chefe", paranormais: rituaisLiberados(),
@@ -566,12 +571,15 @@
     try { localStorage.setItem(solo.chave, JSON.stringify(estado)); } catch { /* o aviso já foi dado ao salvar */ }
   }
 
+  let itensDoChao = [];
   async function desenharChao() {
     const lista = $("chao-lista");
     try {
       const { dados } = await chaoRepositorio().ler();
       marcarChao(dados.itens);
       const itens = dados.itens.filter((e) => !e.retirado && solo.visivelNoLocal(estado, e.id));
+      itensDoChao = itens;
+      window.soloTelaGancho?.aoChao();
       lista.replaceChildren(...(itens.length ? itens : [null]).map((entrada) => {
         const li = document.createElement("li");
         if (!entrada) { li.textContent = estado.local ? `Nada no chão em ${estado.local}.` : "Nada no chão."; return li; }
@@ -737,6 +745,7 @@
       bloco.append(titulo, ul, campo, adicionar);
       return bloco;
     }));
+    window.soloTelaGancho?.aoDesenhar();
   }
 
   function baixar(nome, tipo, conteudo) {
@@ -759,6 +768,7 @@
     const select = $("tabela");
     select.replaceChildren(...idsTabelas.filter((id) => tabelas.has(id)).map((id) => new Option(tabelas.get(id).nome, id)));
     mostrarUso();
+    window.soloTelaGancho?.aoDesenhar();
   }
 
   function mostrarUso() {
@@ -970,7 +980,33 @@
     });
   }
 
+  async function expor() {
+    const catalogo = () => carregarExterno("catalogo", "solo/loot-catalogo.json");
+    const bestiario = () => carregarExterno("bestiario", "bestiario/criaturas.json");
+    window.soloTela = {
+      estado: () => estado, atualizar, tabelas, aviso, fonte: () => fonteAtual(), mundo: () => painelMundo?.obterMundo?.(), definirMundo: (m) => painelMundo?.definirMundo?.(m),
+      passarHoras: (h) => painelMundo?.passarHoras(h), itensChao: () => itensDoChao, pegarDoChao, atualizarChao: desenharChao,
+      testar: ({ atributo, pericia, dificuldade, rotulo }) => {
+        const fonte = fonteAtual();
+        if (!fonte) throw new Error("Escolha um personagem primeiro.");
+        const resolucao = rolarComModificadores(fonte, { tipo: "Teste", atributo, pericia, dano: "", bonusDano: 0, cura: "", bonusCura: 0, ataque: true });
+        const texto = solo.textoTeste(resolucao, rotulo || `${pericia} + ${atributo}`, dificuldade);
+        atualizar(solo.concluirRolagem(estado, resolucao));
+        return { sucesso: resolucao.teste.total >= dificuldade, texto };
+      },
+      iniciarEncontro: async ({ semente, nivel, chefe = false }) => {
+        encontroAtual = geradoresSolo.gerar("encontro", tabelas, { semente, nivel, chefe, paranormais: rituaisLiberados(), bestiario: await bestiario(), catalogo: await catalogo() });
+        window.soloGuardarCriaturasGeradas?.(encontroAtual);
+        $("combate-iniciar").click();
+      },
+      criarNpc: (opcoes) => window.soloCriarNpcAutomatico(opcoes),
+      gerarLoot: async (semente) => geradoresSolo.gerar("loot", tabelas, { semente, quantidade: 1, nivel: Number(fonteAtual()?.dados?.identificacao?.nivel) || 5, catalogo: await catalogo() }),
+      deixarNoChao: async (itens) => { await chaoRepositorio().adicionar(itens.map(({ tipo, item }) => ({ tipo, item }))); await desenharChao(); }
+    };
+  }
+
   function iniciar() {
+    expor();
     $("chance").replaceChildren(...Object.entries(solo.chances).map(([id, c]) => new Option(c.nome, id, false, id === "cinquenta")));
     desenhar();
     $("titulo").addEventListener("change", (e) => atualizar({ ...estado, titulo: e.target.value.trim() }));
@@ -1252,7 +1288,7 @@
     desenharAcoes();
     carregarTabelas();
     carregarCenarios();
-    Promise.resolve(typeof progressaoClasses !== "undefined" ? progressaoClasses.carregar() : null).catch(() => {}).then(carregarFichas);
+    Promise.resolve(typeof progressaoClasses !== "undefined" ? progressaoClasses.carregar() : null).catch(() => {}).then(carregarFichas).then(() => desenharChao());
   }
 
   iniciar();

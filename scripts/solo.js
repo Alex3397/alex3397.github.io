@@ -132,6 +132,12 @@ const solo = (() => {
       && Number.isSafeInteger(c.semente) && Number.isSafeInteger(c.nivel) && c.nivel >= 1 && typeof c.tema === "string" && c.tema.length <= 120;
   }
 
+  // Pontos de interesse do mapa de exploração gerados a cada cena (tela única): inimigo, NPC, loot ou perigo.
+  const pontosValidos = (lista) => Array.isArray(lista) && lista.length <= 12 && lista.every((p) => p && typeof p === "object"
+    && typeof p.id === "string" && p.id.length <= 40 && ["inimigo", "npc", "loot", "perigo"].includes(p.tipo) && dentroDoMapa(p.x, p.y)
+    && typeof p.nome === "string" && p.nome.length <= 80 && typeof p.texto === "string" && p.texto.length <= 300
+    && Number.isSafeInteger(p.semente) && Number.isSafeInteger(p.nivel) && p.nivel >= 1 && typeof p.resolvido === "boolean");
+
   const maxCriados = 300;
   function criadosValidos(lista) {
     return Array.isArray(lista) && lista.length <= maxCriados && lista.every((c) => c && typeof c === "object"
@@ -156,6 +162,8 @@ const solo = (() => {
       || (estado.ajuste !== undefined && (!Number.isSafeInteger(estado.ajuste) || estado.ajuste < -10 || estado.ajuste > 20))
       || (estado.criados !== undefined && !criadosValidos(estado.criados))
       || (estado.horas !== undefined && (!Number.isSafeInteger(estado.horas) || estado.horas < 0))
+      || (estado.pontos !== undefined && !pontosValidos(estado.pontos))
+      || (estado.pontosChave !== undefined && (typeof estado.pontosChave !== "string" || estado.pontosChave.length > 400))
       || (estado.mortes !== undefined && (!Array.isArray(estado.mortes) || estado.mortes.length > 20
         || estado.mortes.some((m) => !m || typeof m.nome !== "string" || typeof m.causa !== "string" || typeof m.local !== "string" || !Number.isSafeInteger(m.nivel) || !Number.isSafeInteger(m.cena))))
       || (estado.usados !== undefined && (!estado.usados || typeof estado.usados !== "object" || Array.isArray(estado.usados)
