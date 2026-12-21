@@ -17,6 +17,7 @@ test("relógio: o dia começa às 8 h e vira o dia depois das 24 h", () => {
   assert.equal(telaUnica.relogio({ dia: 3, horas: 6.5 }).texto, "Dia 3, 14:30");
   assert.equal(telaUnica.relogio({ dia: 3, horas: 17 }).texto, "Dia 4, 01:00");
   assert.equal(telaUnica.relogio(null, 30).texto, "Dia 2, 14:00");
+  assert.equal(telaUnica.relogio({ dia: 1, horas: 1 / 3600 * 75 }).textoCompleto, "Dia 1, 08:01:15");
 });
 
 test("rótulo do Fator de Caos", () => {
@@ -125,4 +126,23 @@ test("guardas pedem confirmação para gastar PD, usar item, encerrar sessão e 
   assert.ok(telaUnica.guardaDoElemento(botao("#fim-sessao")));
   assert.match(telaUnica.guardaDoElemento(botao("#chao-lista button"), {}).titulo, /repositório/);
   assert.equal(telaUnica.guardaDoElemento(botao("#descanso-curto"), {}), null);
+});
+
+test("os NPCs andam para hexágonos livres com o relógio e ninguém pisa em outro ponto, no jogador ou num círculo", () => {
+  const base = comPersonagem();
+  const comNpc = telaUnica.definirPontos(base, [{ id: "p1", tipo: "npc", nome: "Viajante", texto: "x", x: 2, y: 2, semente: 1, nivel: 1, resolvido: false }, { id: "p2", tipo: "loot", nome: "Baú", texto: "x", x: 3, y: 2, semente: 2, nivel: 1, resolvido: false }]);
+  const sempre = () => 0;
+  let atual = comNpc;
+  for (let i = 0; i < 30; i++) {
+    atual = telaUnica.moverNpcs(atual, Math.random, { chance: 1 });
+    const npc = atual.pontos[0];
+    const aqui = solo.posicaoNoMapa(atual);
+    assert.ok(npc.x >= 0 && npc.x < telaUnica.mapa.largura && npc.y >= 0 && npc.y < telaUnica.mapa.altura);
+    assert.notDeepEqual([npc.x, npc.y], [3, 2]);
+    assert.notDeepEqual([npc.x, npc.y], [aqui.x, aqui.y]);
+  }
+  assert.notDeepEqual([atual.pontos[0].x, atual.pontos[0].y], [2, 2]);
+  assert.deepEqual(atual.pontos[1], comNpc.pontos[1]);
+  assert.equal(telaUnica.moverNpcs(comNpc, () => 0.99, { chance: 0.1 }), comNpc);
+  assert.equal(telaUnica.moverNpcs(comNpc, sempre, { chance: 1, ignorar: ["p1"] }), comNpc);
 });

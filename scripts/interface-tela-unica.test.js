@@ -64,3 +64,11 @@ test("o tutorial não aparece sem personagem", async () => {
   assert.equal(document.getElementById("tu-tutorial").hidden, true);
   dom.window.close();
 });
+
+test("o relógio do jogo não corre sem personagem nem mundo", async () => {
+  const { dom, document } = await abrir();
+  const antes = document.getElementById("tu-relogio").textContent;
+  await new Promise((resolver) => setTimeout(resolver, 2200));
+  assert.equal(document.getElementById("tu-relogio").textContent, antes);
+  dom.window.close();
+});

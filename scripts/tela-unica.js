@@ -13,11 +13,13 @@ const telaUnica = (() => {
   function relogio(mundo, horasSolo = 0) {
     const decorridas = mundo ? Number(mundo.horas) || 0 : Number(horasSolo) % 24 || 0;
     const base = mundo ? Math.max(1, Math.trunc(Number(mundo.dia)) || 1) : Math.floor((Number(horasSolo) || 0) / 24) + 1;
-    const minutos = Math.round((horaInicial + decorridas) * 60);
-    const dia = base + Math.floor(minutos / 1440);
+    const segundos = Math.round((horaInicial + decorridas) * 3600);
+    const minutos = Math.round(segundos / 60);
+    const dia = base + Math.floor(segundos / 86400);
     const resto = minutos % 1440;
     const dois = (n) => String(n).padStart(2, "0");
-    return { dia, texto: `Dia ${dia}, ${dois(Math.floor(resto / 60))}:${dois(resto % 60)}` };
+    const hora = `${dois(Math.floor(resto / 60))}:${dois(resto % 60)}`;
+    return { dia, texto: `Dia ${dia}, ${hora}`, textoCompleto: `Dia ${dia}, ${dois(Math.floor((segundos % 86400) / 3600))}:${dois(Math.floor((segundos % 3600) / 60))}:${dois(segundos % 60)}` };
   }
 
   const hash = (texto) => {
@@ -90,6 +92,28 @@ const telaUnica = (() => {
     const novo = { ...estado, pontos, pontosChave: chaveDaCena(estado) };
     nucleo.validar(novo);
     return novo;
+  }
+
+  // Com o relógio rodando, cada NPC do mapa pode ir para qualquer hexágono livre. Devolve o mesmo estado se ninguém se mexeu.
+  function moverNpcs(estado, rng, { chance = 0.1, ignorar = [] } = {}) {
+    nucleo.validar(estado);
+    const pontos = estado.pontos || [];
+    const aqui = nucleo.posicaoNoMapa(estado);
+    const ocupados = new Set([`${aqui.x},${aqui.y}`, ...nucleo.marcasDoLocal(estado).map((m) => `${m.x},${m.y}`),
+      ...pontos.filter((p) => !p.resolvido).map((p) => `${p.x},${p.y}`)]);
+    let mudou = false;
+    const novos = pontos.map((p) => {
+      if (p.tipo !== "npc" || p.resolvido || ignorar.includes(p.id) || rng() >= chance) return p;
+      const livres = [];
+      for (let y = 0; y < mapa.altura; y++) for (let x = 0; x < mapa.largura; x++) if (!ocupados.has(`${x},${y}`)) livres.push({ x, y });
+      if (!livres.length) return p;
+      const destino = livres[Math.floor(rng() * livres.length)];
+      ocupados.delete(`${p.x},${p.y}`);
+      ocupados.add(`${destino.x},${destino.y}`);
+      mudou = true;
+      return { ...p, ...destino };
+    });
+    return mudou ? { ...estado, pontos: novos } : estado;
   }
 
   function resolverPonto(estado, id, texto) {
@@ -186,7 +210,7 @@ const telaUnica = (() => {
     return null;
   }
 
-  return { icones, mapa, rotuloCaos, relogio, hash, criarRng, chaveDaCena, precisaGerar, gerarPontos, definirPontos, resolverPonto, marcadoresDoMapa,
+  return { icones, mapa, rotuloCaos, relogio, hash, criarRng, chaveDaCena, precisaGerar, gerarPontos, definirPontos, moverNpcs, resolverPonto, marcadoresDoMapa,
     cartaoDoMarcador, cartaoDaSala, iconeDaSala, guardas, guardaDoElemento };
 })();
 

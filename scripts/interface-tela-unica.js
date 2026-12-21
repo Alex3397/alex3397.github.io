@@ -137,7 +137,7 @@
     $("tu-cena").textContent = estado.cena;
     $("tu-caos").textContent = estado.caos;
     $("tu-caos-rotulo").textContent = T.rotuloCaos(estado.caos);
-    $("tu-relogio").textContent = T.relogio(api().mundo(), estado.horas || 0).texto;
+    $("tu-relogio").textContent = T.relogio(api().mundo(), estado.horas || 0).textoCompleto;
   }
 
   function desenharFeed(estado) {
@@ -219,7 +219,8 @@
 
   // ---------- Cartões de ação nos marcadores ----------
   const cartao = () => $("tu-cartao");
-  const fecharCartao = () => { cartao().hidden = true; cartao().replaceChildren(); };
+  let cartaoDe = null;
+  const fecharCartao = () => { cartao().hidden = true; cartao().replaceChildren(); cartaoDe = null; };
 
   function mostrarCartao(dados, executar) {
     cartao().replaceChildren(
@@ -292,7 +293,7 @@
     }
   }
 
-  function aoMarcador(m) { mostrarCartao(T.cartaoDoMarcador(m), (acao) => agirNoMarcador(m, acao)); }
+  function aoMarcador(m) { mostrarCartao(T.cartaoDoMarcador(m), (acao) => agirNoMarcador(m, acao)); cartaoDe = m.id; }
 
   function aoSala(sala) {
     const c = api().estado().calabouco;
@@ -432,6 +433,28 @@
     aoSala,
     iconeSala: T.iconeDaSala
   };
+
+  // ---------- Relógio do jogo ----------
+  // Um segundo do jogo a cada segundo real, com a tela visível e fora de combate; os NPCs do mapa andam enquanto ele roda.
+  function relogioAtivo() {
+    const a = api();
+    if (!a || document.visibilityState === "hidden" || !$("combate-ativo").hidden) return false;
+    const estado = a.estado();
+    return Boolean(estado.personagem && !estado.combate && a.mundo());
+  }
+
+  function tiqueDoRelogio() {
+    if (!relogioAtivo()) return;
+    const a = api();
+    a.passarHoras(1 / 3600);
+    desenharTopo(a.estado());
+    if (a.estado().calabouco || !$("tu-modal").hidden) return;
+    const estado = a.estado();
+    const movido = T.moverNpcs(estado, Math.random, { ignorar: cartaoDe ? [cartaoDe] : [] });
+    if (movido !== estado) a.atualizar(movido);
+  }
+
+  setInterval(tiqueDoRelogio, 1000);
 
   montarFolhas();
   montarDock();

@@ -69,7 +69,7 @@ O 404 de `rpg/downtime/estado/<id>.json` no console é esperado: sem estado salv
 - [ ] Teste de toque e teclado das interfaces reaproveitadas.
 - [ ] Cartão do personagem: moldura de símbolos e popups de símbolos.
 - [ ] Confirmar com o dono o prazo de 120 dias até o MONISTA-1 e a relação com `Calendario.md`.
-- [ ] Criaturas do bestiário usam habilidades, não rituais: não há bloqueio de ritual para elas.
+- [x] Criaturas do bestiário não têm rituais: nenhum bloqueio de ritual é necessário (decisão do dono).
 - [ ] Decisões de Lore do autor: cronologia depois de 4500 U, ambientação das 8 classes geradas e entradas da Lore para localizações, NPCs e criaturas.
 - [x] `GUIA-SOLO.md` §11 atualizado (o downtime e a tela única já existem).
 
@@ -98,3 +98,10 @@ O 404 de `rpg/downtime/estado/<id>.json` no console é esperado: sem estado salv
 - [x] Arma de projétil ou de Pontaria exige munição (item de categoria `municao` em recipiente equipado); a munição é gasta por cena (1 unidade no primeiro tiro da cena; os demais tiros não gastam) e, sem ela, a arma fica indisponível ("sem munição").
 - [x] O dano do ataque desarmado é só o dado da rolagem (decisão do dono), sem bônus de arma.
 - [x] Arma com a propriedade "Recarga": depois de atacar, o próximo turno de quem atirou gasta a ação recarregando (o movimento continua livre); vale também para NPCs e aliados.
+
+## Relógio do jogo na tela única
+
+- [x] 1 segundo de jogo a cada segundo real, com a aba visível, personagem e mundo criados e fora de combate (`tiqueDoRelogio` em `interface-tela-unica.js`); o topo mostra HH:MM:SS.
+- [x] Com o relógio rodando, cada NPC do mapa tem 10% de chance por segundo de ir para qualquer hexágono livre (`telaUnica.moverNpcs`); não anda com o cartão aberto, com confirmação aberta nem no calabouço.
+- [ ] Ajustar a frequência e a distância do movimento dos NPCs depois do playtest; hoje o salto é para qualquer hexágono.
+- [ ] Hoje o relógio grava o mundo (localStorage) a cada segundo; medir o custo em aparelhos fracos.
