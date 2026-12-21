@@ -240,7 +240,7 @@ function criarCombateSolo({ obterEstado, atualizar, obterFonte, obterFontes, obt
   function desenharPreparacao() {
     const seletor = $("combate-npc");
     const fontes = [...obterFontes().values()].filter((f) => f.id !== obterEstado().personagem?.fonte);
-    seletor.replaceChildren(...fontes.map((f) => new Option(f.nome, f.id)));
+    opcoesSelect.atualizar(seletor, fontes.map((f) => new Option(f.nome, f.id)));
     $("combate-npc-aliado").disabled = $("combate-npc-inimigo").disabled = !fontes.length;
     $("combate-npcs").replaceChildren(...npcsEscolhidos.map((n, i) => {
       const li = document.createElement("li");

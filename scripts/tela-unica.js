@@ -94,7 +94,13 @@ const telaUnica = (() => {
     return novo;
   }
 
-  // Com o relógio rodando, cada NPC do mapa pode ir para qualquer hexágono livre. Devolve o mesmo estado se ninguém se mexeu.
+  // Vizinhos de um hexágono na grade de linhas ímpares deslocadas para a direita (mesmo layout do mapa).
+  function vizinhos(x, y) {
+    const dx = y % 2 ? [[-1, 0], [1, 0], [0, -1], [1, -1], [0, 1], [1, 1]] : [[-1, 0], [1, 0], [-1, -1], [0, -1], [-1, 1], [0, 1]];
+    return dx.map(([i, j]) => ({ x: x + i, y: y + j })).filter((v) => v.x >= 0 && v.y >= 0 && v.x < mapa.largura && v.y < mapa.altura);
+  }
+
+  // Com o relógio rodando, cada NPC do mapa pode andar para um hexágono livre vizinho (um por vez). Devolve o mesmo estado se ninguém se mexeu.
   function moverNpcs(estado, rng, { chance = 0.1, ignorar = [] } = {}) {
     nucleo.validar(estado);
     const pontos = estado.pontos || [];
@@ -104,8 +110,7 @@ const telaUnica = (() => {
     let mudou = false;
     const novos = pontos.map((p) => {
       if (p.tipo !== "npc" || p.resolvido || ignorar.includes(p.id) || rng() >= chance) return p;
-      const livres = [];
-      for (let y = 0; y < mapa.altura; y++) for (let x = 0; x < mapa.largura; x++) if (!ocupados.has(`${x},${y}`)) livres.push({ x, y });
+      const livres = vizinhos(p.x, p.y).filter((v) => !ocupados.has(`${v.x},${v.y}`));
       if (!livres.length) return p;
       const destino = livres[Math.floor(rng() * livres.length)];
       ocupados.delete(`${p.x},${p.y}`);
@@ -255,7 +260,7 @@ const telaUnica = (() => {
     return partes.join(" ");
   }
 
-  return { escolherVista, textoDeVista, narrativa, icones, mapa, rotuloCaos, relogio, hash, criarRng, chaveDaCena, precisaGerar, gerarPontos, definirPontos, moverNpcs, procurarJogador, resolverPonto, marcadoresDoMapa,
+  return { escolherVista, textoDeVista, narrativa, icones, mapa, rotuloCaos, relogio, hash, criarRng, chaveDaCena, precisaGerar, gerarPontos, definirPontos, vizinhos, moverNpcs, procurarJogador, resolverPonto, marcadoresDoMapa,
     cartaoDoMarcador, cartaoDaSala, iconeDaSala, guardas, guardaDoElemento };
 })();
 

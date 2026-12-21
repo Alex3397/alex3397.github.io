@@ -14,16 +14,16 @@ const interfaceMundoSolo = (() => {
     function desenhar() {
       for (const id of botoes) $(id).disabled = !mundo;
       const conhecidas = mundo?.monista ? mundo.nhps.filter((n) => n.descoberta) : [];
-      $("mundo-nhp").replaceChildren(...conhecidas.map((n) => new Option(n.nome, n.id)));
+      opcoesSelect.atualizar($("mundo-nhp"), [...conhecidas.map((n) => new Option(n.nome, n.id))]);
       for (const id of ["mundo-nhp", "mundo-impedir", "mundo-apoiar"]) $(id).disabled = !conhecidas.length;
       const faccoes = mundo ? mundo.faccoes.filter((f) => f.ativa) : [];
-      $("mundo-faccao").replaceChildren(...faccoes.map((f) => new Option(`${f.nome} (${mundo.reputacao?.[f.id] || 0})`, f.id)));
+      opcoesSelect.atualizar($("mundo-faccao"), [...faccoes.map((f) => new Option(`${f.nome} (${mundo.reputacao?.[f.id] || 0})`, f.id))]);
       for (const id of ["mundo-faccao", "mundo-ajudar", "mundo-prejudicar"]) $(id).disabled = !faccoes.length;
       const livres = mundo ? mundo.npcs.filter((n) => n.vivo && !n.encontrado && n.papel !== "Criança") : [];
-      $("mundo-npc").replaceChildren(...livres.map((n) => new Option(`${n.nome} (${n.papel})`, n.id)));
+      opcoesSelect.atualizar($("mundo-npc"), [...livres.map((n) => new Option(`${n.nome} (${n.papel})`, n.id))]);
       for (const id of ["mundo-npc", "mundo-encontrar"]) $(id).disabled = !livres.length;
       const ruinas = mundo ? mundo.localidades.filter((l) => l.estado === "em ruínas" && !l.explorada) : [];
-      $("mundo-ruina").replaceChildren(...ruinas.map((l) => new Option(l.nome, l.id)));
+      opcoesSelect.atualizar($("mundo-ruina"), [...ruinas.map((l) => new Option(l.nome, l.id))]);
       for (const id of ["mundo-ruina", "mundo-explorar"]) $(id).disabled = !ruinas.length;
       aoMudar();
       if (!mundo) { $("mundo-resumo").textContent = "Nenhum mundo criado."; return; }

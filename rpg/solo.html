@@ -21,6 +21,7 @@
       <span class="tu-chip">Caos <strong id="tu-caos">5</strong> <small id="tu-caos-rotulo"></small></span>
       <span class="tu-chip" id="tu-relogio">Dia 1, 08:00</span>
       <span class="tu-espaco"></span>
+      <button type="button" id="tu-btn-tutorial" aria-label="Tutorial" class="tu-btn-topo">❓<span class="tu-txt"> Tutorial</span></button>
       <button type="button" id="tu-btn-oraculo" aria-label="Oráculo" class="tu-btn-topo principal" aria-expanded="false" aria-controls="tu-folha-oraculo">🔮<span class="tu-txt"> Oráculo</span></button>
       <button type="button" id="tu-btn-diario" aria-label="Diário" class="tu-btn-topo" aria-expanded="false" aria-controls="tu-folha-diario">📖<span class="tu-txt"> Diário</span></button>
       <button type="button" id="tu-btn-mestre" aria-label="Mestre" class="tu-btn-topo" aria-expanded="false" aria-controls="tu-folha-mestre">⚙<span class="tu-txt"> Mestre</span></button>
@@ -163,6 +164,7 @@
 
       <section class="solo-painel" aria-labelledby="t-personagem">
         <h2 id="t-personagem">Personagem</h2>
+        <div id="galeria-fichas" class="galeria-fichas" aria-label="Escolher personagem"></div>
         <label for="ficha">Ficha</label>
         <select id="ficha"><option value="">Carregando fichas...</option></select>
         <div class="solo-linha">
@@ -437,7 +439,7 @@
   <div id="painel-dados" hidden></div>
   <script src="../scripts/armazenamento-fichas.js?v=12"></script>
   <script src="../scripts/progressao-ficha.js?v=33"></script>
-  <script src="../scripts/equipamentos-ficha.js?v=50"></script>
+  <script src="../scripts/equipamentos-ficha.js?v=51"></script>
   <script src="../scripts/simbolos-popups.js?v=18"></script>
   <script src="../scripts/inventario-ficha.js?v=23"></script>
   <script src="../scripts/interface-inventario.js?v=33"></script>
@@ -462,6 +464,7 @@
   <script src="../scripts/retrato-procedural.js?v=3"></script>
   <script src="../scripts/ficha-gerada.js?v=2"></script>
   <script src="../scripts/descricoes-caracteristicas.js?v=1"></script>
+  <script src="../scripts/opcoes-select.js?v=1"></script>
   <script src="../scripts/solo.js?v=23"></script>
   <script src="../scripts/downtime-solo.js?v=2"></script>
   <script src="../scripts/downtime-sistema.js?v=3"></script>
@@ -474,16 +477,16 @@
   <script src="../scripts/geradores-solo.js?v=18"></script>
   <script src="../scripts/equipamento-solo.js?v=7"></script>
   <script src="../scripts/itens-combate.js?v=4"></script>
-  <script src="../scripts/interface-combate-solo.js?v=28"></script>
+  <script src="../scripts/interface-combate-solo.js?v=29"></script>
   <script src="../scripts/interface-mapa-solo.js?v=4"></script>
   <script src="../scripts/calabouco-solo.js?v=3"></script>
   <script src="../scripts/interface-calabouco-solo.js?v=3"></script>
   <script src="../scripts/mundo-solo.js?v=9"></script>
-  <script src="../scripts/interface-mundo-solo.js?v=10"></script>
+  <script src="../scripts/interface-mundo-solo.js?v=11"></script>
   <script src="../scripts/sessao-solo.js?v=1"></script>
   <script src="../scripts/cartao-personagem.js?v=1"></script>
-  <script src="../scripts/tela-unica.js?v=7"></script>
-  <script src="../scripts/interface-tela-unica.js?v=9"></script>
-  <script src="../scripts/interface-solo.js?v=58"></script>
+  <script src="../scripts/tela-unica.js?v=8"></script>
+  <script src="../scripts/interface-tela-unica.js?v=10"></script>
+  <script src="../scripts/interface-solo.js?v=59"></script>
 </body>
 </html>

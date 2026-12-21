@@ -127,7 +127,7 @@
         base = { ...base, equipamentos: interfaceEquipamentos.coletar(), inventario: interfaceInventario.coletar() };
       }
       const novo = solo.aplicarNaFicha(base, instantaneo);
-      if (JSON.stringify(novo) === JSON.stringify(base) && repositorio && !forcar) return;
+      if (JSON.stringify(novo) === JSON.stringify(base) && !forcar && !inventarioAlterado && !Object.keys(instantaneo.usados || {}).length) return;
       await armazenamentoFichas.salvar(id, novo, true);
       fonte.dados = novo;
       const mudouPelaInterface = inventarioAlterado;
@@ -182,12 +182,72 @@
     if (typeof nome === "string" && nome.trim() && !fontes.has(id)) fontes.set(id, { id, nome, dados, tipo });
   }
 
+  // Mesma ficha pode existir como cópia local e como arquivo do repositório; mostra uma só por nome e tipo (a atual, depois a local).
+  function fontesVisiveis() {
+    const atual = estado.personagem?.fonte || "";
+    const escolhidas = new Map();
+    for (const f of fontes.values()) {
+      const chave = `${f.tipo}|${f.nome.trim().toLocaleLowerCase("pt-BR")}`;
+      const anterior = escolhidas.get(chave);
+      const pontos = (x) => (x.id === atual ? 2 : x.id.startsWith("local:") ? 1 : 0);
+      if (!anterior || pontos(f) > pontos(anterior)) escolhidas.set(chave, f);
+    }
+    return [...escolhidas.values()].sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
+  }
+
+  function desenharGaleriaFichas(visiveis, atual) {
+    const raiz = $("galeria-fichas");
+    const cartoes = visiveis.map((f) => ({ f, c: cartaoPersonagem.montar(f.dados) }));
+    const assinatura = JSON.stringify([atual, cartoes.map(({ f, c }) => [f.id, f.nome, f.tipo, c?.nivel, c?.classe, c?.retrato?.length])]);
+    if (raiz.dataset.assinatura === assinatura) return;
+    raiz.dataset.assinatura = assinatura;
+    const grupos = [["Personagem", "Personagens"], ["NPC", "NPCs"]].map(([tipo, titulo]) => {
+      const itens = cartoes.filter(({ f }) => f.tipo === tipo);
+      if (!itens.length) return null;
+      const secao = document.createElement("section");
+      const h = document.createElement("h3");
+      h.textContent = titulo;
+      const lista = document.createElement("div");
+      lista.className = "galeria-fichas-lista";
+      lista.append(...itens.map(({ f, c }) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "galeria-ficha";
+        b.setAttribute("aria-pressed", String(f.id === atual));
+        const moldura = document.createElement("span");
+        moldura.className = "galeria-ficha-retrato";
+        if (c?.retrato) {
+          const img = document.createElement("img");
+          img.src = c.retrato;
+          img.alt = "";
+          img.loading = "lazy";
+          moldura.append(img);
+        } else moldura.textContent = f.nome.trim().charAt(0).toLocaleUpperCase("pt-BR");
+        const nome = document.createElement("strong");
+        nome.textContent = f.nome;
+        const detalhe = document.createElement("small");
+        detalhe.textContent = [c?.nivel && `Nível ${c.nivel}`, c?.classe].filter(Boolean).join(" · ") || tipo;
+        b.append(moldura, nome, detalhe);
+        b.addEventListener("click", () => {
+          $("ficha").value = f.id;
+          $("ficha").dispatchEvent(new Event("change"));
+        });
+        return b;
+      }));
+      secao.append(h, lista);
+      return secao;
+    }).filter(Boolean);
+    raiz.replaceChildren(...grupos);
+  }
+
   function desenharSeletorFichas() {
     const atual = estado.personagem?.fonte || "";
-    $("ficha").replaceChildren(new Option("Nenhum (sem ficha)", ""), ...[...fontes.values()]
-      .sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"))
-      .map((f) => new Option(`${f.nome} · ${f.tipo}`, f.id, false, f.id === atual)));
-    if (atual && !fontes.has(atual)) $("ficha").append(new Option(`${estado.personagem.nome} (ficha indisponível)`, atual, false, true));
+    const visiveis = fontesVisiveis();
+    const opcoes = [new Option("Nenhum (sem ficha)", "", false, !atual), ...visiveis
+      .map((f) => new Option(`${f.nome} · ${f.tipo}`, f.id, false, f.id === atual))];
+    if (atual && !visiveis.some((f) => f.id === atual)) opcoes.push(new Option(`${estado.personagem.nome} (ficha indisponível)`, atual, false, true));
+    opcoesSelect.atualizar($("ficha"), opcoes);
+    desenharGaleriaFichas(visiveis, atual);
   }
 
   const pastaCenarios = "../rpg/imagens/cenarios/";
@@ -316,7 +376,7 @@
     const select = $("pericia");
     const anterior = select.value;
     const pericias = fonte ? Object.keys(simulacaoCombate.perfil(fonte).pericias).sort((a, b) => a.localeCompare(b, "pt-BR")) : [];
-    select.replaceChildren(...pericias.map((p) => new Option(p.charAt(0).toUpperCase() + p.slice(1), p)));
+    opcoesSelect.atualizar(select, pericias.map((p) => new Option(p.charAt(0).toUpperCase() + p.slice(1), p)));
     if (pericias.includes(anterior)) select.value = anterior;
     select.disabled = $("testar").disabled = !fonte;
   }
@@ -483,7 +543,7 @@
       acoes.forEach((a, i) => { if (a.grupo === nome) og.append(new Option(`${a.nome}${a.custoPD ? ` (${a.custoPD} PD)` : ""}`, String(i))); });
       return og;
     });
-    select.replaceChildren(...grupos);
+    opcoesSelect.atualizar(select, grupos);
     if (anterior && acoes[Number(anterior)]) select.value = anterior;
     select.disabled = $("usar-acao").disabled = !acoes.length;
     mostrarAcao();
@@ -702,7 +762,7 @@
     $("caos").textContent = estado.caos;
     desenharCenario();
     $("local").value = estado.local || "";
-    $("locais-conhecidos").replaceChildren(...estado.locais.map((l) => new Option(l)));
+    opcoesSelect.atualizar($("locais-conhecidos"), estado.locais.map((l) => new Option(l)));
     for (const tipo of Object.keys(solo.descansos)) $(`descanso-${tipo}`).disabled = !p;
     $("gravar-ficha-agora").disabled = !p || !fontes.has(p.fonte);
     $("subir-nivel").disabled = !p;

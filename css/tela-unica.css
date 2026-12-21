@@ -17,7 +17,6 @@
 .tu-palco > .solo-cenario[hidden] { display: none; }
 .tu-palco > .solo-painel { position: relative; width: min(100%, calc((100dvh - 15rem) / .72)); margin: 0 auto; padding: 8px; background: rgba(13, 16, 33, .82); border-color: #3c4166; }
 .tu-palco > .solo-painel > h2, .tu-palco > #painel-mapa > p:not(.solo-resultado), .tu-palco > #painel-combate > p:not(.solo-resultado), .tu-palco > #painel-calabouco > p:not(.solo-resultado) { display: none; }
-.tu-palco:not([data-vista="mapa"]) > .tu-tutorial { display: none; }
 .tu-palco[data-vista="narrativa"] > #painel-mapa, .tu-palco[data-vista="narrativa"] > #painel-calabouco, .tu-palco[data-vista="narrativa"] > #painel-combate,
 .tu-palco:not([data-vista="narrativa"]) > #tu-narrativa { display: none; }
 .tu-narrativa { position: relative; width: min(100%, 46rem); margin: auto; padding: clamp(16px, 4vw, 32px); border: 1px solid #867343; border-radius: 10px; background: rgba(13, 16, 33, .88); user-select: text; -webkit-user-select: text; }
@@ -64,7 +63,7 @@
 .tu-cartao-acoes { display: flex; flex-wrap: wrap; gap: 6px; }
 .tela-unica .tu-cartao-acoes button { margin: 0; flex: 1 1 8rem; min-height: 44px; }
 .tela-unica .tu-fechar { position: absolute; top: 4px; right: 4px; margin: 0; padding: 2px 8px; min-height: 32px; min-width: 32px; }
-.tu-tutorial { position: absolute; z-index: 4; top: 8px; left: 50%; transform: translateX(-50%); width: min(26rem, calc(100% - 16px)); padding: 8px 12px; border: 1px dashed #867343; border-radius: 8px; background: rgba(18, 21, 42, .94); font-size: .9rem; }
+.tu-tutorial { position: absolute; z-index: 4; bottom: 8px; left: 50%; transform: translateX(-50%); width: min(26rem, calc(100% - 16px)); padding: 8px 12px; border: 1px dashed #867343; border-radius: 8px; background: rgba(18, 21, 42, .94); font-size: .9rem; }
 .tu-tutorial p { margin: 0 0 4px; }
 .tela-unica .tu-tutorial button { margin: 4px 6px 0 0; padding: 4px 10px; }
 
@@ -126,7 +125,6 @@
   #tu-aventura { max-width: 8rem; }
   .tu-marca, .tu-txt { display: none; }
   .tela-unica .tu-btn-topo { min-width: 44px; min-height: 40px; }
-  .tu-tutorial { top: auto; bottom: 8px; }
   .tu-palco { padding: 4px; }
   .tu-palco > .solo-painel { width: min(100%, calc((100dvh - 14rem) / .72)); }
   .tu-lateral { position: fixed; z-index: 15; left: 0; right: 0; bottom: 0; max-height: 55dvh; border-left: 0; border-top: 2px solid #867343; transform: translateY(100%); transition: transform .2s; }
@@ -146,3 +144,15 @@
 
 .tu-cartao-mini { float: left; margin: 0 10px 4px 0; width: 56px; height: 56px; border-radius: 50%; border: 2px solid #f6db85; object-fit: cover; pointer-events: none; }
 .tu-mini-lista { width: 28px; height: 28px; margin-right: 8px; border-radius: 50%; vertical-align: middle; object-fit: cover; }
+
+/* Escolha de personagem em cartões com retrato */
+.galeria-fichas { display: grid; gap: 12px; }
+.galeria-fichas h3 { margin: 0 0 6px; color: #f9dfa2; font-size: .95rem; font-weight: normal; letter-spacing: .04em; }
+.galeria-fichas-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: 10px; }
+.tela-unica .galeria-ficha { display: grid; justify-items: center; gap: 4px; margin: 0; padding: 10px 8px; text-align: center; border: 1px solid #4a4260; border-radius: 12px; background: linear-gradient(180deg, #1b1f3a, #12152a); cursor: pointer; }
+.tela-unica .galeria-ficha:hover, .tela-unica .galeria-ficha:focus-visible { border-color: #f6db85; }
+.tela-unica .galeria-ficha[aria-pressed="true"] { border-color: #f6db85; box-shadow: 0 0 0 2px rgba(246, 219, 133, .45), 0 4px 16px rgba(0, 0, 0, .5); }
+.galeria-ficha-retrato { display: grid; place-items: center; width: 84px; height: 84px; border-radius: 50%; overflow: hidden; border: 2px solid #867343; background: #0d1021; font-size: 2rem; color: #f9dfa2; }
+.galeria-ficha-retrato img { width: 100%; height: 100%; object-fit: cover; }
+.galeria-ficha strong { font-size: .95rem; overflow-wrap: anywhere; }
+.galeria-ficha small { color: #c9c9d6; }

@@ -525,7 +525,7 @@ const equipamentosFicha = (() => {
   return { campos, vazio, valido, compativeisColete, transicaoColete, slotArmadura, selecaoArmadurasLegada,
     definirSelecao, removerArmadura, temProtecao, resumoArmaduras,
     ritualAtivo, bonusArmaduraRituais, interpretarDano, resumirDados, rolarDano, unificarDados, dadosCombinadosLegados, dadosRolagem,
-    carregarCatalogo, invalidarCacheCatalogo, origemCatalogo: (item) => origensCatalogo.get(item), novoFormato, imagemValida, detalhesInformativos, resumoEquipamento, efeitosRitualLegado, bonusTeste, ErroDadosDano };
+    carregarCatalogo, invalidarCacheCatalogo, origemCatalogo: (item) => origensCatalogo.get(item), novoFormato, alcanceEmCasas, imagemValida, detalhesInformativos, resumoEquipamento, efeitosRitualLegado, bonusTeste, ErroDadosDano };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = equipamentosFicha;
@@ -1058,7 +1058,7 @@ function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa
             entrada.required = formato !== "numeroOpcional" && formato !== "alcance";
           }
           entrada.value = (formato === "lista" || formato === "marcas") && Array.isArray(obter()) ? obter().join("\n")
-            : formato === "alcance" ? alcanceEmCasas(obter())
+            : formato === "alcance" ? equipamentosFicha.alcanceEmCasas(obter())
             : (obter() === undefined || obter() === null ? (formato === "dimensao" || caminho === "peso" ? 1 : formato === "numero" ? 0 : "") : obter());
         }
         entrada.addEventListener("input", () => {
