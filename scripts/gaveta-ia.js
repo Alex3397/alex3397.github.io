@@ -19,7 +19,8 @@ const gavetaIa = (() => {
   }
 
   // `acoes()` devolve as ações atuais da ficha; `alcance(acao)` o alcance em casas; `aoAlterar(ia | undefined)` recebe o ajuste.
-  function criar({ raiz, acoes, alcance, aoAlterar }) {
+  // `criatura` (opcional, só no editor de criaturas) edita o tipo: `obter()` devolve { chefe, paranormal, podeSerChefe } e `aoAlterar({ chefe, paranormal })` recebe o ajuste.
+  function criar({ raiz, acoes, alcance, aoAlterar, criatura }) {
     let ia;
     let aberta = false;
     let origemFoco = null;
@@ -43,6 +44,26 @@ const gavetaIa = (() => {
       const distancia = campo.value === "" ? undefined : Math.trunc(Number(campo.value));
       ia = montar(marcadas.length === nomes.length ? undefined : marcadas, distancia);
       aoAlterar(ia);
+    }
+
+    function secaoTipo({ obter, aoAlterar: aoAlterarTipo }) {
+      const estado = obter();
+      const secao = criarElemento("section", "gaveta-ia-secao gaveta-ia-tipo");
+      secao.append(criarElemento("h3", "", "Tipo de criatura"));
+      const marcas = {};
+      const campos = [["paranormal", "Criatura paranormal (só existe depois do MONISTA-1)"], ...(estado.podeSerChefe ? [["chefe", "Pode ser chefe"]] : [])];
+      for (const [chave, texto] of campos) {
+        const rotulo = criarElemento("label", "gaveta-ia-acao");
+        const marca = document.createElement("input");
+        marca.type = "checkbox";
+        marca.name = chave;
+        marca.checked = estado[chave] === true;
+        marca.addEventListener("change", () => aoAlterarTipo({ chefe: Boolean(marcas.chefe?.checked ?? estado.chefe), paranormal: Boolean(marcas.paranormal?.checked) }));
+        marcas[chave] = marca;
+        rotulo.append(marca, ` ${texto}`);
+        secao.append(rotulo);
+      }
+      return secao;
     }
 
     function desenhar() {
@@ -78,7 +99,7 @@ const gavetaIa = (() => {
       const secaoDistancia = criarElemento("section", "gaveta-ia-secao");
       secaoDistancia.append(criarElemento("h3", "", "Posicionamento"), rotuloCampo, campo,
         criarElemento("p", "gaveta-ia-dica", "Na cena de combate e no RPG solo ela tenta terminar o movimento a essa distância e escolhe uma ação que alcance daí. Vazio = a maior distância entre as ações liberadas."));
-      corpo.replaceChildren(secaoAcoes, secaoDistancia);
+      corpo.replaceChildren(...(criatura ? [secaoTipo(criatura)] : []), secaoAcoes, secaoDistancia);
     }
 
     function abrir() {
