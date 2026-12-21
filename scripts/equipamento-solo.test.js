@@ -90,3 +90,13 @@ test("bônus de armadura de habilidade persistente acompanha a progressão de cl
   const esperado = classes.habilidade(poder.nome, id.classe, id.subclasse, Number(id.nivel) || 1, { ...detalhes }).bonusArmadura;
   assert.equal(poder.bonusArmadura, Math.max(0, Math.trunc(Number(esperado))));
 });
+
+test("habilidades persistentes ativas somam bônus de perícia, atributo, dano e cura à ação certa", () => {
+  const dados = { identificacao: { nivel: "1" }, equipamentos: { rituais: [{ nome: "Fúria", persistente: true, custo: 3, isDano: true, bonusDano: 2,
+    bonusPericia: { nome: "Luta", bonus: 3 }, bonusAtributo: { nome: "Físico", bonus: 1 } }] } };
+  assert.equal(equipamentoSolo.persistentes(dados)[0].custo, 3);
+  const luta = { nome: "Soco", pericia: "luta", atributo: "fisico", ataque: true };
+  assert.deepEqual(equipamentoSolo.bonusAtivos(dados, ["Fúria"], luta), { bonusTestePericia: 3, bonusTesteAtributo: 1, bonusDano: 2, bonusCura: 0 });
+  assert.deepEqual(equipamentoSolo.bonusAtivos(dados, [], luta), { bonusTestePericia: 0, bonusTesteAtributo: 0, bonusDano: 0, bonusCura: 0 });
+  assert.equal(equipamentoSolo.bonusAtivos(dados, ["Fúria"], { nome: "Tiro", pericia: "pontaria", atributo: "mente", ataque: true }).bonusTestePericia, 0);
+});

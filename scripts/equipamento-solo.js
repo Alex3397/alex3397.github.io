@@ -23,8 +23,26 @@ const equipamentoSolo = (() => {
         try {
           detalhes = dependencias.classes?.habilidade(p.nome, id.classe || "", id.subclasse || "", nivel, { ...p.detalhes }) || detalhes;
         } catch { /* mantém os valores cadastrados */ }
-        return { nome: p.nome, bonusArmadura: inteiro(detalhes.bonusArmadura), duracao: typeof detalhes.duracao === "string" ? detalhes.duracao : "", resistencia: detalhes.resistencia?.dificuldade > 0 ? detalhes.resistencia : null };
+        return { nome: p.nome, custo: /^\d+$/.test(String(detalhes.custo ?? "").trim()) ? Number(detalhes.custo) : 0, bonusArmadura: inteiro(detalhes.bonusArmadura),
+          bonusPericia: detalhes.bonusPericia?.nome ? { nome: String(detalhes.bonusPericia.nome), bonus: Math.trunc(Number(detalhes.bonusPericia.bonus)) || 0 } : null,
+          bonusAtributo: detalhes.bonusAtributo?.nome ? { nome: String(detalhes.bonusAtributo.nome), bonus: Math.trunc(Number(detalhes.bonusAtributo.bonus)) || 0 } : null,
+          bonusDano: detalhes.isDano ? inteiro(detalhes.bonusDano) : 0, bonusCura: detalhes.isCura ? inteiro(detalhes.bonusCura) : 0, duracao: typeof detalhes.duracao === "string" ? detalhes.duracao : "", resistencia: detalhes.resistencia?.dificuldade > 0 ? detalhes.resistencia : null };
       });
+  }
+
+  const normalizar = (texto) => String(texto || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+  const combina = (bonus, nome) => Boolean(bonus && nome) && bonus.nome.split(/\s+ou\s+/i).some((parte) => normalizar(parte) === normalizar(nome));
+
+  // Bônus das habilidades persistentes ativas que valem para a ação: testes de perícia e atributo, dano nos ataques e cura nas curas.
+  function bonusAtivos(dados, ativos, acao) {
+    const total = { bonusTestePericia: 0, bonusTesteAtributo: 0, bonusDano: 0, bonusCura: 0 };
+    for (const p of persistentes(dados).filter((x) => (ativos || []).includes(x.nome) && x.nome !== acao.nome)) {
+      if (combina(p.bonusPericia, acao.pericia)) total.bonusTestePericia += p.bonusPericia.bonus;
+      if (combina(p.bonusAtributo, acao.atributo)) total.bonusTesteAtributo += p.bonusAtributo.bonus;
+      if (acao.ataque || acao.dano) total.bonusDano += p.bonusDano;
+      if (acao.cura || acao.bonusCura) total.bonusCura += p.bonusCura;
+    }
+    return total;
   }
 
   // Peças de armadura equipadas e o efeito somado das suas características (Reforçada, Flexível, Resistente a fogo...).
@@ -116,7 +134,11 @@ const equipamentoSolo = (() => {
     }
   }
 
-  function ajustar(fonte, acao) {
+  function ajustar(fonte, acaoOriginal) {
+    const extra = fonte.tipo !== "Criatura" && fonte.dados && fonte.ativos?.length ? bonusAtivos(fonte.dados, fonte.ativos, acaoOriginal) : null;
+    const acao = extra ? { ...acaoOriginal, bonusTestePericia: (Number(acaoOriginal.bonusTestePericia) || 0) + extra.bonusTestePericia,
+      bonusTesteAtributo: (Number(acaoOriginal.bonusTesteAtributo) || 0) + extra.bonusTesteAtributo, bonusDano: (Number(acaoOriginal.bonusDano) || 0) + extra.bonusDano,
+      bonusCura: (Number(acaoOriginal.bonusCura) || 0) + extra.bonusCura } : acaoOriginal;
     if (fonte.tipo === "Criatura" || !fonte.dados?.inventario) return { fonte, acao };
     const { inventario } = dependencias;
     const dados = fonte.dados;
@@ -142,7 +164,7 @@ const equipamentoSolo = (() => {
     return dependencias.simulacao.resolver(ajustado.fonte, ajustado.acao, aleatorio);
   }
 
-  return { efeitosArmadura, caracteristicasEquipadas, bonusIniciativa, armadura, carga, ajustar, resolver, containers, persistentes, acoes, custoPD };
+  return { efeitosArmadura, caracteristicasEquipadas, bonusIniciativa, armadura, carga, ajustar, resolver, containers, persistentes, bonusAtivos, acoes, custoPD };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = equipamentoSolo;

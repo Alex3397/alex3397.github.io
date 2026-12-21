@@ -3,7 +3,7 @@ const catalogoMestre = (() => {
   const ritual = {
     nome: "", custo: 0, alcance: 1, duracaoRodadas: 0, condicao: "", resistencia: { atributo: "", pericia: "", dificuldade: 0 }, descricao: "",
     isDano: false, isCura: false, quantidadeDadosDano: 0, quantidadeDadosCura: 0,
-    tipoDados: "d6", tipoDadosCura: "d6", bonusArmadura: 0, bonusDano: 0, bonusCura: 0,
+    tipoDados: "d6", tipoDadosCura: "d6", bonusArmadura: 0, bonusDano: 0, bonusCura: 0, danoSanidade: "", bonusDanoSanidade: 0,
     efeito: "", duracao: "", bonusPericia: { nome: "", bonus: 0 }, bonusAtributo: { nome: "", bonus: 0 }
   };
   // Efeito de um item usado no combate solo: cura por dados, condição aplicada em quem usa (com duração) e condições removidas.
@@ -267,6 +267,7 @@ if (typeof document !== "undefined") {
     quantidadeDadosDano: "Quantidade de dados de dano", quantidadeDadosCura: "Quantidade de dados de cura",
     tipoDados: "Tipo de dado de dano", tipoDadosCura: "Tipo de dado de cura",
     bonusArmadura: "Bônus de armadura", bonusDano: "Bônus de dano", bonusCura: "Bônus de cura",
+    danoSanidade: "Dano de sanidade (dados, ex.: 1d6)", bonusDanoSanidade: "Bônus do dano de sanidade",
     condicoesPassivas: "Condições passivas no combate", imunidades: "Imune a estas condições", bonusPericia: "Bônus de perícia", bonusAtributo: "Bônus de atributo"
   };
 

@@ -215,3 +215,9 @@ Integração com o mundo: cada dia que fecha no downtime faz um teste de caos (o
 ## Tela narrativa
 
 A tela principal do modo solo começa **narrativa**: mostra a cena, o objetivo e o que acabou de acontecer. Ela muda para a **exploração** (mapa ou calabouço) com o botão “Explorar” (ou “Mover” na barra de baixo) e para o **combate** quando ele começa. “Finalizar cena” volta à narrativa.
+
+## Reações, persistentes e dano de sanidade
+- **Reação a ataques:** quando uma criatura ou NPC inimigo ataca o personagem com um teste, abre-se uma janela para Defender (metade do dano), Esquivar (evita) ou Contra-atacar (evita e revida). A reação é um teste contra o do atacante. Cada reação no mesmo round tira um passo dos dados (de 2 em 2, até d2; a quantidade de dados não muda). O contador zera quando volta a vez do personagem.
+- **Habilidades persistentes:** ativá-las na folha da mochila/defesa cobra o custo em PD e soma seus bônus (armadura, perícia, atributo, dano e cura) às rolagens e ao combate.
+- **Dano de sanidade:** habilidades de criaturas aceitam `detalhes.danoSanidade` (dados, ex.: `"1d6"`) e `detalhes.bonusDanoSanidade`. O dano tira PD do personagem (a resistência reduz à metade) e vale junto ou separado do dano de PV.
+- **Chão:** itens já retirados e ainda não guardados têm o botão "Descartar recuperação", que os devolve ao chão.

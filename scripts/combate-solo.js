@@ -18,7 +18,7 @@ const combateSolo = (() => {
     return Math.max(Math.abs(p.q - o.q), Math.abs(p.r - o.r), Math.abs(p.s - o.s));
   };
 
-  const ofensiva = (acao) => Boolean(acao.dano || acao.ataque || acao.bonusDano || acao.condicao);
+  const ofensiva = (acao) => Boolean(acao.dano || acao.ataque || acao.bonusDano || acao.condicao || acao.danoSanidade);
 
   // Alcance em casas, lido do texto da arma, do ritual ou da criatura. Sem alcance definido (ou bruxaria genérica) a ação não pode ser usada.
   function alcance(acao) {
@@ -168,6 +168,7 @@ const combateSolo = (() => {
         || !["jogador", "aliado", "inimigo"].includes(x.lado) || !dentro(x.x, x.y)
         || !Number.isSafeInteger(x.vida) || !Number.isSafeInteger(x.vidaMaxima) || x.vida < 0 || x.vida > x.vidaMaxima
         || !Number.isSafeInteger(x.defesa) || x.defesa < 0 || !Number.isSafeInteger(x.movimento) || x.movimento < 0
+        || (x.determinacao !== undefined && (!Number.isSafeInteger(x.determinacao) || x.determinacao < 0))
         || (x.condicoes !== undefined && (!Array.isArray(x.condicoes) || x.condicoes.length > 10 || !x.condicoes.every(condicaoValida)))
         || [x.passivas, x.imunidades].some((l) => l !== undefined && (!Array.isArray(l) || l.length > 20 || !l.every((t) => tiposCondicao.includes(t))))
         || (x.efeitos !== undefined && (!Array.isArray(x.efeitos) || x.efeitos.length > 20 || !x.efeitos.every(efeitoValido)))
@@ -238,6 +239,16 @@ const combateSolo = (() => {
   }
 
   // Aplica dano a um combatente (fase de chefe, derrota e estatísticas). A defesa só vale para golpes diretos.
+  // Só quem tem sanidade (o personagem do jogador) sofre dano de sanidade; outros combatentes ignoram o efeito.
+  function perderSanidade(parcial, destinoId, valor, texto) {
+    const destino = parcial.combatentes.find((x) => x.id === destinoId);
+    if (!Number.isSafeInteger(destino?.determinacao)) return { combatentes: parcial.combatentes, estatisticas: parcial.estatisticas, eventos: [`${destino?.nome || "O alvo"} não sofre dano de sanidade.`] };
+    const perdido = Math.min(destino.determinacao, inteiro(valor));
+    const combatentes = parcial.combatentes.map((x) => x.id === destinoId ? { ...x, determinacao: x.determinacao - perdido } : x);
+    const estatisticas = { ...parcial.estatisticas, sanidadePerdida: (parcial.estatisticas.sanidadePerdida || 0) + perdido };
+    return { combatentes, estatisticas, eventos: [`${texto} ${destino.nome} perde ${perdido} PD.`] };
+  }
+
   function causarDano(parcial, destinoId, valor, texto, defesa = true, bonusDefesa = 0) {
     const destino = parcial.combatentes.find((x) => x.id === destinoId);
     const efetivo = Math.min(destino.vida, Math.max(0, valor - (defesa ? Math.max(0, defesaDe(destino) + (temEfeito(destino, "ignoraDefesa") ? 0 : bonusDefesa)) : 0)));
@@ -287,7 +298,7 @@ const combateSolo = (() => {
     if (distancia(eu, alvo) > alcanceAcao) throw new Error(`Alvo fora de alcance (${alcanceAcao} casa(s)).`);
     if (alvo.id !== eu.id && !linhaLivre(c, eu, alvo)) throw new Error("Uma parede bloqueia a linha de visão.");
     const efeitos = resolucao.efeitos || [];
-    const temDano = efeitos.some((e) => e.tipo === "dano");
+    const temDano = efeitos.some((e) => e.tipo === "dano" || e.tipo === "sanidade");
     const duracao = inteiro(acao.duracao);
     let parcial = { combatentes: c.combatentes, estatisticas: c.estatisticas };
     const eventos = [];
@@ -297,9 +308,12 @@ const combateSolo = (() => {
     for (const efeito of efeitos) {
       const destinoId = efeito.tipo === "cura" && temDano ? eu.id : alvo.id;
       const destino = parcial.combatentes.find((x) => x.id === destinoId);
-      const resistiu = efeito.tipo === "dano" && Boolean(teste?.sucesso);
+      const resistiu = (efeito.tipo === "dano" || efeito.tipo === "sanidade") && Boolean(teste?.sucesso);
       let aplicado;
-      if (efeito.tipo === "dano") {
+      if (efeito.tipo === "sanidade") {
+        const valor = resistiu ? Math.floor(efeito.valor / 2) : efeito.valor;
+        aplicado = perderSanidade(parcial, destino.id, valor, `${eu.nome} usa ${acao.nome} em ${destino.nome}: ${valor} de dano de sanidade${resistiu ? " (metade)" : ""}.`);
+      } else if (efeito.tipo === "dano") {
         const abrigo = destino.id !== eu.id && obstaculoEm(c, destino.x, destino.y) === "cobertura" && !temEfeito(destino, "ignoraDefesa") ? bonusCobertura : 0;
         const perfura = inteiro(acao.perfura);
         const armaduraTotal = temEfeito(destino, "ignoraDefesa") ? 0 : Math.max(0, defesaDe(destino) + abrigo - perfura);
@@ -413,7 +427,7 @@ const combateSolo = (() => {
       const livre = { ...estado, combatentes: estado.combatentes.map((x) => x.id === quemAgora.id ? (({ recarregando: _, ...resto }) => resto)(x) : x) };
       return validar({ ...registrar(livre, `${quemAgora.nome} gasta a ação do turno recarregando.`), movido: 0, agiu: true });
     }
-    return validar({ ...estado, movido: 0, agiu: false });
+    return validar({ ...estado, movido: 0, agiu: false, ...(quemAgora.lado === "jogador" ? { reacoes: 0 } : {}) });
   }
 
   // Melhor casa alcançável para chegar ao alcance do alvo; sem casa que alcance, a que fica mais perto.
@@ -453,7 +467,7 @@ const combateSolo = (() => {
   }
 
   // Criaturas e NPCs agem sozinhos contra o oponente mais próximo. Só NPCs hesitam (d6 = 1); um 6 faz o combatente preferir habilidades.
-  function turnoAutomatico(c, { acoesDe, resolver, resistir, rng = Math.random }) {
+  function turnoAutomatico(c, { acoesDe, resolver, resistir, reagir = false, rng = Math.random }) {
     validar(c);
     const eu = atual(c);
     const alvos = oponentes(c, eu);
@@ -482,7 +496,46 @@ const combateSolo = (() => {
     if (!acao) return registrar(proximo, `${eu.nome} não tem ação ofensiva utilizável e se aproxima.`);
     if (distancia(agora, alvo) > alcanceAcao) return registrar(proximo, `${eu.nome} não alcança ${alvo.nome} neste turno.`);
     if (!linhaLivre(proximo, agora, alvo)) return registrar(proximo, `${eu.nome} não enxerga ${alvo.nome} por causa de uma parede.`);
-    return usarAcao(proximo, alvo.id, acao, resolver(agora, acao), resistir);
+    const resolucao = resolver(agora, acao);
+    // O personagem pode reagir a ataques com teste; o golpe fica pendente até a escolha dele.
+    if (reagir && alvo.lado === "jogador" && alvo.vida > 0 && resolucao.teste && (resolucao.efeitos || []).some((e) => e.tipo === "dano" || e.tipo === "sanidade")) {
+      return registrar({ ...proximo, reacaoPendente: { atacanteId: eu.id, acao, resolucao } }, `${eu.nome} ataca ${alvo.nome} com ${acao.nome}: ${alvo.nome} pode reagir.`);
+    }
+    return usarAcao(proximo, alvo.id, acao, resolucao, resistir);
+  }
+
+  // Passos de penalidade da próxima reação: 0 na primeira do round, +1 a cada reação seguinte.
+  const passosDeReacao = (c) => Math.max(0, inteiro(c.reacoes));
+
+  // Resolve o golpe pendente: "nenhuma" sofre o ataque; as demais disputam o teste de reação contra o do atacante.
+  function resolverReacao(c, escolha, totalReacao, resistir) {
+    validar(c);
+    const pendente = c.reacaoPendente;
+    if (!pendente) throw new Error("Não há ataque para reagir.");
+    const { reacaoPendente: _, ...base } = c;
+    const eu = atual(base);
+    if (escolha === "nenhuma") return usarAcao(base, "jogador", pendente.acao, pendente.resolucao, resistir);
+    if (!["defender", "contra-atacar", "esquivar"].includes(escolha)) throw new Error("Reação inválida.");
+    const jogador = base.combatentes.find((x) => x.lado === "jogador");
+    const contra = pendente.resolucao.teste.total;
+    const total = inteiro(totalReacao);
+    const venceu = total >= contra;
+    const gastas = { ...base, reacoes: passosDeReacao(base) + 1 };
+    const rotulo = `${jogador.nome} ${escolha === "defender" ? "defende" : escolha === "esquivar" ? "se esquiva" : "contra-ataca"} (${total} contra ${contra})`;
+    if (!venceu) return usarAcao(registrar(gastas, `${rotulo} e falha.`), "jogador", pendente.acao, pendente.resolucao, resistir);
+    if (escolha === "defender") {
+      const efeitos = pendente.resolucao.efeitos.map((e) => ({ ...e, valor: Math.floor(e.valor / 2) }));
+      return usarAcao(registrar(gastas, `${rotulo} e reduz o golpe pela metade.`), "jogador", pendente.acao, { ...pendente.resolucao, efeitos }, resistir);
+    }
+    let parcial = { combatentes: gastas.combatentes, estatisticas: gastas.estatisticas };
+    const eventos = [`${rotulo} e evita o golpe de ${eu.nome}.`];
+    if (escolha === "contra-atacar") {
+      const valor = Math.max(1, Math.floor(total / 2));
+      const aplicado = causarDano(parcial, eu.id, valor, (efetivo) => `${jogador.nome} contra-ataca ${eu.nome}: ${efetivo} PV de dano.`);
+      parcial = { combatentes: aplicado.combatentes, estatisticas: aplicado.estatisticas };
+      eventos.push(...aplicado.eventos);
+    }
+    return validar({ ...gastas, agiu: true, combatentes: parcial.combatentes, estatisticas: parcial.estatisticas, historico: [...gastas.historico, ...eventos].slice(-maxHistorico) });
   }
 
   function resumo(c) {
@@ -498,7 +551,7 @@ const combateSolo = (() => {
     return linhas.join(" ");
   }
 
-  return { bonusCobertura, tiposObstaculo, obstaculoEm, custosDe, linhaLivre, gerarObstaculos, largura, altura, movimentoPadrao, movimentoDe, penalidadesDe, defesaDe, efeitosCondicao, motivoBloqueio, alcanceEfetivo, tiposCondicao, alcance, distancia, validar, iniciar, mover, usarAcao, finalizarTurno, turnoAutomatico, convencer, resultado, resumo, atual, vivos };
+  return { bonusCobertura, tiposObstaculo, obstaculoEm, custosDe, linhaLivre, gerarObstaculos, largura, altura, movimentoPadrao, movimentoDe, penalidadesDe, passosDeReacao, resolverReacao, defesaDe, efeitosCondicao, motivoBloqueio, alcanceEfetivo, tiposCondicao, alcance, distancia, validar, iniciar, mover, usarAcao, finalizarTurno, turnoAutomatico, convencer, resultado, resumo, atual, vivos };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = combateSolo;

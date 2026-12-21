@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="../css/assimilacoes.css?v=13">
   <link rel="stylesheet" href="../css/inventario-ficha.css?v=27">
   <link rel="stylesheet" href="../css/solo.css?v=17">
-  <link rel="stylesheet" href="../css/tela-unica.css?v=9">
+  <link rel="stylesheet" href="../css/tela-unica.css?v=11">
 </head>
 <body class="pagina-solo tela-unica">
   <div class="tu-app">
@@ -47,7 +47,7 @@
         <div id="tu-tutorial" class="tu-tutorial" role="status" hidden></div>
       </section>
       <aside id="tu-lateral" class="tu-lateral" aria-label="O que acabou de acontecer">
-        <h2>Agora</h2>
+        <div class="tu-lateral-cab"><h2>Agora</h2><button type="button" id="tu-lateral-fechar" class="tu-lateral-fechar" aria-label="Fechar Agora">✕</button></div>
         <ol id="tu-feed" class="tu-feed" aria-live="polite"></ol>
         <div class="tu-fluxo">
           <button type="button" id="tu-fim-turno">⏭ Encerrar turno</button>
@@ -439,14 +439,14 @@
   <div id="painel-dados" hidden></div>
   <script src="../scripts/armazenamento-fichas.js?v=12"></script>
   <script src="../scripts/progressao-ficha.js?v=33"></script>
-  <script src="../scripts/equipamentos-ficha.js?v=51"></script>
+  <script src="../scripts/equipamentos-ficha.js?v=52"></script>
   <script src="../scripts/simbolos-popups.js?v=18"></script>
   <script src="../scripts/inventario-ficha.js?v=23"></script>
-  <script src="../scripts/interface-inventario.js?v=33"></script>
+  <script src="../scripts/interface-inventario.js?v=34"></script>
   <script src="../scripts/progressao-classes.js?v=21"></script>
   <script src="../scripts/rolagem-pura.js?v=2"></script>
   <script src="../scripts/propriedades-equipamento.js?v=4"></script>
-  <script src="../scripts/simulacao-combate.js?v=17"></script>
+  <script src="../scripts/simulacao-combate.js?v=18"></script>
   <script src="../scripts/assimilacoes-catalogo.js?v=9"></script>
   <script src="../scripts/assimilacoes-arte.js?v=6"></script>
   <script src="../scripts/assimilacoes-ficha.js?v=18"></script>
@@ -457,7 +457,7 @@
   <script src="../scripts/sincronizacao-fichas.js?v=33"></script>
   <script src="../scripts/interface-sincronizacao.js?v=11"></script>
   <script src="../scripts/validacao-ficha-solo.js?v=1"></script>
-  <script src="../scripts/chao-ficha.js?v=11"></script>
+  <script src="../scripts/chao-ficha.js?v=12"></script>
   <script src="../scripts/dado-3d.js?v=20"></script>
   <script src="../scripts/localizacoes.js?v=6"></script>
   <script src="../scripts/furtividade-guardados.js?v=7"></script>
@@ -471,13 +471,13 @@
   <script src="../scripts/downtime-dados.js?v=2"></script>
   <script src="../scripts/calendario-downtime.js?v=1"></script>
   <script src="../scripts/interface-downtime.js?v=5"></script>
-  <script src="../scripts/combate-solo.js?v=18"></script>
+  <script src="../scripts/combate-solo.js?v=19"></script>
   <script src="../scripts/bestiario.js?v=20"></script>
   <script src="../scripts/gerador-criaturas.js?v=3"></script>
   <script src="../scripts/geradores-solo.js?v=18"></script>
-  <script src="../scripts/equipamento-solo.js?v=7"></script>
+  <script src="../scripts/equipamento-solo.js?v=8"></script>
   <script src="../scripts/itens-combate.js?v=4"></script>
-  <script src="../scripts/interface-combate-solo.js?v=29"></script>
+  <script src="../scripts/interface-combate-solo.js?v=30"></script>
   <script src="../scripts/interface-mapa-solo.js?v=4"></script>
   <script src="../scripts/calabouco-solo.js?v=3"></script>
   <script src="../scripts/interface-calabouco-solo.js?v=3"></script>
@@ -486,7 +486,7 @@
   <script src="../scripts/sessao-solo.js?v=1"></script>
   <script src="../scripts/cartao-personagem.js?v=1"></script>
   <script src="../scripts/tela-unica.js?v=8"></script>
-  <script src="../scripts/interface-tela-unica.js?v=10"></script>
-  <script src="../scripts/interface-solo.js?v=59"></script>
+  <script src="../scripts/interface-tela-unica.js?v=11"></script>
+  <script src="../scripts/interface-solo.js?v=60"></script>
 </body>
 </html>

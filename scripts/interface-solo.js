@@ -165,7 +165,7 @@
     setTimeout(() => { if (cancelarDados) { cancelarDados(); cancelarDados = null; } }, 4500);
   }
   function rolarComModificadores(fonte, acao) {
-    const resolucao = equipamentoSolo.resolver(fonte, { ...acao, ...solo.modificadoresRolagem(estado, acao) });
+    const resolucao = equipamentoSolo.resolver({ ...fonte, ativos: estado.ativos || [] }, { ...acao, ...solo.modificadoresRolagem(estado, acao) });
     animarDados(resolucao);
     return resolucao;
   }
@@ -470,7 +470,7 @@
 
   let acoes = [];
   let encontroAtual = null;
-  const painelCombate = criarCombateSolo({ obterEstado: () => estado, atualizar: (novo) => atualizar(novo), obterFonte: () => fonteAtual(), obterFontes: () => fontes,
+  const painelCombate = criarCombateSolo({ obterEstado: () => estado, atualizar: (novo) => atualizar(novo), obterFonte: () => fonteComAtivos(), obterFontes: () => fontes,
     obterAcoes: () => acoes, obterEncontro: () => encontroAtual, aviso, miniatura: (o) => miniaturaCombatente(o),
     aoVencer: () => {
       encontroAtual = null;
@@ -488,6 +488,7 @@
   const painelMapa = criarMapaSolo({ obterEstado: () => estado, atualizar: (novo) => atualizar(novo), aoMover: () => painelMundo?.passarHoras(1 / 6),
     obterJogador: () => miniaturaJogador(), obterMarcadores: () => window.soloTelaGancho?.marcadores() || [], aoMarcador: (m, botao) => window.soloTelaGancho?.aoMarcador(m, botao) });
   const fonteAtual = () => fontes.get(estado.personagem?.fonte);
+  const fonteComAtivos = () => { const f = fonteAtual(); return f ? { ...f, ativos: estado.ativos || [] } : f; };
   const painelCalabouco = interfaceCalaboucoSolo.criar({ $, obterEstado: () => estado, atualizar: (novo) => atualizar(novo), aviso,
     aoMover: () => painelMundo?.passarHoras(1 / 6),
     aoEscolher: (sala, botao) => window.soloTelaGancho?.aoSala(sala, botao), icone: (sala, trancada) => window.soloTelaGancho?.iconeSala(sala, trancada) || (sala.visitada ? "" : "?"),
@@ -596,9 +597,18 @@
       const caixa = document.createElement("input");
       caixa.type = "checkbox";
       caixa.checked = (estado.ativos || []).includes(p.nome);
-      caixa.addEventListener("change", () => atualizar(solo.alternarAtivo(estado, p.nome, p.duracao)));
+      caixa.addEventListener("change", () => {
+        try {
+          const ligando = !(estado.ativos || []).includes(p.nome);
+          const pago = ligando && p.custo ? solo.gastarDeterminacao(estado, p.custo) : estado;
+          const novo = solo.alternarAtivo(pago, p.nome, p.duracao);
+          atualizar(ligando && p.custo ? solo.registrar(novo, "acao", `${p.nome} ativada (−${p.custo} PD).`) : novo);
+        } catch (erro) { caixa.checked = !caixa.checked; aviso(erro.message); }
+      });
       const duracao = solo.interpretarDuracao(p.duracao);
-      const notas = [p.bonusArmadura && `+${p.bonusArmadura} de armadura`, duracao.terminaComCena && "termina com a cena",
+      const notas = [p.custo && `${p.custo} PD ao ativar`, p.bonusArmadura && `+${p.bonusArmadura} de armadura`,
+        p.bonusPericia && `${p.bonusPericia.bonus >= 0 ? "+" : ""}${p.bonusPericia.bonus} em ${p.bonusPericia.nome}`, p.bonusAtributo && `${p.bonusAtributo.bonus >= 0 ? "+" : ""}${p.bonusAtributo.bonus} em ${p.bonusAtributo.nome}`,
+        p.bonusDano && `+${p.bonusDano} de dano`, p.bonusCura && `+${p.bonusCura} de cura`, duracao.terminaComCena && "termina com a cena",
         p.resistencia && `resistência ${p.resistencia.pericia || p.resistencia.atributo || p.resistencia.teste || ""} ${p.resistencia.dificuldade}`.replace(/\s+/g, " ")].filter(Boolean);
       rotulo.append(caixa, ` ${p.nome}${notas.length ? ` (${notas.join("; ")})` : ""}`);
       return rotulo;
@@ -1125,7 +1135,7 @@
         let proximo = estado;
         if ($("gastar-pd").checked && acao.custoPD) proximo = solo.gastarDeterminacao(proximo, acao.custoPD);
         const resolucao = rolarComModificadores(fonte, acao);
-        const efeitos = resolucao.efeitos.map((e) => `${e.tipo === "dano" ? "dano" : "cura"} ${e.valor}`).join(", ");
+        const efeitos = resolucao.efeitos.map((e) => `${e.tipo === "dano" ? "dano" : e.tipo === "sanidade" ? "dano de sanidade" : "cura"} ${e.valor}`).join(", ");
         const teste = resolucao.teste ? solo.textoTeste(resolucao, acao.nome, Number.NaN) : `${resolucao.autor} · ${acao.nome}`;
         const texto = `${teste}${efeitos ? ` → ${efeitos}` : ""}${acao.custoPD && $("gastar-pd").checked ? ` (−${acao.custoPD} PD)` : ""}`;
         curaPendente = resolucao.efeitos.filter((e) => e.tipo === "cura").reduce((soma, e) => soma + e.valor, 0);

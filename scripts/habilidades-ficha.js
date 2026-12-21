@@ -175,7 +175,7 @@ function criarInterfaceHabilidades(lista, jogavel) {
       resumo: "Resumo da ficha", descricao: "Descrição", custo: "Custo", resistencia: "Resistência", isDano: "Causa dano",
       isCura: "Cura", quantidadeDadosDano: "Dados de dano", quantidadeDadosCura: "Dados de cura",
       tipoDados: "Tipo de dado", tipoDadosCura: "Tipo de dado de cura", bonusArmadura: "Bônus de armadura", bonusDano: "Bônus de dano",
-      bonusCura: "Bônus de cura", efeito: "Efeito", duracao: "Duração",
+      bonusCura: "Bônus de cura", danoSanidade: "Dano de sanidade", bonusDanoSanidade: "Bônus de dano de sanidade", efeito: "Efeito", duracao: "Duração",
       bonusPericia: "Bônus de perícia", bonusAtributo: "Bônus de atributo", persistente: "Persistente (cena inteira)"
     };
     Object.entries(nomes).forEach(([chave, rotulo]) => {
@@ -490,7 +490,7 @@ function criarInterfaceHabilidades(lista, jogavel) {
     ["tipoDados", "Tipo de dado (ex.: d6)", "text"],
     ["tipoDadosCura", "Tipo de dado de cura (ex.: d6)", "text"],
     ["bonusArmadura", "Bônus de armadura", "number"], ["bonusDano", "Bônus de dano", "number"],
-    ["bonusCura", "Bônus de cura", "number"], ["efeito", "Efeito", "text"], ["duracao", "Duração", "text"],
+    ["bonusCura", "Bônus de cura", "number"], ["danoSanidade", "Dano de sanidade (ex.: 1d6)", "text"], ["bonusDanoSanidade", "Bônus do dano de sanidade", "number"], ["efeito", "Efeito", "text"], ["duracao", "Duração", "text"],
     ["resistencia.teste", "Teste de resistência", "text"], ["resistencia.dificuldade", "Dificuldade", "number"],
     ["bonusPericia.nome", "Perícia", "text"], ["bonusPericia.bonus", "Bônus da perícia", "number"],
     ["bonusAtributo.nome", "Atributo", "text"], ["bonusAtributo.bonus", "Bônus do atributo", "number"],
