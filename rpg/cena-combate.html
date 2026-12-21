@@ -5,13 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Batalha Offline</title>
   <link rel="icon" type="image/svg+xml" href="../favicons/rpg/favicon.svg">
-  <link rel="stylesheet" href="../css/cena-combate.css?v=10">
+  <link rel="stylesheet" href="../css/cena-combate.css?v=12">
 </head>
 <body class="pagina-cena">
   <main class="cena-conteudo">
     <header class="cena-topo">
       <a class="cena-voltar" href="menu-ficha.html">← Voltar ao menu</a>
       <h1>Batalha Offline</h1>
+      <button id="tela-cheia" class="alternador-ia" type="button" aria-pressed="false" hidden>Tela cheia</button>
       <button id="combate-ia" class="alternador-ia" type="button" aria-pressed="false" hidden>IA Ativa</button>
     </header>
     <p id="status-cena" role="status" aria-live="polite"></p>
@@ -22,7 +23,14 @@
           <div class="arena-vez"><span id="rodada"></span><strong id="turno"></strong></div>
         </div>
         <div class="equipes">
-          <div id="combate-grade" class="combate-grade" role="group" aria-label="Grade hexagonal do combate"></div>
+          <div id="combate-grade" class="combate-grade" role="group" aria-label="Grade hexagonal do combate. Arraste para mover a câmera.">
+            <div id="combate-mundo" class="combate-mundo"></div>
+            <div class="combate-camera" role="group" aria-label="Câmera do mapa">
+              <button id="camera-mais" type="button" aria-label="Aproximar">+</button>
+              <button id="camera-menos" type="button" aria-label="Afastar">−</button>
+              <button id="camera-centro" type="button" aria-label="Centralizar no turno atual">◎</button>
+            </div>
+          </div>
         </div>
         <aside class="cena-painel comandos" aria-label="Comandos da batalha">
           <div id="combate-resumo" class="resumo-ativo"></div>
@@ -87,11 +95,11 @@
   </main>
   <div id="area-dados" class="area-animacao-dados" aria-hidden="true" hidden></div>
   <aside id="painel-dados" class="painel-rolagem" aria-label="Resultado dos dados" hidden>
-    <div class="cabecalho-rolagem"><strong>Rolagem de dados</strong><button id="fechar-dados" type="button" aria-label="Fechar resultado da rolagem">×</button></div>
-    <div id="resultado-dados" role="status" aria-live="polite"></div>
+    <div class="cabecalho-rolagem"><strong>Rolagem de dados</strong><button id="fechar-dados" class="fechar-rolagem" type="button" aria-label="Fechar resultado da rolagem">×</button></div>
+    <div id="resultado-dados" class="resultado-rolagem" role="status" aria-live="polite"></div>
   </aside>
   <script src="../scripts/armazenamento-fichas.js?v=12" defer></script>
-  <script src="../scripts/combate-solo.js?v=22" defer></script>
+  <script src="../scripts/combate-solo.js?v=23" defer></script>
   <script src="../scripts/cena-combate.js?v=6" defer></script>
   <script src="../scripts/dado-3d.js?v=20" defer></script>
   <script src="../scripts/progressao-ficha.js?v=33" defer></script>
@@ -105,6 +113,6 @@
   <script src="../scripts/interface-mapa-solo.js?v=4" defer></script>
   <script src="../scripts/itens-combate.js?v=4" defer></script>
   <script src="../scripts/persistentes-combate.js?v=1" defer></script>
-  <script src="../scripts/interface-cena-combate.js?v=13" defer></script>
+  <script src="../scripts/interface-cena-combate.js?v=15" defer></script>
 </body>
 </html>

@@ -139,48 +139,117 @@
     if (classe) p.className = classe;
     return p;
   }
+  function caixaTotal(rotulo, classe, operacao, valor) {
+    const caixa = elemento("div", `caixa-total ${classe}`);
+    caixa.append(elemento("span", "rotulo-total", rotulo), elemento("span", "operacao-total", operacao), elemento("strong", "", String(valor)));
+    return caixa;
+  }
+  const textoDados = (dados) => dados.map((d) => d.valor).join(" + ") || "0";
+  function detalhesDaAcao(acao) {
+    const campos = [["Descrição", acao.descricao], ["Alcance", acao.alcanceTexto], ["Custo", acao.custoPD ? `${acao.custoPD} PD` : ""],
+      ["Resistência", acao.resistencia ? `${[acao.resistencia.atributo, acao.resistencia.pericia].filter(Boolean).join(" + ")} · dificuldade ${acao.resistencia.dificuldade ?? ""}` : ""],
+      ["Duração", acao.duracao ? `${acao.duracao} rodada(s)` : ""]].filter(([, valor]) => valor);
+    if (!campos.length) return null;
+    const lista = elemento("dl");
+    for (const [rotulo, valor] of campos) {
+      const linha = elemento("div");
+      linha.append(elemento("dt", "", rotulo), elemento("dd", "", String(valor)));
+      lista.append(linha);
+    }
+    const caixa = elemento("div", "detalhes-ritual");
+    caixa.append(lista);
+    return caixa;
+  }
   // `aplicado` traz as linhas do registro com o valor que realmente foi descontado (após armadura, resistência e reações).
   function mostrarRolagem(r, alvoNome, aplicado = []) {
     if (cancelarAnimacao) cancelarAnimacao();
     cancelarAnimacao = null;
     const conteudo = [];
-    const titulo = document.createElement("h3");
-    titulo.textContent = `${r.autor}: ${r.acao.nome}${alvoNome ? ` → ${alvoNome}` : ""}`;
-    conteudo.push(titulo);
+    conteudo.push(elemento("h3", "", `${r.autor}: ${r.acao.nome}${alvoNome ? ` → ${alvoNome}` : ""}`));
+    const totais = elemento("div", "totais-rolagem");
+    const dadosTeste = r.dados.filter((d) => d.tipo === "teste");
     if (r.teste) {
       const extra = r.teste.bonusPoder ? ` + ${r.teste.bonusPoder} (habilidade)` : "";
       const partes = `${r.teste.soma} (dados) + ${r.teste.bonusPasso} (passo)${extra}`;
-      conteudo.push(item(`Teste: ${r.teste.critico ? `(${partes}) × 2 (crítico)` : partes} = ${r.teste.total}`, `total${r.teste.sucesso ? " sucesso" : ""}`));
+      totais.append(caixaTotal("Resultado do teste", `total-teste${r.teste.sucesso ? " sucesso" : ""}`, `${r.teste.critico ? `(${partes}) × 2 (crítico)` : partes} =`, r.teste.total));
     }
-    if (r.ataque) {
-      const base = `${r.ataque.somaDados} (dados) + ${r.ataque.bonusNivel} (nível)${r.ataque.bonusEquipamento ? ` + ${r.ataque.bonusEquipamento} (arma)` : ""}`;
-      conteudo.push(item(`Ataque: ${r.ataque.criticos.length ? `(${base}) × 2 (crítico)` : base} = ${r.ataque.total}`, "total dano"));
+    const partesDano = r.partes.filter((p) => p.tipo === "dano");
+    const danoFinal = r.efeitos.filter((e) => e.tipo === "dano").reduce((soma, e) => soma + e.valor, 0);
+    if (r.ataque || partesDano.length) {
+      const parcelas = [];
+      if (r.ataque) {
+        const base = `${r.ataque.somaDados} (dados) + ${r.ataque.bonusNivel} (nível)${r.ataque.bonusEquipamento ? ` + ${r.ataque.bonusEquipamento} (arma)` : ""}`;
+        parcelas.push(r.ataque.criticos.length ? `(${base}) × 2 (crítico)` : base);
+      }
+      if (r.bonusFurtivo) parcelas.push(`${r.bonusFurtivo} (furtividade)`);
+      for (const p of partesDano) parcelas.push(`${p.total} (${p.rotulo})`);
+      totais.append(caixaTotal("Dano total", "total-dano", `${parcelas.join(" + ")} =`, danoFinal));
     }
+    for (const [tipo, rotulo] of [["sanidade", "Sanidade"], ["cura", "Cura"]]) {
+      const partes = r.partes.filter((p) => p.tipo === tipo);
+      if (!partes.length) continue;
+      totais.append(caixaTotal(rotulo === "Cura" ? "Cura total" : "Dano de sanidade", tipo === "cura" ? "total-cura" : "total-dano",
+        `${partes.map((p) => `${p.total} (${p.rotulo})`).join(" + ")} =`, partes.reduce((soma, p) => soma + p.total, 0)));
+    }
+    if (totais.children.length) conteudo.push(totais);
+    const cenas = [];
+    const criarLista = (dados) => {
+      const lista = document.createElement("ul");
+      for (const dado of dados) {
+        const li = document.createElement("li");
+        const canvas = document.createElement("canvas");
+        canvas.width = 120;
+        canvas.height = 120;
+        canvas.setAttribute("aria-hidden", "true");
+        const texto = document.createElement("span");
+        texto.textContent = `${dado.rotulo}: ${dado.valor}${dado.critico ? " (crítico)" : ""}`;
+        if (dado.critico) li.className = dado.tipo === "cura" ? "dado-critico-cura" : dado.tipo === "teste" ? "dado-critico" : "dado-critico-dano";
+        li.append(canvas, texto);
+        lista.append(li);
+        cenas.push({ canvas, lados: dado.lados, valor: dado.valor, critico: dado.critico, dano: dado.tipo === "dano" || dado.tipo === "sanidade", cura: dado.tipo === "cura" });
+      }
+      return lista;
+    };
+    if (r.teste) {
+      const considerados = new Set(r.teste.indices || []);
+      const maior = Math.max(...dadosTeste.map((d) => d.lados));
+      const escolhidos = [...considerados].map((i) => dadosTeste[i]).filter(Boolean);
+      conteudo.push(item(`Maiores dados: ${escolhidos.map((d) => `${d.valor} (${d.rotulo.replace(/ \(d\d+\)$/, "")}, d${d.lados})`).join(" + ")} = ${r.teste.soma} · Bônus do maior passo d${maior}: +${r.teste.bonusPasso}`));
+    }
+    if (dadosTeste.length) {
+      const lista = criarLista(dadosTeste);
+      const considerados = new Set(r.teste?.indices || []);
+      [...lista.children].forEach((li, i) => {
+        if (!considerados.has(i)) return;
+        li.classList.add("dado-contabilizado");
+        li.querySelector("span").textContent += " (considerado)";
+      });
+      conteudo.push(lista);
+    }
+    const secao = elemento("details", "resultado-dano");
+    secao.open = true;
+    secao.append(elemento("summary", "", r.critico ? "Ataque crítico!" : r.acao.nome));
+    const detalhes = detalhesDaAcao(r.acao);
+    if (detalhes) secao.append(detalhes);
+    if (r.medo) secao.append(item(`Dado de medo: ${r.medo.valor}`));
+    conteudo.push(secao);
     for (const parte of r.partes) {
-      const lista = parte.dados.map((d) => d.valor).join(" + ") || "0";
-      const soma = parte.criticos.length ? `(${lista}) × 2 (crítico)` : lista;
+      const bloco = elemento("details", "resultado-dano");
+      bloco.open = true;
+      bloco.append(elemento("summary", "", parte.rotulo));
+      const bonus = `${parte.bonus} (bônus${parte.tipo === "cura" ? " fixo" : ""})`;
+      const soma = parte.criticos.length ? `(${textoDados(parte.dados)}) × 2 (crítico)` : `(${textoDados(parte.dados)})`;
       const teste = parte.teste ? ` + ${parte.teste} (teste)` : "";
-      conteudo.push(item(`${parte.rotulo}: ${soma} + ${parte.bonus} (bônus)${teste} = ${parte.total}`, `total ${parte.tipo}`));
+      bloco.append(caixaTotal(`${parte.tipo === "cura" ? "Cura" : parte.tipo === "sanidade" ? "Sanidade" : "Dano"} da habilidade`, parte.tipo === "cura" ? "total-cura" : "total-dano", `${soma} + ${bonus}${teste} =`, parte.total));
+      bloco.append(criarLista(r.dados.filter((d) => d.tipo === parte.tipo && d.rotulo.startsWith(`${parte.rotulo} (d`))));
+      conteudo.push(bloco);
     }
-    conteudo.push(item(r.efeitos.length ? `Resultado: ${r.efeitos.map((e) => `${e.tipo === "dano" ? "dano" : "cura"} ${e.valor}`).join(" · ")}` : "Sem dano ou cura."));
+    if (r.medo) conteudo.push(criarLista(r.dados.filter((d) => d.tipo === "medo")));
+    conteudo.push(item(r.efeitos.length ? `Resultado: ${r.efeitos.map((e) => `${e.tipo === "dano" ? "dano" : e.tipo === "sanidade" ? "sanidade" : "cura"} ${e.valor}`).join(" · ")}` : "Sem dano ou cura."));
     for (const linha of aplicado) conteudo.push(item(linha, "total aplicado"));
-    const lista = document.createElement("ul");
-    const cenas = r.dados.map((dado) => {
-      const li = document.createElement("li");
-      const canvas = document.createElement("canvas");
-      canvas.width = 120;
-      canvas.height = 120;
-      canvas.setAttribute("aria-hidden", "true");
-      const texto = document.createElement("span");
-      texto.textContent = `${dado.rotulo}: ${dado.valor}${dado.critico ? " (crítico)" : ""}`;
-      if (dado.critico) li.className = "dado-critico";
-      li.append(canvas, texto);
-      lista.append(li);
-      return { canvas, lados: dado.lados, valor: dado.valor, critico: dado.critico, dano: dado.tipo === "dano", cura: dado.tipo === "cura" };
-    });
-    conteudo.push(lista);
     $("resultado-dados").replaceChildren(...conteudo);
     $("painel-dados").hidden = false;
+    $("painel-dados").scrollTop = 0;
     if (typeof window.animarDados3D === "function" && cenas.length) {
       const reduzido = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
       cancelarAnimacao = window.animarDados3D(cenas, !reduzido, { ficha: $("batalha"), painel: $("painel-dados"), area: $("area-dados") });
@@ -500,18 +569,26 @@
     document.body.append(janela);
   }
 
-  // O balão de confirmação nasce logo abaixo do personagem no mapa.
-  function posicionarAtivacao() {
-    const balao = $("combate-confirmar-ativacao");
+  // Os balões (ativação e escolha de ação) nascem logo abaixo do hexágono no mapa e acompanham a câmera.
+  function posicionarBalao(balao, x, y) {
     const area = document.querySelector(".equipes");
-    const hex = ativacao && document.querySelector(`#combate-grade .combate-hex[data-x="${ator(combate()).x}"][data-y="${ator(combate()).y}"]`);
+    const hex = balao && document.querySelector(`#combate-grade .combate-hex[data-x="${x}"][data-y="${y}"]`);
     if (!balao || !area || !hex) return;
     const r = hex.getBoundingClientRect();
     const a = area.getBoundingClientRect();
+    const g = $("combate-grade").getBoundingClientRect();
+    const dentro = g.width === 0 || (r.left + r.width / 2 >= g.left && r.left + r.width / 2 <= g.right && r.top + r.height / 2 >= g.top && r.top + r.height / 2 <= g.bottom);
+    balao.hidden = !dentro;
     const meio = r.left - a.left + r.width / 2;
     const metade = balao.offsetWidth / 2;
     balao.style.left = `${Math.max(metade, Math.min(a.width - metade, meio))}px`;
     balao.style.top = `${r.bottom - a.top + 6}px`;
+  }
+  function posicionarBalaos() {
+    const c = combate();
+    if (!c) return;
+    if (ativacao) { const eu = ator(c); posicionarBalao($("combate-confirmar-ativacao"), eu.x, eu.y); }
+    if (pendente) posicionarBalao($("combate-balao-alvo"), pendente.x, pendente.y);
   }
 
   function desenharAtivacao(c, eu, minhaVez) {
@@ -536,7 +613,49 @@
     botoes.append(confirmar, cancelar);
     balao.append(elemento("strong", "", "Confirmar ativação?"), lista, elemento("small", "", `Custo total: ${custo} PD de ${eu.determinacao || 0}.`), botoes);
     document.querySelector(".equipes").append(balao);
-    posicionarAtivacao();
+    posicionarBalaos();
+  }
+
+  // Tocar num alvo abre, logo abaixo dele, as ações possíveis contra ele.
+  function desenharBalaoAlvo(c, eu, minhaVez) {
+    $("combate-balao-alvo")?.remove();
+    const alvo = pendente && minhaVez && !ocupado ? ocupante(c, pendente.x, pendente.y) : null;
+    if (!alvo || alvo.id === eu.id) return;
+    const distancia = combateSolo.distancia(eu, alvo);
+    const livre = combateSolo.linhaLivre(c, eu, alvo);
+    const balao = elemento("div", "balao-ativacao balao-alvo");
+    balao.id = "combate-balao-alvo";
+    balao.setAttribute("role", "dialog");
+    balao.setAttribute("aria-label", `Ações contra ${alvo.nome}`);
+    const fechar = elemento("button", "balao-fechar", "×");
+    fechar.type = "button";
+    fechar.setAttribute("aria-label", "Fechar");
+    fechar.addEventListener("click", () => { pendente = null; desenhar(); });
+    const escolher = (valor) => { escolhaManual = valor; $("combate-acao").value = valor; confirmarAcao(); };
+    const botoes = elemento("div", "balao-acoes");
+    acoesDoTurno(c).forEach((acao, indice) => {
+      if (acao.tipo === "Item") return;
+      const alcance = combateSolo.alcanceEfetivo(eu, acao);
+      const bloqueio = c.agiu ? "ação já usada" : combateSolo.motivoBloqueio(eu, acao)?.split(":")[0]
+        || (alcance === null || alcance === undefined ? "sem alcance definido" : !livre ? "linha bloqueada" : distancia > alcance ? `fora de alcance (${distancia}/${alcance})` : "");
+      const b = elemento("button", "", `${acao.nome}${acao.custoPD ? ` (${acao.custoPD} PD)` : ""}${bloqueio ? ` · ${bloqueio}` : ""}`);
+      b.type = "button";
+      b.disabled = Boolean(bloqueio);
+      b.addEventListener("click", () => escolher(String(indice)));
+      botoes.append(b);
+    });
+    if (eu.lado === "jogador" && alvo.tipo === "npc" && alvo.lado === "inimigo") {
+      const b = elemento("button", "", "Convencer (Carisma + Emoção)");
+      b.type = "button";
+      b.disabled = c.agiu;
+      b.addEventListener("click", () => escolher("convencer"));
+      botoes.append(b);
+    }
+    const cabecalho = elemento("div", "balao-cabecalho");
+    cabecalho.append(elemento("strong", "", `${alvo.nome} · PV ${alvo.vida}/${alvo.vidaMaxima}`), fechar);
+    balao.append(cabecalho, elemento("small", "", `Distância ${distancia}. Escolha a ação:`), botoes);
+    document.querySelector(".equipes").append(balao);
+    posicionarBalaos();
   }
 
   function selecionar(x, y) {
@@ -855,6 +974,117 @@
     }));
   }
 
+  // Câmera do mapa: a grade é um quadro fixo e o mapa (ampliado) desliza dentro dele por arrasto, pinça, roda do mouse ou botões.
+  combateSolo.definirGrade(16, 12);
+  const camera = { zoom: 1, x: 0, y: 0, iniciada: false };
+  const zoomMin = 1;
+  const zoomMax = 5;
+  function aplicarCamera() {
+    const grade = $("combate-grade");
+    const mundo = $("combate-mundo");
+    grade.style.setProperty("--zoom", String(camera.zoom));
+    const limitar = (valor, visivel, total) => (total <= visivel ? (visivel - total) / 2 : Math.min(0, Math.max(visivel - total, valor)));
+    camera.x = limitar(camera.x, grade.clientWidth, mundo.offsetWidth);
+    camera.y = limitar(camera.y, grade.clientHeight, mundo.offsetHeight);
+    mundo.style.transform = `translate(${camera.x}px, ${camera.y}px)`;
+    posicionarBalaos();
+  }
+  function zoomPara(zoom, cx, cy) {
+    const novo = Math.max(zoomMin, Math.min(zoomMax, zoom));
+    const razao = novo / camera.zoom;
+    camera.x = cx - (cx - camera.x) * razao;
+    camera.y = cy - (cy - camera.y) * razao;
+    camera.zoom = novo;
+    aplicarCamera();
+  }
+  function centralizarCamera(x, y) {
+    const grade = $("combate-grade");
+    grade.style.setProperty("--zoom", String(camera.zoom));
+    const lado = $("combate-mundo").offsetWidth - 16;
+    camera.x = grade.clientWidth / 2 - (8 + ((x + 0.5 + (y % 2) * 0.5) / (combateSolo.largura + 0.5)) * lado);
+    camera.y = grade.clientHeight / 2 - (8 + ((y * 0.866 + 0.5774) / (combateSolo.largura + 0.5)) * lado);
+    aplicarCamera();
+  }
+  function iniciarCamera() {
+    const grade = $("combate-grade");
+    const ponteiros = new Map();
+    let base = null;
+    let distanciaPinca = 0;
+    let moveu = false;
+    let suprimir = false;
+    const medida = () => { const [a, b] = [...ponteiros.values()]; return { d: Math.hypot(a.x - b.x, a.y - b.y), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; };
+    grade.addEventListener("pointerdown", (evento) => {
+      if (evento.target.closest(".combate-camera")) return;
+      ponteiros.set(evento.pointerId, { x: evento.clientX, y: evento.clientY });
+      if (ponteiros.size === 1) moveu = false;
+      if (ponteiros.size === 2) { distanciaPinca = medida().d; moveu = true; }
+      base = { x: evento.clientX, y: evento.clientY, cx: camera.x, cy: camera.y };
+    });
+    grade.addEventListener("pointermove", (evento) => {
+      if (!ponteiros.has(evento.pointerId)) return;
+      ponteiros.set(evento.pointerId, { x: evento.clientX, y: evento.clientY });
+      const caixa = grade.getBoundingClientRect();
+      if (ponteiros.size >= 2) {
+        const m = medida();
+        if (distanciaPinca > 0) zoomPara(camera.zoom * (m.d / distanciaPinca), m.x - caixa.left, m.y - caixa.top);
+        distanciaPinca = m.d;
+        return;
+      }
+      if (!base) return;
+      const dx = evento.clientX - base.x;
+      const dy = evento.clientY - base.y;
+      if (!moveu && Math.hypot(dx, dy) > 8) {
+        moveu = true;
+        try { grade.setPointerCapture(evento.pointerId); } catch { /* sem captura, o arrasto continua dentro da grade */ }
+      }
+      if (!moveu) return;
+      camera.x = base.cx + dx;
+      camera.y = base.cy + dy;
+      aplicarCamera();
+    });
+    const soltar = (evento) => {
+      if (!ponteiros.delete(evento.pointerId)) return;
+      if (moveu) { suprimir = true; setTimeout(() => { suprimir = false; }, 0); }
+      const [restante] = [...ponteiros.values()];
+      base = restante ? { x: restante.x, y: restante.y, cx: camera.x, cy: camera.y } : null;
+    };
+    grade.addEventListener("pointerup", soltar);
+    grade.addEventListener("pointercancel", soltar);
+    // Depois de arrastar, o toque que termina o gesto não deve selecionar um hexágono.
+    grade.addEventListener("click", (evento) => { if (suprimir) { evento.stopPropagation(); evento.preventDefault(); } }, true);
+    grade.addEventListener("wheel", (evento) => {
+      evento.preventDefault();
+      const caixa = grade.getBoundingClientRect();
+      zoomPara(camera.zoom * (evento.deltaY < 0 ? 1.15 : 1 / 1.15), evento.clientX - caixa.left, evento.clientY - caixa.top);
+    }, { passive: false });
+    const centro = () => zoomPara(camera.zoom, grade.clientWidth / 2, grade.clientHeight / 2);
+    $("camera-mais").addEventListener("click", () => zoomPara(camera.zoom * 1.25, grade.clientWidth / 2, grade.clientHeight / 2));
+    $("camera-menos").addEventListener("click", () => zoomPara(camera.zoom / 1.25, grade.clientWidth / 2, grade.clientHeight / 2));
+    $("camera-centro").addEventListener("click", () => { const c = combate(); if (c) { const eu = ator(c); centralizarCamera(eu.x, eu.y); } else centro(); });
+    window.addEventListener("resize", aplicarCamera);
+  }
+
+  // Tela cheia: só aparece quando o navegador oferece a API.
+  function iniciarTelaCheia() {
+    const botao = $("tela-cheia");
+    const alvo = document.documentElement;
+    if (!alvo.requestFullscreen || !document.exitFullscreen) return;
+    botao.hidden = false;
+    const atualizar = () => {
+      const ativa = Boolean(document.fullscreenElement);
+      botao.textContent = ativa ? "Sair da tela cheia" : "Tela cheia";
+      botao.setAttribute("aria-pressed", String(ativa));
+    };
+    botao.addEventListener("click", async () => {
+      try {
+        if (document.fullscreenElement) await document.exitFullscreen();
+        else await alvo.requestFullscreen();
+      } catch (erro) { aviso(`Não foi possível alternar a tela cheia: ${erro.message}`); }
+    });
+    document.addEventListener("fullscreenchange", atualizar);
+    atualizar();
+  }
+
   let alcanceAmeaca = 0;
   function desenhar() {
     const cena = cenaCombate.validar(atual);
@@ -920,7 +1150,8 @@
     desenharAcoes(c, eu);
     const acaoAtual = minhaVez && $("combate-acao").value !== "convencer" ? acaoEscolhida(c) : null;
     alcanceAmeaca = acaoAtual ? combateSolo.alcanceEfetivo(eu, acaoAtual) || 0 : 0;
-    const grade = $("combate-grade");
+    const mundo = $("combate-mundo");
+    $("combate-grade").style.setProperty("--colunas", String(combateSolo.largura + 0.5));
     const linhas = [];
     for (let y = 0; y < combateSolo.altura; y++) {
       const linha = document.createElement("div");
@@ -928,11 +1159,13 @@
       for (let x = 0; x < combateSolo.largura; x++) linha.append(hexagono(c, x, y, eu, minhaVez));
       linhas.push(linha);
     }
-    grade.replaceChildren(...linhas);
-    if (typeof criarEnfeitesHex === "function") grade.append(criarEnfeitesHex(combateSolo));
+    mundo.replaceChildren(...linhas);
+    if (typeof criarEnfeitesHex === "function") mundo.append(criarEnfeitesHex(combateSolo));
+    if (!camera.iniciada && $("combate-grade").clientWidth > 0) { camera.iniciada = true; centralizarCamera(eu.x, eu.y); } else aplicarCamera();
     desenharPendente(c, eu, minhaVez && !ocupado);
     desenharMenuEu(c, eu, minhaVez);
     desenharAtivacao(c, eu, minhaVez);
+    desenharBalaoAlvo(c, eu, minhaVez);
     $("combate-turno").disabled = !minhaVez || ocupado;
     $("historico").replaceChildren(...c.historico.slice(-30).reverse().map((texto) => {
       const li = document.createElement("li");
@@ -948,7 +1181,6 @@
       cenaCombate.validar(proxima);
       await armazenamentoFichas.salvar(cenaCombate.chave, proxima);
       atual = proxima;
-      aviso("Batalha salva neste navegador.");
     } catch (erro) {
       aviso(`Não foi possível salvar a batalha: ${erro.message}`);
     } finally {
@@ -1030,7 +1262,8 @@
     if (menuEu) fecharMenuEu();
     else if (ativacao) { ativacao = null; desenhar(); }
   });
-  window.addEventListener("resize", posicionarAtivacao);
+  iniciarCamera();
+  iniciarTelaCheia();
   $("combate-ajuda").addEventListener("click", () => {
     const aberta = $("combate-ajuda-texto").hidden;
     $("combate-ajuda-texto").hidden = !aberta;

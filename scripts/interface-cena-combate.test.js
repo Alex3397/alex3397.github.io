@@ -59,7 +59,7 @@ test("prepara e inicia uma batalha na grade hexagonal com turnos automáticos", 
   assert.equal(document.getElementById("batalha").hidden, false);
   assert.equal(document.getElementById("preparacao").hidden, true);
   assert.equal(salva().versao, 3);
-  assert.equal(document.querySelectorAll("#combate-grade .combate-hex").length, 80);
+  assert.equal(document.querySelectorAll("#combate-grade .combate-hex").length, 192);
   assert.equal(document.querySelectorAll("#status-combatentes .status-combatente").length, 2);
   assert.match(document.getElementById("turno").textContent, /Turno de Luna/);
   assert.ok(salva().combate.combatentes.find((c) => c.lado === "jogador").vida <= 300);
@@ -216,5 +216,53 @@ test("a cena lê a IA salva na ficha de cada criatura e não oferece editor pró
   assert.deepEqual(vigia.dados.ia, { distancia: 3 });
   assert.equal(lobo.dados.ia, undefined);
   assert.equal(document.getElementById("reforcos").hidden, true);
+  window.close();
+});
+
+test("tocar num inimigo abre o balão de ações e a rolagem mostra os totais detalhados", async () => {
+  const { window, document, salva } = await abrir();
+  const esperar = () => new Promise((resolver) => setTimeout(resolver, 20));
+  const escolher = (id, valor) => { document.getElementById(id).value = valor; };
+  escolher("origem", "local:luna"); escolher("lado", "aliado"); document.getElementById("adicionar").click();
+  escolher("origem", "criatura:vigia"); escolher("lado", "inimigo"); document.getElementById("adicionar").click();
+  document.getElementById("iniciar").click();
+  await esperar();
+  await dispensarReacao(document, salva);
+  document.getElementById("combate-ia").click();
+  await esperar();
+  while (!/Turno de Luna/.test(document.getElementById("turno").textContent)) { document.getElementById("combate-turno").click(); await esperar(); }
+
+  assert.equal(document.getElementById("combate-balao-alvo"), null);
+  document.querySelector("#combate-grade .combate-inimigo").click();
+  const balao = document.getElementById("combate-balao-alvo");
+  assert.ok(balao);
+  assert.match(balao.textContent, /Vigia/);
+  assert.ok(balao.querySelectorAll(".balao-acoes button").length > 0);
+  // Aproxima o personagem do inimigo (a IA também se aproxima) até a ação ficar ao alcance.
+  const distancia = (h, alvo) => {
+    const cubo = ({ x, y }) => { const q = x - (y - (y & 1)) / 2; return [q, y, -q - y]; };
+    const [col, linha] = h.getAttribute("aria-label").match(/\d+/g).map((n) => Number(n) - 1);
+    const [a, b] = [cubo({ x: col, y: linha }), cubo(alvo)];
+    return Math.max(...a.map((v, i) => Math.abs(v - b[i])));
+  };
+  let disponivel;
+  for (let rodada = 0; rodada < 5 && !disponivel; rodada += 1) {
+    const alvo = salva().combate.combatentes.find((c) => c.lado !== "jogador");
+    const perto = [...document.querySelectorAll("#combate-grade .combate-alcance")].sort((a, b) => distancia(a, alvo) - distancia(b, alvo))[0];
+    if (perto) { perto.click(); document.getElementById("combate-confirmar-mover").click(); await esperar(); }
+    document.querySelector("#combate-grade .combate-inimigo").click();
+    disponivel = [...document.querySelectorAll("#combate-balao-alvo .balao-acoes button")].find((b) => !b.disabled);
+    if (disponivel) break;
+    document.getElementById("combate-turno").click();
+    await esperar();
+    while (!/Turno de Luna/.test(document.getElementById("turno").textContent)) { document.getElementById("combate-turno").click(); await esperar(); }
+  }
+  assert.ok(disponivel);
+  disponivel.click();
+  await esperar();
+  assert.ok(document.querySelector("#resultado-dados .caixa-total"));
+  assert.ok(document.querySelector("#resultado-dados .resultado-dano summary"));
+  assert.equal(document.getElementById("combate-balao-alvo"), null);
+  assert.equal(document.getElementById("status-cena").textContent.includes("salva"), false);
   window.close();
 });

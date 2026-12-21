@@ -2,8 +2,10 @@
 // Os valores de grade, movimento, alcance e dificuldade de convencer são sugestões para playtest. O módulo é puro: as rolagens chegam prontas.
 // Criaturas e NPCs jogam sozinhos; só NPCs hesitam, e o jogador pode convencer um NPC inimigo a se voltar contra os seus.
 const combateSolo = (() => {
-  const largura = 10;
-  const altura = 8;
+  let largura = 10;
+  let altura = 8;
+  // Cada tela escolhe o tamanho da grade antes de iniciar o combate; os valores padrão mantêm o modo solo.
+  const definirGrade = (colunas, linhas) => { largura = colunas; altura = linhas; };
   const movimentoPadrao = 6;
   const casasPorAlcance = { curto: 4, medio: 8, longo: 12 };
   const alcanceConversa = 4;
@@ -93,9 +95,10 @@ const combateSolo = (() => {
         obstaculos.push({ x, y, tipo });
       }
     };
-    sortear("parede", 3 + Math.floor(rng() * 3), 3, largura - 4);
-    sortear("dificil", 3 + Math.floor(rng() * 3), 2, largura - 3);
-    sortear("cobertura", 2 + Math.floor(rng() * 3), 2, largura - 3);
+    const escala = Math.max(1, Math.round((largura * altura) / 80));
+    sortear("parede", escala * (3 + Math.floor(rng() * 3)), 3, largura - 4);
+    sortear("dificil", escala * (3 + Math.floor(rng() * 3)), 2, largura - 3);
+    sortear("cobertura", escala * (2 + Math.floor(rng() * 3)), 2, largura - 3);
     return obstaculos;
   }
   const dentro = (x, y) => Number.isInteger(x) && Number.isInteger(y) && x >= 0 && y >= 0 && x < largura && y < altura;
@@ -597,7 +600,7 @@ const combateSolo = (() => {
     return linhas.join(" ");
   }
 
-  return { bonusCobertura, tiposObstaculo, obstaculoEm, custosDe, linhaLivre, gerarObstaculos, largura, altura, movimentoPadrao, movimentoDe, penalidadesDe, passosDeReacao, resolverReacao, defesaDe, efeitosCondicao, motivoBloqueio, alcanceEfetivo, tiposCondicao, alcance, distancia, validar, iniciar, adicionarCombatentes, ofensiva, iaDe, iaValida, mover, usarAcao, finalizarTurno, turnoAutomatico, convencer, resultado, resumo, atual, vivos };
+  return { bonusCobertura, tiposObstaculo, obstaculoEm, custosDe, linhaLivre, gerarObstaculos, get largura() { return largura; }, get altura() { return altura; }, definirGrade, movimentoPadrao, movimentoDe, penalidadesDe, passosDeReacao, resolverReacao, defesaDe, efeitosCondicao, motivoBloqueio, alcanceEfetivo, tiposCondicao, alcance, distancia, validar, iniciar, adicionarCombatentes, ofensiva, iaDe, iaValida, mover, usarAcao, finalizarTurno, turnoAutomatico, convencer, resultado, resumo, atual, vivos };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = combateSolo;
