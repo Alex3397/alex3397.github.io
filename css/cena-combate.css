@@ -139,9 +139,6 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 .cabecalho-rolagem button { padding: 2px 10px; }
 #resultado-dados h3 { margin: 10px 0 4px; font-size: 1rem; color: #f9dfa2; }
 #resultado-dados p { margin: 4px 0; font-size: .9rem; }
-#resultado-dados ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 6px; margin: 8px 0 0; padding: 0; list-style: none; }
-#resultado-dados li { display: flex; flex-direction: column; align-items: center; font-size: .8rem; text-align: center; }
-#resultado-dados canvas { width: 72px; height: 72px; }
 #resultado-dados .total { padding: 6px 10px; border-left: 4px solid #dbc07d; background: #ffffff10; }
 #resultado-dados .total.dano { border-color: #e0605a; }
 #resultado-dados .total.cura { border-color: #6fd08c; }
@@ -149,7 +146,11 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 #resultado-dados .total.sucesso { border-color: #6fd08c; }
 #resultado-dados .dado-critico { color: #ffd45e; font-weight: bold; }
 
-.combate-grade { position: relative; padding: 8px 8px 10px; border-radius: 8px; background: #0b0d1ae6; overflow: hidden; }
+.combate-grade { --zoom: 1.8; position: relative; height: clamp(320px, 68vh, 680px); border-radius: 8px; background: #0b0d1ae6; overflow: hidden; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+.combate-grade:active { cursor: grabbing; }
+.combate-mundo { position: absolute; top: 0; left: 0; width: calc(var(--zoom) * 100%); padding: 8px 8px 10px; transform-origin: 0 0; will-change: transform; }
+.combate-camera { position: absolute; right: 8px; bottom: 8px; z-index: 3; display: grid; gap: 6px; }
+.combate-camera button { width: 40px; height: 40px; padding: 0; border-radius: 50%; background: #0c0d19d9; font-size: 1.2rem; line-height: 1; }
 .combate-linha { display: flex; margin-top: -2.75%; }
 .combate-linha:first-child { margin-top: 0; }
 .combate-impar { position: relative; left: calc(100% / 21); }
@@ -211,6 +212,44 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 .dica-menu { margin: 0; color: #b9bccc; font-size: .82rem; }
 .balao-ativacao { position: absolute; z-index: 5; width: min(260px, 90%); display: grid; gap: 6px; padding: 10px 12px; border: 1px solid #f4d781; border-radius: 8px; background: #141729; box-shadow: 0 8px 24px #000a; transform: translateX(-50%); }
 .balao-ativacao::before { content: ""; position: absolute; top: -7px; left: 50%; width: 12px; height: 12px; border-top: 1px solid #f4d781; border-left: 1px solid #f4d781; background: #141729; transform: translateX(-50%) rotate(45deg); }
+.balao-alvo { width: min(300px, 92%); }
+.balao-cabecalho { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.balao-cabecalho strong { overflow-wrap: anywhere; color: #f9dfa2; }
+.balao-fechar { min-width: 32px; min-height: 32px; padding: 0 8px; }
+.balao-acoes { display: grid; gap: 6px; max-height: 40vh; overflow-y: auto; }
+.balao-acoes button { min-height: 40px; text-align: left; font-size: .85rem; }
+.balao-alvo small { color: #b9bccc; }
 .balao-ativacao ul { margin: 0; padding-left: 18px; font-size: .85rem; }
 .balao-ativacao .botoes { margin: 0; gap: 8px; }
 .balao-ativacao .botoes button { flex: 1; min-height: 40px; }
+
+.painel-rolagem { top: 20px; bottom: auto; left: 16px; width: min(340px, calc(100vw - 32px)); max-height: calc(100vh - 40px); font-family: "New Rocker", Georgia, serif; border-color: #dfc06ccc; background: linear-gradient(145deg, #261d2beb, #0f1417eb); backdrop-filter: blur(12px); }
+.fechar-rolagem { display: grid; flex: 0 0 44px; width: 44px; height: 44px; place-items: center; padding: 0; border: 0; background: transparent; color: inherit; font: 36px/1 Arial, sans-serif; }
+.totais-rolagem { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 125px), 1fr)); gap: 8px; margin-top: 12px; }
+.caixa-total { min-width: 0; padding: 8px 10px; border: 1px solid #dfc06c; border-left: 4px solid #dfc06c; border-radius: 5px; color: #ffe294; background: #302415; }
+.caixa-total.total-dano { border-color: #e27d78; color: #ffbbb2; background: #39171e; }
+.caixa-total.total-cura { border-color: #6bcf82; color: #b6f5c2; background: #15371f; }
+.rotulo-total, .operacao-total, .caixa-total strong { display: block; }
+.rotulo-total { color: #f3efe8; font-size: 13px; }
+.operacao-total { font-size: 14px; }
+.operacao-total:empty { display: none; }
+.caixa-total strong { font-size: 30px; line-height: 1.15; overflow-wrap: anywhere; }
+.resultado-rolagem ul { display: grid; grid-template-columns: none; gap: 4px; margin: 8px 0; padding: 0; list-style: none; }
+.resultado-rolagem li { display: flex; flex-direction: row; align-items: center; gap: 8px; text-align: left; font-size: 1rem; }
+.resultado-rolagem canvas { display: block; flex: 0 0 82px; width: 82px; height: 82px; }
+.resultado-rolagem .dado-contabilizado span { color: #ffe294; font-weight: bold; }
+.resultado-dano { display: block; margin-top: 14px; padding-top: 10px; border-top: 1px solid #dfc06c; }
+.resultado-dano > :not(summary) { margin-top: 8px; }
+.resultado-dano > summary { margin: 0; font-size: 1.17em; font-weight: bold; cursor: pointer; list-style: none; }
+.resultado-dano > summary::-webkit-details-marker { display: none; }
+.resultado-dano > summary::after { content: "▾"; float: right; }
+.resultado-dano:not([open]) > summary::after { transform: rotate(-90deg); }
+.detalhes-ritual { font: 16px/1.45 system-ui, sans-serif; overflow-wrap: anywhere; }
+.detalhes-ritual dl { margin: 0; overflow: hidden; border: 1px solid #dfc06c8c; border-radius: 6px; background: #0f0a17d9; }
+.detalhes-ritual dl > div { display: grid; grid-template-columns: minmax(75px, .8fr) minmax(0, 1.4fr); gap: 8px; padding: 9px 10px; }
+.detalhes-ritual dl > div + div { border-top: 1px solid #dfc06c40; }
+.detalhes-ritual dt { color: #f5d894; font-size: 14px; font-weight: 700; }
+.detalhes-ritual dd { margin: 0; color: #fffaf0; }
+.resultado-rolagem .dado-critico canvas { filter: drop-shadow(0 0 7px #ffd700); }
+.resultado-rolagem .dado-critico-dano canvas { filter: drop-shadow(0 0 7px #ff2222); }
+.resultado-rolagem .dado-critico-cura canvas { filter: drop-shadow(0 0 7px #39e46b); }
