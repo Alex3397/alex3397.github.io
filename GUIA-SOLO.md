@@ -208,3 +208,7 @@ Integração com o mundo: cada dia que fecha no downtime faz um teste de caos (o
 - **Registrar morte:** zera a vida, sobe o Caos e entra no histórico do mundo; NPCs próximos reagem e os sonhos passam a mostrar a lápide.
 - **Calendário** do downtime: aba com prazos de missões, tarefas e manutenção de ração.
 - **Exportar/Importar sessão completa:** um só arquivo com diário, mundo e downtime. Aventuras de exemplo em `rpg/solo/aventuras/`.
+
+## Tela narrativa
+
+A tela principal do modo solo começa **narrativa**: mostra a cena, o objetivo e o que acabou de acontecer. Ela muda para a **exploração** (mapa ou calabouço) com o botão “Explorar” (ou “Mover” na barra de baixo) e para o **combate** quando ele começa. “Finalizar cena” volta à narrativa.

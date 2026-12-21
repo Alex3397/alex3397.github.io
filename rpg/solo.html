@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="../css/assimilacoes.css?v=13">
   <link rel="stylesheet" href="../css/inventario-ficha.css?v=27">
   <link rel="stylesheet" href="../css/solo.css?v=17">
-  <link rel="stylesheet" href="../css/tela-unica.css?v=8">
+  <link rel="stylesheet" href="../css/tela-unica.css?v=9">
 </head>
 <body class="pagina-solo tela-unica">
   <div class="tu-app">
@@ -26,7 +26,18 @@
       <button type="button" id="tu-btn-mestre" aria-label="Mestre" class="tu-btn-topo" aria-expanded="false" aria-controls="tu-folha-mestre">⚙<span class="tu-txt"> Mestre</span></button>
     </header>
     <main class="tu-corpo">
-      <section id="tu-palco" class="tu-palco" data-vista="mapa" aria-label="Palco do jogo">
+      <section id="tu-palco" class="tu-palco" data-vista="narrativa" aria-label="Palco do jogo">
+        <article id="tu-narrativa" class="tu-narrativa" aria-labelledby="tu-narrativa-titulo">
+          <h2 id="tu-narrativa-titulo" tabindex="-1">Cena 1</h2>
+          <p id="tu-narrativa-objetivo" class="tu-narrativa-objetivo"></p>
+          <div id="tu-narrativa-texto" class="tu-narrativa-texto" role="log" aria-live="polite"></div>
+          <div class="tu-narrativa-acoes">
+            <button type="button" id="tu-nar-explorar" class="principal">🧭 Explorar</button>
+            <button type="button" id="tu-nar-oraculo">🔮 Oráculo rápido</button>
+            <button type="button" id="tu-nar-combate">⚔️ Iniciar combate</button>
+            <button type="button" id="tu-nar-fim-cena">🎬 Finalizar cena</button>
+          </div>
+        </article>
         <div id="tu-vazio" class="tu-vazio" hidden>
           <p>Escolha ou crie um personagem para começar.</p>
           <button type="button" class="principal" data-tu-abrir="mestre-personagem">Escolher personagem</button>
@@ -463,7 +474,7 @@
   <script src="../scripts/geradores-solo.js?v=18"></script>
   <script src="../scripts/equipamento-solo.js?v=7"></script>
   <script src="../scripts/itens-combate.js?v=4"></script>
-  <script src="../scripts/interface-combate-solo.js?v=27"></script>
+  <script src="../scripts/interface-combate-solo.js?v=28"></script>
   <script src="../scripts/interface-mapa-solo.js?v=4"></script>
   <script src="../scripts/calabouco-solo.js?v=3"></script>
   <script src="../scripts/interface-calabouco-solo.js?v=3"></script>
@@ -471,8 +482,8 @@
   <script src="../scripts/interface-mundo-solo.js?v=10"></script>
   <script src="../scripts/sessao-solo.js?v=1"></script>
   <script src="../scripts/cartao-personagem.js?v=1"></script>
-  <script src="../scripts/tela-unica.js?v=6"></script>
-  <script src="../scripts/interface-tela-unica.js?v=8"></script>
+  <script src="../scripts/tela-unica.js?v=7"></script>
+  <script src="../scripts/interface-tela-unica.js?v=9"></script>
   <script src="../scripts/interface-solo.js?v=58"></script>
 </body>
 </html>

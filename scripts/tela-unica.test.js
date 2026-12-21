@@ -166,3 +166,16 @@ test("a busca remove o dado de Furtividade com o valor exato do d6 e acha o joga
   const semDados = telaUnica.definirPontos(comPersonagem(), pronto.pontos);
   assert.equal(telaUnica.procurarJogador(semDados, rolar(3, 5)).eventos.length, 0);
 });
+
+test("vista: narrativa por padrão, exploração e combate só fora da cena", () => {
+  assert.equal(telaUnica.escolherVista({}), "narrativa");
+  assert.equal(telaUnica.escolherVista({ explorando: true }), "mapa");
+  assert.equal(telaUnica.escolherVista({ explorando: true, calabouco: true }), "calabouco");
+  assert.equal(telaUnica.escolherVista({ explorando: false, combate: true, calabouco: true }), "combate");
+});
+
+test("texto narrado da cena", () => {
+  const texto = telaUnica.narrativa({ cena: 2, local: "Raízes", objetivo: "achar a fonte", entradas: [{ texto: "Você chegou" }, { texto: "Ouviu um ruído." }] });
+  assert.match(texto, /^Cena 2, Raízes\. Objetivo: achar a fonte\. Você chegou\. Ouviu um ruído\.$/);
+  assert.match(telaUnica.narrativa({ cena: 1, entradas: [] }), /Nada aconteceu ainda/);
+});

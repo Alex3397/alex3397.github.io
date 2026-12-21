@@ -233,7 +233,29 @@ const telaUnica = (() => {
     return null;
   }
 
-  return { icones, mapa, rotuloCaos, relogio, hash, criarRng, chaveDaCena, precisaGerar, gerarPontos, definirPontos, moverNpcs, procurarJogador, resolverPonto, marcadoresDoMapa,
+  // ---------- Vistas e narração ----------
+  function escolherVista({ combate = false, calabouco = false, explorando = false } = {}) {
+    if (combate) return "combate";
+    if (calabouco) return "calabouco";
+    return explorando ? "mapa" : "narrativa";
+  }
+
+  const rotulosDeVista = { narrativa: "tela narrativa", mapa: "tela de exploração", calabouco: "tela de exploração do calabouço", combate: "tela de combate" };
+
+  function textoDeVista(vista) { return `Agora na ${rotulosDeVista[vista] || vista}.`; }
+
+  const pontuar = (t) => (/[.!?…]$/.test(t) ? t : `${t}.`);
+
+  // Texto narrativo da cena atual: título, objetivo e as últimas entradas do diário em ordem cronológica.
+  function narrativa(estado, limite = 5) {
+    const entradas = (estado.entradas || []).slice(-limite).map((e) => pontuar(e.texto));
+    const partes = [`Cena ${estado.cena || 1}${estado.local ? `, ${estado.local}` : ""}.`];
+    if (estado.objetivo) partes.push(`Objetivo: ${pontuar(estado.objetivo)}`);
+    partes.push(entradas.length ? entradas.join(" ") : "Nada aconteceu ainda. Diga explorar para olhar ao redor, ou oráculo para fazer uma pergunta.");
+    return partes.join(" ");
+  }
+
+  return { escolherVista, textoDeVista, narrativa, icones, mapa, rotuloCaos, relogio, hash, criarRng, chaveDaCena, precisaGerar, gerarPontos, definirPontos, moverNpcs, procurarJogador, resolverPonto, marcadoresDoMapa,
     cartaoDoMarcador, cartaoDaSala, iconeDaSala, guardas, guardaDoElemento };
 })();
 
