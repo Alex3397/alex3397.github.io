@@ -21,9 +21,13 @@
   "tipoDados": "",
   "resistencia": {
     "teste": "",
-    "dificuldade": 0
+    "dificuldade": 0,
+    "atributo": "",
+    "pericia": ""
   },
   "persistente": true,
   "custo": 4,
-  "tipoDadosCura": ""
+  "tipoDadosCura": "",
+  "alcance": 0,
+  "duracaoRodadas": 0
 }
