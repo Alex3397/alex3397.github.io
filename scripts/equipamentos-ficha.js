@@ -41,6 +41,7 @@ const equipamentosFicha = (() => {
     ["agarrado", "Agarrado (sem movimento, −2 nos testes)"],
     ["desprevenido", "Desprevenido (−2 de armadura)"],
     ["regenerando", "Regenerando (+2 PV por turno)"],
+    ["regeneracao de determinacao", "Regeneração de Determinação (+2 PD por turno)"],
     ["protegido", "Protegido (+2 de armadura)"],
     ["inspirado", "Inspirado (+2 nos testes)"],
     ["acelerado", "Acelerado (+2 de movimento)"],

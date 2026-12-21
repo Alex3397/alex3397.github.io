@@ -119,6 +119,7 @@ const propriedadesEquipamento = (() => {
     "agarrado": { rotulo: "Agarrado", descricao: "Sem movimento, −2 nos testes." },
     "desprevenido": { rotulo: "Desprevenido", descricao: "−2 de armadura." },
     "regenerando": { rotulo: "Regenerando", descricao: "+2 PV por turno." },
+    "regeneracao de determinacao": { rotulo: "Regeneração de Determinação", descricao: "+2 PD por turno." },
     "protegido": { rotulo: "Protegido", descricao: "+2 de armadura." },
     "inspirado": { rotulo: "Inspirado", descricao: "+2 nos testes." },
     "acelerado": { rotulo: "Acelerado", descricao: "+2 de movimento." },

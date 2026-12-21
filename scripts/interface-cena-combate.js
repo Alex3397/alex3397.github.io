@@ -148,7 +148,8 @@
   function detalhesDaAcao(acao) {
     const campos = [["Descrição", acao.descricao], ["Alcance", acao.alcanceTexto], ["Custo", acao.custoPD ? `${acao.custoPD} PD` : ""],
       ["Resistência", acao.resistencia ? `${[acao.resistencia.atributo, acao.resistencia.pericia].filter(Boolean).join(" + ")} · dificuldade ${acao.resistencia.dificuldade ?? ""}` : ""],
-      ["Duração", acao.duracao ? `${acao.duracao} rodada(s)` : ""]].filter(([, valor]) => valor);
+      ["Duração", acao.duracao ? `${acao.duracao} rodada(s)` : ""],
+      ["Efeitos do item", acao.tipo === "Item" ? itensCombate.resumo(acao) : ""]].filter(([, valor]) => valor);
     if (!campos.length) return null;
     const lista = elemento("dl");
     for (const [rotulo, valor] of campos) {
@@ -185,10 +186,10 @@
       for (const p of partesDano) parcelas.push(`${p.total} (${p.rotulo})`);
       totais.append(caixaTotal("Dano total", "total-dano", `${parcelas.join(" + ")} =`, danoFinal));
     }
-    for (const [tipo, rotulo] of [["sanidade", "Sanidade"], ["cura", "Cura"]]) {
+    for (const [tipo, rotulo] of [["sanidade", "Sanidade"], ["cura", "Cura"], ["curaSanidade", "Cura de sanidade"]]) {
       const partes = r.partes.filter((p) => p.tipo === tipo);
       if (!partes.length) continue;
-      totais.append(caixaTotal(rotulo === "Cura" ? "Cura total" : "Dano de sanidade", tipo === "cura" ? "total-cura" : "total-dano",
+      totais.append(caixaTotal(rotulo === "Cura" ? "Cura total" : rotulo === "Cura de sanidade" ? "Cura de sanidade total" : "Dano de sanidade", tipo !== "sanidade" ? "total-cura" : "total-dano",
         `${partes.map((p) => `${p.total} (${p.rotulo})`).join(" + ")} =`, partes.reduce((soma, p) => soma + p.total, 0)));
     }
     if (totais.children.length) conteudo.push(totais);
@@ -206,7 +207,7 @@
         if (dado.critico) li.className = dado.tipo === "cura" ? "dado-critico-cura" : dado.tipo === "teste" ? "dado-critico" : "dado-critico-dano";
         li.append(canvas, texto);
         lista.append(li);
-        cenas.push({ canvas, lados: dado.lados, valor: dado.valor, critico: dado.critico, dano: dado.tipo === "dano" || dado.tipo === "sanidade", cura: dado.tipo === "cura" });
+        cenas.push({ canvas, lados: dado.lados, valor: dado.valor, critico: dado.critico, dano: dado.tipo === "dano" || dado.tipo === "sanidade", cura: dado.tipo === "cura" || dado.tipo === "curaSanidade" });
       }
       return lista;
     };
@@ -240,12 +241,12 @@
       const bonus = `${parte.bonus} (bônus${parte.tipo === "cura" ? " fixo" : ""})`;
       const soma = parte.criticos.length ? `(${textoDados(parte.dados)}) × 2 (crítico)` : `(${textoDados(parte.dados)})`;
       const teste = parte.teste ? ` + ${parte.teste} (teste)` : "";
-      bloco.append(caixaTotal(`${parte.tipo === "cura" ? "Cura" : parte.tipo === "sanidade" ? "Sanidade" : "Dano"} da habilidade`, parte.tipo === "cura" ? "total-cura" : "total-dano", `${soma} + ${bonus}${teste} =`, parte.total));
+      bloco.append(caixaTotal(`${parte.tipo === "cura" ? "Cura" : parte.tipo === "curaSanidade" ? "Cura de sanidade" : parte.tipo === "sanidade" ? "Sanidade" : "Dano"} da habilidade`, parte.tipo === "cura" || parte.tipo === "curaSanidade" ? "total-cura" : "total-dano", `${soma} + ${bonus}${teste} =`, parte.total));
       bloco.append(criarLista(r.dados.filter((d) => d.tipo === parte.tipo && d.rotulo.startsWith(`${parte.rotulo} (d`))));
       conteudo.push(bloco);
     }
     if (r.medo) conteudo.push(criarLista(r.dados.filter((d) => d.tipo === "medo")));
-    conteudo.push(item(r.efeitos.length ? `Resultado: ${r.efeitos.map((e) => `${e.tipo === "dano" ? "dano" : e.tipo === "sanidade" ? "sanidade" : "cura"} ${e.valor}`).join(" · ")}` : "Sem dano ou cura."));
+    conteudo.push(item(r.efeitos.length ? `Resultado: ${r.efeitos.map((e) => `${e.tipo === "dano" ? "dano" : e.tipo === "sanidade" ? "sanidade" : e.tipo === "curaSanidade" ? "cura de sanidade" : "cura"} ${e.valor}`).join(" · ")}` : "Sem dano ou cura."));
     for (const linha of aplicado) conteudo.push(item(linha, "total aplicado"));
     $("resultado-dados").replaceChildren(...conteudo);
     $("painel-dados").hidden = false;
@@ -523,7 +524,7 @@
       if (!itens.length) painel.append(elemento("p", "", "Nenhum item utilizável equipado."));
       for (const { acao, indice } of itens) {
         const bloqueio = c.agiu ? "ação do turno já usada" : combateSolo.motivoBloqueio(eu, acao)?.split(":")[0];
-        const botao = elemento("button", "", `${acao.nome}${acao.totalItem ? ` (${Math.max(0, acao.totalItem - (eu.usados?.[acao.chaveItem] || 0))} restante(s))` : ""}${bloqueio ? ` · ${bloqueio}` : ""}`);
+        const botao = elemento("button", "", `${acao.nome}${itensCombate.resumo(acao) ? ` · ${itensCombate.resumo(acao)}` : ""}${acao.totalItem ? ` (${Math.max(0, acao.totalItem - (eu.usados?.[acao.chaveItem] || 0))} restante(s))` : ""}${bloqueio ? ` · ${bloqueio}` : ""}`);
         botao.type = "button";
         botao.disabled = Boolean(bloqueio);
         botao.addEventListener("click", () => {
@@ -901,7 +902,7 @@
     const anterior = escolhaManual;
     const opcoes = acoesDoTurno(c).map((a, i) => {
       const alcance = combateSolo.alcance(a);
-      const o = new Option(`${a.nome}${a.custoPD ? ` (${a.custoPD} PD)` : ""} · ${alcance === null ? "sem alcance definido" : alcance === 0 ? "pessoal" : `alcance ${alcance}`}${a.duracao ? ` · ${a.duracao} rodada(s)` : ""}${a.resistencia ? ` · resistência ${a.resistencia.dificuldade ?? ""}` : ""}`, String(i));
+      const o = new Option(`${a.nome}${a.custoPD ? ` (${a.custoPD} PD)` : ""} · ${alcance === null ? "sem alcance definido" : alcance === 0 ? "pessoal" : `alcance ${alcance}`}${a.duracao ? ` · ${a.duracao} rodada(s)` : ""}${a.resistencia ? ` · resistência ${a.resistencia.dificuldade ?? ""}` : ""}${a.tipo === "Item" && a.area > 1 ? ` · área ${a.area}` : ""}${a.negacao ? ` · negação ${a.negacao.dificuldade}` : ""}`, String(i));
       const bloqueio = combateSolo.motivoBloqueio(eu, a);
       if (bloqueio) o.textContent += ` · ${bloqueio.split(":")[0]}`;
       o.disabled = alcance === null || Boolean(bloqueio);

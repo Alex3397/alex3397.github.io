@@ -119,7 +119,7 @@ const combateSolo = (() => {
     inconsciente: { perdeTurno: true, ignoraDefesa: true }, indefeso: { ignoraDefesa: true, teste: 2 }, petrificado: { perdeTurno: true, defesa: 3 },
     confuso: { teste: 2, aleatorio: true }, fascinado: { bloqueia: "Ofensiva" }, enjoado: { teste: 1, dano: 1 }, doente: { pv: -1, teste: 1 },
     ofuscado: { teste: 2 }, surdo: { surdo: true }, emaranhado: { mov: "metade", teste: 2 }, agarrado: { mov: "zero", teste: 2 },
-    desprevenido: { defesa: -2 }, regenerando: { pv: 2 }, protegido: { defesa: 2 }, inspirado: { teste: -2 }, acelerado: { mov: 2 }, fortalecido: { dano: -2 }
+    desprevenido: { defesa: -2 }, regenerando: { pv: 2 }, "regeneracao de determinacao": { pd: 2 }, protegido: { defesa: 2 }, inspirado: { teste: -2 }, acelerado: { mov: 2 }, fortalecido: { dano: -2 }
   };
   const tiposCondicao = Object.keys(efeitosCondicao);
   const condicaoValida = (k) => k && tiposCondicao.includes(k.tipo) && Number.isSafeInteger(k.rodadas) && k.rodadas >= 1 && k.rodadas <= 100 && typeof k.origem === "string";
@@ -133,6 +133,8 @@ const combateSolo = (() => {
   const defesaDe = (eu) => (temEfeito(eu, "ignoraDefesa") ? 0 : Math.max(0, eu.defesa + soma(eu, "defesa")));
   const pvPorTurno = (eu) => [...(eu.condicoes || []), ...(eu.passivas || []).map((tipo) => ({ tipo, origem: "armadura" }))].filter((k) => efeitosCondicao[k.tipo]?.pv)
     .map((k) => ({ nome: k.tipo, tipo: efeitosCondicao[k.tipo].pv < 0 ? "dano" : "cura", valor: Math.abs(efeitosCondicao[k.tipo].pv), origem: k.origem }));
+  const pdPorTurno = (eu) => [...(eu.condicoes || []), ...(eu.passivas || []).map((tipo) => ({ tipo, origem: "armadura" }))].filter((k) => efeitosCondicao[k.tipo]?.pd)
+    .map((k) => ({ nome: k.tipo, tipo: "curaSanidade", valor: efeitosCondicao[k.tipo].pd, origem: k.origem }));
   function motivoBloqueio(eu, acao) {
     if (tem(eu, "silenciado") && acao.tipo === "Habilidade") return "silenciado: não pode usar habilidades nem rituais";
     if (acao.semMunicao) return "sem munição: a arma precisa de munição na mochila ou no colete";
@@ -286,6 +288,15 @@ const combateSolo = (() => {
     return { combatentes, estatisticas, eventos: [`${texto} ${destino.nome} perde ${perdido} PD.`] };
   }
 
+  // Recupera PD até o máximo; só quem tem determinação (o personagem do jogador e NPCs) recupera.
+  function recuperarSanidade(parcial, destinoId, valor, texto) {
+    const destino = parcial.combatentes.find((x) => x.id === destinoId);
+    if (!Number.isSafeInteger(destino?.determinacao)) return { combatentes: parcial.combatentes, estatisticas: parcial.estatisticas, eventos: [`${destino?.nome || "O alvo"} não tem determinação para recuperar.`] };
+    const teto = Number.isSafeInteger(destino.determinacaoMaxima) ? destino.determinacaoMaxima : destino.determinacao + inteiro(valor);
+    const novo = Math.min(Math.max(teto, destino.determinacao), destino.determinacao + inteiro(valor));
+    return { combatentes: parcial.combatentes.map((x) => x.id === destinoId ? { ...x, determinacao: novo } : x), estatisticas: parcial.estatisticas, eventos: [`${texto} ${destino.nome} recupera ${novo - destino.determinacao} PD.`] };
+  }
+
   function causarDano(parcial, destinoId, valor, texto, defesa = true, bonusDefesa = 0) {
     const destino = parcial.combatentes.find((x) => x.id === destinoId);
     const efetivo = Math.min(destino.vida, Math.max(0, valor - (defesa ? Math.max(0, defesaDe(destino) + (temEfeito(destino, "ignoraDefesa") ? 0 : bonusDefesa)) : 0)));
@@ -321,25 +332,46 @@ const combateSolo = (() => {
   // Aplica o resultado de uma rolagem (efeitos de `simulacaoCombate.resolver`) a um alvo. Cura vai para quem agiu quando a ação também causa dano.
   // `resistir(alvo, acao)` devolve o teste de resistência já rolado ({ total, dificuldade, sucesso }): quem resiste sofre metade do dano e escapa do efeito contínuo.
   // Ações com duração em rodadas repetem o mesmo valor no início de cada turno do alvo (dano sem defesa) até acabar.
+  // Ações com `area` (em casas) também atingem quem está a até area − 1 casas do alvo, com a mesma rolagem; cada um faz os próprios testes.
+  // `acao.negacao` é um teste em que o alvo que passa anula todo o efeito e o dano.
   function usarAcao(c, alvoId, acao, resolucao, resistir) {
+    const principal = usarAcaoEm(c, alvoId, acao, resolucao, resistir, false);
+    const raio = inteiro(acao.area) - 1;
+    if (raio < 1) return principal;
+    const centro = c.combatentes.find((x) => x.id === alvoId);
+    let estado = principal;
+    for (const outro of c.combatentes) {
+      if (outro.id === alvoId || outro.vida <= 0 || distancia(centro, outro) > raio) continue;
+      if (estado.combatentes.find((x) => x.id === outro.id).vida <= 0 || atual(estado).vida <= 0) continue;
+      estado = usarAcaoEm({ ...estado, agiu: false }, outro.id, acao, resolucao, resistir, true);
+    }
+    return estado;
+  }
+
+  function usarAcaoEm(c, alvoId, acao, resolucao, resistir, secundario) {
     validar(c);
     const eu = atual(c);
     const alvo = c.combatentes.find((x) => x.id === alvoId);
-    if (c.agiu) throw new Error("A ação deste turno já foi usada.");
-    if (!alvo || alvo.vida <= 0) throw new Error("Escolha um alvo em pé.");
-    const bloqueio = motivoBloqueio(eu, acao);
-    if (bloqueio) throw new Error(`${eu.nome} está ${bloqueio}.`);
-    const alcanceAcao = alcanceEfetivo(eu, acao);
-    if (alcanceAcao === null) throw new Error("Esta ação não tem alcance definido: defina o alcance no equipamento ou no ritual.");
-    if (alcanceAcao === 0 && alvo.id !== eu.id) throw new Error("Essa ação só vale para quem a usa.");
-    if (distancia(eu, alvo) > alcanceAcao) throw new Error(`Alvo fora de alcance (${alcanceAcao} casa(s)).`);
-    if (alvo.id !== eu.id && !linhaLivre(c, eu, alvo)) throw new Error("Uma parede bloqueia a linha de visão.");
-    const efeitos = resolucao.efeitos || [];
+    if (!secundario) {
+      if (c.agiu) throw new Error("A ação deste turno já foi usada.");
+      if (!alvo || alvo.vida <= 0) throw new Error("Escolha um alvo em pé.");
+      const bloqueio = motivoBloqueio(eu, acao);
+      if (bloqueio) throw new Error(`${eu.nome} está ${bloqueio}.`);
+      const alcanceAcao = alcanceEfetivo(eu, acao);
+      if (alcanceAcao === null) throw new Error("Esta ação não tem alcance definido: defina o alcance no equipamento ou no ritual.");
+      if (alcanceAcao === 0 && alvo.id !== eu.id) throw new Error("Essa ação só vale para quem a usa.");
+      if (distancia(eu, alvo) > alcanceAcao) throw new Error(`Alvo fora de alcance (${alcanceAcao} casa(s)).`);
+      if (alvo.id !== eu.id && !linhaLivre(c, eu, alvo)) throw new Error("Uma parede bloqueia a linha de visão.");
+    }
+    const negou = acao.negacao && alvo.id !== eu.id && typeof resistir === "function" ? resistir(alvo, { ...acao, resistencia: acao.negacao }) : null;
+    const negado = Boolean(negou?.sucesso);
+    const efeitos = negado ? [] : (resolucao.efeitos || []).filter((e) => !(secundario && e.tipo === "cura" && (resolucao.efeitos || []).some((o) => o.tipo === "dano" || o.tipo === "sanidade")));
     const temDano = efeitos.some((e) => e.tipo === "dano" || e.tipo === "sanidade");
     const duracao = inteiro(acao.duracao);
     let parcial = { combatentes: c.combatentes, estatisticas: c.estatisticas };
     const eventos = [];
-    const condicao = tiposCondicao.includes(acao.condicao) ? acao.condicao : null;
+    const condicao = !negado && tiposCondicao.includes(acao.condicao) ? acao.condicao : null;
+    if (negado) eventos.push(`${alvo.nome} nega ${acao.nome} (${negou.total} contra ${negou.dificuldade}).`);
     const teste = (temDano || condicao) && acao.resistencia && alvo.id !== eu.id && typeof resistir === "function" ? resistir(alvo, acao) : null;
     const rotuloTeste = teste ? ` ${alvo.nome} ${teste.sucesso ? "resiste" : "falha na resistência"} (${teste.total} contra ${teste.dificuldade}).` : "";
     for (const efeito of efeitos) {
@@ -357,13 +389,15 @@ const combateSolo = (() => {
         const metade = resistiu ? Math.floor(efeito.valor / 2) : efeito.valor;
         const valor = acao.naoLetal && destino.id !== eu.id ? Math.min(metade, Math.max(0, destino.vida - 1) + armaduraTotal) : metade;
         aplicado = causarDano(parcial, destino.id, valor, (efetivo) => `${eu.nome} usa ${acao.nome}${resolucao.critico ? " (crítico)" : ""} em ${destino.nome}: ${valor} de dano${resistiu ? " (metade)" : ""}${acao.naoLetal ? " (não letal)" : ""}${perfura ? ` (ignora ${perfura} de armadura)` : ""}${armaduraTotal ? `, −${armaduraTotal} de armadura${abrigo ? " (cobertura)" : ""}` : ""} = ${efetivo} PV.${rotuloTeste}`, true, abrigo - perfura);
+      } else if (efeito.tipo === "curaSanidade") {
+        aplicado = recuperarSanidade(parcial, destino.id, efeito.valor, `${eu.nome} usa ${acao.nome}:`);
       } else {
         aplicado = curar(parcial, destino.id, efeito.valor, (curado) => `${eu.nome} usa ${acao.nome}: ${destino.nome} recupera ${curado} PV.`);
       }
       parcial = { combatentes: aplicado.combatentes, estatisticas: aplicado.estatisticas };
       eventos.push(...aplicado.eventos);
       const depois = parcial.combatentes.find((x) => x.id === destino.id);
-      if (duracao > 0 && !resistiu && depois.vida > 0 && depois.fase === destino.fase) {
+      if (duracao > 0 && ["dano", "cura"].includes(efeito.tipo) && !resistiu && depois.vida > 0 && depois.fase === destino.fase) {
         const novo = { nome: acao.nome, tipo: efeito.tipo, valor: efeito.valor, rodadas: duracao, origem: eu.nome };
         parcial = { ...parcial, combatentes: parcial.combatentes.map((x) => x.id === depois.id ? { ...x, efeitos: [...(x.efeitos || []), novo].slice(-20) } : x) };
         eventos.push(`${acao.nome} continua em ${depois.nome} por ${duracao} rodada(s).`);
@@ -381,7 +415,7 @@ const combateSolo = (() => {
       }
     }
     if (resolucao.medo) eventos.push(`${eu.nome} está amedrontado: dado de medo ${resolucao.medo.valor}, ${resolucao.medo.invalidados} dado(s) invalidado(s).`);
-    const remover = Array.isArray(acao.remove) ? acao.remove.filter((t) => tiposCondicao.includes(t)) : [];
+    const remover = !negado && Array.isArray(acao.remove) ? acao.remove.filter((t) => tiposCondicao.includes(t)) : [];
     if (remover.length) {
       const antes = parcial.combatentes.find((x) => x.id === alvo.id);
       const tirar = (antes.condicoes || []).filter((k) => remover.includes(k.tipo)).map((k) => k.tipo);
@@ -397,22 +431,24 @@ const combateSolo = (() => {
     }
     if (!efeitos.length && !condicao && !eventos.length) eventos.push(`${eu.nome} usa ${acao.nome} em ${alvo.nome}, sem efeito.`);
     // Propriedade Recarga: o próximo turno de quem atacou é gasto recarregando.
-    const combatentes = acao.recarga ? parcial.combatentes.map((x) => x.id === eu.id ? { ...x, recarregando: true } : x) : parcial.combatentes;
-    if (acao.recarga) eventos.push(`${eu.nome} precisará recarregar ${acao.nome} no próximo turno.`);
+    const combatentes = acao.recarga && !secundario ? parcial.combatentes.map((x) => x.id === eu.id ? { ...x, recarregando: true } : x) : parcial.combatentes;
+    if (acao.recarga && !secundario) eventos.push(`${eu.nome} precisará recarregar ${acao.nome} no próximo turno.`);
     return validar({ ...c, agiu: true, combatentes, estatisticas: parcial.estatisticas, historico: [...c.historico, ...eventos].slice(-maxHistorico) });
   }
 
   // No início do turno, os efeitos contínuos do combatente agem e perdem uma rodada.
   function aplicarContinuos(c, id) {
     const alvo = c.combatentes.find((x) => x.id === id);
-    const dots = alvo ? pvPorTurno(alvo) : [];
+    const dots = alvo ? [...pvPorTurno(alvo), ...pdPorTurno(alvo)] : [];
     if (!alvo?.efeitos?.length && !dots.length) return c;
     let parcial = { combatentes: c.combatentes, estatisticas: c.estatisticas };
     const eventos = [];
     for (const efeito of [...(alvo.efeitos || []), ...dots]) {
       const atualAlvo = parcial.combatentes.find((x) => x.id === id);
       if (atualAlvo.vida <= 0) break;
-      const aplicado = efeito.tipo === "dano"
+      const aplicado = efeito.tipo === "curaSanidade"
+        ? recuperarSanidade(parcial, id, efeito.valor, `${efeito.nome} (de ${efeito.origem}) age em ${atualAlvo.nome}:`)
+        : efeito.tipo === "dano"
         ? causarDano(parcial, id, efeito.valor, (efetivo) => `${efeito.nome} (de ${efeito.origem}) causa ${efetivo} PV a ${atualAlvo.nome}.`, false)
         : curar(parcial, id, efeito.valor, (curado) => `${efeito.nome} (de ${efeito.origem}) cura ${curado} PV de ${atualAlvo.nome}.`);
       parcial = { combatentes: aplicado.combatentes, estatisticas: aplicado.estatisticas };

@@ -139,12 +139,16 @@ test("ritual vai ao chão como pergaminho válido", () => {
   assert.equal(catalogo.itemParaChao("Itens", { nome: "a" }).nome, "a");
 });
 
-test("efeito de item: valida cura, duração e condições, e descarta o bloco vazio", () => {
-  const item = (efeito) => ({ ...structuredClone(catalogo.modelos.Itens), nome: "Atadura", efeito });
-  assert.doesNotThrow(() => catalogo.validar("Itens", item({ cura: "2d6", duracao: 3, condicao: "inspirado", remove: ["sangrando"] }), equipamentos));
-  assert.throws(() => catalogo.validar("Itens", item({ cura: "muito", duracao: 0, condicao: "", remove: [] }), equipamentos), /efeito do item/);
-  assert.throws(() => catalogo.validar("Itens", item({ cura: "", duracao: 101, condicao: "", remove: [] }), equipamentos), /efeito do item/);
-  assert.equal(Object.hasOwn(catalogo.normalizar("Itens", item({ cura: "", duracao: 0, condicao: "", remove: [] })), "efeito"), false);
-  assert.equal(catalogo.normalizar("Itens", item({ cura: "1d4", duracao: 0, condicao: "", remove: [] })).efeito.cura, "1d4");
-  assert.deepEqual(catalogo.comPadroes("Itens", { nome: "x" }).efeito, { cura: "", duracao: 0, condicao: "", remove: [] });
+test("efeito de item: valida dados, área, duração, condições e testes; todo item guarda o bloco", () => {
+  const modelo = catalogo.modelos.Itens.efeito;
+  const item = (efeito) => ({ ...structuredClone(catalogo.modelos.Itens), nome: "Atadura", efeito: { ...structuredClone(modelo), ...efeito } });
+  const completo = { danoVida: "3d8", danoSanidade: "1d6", cura: "2d6", curaSanidade: "1d4", area: 3, duracao: 3, condicao: "regeneracao de determinacao", remove: ["sangrando"],
+    negar: { atributo: "fisico", pericia: "acrobacia", dificuldade: 24 }, resistir: { atributo: "fisico", pericia: "vigor", dificuldade: 16 } };
+  assert.doesNotThrow(() => catalogo.validar("Itens", item(completo), equipamentos));
+  for (const ruim of [{ cura: "muito" }, { danoVida: "3d7" }, { duracao: 101 }, { area: 0 }, { negar: { atributo: "x", pericia: "", dificuldade: 1 } }, { resistir: { atributo: "", pericia: "", dificuldade: -1 } }]) {
+    assert.throws(() => catalogo.validar("Itens", item(ruim), equipamentos), /efeito do item/);
+  }
+  assert.equal(catalogo.normalizar("Itens", item({})).efeito.area, 1);
+  assert.deepEqual(catalogo.comPadroes("Itens", { nome: "x", efeito: { cura: "1d4", resistir: { dificuldade: 9 } } }).efeito,
+    { ...modelo, cura: "1d4", resistir: { atributo: "", pericia: "", dificuldade: 9 } });
 });

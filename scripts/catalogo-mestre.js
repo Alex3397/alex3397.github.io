@@ -6,11 +6,21 @@ const catalogoMestre = (() => {
     tipoDados: "d6", tipoDadosCura: "d6", bonusArmadura: 0, bonusDano: 0, bonusCura: 0, danoSanidade: "", bonusDanoSanidade: 0,
     efeito: "", duracao: "", bonusPericia: { nome: "", bonus: 0 }, bonusAtributo: { nome: "", bonus: 0 }
   };
-  // Efeito de um item usado no combate solo: cura por dados, condição aplicada em quem usa (com duração) e condições removidas.
-  const efeitoItem = { cura: "", duracao: 0, condicao: "" };
-  const efeitoVazio = (e) => !e || (!e.cura && !e.condicao && !(e.remove || []).length);
+  // Efeito de um item usado no combate solo: dano e cura (vida e sanidade, em dados), área em casas, condição aplicada (com duração),
+  // condições removidas, teste para negar o efeito por completo e teste de resistência (metade do dano).
+  const testeItem = { atributo: "", pericia: "", dificuldade: 0 };
+  const efeitoItem = {
+    danoVida: "", danoSanidade: "", cura: "", curaSanidade: "", area: 1, condicao: "", duracao: 0, remove: [],
+    negar: { ...testeItem }, resistir: { ...testeItem }
+  };
+  const nomesAtributo = ["fisico", "mente", "emocao"];
+  const nomesPericia = ["acrobacia", "animais", "aptidao", "atletismo", "bruxaria", "carisma", "crime", "disciplina", "enganacao",
+    "furtividade", "inspecionar", "intimidar", "intuicao", "luta", "medicina", "oficio", "percepcao", "pontaria", "sobrevivencia", "vigor"];
+  const dadosEfeito = /^[1-9]\d?d(4|6|8|10|12|20)$/;
+  const testeValido = (t) => t && typeof t === "object" && !Array.isArray(t) && (t.atributo === "" || nomesAtributo.includes(t.atributo))
+    && (t.pericia === "" || nomesPericia.includes(t.pericia)) && Number.isSafeInteger(t.dificuldade) && t.dificuldade >= 0 && t.dificuldade <= 100;
   const modelos = {
-    Itens: { nome: "", descricao: "", categoria: "consumivel", empilhavel: false, ...fisico, efeito: { ...efeitoItem, remove: [] } },
+    Itens: { nome: "", descricao: "", categoria: "consumivel", empilhavel: false, ...fisico, efeito: structuredClone(efeitoItem) },
     Armas: {
       nome: "", descricao: "", categoria: "", pericia: "", alcance: 1,
       dano: { dados: "", tipo: "", bonus: 0 }, quantidadeDadosCura: 0, tipoDadosCura: "", bonusCura: 0, duracaoRodadas: 0, condicao: "",
@@ -76,19 +86,22 @@ const catalogoMestre = (() => {
     return linhas;
   }
 
-  // Itens sem efeito não guardam o bloco `efeito`; fichas antigas ganham os campos vazios para edição.
+  // Todo item guarda o bloco `efeito`; os que não têm ganham os campos vazios para edição.
   const listasArmadura = ["condicoesPassivas", "imunidades"];
   const comPadroes = (tipo, item) => {
     if (!item) return item;
-    if (tipo === "Itens") return { ...item, efeito: { ...modelos.Itens.efeito, ...item.efeito } };
+    if (tipo === "Itens") {
+      const modelo = modelos.Itens.efeito;
+      const efeito = { ...modelo, ...item.efeito };
+      for (const teste of ["negar", "resistir"]) efeito[teste] = { ...modelo[teste], ...item.efeito?.[teste] };
+      return { ...item, efeito: Object.fromEntries(Object.keys(modelo).map((campo) => [campo, efeito[campo]])) };
+    }
     return tipo === "Armaduras" ? { ...Object.fromEntries(listasArmadura.map((campo) => [campo, []])), ...item } : item;
   };
   const normalizar = (tipo, item) => {
     if (!item) return item;
     if (tipo === "Armaduras") return Object.fromEntries(Object.entries(item).filter(([campo, valor]) => !(listasArmadura.includes(campo) && Array.isArray(valor) && !valor.length)));
-    if (tipo !== "Itens" || !Object.hasOwn(item, "efeito") || !efeitoVazio(item.efeito)) return item;
-    const { efeito: _, ...resto } = item;
-    return resto;
+    return item;
   };
 
   function validar(tipo, item, equipamentos) {
@@ -106,10 +119,13 @@ const catalogoMestre = (() => {
     }
     if (tipo === "Itens" && item.efeito !== undefined) {
       const e = item.efeito;
-      if (!e || typeof e !== "object" || Array.isArray(e) || typeof e.cura !== "string" || (e.cura && !/^[1-9]\d?d(4|6|8|10|12|20)$/.test(e.cura))
+      const dadosOk = (v) => typeof v === "string" && (!v || dadosEfeito.test(v));
+      if (!e || typeof e !== "object" || Array.isArray(e) || !["danoVida", "danoSanidade", "cura", "curaSanidade"].every((campo) => e[campo] === undefined || dadosOk(e[campo]))
+        || (e.area !== undefined && (!Number.isSafeInteger(e.area) || e.area < 1 || e.area > 20))
         || !Number.isSafeInteger(e.duracao) || e.duracao < 0 || e.duracao > 100 || typeof e.condicao !== "string"
-        || !Array.isArray(e.remove) || !e.remove.every((c) => typeof c === "string" && c.trim())) {
-        throw new Error("O efeito do item deve ter cura como dados (ex.: 1d6), duração de 0 a 100 e condições válidas.");
+        || !Array.isArray(e.remove) || !e.remove.every((c) => typeof c === "string" && c.trim())
+        || (e.negar !== undefined && !testeValido(e.negar)) || (e.resistir !== undefined && !testeValido(e.resistir))) {
+        throw new Error("O efeito do item deve ter dano e cura como dados (ex.: 1d6), área de 1 a 20, duração de 0 a 100, condições e testes válidos.");
       }
     }
     if (tipo === "Itens" && (!["consumivel", "municao", "ritualistico", "ferramenta", "cura", "tatico"].includes(item.categoria)
@@ -271,6 +287,8 @@ if (typeof document !== "undefined") {
     condicoesPassivas: "Condições passivas no combate", imunidades: "Imune a estas condições", bonusPericia: "Bônus de perícia", bonusAtributo: "Bônus de atributo"
   };
 
+  const faixa = (de, ate, texto, valor = (n) => n) => Array.from({ length: ate - de + 1 }, (_, i) => [valor(de + i), texto(de + i)]);
+
   function adicionarCampos(objeto, destino, grupo, campos, caminhoCampo = []) {
     const entradas = Object.entries(objeto);
     if (!caminhoCampo.length && !Object.hasOwn(objeto, "imagem")) entradas.push(["imagem", ""]);
@@ -278,7 +296,15 @@ if (typeof document !== "undefined") {
       const caminhoAtual = [...caminhoCampo, chave];
       const emResistencia = caminhoCampo[0] === "resistencia";
       const emEfeitoItem = grupo === "Itens" && caminhoCampo[0] === "efeito";
-      const nome = (emEfeitoItem && { cura: "Cura (dados, ex.: 1d6)", duracao: "Duração da condição (rodadas)", condicao: "Condição aplicada em quem usa", remove: "Condições removidas (uma por linha)" }[chave])
+      const testeItemEfeito = emEfeitoItem && ["negar", "resistir"].includes(caminhoCampo[1]) ? caminhoCampo[1] : "";
+      const emTeste = emResistencia || Boolean(testeItemEfeito);
+      const nome = (emEfeitoItem && !testeItemEfeito && {
+        danoVida: "Dano à vida", danoSanidade: "Dano à sanidade", cura: "Cura à vida", curaSanidade: "Cura à sanidade", area: "Área de efeito (em casas; 1 = só o alvo)",
+        condicao: "Condição aplicada aos alvos", duracao: "Quantidade de turnos da condição aplicada", remove: "Condições removidas pelo uso do item",
+        negar: "Teste para negar o efeito e o dano", resistir: "Teste de resistência do efeito e do dano" }[chave])
+        || (testeItemEfeito && { atributo: { negar: "Atributo para negar", resistir: "Atributo para resistir" }[testeItemEfeito],
+          pericia: { negar: "Perícia para negar", resistir: "Perícia para resistir" }[testeItemEfeito],
+          dificuldade: { negar: "Dificuldade de negação", resistir: "Dificuldade para resistir" }[testeItemEfeito] }[chave])
         || (emResistencia && { atributo: "Atributo do teste", pericia: "Perícia do teste", dificuldade: "Dificuldade (0 = sem teste)" }[chave]) || rotulos[chave] || chave;
       if (valor && typeof valor === "object" && !Array.isArray(valor)) {
         const grupoCampos = document.createElement("fieldset");
@@ -292,6 +318,7 @@ if (typeof document !== "undefined") {
       const label = document.createElement("label");
       label.append(document.createTextNode(nome));
       const listaTexto = Array.isArray(valor) && valor.every((entrada) => typeof entrada === "string");
+      const opcoesDados = [["", "Nenhum"], ...[4, 6, 8, 10, 12, 20].flatMap((lados) => faixa(1, 10, (n) => `${n}d${lados}`, (n) => `${n}d${lados}`))];
       const complexo = (Array.isArray(valor) && !listaTexto) || valor === null;
       const amplo = complexo || listaTexto || ["descricao", "imagem", "efeito", "duracao"].includes(chave);
       const opcoes = chave === "condicao" ? [["", "Nenhuma"],
@@ -328,19 +355,26 @@ if (typeof document !== "undefined") {
         ["agarrado", "Agarrado (sem movimento, −2 nos testes)"],
         ["desprevenido", "Desprevenido (−2 de armadura)"],
         ["regenerando", "Regenerando (+2 PV por turno)"],
+        ["regeneracao de determinacao", "Regeneração de Determinação (+2 PD por turno)"],
         ["protegido", "Protegido (+2 de armadura)"],
         ["inspirado", "Inspirado (+2 nos testes)"],
         ["acelerado", "Acelerado (+2 de movimento)"],
         ["fortalecido", "Fortalecido (+2 no dano)"]]
-        : emResistencia && chave === "atributo" ? [["", "Nenhum"], ["fisico", "Físico"], ["mente", "Mente"], ["emocao", "Emoção"]]
-        : emResistencia && chave === "pericia" ? [["", "Nenhuma"], ...["acrobacia", "animais", "aptidao", "atletismo", "bruxaria", "carisma", "crime", "disciplina", "enganacao",
+        : emEfeitoItem && ["danoVida", "danoSanidade", "cura", "curaSanidade"].includes(chave) ? opcoesDados
+        : emEfeitoItem && chave === "area" ? faixa(1, 10, (n) => `${n} casa(s)`)
+        : emEfeitoItem && chave === "duracao" ? faixa(0, 20, (n) => (n ? `${n} turno(s)` : "Instantâneo (0)"))
+        : testeItemEfeito && chave === "dificuldade" ? [[0, "Sem teste (0)"], ...faixa(4, 40, (n) => String(n))]
+        : emTeste && chave === "atributo" ? [["", "Nenhum"], ["fisico", "Físico"], ["mente", "Mente"], ["emocao", "Emoção"]]
+        : emTeste && chave === "pericia" ? [["", "Nenhuma"], ...["acrobacia", "animais", "aptidao", "atletismo", "bruxaria", "carisma", "crime", "disciplina", "enganacao",
           "furtividade", "inspecionar", "intimidar", "intuicao", "luta", "medicina", "oficio", "percepcao", "pontaria", "sobrevivencia", "vigor"].map((p) => [p, p.charAt(0).toUpperCase() + p.slice(1)])]
           : chave === "slot" ? [["cabeca", "Cabeça"], ["tronco", "Tronco"], ["pernas", "Pernas"]]
         : chave === "categoriaPeso" ? [["leve", "Leve"], ["normal", "Normal"], ["pesada", "Pesada"]]
           : chave === "categoria" && grupo === "Itens"
             ? ["consumivel", "municao", "ritualistico", "ferramenta", "cura", "tatico"].map((opcao) => [opcao, opcao])
             : null;
-      const campo = document.createElement(opcoes && opcoes.some(([opcao]) => opcao === valor) ? "select"
+      // Valores fora da lista (catálogos antigos) continuam disponíveis para não serem perdidos ao salvar.
+      if (opcoes && emEfeitoItem && valor !== "" && !opcoes.some(([opcao]) => String(opcao) === String(valor))) opcoes.push([valor, String(valor)]);
+      const campo = document.createElement(opcoes && opcoes.some(([opcao]) => String(opcao) === String(valor)) ? "select"
         : amplo && chave !== "imagem" ? "textarea" : "input");
       if (campo.tagName === "SELECT") {
         for (const [opcao, texto] of opcoes) {
@@ -357,7 +391,7 @@ if (typeof document !== "undefined") {
         if (campo.type === "number") {
           campo.step = "any";
           campo.required = true;
-          if (chave === "alcance" || chave === "duracaoRodadas" || (emEfeitoItem && chave === "duracao")) { campo.min = "0"; campo.max = "100"; campo.step = "1"; }
+          if (chave === "alcance" || chave === "duracaoRodadas") { campo.min = "0"; campo.max = "100"; campo.step = "1"; }
         }
       }
       if (chave === "imagem" && caminhoCampo.length === 0) {
@@ -380,10 +414,10 @@ if (typeof document !== "undefined") {
       campos.push({ caminho: caminhoAtual, campo, valor, listaTexto });
       destino.append(label);
       // Propriedades e características: lista de seleção; o texto oculto continua sendo a fonte lida ao salvar.
-      const tabelas = typeof propriedadesEquipamento !== "undefined" && caminhoCampo.length === 0 && listaTexto
+      const tabelas = typeof propriedadesEquipamento !== "undefined" && listaTexto && (caminhoCampo.length === 0 || (emEfeitoItem && chave === "remove"))
         ? { propriedades: propriedadesEquipamento.arma, propriedadesPossiveis: propriedadesEquipamento.arma,
           caracteristicas: propriedadesEquipamento.armadura, caracteristicasPossiveis: propriedadesEquipamento.armadura,
-          condicoesPassivas: propriedadesEquipamento.condicoes, imunidades: propriedadesEquipamento.condicoes }[chave] : null;
+          condicoesPassivas: propriedadesEquipamento.condicoes, imunidades: propriedadesEquipamento.condicoes, remove: propriedadesEquipamento.condicoes }[chave] : null;
       if (tabelas) {
         label.hidden = true;
         const seletor = propriedadesEquipamento.criarSeletor({ titulo: nome, tabela: tabelas, atuais: valor,
@@ -405,8 +439,9 @@ if (typeof document !== "undefined") {
       let novoValor;
       if (typeof valor === "boolean") novoValor = campo.checked;
       else if (typeof valor === "number") {
-        if (!campo.value.trim() || !Number.isFinite(campo.valueAsNumber)) throw new Error(`Informe um número válido em ${caminho.join(".")}.`);
-        novoValor = campo.valueAsNumber;
+        const numero = campo.tagName === "SELECT" ? Number(campo.value) : campo.valueAsNumber;
+        if (!campo.value.trim() || !Number.isFinite(numero)) throw new Error(`Informe um número válido em ${caminho.join(".")}.`);
+        novoValor = numero;
         if (["alcance", "duracaoRodadas", "duracao"].includes(caminho[caminho.length - 1]) && (!Number.isInteger(novoValor) || novoValor < 0 || novoValor > 100)) throw new Error("Alcance e duração devem ser números inteiros de 0 a 100.");
       } else if (listaTexto) novoValor = campo.value.split(/\r?\n/).map((linha) => linha.trim()).filter(Boolean);
       else if (Array.isArray(valor) || valor === null) {

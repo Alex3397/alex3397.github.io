@@ -5,5 +5,30 @@
   "empilhavel": false,
   "peso": 3.5,
   "largura": 2,
-  "altura": 2
+  "altura": 2,
+  "efeito": {
+    "danoVida": "",
+    "danoSanidade": "",
+    "cura": "3d6",
+    "curaSanidade": "",
+    "area": 1,
+    "condicao": "",
+    "duracao": 0,
+    "remove": [
+      "sangrando",
+      "envenenado",
+      "doente",
+      "enjoado"
+    ],
+    "negar": {
+      "atributo": "",
+      "pericia": "",
+      "dificuldade": 0
+    },
+    "resistir": {
+      "atributo": "",
+      "pericia": "",
+      "dificuldade": 0
+    }
+  }
 }

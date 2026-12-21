@@ -408,3 +408,40 @@ test("a IA vem da ficha: a criatura usa as ações e a distância salvas em dado
   assert.equal(combate.iaDe({ ia: { distancia: 99 } }), undefined);
   assert.deepEqual(combate.iaDe({ ia: { distancia: 5 } }), { distancia: 5 });
 });
+
+test("Regeneração de Determinação devolve PD no início do turno, até o máximo", () => {
+  const com = (maxima) => {
+    const base = combate.iniciar({ jogador: { ...jogador, determinacao: 3, determinacaoMaxima: maxima }, inimigos: [{ ...goblin, iniciativa: 50 }] });
+    return { ...base, combatentes: base.combatentes.map((x) => x.id === "jogador" ? { ...x, condicoes: [{ tipo: "regeneracao de determinacao", rodadas: 3, origem: "x" }] } : x) };
+  };
+  assert.equal(combate.finalizarTurno(com(10)).combatentes.find((x) => x.id === "jogador").determinacao, 5);
+  assert.equal(combate.finalizarTurno(com(4)).combatentes.find((x) => x.id === "jogador").determinacao, 4);
+});
+
+test("ação em área atinge quem está perto do alvo e o teste de negação anula o efeito", () => {
+  const base = combate.iniciar({ jogador: { ...jogador, determinacao: 2, determinacaoMaxima: 10 }, inimigos: [{ ...goblin, vida: 10, vidaMaxima: 10 }, { ...goblin, vida: 10, vidaMaxima: 10 }] });
+  const alvo = base.combatentes.find((x) => x.id === "inimigo-1");
+  const vizinho = base.combatentes.find((x) => x.id === "inimigo-2");
+  const posicionado = { ...base, combatentes: base.combatentes.map((x) => x.id === "inimigo-2" ? { ...x, x: alvo.x, y: Math.min(combate.altura - 1, alvo.y + 1) } : x), agiu: false };
+  const granada = { nome: "Granada", tipo: "Item", alcanceTexto: "20", dano: "1d6", area: 2, negacao: { atributo: "fisico", pericia: "", dificuldade: 10 } };
+  const resolucao = { efeitos: [{ tipo: "dano", valor: 5 }, { tipo: "curaSanidade", valor: 3 }] };
+  const eu = posicionado.combatentes[0];
+  const naoNega = combate.usarAcao({ ...posicionado, combatentes: posicionado.combatentes.map((x) => x.id === eu.id ? { ...x, x: alvo.x, y: alvo.y } : x) }, "inimigo-1", granada, resolucao, () => ({ total: 1, dificuldade: 10, sucesso: false }));
+  assert.equal(naoNega.combatentes.find((x) => x.id === "inimigo-1").vida, 5);
+  assert.equal(naoNega.combatentes.find((x) => x.id === "inimigo-2").vida, 5);
+  assert.equal(naoNega.combatentes.find((x) => x.id === "jogador").determinacao, 5);
+  const nega = combate.usarAcao({ ...posicionado, combatentes: posicionado.combatentes.map((x) => x.id === eu.id ? { ...x, x: alvo.x, y: alvo.y } : x) }, "inimigo-1", granada, resolucao, () => ({ total: 12, dificuldade: 10, sucesso: true }));
+  assert.equal(nega.combatentes.find((x) => x.id === "inimigo-1").vida, 10);
+  assert.equal(nega.combatentes.find((x) => x.id === "inimigo-2").vida, 10);
+  assert.match(nega.historico.join("\n"), /nega Granada/);
+});
+
+test("item com duração e cura de sanidade mantém a batalha válida", () => {
+  const base = combate.iniciar({ jogador: { ...jogador, determinacao: 2, determinacaoMaxima: 10 }, inimigos: [goblin] });
+  const kit = { nome: "Kit", tipo: "Item", alcanceTexto: "0", cura: "1d6", curaSanidade: "1d6", condicao: "regeneracao de determinacao", duracao: 3 };
+  const depois = combate.usarAcao(base, "jogador", kit, { efeitos: [{ tipo: "cura", valor: 2 }, { tipo: "curaSanidade", valor: 3 }] }, () => null);
+  const eu = depois.combatentes.find((x) => x.id === "jogador");
+  assert.equal(eu.determinacao, 5);
+  assert.equal(eu.condicoes[0].tipo, "regeneracao de determinacao");
+  assert.ok(!(eu.efeitos || []).some((e) => e.tipo === "curaSanidade"));
+});
