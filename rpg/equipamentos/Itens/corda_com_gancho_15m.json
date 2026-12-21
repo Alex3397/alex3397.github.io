@@ -6,5 +6,25 @@
   "peso": 3,
   "largura": 2,
   "altura": 2,
-  "imagem": "imagens/itens/catalogo/recurso-3e35de93f9fe15f2ddc98c63436b7d9f7cebdbf4086f961bdc2def5e27a406d1.jpg"
+  "imagem": "imagens/itens/catalogo/recurso-3e35de93f9fe15f2ddc98c63436b7d9f7cebdbf4086f961bdc2def5e27a406d1.jpg",
+  "efeito": {
+    "danoVida": "",
+    "danoSanidade": "",
+    "cura": "",
+    "curaSanidade": "",
+    "area": 1,
+    "condicao": "",
+    "duracao": 0,
+    "remove": [],
+    "negar": {
+      "atributo": "",
+      "pericia": "",
+      "dificuldade": 0
+    },
+    "resistir": {
+      "atributo": "",
+      "pericia": "",
+      "dificuldade": 0
+    }
+  }
 }

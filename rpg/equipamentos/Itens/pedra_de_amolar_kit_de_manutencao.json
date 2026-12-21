@@ -5,5 +5,25 @@
   "empilhavel": false,
   "peso": 0.8,
   "largura": 1,
-  "altura": 2
+  "altura": 2,
+  "efeito": {
+    "danoVida": "",
+    "danoSanidade": "",
+    "cura": "",
+    "curaSanidade": "",
+    "area": 1,
+    "condicao": "",
+    "duracao": 0,
+    "remove": [],
+    "negar": {
+      "atributo": "",
+      "pericia": "",
+      "dificuldade": 0
+    },
+    "resistir": {
+      "atributo": "",
+      "pericia": "",
+      "dificuldade": 0
+    }
+  }
 }

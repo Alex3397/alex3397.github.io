@@ -117,7 +117,7 @@ const simulacaoCombate = (() => {
 
   // Condição explícita (`condicao`) ou deduzida das palavras do efeito/descrição.
   function condicaoDe(detalhes, texto) {
-    if (["lento", "imobilizado", "atordoado", "cego", "silenciado", "desarmado", "amedrontado", "enfraquecido", "derrubado", "vulneravel", "sangrando", "em chamas", "envenenado", "abalado", "alquebrado", "apavorado", "debilitado", "fatigado", "exausto", "paralisado", "inconsciente", "indefeso", "petrificado", "confuso", "fascinado", "enjoado", "doente", "ofuscado", "surdo", "emaranhado", "agarrado", "desprevenido", "regenerando", "protegido", "inspirado", "acelerado", "fortalecido"].includes(detalhes?.condicao)) return detalhes.condicao;
+    if (["lento", "imobilizado", "atordoado", "cego", "silenciado", "desarmado", "amedrontado", "enfraquecido", "derrubado", "vulneravel", "sangrando", "em chamas", "envenenado", "abalado", "alquebrado", "apavorado", "debilitado", "fatigado", "exausto", "paralisado", "inconsciente", "indefeso", "petrificado", "confuso", "fascinado", "enjoado", "doente", "ofuscado", "surdo", "emaranhado", "agarrado", "desprevenido", "regenerando", "regeneracao de determinacao", "protegido", "inspirado", "acelerado", "fortalecido"].includes(detalhes?.condicao)) return detalhes.condicao;
     const t = normalizar(`${detalhes?.efeito || ""} ${texto || ""}`);
     if (/paralis/.test(t)) return "paralisado";
     if (/atordo/.test(t)) return "atordoado";
@@ -257,6 +257,7 @@ const simulacaoCombate = (() => {
     // Habilidades persistentes ativas rolam o próprio dano como seção separada, igual à ficha.
     for (const poder of acao.poderesDano || []) partes.push({ tipo: "dano", ...parteEfeito(`Dano (${poder.nome})`, poder.dano, poder.bonusDano, nivel, aleatorio, 0, medo) });
     if (acao.danoSanidade) partes.push({ tipo: "sanidade", ...parteEfeito("Sanidade", acao.danoSanidade, acao.bonusDanoSanidade, nivel, aleatorio, 0, medo) });
+    if (acao.curaSanidade) partes.push({ tipo: "curaSanidade", ...parteEfeito("Cura de sanidade", acao.curaSanidade, 0, nivel, aleatorio, 0, medo) });
     if (acao.cura || acao.bonusCura) {
       partes.push({ tipo: "cura", ...parteEfeito("Cura", acao.cura, acao.bonusCura, nivel, aleatorio, teste ? teste.total : 0, medo) });
     }
@@ -268,6 +269,8 @@ const simulacaoCombate = (() => {
     if (danoTotal > 0) efeitos.push({ tipo: "dano", valor: danoTotal });
     if (sanidadeTotal > 0) efeitos.push({ tipo: "sanidade", valor: sanidadeTotal });
     if (curaTotal > 0) efeitos.push({ tipo: "cura", valor: curaTotal });
+    const curaSanidadeTotal = partes.filter((parte) => parte.tipo === "curaSanidade").reduce((soma, parte) => soma + parte.total, 0);
+    if (curaSanidadeTotal > 0) efeitos.push({ tipo: "curaSanidade", valor: curaSanidadeTotal });
 
     const dados = [];
     grupos.forEach((grupo, g) => {

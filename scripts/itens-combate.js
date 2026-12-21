@@ -1,5 +1,5 @@
 // Itens de mochila usados como ação no combate solo. Os valores são sugestões para playtest.
-// Um item pode trazer o próprio `efeito` ({ cura, duracao, condicao, remove }); sem ele vale a tabela abaixo, pelo nome.
+// Um item pode trazer o próprio `efeito` ({ danoVida, danoSanidade, cura, curaSanidade, area, condicao, duracao, remove, negar, resistir }); sem ele vale a tabela abaixo, pelo nome.
 const itensCombate = (() => {
   const normalizar = (texto) => String(texto || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 
@@ -13,9 +13,14 @@ const itensCombate = (() => {
 
   const efeitoDe = (item) => {
     const e = item?.efeito;
-    const proprio = e && typeof e === "object" && !Array.isArray(e) && (e.cura || e.condicao || (e.remove || []).length) ? e : null;
+    const proprio = e && typeof e === "object" && !Array.isArray(e) && (e.cura || e.curaSanidade || e.danoVida || e.danoSanidade || e.condicao || (e.remove || []).length) ? e : null;
     return proprio || tabela[normalizar(item?.nome)] || null;
   };
+
+  const testeDe = (t) => (t && t.dificuldade > 0 && (t.atributo || t.pericia) ? { atributo: t.atributo || "", pericia: t.pericia || "", dificuldade: t.dificuldade } : null);
+  // Itens que ferem ou pedem teste do alvo são arremessados (alcance 5); os demais só valem para quem os usa.
+  const ofensivo = (e) => Boolean(e.danoVida || e.danoSanidade || (e.condicao && !beneficas.includes(e.condicao)));
+  const beneficas = ["regenerando", "regeneracao de determinacao", "protegido", "inspirado", "acelerado", "fortalecido"];
 
   // Ações de item para os recipientes equipados; só entram itens com efeito e quantidade disponível.
   function acoes(containers) {
@@ -24,8 +29,10 @@ const itensCombate = (() => {
       .map((entrada) => ({ entrada, efeito: efeitoDe(entrada) }))
       .filter(({ efeito }) => efeito)
       .map(({ entrada, efeito }) => ({
-        id: `item:${entrada.chave}`, tipo: "Item", grupo: "Itens", nome: `Usar ${entrada.nome}`, alcanceTexto: "0", custoPD: 0,
-        cura: efeito.cura || "", bonusCura: 0, dano: "", bonusDano: 0, ataque: false, descricao: entrada.descricao || "",
+        id: `item:${entrada.chave}`, tipo: "Item", grupo: "Itens", nome: `Usar ${entrada.nome}`, alcanceTexto: ofensivo(efeito) ? "5" : "0", custoPD: 0,
+        cura: efeito.cura || "", bonusCura: 0, dano: efeito.danoVida || "", bonusDano: 0, ataque: false, descricao: entrada.descricao || "",
+        danoSanidade: efeito.danoSanidade || "", bonusDanoSanidade: 0, curaSanidade: efeito.curaSanidade || "", area: efeito.area > 1 ? efeito.area : 1,
+        negacao: testeDe(efeito.negar), resistencia: testeDe(efeito.resistir),
         condicao: efeito.condicao || "", duracao: efeito.duracao || 0, remove: Array.isArray(efeito.remove) ? efeito.remove : [],
         chaveItem: entrada.chave, totalItem: entrada.total
       }));
