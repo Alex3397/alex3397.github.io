@@ -27,6 +27,8 @@
 .tu-narrativa-texto p { margin: 0 0 .8em; }
 .tu-narrativa-texto p:last-child { color: #fff3d4; }
 .tu-narrativa-acoes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.tu-btn-topo[aria-pressed="true"] { background: #dbc07d; color: #21180c; }
+.tu-btn-topo.tu-ouvindo { box-shadow: 0 0 0 3px #7be08a; }
 .tu-palco[data-vista="mapa"] > #painel-calabouco, .tu-palco[data-vista="mapa"] > #painel-combate,
 .tu-palco[data-vista="calabouco"] > #painel-mapa, .tu-palco[data-vista="calabouco"] > #painel-combate,
 .tu-palco[data-vista="combate"] > #painel-mapa, .tu-palco[data-vista="combate"] > #painel-calabouco { display: none; }
