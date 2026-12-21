@@ -80,7 +80,7 @@ O 404 de `rpg/downtime/estado/<id>.json` no console é esperado: sem estado salv
 - [x] Confirmações (gastar PD, usar item, encerrar sessão, descanso longo/completo, escrever no repositório); o botão Desfazer foi removido, só a confirmação fica.
 - [x] Mundo criado sozinho e relógio no topo; guia de primeira partida.
 - [ ] Teste em aparelho de toque real e com leitor de tela (hoje só verificado no navegador, desktop e 390 px).
-- [ ] Testes da camada de interface (`interface-tela-unica.js`): hoje só a lógica pura tem teste automatizado.
+- [x] Testes da camada de interface (`scripts/interface-tela-unica.test.js`, jsdom como devDependency: `npm install` e `npm test`). Cobrem montagem, gavetas, aria-expanded e dock sem personagem; faltam os fluxos com personagem (cartão, confirmação, tutorial).
 - [x] Loot sem token do GitHub: comportamento definido; o jogo avisa que não há acesso ao chão e só anota o achado no diário.
 - [x] Ritual e habilidade lançados a partir do dock em combate: todas têm alcance agora, então ficam disponíveis.
 
