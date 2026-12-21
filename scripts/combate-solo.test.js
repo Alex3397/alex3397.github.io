@@ -279,3 +279,21 @@ test("armadura: condições passivas valem o combate todo e imunidades barram co
   assert.throws(() => combate.validar(com({ passivas: ["nada"] })), /inválid/);
   assert.throws(() => combate.validar(com({ imunidades: "lento" })), /inválid/);
 });
+
+test("arma com Recarga gasta a ação do próximo turno de quem atirou", () => {
+  const arma = { ...tiro, recarga: true };
+  let c = combate.iniciar({ jogador, inimigos: [{ ...goblin, vida: 60, vidaMaxima: 60 }] });
+  const inimigo = c.combatentes[1];
+  c = combate.mover(c, inimigo.x - 1, inimigo.y);
+  c = combate.usarAcao(c, "inimigo-1", arma, dano(1));
+  assert.equal(c.combatentes[0].recarregando, true);
+  let proximo = combate.finalizarTurno(c);
+  while (combate.atual(proximo).lado !== "jogador") proximo = combate.finalizarTurno(proximo);
+  assert.equal(proximo.agiu, true);
+  assert.equal(proximo.combatentes[0].recarregando, undefined);
+  assert.throws(() => combate.usarAcao(proximo, "inimigo-1", arma, dano(1)), /já foi usada/);
+  const depois = combate.finalizarTurno(proximo);
+  let livre = depois;
+  while (combate.atual(livre).lado !== "jogador") livre = combate.finalizarTurno(livre);
+  assert.equal(livre.agiu, false);
+});

@@ -25,5 +25,6 @@
     "nome": "Mente",
     "bonus": 6
   },
-  "persistente": false
+  "persistente": false,
+  "alcance": 1
 }

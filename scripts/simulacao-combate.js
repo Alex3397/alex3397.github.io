@@ -61,6 +61,8 @@ const simulacaoCombate = (() => {
         atributo: "fisico", dano: config.dano, bonusDano: config.bonusDano + prop.dano, cura: config.cura, bonusCura: config.bonusCura, ataque: true,
         bonusTestePericia: prop.teste, descricao: [arma.categoria, ...(Array.isArray(arma.propriedades) ? arma.propriedades : [])].filter(Boolean).join(" · "),
         efeitosPropriedades: [...prop.aplicadas, ...prop.notas],
+        ...(Array.isArray(arma.propriedades) && arma.propriedades.includes("Recarga") ? { recarga: true } : {}),
+        precisaMunicao: pericia === "pontaria" || /proj[eé]til/i.test(String(arma.categoria || "")),
         alcanceTexto: arma.alcance ?? "", duracao: inteiro(arma.duracaoRodadas), resistencia: resistenciaDe(arma.resistencia),
         ...(prop.alcanceExtra ? { alcanceExtra: prop.alcanceExtra } : {}), ...(prop.alcanceMin ? { alcanceMin: prop.alcanceMin } : {}),
         ...(prop.perfura ? { perfura: prop.perfura } : {}), ...(prop.naoLetal ? { naoLetal: true } : {}),
@@ -184,10 +186,11 @@ const simulacaoCombate = (() => {
   function listarAcoes(fonte) {
     const p = perfil(fonte);
     const acoes = p.criatura ? acoesCriatura(fonte.dados, p) : acoesFicha(fonte.dados, p);
-    for (const pericia of nomesAtaque) {
-      if (!(pericia in p.pericias)) continue;
-      acoes.push({ id: `ataque:${pericia}`, tipo: "Ataque", nome: `Ataque de ${pericia.charAt(0).toUpperCase()}${pericia.slice(1)}`,
-        pericia, atributo: pericia === "bruxaria" ? "mente" : "fisico", dano: "", bonusDano: 0, cura: "", bonusCura: 0, ataque: true, descricao: "" });
+    // Sem arma equipada (ou, para criaturas, sem ataque próprio) o golpe é desarmado; não há ataque genérico por perícia.
+    const temAtaque = acoes.some((a) => (p.criatura ? a.ataque : a.tipo === "Arma"));
+    if (!temAtaque) {
+      acoes.push({ id: "ataque:desarmado", tipo: "Ataque", nome: "Ataque desarmado", pericia: "luta", atributo: "fisico", dano: "", bonusDano: 0,
+        cura: "", bonusCura: 0, ataque: true, descricao: "Golpe sem arma.", alcanceTexto: "Corpo a corpo" });
     }
     return acoes;
   }

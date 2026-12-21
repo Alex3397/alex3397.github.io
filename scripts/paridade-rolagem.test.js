@@ -15,7 +15,9 @@ test("a mesma semente dá o mesmo teste na ficha (rolagem-pura) e no solo (simul
   let comparados = 0;
   for (const { nome, dados } of fichas) {
     const fonte = { tipo: "Personagem", nome: dados.identificacao.nome, dados };
-    const acoes = simulacao.listarAcoes(fonte).filter((a) => a.pericia && !a.dano);
+    const testes = ["luta", "pontaria", "bruxaria"].filter((pericia) => pericia in (dados.pericias || {}))
+      .map((pericia) => ({ id: `teste:${pericia}`, tipo: "Ataque", nome: `Teste de ${pericia}`, pericia, atributo: pericia === "bruxaria" ? "mente" : "fisico", dano: "", bonusDano: 0, cura: "", bonusCura: 0, ataque: true }));
+    const acoes = [...simulacao.listarAcoes(fonte).filter((a) => a.pericia && !a.dano), ...testes];
     for (const acao of acoes) {
       const a = simulacao.resolver(fonte, acao, semente(7));
       const b = simulacao.resolver(fonte, acao, semente(7));

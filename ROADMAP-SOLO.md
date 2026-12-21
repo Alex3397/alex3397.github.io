@@ -191,7 +191,7 @@ Tudo o que o solo gera como personagem do mundo vira uma ficha salva como se o d
 ## Fase 5 – Jogar o modo solo totalmente pelo site
 Meta: uma sessão completa, do início ao fim, sem papel nem ferramentas externas.
 - [ ] Fluxo de início: escolher personagem (ficha jogável), cenário e objetivo, e começar a campanha solo.
-- [ ] Tela de jogo única: cena atual, oráculo, rolagem de testes da ficha, combate e diário na mesma página.
+- [x] Tela de jogo única: cena atual, oráculo, rolagem de testes da ficha, combate e diário na mesma página.
 - [x] Testes integrados: rolar perícias e atributos do personagem com as regras de críticos, sem digitar resultados 
 - [x] Ataques, armas, rituais e habilidades da ficha usáveis na página, com custo em PD, dano e cura.
 - [x] Armaduras, defesa (RD), mochila, colete e bolsos: dano reduzido pela armadura, habilidades persistentes ativas e uso de itens.
@@ -245,7 +245,7 @@ Ver `Lore/README.md`.
 - [x] Downtime com catálogo JSON, ações livres, NPCs recrutados, interações, missões, projetos por etapas e complicações (painel em `solo.html`).
 - [x] Downtime unificado: o painel antigo dia a dia saiu; cada dia que passa faz teste de caos (oportunidade vira missão, ataque abre combate).
 - [x] Downtime ligado ao mundo vivo: recrutar NPCs do mundo (somem se morrem), colher rumores reais, sonhar, apoiar/sabotar facções e rituais bloqueados antes do MONISTA-1.
-- [ ] Mover o painel de downtime na tela única de jogo.
+- [x] Mover o painel de downtime na tela única de jogo.
 
 ## Consequências, calendário e playtest
 

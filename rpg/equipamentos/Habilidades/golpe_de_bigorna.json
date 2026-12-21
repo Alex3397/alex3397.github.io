@@ -24,5 +24,6 @@
     "nome": "Físico",
     "bonus": 2
   },
-  "condicao": "derrubado"
+  "condicao": "derrubado",
+  "alcance": 1
 }

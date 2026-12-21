@@ -112,12 +112,18 @@ Sanidade é a Determinação (PD). O descanso recupera **PV e PD** (mínimo 1 de
 - Com 0 PD, qualquer descanso devolve PD e, portanto, o controle.
 - O site registra o descanso no diário e soma as horas ao tempo de jogo.
 
-## 11. Próximos passos
+## 11. Tela única e próximos passos
 
-- Modo downtime (dias sem combate, com atividades e NPCs): ver `ROADMAP-SOLO.md`.
+A página `rpg/solo.html` é uma tela única de jogo:
 
-- Página `rpg/solo.html` com oráculo, diário e rastreadores.
-- Comportamento das criaturas para o combate sem mestre.
+- **Palco:** o mapa hexagonal (ou o calabouço, ou o combate) fica sempre à vista. Cada cena gera marcadores: ⚔️ inimigo, 👤 NPC, 🎁 loot, ⚠️ perigo, 🔮 círculo de ritual e 🎒 itens do chão. Toque num marcador para ver o cartão de ações (enfrentar, falar, buscar loot, investigar, ir até lá).
+- **Topo:** aventura, cena, Fator de Caos, relógio do mundo, Oráculo, Diário e o menu **Mestre** (configurações, geradores, tokens, exportações e regras).
+- **Lateral "Agora":** últimas ocorrências e os botões Encerrar turno, Finalizar cena e Oráculo rápido (no celular é uma gaveta).
+- **Dock do personagem:** retrato, PV, PD (que também é a Sanidade), Mover, Atacar, Rituais, Mochila, Assimilações, Descansar, Testar perícia e o resumo de defesa.
+- **Automático:** mundo, relógio, iniciativa, turnos de criaturas e NPCs, geração dos marcadores e salvamento local. O jogo pede confirmação ao gastar PD, usar item, descansar muito, encerrar a sessão ou escrever no repositório.
+- Na primeira partida aparecem três dicas curtas.
+
+Pendências: `PENDENCIAS-SOLO.md` e `ROADMAP-SOLO.md`.
 
 ## 12. Propriedades de arma e características de armadura
 

@@ -23,5 +23,6 @@
   "bonusAtributo": {
     "nome": "Mente",
     "bonus": 3
-  }
+  },
+  "alcance": 4
 }

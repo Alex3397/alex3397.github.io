@@ -24,5 +24,6 @@
     "bonus": 4
   },
   "persistente": false,
-  "custo": 5
+  "custo": 5,
+  "alcance": 4
 }

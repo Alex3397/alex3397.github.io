@@ -132,6 +132,7 @@ const combateSolo = (() => {
     .map((k) => ({ nome: k.tipo, tipo: efeitosCondicao[k.tipo].pv < 0 ? "dano" : "cura", valor: Math.abs(efeitosCondicao[k.tipo].pv), origem: k.origem }));
   function motivoBloqueio(eu, acao) {
     if (tem(eu, "silenciado") && acao.tipo === "Habilidade") return "silenciado: não pode usar habilidades nem rituais";
+    if (acao.semMunicao) return "sem munição: a arma precisa de munição na mochila ou no colete";
     if (tem(eu, "desarmado") && acao.tipo === "Arma") return "desarmado: não pode usar armas";
     if (tem(eu, "fascinado") && ofensiva(acao) && acao.tipo !== "Item") return "fascinado: não consegue agir contra ninguém";
     return "";
@@ -344,7 +345,10 @@ const combateSolo = (() => {
       }
     }
     if (!efeitos.length && !condicao && !eventos.length) eventos.push(`${eu.nome} usa ${acao.nome} em ${alvo.nome}, sem efeito.`);
-    return validar({ ...c, agiu: true, combatentes: parcial.combatentes, estatisticas: parcial.estatisticas, historico: [...c.historico, ...eventos].slice(-maxHistorico) });
+    // Propriedade Recarga: o próximo turno de quem atacou é gasto recarregando.
+    const combatentes = acao.recarga ? parcial.combatentes.map((x) => x.id === eu.id ? { ...x, recarregando: true } : x) : parcial.combatentes;
+    if (acao.recarga) eventos.push(`${eu.nome} precisará recarregar ${acao.nome} no próximo turno.`);
+    return validar({ ...c, agiu: true, combatentes, estatisticas: parcial.estatisticas, historico: [...c.historico, ...eventos].slice(-maxHistorico) });
   }
 
   // No início do turno, os efeitos contínuos do combatente agem e perdem uma rodada.
@@ -404,6 +408,11 @@ const combateSolo = (() => {
       }
       break;
     }
+    const quemAgora = estado.combatentes.find((x) => x.id === estado.ordem[estado.turno]);
+    if (quemAgora.recarregando) {
+      const livre = { ...estado, combatentes: estado.combatentes.map((x) => x.id === quemAgora.id ? (({ recarregando: _, ...resto }) => resto)(x) : x) };
+      return validar({ ...registrar(livre, `${quemAgora.nome} gasta a ação do turno recarregando.`), movido: 0, agiu: true });
+    }
     return validar({ ...estado, movido: 0, agiu: false });
   }
 
@@ -448,7 +457,7 @@ const combateSolo = (() => {
     validar(c);
     const eu = atual(c);
     const alvos = oponentes(c, eu);
-    if (!alvos.length) return c;
+    if (!alvos.length || c.agiu) return c;
     const proximoAlvo = alvos.reduce((melhor, x) => (distancia(eu, x) < distancia(eu, melhor) ? x : melhor));
     // Confuso: escolhe qualquer outro combatente em pé, aliado ou não.
     const todos = c.combatentes.filter((x) => x.vida > 0 && x.id !== eu.id);

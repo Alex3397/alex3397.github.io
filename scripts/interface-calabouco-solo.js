@@ -44,7 +44,7 @@ const interfaceCalaboucoSolo = (() => {
     return canvas;
   }
 
-  function criar({ $, obterEstado, atualizar, aviso, aoEnfrentar, aoMover = () => {}, aoSair = async () => {} }) {
+  function criar({ $, obterEstado, atualizar, aviso, aoEnfrentar, aoMover = () => {}, aoSair = async () => {}, aoEscolher = null, icone = null }) {
     const painel = $("painel-calabouco");
     const tente = (fn) => { try { fn(); } catch (erro) { aviso(erro.message); } };
 
@@ -66,9 +66,10 @@ const interfaceCalaboucoSolo = (() => {
         b.style.gridRow = String(s.y - minY + 1);
         b.className = `calabouco-sala${s.n === c.atual ? " atual" : ""}${s.resolvida ? " resolvida" : ""}${s.visitada ? "" : " nevoa"}`;
         const trancada = aqui.portas.includes(s.n) && calaboucoSolo.trancada(c, aqui.n, s.n);
-        b.textContent = s.visitada ? `${s.n}${s.n === c.atual ? " ★" : ""}` : trancada ? "🔒" : "?";
+        b.textContent = icone ? `${icone(s, trancada)}${s.visitada ? ` ${s.n}${s.n === c.atual ? " ★" : ""}` : ""}` : s.visitada ? `${s.n}${s.n === c.atual ? " ★" : ""}` : trancada ? "🔒" : "?";
         b.title = s.visitada ? `Sala ${s.n}: ${calaboucoSolo.rotulo(s)}` : "Sala não explorada";
         b.addEventListener("click", () => tente(() => {
+          if (aoEscolher) return aoEscolher(s, b);
           if (s.n === c.atual) return;
           atualizar(calaboucoSolo.mover(obterEstado(), s.n));
           aoMover();

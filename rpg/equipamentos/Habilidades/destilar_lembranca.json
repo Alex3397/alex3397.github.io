@@ -23,5 +23,6 @@
     "nome": "Mente",
     "bonus": 2
   },
-  "custo": 2
+  "custo": 2,
+  "alcance": 0
 }

@@ -26,5 +26,6 @@
     "bonus": 8
   },
   "persistente": false,
-  "condicao": "imobilizado"
+  "condicao": "imobilizado",
+  "alcance": 4
 }

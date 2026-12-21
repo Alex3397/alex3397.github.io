@@ -1,5 +1,5 @@
 // Painel do combate do modo solo: grade hexagonal clicável, confirmação de movimento e ação, e turnos automáticos de criaturas e NPCs.
-function criarCombateSolo({ obterEstado, atualizar, obterFonte, obterFontes, obterAcoes, obterEncontro, aviso: avisoGeral, aoVencer, aoTerminar = () => {}, levarLoot, rituaisLiberados = () => true }) {
+function criarCombateSolo({ obterEstado, atualizar, obterFonte, obterFontes, obterAcoes, obterEncontro, aviso: avisoGeral, aoVencer, aoTerminar = () => {}, levarLoot, rituaisLiberados = () => true, miniatura = () => null }) {
   const $ = (id) => document.getElementById(id);
   const sim = simulacaoCombate;
   const fonteDe = (c) => (c.tipo === "npc" ? obterFontes().get(c.fonteId) : { tipo: "Criatura", nome: c.nome, dados: c.dados });
@@ -103,7 +103,11 @@ function criarCombateSolo({ obterEstado, atualizar, obterFonte, obterFontes, obt
     const fonte = obterFonte();
     return fonte?.dados ? itensCombate.acoes(equipamentoSolo.containers(fonte.dados, obterEstado().usados || {})) : [];
   };
-  const todasAcoes = () => [...obterAcoes(), ...itensDoCombate()];
+  const todasAcoes = () => {
+    const fonte = obterFonte();
+    const acoes = fonte?.dados ? itensCombate.comMunicao(obterAcoes(), equipamentoSolo.containers(fonte.dados, obterEstado().usados || {}), Boolean(combate()?.municaoGasta)) : obterAcoes();
+    return [...acoes, ...itensDoCombate()];
+  };
   const acaoEscolhida = () => (escolha() === "convencer" ? null : todasAcoes()[Number(escolha())]);
   const ocupante = (c, x, y) => c.combatentes.find((o) => o.vida > 0 && o.x === x && o.y === y);
 
@@ -140,10 +144,11 @@ function criarCombateSolo({ obterEstado, atualizar, obterFonte, obterFontes, obt
         const acao = acaoEscolhida();
         if (!acao) return aviso("Escolha uma ação.");
         if ($("combate-pd").checked && acao.custoPD) base = solo.gastarDeterminacao(base, acao.custoPD);
-        if (acao.chaveItem) base = solo.registrar(solo.usarItem(base, acao.chaveItem, acao.totalItem), "item", `Usou ${acao.nome.replace(/^Usar /, "")} em combate.`);
+        if (acao.chaveItem) base = solo.registrar(solo.usarItem(base, acao.chaveItem, acao.totalItem), "item", `Usou ${acao.rotuloItem || acao.nome.replace(/^Usar /, "")} em combate.`);
         const resolucao = equipamentoSolo.resolver(comPenalidades(fonte, jogadorDe(c)), { ...acao, ...solo.modificadoresRolagem(base, acao) });
         base = solo.concluirRolagem(base, resolucao);
         proximo = combateSolo.usarAcao(c, alvo.id, acao, resolucao, resistirAlvo);
+        if (acao.precisaMunicao && acao.chaveItem) proximo = { ...proximo, municaoGasta: true };
         const causado = alvo.vida - (proximo.combatentes.find((o) => o.id === alvo.id)?.vida ?? alvo.vida);
         base = solo.rouboDeVida(base, acao, causado);
       }
@@ -175,7 +180,18 @@ function criarCombateSolo({ obterEstado, atualizar, obterFonte, obterFontes, obt
     const o = ocupante(c, x, y);
     if (o) {
       b.classList.add(o.lado === "jogador" ? "combate-jogador" : o.lado === "aliado" ? "combate-aliado" : "combate-inimigo");
-      b.textContent = o.lado === "jogador" ? "★" : o.id.split("-")[1];
+      const mini = miniatura(o);
+      if (mini) {
+        const img = document.createElement("img");
+        img.className = "tu-mini";
+        img.src = mini;
+        img.alt = "";
+        img.draggable = false;
+        const numero = document.createElement("span");
+        numero.className = "tu-mini-numero";
+        numero.textContent = o.lado === "jogador" ? "★" : o.id.split("-")[1];
+        b.append(img, numero);
+      } else b.textContent = o.lado === "jogador" ? "★" : o.id.split("-")[1];
       const ativos = [...(o.efeitos || []).map((e) => `${e.nome} (${e.rodadas})`), ...(o.condicoes || []).map((k) => `${k.tipo} (${k.rodadas})`), ...(o.passivas || []).map((t) => `${t} (armadura)`)].join(", ");
       b.setAttribute("aria-label", `${o.nome}, ${o.vida} de ${o.vidaMaxima} PV${ativos ? `, efeitos: ${ativos}` : ""}`);
       b.title = ativos ? `${o.nome} · ${ativos}` : o.nome;
@@ -273,11 +289,14 @@ function criarCombateSolo({ obterEstado, atualizar, obterFonte, obterFontes, obt
       linhas.push(linha);
     }
     grade.replaceChildren(...linhas);
+    if (typeof criarEnfeitesHex === "function") grade.append(criarEnfeitesHex(combateSolo));
     desenharPendente(c, jogador, minhaVez);
     $("combate-turno").disabled = !minhaVez;
     $("combate-inimigos").replaceChildren(...c.combatentes.filter((x) => x.lado !== "jogador").map((x) => {
       const li = document.createElement("li");
-      li.textContent = `${x.id.split("-")[1]}. ${x.nome} (${x.lado}${x.tipo === "npc" ? ", NPC" : ""})${x.fase ? ` · fase ${x.fase}` : ""} — ${x.vida}/${x.vidaMaxima} PV`;
+      const mini = miniatura(x);
+      if (mini) li.append(Object.assign(document.createElement("img"), { className: "tu-mini-lista", src: mini, alt: "", width: 28, height: 28 }));
+      li.append(`${x.id.split("-")[1]}. ${x.nome} (${x.lado}${x.tipo === "npc" ? ", NPC" : ""})${x.fase ? ` · fase ${x.fase}` : ""} — ${x.vida}/${x.vidaMaxima} PV`);
       if (x.vida <= 0) li.className = "combate-caido";
       return li;
     }));

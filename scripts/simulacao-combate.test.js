@@ -19,12 +19,23 @@ const criatura = { tipo: "Criatura", nome: "Vigia", dados: { nivel: 5, atributos
 const sempre = (valor) => () => valor;
 
 test("lista ações de armas, rituais, perícias de ataque e habilidades de criaturas", () => {
-  assert.deepEqual(simulacao.listarAcoes(ficha).map((a) => a.nome), ["Espada", "Cura", "Ataque de Luta", "Ataque de Pontaria", "Ataque de Bruxaria"]);
+  assert.deepEqual(simulacao.listarAcoes(ficha).map((a) => a.nome), ["Espada", "Cura"]);
   const acoes = simulacao.listarAcoes(criatura);
-  assert.deepEqual(acoes.map((a) => a.nome), ["Garras", "Pulso", "Ataque de Luta"]);
+  assert.deepEqual(acoes.map((a) => a.nome), ["Garras", "Pulso"]);
   assert.equal(acoes[0].dano, "1d8");
   assert.equal(acoes[0].bonusDano, 3);
   assert.equal(acoes[1].bonusCura, 10);
+});
+
+test("sem arma equipada o único ataque é o desarmado, e armas de projétil pedem munição", () => {
+  const semArma = { ...ficha, dados: { ...ficha.dados, equipamentos: { ...ficha.dados.equipamentos, armas: [] } } };
+  const acoes = simulacao.listarAcoes(semArma).filter((a) => a.tipo === "Ataque");
+  assert.deepEqual(acoes.map((a) => a.nome), ["Ataque desarmado"]);
+  assert.equal(acoes[0].pericia, "luta");
+  const arco = { ...ficha, dados: { ...ficha.dados, equipamentos: { ...ficha.dados.equipamentos, armas: [{ ...ficha.dados.equipamentos.armas[0], nome: "Carabina", categoria: "Arma de projétil", pericia: "Pontaria" }] } } };
+  const lista = simulacao.listarAcoes(arco);
+  assert.equal(lista.find((a) => a.nome === "Carabina").precisaMunicao, true);
+  assert.equal(lista.some((a) => a.nome === "Ataque desarmado"), false);
 });
 
 test("ataque com arma soma dados, nível e bônus da arma e rola os dados de dano", () => {

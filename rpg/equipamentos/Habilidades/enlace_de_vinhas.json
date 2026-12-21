@@ -26,5 +26,6 @@
   },
   "persistente": false,
   "custo": 3,
-  "condicao": "atordoado"
+  "condicao": "atordoado",
+  "alcance": 4
 }
