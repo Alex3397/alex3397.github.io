@@ -289,7 +289,9 @@ function criarCombateSolo({ obterEstado, atualizar, obterFonte, obterFontes, obt
     $("combate-turno").disabled = !minhaVez;
     $("combate-inimigos").replaceChildren(...c.combatentes.filter((x) => x.lado !== "jogador").map((x) => {
       const li = document.createElement("li");
-      li.textContent = `${x.id.split("-")[1]}. ${x.nome} (${x.lado}${x.tipo === "npc" ? ", NPC" : ""})${x.fase ? ` · fase ${x.fase}` : ""} — ${x.vida}/${x.vidaMaxima} PV`;
+      const mini = miniatura(x);
+      if (mini) li.append(Object.assign(document.createElement("img"), { className: "tu-mini-lista", src: mini, alt: "", width: 28, height: 28 }));
+      li.append(`${x.id.split("-")[1]}. ${x.nome} (${x.lado}${x.tipo === "npc" ? ", NPC" : ""})${x.fase ? ` · fase ${x.fase}` : ""} — ${x.vida}/${x.vidaMaxima} PV`);
       if (x.vida <= 0) li.className = "combate-caido";
       return li;
     }));

@@ -224,6 +224,7 @@
   function mostrarCartao(dados, executar) {
     cartao().replaceChildren(
       el("button", { type: "button", class: "tu-fechar", "aria-label": "Fechar cartão", texto: "✕", onclick: fecharCartao }),
+      ...(dados.miniatura ? [el("img", { class: "tu-cartao-mini", src: dados.miniatura, alt: "", width: "56", height: "56" })] : []),
       el("h3", { texto: dados.titulo }),
       el("p", { texto: dados.texto }),
       el("div", { class: "tu-cartao-acoes" }, ...dados.acoes.map((a) => el("button", { type: "button", class: a.principal ? "principal" : "", texto: a.rotulo, onclick: async () => {

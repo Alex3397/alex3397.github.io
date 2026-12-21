@@ -426,7 +426,7 @@
       await desenharChao();
     } });
   const painelMapa = criarMapaSolo({ obterEstado: () => estado, atualizar: (novo) => atualizar(novo), aoMover: () => painelMundo?.passarHoras(1 / 6),
-    obterJogador: () => urlRetrato(fonteAtual()?.dados), obterMarcadores: () => window.soloTelaGancho?.marcadores() || [], aoMarcador: (m, botao) => window.soloTelaGancho?.aoMarcador(m, botao) });
+    obterJogador: () => miniaturaJogador(), obterMarcadores: () => window.soloTelaGancho?.marcadores() || [], aoMarcador: (m, botao) => window.soloTelaGancho?.aoMarcador(m, botao) });
   const fonteAtual = () => fontes.get(estado.personagem?.fonte);
   const painelCalabouco = interfaceCalaboucoSolo.criar({ $, obterEstado: () => estado, atualizar: (novo) => atualizar(novo), aviso,
     aoMover: () => painelMundo?.passarHoras(1 / 6),
@@ -987,23 +987,32 @@
     if (criatura.imagem) return criatura.imagem;
     try { return retratoProcedural.dataUrlSvg(geradorCriaturas.imagemSvg(criatura)); } catch { return null; }
   };
+  // Sem retrato na ficha, usa um retrato procedural estável (pelo nome), só para a miniatura.
+  const retratoDeReserva = (nome) => retratoProcedural.dataUrlSvg(retratoProcedural.svg([...String(nome || "?")].reduce((h, c) => Math.imul(h, 31) + c.charCodeAt(0), 7) >>> 0));
+  const miniaturaJogador = () => { const f = fonteAtual(); return f ? urlRetrato(f.dados) || retratoDeReserva(f.nome) : null; };
   const miniaturaCombatente = (o) => {
-    if (o.lado === "jogador") return urlRetrato(fonteAtual()?.dados);
-    if (o.tipo === "npc") return urlRetrato(fontes.get(o.fonteId)?.dados);
+    if (o.lado === "jogador") return miniaturaJogador();
+    if (o.tipo === "npc") { const f = fontes.get(o.fonteId); return f ? urlRetrato(f.dados) || retratoDeReserva(f.nome) : null; }
     return urlCriatura({ ...o.dados, imagem: o.imagem || o.dados?.imagem });
   };
 
   async function expor() {
     const catalogo = () => carregarExterno("catalogo", "solo/loot-catalogo.json");
     const bestiario = () => carregarExterno("bestiario", "bestiario/criaturas.json");
+    // O mesmo encontro serve de prévia no mapa e de combate de verdade, para a miniatura não divergir da criatura.
+    const encontros = new Map();
+    const encontroDoPonto = async (semente, nivel) => {
+      const chave = `${semente}:${nivel}`;
+      if (!encontros.has(chave)) encontros.set(chave, geradoresSolo.gerar("encontro", tabelas, { semente, nivel, chefe: false, paranormais: rituaisLiberados(), bestiario: await bestiario(), catalogo: await catalogo() }));
+      return encontros.get(chave);
+    };
     window.soloTela = {
       miniaturaDoPonto: async (ponto) => {
         if (ponto.tipo === "npc") {
           return fichaGerada.gerarNpcAutomatico({ geradores: geradoresSolo, tabelas, semente: ponto.semente, nivel: ponto.nivel, id: "previa", retratoProcedural }).ficha.retrato;
         }
         if (ponto.tipo !== "inimigo") return null;
-        const encontro = geradoresSolo.gerar("encontro", tabelas, { semente: ponto.semente, nivel: ponto.nivel, chefe: false, paranormais: rituaisLiberados(), bestiario: await bestiario(), catalogo: await catalogo() });
-        return urlCriatura(encontro.criaturas?.[0]);
+        return urlCriatura((await encontroDoPonto(ponto.semente, ponto.nivel)).criaturas?.[0]);
       },
       desenharMapa: () => painelMapa.desenhar(),
       estado: () => estado, atualizar, tabelas, aviso, fonte: () => fonteAtual(), mundo: () => painelMundo?.obterMundo?.(),
@@ -1017,7 +1026,7 @@
         return { sucesso: resolucao.teste.total >= dificuldade, texto };
       },
       iniciarEncontro: async ({ semente, nivel, chefe = false }) => {
-        encontroAtual = geradoresSolo.gerar("encontro", tabelas, { semente, nivel, chefe, paranormais: rituaisLiberados(), bestiario: await bestiario(), catalogo: await catalogo() });
+        encontroAtual = chefe ? geradoresSolo.gerar("encontro", tabelas, { semente, nivel, chefe, paranormais: rituaisLiberados(), bestiario: await bestiario(), catalogo: await catalogo() }) : await encontroDoPonto(semente, nivel);
         window.soloGuardarCriaturasGeradas?.(encontroAtual);
         $("combate-iniciar").click();
       },

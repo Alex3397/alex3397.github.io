@@ -142,7 +142,7 @@ const telaUnica = (() => {
       chao: [{ id: "pegar-chao", rotulo: "Pegar na mochila", principal: true }]
     };
     const pegar = m.itens ? m.itens.map((i) => ({ id: `pegar-chao:${i.id}`, rotulo: `Pegar ${i.nome}`.slice(0, 40) })) : porTipo[m.tipo] || [];
-    return { titulo: m.rotulo, texto: m.texto || "", acoes: [...pegar, ir] };
+    return { titulo: m.rotulo, texto: m.texto || "", miniatura: m.miniatura || null, acoes: [...pegar, ir] };
   }
 
   // Cartão da sala do calabouço: vizinhas viram "Ir para a sala"; a sala atual mostra o que resolver nela.

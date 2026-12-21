@@ -134,3 +134,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) { .tu-lateral { transition: none; } }
+
+.tu-cartao-mini { float: left; margin: 0 10px 4px 0; width: 56px; height: 56px; border-radius: 50%; border: 2px solid #f6db85; object-fit: cover; pointer-events: none; }
+.tu-mini-lista { width: 28px; height: 28px; margin-right: 8px; border-radius: 50%; vertical-align: middle; object-fit: cover; }

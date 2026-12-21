@@ -83,6 +83,11 @@ test("muitos itens no chão viram um único marcador com ação por item", () =>
   assert.equal(acoes[0], "pegar-chao:i0");
 });
 
+test("o cartão leva a miniatura do marcador, quando existe", () => {
+  assert.equal(telaUnica.cartaoDoMarcador({ tipo: "npc", rotulo: "x", miniatura: "data:a" }).miniatura, "data:a");
+  assert.equal(telaUnica.cartaoDoMarcador({ tipo: "npc", rotulo: "x" }).miniatura, null);
+});
+
 test("cartões do mapa oferecem ações simples e sempre permitem ir até lá", () => {
   const ids = (tipo) => telaUnica.cartaoDoMarcador({ tipo, rotulo: "x" }).acoes.map((a) => a.id);
   assert.deepEqual(ids("inimigo"), ["enfrentar", "esgueirar", "investigar", "mover"]);
