@@ -241,6 +241,20 @@ const chaoFicha = ((sincronizacao, inventario) => {
       });
     }
 
+    // Desiste de recuperar um item já retirado: ele volta ao chão, livre de marcações e reservas deste personagem.
+    async function descartarRetirada(id, personagem) {
+      if (!idValido(id) || !identidadeValida(personagem)) throw new Error("Item ou personagem inválido.");
+      return alterar((dados) => {
+        migrarMarcacoes(dados);
+        const entrada = dados.itens.find((item) => item.id === id);
+        if (!entrada?.retirado || entrada.reservado?.id !== personagem.id) throw new Error("Este personagem não tem recuperação pendente desse item.");
+        entrada.retirado = false;
+        entrada.reservado = null;
+        entrada.marcacoes = entrada.marcacoes.filter((pessoa) => pessoa.id !== personagem.id);
+        return dados;
+      });
+    }
+
     async function retirarLote(ids, personagem) {
       if (!identidadeValida(personagem) || !Array.isArray(ids) || !ids.length
         || !ids.every(idValido) || new Set(ids).size !== ids.length) {
@@ -348,7 +362,7 @@ const chaoFicha = ((sincronizacao, inventario) => {
       });
     }
 
-    return { ler, adicionar, reservar, reservarLote, decidir, retirar, retirarLote, removerDisponiveis, soltarItemJogador, atualizarContainerChao, sincronizarItemCatalogo };
+    return { ler, adicionar, reservar, reservarLote, decidir, retirar, descartarRetirada, retirarLote, removerDisponiveis, soltarItemJogador, atualizarContainerChao, sincronizarItemCatalogo };
   }
   return { vazio, valido, criar, identidade, marcacoes };
 })(typeof module !== "undefined" && module.exports ? require("./sincronizacao-fichas.js") : sincronizacaoFichas,

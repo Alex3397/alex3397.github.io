@@ -525,7 +525,7 @@ const equipamentosFicha = (() => {
   return { campos, vazio, valido, compativeisColete, transicaoColete, slotArmadura, selecaoArmadurasLegada,
     definirSelecao, removerArmadura, temProtecao, resumoArmaduras,
     ritualAtivo, bonusArmaduraRituais, interpretarDano, resumirDados, rolarDano, unificarDados, dadosCombinadosLegados, dadosRolagem,
-    carregarCatalogo, invalidarCacheCatalogo, origemCatalogo: (item) => origensCatalogo.get(item), novoFormato, alcanceEmCasas, imagemValida, detalhesInformativos, resumoEquipamento, efeitosRitualLegado, bonusTeste, ErroDadosDano };
+    carregarCatalogo, invalidarCacheCatalogo, origemCatalogo: (item) => origensCatalogo.get(item), novoFormato, alcanceEmCasas, imagemValida, detalhesInformativos, resumoEquipamento, efeitosRitualLegado, bonusTeste, ErroDadosDano, condicoes, atributosResistencia, periciasResistencia };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = equipamentosFicha;
@@ -720,6 +720,7 @@ function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa
       ["largura", "Largura (células)", "dimensao"], ["altura", "Altura (células)", "dimensao"]]
   };
   const novoFormato = equipamentosFicha.novoFormato;
+  const { condicoes, atributosResistencia, periciasResistencia } = equipamentosFicha;
 
   function atualizarDefesa() {
     const selecao = selecaoAtual();

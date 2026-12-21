@@ -82,12 +82,14 @@ const simulacaoCombate = (() => {
       if (detalhes.isDano === undefined && detalhes.isCura === undefined) continue;
       const config = dependencias.equipamentos.dadosRolagem(detalhes, "Ritual");
       const condicao = condicaoDe(detalhes, detalhes.descricao);
-      if (!config.temDano && !config.temCura && !condicao) continue;
+      const danoSanidade = String(detalhes.danoSanidade || "").trim();
+      if (!config.temDano && !config.temCura && !condicao && !danoSanidade) continue;
       const pericia = normalizar(detalhes.bonusPericia?.nome);
       acoes.push({ id: `poder:${acoes.length}`, tipo: "Habilidade", nome: poder.nome, pericia,
         atributo: nomeAtributo(detalhes.bonusAtributo?.nome), bonusTestePericia: inteiro(detalhes.bonusPericia?.bonus),
         bonusTesteAtributo: inteiro(detalhes.bonusAtributo?.bonus), dano: config.dano, bonusDano: config.bonusDano,
         cura: config.cura, bonusCura: config.bonusCura, ataque: config.temDano && nomesAtaque.includes(pericia), custo: detalhes.custo,
+        ...(danoSanidade ? { danoSanidade, bonusDanoSanidade: inteiro(detalhes.bonusDanoSanidade) } : {}),
         descricao: detalhes.efeito || detalhes.descricao || "", alcanceTexto: detalhes.alcance ?? "",
         duracao: inteiro(detalhes.duracaoRodadas), duracaoTexto: typeof detalhes.duracao === "string" ? detalhes.duracao : "", resistencia: resistenciaDe(detalhes.resistencia), condicao });
     }
@@ -159,10 +161,13 @@ const simulacaoCombate = (() => {
         // Habilidade estruturada: dano, cura, alcance, duração e resistência vêm dos campos, sem ler o texto.
         const config = dependencias.equipamentos.dadosRolagem(d, "Ritual");
         const condicao = condicaoDe(d, texto);
-        if (!config.temDano && !config.temCura && !condicao) return;
+        const danoSanidade = String(d.danoSanidade || "").trim();
+        const ofensiva = config.temDano || Boolean(danoSanidade);
+        if (!ofensiva && !config.temCura && !condicao) return;
         const pericia = normalizar(d.bonusPericia?.nome) || periciaDaDescricao(texto, p);
-        acoes.push({ id: `habilidade:${indice}`, tipo: "Habilidade", nome: habilidade.nome, pericia: config.temDano ? pericia : "",
-          atributo: config.temDano ? (nomeAtributo(d.bonusAtributo?.nome) || (p.criatura ? "fisico" : "")) : "",
+        acoes.push({ id: `habilidade:${indice}`, tipo: "Habilidade", nome: habilidade.nome, pericia: ofensiva ? pericia : "",
+          ...(danoSanidade ? { danoSanidade, bonusDanoSanidade: inteiro(d.bonusDanoSanidade) } : {}),
+          atributo: ofensiva ? (nomeAtributo(d.bonusAtributo?.nome) || (p.criatura ? "fisico" : "")) : "",
           bonusTestePericia: inteiro(d.bonusPericia?.bonus), bonusTesteAtributo: inteiro(d.bonusAtributo?.bonus),
           dano: config.dano, bonusDano: config.bonusDano, cura: config.cura, bonusCura: config.bonusCura,
           ataque: config.temDano && /ataque/i.test(texto), descricao: texto, alcanceTexto: d.alcance ?? "",
@@ -222,8 +227,11 @@ const simulacaoCombate = (() => {
     const pools = [acao.atributo && rotulos[acao.atributo] ? { rotulo: rotulos[acao.atributo], chave: acao.atributo } : null,
       acao.pericia ? { rotulo: acao.pericia.charAt(0).toUpperCase() + acao.pericia.slice(1), chave: acao.pericia } : null].filter(Boolean);
     // Vantagem/desvantagem (`acao.ajusteDados`) muda a quantidade de dados do teste, como o controle "Dados extras" da ficha.
-    const passos = pools.map((pool) => valorPasso(p, pool.chave));
-    const sorteados = dependencias.pura.rolarGrupos(passos.map((lados) => ({ lados, base: dependencias.ficha.quantidadeDados(lados) })), acao.ajusteDados, aleatorio);
+    // Cada reação extra no mesmo round rebaixa o dado em um passo (de 2 em 2, até d2), mas a quantidade de dados continua a original.
+    const brutos = pools.map((pool) => valorPasso(p, pool.chave));
+    const passosPerdidos = Math.max(0, Math.trunc(numero(fonte.penalidades?.passosDado)));
+    const passos = brutos.map((lados) => Math.max(2, lados - 2 * passosPerdidos));
+    const sorteados = dependencias.pura.rolarGrupos(passos.map((lados, i) => ({ lados, base: dependencias.ficha.quantidadeDados(brutos[i]) })), acao.ajusteDados, aleatorio);
     const grupos = pools.map((pool, i) => ({ rotulo: pool.rotulo, lados: passos[i], dados: sorteados[i].valores.map((valor) => ({ lados: passos[i], valor })) }));
     grupos.forEach((grupo) => invalidarPeloMedo(grupo.dados, medo));
     const planos = grupos.map((grupo) => grupo.dados);
@@ -244,14 +252,17 @@ const simulacaoCombate = (() => {
     if (acao.dano || (acao.tipo !== "Arma" && acao.bonusDano)) {
       partes.push({ tipo: "dano", ...parteEfeito("Dano", acao.dano, acao.tipo === "Arma" ? 0 : acao.bonusDano, nivel, aleatorio, 0, medo) });
     }
+    if (acao.danoSanidade) partes.push({ tipo: "sanidade", ...parteEfeito("Sanidade", acao.danoSanidade, acao.bonusDanoSanidade, nivel, aleatorio, 0, medo) });
     if (acao.cura || acao.bonusCura) {
       partes.push({ tipo: "cura", ...parteEfeito("Cura", acao.cura, acao.bonusCura, nivel, aleatorio, teste ? teste.total : 0, medo) });
     }
     const danoBruto = (ataque ? ataque.total + bonusFurtivo : 0) + partes.filter((parte) => parte.tipo === "dano").reduce((soma, parte) => soma + parte.total, 0);
     const danoTotal = danoBruto > 0 ? Math.max(0, danoBruto - penalidade.dano) : 0;
+    const sanidadeTotal = partes.filter((parte) => parte.tipo === "sanidade").reduce((soma, parte) => soma + parte.total, 0);
     const curaTotal = partes.filter((parte) => parte.tipo === "cura").reduce((soma, parte) => soma + parte.total, 0);
     const efeitos = [];
     if (danoTotal > 0) efeitos.push({ tipo: "dano", valor: danoTotal });
+    if (sanidadeTotal > 0) efeitos.push({ tipo: "sanidade", valor: sanidadeTotal });
     if (curaTotal > 0) efeitos.push({ tipo: "cura", valor: curaTotal });
 
     const dados = [];

@@ -151,6 +151,13 @@ const telaUnica = (() => {
     return texto ? nucleo.registrar(novo, "nota", texto) : novo;
   }
 
+  // Atualiza campos de um ponto sem resolvê-lo (ex.: NPC que já conversou continua no mapa).
+  function atualizarPonto(estado, id, mudancas) {
+    nucleo.validar(estado);
+    if (!(estado.pontos || []).some((p) => p.id === id)) return estado;
+    return { ...estado, pontos: estado.pontos.map((p) => (p.id === id ? { ...p, ...mudancas } : p)) };
+  }
+
   // Posição estável (por id) para itens que não têm hexágono: loot do chão do repositório.
   function posicaoDoItem(id, ocupados) {
     let h = hash(id);
@@ -187,7 +194,7 @@ const telaUnica = (() => {
     const investigar = { id: "investigar", rotulo: "Investigar" };
     const porTipo = {
       inimigo: [{ id: "enfrentar", rotulo: "Enfrentar", principal: true }, { id: "esgueirar", rotulo: "Esgueirar-se" }, investigar],
-      npc: [{ id: "falar", rotulo: "Falar", principal: true }, investigar],
+      npc: [{ id: "falar", rotulo: m.ponto?.conversou ? "Conversar de novo" : "Falar", principal: true }, investigar, { id: "despedir", rotulo: "Deixar partir" }],
       loot: [{ id: "pegar", rotulo: "Buscar loot", principal: true }, investigar],
       perigo: [investigar, { id: "contornar", rotulo: "Contornar" }],
       ritual: [investigar],
@@ -260,7 +267,7 @@ const telaUnica = (() => {
     return partes.join(" ");
   }
 
-  return { escolherVista, textoDeVista, narrativa, icones, mapa, rotuloCaos, relogio, hash, criarRng, chaveDaCena, precisaGerar, gerarPontos, definirPontos, vizinhos, moverNpcs, procurarJogador, resolverPonto, marcadoresDoMapa,
+  return { escolherVista, textoDeVista, narrativa, icones, mapa, rotuloCaos, relogio, hash, criarRng, chaveDaCena, precisaGerar, gerarPontos, definirPontos, vizinhos, moverNpcs, procurarJogador, resolverPonto, atualizarPonto, marcadoresDoMapa,
     cartaoDoMarcador, cartaoDaSala, iconeDaSala, guardas, guardaDoElemento };
 })();
 

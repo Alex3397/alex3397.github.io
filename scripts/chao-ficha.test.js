@@ -451,3 +451,19 @@ test("ponta a ponta: loot de ritual vai ao chão, é retirado, analisado e apren
   assert.equal(aprendido.inventario.mochila.itens.length, 0);
   assert.throws(() => inventario.receberDoChao(ficha, retirada), /já foi recebido/);
 });
+
+test("descartar a recuperação devolve o item retirado ao chão e só vale para quem o reservou", async () => {
+  const api = servidor();
+  const motor = chao.criar({ buscar: api.buscar, token: () => "teste", gerarId: () => id });
+  await motor.adicionar([item]);
+  await motor.reservar(id, ana);
+  await motor.retirar(id, ana);
+  await assert.rejects(() => motor.descartarRetirada(id, bia), /recuperação pendente/);
+  await motor.descartarRetirada(id, ana);
+  const entrada = (await motor.ler()).dados.itens[0];
+  assert.equal(entrada.retirado, false);
+  assert.equal(entrada.reservado, null);
+  assert.deepEqual(entrada.marcacoes, []);
+  await motor.reservar(id, bia);
+  await motor.retirar(id, bia);
+});

@@ -142,3 +142,15 @@ test("só arma com a propriedade Vampírica carrega a porcentagem de roubo de vi
   const acoes = simulacao.listarAcoes(com);
   assert.deepEqual(acoes.filter((a) => a.tipo === "Arma").map((a) => a.rouboVida), [25, 0]);
 });
+
+test("passosDado rebaixa o dado sem mudar a quantidade e para em d2", () => {
+  const fonte = { tipo: "Criatura", nome: "X", dados: { nivel: 1, atributos: { fisico: 20 }, pericias: { luta: 20 } } };
+  const acao = { pericia: "luta", atributo: "fisico" };
+  const normal = simulacao.resolver(fonte, acao, () => 0.5).grupos[0];
+  const cinco = simulacao.resolver({ ...fonte, penalidades: { passosDado: 5 } }, acao, () => 0.5).grupos[0];
+  const muitos = simulacao.resolver({ ...fonte, penalidades: { passosDado: 30 } }, acao, () => 0.5).grupos[0];
+  assert.equal(normal.lados, 20);
+  assert.equal(cinco.lados, 10);
+  assert.equal(cinco.dados.length, normal.dados.length);
+  assert.equal(muitos.lados, 2);
+});

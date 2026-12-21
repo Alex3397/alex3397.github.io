@@ -224,3 +224,6 @@ Ao clicar em "Adicionar fase" num chefe ainda não publicado, o editor pede conf
 Cada fase precisa de imagem própria (**Escolher imagem**; não pode repetir a do chefe). Na ficha de leitura do chefe, o botão **Passar de fase** abre a fase seguinte; ele some na última fase.
 
 Na cena de combate (`rpg/cena-combate.html`), ao adicionar um chefe com fases, quando a vida de uma fase chega a zero a próxima entra no mesmo lugar, com a própria ficha, imagem e vida cheia; só a última fase derrotada deixa o chefe com vida zero.
+
+## Dano de sanidade
+Em `detalhes` de uma habilidade, `danoSanidade` (ex.: `"1d6"`, texto) e `bonusDanoSanidade` (número) fazem a criatura tirar PD do personagem no modo solo. Pode haver dano de PV e de sanidade na mesma habilidade.

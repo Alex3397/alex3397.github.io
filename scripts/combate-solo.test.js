@@ -297,3 +297,44 @@ test("arma com Recarga gasta a ação do próximo turno de quem atirou", () => {
   while (combate.atual(livre).lado !== "jogador") livre = combate.finalizarTurno(livre);
   assert.equal(livre.agiu, false);
 });
+
+const duelo = () => {
+  let c = combate.iniciar({ jogador: { ...jogador, determinacao: 10, determinacaoMaxima: 10 }, inimigos: [{ ...goblin, iniciativa: 50 }] });
+  const inimigo = c.combatentes[1];
+  return { ...c, combatentes: c.combatentes.map((x) => x.id === "jogador" ? { ...x, x: inimigo.x - 1, y: inimigo.y } : x) };
+};
+const ataqueAoJogador = { efeitos: [{ tipo: "dano", valor: 8 }, { tipo: "sanidade", valor: 4 }], teste: { total: 10 } };
+const comPendente = (c) => ({ ...c, reacaoPendente: { atacanteId: "inimigo-1", acao: golpe, resolucao: ataqueAoJogador } });
+
+test("dano de sanidade tira PD do personagem e a resistência reduz à metade", () => {
+  const c = duelo();
+  const sofrido = combate.usarAcao({ ...c, turno: 0, ordem: ["inimigo-1", "jogador"] }, "jogador", { ...golpe, resistencia: { dificuldade: 5 } }, ataqueAoJogador, () => ({ sucesso: true, total: 9, dificuldade: 5 }));
+  const jog = sofrido.combatentes[0];
+  assert.equal(jog.determinacao, 8);
+  assert.equal(jog.vida, 20 - Math.max(0, 4 - 1));
+});
+
+test("reagir com sucesso evita o golpe e a reação seguinte do round tem um passo a mais de penalidade", () => {
+  const c = { ...duelo(), ordem: ["inimigo-1", "jogador"], turno: 0 };
+  assert.equal(combate.passosDeReacao(c), 0);
+  const evitado = combate.resolverReacao(comPendente(c), "esquivar", 12);
+  assert.equal(evitado.combatentes[0].vida, 20);
+  assert.equal(evitado.combatentes[0].determinacao, 10);
+  assert.equal(evitado.reacaoPendente, undefined);
+  assert.equal(combate.passosDeReacao(evitado), 1);
+});
+
+test("defender corta o golpe pela metade, contra-atacar revida e falhar sofre tudo", () => {
+  const c = { ...duelo(), ordem: ["inimigo-1", "jogador"], turno: 0 };
+  assert.equal(combate.resolverReacao(comPendente(c), "defender", 10).combatentes[0].determinacao, 8);
+  const revide = combate.resolverReacao(comPendente(c), "contra-atacar", 12);
+  assert.equal(revide.combatentes[1].vida, 0);
+  const falha = combate.resolverReacao(comPendente(c), "esquivar", 3);
+  assert.equal(falha.combatentes[0].vida, 20 - 7);
+  assert.equal(falha.combatentes[0].determinacao, 6);
+});
+
+test("o contador de reações zera quando volta a vez do personagem", () => {
+  const c = { ...duelo(), ordem: ["inimigo-1", "jogador"], turno: 0, reacoes: 3 };
+  assert.equal(combate.finalizarTurno({ ...c, agiu: true }).reacoes, 0);
+});

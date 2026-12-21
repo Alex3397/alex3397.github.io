@@ -904,6 +904,13 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
         recuperar.disabled = ocupacaoChao;
         recuperar.addEventListener("click", () => agirNoChao(entrada, "pegar"));
         linha.append(recuperar);
+        const descartar = document.createElement("button");
+        descartar.type = "button";
+        descartar.textContent = "Descartar recuperação";
+        descartar.title = "Devolve o item ao chão sem guardá-lo na ficha.";
+        descartar.disabled = ocupacaoChao;
+        descartar.addEventListener("click", () => agirNoChao(entrada, "descartar"));
+        linha.append(descartar);
         if (["mochila", "rig"].includes(entrada.tipo) && !dados[entrada.tipo]) {
           const jaPossui = Boolean(dados[entrada.tipo]);
           const equipar = document.createElement("button");
@@ -1010,6 +1017,10 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
           throw new Error("O item foi reservado no GitHub, mas a ficha não pôde ser salva. Tente salvar ou recuperar o item.");
         }
         mensagem.textContent = `Item guardado ${tipoAtual === "rig" ? "no colete" : tipoAtual === "bolsos" ? "nos bolsos" : "na mochila"}.`;
+      } else if (acao === "descartar") {
+        const resultado = await motorChao.descartarRetirada(entrada.id, personagem);
+        itensChao = resultado.itens;
+        mensagem.textContent = "Recuperação descartada: o item voltou ao chão.";
       } else if (acao === "equiparEquipamento") {
         const dadosLimpos = {
           ...dados,

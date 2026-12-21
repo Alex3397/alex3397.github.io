@@ -23,8 +23,12 @@ function criarCombateSolo({ obterEstado, atualizar, obterFonte, obterFontes, obt
   const jogadorDe = (c) => c.combatentes.find((x) => x.lado === "jogador");
   const comVida = (estadoBase, c) => {
     const jogador = jogadorDe(c);
-    return estadoBase.personagem && estadoBase.personagem.vida !== jogador.vida ? solo.ajustarRecurso(estadoBase, "vida", jogador.vida) : estadoBase;
+    let atualizado = estadoBase;
+    if (atualizado.personagem && atualizado.personagem.vida !== jogador.vida) atualizado = solo.ajustarRecurso(atualizado, "vida", jogador.vida);
+    if (atualizado.personagem && Number.isSafeInteger(jogador.determinacao) && atualizado.personagem.determinacao !== jogador.determinacao) atualizado = solo.ajustarRecurso(atualizado, "determinacao", jogador.determinacao);
+    return atualizado;
   };
+  const turnoDosInimigos = (c) => combateSolo.turnoAutomatico(c, { acoesDe: acoesAutomaticas, resolver: resolverAutomatico, resistir: resistirAlvo, reagir: true });
   const gravar = (c, estadoBase = obterEstado()) => atualizar(comVida({ ...estadoBase, combate: c }, c));
 
   function encerrar(c, estadoBase = obterEstado()) {
@@ -47,8 +51,8 @@ function criarCombateSolo({ obterEstado, atualizar, obterFonte, obterFontes, obt
   function avancar(c) {
     let atual = combateSolo.finalizarTurno(c);
     for (let i = 0; i < 200 && !combateSolo.resultado(atual) && combateSolo.atual(atual).lado !== "jogador"; i++) {
-      atual = combateSolo.turnoAutomatico(atual, { acoesDe: acoesAutomaticas, resolver: resolverAutomatico, resistir: resistirAlvo });
-      if (combateSolo.resultado(atual)) break;
+      atual = turnoDosInimigos(atual);
+      if (combateSolo.resultado(atual) || atual.reacaoPendente) break;
       atual = combateSolo.finalizarTurno(atual);
     }
     return atual;
@@ -86,11 +90,13 @@ function criarCombateSolo({ obterEstado, atualizar, obterFonte, obterFontes, obt
           defesa: Math.max(0, Math.trunc(Number(f.armadura)) || 0), dados: f, imagem: f.imagem })) } : {}) }));
       const npcs = (lado) => npcsEscolhidos.filter((n) => n.lado === lado).map((n) => obterFontes().get(n.id)).filter(Boolean).map(combatenteNpc);
       const jogador = { nome: p.nome, nivel: p.nivel, vida: p.vida, vidaMaxima: p.vidaMaxima,
-        defesa: equipamentoSolo.armadura(fonte.dados, obterEstado().ativos || []).defesa, iniciativa: rolagemIniciativa(fonte), ...efeitosDeArmadura(fonte) };
+        defesa: equipamentoSolo.armadura(fonte.dados, obterEstado().ativos || []).defesa, iniciativa: rolagemIniciativa(fonte), ...efeitosDeArmadura(fonte),
+        determinacao: p.determinacao, determinacaoMaxima: p.determinacaoMaxima };
       if (jogador.vida <= 0) return aviso("O personagem está com 0 PV.");
       let c = combateSolo.iniciar({ jogador, aliados: npcs("aliado"), inimigos: [...npcs("inimigo"), ...bestiario], obstaculos: combateSolo.gerarObstaculos() });
-      while (!combateSolo.resultado(c) && combateSolo.atual(c).lado !== "jogador") {
-        c = combateSolo.turnoAutomatico(c, { acoesDe: acoesAutomaticas, resolver: resolverAutomatico, resistir: resistirAlvo });
+      while (!combateSolo.resultado(c) && !c.reacaoPendente && combateSolo.atual(c).lado !== "jogador") {
+        c = turnoDosInimigos(c);
+        if (c.reacaoPendente) break;
         c = combateSolo.finalizarTurno(c);
       }
       pendente = null;
@@ -165,6 +171,67 @@ function criarCombateSolo({ obterEstado, atualizar, obterFonte, obterFontes, obt
       const proximo = avancar(c);
       if (!concluirSeFim(proximo)) gravar(proximo);
     } catch (erro) { aviso(erro.message); }
+  }
+
+  const reacoes = {
+    defender: { rotulo: "Defender", dica: "Se vencer, sofre metade do dano.", acao: { pericia: "atletismo", atributo: "fisico" } },
+    esquivar: { rotulo: "Esquivar", dica: "Se vencer, evita o ataque.", acao: { pericia: "acrobacia", atributo: "fisico" } },
+    "contra-atacar": { rotulo: "Contra-atacar", dica: "Se vencer, evita o ataque e revida.", acao: { pericia: "luta", atributo: "fisico" } }
+  };
+
+  // A reação pode ser uma só por golpe; cada reação do round tira um passo dos dados.
+  function reagir(escolhaReacao) {
+    const c = combate();
+    if (!c?.reacaoPendente) return;
+    try {
+      let total = 0;
+      if (escolhaReacao !== "nenhuma") {
+        const fonte = { ...obterFonte(), penalidades: { ...combateSolo.penalidadesDe(jogadorDe(c)), passosDado: combateSolo.passosDeReacao(c) } };
+        total = equipamentoSolo.resolver(fonte, reacoes[escolhaReacao].acao).teste?.total || 0;
+      }
+      let proximo = combateSolo.resolverReacao(c, escolhaReacao, total, resistirAlvo);
+      if (!combateSolo.resultado(proximo)) proximo = avancar(proximo);
+      if (!concluirSeFim(proximo)) gravar(proximo);
+    } catch (erro) { aviso(erro.message); desenhar(); }
+  }
+
+  function desenharReacao(c) {
+    let janela = $("combate-reacao");
+    if (!c?.reacaoPendente) { janela?.remove(); return; }
+    const { atacanteId, acao, resolucao } = c.reacaoPendente;
+    const atacante = c.combatentes.find((x) => x.id === atacanteId);
+    const passos = combateSolo.passosDeReacao(c);
+    if (!janela) {
+      janela = document.createElement("div");
+      janela.id = "combate-reacao";
+      janela.className = "combate-reacao";
+      janela.setAttribute("role", "alertdialog");
+      janela.setAttribute("aria-modal", "true");
+      document.body.append(janela);
+    }
+    const caixa = document.createElement("div");
+    caixa.className = "combate-reacao-caixa";
+    const titulo = document.createElement("h3");
+    titulo.textContent = `${atacante?.nome || "Inimigo"} ataca com ${acao.nome}!`;
+    const info = document.createElement("p");
+    const efeitos = (resolucao.efeitos || []).map((e) => `${e.valor} de ${e.tipo === "sanidade" ? "sanidade" : "dano"}`).join(" e ");
+    info.textContent = `Teste do ataque: ${resolucao.teste.total}. Golpe: ${efeitos}. ${passos ? `Você já reagiu ${passos} vez(es) neste round: dados ${passos} passo(s) menores (mínimo d2).` : "Primeira reação do round: sem penalidade."}`;
+    const botoes = Object.entries(reacoes).map(([chave, r]) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = r.rotulo;
+      b.title = r.dica;
+      b.addEventListener("click", () => reagir(chave));
+      return b;
+    });
+    const nenhuma = document.createElement("button");
+    nenhuma.type = "button";
+    nenhuma.textContent = "Não reagir";
+    nenhuma.addEventListener("click", () => reagir("nenhuma"));
+    const dicas = document.createElement("ul");
+    dicas.append(...Object.values(reacoes).map((r) => Object.assign(document.createElement("li"), { textContent: `${r.rotulo}: ${r.dica}` })));
+    caixa.append(titulo, info, dicas, ...botoes, nenhuma);
+    janela.replaceChildren(caixa);
   }
 
   let custosCache = null;
@@ -259,6 +326,7 @@ function criarCombateSolo({ obterEstado, atualizar, obterFonte, obterFontes, obt
     $("combate-preparo").hidden = Boolean(c);
     $("combate-iniciar").disabled = !obterEstado().personagem;
     $("combate-loot").hidden = !lootPendente.length || Boolean(c);
+    desenharReacao(c);
     if (!c) { desenharPreparacao(); return; }
     const eu = combateSolo.atual(c);
     const jogador = jogadorDe(c);
@@ -278,7 +346,7 @@ function criarCombateSolo({ obterEstado, atualizar, obterFonte, obterFontes, obt
     seletor.replaceChildren(...opcoes);
     if ([...seletor.options].some((o) => o.value === anterior && !o.disabled)) seletor.value = anterior;
     else seletor.value = (opcoes.find((o) => !o.disabled) || opcoes.at(-1)).value;
-    $("combate-status").textContent = `Rodada ${c.rodada} · vez de ${eu.nome} · ${jogador.nome}: ${jogador.vida}/${jogador.vidaMaxima} PV`
+    $("combate-status").textContent = `Rodada ${c.rodada} · vez de ${eu.nome} · ${jogador.nome}: ${jogador.vida}/${jogador.vidaMaxima} PV${Number.isSafeInteger(jogador.determinacao) ? ` · ${jogador.determinacao}/${jogador.determinacaoMaxima} PD` : ""}`
       + (minhaVez ? ` · movimento restante ${combateSolo.movimentoDe(jogador) - c.movido} · ${c.agiu ? "ação usada" : "ação disponível"}` : "");
     const grade = $("combate-grade");
     const linhas = [];

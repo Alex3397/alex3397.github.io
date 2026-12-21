@@ -296,9 +296,14 @@
       return r.sucesso ? resolver(m.id, `Contornou o perigo: ${m.texto}`) : registrar("nota", `Falhou ao contornar: ${m.texto}`);
     }
     if (acao === "falar") {
+      // O NPC continua no mapa: a ficha é criada só na primeira conversa e as seguintes apenas retomam o diálogo.
+      if (ponto.conversou) return registrar("nota", `Conversou de novo com ${m.rotulo}.`);
       const ficha = await a.criarNpc({ semente: ponto.semente, nivel: ponto.nivel });
-      return resolver(m.id, `Conversou com ${ficha?.identificacao?.nome || m.rotulo}; a ficha do NPC foi guardada.`);
+      const nome = ficha?.identificacao?.nome || m.rotulo;
+      const atual = api().estado();
+      return a.atualizar(solo.registrar(T.atualizarPonto(atual, m.id, { conversou: true, nome: nome.slice(0, 80) }), "nota", `Conversou com ${nome}; a ficha do NPC foi guardada.`));
     }
+    if (acao === "despedir") return resolver(m.id, `${m.rotulo} seguiu o seu caminho.`);
     if (acao === "pegar") {
       const gerado = await a.gerarLoot(ponto.semente);
       const itens = gerado.itens || [];
@@ -357,9 +362,17 @@
     $("tu-btn-tutorial").addEventListener("click", reabrirTutorial);
     $("tu-btn-diario").addEventListener("click", () => abrirFolha("diario"));
     $("tu-btn-mestre").addEventListener("click", () => abrirFolha("mestre"));
-    $("tu-btn-lateral").addEventListener("click", () => {
-      const aberta = $("tu-lateral").classList.toggle("aberta");
+    const alternarLateral = (abrir) => {
+      const aberta = $("tu-lateral").classList.toggle("aberta", abrir);
       $("tu-btn-lateral").setAttribute("aria-expanded", String(aberta));
+      if (aberta) $("tu-lateral-fechar").focus({ preventScroll: true }); else if (abrir === false) $("tu-btn-lateral").focus({ preventScroll: true });
+    };
+    $("tu-btn-lateral").addEventListener("click", () => alternarLateral());
+    $("tu-lateral-fechar").addEventListener("click", () => alternarLateral(false));
+    // Tocar fora do painel "Agora" também o fecha.
+    document.addEventListener("pointerdown", (e) => {
+      if (!$("tu-lateral").classList.contains("aberta") || !(e.target instanceof Element)) return;
+      if (!e.target.closest("#tu-lateral, #tu-btn-lateral, #tu-modal")) alternarLateral(false);
     });
     document.addEventListener("click", (e) => {
       const alvo = e.target instanceof Element ? e.target.closest("[data-tu-abrir]") : null;
@@ -367,7 +380,7 @@
     });
     document.addEventListener("keydown", (e) => {
       if (e.key !== "Escape" || !$("tu-modal").hidden) return;
-      if (!cartao().hidden) fecharCartao(); else fecharFolha();
+      if (!cartao().hidden) fecharCartao(); else if ($("tu-lateral").classList.contains("aberta")) alternarLateral(false); else fecharFolha();
     });
     $("tu-folhas").addEventListener("click", (e) => { if (e.target === $("tu-folhas")) fecharFolha(); });
     // Resposta do oráculo, resultado de teste e avisos aparecem como notificação curta.
