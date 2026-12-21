@@ -23,5 +23,6 @@
     "bonus": 4
   },
   "isDano": false,
-  "custo": 2
+  "custo": 2,
+  "alcance": 1
 }

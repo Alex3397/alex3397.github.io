@@ -54,7 +54,7 @@ O 404 de `rpg/downtime/estado/<id>.json` no console é esperado: sem estado salv
 ## Ainda em aberto (sem a tela única)
 
 - Playtest humano de campanha completa e balanceamento (ver `rpg/solo/PLAYTEST.md`).
-- Alcance (`alcance`, 0–100 casas) das 82 habilidades em `rpg/equipamentos/Habilidades`: as 48 com dano ou cura não têm alcance e ficam indisponíveis no combate; o texto delas não informa a distância, então é decisão de design. Os 11 rituais já têm alcance (valores de playtest). Condições (35), obstáculos e linha de visão já existem; falta cenário de fundo.
+- Alcance (`alcance`, 0–100 casas) das habilidades em `rpg/equipamentos/Habilidades`: as 48 com dano ou cura agora têm alcance (valores sugeridos para playtest: corpo a corpo 1, curta distância 4, tiros e arremessos 6 a 8, efeitos pessoais 0; coberto por `scripts/habilidades-alcance.test.js`). Os 11 rituais já tinham alcance. Condições (35), obstáculos e linha de visão já existem.
 - Decisões de Lore que dependem do autor (não inventadas): cronologia depois de 4500 U (`Lore/Cronología.md`), ambientação das 8 classes geradas e entradas da Lore para localizações, NPCs e criaturas (ver lacunas em `Lore/README.md`).
 - Cartão do personagem já mostra retrato, fundo e barras; falta moldura de símbolos e popups de símbolos. Teste de toque e teclado das interfaces reaproveitadas.
 
@@ -62,7 +62,7 @@ O 404 de `rpg/downtime/estado/<id>.json` no console é esperado: sem estado salv
 
 - [x] **Tela única do modo solo**: palco com mapa/calabouço/combate, barra superior, lateral de contexto e dock do personagem (ver "Tela única" abaixo para o que falta).
 - [ ] Playtest humano de uma campanha completa e balanceamento (`rpg/solo/PLAYTEST.md`).
-- [ ] Alcance das 48 habilidades com dano ou cura em `rpg/equipamentos/Habilidades` (decisão de design; sem alcance ficam indisponíveis no combate).
+- [x] Alcance das 48 habilidades com dano ou cura em `rpg/equipamentos/Habilidades` (valores de playtest; ajustar depois de jogar).
 - [ ] Mapa ligado ao alcance de rituais e cenário de fundo.
 - [ ] Ligar `rolagemPura.rolar` à ficha, no lugar do cálculo embutido em `rolagem-dados.js`.
 - [ ] Teste sobre todas as fichas de `rpg/personagens` e `rpg/npcs`.
@@ -82,7 +82,7 @@ O 404 de `rpg/downtime/estado/<id>.json` no console é esperado: sem estado salv
 - [ ] Teste em aparelho de toque real e com leitor de tela (hoje só verificado no navegador, desktop e 390 px).
 - [ ] Testes da camada de interface (`interface-tela-unica.js`): hoje só a lógica pura tem teste automatizado.
 - [x] Loot sem token do GitHub: comportamento definido; o jogo avisa que não há acesso ao chão e só anota o achado no diário.
-- [ ] Ritual lançado a partir do dock em combate depende do alcance da habilidade (ver pendência de alcance).
+- [x] Ritual e habilidade lançados a partir do dock em combate: todas têm alcance agora, então ficam disponíveis.
 
 ## Miniaturas e bordas do mapa (novas pendências)
 
