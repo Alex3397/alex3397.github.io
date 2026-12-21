@@ -119,3 +119,16 @@ test("com personagem, o dock liga e o cartão de um marcador mostra as ações e
   assert.equal(cartao.hidden, true);
   dom.window.close();
 });
+
+test("a tela começa narrativa e o botão Explorar leva ao mapa", async () => {
+  const { dom, document, erros } = await abrir();
+  const palco = document.getElementById("tu-palco");
+  assert.equal(palco.dataset.vista, "narrativa");
+  assert.ok(document.getElementById("tu-narrativa-texto").textContent.length > 0);
+  document.getElementById("tu-d-mover").disabled = false;
+  document.getElementById("tu-nar-explorar").disabled = false;
+  document.getElementById("tu-nar-explorar").click();
+  assert.equal(palco.dataset.vista, "mapa");
+  assert.deepEqual(erros, []);
+  dom.window.close();
+});

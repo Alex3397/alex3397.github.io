@@ -134,14 +134,17 @@ test("os NPCs andam para hexágonos livres com o relógio e ninguém pisa em out
   const sempre = () => 0;
   let atual = comNpc;
   for (let i = 0; i < 30; i++) {
+    const antes = atual.pontos[0];
     atual = telaUnica.moverNpcs(atual, Math.random, { chance: 1 });
     const npc = atual.pontos[0];
+    assert.ok(telaUnica.vizinhos(antes.x, antes.y).some((v) => v.x === npc.x && v.y === npc.y), "anda só um hexágono por vez");
     const aqui = solo.posicaoNoMapa(atual);
     assert.ok(npc.x >= 0 && npc.x < telaUnica.mapa.largura && npc.y >= 0 && npc.y < telaUnica.mapa.altura);
     assert.notDeepEqual([npc.x, npc.y], [3, 2]);
     assert.notDeepEqual([npc.x, npc.y], [aqui.x, aqui.y]);
   }
-  assert.notDeepEqual([atual.pontos[0].x, atual.pontos[0].y], [2, 2]);
+  assert.equal(telaUnica.vizinhos(2, 2).length, 6);
+  assert.deepEqual(telaUnica.vizinhos(0, 0).map((v) => [v.x, v.y]), [[1, 0], [0, 1]]);
   assert.deepEqual(atual.pontos[1], comNpc.pontos[1]);
   assert.equal(telaUnica.moverNpcs(comNpc, () => 0.99, { chance: 0.1 }), comNpc);
   assert.equal(telaUnica.moverNpcs(comNpc, sempre, { chance: 1, ignorar: ["p1"] }), comNpc);
@@ -165,4 +168,17 @@ test("a busca remove o dado de Furtividade com o valor exato do d6 e acha o joga
   assert.ok(achado.estado.entradas.at(-1).texto.includes("encontrou você"));
   const semDados = telaUnica.definirPontos(comPersonagem(), pronto.pontos);
   assert.equal(telaUnica.procurarJogador(semDados, rolar(3, 5)).eventos.length, 0);
+});
+
+test("vista: narrativa por padrão, exploração e combate só fora da cena", () => {
+  assert.equal(telaUnica.escolherVista({}), "narrativa");
+  assert.equal(telaUnica.escolherVista({ explorando: true }), "mapa");
+  assert.equal(telaUnica.escolherVista({ explorando: true, calabouco: true }), "calabouco");
+  assert.equal(telaUnica.escolherVista({ explorando: false, combate: true, calabouco: true }), "combate");
+});
+
+test("texto narrado da cena", () => {
+  const texto = telaUnica.narrativa({ cena: 2, local: "Raízes", objetivo: "achar a fonte", entradas: [{ texto: "Você chegou" }, { texto: "Ouviu um ruído." }] });
+  assert.match(texto, /^Cena 2, Raízes\. Objetivo: achar a fonte\. Você chegou\. Ouviu um ruído\.$/);
+  assert.match(telaUnica.narrativa({ cena: 1, entradas: [] }), /Nada aconteceu ainda/);
 });

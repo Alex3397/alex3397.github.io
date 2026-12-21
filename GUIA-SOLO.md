@@ -121,7 +121,10 @@ A página `rpg/solo.html` é uma tela única de jogo:
 - **Lateral "Agora":** últimas ocorrências e os botões Encerrar turno, Finalizar cena e Oráculo rápido (no celular é uma gaveta).
 - **Dock do personagem:** retrato, PV, PD (que também é a Sanidade), Mover, Atacar, Rituais, Mochila, Assimilações, Descansar, Testar perícia e o resumo de defesa.
 - **Automático:** mundo, relógio, iniciativa, turnos de criaturas e NPCs, geração dos marcadores e salvamento local. O jogo pede confirmação ao gastar PD, usar item, descansar muito, encerrar a sessão ou escrever no repositório.
-- Na primeira partida aparecem três dicas curtas.
+- **Tutorial:** na primeira partida aparecem sete dicas curtas (cena, mapa, marcadores, dock, topo, Mestre e salvamento). Toque em ❓ no topo para rever.
+- **Escolher personagem:** em ⚙ Mestre › Personagem os personagens e NPCs aparecem como cartões com retrato; cada ficha aparece uma só vez.
+- **Gravação:** o jogo grava a ficha só no navegador, e só quando algo mudou nela. O envio ao GitHub acontece apenas quando você usa os botões de sincronização.
+- Os NPCs do mapa andam um hexágono vizinho por vez.
 
 Pendências: `PENDENCIAS-SOLO.md` e `ROADMAP-SOLO.md`.
 
@@ -208,3 +211,7 @@ Integração com o mundo: cada dia que fecha no downtime faz um teste de caos (o
 - **Registrar morte:** zera a vida, sobe o Caos e entra no histórico do mundo; NPCs próximos reagem e os sonhos passam a mostrar a lápide.
 - **Calendário** do downtime: aba com prazos de missões, tarefas e manutenção de ração.
 - **Exportar/Importar sessão completa:** um só arquivo com diário, mundo e downtime. Aventuras de exemplo em `rpg/solo/aventuras/`.
+
+## Tela narrativa
+
+A tela principal do modo solo começa **narrativa**: mostra a cena, o objetivo e o que acabou de acontecer. Ela muda para a **exploração** (mapa ou calabouço) com o botão “Explorar” (ou “Mover” na barra de baixo) e para o **combate** quando ele começa. “Finalizar cena” volta à narrativa.

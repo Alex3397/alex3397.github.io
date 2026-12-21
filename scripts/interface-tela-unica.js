@@ -3,6 +3,8 @@
 (() => {
   const $ = (id) => document.getElementById(id);
   const T = telaUnica;
+  // A tela é narrativa enquanto o personagem está numa cena; "explorando" leva ao mapa e o combate toma a tela sozinho.
+  let explorando = false;
   const api = () => window.soloTela;
   const chaveTutorial = "solo-tutorial-visto";
   const el = (tag, atributos = {}, ...filhos) => {
@@ -173,8 +175,15 @@
       el("button", { type: "button", id: "tu-d-defesa", class: "tu-d-defesa", onclick: () => abrirFolha("mochila") }));
   }
 
+  function definirExploracao(valor) {
+    explorando = Boolean(valor);
+    desenharPalco(api().estado());
+    desenharNarrativa(api().estado());
+  }
+
   function focarMapa() {
     fecharFolha(false);
+    if ($("tu-palco").dataset.vista === "narrativa") definirExploracao(true);
     const palco = $("tu-palco");
     palco.classList.add("tu-pulso");
     setTimeout(() => palco.classList.remove("tu-pulso"), 1600);
@@ -209,12 +218,24 @@
 
   function desenharPalco(estado) {
     const ativo = !$("combate-ativo").hidden;
-    $("tu-palco").dataset.vista = ativo ? "combate" : estado.calabouco ? "calabouco" : "mapa";
+    const vista = T.escolherVista({ combate: ativo, calabouco: Boolean(estado.calabouco), explorando });
+    $("tu-palco").dataset.vista = vista;
     $("tu-vazio").hidden = Boolean(estado.personagem);
     const loot = !$("combate-loot").hidden;
     let botaoLoot = $("tu-loot");
     if (loot && !botaoLoot) $("tu-lateral").querySelector(".tu-fluxo").prepend(el("button", { type: "button", id: "tu-loot", texto: "🎁 Deixar o loot no chão", onclick: () => $("combate-loot").click() }));
     if (!loot && botaoLoot) botaoLoot.remove();
+  }
+
+  function desenharNarrativa(estado) {
+    $("tu-narrativa-titulo").textContent = `Cena ${estado.cena}${estado.local ? ` · ${estado.local}` : ""}`;
+    $("tu-narrativa-objetivo").textContent = estado.objetivo ? `Objetivo: ${estado.objetivo}` : "";
+    const entradas = estado.entradas.slice(-6);
+    $("tu-narrativa-texto").replaceChildren(...(entradas.length ? entradas : [null]).map((e) => el("p", {}, ...(e
+      ? [el("span", { "aria-hidden": "true", texto: `${iconesDiario[e.tipo] || "•"} ` }), e.texto]
+      : ["A cena começa. Diga ou toque em “Explorar” para olhar ao redor, ou pergunte ao oráculo."]))));
+    $("tu-nar-combate").disabled = $("combate-iniciar").disabled || !estado.personagem;
+    for (const id of ["tu-nar-explorar", "tu-nar-oraculo", "tu-nar-fim-cena"]) $(id).disabled = !estado.personagem;
   }
 
   // ---------- Cartões de ação nos marcadores ----------
@@ -316,10 +337,16 @@
       if ($("combate-ativo").hidden) return api().aviso("Não há combate em andamento.");
       $("combate-turno").click();
     });
+    $("tu-nar-explorar").addEventListener("click", () => definirExploracao(true));
+    $("tu-nar-oraculo").addEventListener("click", () => $("tu-oraculo-rapido").click());
+    $("tu-nar-combate").addEventListener("click", () => $("combate-iniciar").click());
+    $("tu-nar-fim-cena").addEventListener("click", () => $("tu-fim-cena").click());
     $("tu-fim-cena").addEventListener("click", async () => {
       const r = await pedir({ titulo: "Finalizar a cena?", texto: "O Fator de Caos é testado e a próxima cena começa. Você manteve o controle da cena?",
         opcoes: [{ id: "controle-sim", rotulo: "Mantive o controle", principal: true }, { id: "controle-nao", rotulo: "Perdi o controle" }] });
-      if (r) $(r).click();
+      if (!r) return;
+      explorando = false;
+      $(r).click();
     });
     $("tu-oraculo-rapido").addEventListener("click", () => {
       $("perguntar").click();
@@ -327,6 +354,7 @@
       if (resposta) api().aviso(resposta);
     });
     $("tu-btn-oraculo").addEventListener("click", () => abrirFolha("oraculo"));
+    $("tu-btn-tutorial").addEventListener("click", reabrirTutorial);
     $("tu-btn-diario").addEventListener("click", () => abrirFolha("diario"));
     $("tu-btn-mestre").addEventListener("click", () => abrirFolha("mestre"));
     $("tu-btn-lateral").addEventListener("click", () => {
@@ -350,22 +378,36 @@
 
   // ---------- Primeira partida ----------
   const passosTutorial = [
-    "Toque num hexágono do mapa para mover o seu personagem (★).",
-    "Toque nos ícones (⚔️ 👤 🎁 ⚠️) para ver as ações: enfrentar, falar, pegar, investigar.",
-    "A barra de baixo tem as ações do seu turno. O jogo cuida do resto: iniciativa, inimigos, caos e tempo."
+    "Bem-vindo ao modo solo! A cena aparece como texto. Toque em 🧭 Explorar para abrir o mapa, ou em ⚔️ Iniciar combate para lutar.",
+    "No mapa, toque num hexágono para mover o seu personagem (★). Cada passo gasta tempo do jogo.",
+    "Toque nos ícones (⚔️ 👤 🎁 ⚠️) para ver as ações: enfrentar, falar, pegar, investigar. NPCs andam pelo mapa, um hexágono por vez.",
+    "A barra de baixo tem as ações do seu turno (Mover, Atacar, Rituais, Mochila...), a Vida (PV) e a Sanidade (PD).",
+    "No topo: 🔮 Oráculo responde perguntas de sim ou não, 📖 Diário guarda o que aconteceu e ⚙ Mestre reúne as configurações. Finalize a cena quando ela terminar.",
+    "Em ⚙ Mestre › Personagem você escolhe ou cria a ficha. O jogo grava no navegador sozinho; o envio ao GitHub só acontece quando você pedir.",
+    "Para rever este guia, toque em ❓ no topo."
   ];
   let passo = 0;
 
-  function mostrarTutorial() {
+  function mostrarTutorial(forcar = false) {
     const caixa = $("tu-tutorial");
     let visto = false;
     try { visto = localStorage.getItem(chaveTutorial) === "1"; } catch { visto = true; }
-    if (visto || !api().estado().personagem) { caixa.hidden = true; return; }
-    const encerrar = () => { try { localStorage.setItem(chaveTutorial, "1"); } catch { /* sem armazenamento */ } caixa.hidden = true; };
+    if ((visto && !forcar) || !api().estado().personagem) { caixa.hidden = true; return; }
+    const encerrar = () => { try { localStorage.setItem(chaveTutorial, "1"); } catch { /* sem armazenamento */ } passo = 0; caixa.hidden = true; };
     caixa.replaceChildren(el("p", { texto: `Dica ${passo + 1}/${passosTutorial.length}: ${passosTutorial[passo]}` }),
-      el("button", { type: "button", class: "principal", texto: passo + 1 < passosTutorial.length ? "Próxima" : "Entendi", onclick: () => { passo += 1; if (passo >= passosTutorial.length) encerrar(); else mostrarTutorial(); } }),
+      el("button", { type: "button", class: "principal", texto: passo + 1 < passosTutorial.length ? "Próxima" : "Entendi", onclick: () => { passo += 1; if (passo >= passosTutorial.length) encerrar(); else mostrarTutorial(true); } }),
       el("button", { type: "button", texto: "Pular", onclick: encerrar }));
     caixa.hidden = false;
+  }
+
+  const tutorialAberto = () => !$("tu-tutorial").hidden;
+
+  function reabrirTutorial() {
+    if (!api().estado().personagem) return;
+    fecharFolha(false);
+    passo = 0;
+    mostrarTutorial(true);
+    $("tu-tutorial").scrollIntoView?.({ block: "nearest" });
   }
 
   // ---------- Automação ----------
@@ -391,7 +433,8 @@
     desenharFeed(estado);
     desenharDock(estado);
     desenharPalco(estado);
-    mostrarTutorial();
+    desenharNarrativa(estado);
+    if (!tutorialAberto()) mostrarTutorial();
     automatizar(estado);
   }
 
