@@ -10092,7 +10092,13 @@
       },
       "reservado": null,
       "retirado": false,
-      "marcacoes": []
+      "marcacoes": [
+        {
+          "id": "local-5d69a00fc084081bfb9d4b4f795fc90e:be6da5df-9b73-415c-a805-732b6ca2aae1",
+          "nome": "Kælen Al-Zahir",
+          "retrato": "imagens/npcs/k-len-al-zahir-27f63d73cf250c51a9bd6531c9e579df619aa01c7626b56349e3acbbe035af0b.png"
+        }
+      ]
     },
     {
       "id": "3d132260-5b57-4954-8efc-9eca67b19336",
@@ -10140,7 +10146,13 @@
       },
       "reservado": null,
       "retirado": false,
-      "marcacoes": []
+      "marcacoes": [
+        {
+          "id": "local-5d69a00fc084081bfb9d4b4f795fc90e:be6da5df-9b73-415c-a805-732b6ca2aae1",
+          "nome": "Kælen Al-Zahir",
+          "retrato": "imagens/npcs/k-len-al-zahir-27f63d73cf250c51a9bd6531c9e579df619aa01c7626b56349e3acbbe035af0b.png"
+        }
+      ]
     },
     {
       "id": "545627b8-e621-4ff2-a494-eaa590e2533c",
@@ -10157,7 +10169,13 @@
       },
       "reservado": null,
       "retirado": false,
-      "marcacoes": []
+      "marcacoes": [
+        {
+          "id": "local-5d69a00fc084081bfb9d4b4f795fc90e:be6da5df-9b73-415c-a805-732b6ca2aae1",
+          "nome": "Kælen Al-Zahir",
+          "retrato": "imagens/npcs/k-len-al-zahir-27f63d73cf250c51a9bd6531c9e579df619aa01c7626b56349e3acbbe035af0b.png"
+        }
+      ]
     },
     {
       "id": "016e670a-e0c3-458f-ace9-62c95c2e2374",
@@ -10206,7 +10224,13 @@
       },
       "reservado": null,
       "retirado": false,
-      "marcacoes": []
+      "marcacoes": [
+        {
+          "id": "local-5d69a00fc084081bfb9d4b4f795fc90e:be6da5df-9b73-415c-a805-732b6ca2aae1",
+          "nome": "Kælen Al-Zahir",
+          "retrato": "imagens/npcs/k-len-al-zahir-27f63d73cf250c51a9bd6531c9e579df619aa01c7626b56349e3acbbe035af0b.png"
+        }
+      ]
     },
     {
       "id": "5d53bd75-5957-47c0-b53b-9fefce7fb22c",
@@ -10223,7 +10247,13 @@
       },
       "reservado": null,
       "retirado": false,
-      "marcacoes": []
+      "marcacoes": [
+        {
+          "id": "local-5d69a00fc084081bfb9d4b4f795fc90e:be6da5df-9b73-415c-a805-732b6ca2aae1",
+          "nome": "Kælen Al-Zahir",
+          "retrato": "imagens/npcs/k-len-al-zahir-27f63d73cf250c51a9bd6531c9e579df619aa01c7626b56349e3acbbe035af0b.png"
+        }
+      ]
     },
     {
       "id": "a1d414a8-9459-427f-af35-c40702b0210a",
