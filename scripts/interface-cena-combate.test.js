@@ -62,6 +62,17 @@ test("prepara e inicia uma batalha na grade hexagonal com turnos automáticos", 
   assert.equal(document.querySelectorAll("#combate-grade .combate-hex").length, 192);
   assert.equal(document.querySelectorAll("#status-combatentes .status-combatente").length, 2);
   assert.match(document.getElementById("turno").textContent, /Turno de Luna/);
+  // Equipe e registro começam escondidos (mas existem) e alternam pelos botões do topo.
+  for (const [botao, painel] of [["alternar-equipe", "painel-equipe"], ["alternar-registro", "registro-batalha"]]) {
+    assert.equal(document.getElementById(botao).hidden, false);
+    assert.equal(document.getElementById(painel).hidden, true);
+    document.getElementById(botao).click();
+    assert.equal(document.getElementById(painel).hidden, false);
+    assert.equal(document.getElementById(botao).getAttribute("aria-pressed"), "true");
+    document.getElementById(botao).click();
+    assert.equal(document.getElementById(painel).hidden, true);
+  }
+  assert.equal(document.querySelector("aside.comandos").closest("#batalha") !== null, true);
   assert.ok(salva().combate.combatentes.find((c) => c.lado === "jogador").vida <= 300);
 
   const livre = [...document.querySelectorAll("#combate-grade .combate-alcance")][0];
@@ -70,6 +81,7 @@ test("prepara e inicia uma batalha na grade hexagonal com turnos automáticos", 
   document.getElementById("combate-confirmar-mover").click();
   await new Promise((resolver) => setTimeout(resolver, 20));
   assert.ok(salva().combate.movido > 0);
+  assert.ok(document.querySelectorAll("#feed-combate .feed-evento").length > 0, "eventos novos animam sobre o mapa");
 
   document.getElementById("combate-turno").click();
   await new Promise((resolver) => setTimeout(resolver, 20));
