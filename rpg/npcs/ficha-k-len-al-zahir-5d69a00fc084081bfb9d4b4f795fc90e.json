@@ -37,7 +37,7 @@
   "recursos": {
     "vida-atual": "740",
     "vida-maxima": "740",
-    "determinacao-atual": "760",
+    "determinacao-atual": "740",
     "determinacao-maxima": "760",
     "defesa": "50"
   },
@@ -176,6 +176,7 @@
         "alcance": 0,
         "duracaoRodadas": 0
       },
+      "ativa": true,
       "nome": "Imagem de Ifrit",
       "descricao": "Você rompe os selos de suas tatuagens, liberando uma tempestade de brasas e fumaça que molda uma cópia física e autônoma idêntica a você."
     },
@@ -438,7 +439,16 @@
       "1511b99d-0a3f-4c65-a6f9-c879ca99351f",
       "823c300e-0772-452c-b09e-6be07a6c917f",
       "ffa992f1-57c1-452f-8fee-b7ac2108273a"
-    ]
+    ],
+    "bolsos": {
+      "nome": "Bolsos",
+      "descricao": "Espaço das roupas.",
+      "peso": 0,
+      "colunas": 2,
+      "linhas": 2,
+      "equipado": true,
+      "itens": []
+    }
   },
   "furtividadeGuardados": [
     {
