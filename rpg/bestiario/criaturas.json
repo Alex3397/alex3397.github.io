@@ -2090,6 +2090,7 @@
     "nivel": 5,
     "descricao": "Entidade espectral nascida da gestação terminal do Arauto dos Sussurros, erguida sobre uma mortalha azul-turquesa rasgada e tentáculos com ventosas. O crânio em chamas frias e as costelas expostas projetam uma presença psíquica densa, onde os Sussurros orbitam como relés de som — amplificando o eco de tudo o que já morreu na cena antes de rasgar os alvos com garras longas.",
     "fraqueza": "Ressonância dissonante e ruptura do coro: efeitos sónicos, luz concentrada ou calor intenso quebram a coerência da chama turquesa e desalinham a linha de Bruxaria que governa os Sussurros. Enquanto o efeito persistir, a defesa/armadura da criatura cai, os Sussurros perdem coordenação para investidas físicas e Nekroklang não consegue reabsorver ou reforçar o enxame até ao fim do turno seguinte.",
+    "paranormal": true,
     "vida": 132,
     "armadura": 15,
     "atributos": {
@@ -2115,7 +2116,7 @@
           "nome": "Sisma de Brasa Gélida",
           "descricao": "Rajada à distância (Bruxaria); chama gélida corrosiva (50% Físico / 50% Mental), marca o alvo para os Sussurros.",
           "quantidadeDadosDano": 4,
-          "tipoDados": "d6",
+          "tipoDados": "d8",
           "bonusDano": 6,
           "duracao": "Instantânea",
           "resistencia": {
@@ -2136,7 +2137,10 @@
           "tipoDadosCura": "",
           "bonusArmadura": 0,
           "bonusCura": 0,
-          "persistente": false
+          "persistente": false,
+          "danoSanidade": "3d4",
+          "bonusDanoSanidade": 2,
+          "alcance": 8
         }
       },
       {
@@ -2149,9 +2153,9 @@
           "descricao": "Comando à distância (Bruxaria); ordena investidas físicas dos Sussurros escalando pela ressonância da criatura.",
           "isDano": true,
           "isCura": false,
-          "quantidadeDadosDano": 0,
+          "quantidadeDadosDano": 2,
           "quantidadeDadosCura": 0,
-          "tipoDados": "",
+          "tipoDados": "d8",
           "tipoDadosCura": "",
           "bonusArmadura": 15,
           "bonusDano": 6,
@@ -2169,7 +2173,10 @@
           "bonusAtributo": {
             "nome": "Mente",
             "bonus": 2
-          }
+          },
+          "alcance": 8,
+          "danoSanidade": "",
+          "bonusDanoSanidade": 0
         }
       },
       {
@@ -2178,7 +2185,7 @@
         "descricao": "Aura; corrói defesas e impõe penalidade em testes nos alvos ao redor, reforçando a linha dos Sussurros.",
         "detalhes": {
           "isDano": true,
-          "nome": "Sudário de Eco Gélido ",
+          "nome": "Sudário de Eco Gélido",
           "descricao": "Aura; corrói defesas e impõe penalidade em testes nos alvos ao redor, reforçando a linha dos Sussurros.",
           "quantidadeDadosDano": 2,
           "tipoDados": "d8",
@@ -2203,7 +2210,9 @@
           "quantidadeDadosCura": 0,
           "tipoDadosCura": "",
           "bonusCura": 0,
-          "condicao": "amedrontado"
+          "condicao": "amedrontado",
+          "danoSanidade": "",
+          "bonusDanoSanidade": 0
         }
       },
       {
@@ -2236,12 +2245,14 @@
           "tipoDadosCura": "",
           "bonusArmadura": 0,
           "bonusCura": 0,
-          "persistente": false
+          "persistente": false,
+          "alcance": 4,
+          "danoSanidade": "3d6",
+          "bonusDanoSanidade": 4
         }
       }
     ],
-    "imagem": "imagens/bestiario/nekroklang.webp",
-    "paranormal": true
+    "imagem": "imagens/bestiario/nekroklang.webp"
   },
   {
     "id": "susurros",
