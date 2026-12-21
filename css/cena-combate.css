@@ -146,15 +146,16 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 #resultado-dados .total.sucesso { border-color: #6fd08c; }
 #resultado-dados .dado-critico { color: #ffd45e; font-weight: bold; }
 
-.combate-grade { --zoom: 1.8; position: relative; height: clamp(320px, 68vh, 680px); border-radius: 8px; background: #0b0d1ae6; overflow: hidden; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+.combate-grade { --zoom: 1; --colunas: 10.5; position: relative; height: clamp(320px, 68vh, 680px); border-radius: 8px; background: #0b0d1ae6; overflow: hidden; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
 .combate-grade:active { cursor: grabbing; }
 .combate-mundo { position: absolute; top: 0; left: 0; width: calc(var(--zoom) * 100%); padding: 8px 8px 10px; transform-origin: 0 0; will-change: transform; }
-.combate-camera { position: absolute; right: 8px; bottom: 8px; z-index: 3; display: grid; gap: 6px; }
+.combate-camera { position: absolute; right: 8px; bottom: 8px; z-index: 3; display: none; gap: 6px; }
+@media (hover: hover) and (pointer: fine) { .combate-camera { display: grid; } }
 .combate-camera button { width: 40px; height: 40px; padding: 0; border-radius: 50%; background: #0c0d19d9; font-size: 1.2rem; line-height: 1; }
-.combate-linha { display: flex; margin-top: -2.75%; }
+.combate-linha { display: flex; margin-top: calc(-28.87% / var(--colunas)); }
 .combate-linha:first-child { margin-top: 0; }
-.combate-impar { position: relative; left: calc(100% / 21); }
-.pagina-cena .combate-hex { position: relative; z-index: 0; isolation: isolate; flex: 0 0 calc(100% / 10.5); width: calc(100% / 10.5); min-width: 0; min-height: 0; margin: 0; padding: 0; border: 0; aspect-ratio: 0.866; background: #2c3050; color: inherit; font-weight: 700; cursor: pointer; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+.combate-impar { position: relative; left: calc(50% / var(--colunas)); }
+.pagina-cena .combate-hex { position: relative; z-index: 0; isolation: isolate; flex: 0 0 calc(100% / var(--colunas)); width: calc(100% / var(--colunas)); min-width: 0; min-height: 0; margin: 0; padding: 0; border: 0; aspect-ratio: 0.866; background: #2c3050; color: inherit; font-weight: 700; cursor: pointer; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
 .pagina-cena .combate-hex::before { content: ""; position: absolute; inset: 1.5px; z-index: -1; background: var(--hex-fundo, #151833); clip-path: inherit; }
 .pagina-cena .combate-hex:disabled { cursor: default; opacity: .85; }
 .pagina-cena .combate-hex.combate-alcance { --hex-fundo: #1d2f4a; background: #4f8fd6; }
@@ -167,7 +168,7 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 .pagina-cena .combate-hex.combate-cobertura { --hex-fundo: #3a2f1c; background: #c9a24f; }
 .pagina-cena .combate-hex.combate-pendente { background: #ffd166; }
 .tu-enfeites { position: absolute; inset: 8px 8px 10px; container-type: inline-size; pointer-events: none; z-index: -1; }
-.tu-enfeite { position: absolute; width: calc(100cqw / 10.5); aspect-ratio: 0.866; left: calc((var(--x) + .5 + var(--impar) * .5) * 100cqw / 10.5); top: calc((var(--y) * .0825 + .055) * 100cqw); transform: translate(-50%, -50%); background: #3a3f66; opacity: .75; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+.tu-enfeite { position: absolute; width: calc(100cqw / var(--colunas)); aspect-ratio: 0.866; left: calc((var(--x) + .5 + var(--impar) * .5) * 100cqw / var(--colunas)); top: calc((var(--y) * .866 + .5774) * 100cqw / var(--colunas)); transform: translate(-50%, -50%); background: #3a3f66; opacity: .75; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
 .tu-enfeite::before { content: ""; position: absolute; inset: 1.5px; background: #151833; clip-path: inherit; }
 .tu-mini { position: absolute; inset: 14%; display: block; width: 72%; height: 72%; border-radius: 50%; object-fit: cover; pointer-events: none; -webkit-user-drag: none; user-select: none; }
 .tu-mini-numero { position: absolute; right: 18%; bottom: 8%; padding: 0 4px; border-radius: 6px; background: rgba(0, 0, 0, .8); font-size: .7rem; line-height: 1.2; color: #fff3d4; pointer-events: none; }

@@ -975,9 +975,10 @@
   }
 
   // Câmera do mapa: a grade é um quadro fixo e o mapa (ampliado) desliza dentro dele por arrasto, pinça, roda do mouse ou botões.
-  const camera = { zoom: 1.8, x: 0, y: 0, iniciada: false };
+  combateSolo.definirGrade(16, 12);
+  const camera = { zoom: 1, x: 0, y: 0, iniciada: false };
   const zoomMin = 1;
-  const zoomMax = 3.5;
+  const zoomMax = 5;
   function aplicarCamera() {
     const grade = $("combate-grade");
     const mundo = $("combate-mundo");
@@ -1000,8 +1001,8 @@
     const grade = $("combate-grade");
     grade.style.setProperty("--zoom", String(camera.zoom));
     const lado = $("combate-mundo").offsetWidth - 16;
-    camera.x = grade.clientWidth / 2 - (8 + ((x + 0.5 + (y % 2) * 0.5) / 10.5) * lado);
-    camera.y = grade.clientHeight / 2 - (8 + (y * 0.0825 + 0.055) * lado);
+    camera.x = grade.clientWidth / 2 - (8 + ((x + 0.5 + (y % 2) * 0.5) / (combateSolo.largura + 0.5)) * lado);
+    camera.y = grade.clientHeight / 2 - (8 + ((y * 0.866 + 0.5774) / (combateSolo.largura + 0.5)) * lado);
     aplicarCamera();
   }
   function iniciarCamera() {
@@ -1150,6 +1151,7 @@
     const acaoAtual = minhaVez && $("combate-acao").value !== "convencer" ? acaoEscolhida(c) : null;
     alcanceAmeaca = acaoAtual ? combateSolo.alcanceEfetivo(eu, acaoAtual) || 0 : 0;
     const mundo = $("combate-mundo");
+    $("combate-grade").style.setProperty("--colunas", String(combateSolo.largura + 0.5));
     const linhas = [];
     for (let y = 0; y < combateSolo.altura; y++) {
       const linha = document.createElement("div");

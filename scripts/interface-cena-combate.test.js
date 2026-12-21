@@ -59,7 +59,7 @@ test("prepara e inicia uma batalha na grade hexagonal com turnos automáticos", 
   assert.equal(document.getElementById("batalha").hidden, false);
   assert.equal(document.getElementById("preparacao").hidden, true);
   assert.equal(salva().versao, 3);
-  assert.equal(document.querySelectorAll("#combate-grade .combate-hex").length, 80);
+  assert.equal(document.querySelectorAll("#combate-grade .combate-hex").length, 192);
   assert.equal(document.querySelectorAll("#status-combatentes .status-combatente").length, 2);
   assert.match(document.getElementById("turno").textContent, /Turno de Luna/);
   assert.ok(salva().combate.combatentes.find((c) => c.lado === "jogador").vida <= 300);
