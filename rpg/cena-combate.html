@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Batalha Offline</title>
   <link rel="icon" type="image/svg+xml" href="../favicons/rpg/favicon.svg">
-  <link rel="stylesheet" href="../css/cena-combate.css?v=12">
+  <link rel="stylesheet" href="../css/cena-combate.css?v=13">
 </head>
 <body class="pagina-cena">
   <main class="cena-conteudo">
@@ -13,6 +13,8 @@
       <a class="cena-voltar" href="menu-ficha.html">← Voltar ao menu</a>
       <h1>Batalha Offline</h1>
       <button id="tela-cheia" class="alternador-ia" type="button" aria-pressed="false" hidden>Tela cheia</button>
+      <button id="alternar-equipe" class="alternador-ia" type="button" aria-pressed="false" aria-controls="painel-equipe" hidden>Equipe</button>
+      <button id="alternar-registro" class="alternador-ia" type="button" aria-pressed="false" aria-controls="registro-batalha" hidden>Registro</button>
       <button id="combate-ia" class="alternador-ia" type="button" aria-pressed="false" hidden>IA Ativa</button>
     </header>
     <p id="status-cena" role="status" aria-live="polite"></p>
@@ -31,6 +33,7 @@
               <button id="camera-centro" type="button" aria-label="Centralizar no turno atual">◎</button>
             </div>
           </div>
+          <div id="feed-combate" class="feed-combate" aria-hidden="true"></div>
         </div>
         <aside class="cena-painel comandos" aria-label="Comandos da batalha">
           <div id="combate-resumo" class="resumo-ativo"></div>
@@ -54,15 +57,15 @@
             <button id="encerrar" class="perigo" type="button">Encerrar batalha</button>
           </div>
         </aside>
-        <div class="painel-status" aria-label="Vida dos participantes">
+        <div id="painel-equipe" class="painel-status" hidden aria-label="Vida dos participantes">
           <span class="cena-etiqueta">Condição da equipe</span>
           <div id="status-combatentes"></div>
         </div>
       </div>
-      <details class="cena-painel registro-batalha" open>
-        <summary>Registro da batalha</summary>
+      <section id="registro-batalha" class="cena-painel registro-batalha" hidden>
+        <h2>Registro da batalha</h2>
         <ol id="historico"></ol>
-      </details>
+      </section>
     </section>
     <section id="preparacao" class="cena-painel">
       <h2 id="titulo-preparacao">Preparar batalha</h2>
@@ -113,6 +116,6 @@
   <script src="../scripts/interface-mapa-solo.js?v=4" defer></script>
   <script src="../scripts/itens-combate.js?v=4" defer></script>
   <script src="../scripts/persistentes-combate.js?v=1" defer></script>
-  <script src="../scripts/interface-cena-combate.js?v=15" defer></script>
+  <script src="../scripts/interface-cena-combate.js?v=16" defer></script>
 </body>
 </html>

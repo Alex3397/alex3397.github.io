@@ -1102,6 +1102,7 @@
     $("turno").textContent = `Turno de ${eu.nome}`;
     $("combate-vez").textContent = `Vez de ${eu.nome}`;
     $("combate-ia").hidden = false;
+    $("alternar-equipe").hidden = $("alternar-registro").hidden = false;
     $("combate-ia").textContent = iaLigada() ? "IA Ativa" : "Controlar Todos";
     $("combate-ia").setAttribute("aria-pressed", String(!iaLigada()));
     $("combate-ia").disabled = Boolean(c.reacaoPendente) || Boolean(combateSolo.resultado(c)) || ocupado;
@@ -1173,6 +1174,28 @@
       li.textContent = texto;
       return li;
     }));
+    animarEventos(c);
+  }
+
+  // Animação de combate: cada linha nova do registro surge como um aviso flutuante sobre o mapa e some sozinha.
+  let historicoVisto = null;
+  function animarEventos(c) {
+    const feed = $("feed-combate");
+    const anterior = historicoVisto;
+    historicoVisto = { id: c.historico[0], ultimo: c.historico[c.historico.length - 1] };
+    if (!anterior || anterior.id !== historicoVisto.id) return;
+    const pos = c.historico.lastIndexOf(anterior.ultimo);
+    const novas = pos >= 0 ? c.historico.slice(pos + 1) : [];
+    for (const texto of novas.slice(-4)) {
+      const tipo = tipoEvento(texto);
+      const aviso = document.createElement("div");
+      aviso.className = `feed-evento feed-${tipo}`;
+      aviso.textContent = texto;
+      feed.append(aviso);
+      if (tipo === "dano") { const g = $("combate-grade"); g.classList.remove("impacto"); void g.offsetWidth; g.classList.add("impacto"); }
+      setTimeout(() => aviso.remove(), 3600);
+    }
+    while (feed.children.length > 5) feed.firstElementChild.remove();
   }
   async function salvar(proxima) {
     if (ocupado) return;
@@ -1264,6 +1287,13 @@
   });
   iniciarCamera();
   iniciarTelaCheia();
+  for (const [botao, painel] of [["alternar-equipe", "painel-equipe"], ["alternar-registro", "registro-batalha"]]) {
+    $(botao).addEventListener("click", () => {
+      const aberto = $(painel).hidden;
+      $(painel).hidden = !aberto;
+      $(botao).setAttribute("aria-pressed", String(aberto));
+    });
+  }
   $("combate-ajuda").addEventListener("click", () => {
     const aberta = $("combate-ajuda-texto").hidden;
     $("combate-ajuda-texto").hidden = !aberta;
