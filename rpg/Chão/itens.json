@@ -10727,6 +10727,22 @@
           "retrato": "imagens/personagens/brock-96fd2847e83fbe3651edef82c90573384ee29703fc1d4fe5c8e8f5390f7f1d33.png"
         }
       ]
+    },
+    {
+      "id": "b3162cf3-ffa9-412c-9673-bc82f547ac6d",
+      "item": {
+        "nome": "Calmante / Sedativo Leve",
+        "descricao": "Recupera pontos de Determinação ou Sanidade ou reduz efeitos de pânico.",
+        "categoria": "cura",
+        "empilhavel": true,
+        "peso": 0.1,
+        "largura": 1,
+        "altura": 1,
+        "imagem": "imagens/itens/catalogo/recurso-f5ea56f8d1283ff4218d4369fd3c407c197f51073b23ca0c782f3effaaab9066.jpg"
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
     }
   ]
 }
