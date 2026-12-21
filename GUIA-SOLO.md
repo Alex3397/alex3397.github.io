@@ -96,7 +96,7 @@ Estas ideias seguem a Lore; adapte livremente.
 
 As tabelas ficam em `rpg/solo/tabelas/` (JSON; o campo `dado` indica o dado a rolar): `eventos`, `locais`, `reviravoltas` e `ganchos` (todas d20) e `npcs` (d20 por coluna: papel, atitude e segredo). Também há `clima`, `tesouros`, `perigos`, `rumores`, `sonhos`, `comportamento-criaturas` (para combate sem mestre), `nhps` (natureza, desejo e servos), `nomes` e `assimilacao-gatilhos` (gatilho e manifestação). Todas são d20. Use **eventos** quando uma cena for alterada ou interrompida, e **reviravoltas** quando o oráculo responder “mas…”.
 
-Tabelas de ambientação da Lore, todas d12 (uma coluna por rolagem): `salas` (colunas por tema: estação, ruína da antiga Terra, selva, sonho), `armadilhas`, `enigmas`, `chefes`, `inimigos`, `ruinas`, `mundo-sonhos`, `localidades`, `facoes`, `missoes`, `viagem`, `campanha` e `criaturas-extras`. No site, a página do modo solo tem **Geradores** que combinam essas tabelas: calabouço (com mapa sem texto), ruínas, mundo dos sonhos, localidade, NHP, criatura, NPC, missão, viagem, encontro, loot, reviravolta e campanha. A mesma semente repete o resultado e é possível travar partes ao gerar de novo.
+Tabelas de ambientação da Lore, todas d12 (uma coluna por rolagem): `salas` (colunas por tema: estação, ruína da antiga Terra, selva, sonho), `armadilhas`, `enigmas`, `chefes`, `inimigos`, `ruinas`, `mundo-sonhos`, `localidades`, `facoes`, `faccoes-detalhes`, `missoes`, `viagem`, `campanha` e `criaturas-extras`. No site, a página do modo solo tem **Geradores** que combinam essas tabelas: calabouço (com mapa sem texto), ruínas, mundo dos sonhos, localidade, facção, NHP, criatura, NPC, missão, viagem, encontro, loot, reviravolta e campanha. A mesma semente repete o resultado e é possível travar partes ao gerar de novo.
 
 ## 10. Descanso e downtime
 
@@ -106,7 +106,7 @@ Sanidade é a Determinação (PD). O descanso recupera **PV e PD** (mínimo 1 de
 | --- | --- | --- | --- | --- |
 | Curto | respiro sem perigo imediato | 10 % do máximo | 1 h | teste de caos |
 | Longo | noite em lugar defensável | 50 % do máximo | 8 h | teste de caos; encerra habilidades mantidas |
-| Completo (downtime) | lugar seguro, com cuidados | 100 % do máximo | 3 dias | sem teste de caos; encerra habilidades mantidas |
+| Completo (downtime) | lugar seguro, com cuidados | 100 % do máximo | 1 dia | sem teste de caos; encerra habilidades mantidas |
 
 - **Teste de caos:** role 1d10 contra o Fator de Caos. Resultado par e dentro do Fator: descanso **interrompido** (recupera só metade; narre um evento da tabela de eventos). Ímpar: o local mudou, ajuste a cena.
 - Com 0 PD, qualquer descanso devolve PD e, portanto, o controle.
@@ -168,3 +168,37 @@ Outras regras: o bônus de dano soma ao dano base (e dobra no crítico); o de te
 | Regenerativa | regenera PV a cada turno (condição regenerando). |
 
 A grafia antiga "Resistência a frio" vale como "Resistente a frio". Só peças equipadas contam; bônus de redução entram na Defesa.
+
+## Downtime jogável e testes
+
+- **Downtime:** no painel de descanso, escolha de 1 a 30 dias e jogue um dia por clique. Cada dia é um descanso completo (1 dia) seguido de um teste de caos: pode trazer uma oportunidade ou um ataque ao personagem ou ao local, que abre um combate.
+- **Fim de sessão:** registra o resumo e sobe 1 nível se a sessão teve 5 cenas ou mais.
+- **Rolagens:** todo teste combina um atributo e uma perícia do personagem; não há dados avulsos.
+
+## Downtime (catálogo, NPCs e missões)
+
+Painel "Downtime" em `solo.html`, por personagem, com estoque de recursos separado do inventário (sem dinheiro).
+
+- `rpg/downtime/categorias.json`: categorias, complexidades (tempo, dificuldade, etapas), unidades, recursos, interações com NPCs.
+- `rpg/downtime/acoes.json`: catálogo de ações; novas ações e categorias entram só editando o JSON.
+- `rpg/downtime/eventos.json`: complicações, ganchos e modelos de missão.
+- `rpg/downtime/estado/<id>.json`: estado do personagem (também salvo no navegador; aba Dados exporta, importa e salva no repositório).
+
+Ações livres podem ser criadas na hora e salvas no catálogo. Projetos longos têm etapas, pausa e retomada; NPCs podem executar tarefas em paralelo ou ajudar. Toda rolagem usa atributo + perícia da ficha. Quando a tela única de jogo for criada, o painel será movido de lugar.
+
+Integração com o mundo: cada dia que fecha no downtime faz um teste de caos (oportunidade vira missão no quadro; ataque ao personagem ou ao local abre combate) e avança o relógio do mundo. Na aba NPCs dá para recrutar pessoas do mundo vivo (se morrerem lá, ficam ausentes). As ações "Colher rumores", "Dormir e sonhar" e "Apoiar/Sabotar facção" usam o mundo (a facção é a escolhida no painel do mundo). "Estudar e preparar um ritual" exige que o MONISTA-1 já tenha se criado (`exige.ritual` no JSON). Para salvar em outro ramo do GitHub, defina `downtime-ramo` no localStorage.
+
+## Personagem, fichas e calabouço (atualização)
+
+- **Criar personagem**: o botão do painel Personagem abre o assistente de criação; ao voltar, a ficha nova já é o personagem do solo.
+- **Sincronizar com o GitHub**: os botões do painel Personagem usam o mesmo caminho da ficha (token, diálogo de conflito, backups). Fichas do repositório viram cópia local ao gravar.
+- **Mapa do calabouço**: as salas visitadas ficam marcadas e o botão "Exportar mapa (PNG)" salva a imagem do que você já explorou.
+- **Geradores no papel**: `rpg/solo/GERADORES-PAPEL.md` traz a receita de cada gerador e todas as tabelas numeradas, para rolar com dados de verdade (gerado por `node scripts/gerar-papel-geradores.js`).
+
+## Morte, marcos e sessão completa
+
+- **Marco:** registre-o com **Registrar marco** (usa a nota); concluir um calabouço ou vencer um chefe registra um sozinho. Com 5 cenas ou 2 marcos, **Fim de sessão** sobe 1 nível.
+- **Fim de sessão** também faz o descanso entre sessões (1 a 30 dias, cada dia é um descanso completo) e passa o tempo no mundo.
+- **Registrar morte:** zera a vida, sobe o Caos e entra no histórico do mundo; NPCs próximos reagem e os sonhos passam a mostrar a lápide.
+- **Calendário** do downtime: aba com prazos de missões, tarefas e manutenção de ração.
+- **Exportar/Importar sessão completa:** um só arquivo com diário, mundo e downtime. Aventuras de exemplo em `rpg/solo/aventuras/`.

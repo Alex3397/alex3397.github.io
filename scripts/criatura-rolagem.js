@@ -210,12 +210,12 @@ const criaturaRolagem = (() => {
       const nivelRolagem = Number(nivelCampo.value);
 
       const basesDados = dados.map((dado) => progressaoFicha.quantidadeDados(dado.lados));
-      const quantidadesDados = window.ajusteDados.quantidades(dados.map((dado, grupo) => ({ lados: dado.lados, base: basesDados[grupo] })));
+      const sorteados = rolagemPura.rolarGrupos(dados.map((dado, grupo) => ({ lados: dado.lados, base: basesDados[grupo] })), window.ajusteDados.valor());
       dados.forEach((dado, grupo) => {
         const quantidadeBase = basesDados[grupo];
-        const quantidade = quantidadesDados[grupo];
-        for (let indice = 1; indice <= quantidade; indice += 1) {
-          const valor = Math.floor(crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32 * dado.lados) + 1;
+        const { quantidade, valores } = sorteados[grupo];
+        valores.forEach((valor, posicao) => {
+          const indice = posicao + 1;
           const item = document.createElement("li");
           const canvas = document.createElement("canvas");
           canvas.width = 120;
@@ -223,14 +223,12 @@ const criaturaRolagem = (() => {
           canvas.setAttribute("aria-hidden", "true");
           const texto = document.createElement("span");
           const descricao = dado.lados === 2 ? "moeda" : `${quantidade}d${dado.lados}, dado ${indice}/${quantidade}`;
-          const rotuloAjuste = quantidade > quantidadeBase && indice > quantidadeBase ? ", dado extra de vantagem"
-            : quantidade < quantidadeBase && indice === 1 ? `, desvantagem: ${quantidadeBase - quantidade} dado(s) a menos` : "";
-          texto.textContent = `${dado.nome} (${descricao}${rotuloAjuste}): ${valor}`;
+          texto.textContent = `${dado.nome} (${descricao}${rolagemPura.rotuloAjuste(indice, quantidadeBase, quantidade)}): ${valor}`;
           item.append(canvas, texto);
           if (furtividade && dado.nome === "Furtividade") tornarGuardavel(furtividade, item, dado.lados, valor);
           lista.append(item);
           cenas.push({ canvas, lados: dado.lados, valor, grupo });
-        }
+        });
       });
 
       const grupos = dados.map((dado, indice) => cenas.filter((cena) => cena.grupo === indice));
@@ -259,11 +257,9 @@ const criaturaRolagem = (() => {
         }));
         const total = criarTotal("Resultado do teste", "total-teste");
         const maiorPasso = Math.max(...dados.map((dado) => dado.lados));
-        const bonusTotal = parcelasBonus.reduce((soma, parcela) => soma + parcela.valor, 0);
-        resultadoTeste = calculo.total + bonusTotal * (critico ? 2 : 1) + bonusFurtivo;
-        const parcelas = [`${calculo.soma} (dados)`, `${calculo.bonus} (passo d${maiorPasso})`,
-          ...parcelasBonus.map((parcela) => `${parcela.valor} (${parcela.nome})`)];
-        total.operacao.textContent = `${critico ? `(${parcelas.join(" + ")}) × 2 (crítico)` : parcelas.join(" + ")}${textoFurtivo} =`;
+        const r = rolagemPura.totalTeste({ calculo, maiorPasso, parcelas: parcelasBonus, critico, bonusFurtivo, textoFurtivo });
+        resultadoTeste = r.total;
+        total.operacao.textContent = r.texto;
         total.valor.textContent = resultadoTeste;
         totais.append(total.caixa);
       }

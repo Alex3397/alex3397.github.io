@@ -1,0 +1,29 @@
+{
+  "nome": "Fôlego de Ringue",
+  "descricao": "Passiva: o treino de lutador deixa marcas duradouras no corpo e na mente.",
+  "isDano": false,
+  "isCura": false,
+  "quantidadeDadosDano": 0,
+  "quantidadeDadosCura": 0,
+  "tipoDados": "",
+  "tipoDadosCura": "",
+  "bonusArmadura": 0,
+  "bonusDano": 0,
+  "bonusCura": 0,
+  "efeito": "Bônus permanente enquanto a habilidade estiver ativa.",
+  "duracao": "Permanente",
+  "resistencia": {
+    "teste": "",
+    "dificuldade": 0
+  },
+  "bonusPericia": {
+    "nome": "Luta",
+    "bonus": 0
+  },
+  "bonusAtributo": {
+    "nome": "Físico",
+    "bonus": 1
+  },
+  "persistente": true,
+  "custo": 0
+}

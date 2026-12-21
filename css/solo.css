@@ -74,3 +74,30 @@
 .pagina-solo .combate-hex.mapa-ritual { font-size: 1.5em; color: #fff; text-shadow: 0 0 3px #000, 0 0 6px #000; }
 
 .solo-retrato { border-radius: 8px; border: 1px solid #888; margin: 0.5rem 0; }
+
+.calabouco-grade { display: grid; gap: 6px; padding: 8px; background: #0b0d1a; border-radius: 8px; overflow-x: auto; }
+.calabouco-sala { min-height: 2.6rem; border-radius: 6px; border: 1px solid #556; background: #1d2140; color: inherit; }
+.calabouco-sala.resolvida { background: #1f3d2c; }
+.calabouco-sala.atual { outline: 2px solid #f5c542; }
+.calabouco-sala.nevoa { opacity: .55; border-style: dashed; }
+
+.dt-abas { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.dt-aba.ativa { background: #e6cc8b; color: #1a1a1a; }
+.dt-lista { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 8px; }
+.dt-lista li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 8px; border: 1px solid #4a4a5a; border-radius: 8px; }
+.dt-lista progress { width: 100%; }
+.dt-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; align-items: center; }
+.dt-form .principal { grid-column: 1 / -1; }
+@media (max-width: 600px) { .dt-aba, .dt-lista button { min-height: 44px; } }
+.dt-lista li.dt-urgente { border-color: #d9a441; }
+
+.cartao-personagem { display: flex; gap: .75rem; align-items: center; padding: .6rem; margin: .5rem 0; border: 1px solid rgba(255, 243, 212, .35); border-radius: 8px; background: rgba(0, 0, 0, .35) center / cover; }
+.cartao-personagem[hidden] { display: none; }
+.cartao-personagem img { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; flex: none; }
+.cartao-personagem div { display: grid; gap: .25rem; min-width: 0; flex: 1; }
+.cartao-barra { height: 8px; border-radius: 4px; background: rgba(255, 255, 255, .15); overflow: hidden; }
+.cartao-barra span { display: block; height: 100%; background: #6bbf6b; }
+.cartao-barra:nth-of-type(2) span { background: #6b9fe0; }
+.cartao-ferido span { filter: saturate(.7) brightness(.9); }
+.cartao-critico span, .cartao-zerado span { background: #d9534f; }
+@media (prefers-reduced-motion: no-preference) { .cartao-barra span { transition: width .3s; } }

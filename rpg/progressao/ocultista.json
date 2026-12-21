@@ -1,0 +1,163 @@
+{
+  "classe": "ocultista",
+  "habilidades": [
+    {
+      "nome": "Selo dos Mortos",
+      "marcos": {
+        "10": {
+          "bonusDano": 2,
+          "dificuldade": 3
+        },
+        "20": {
+          "quantidadeDadosDano": 1,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        },
+        "30": {
+          "bonusDano": 2,
+          "passosTipoDados": 1,
+          "dificuldade": 3
+        },
+        "40": {
+          "bonusDano": 2,
+          "quantidadeDadosDano": 1,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        },
+        "50": {
+          "bonusDano": 2,
+          "quantidadeDadosDano": 1,
+          "passosTipoDados": 1,
+          "dificuldade": 2
+        },
+        "60": {
+          "bonusDano": 2,
+          "quantidadeDadosDano": 1,
+          "passosTipoDados": 1,
+          "dificuldade": 2,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        },
+        "70": {
+          "bonusDano": 2,
+          "quantidadeDadosDano": 1,
+          "dificuldade": 2
+        },
+        "80": {
+          "bonusDano": 2,
+          "quantidadeDadosDano": 1,
+          "passosTipoDados": 1,
+          "dificuldade": 2,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        },
+        "90": {
+          "bonusDano": 2,
+          "quantidadeDadosDano": 1,
+          "dificuldade": 2
+        },
+        "100": {
+          "bonusDano": 2,
+          "quantidadeDadosDano": 1,
+          "passosTipoDados": 1,
+          "dificuldade": 2,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        }
+      }
+    },
+    {
+      "nome": "Olhos Atrás do Véu",
+      "marcos": {
+        "10": {
+          "bonusAtributo": 1
+        },
+        "20": {
+          "bonusAtributo": 1,
+          "bonusPericia": 1
+        },
+        "40": {
+          "bonusAtributo": 1,
+          "bonusPericia": 1
+        },
+        "60": {
+          "bonusAtributo": 1,
+          "bonusPericia": 1
+        },
+        "80": {
+          "bonusAtributo": 1,
+          "bonusPericia": 1
+        },
+        "100": {
+          "bonusAtributo": 1,
+          "bonusPericia": 1
+        }
+      }
+    },
+    {
+      "nome": "Selo do Nome Esquecido",
+      "marcos": {
+        "10": {
+          "bonusDano": 2,
+          "dificuldade": 3
+        },
+        "20": {
+          "quantidadeDadosDano": 1,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        },
+        "30": {
+          "bonusDano": 2,
+          "passosTipoDados": 1,
+          "dificuldade": 3
+        },
+        "40": {
+          "bonusDano": 2,
+          "quantidadeDadosDano": 1,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        },
+        "50": {
+          "bonusDano": 4,
+          "quantidadeDadosDano": 1,
+          "passosTipoDados": 1,
+          "dificuldade": 2
+        },
+        "60": {
+          "bonusDano": 2,
+          "quantidadeDadosDano": 1,
+          "passosTipoDados": 1,
+          "dificuldade": 2,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        },
+        "70": {
+          "bonusDano": 2,
+          "quantidadeDadosDano": 1,
+          "dificuldade": 2
+        },
+        "80": {
+          "bonusDano": 2,
+          "quantidadeDadosDano": 1,
+          "passosTipoDados": 1,
+          "dificuldade": 2,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        },
+        "90": {
+          "bonusDano": 2,
+          "quantidadeDadosDano": 1,
+          "dificuldade": 2
+        },
+        "100": {
+          "bonusDano": 4,
+          "quantidadeDadosDano": 1,
+          "passosTipoDados": 1,
+          "dificuldade": 2,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        }
+      }
+    }
+  ]
+}

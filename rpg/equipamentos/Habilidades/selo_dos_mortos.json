@@ -1,0 +1,29 @@
+{
+  "nome": "Selo dos Mortos",
+  "descricao": "Selo dos Mortos: técnica de ocultista que transforma treino em impacto.",
+  "isDano": true,
+  "isCura": false,
+  "quantidadeDadosDano": 1,
+  "quantidadeDadosCura": 0,
+  "tipoDados": "d8",
+  "tipoDadosCura": "",
+  "bonusArmadura": 0,
+  "bonusDano": 2,
+  "bonusCura": 0,
+  "efeito": "Causa dano; o alvo resiste ou sofre o efeito completo.",
+  "duracao": "Instantâneo",
+  "resistencia": {
+    "teste": "Disciplina",
+    "dificuldade": 12
+  },
+  "bonusPericia": {
+    "nome": "Bruxaria",
+    "bonus": 1
+  },
+  "bonusAtributo": {
+    "nome": "Mente",
+    "bonus": 1
+  },
+  "persistente": false,
+  "custo": 3
+}

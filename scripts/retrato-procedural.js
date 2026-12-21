@@ -15,6 +15,9 @@ const retratoProcedural = (() => {
   const roupas = ["#3b4a5a", "#5a3b3b", "#3b5a46", "#594a2c", "#4a3b5a", "#2c2c34", "#6b5b3a"];
   const fundos = [["#1a2330", "#3b4a63"], ["#2a1d1d", "#5a3a2f"], ["#14261f", "#2f5a48"], ["#241a33", "#4a3a6b"], ["#1f1f1f", "#4a4a4a"]];
 
+  const especies = ["humano", "humano", "humano", "orelhudo", "escamoso", "luminoso"];
+  const acessoriosLista = ["nenhum", "nenhum", "oculos", "chapeu", "brincos", "tapa-olho", "cicatriz", "barba", "faixa"];
+
   const escolher = (rng, lista) => lista[Math.floor(rng() * lista.length)];
   const cor = (valor) => (/^#[0-9a-f]{6}$/i.test(valor) ? valor : "#888888");
 
@@ -34,9 +37,39 @@ const retratoProcedural = (() => {
     const brilho = /olho|luz|brilh|fogo|chama/.test(marca);
     const chifres = /chifre|garra|osso|espinho/.test(marca);
     const folhas = /folha|planta|raiz|galho|musgo|flor|cogumelo|fungo/.test(marca);
+    // Variações extras vêm de um segundo gerador, para os retratos antigos continuarem iguais.
+    const extra = criarRng((Number(semente) ^ 0x9e3779b9) >>> 0);
+    const especie = especies.includes(opcoes.especie) ? opcoes.especie : escolher(extra, especies);
+    const acessorio = acessoriosLista.includes(opcoes.acessorio) ? opcoes.acessorio : escolher(extra, acessoriosLista);
+    const estiloRoupa = Math.floor(extra() * 4);
+    const corAcessorio = cor(escolher(extra, ["#2c2c34", "#8a2a2a", "#d8c070", "#3a5a8a", "#5a8a4a"]));
     const formas = [];
+    if (opcoes.nhp) formas.push(`<circle cx="128" cy="112" r="${altura + 34}" fill="none" stroke="#e8d27a" stroke-width="3" opacity="0.8"/><circle cx="128" cy="112" r="${altura + 48}" fill="none" stroke="#e8d27a" stroke-width="1.5" opacity="0.45"/>`);
     if (chifres) formas.push(`<path d="M${128 - rosto + 6} 92 Q${128 - rosto - 14} 40 ${128 - rosto + 12} 28 Q${128 - rosto + 8} 62 ${128 - rosto + 22} 82Z" fill="#d8d0b8"/><path d="M${128 + rosto - 6} 92 Q${128 + rosto + 14} 40 ${128 + rosto - 12} 28 Q${128 + rosto - 8} 62 ${128 + rosto - 22} 82Z" fill="#d8d0b8"/>`);
     if (folhas) formas.push(`<g fill="#4f9a4a"><ellipse cx="${128 - rosto + 4}" cy="104" rx="14" ry="6" transform="rotate(-30 ${128 - rosto + 4} 104)"/><ellipse cx="${128 + rosto - 4}" cy="100" rx="14" ry="6" transform="rotate(30 ${128 + rosto - 4} 100)"/></g>`);
+    const orelhas = especie === "orelhudo"
+      ? `<path d="M${128 - rosto + 8} 110 L${128 - rosto - 22} 84 L${128 - rosto + 6} 126Z" fill="${pele}"/><path d="M${128 + rosto - 8} 110 L${128 + rosto + 22} 84 L${128 + rosto - 6} 126Z" fill="${pele}"/>`
+      : `<ellipse cx="${128 - rosto + 6}" cy="120" rx="6" ry="10" fill="${pele}"/><ellipse cx="${128 + rosto - 6}" cy="120" rx="6" ry="10" fill="${pele}"/>`;
+    const escamas = especie === "escamoso"
+      ? `<g fill="#00000022">${Array.from({ length: 14 }, (_, i) => `<circle cx="${128 - 40 + (i % 5) * 20}" cy="${96 + Math.floor(i / 5) * 18}" r="5"/>`).join("")}</g>` : "";
+    const luminoso = especie === "luminoso"
+      ? `<g stroke="#8af0ff" stroke-width="2" fill="none" opacity="0.85"><path d="M${128 - 30} 96 Q128 80 ${128 + 30} 96"/><path d="M128 100 L128 140"/></g>` : "";
+    const roupaDetalhe = [
+      `<path d="M100 178 L128 214 L156 178Z" fill="#00000033"/>`,
+      `<rect x="124" y="178" width="8" height="78" fill="#00000033"/>`,
+      `<path d="M88 184 Q128 224 168 184 L172 200 Q128 244 84 200Z" fill="#ffffff22"/>`,
+      `<circle cx="100" cy="214" r="4" fill="#d8c070"/><circle cx="156" cy="214" r="4" fill="#d8c070"/>`
+    ][estiloRoupa];
+    const acessorioSvg = {
+      nenhum: "",
+      oculos: `<g fill="none" stroke="${corAcessorio}" stroke-width="3"><circle cx="${128 - olhos}" cy="118" r="11"/><circle cx="${128 + olhos}" cy="118" r="11"/><path d="M${128 - olhos + 11} 118 L${128 + olhos - 11} 118"/></g>`,
+      chapeu: `<path d="M${128 - rosto - 14} 84 L${128 + rosto + 14} 84 L${128 + rosto - 6} 70 Q128 ${34 - altura / 6} ${128 - rosto + 6} 70Z" fill="${corAcessorio}"/>`,
+      brincos: `<circle cx="${128 - rosto + 4}" cy="136" r="4" fill="${corAcessorio}"/><circle cx="${128 + rosto - 4}" cy="136" r="4" fill="${corAcessorio}"/>`,
+      "tapa-olho": `<ellipse cx="${128 + olhos}" cy="118" rx="10" ry="8" fill="${corAcessorio}"/><path d="M${128 - rosto + 8} 96 L${128 + olhos} 112" stroke="${corAcessorio}" stroke-width="3"/>`,
+      cicatriz: `<path d="M${128 + olhos - 6} 98 L${128 + olhos + 10} 138" stroke="#8a2a2a" stroke-width="3" opacity="0.75"/>`,
+      barba: `<path d="M${128 - 30} 142 Q128 ${196 - altura / 4} ${128 + 30} 142 Q128 150 ${128 - 30} 142Z" fill="${cabelo}"/>`,
+      faixa: `<rect x="${128 - rosto + 4}" y="88" width="${(rosto - 4) * 2}" height="8" rx="3" fill="${corAcessorio}"/>`
+    }[acessorio];
     const cabeloTras = penteado === 4 ? "" : `<ellipse cx="128" cy="${112 - 4}" rx="${rosto + 6}" ry="${altura + 4}" fill="${cabelo}"/>`;
     const cabeloFrente = [
       `<path d="M${128 - rosto} 108 Q128 ${108 - altura - 14} ${128 + rosto} 108 Q128 ${94 - altura / 4} ${128 - rosto} 108Z" fill="${cabelo}"/>`,
@@ -51,12 +84,13 @@ const retratoProcedural = (() => {
       + `<rect width="256" height="256" fill="url(#f)"/>`
       + `<path d="M28 256 Q34 190 100 178 L156 178 Q222 190 228 256Z" fill="${roupa}"/>`
       + `<rect x="${128 - 14}" y="150" width="28" height="36" fill="${pele}"/>`
-      + formas.join("") + cabeloTras
-      + `<ellipse cx="128" cy="116" rx="${rosto - 6}" ry="${altura - 6}" fill="${pele}"/>`
+      + roupaDetalhe + formas.join("") + cabeloTras + orelhas
+      + `<ellipse cx="128" cy="116" rx="${rosto - 6}" ry="${altura - 6}" fill="${pele}"/>` + escamas + luminoso
       + cabeloFrente
       + olho(128 - olhos) + olho(128 + olhos)
       + `<path d="M${128 - 12} 146 Q128 ${152 + Math.floor(rng() * 6)} ${128 + 12} 146" stroke="#5a2a2a" stroke-width="3" fill="none" stroke-linecap="round"/>`
       + `<path d="M${128 - 3} 126 L${128 - 6} 138 L${128 + 2} 138" stroke="#00000055" stroke-width="2" fill="none"/>`
+      + acessorioSvg
       + `</svg>`;
   }
 

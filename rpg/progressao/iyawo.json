@@ -1,0 +1,134 @@
+{
+  "classe": "iyawo",
+  "habilidades": [
+    {
+      "nome": "Banho de Quartinha",
+      "marcos": {
+        "10": {
+          "bonusCura": 2
+        },
+        "20": {
+          "quantidadeDadosCura": 1,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        },
+        "30": {
+          "bonusCura": 2,
+          "passosTipoDadosCura": 1
+        },
+        "40": {
+          "bonusCura": 2,
+          "quantidadeDadosCura": 1,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        },
+        "50": {
+          "bonusCura": 4,
+          "quantidadeDadosCura": 1,
+          "passosTipoDadosCura": 1
+        },
+        "60": {
+          "bonusCura": 2,
+          "quantidadeDadosCura": 1,
+          "passosTipoDadosCura": 1,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        },
+        "70": {
+          "bonusCura": 2,
+          "quantidadeDadosCura": 1
+        },
+        "80": {
+          "bonusCura": 2,
+          "quantidadeDadosCura": 1,
+          "passosTipoDadosCura": 1,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        },
+        "90": {
+          "bonusCura": 2,
+          "quantidadeDadosCura": 1
+        },
+        "100": {
+          "bonusCura": 4,
+          "quantidadeDadosCura": 1,
+          "passosTipoDadosCura": 1,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        }
+      }
+    },
+    {
+      "nome": "Paciência da Iniciada",
+      "marcos": {
+        "10": {
+          "bonusAtributo": 1
+        },
+        "20": {
+          "bonusAtributo": 1,
+          "bonusPericia": 1
+        },
+        "40": {
+          "bonusAtributo": 1,
+          "bonusPericia": 1
+        },
+        "60": {
+          "bonusAtributo": 1,
+          "bonusPericia": 1
+        },
+        "80": {
+          "bonusAtributo": 1,
+          "bonusPericia": 1
+        },
+        "100": {
+          "bonusAtributo": 1,
+          "bonusPericia": 1
+        }
+      }
+    },
+    {
+      "nome": "Proteção de Ervas",
+      "marcos": {
+        "10": {
+          "bonusArmadura": 2
+        },
+        "20": {
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        },
+        "30": {
+          "bonusArmadura": 2
+        },
+        "40": {
+          "bonusArmadura": 2,
+          "bonusPericia": 2,
+          "bonusAtributo": 1
+        },
+        "50": {
+          "bonusArmadura": 2
+        },
+        "60": {
+          "bonusArmadura": 2,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        },
+        "70": {
+          "bonusArmadura": 2
+        },
+        "80": {
+          "bonusArmadura": 2,
+          "bonusPericia": 2,
+          "bonusAtributo": 1
+        },
+        "90": {
+          "bonusArmadura": 2
+        },
+        "100": {
+          "bonusArmadura": 2,
+          "bonusPericia": 1,
+          "bonusAtributo": 1
+        }
+      }
+    }
+  ]
+}

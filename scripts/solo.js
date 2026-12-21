@@ -116,6 +116,22 @@ const solo = (() => {
       && Array.isArray(m.marcas) && m.marcas.length <= mapa.maxMarcas && m.marcas.every(marca);
   }
 
+  const par = (p) => Array.isArray(p) && p.length === 2 && p.every((n) => Number.isSafeInteger(n) && n >= 1 && n <= 20);
+  const salaValida = (s) => s && typeof s === "object" && Number.isSafeInteger(s.n) && s.n >= 1 && s.n <= 20
+    && Number.isSafeInteger(s.x) && Number.isSafeInteger(s.y) && Array.isArray(s.portas) && s.portas.every((n) => Number.isSafeInteger(n) && n >= 1 && n <= 20)
+    && typeof s.tipo === "string" && s.tipo.length <= 20 && typeof s.texto === "string" && s.texto.length <= 700
+    && typeof s.visitada === "boolean" && typeof s.resolvida === "boolean" && Array.isArray(s.chaves) && s.chaves.every(par);
+  // Calabouço aberto no mapa (ruínas exploradas): salas, portas trancadas, chaves já coletadas e a sala onde o personagem está.
+  function calaboucoValido(c) {
+    return Boolean(c) && typeof c === "object" && typeof c.nome === "string" && c.nome.length <= 120
+      && Array.isArray(c.salas) && c.salas.length >= 2 && c.salas.length <= 20 && c.salas.every(salaValida)
+      && c.salas.some((s) => s.n === c.atual) && Array.isArray(c.trancadas) && c.trancadas.every(par)
+      && Array.isArray(c.coletadas) && c.coletadas.every(par) && Array.isArray(c.itens) && c.itens.length <= 20
+      && c.itens.every((i) => i && typeof i === "object" && typeof i.tipo === "string" && i.item && typeof i.item === "object")
+      && typeof c.concluido === "boolean" && typeof c.localAnterior === "string" && c.localAnterior.length <= 120
+      && Number.isSafeInteger(c.semente) && Number.isSafeInteger(c.nivel) && c.nivel >= 1 && typeof c.tema === "string" && c.tema.length <= 120;
+  }
+
   const maxCriados = 300;
   function criadosValidos(lista) {
     return Array.isArray(lista) && lista.length <= maxCriados && lista.every((c) => c && typeof c === "object"
@@ -130,6 +146,7 @@ const solo = (() => {
       || (estado.ativos !== undefined && (!Array.isArray(estado.ativos) || estado.ativos.length > maxLista
         || estado.ativos.some((n) => typeof n !== "string")))
       || (estado.mapa !== undefined && !mapaValido(estado.mapa))
+      || (estado.calabouco !== undefined && !calaboucoValido(estado.calabouco))
       || (estado.duracoes !== undefined && (!estado.duracoes || typeof estado.duracoes !== "object" || Array.isArray(estado.duracoes)
         || Object.values(estado.duracoes).some((d) => typeof d !== "string" || d.length > 80)))
       || (estado.cenario !== undefined && (typeof estado.cenario !== "string" || estado.cenario.length > 180 || /[\\/\x00-\x1f\x7f]/.test(estado.cenario)))
@@ -139,6 +156,8 @@ const solo = (() => {
       || (estado.ajuste !== undefined && (!Number.isSafeInteger(estado.ajuste) || estado.ajuste < -10 || estado.ajuste > 20))
       || (estado.criados !== undefined && !criadosValidos(estado.criados))
       || (estado.horas !== undefined && (!Number.isSafeInteger(estado.horas) || estado.horas < 0))
+      || (estado.mortes !== undefined && (!Array.isArray(estado.mortes) || estado.mortes.length > 20
+        || estado.mortes.some((m) => !m || typeof m.nome !== "string" || typeof m.causa !== "string" || typeof m.local !== "string" || !Number.isSafeInteger(m.nivel) || !Number.isSafeInteger(m.cena))))
       || (estado.usados !== undefined && (!estado.usados || typeof estado.usados !== "object" || Array.isArray(estado.usados)
         || Object.values(estado.usados).some((n) => !Number.isSafeInteger(n) || n < 0)))
       || typeof estado.titulo !== "string" || typeof estado.objetivo !== "string"
@@ -398,7 +417,7 @@ const solo = (() => {
   const descansos = {
     curto: { nome: "Descanso curto", fracao: 0.1, horas: 1, caos: true, encerraAtivos: false },
     longo: { nome: "Descanso longo", fracao: 0.5, horas: 8, caos: true, encerraAtivos: true },
-    completo: { nome: "Descanso completo (downtime)", fracao: 1, horas: 72, caos: false, encerraAtivos: true }
+    completo: { nome: "Descanso completo (downtime)", fracao: 1, horas: 24, caos: false, encerraAtivos: true }
   };
 
   // Recupera PV e PD (mínimo 1 se faltar algo); descanso interrompido pelo caos recupera só metade e deixa um evento para narrar.
@@ -445,6 +464,48 @@ const solo = (() => {
     if (p) partes.push(`${p.nome}: PV ${p.vida}/${p.vidaMaxima}, PD ${p.determinacao}/${p.determinacaoMaxima}`);
     if (estado.fios.length) partes.push(`fios em aberto: ${estado.fios.join("; ")}`);
     return partes.join(" · ");
+  }
+
+  const cenasParaNivel = 5;
+  const marcosParaNivel = 2;
+
+  // Marco da campanha (calabouço concluído, chefe derrotado, objetivo cumprido): dois marcos numa sessão rendem um nível, mesmo com menos cenas.
+  function registrarMarco(estado, texto) {
+    return registrar(estado, "marco", texto);
+  }
+
+  // Encerra a sessão: registra o resumo e, se a sessão teve cenas suficientes, sobe um nível. O downtime é jogado à parte.
+  function encerrarSessao(estado, dados) {
+    validar(estado);
+    const anterior = [...estado.entradas].reverse().find((e) => e.tipo === "sessao");
+    const cenas = estado.cena - (anterior ? anterior.cena : 1);
+    const desdeAnterior = anterior ? estado.entradas.slice(estado.entradas.lastIndexOf(anterior) + 1) : estado.entradas;
+    const marcos = desdeAnterior.filter((e) => e.tipo === "marco").length;
+    let novo = registrar(estado, "sessao", resumoSessao(estado));
+    const subiu = Boolean(novo.personagem) && (cenas >= cenasParaNivel || marcos >= marcosParaNivel) && novo.personagem.nivel < nivelMaximo;
+    if (subiu) novo = subirNivel(novo, dados || {});
+    return { estado: novo, subiu, cenas, marcos };
+  }
+
+  const maxDiasEntreSessoes = 30;
+
+  // Descanso entre sessões: cada dia é um descanso completo (1 dia, sem teste de caos). Devolve também as horas para o relógio do mundo.
+  function descansoEntreSessoes(estado, dias = 1, rng = Math.random) {
+    const total = Math.trunc(Number(dias));
+    if (!Number.isInteger(total) || total < 1 || total > maxDiasEntreSessoes) throw new Error(`O descanso entre sessões vai de 1 a ${maxDiasEntreSessoes} dias.`);
+    let novo = estado;
+    for (let i = 0; i < total; i++) novo = descansar(novo, "completo", rng).estado;
+    return { estado: novo, horas: total * descansos.completo.horas, dias: total };
+  }
+
+  // A morte do personagem fica registrada, o Fator de Caos sobe e a ficha continua no repositório; o jogador escolhe outra ficha para seguir.
+  function registrarMorte(estado, causa = "") {
+    const p = exigirPersonagem(estado);
+    const motivo = String(causa).trim().slice(0, 160);
+    const morte = { nome: p.nome, nivel: p.nivel, cena: estado.cena, local: estado.local || "", causa: motivo };
+    const caos = Math.min(9, estado.caos + 1);
+    const novo = { ...comPersonagem(estado, { vida: 0 }), caos, mortes: [...(estado.mortes || []), morte].slice(-20) };
+    return registrar(novo, "morte", `${p.nome} (nível ${p.nivel}) morreu${estado.local ? ` em ${estado.local}` : ""}${motivo ? `: ${motivo}` : ""}. O Fator de Caos sobe para ${caos} e o mundo vai lembrar. Escolha outra ficha para continuar.`);
   }
 
   // O chão pertence ao local: cada item do chão fica marcado com o local onde foi visto pela primeira vez e só aparece nele.
@@ -539,7 +600,7 @@ const solo = (() => {
     return `${base} contra DT ${dificuldade}: ${t.total >= dificuldade ? "sucesso" : "falha"}`;
   }
 
-  const rotulos = { oraculo: "Oráculo", tabela: "Tabela", teste: "Teste", caos: "Caos", nota: "Nota", fim: "Fim de cena", acao: "Ação", cura: "Cura", dano: "Dano", item: "Item", descanso: "Descanso", sessao: "Sessão" };
+  const rotulos = { oraculo: "Oráculo", tabela: "Tabela", teste: "Teste", caos: "Caos", nota: "Nota", fim: "Fim de cena", acao: "Ação", cura: "Cura", dano: "Dano", item: "Item", descanso: "Descanso", sessao: "Sessão", marco: "Marco", morte: "Morte" };
 
   function paraMarkdown(estado) {
     validar(estado);
@@ -566,7 +627,7 @@ const solo = (() => {
     return linhas.join("\n");
   }
 
-  return { chave, resumoPersonagem, definirPersonagem, receberDano, receberCura, gastarDeterminacao, perderDeterminacao, dificuldadeControle: 14, semControle, recuperarControle, alternarAtivo, subirNivel, registrarCriado, sincronizarCriados, interpretarDuracao, mapa, posicaoNoMapa, marcasDoLocal, moverNoMapa, desenharRitual, definirAjuste, guardarFurtividade, descartarFurtividade, modificadoresRolagem, concluirRolagem, rouboDeVida, definirLocal, visivelNoLocal, marcarChao, resumoSessao, definirCenario, descansos, descansar, usarItem, ajustarRecurso, definirAssimilacoes, aplicarNaFicha, descontarUsados, ativosDaFicha, textoTeste, chances, oraculo, testarCaos, rolarTabela, novoEstado, validar, registrar,
+  return { chave, resumoPersonagem, definirPersonagem, receberDano, receberCura, gastarDeterminacao, perderDeterminacao, dificuldadeControle: 14, semControle, recuperarControle, alternarAtivo, subirNivel, registrarCriado, sincronizarCriados, interpretarDuracao, mapa, posicaoNoMapa, marcasDoLocal, moverNoMapa, desenharRitual, definirAjuste, guardarFurtividade, descartarFurtividade, modificadoresRolagem, concluirRolagem, rouboDeVida, definirLocal, visivelNoLocal, marcarChao, resumoSessao, encerrarSessao, cenasParaNivel, marcosParaNivel, registrarMarco, descansoEntreSessoes, registrarMorte, maxDiasEntreSessoes, definirCenario, descansos, descansar, usarItem, ajustarRecurso, definirAssimilacoes, aplicarNaFicha, descontarUsados, ativosDaFicha, textoTeste, chances, oraculo, testarCaos, rolarTabela, novoEstado, validar, registrar,
     adicionarItem, removerItem, encerrarCena, proximaCena, paraMarkdown };
 })();
 

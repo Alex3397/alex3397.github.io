@@ -25,5 +25,6 @@
     "bonus": 4
   },
   "tipoDadosCura": "",
-  "condicao": "imobilizado"
+  "condicao": "imobilizado",
+  "alcance": 6
 }

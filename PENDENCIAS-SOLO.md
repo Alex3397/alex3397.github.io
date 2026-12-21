@@ -1,19 +1,22 @@
 # Pendências do modo solo
 
-Estado: PR #90 (branch `modo-solo`). Fonte de verdade: `ROADMAP-SOLO.md`. Testes: `node --test scripts` (364 passam). Ao editar scripts, suba o `?v=` em `rpg/*.html` e a `VERSAO` do `service-worker.js`.
+Estado: PR #91 (branch `bookish-disco`). Fonte de verdade: `ROADMAP-SOLO.md`. Testes: `node --test scripts` (435 passam). Ao editar scripts, suba o `?v=` em `rpg/*.html` e a `VERSAO` do `service-worker.js`.
 
 ## O que podemos começar a desenvolver agora
 
 Sugestão, por dependência e esforço:
 
-1. **NPC/NHP nível 200+ (pequeno, pronto para começar).** Liberar o gerador de NPC acima de 100, escalar atributos, perícias e recursos, e dar um retrato próprio de NHP. Reaproveita o `ficha-gerada.js` que já existe.
-2. **Geração automática de NPCs (médio).** Uma função que cria e salva a ficha sem botão, para a tela de jogo chamar depois. Já existe a base: `criarFichaNpc` e a gravação.
-3. **Gerador de criaturas e imagens (grande, mas independente).** Todos os tipos, chefes e fases, com ficha no bestiário e retrato procedural.
-4. **Relógio e estado do mundo (base da Fase 4).** Dias, localidades vivas e NHPs agindo. Todo o mundo vivo depende disso, e é a parte que exige mais desenho.
+1. ✅ **Feito – NPC/NHP nível 200+.** Liberar o gerador de NPC acima de 100, escalar atributos, perícias e recursos, e dar um retrato próprio de NHP. Reaproveita o `ficha-gerada.js` que já existe.
+2. ✅ **Feito (parcial) – Geração automática de NPCs:** `gerarNpcAutomatico` e `soloCriarNpcAutomatico`; falta a tela de jogo chamá-los. Uma função que cria e salva a ficha sem botão, para a tela de jogo chamar depois. Já existe a base: `criarFichaNpc` e a gravação.
+3. **Gerador de criaturas e imagens (feito):** `gerador-criaturas.js` (8 tipos, chefes e fases, imagem SVG). Falta a geração automática pela tela de jogo e retratos mais variados.
+4. ✅ **Feito (base) – Relógio e estado do mundo (`mundo-solo.js`, painel “Relógio e mundo”); faltam NPCs com vida própria, facções, sonhos e a tela de jogo chamar o relógio.** Dias, localidades vivas e NHPs agindo. Todo o mundo vivo depende disso, e é a parte que exige mais desenho.
 
 Recomendação: começar por **1 e 2**: são rápidos, testáveis e destravam o resto. Depois, **4**, porque define como NHPs e localidades agem sozinhas.
 
 ## Decisões do dono a respeitar
+
+- Início do personagem: no ano zero, alguns meses antes de o MONISTA-1 se criar (evento sentido no universo inteiro; criaturas paranormais atacam todas as cidades). Antes disso não há rituais; depois, os rituais passam a funcionar pela influência das NHPs. Feito com 120 dias provisórios (`diasAteMonista`); falta confirmar o prazo e a relação com `Calendario.md` (MONISTA-1 em 2998 U).
+- Mundo dos sonhos: interação com possibilidades futuras, intenções dúbias de NPCs importantes e eventos do dia em que o personagem não esteve.
 
 - Sem campanhas prontas: o mundo é vivo; NPCs, NHPs, criaturas, chefes e eventos são gerados e resolvidos sozinhos, sem intervenção do jogador.
 - Durante o jogo só há botões de ação do personagem; fora do jogo, todo gerador tem botões.
@@ -21,10 +24,36 @@ Recomendação: começar por **1 e 2**: são rápidos, testáveis e destravam o 
 - Localidades não geram ficha. Toda criatura pode ser gerada com imagem, inclusive chefes e fases.
 - Fichas geradas são salvas como se o dono as tivesse criado; edições na ficha voltam ao solo (`origemSolo`, `estado.criados`, `solo.sincronizarCriados`).
 
+## Ainda falta (mundo vivo)
+
+- Feito: descansos, passos no mapa (~10 min) e combates (6 s por rodada, no máximo 10 min) passam horas; mortes afetam parentes, aliados e rivais; NPCs do mundo viram fichas pelo painel; sonhos ecoam intervenções e agentes; facções têm reputação (ajudar/prejudicar, 1 por período) e ruínas ganham descrição; rituais de NPCs bloqueados antes do MONISTA-1; ataque avassalador (só ~1/4 das maiores localidades sobrevive, nunca menos de 5; o mundo começa com 10 e mantém sempre ao menos 5 vivas; moradores das ruínas morrem ou fogem).
+- Feito: botão “Explorar ruínas” abre a ruína como calabouço jogável no mapa (painel Calabouço: salas com névoa, resolver/enfrentar sala via combate, chaves e portas trancadas, chefe conclui e o loot vai ao chão; passos ~10 min) e gasta 4 h. Falta: criaturas do bestiário usam habilidades, não rituais, então não há bloqueio para elas; confirmar prazo de 120 dias e a relação com `Calendario.md`.
+
 ## Pendências menores
 
 - Mapa ligado ao calabouço gerado e ao alcance de rituais.
 - Teste sobre todas as fichas de `rpg/personagens` e `rpg/npcs`.
-- Ganho de progressão no fim da sessão.
-- Extrair o restante de `rolagem-dados.js`.
-- Classes sem arquivo em `rpg/progressao/` (8 erros 404).
+- Ligar `rolagemPura.rolar` (rolagem completa sem DOM) à ficha, no lugar do cálculo embutido em `rolagem-dados.js`.
+- Classes: as 8 que faltavam foram geradas por `scripts/gerador-classes.js`; o equilíbrio por habilidade tem teste (`progressao-classes.test.js`); falta revisar só a ambientação delas.
+- Criaturas paranormais: o campo `paranormal` (caixa na edição da ficha de criatura, `bestiario.js` valida) é lido pelo modo solo; antes do MONISTA-1 os geradores de encontro/criatura ignoram criaturas paranormais. Os robôs gigantes (níveis 4 e 8) foram removidos do bestiário, que hoje só tem criaturas paranormais; o gerador de criaturas também cria criaturas comuns (fera, réptil, ave, inseto, saqueador), usadas nos encontros antes do evento; falta cadastrá-las no bestiário se quiser fichas fixas.
+- Feito: bestiário com 15 criaturas comuns fixas (`scripts/gerar-criaturas-comuns.js`); calendário da Lore com o MONISTA-1 no dia 1 de 2998 U (7898 DT) e `dataUniversal` no resumo do mundo; retratos com roupas, acessórios e espécies; "Encerrar sessão" sobe 1 nível após 5 cenas e o downtime é jogado dia a dia (descanso completo de 1 dia; eventos e ataques ao personagem ou ao local); sem dados avulsos: toda rolagem usa atributo + perícia; criaturas geradas são guardadas sozinhas (bestiário do GitHub com token; senão neste navegador).
+
+## Pronto para a tela única (estado atual)
+
+Tudo abaixo existe como módulo puro testado; a tela única só precisa chamar:
+
+- Sessão: `solo.js` (`encerrarSessao`, `descansoEntreSessoes`, `registrarMarco`, `registrarMorte`), `sessao-solo.js` (exportar/importar diário, mundo e downtime).
+- Mundo: `mundo-solo.js` (`passarHoras`, `sonhar`, `registrarMorteDoJogador`); UI em `interface-mundo-solo.js` (`passarHoras`, `registrarMorte`, `definirMundo`, `obterMundo`).
+- Downtime: `downtime-sistema.js`, `calendario-downtime.js`, UI em `interface-downtime.js`.
+- Geradores: `geradores-solo.js`, `gerador-criaturas.js` (chefes com recompensas), `gerar*Automatico` para criar sem botão.
+- Combate e calabouço: `interface-combate-solo.js`, `calabouco-solo.js` (marco ao concluir).
+- Rolagem: `rolagem-pura.js` (sem DOM).
+
+O 404 de `rpg/downtime/estado/<id>.json` no console é esperado: sem estado salvo no repositório o downtime começa um estado novo.
+
+## Ainda em aberto (sem a tela única)
+
+- Playtest humano de campanha completa e balanceamento (ver `rpg/solo/PLAYTEST.md`).
+- Alcance (`alcance`, 0–100 casas) das 82 habilidades em `rpg/equipamentos/Habilidades`: as 48 com dano ou cura não têm alcance e ficam indisponíveis no combate; o texto delas não informa a distância, então é decisão de design. Os 11 rituais já têm alcance (valores de playtest). Condições (35), obstáculos e linha de visão já existem; falta cenário de fundo.
+- Decisões de Lore que dependem do autor (não inventadas): cronologia depois de 4500 U (`Lore/Cronología.md`), ambientação das 8 classes geradas e entradas da Lore para localizações, NPCs e criaturas (ver lacunas em `Lore/README.md`).
+- Cartão do personagem já mostra retrato, fundo e barras; falta moldura de símbolos e popups de símbolos. Teste de toque e teclado das interfaces reaproveitadas.

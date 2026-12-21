@@ -1,0 +1,230 @@
+{
+  "versao": 1,
+  "gravidade": {
+    "leve": 0.55,
+    "media": 0.35,
+    "grave": 0.1
+  },
+  "complicacoes": {
+    "geral": {
+      "leve": [
+        "Um imprevisto atrasa tudo.",
+        "Falta uma ferramenta simples.",
+        "O tempo piora."
+      ],
+      "media": [
+        "Alguém observa o que você faz.",
+        "Um rival tenta tirar proveito.",
+        "Um erro custa suprimentos."
+      ],
+      "grave": [
+        "Um acidente fere alguém.",
+        "Uma criatura invade o local.",
+        "Perde-se algo importante."
+      ]
+    },
+    "oficina": {
+      "leve": [
+        "Uma peça sai torta.",
+        "As ferramentas emperram."
+      ],
+      "media": [
+        "Uma peça essencial falha.",
+        "O barulho atrai atenção."
+      ],
+      "grave": [
+        "Uma explosão pequena fere quem trabalha.",
+        "O equipamento quebra de vez."
+      ]
+    },
+    "exploracao": {
+      "leve": [
+        "O caminho está bloqueado.",
+        "Chove forte."
+      ],
+      "media": [
+        "Há rastros de algo grande.",
+        "Você se perde por horas."
+      ],
+      "grave": [
+        "Emboscada! O combate é inevitável.",
+        "O terreno cede."
+      ]
+    },
+    "social": {
+      "leve": [
+        "Alguém pede um favor pequeno.",
+        "Um boato incômodo se espalha."
+      ],
+      "media": [
+        "Um contato exige algo em troca.",
+        "Uma facção demonstra interesse."
+      ],
+      "grave": [
+        "Uma traição vem à tona.",
+        "Alguém denuncia sua posição."
+      ]
+    },
+    "ataque": {
+      "leve": [
+        "Sirenes soam ao longe."
+      ],
+      "media": [
+        "Criaturas rondam o perímetro."
+      ],
+      "grave": [
+        "O local sofre um ataque e precisa ser defendido."
+      ]
+    }
+  },
+  "ganchos": [
+    "Um rumor liga o caso a um local conhecido.",
+    "Um objeto estranho aparece na porta.",
+    "Uma mensagem sem remetente chega."
+  ],
+  "missoes": [
+    {
+      "id": "favor-pessoal",
+      "tipos": [
+        "conversar",
+        "ajudar",
+        "negociar"
+      ],
+      "titulo": "Um favor pessoal de {npc}",
+      "objetivo": "{npc} pede ajuda com um assunto pessoal que não quer expor.",
+      "complexidade": "simples",
+      "custo": {
+        "racao": 1
+      },
+      "teste": {
+        "atributo": "emocao",
+        "pericia": "carisma"
+      },
+      "recompensas": {
+        "lealdade": 2,
+        "recursos": {
+          "racao": 1
+        }
+      },
+      "consequencia": {
+        "lealdade": -1,
+        "texto": "{npc} se sente ignorado."
+      },
+      "prazoDias": 10
+    },
+    {
+      "id": "cobrar-divida",
+      "tipos": [
+        "negociar",
+        "investigar"
+      ],
+      "titulo": "Uma dívida antiga de {npc}",
+      "objetivo": "Alguém do passado de {npc} cobra algo e a situação pode esquentar.",
+      "complexidade": "intermediaria",
+      "custo": {
+        "racao": 2
+      },
+      "teste": {
+        "atributo": "emocao",
+        "pericia": "intimidar"
+      },
+      "recompensas": {
+        "lealdade": 2,
+        "recursos": {
+          "materiais": 2
+        }
+      },
+      "consequencia": {
+        "lealdade": -2,
+        "texto": "A dívida cresce e {npc} se afasta."
+      },
+      "prazoDias": 14
+    },
+    {
+      "id": "treino-especial",
+      "tipos": [
+        "treinar",
+        "conversar"
+      ],
+      "titulo": "Treino exigente com {npc}",
+      "objetivo": "{npc} propõe um treino puxado em troca de aprendizado.",
+      "complexidade": "intermediaria",
+      "custo": {
+        "racao": 2
+      },
+      "teste": {
+        "atributo": "fisico",
+        "pericia": "atletismo"
+      },
+      "recompensas": {
+        "lealdade": 1,
+        "pd": 10
+      },
+      "consequencia": {
+        "lealdade": 0,
+        "texto": "A chance de treinar passa."
+      },
+      "prazoDias": 7
+    },
+    {
+      "id": "resgate",
+      "tipos": [
+        "investigar",
+        "conflito",
+        "ajudar"
+      ],
+      "titulo": "Resgate: alguém ligado a {npc} sumiu",
+      "objetivo": "Encontrar uma pessoa desaparecida antes que algo pior aconteça.",
+      "complexidade": "complexa",
+      "custo": {
+        "racao": 3,
+        "combustivel": 1
+      },
+      "teste": {
+        "atributo": "mente",
+        "pericia": "sobrevivencia"
+      },
+      "recompensas": {
+        "lealdade": 3,
+        "recursos": {
+          "medicamentos": 2,
+          "racao": 3
+        }
+      },
+      "consequencia": {
+        "lealdade": -3,
+        "texto": "{npc} nunca mais confia em você como antes."
+      },
+      "prazoDias": 12
+    },
+    {
+      "id": "carga-perigosa",
+      "tipos": [
+        "negociar",
+        "ajudar"
+      ],
+      "titulo": "Carga perigosa de {npc}",
+      "objetivo": "Transportar uma carga que muita gente quer.",
+      "complexidade": "complexa",
+      "custo": {
+        "combustivel": 2
+      },
+      "teste": {
+        "atributo": "mente",
+        "pericia": "furtividade"
+      },
+      "recompensas": {
+        "lealdade": 2,
+        "recursos": {
+          "pecas": 4,
+          "materiais": 3
+        }
+      },
+      "consequencia": {
+        "lealdade": -1,
+        "texto": "A carga é perdida."
+      },
+      "prazoDias": 9
+    }
+  ]
+}

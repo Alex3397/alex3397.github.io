@@ -679,7 +679,8 @@
             "nome": "Físico",
             "bonus": 4
           },
-          "tipoDadosCura": ""
+          "tipoDadosCura": "",
+          "alcance": 1
         }
       }
     }
@@ -723,7 +724,8 @@
             "nome": "Mente",
             "bonus": 2
           },
-          "tipoDadosCura": ""
+          "tipoDadosCura": "",
+          "alcance": 8
         }
       }
     }
@@ -768,7 +770,8 @@
             "bonus": 2
           },
           "tipoDadosCura": "",
-          "persistente": true
+          "persistente": true,
+          "alcance": 0
         }
       }
     }
@@ -813,7 +816,8 @@
             "nome": "",
             "bonus": 0
           },
-          "condicao": "imobilizado"
+          "condicao": "imobilizado",
+          "alcance": 4
         }
       }
     }
@@ -858,7 +862,8 @@
           },
           "tipoDadosCura": "",
           "persistente": true,
-          "ativo": true
+          "ativo": true,
+          "alcance": 0
         }
       }
     }
@@ -903,7 +908,8 @@
             "bonus": 2
           },
           "tipoDadosCura": "",
-          "condicao": "lento"
+          "condicao": "lento",
+          "alcance": 4
         }
       }
     }
@@ -947,7 +953,8 @@
             "nome": "Emoção",
             "bonus": 1
           },
-          "tipoDadosCura": ""
+          "tipoDadosCura": "",
+          "alcance": 8
         }
       }
     }
@@ -992,7 +999,8 @@
             "bonus": 2
           },
           "tipoDadosCura": "",
-          "condicao": "atordoado"
+          "condicao": "atordoado",
+          "alcance": 8
         }
       }
     }
@@ -1037,7 +1045,8 @@
             "bonus": 4
           },
           "tipoDadosCura": "",
-          "condicao": "imobilizado"
+          "condicao": "imobilizado",
+          "alcance": 6
         }
       }
     }
@@ -1081,7 +1090,8 @@
             "nome": "Mente",
             "bonus": 1
           },
-          "tipoDadosCura": "d10"
+          "tipoDadosCura": "d10",
+          "alcance": 1
         }
       }
     }
@@ -1122,7 +1132,8 @@
             "nome": "Mente",
             "bonus": 4
           },
-          "tipoDadosCura": ""
+          "tipoDadosCura": "",
+          "alcance": 0
         }
       }
     }

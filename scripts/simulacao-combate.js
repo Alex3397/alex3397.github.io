@@ -192,10 +192,6 @@ const simulacaoCombate = (() => {
     return acoes;
   }
 
-  function rolarGrupo(rotulo, lados, aleatorio, quantidade = dependencias.ficha.quantidadeDados(lados)) {
-    return { rotulo, lados, dados: Array.from({ length: quantidade }, () => ({ lados, valor: Math.floor(aleatorio() * lados) + 1 })) };
-  }
-
   // Dado de medo (d20): dados já lançados com valor menor que o dele são invalidados e passam a valer 0.
   function invalidarPeloMedo(dados, medo) {
     if (!medo) return 0;
@@ -224,8 +220,8 @@ const simulacaoCombate = (() => {
       acao.pericia ? { rotulo: acao.pericia.charAt(0).toUpperCase() + acao.pericia.slice(1), chave: acao.pericia } : null].filter(Boolean);
     // Vantagem/desvantagem (`acao.ajusteDados`) muda a quantidade de dados do teste, como o controle "Dados extras" da ficha.
     const passos = pools.map((pool) => valorPasso(p, pool.chave));
-    const quantidades = dependencias.pura.quantidadesAjustadas(passos.map((lados) => ({ lados, base: dependencias.ficha.quantidadeDados(lados) })), acao.ajusteDados);
-    const grupos = pools.map((pool, i) => rolarGrupo(pool.rotulo, passos[i], aleatorio, quantidades[i]));
+    const sorteados = dependencias.pura.rolarGrupos(passos.map((lados) => ({ lados, base: dependencias.ficha.quantidadeDados(lados) })), acao.ajusteDados, aleatorio);
+    const grupos = pools.map((pool, i) => ({ rotulo: pool.rotulo, lados: passos[i], dados: sorteados[i].valores.map((valor) => ({ lados: passos[i], valor })) }));
     grupos.forEach((grupo) => invalidarPeloMedo(grupo.dados, medo));
     const planos = grupos.map((grupo) => grupo.dados);
     const ataque = acao.ataque && planos.length ? dependencias.ficha.calcularDano(nivel, planos, acao.tipo === "Arma" ? acao.bonusDano : 0) : null;
@@ -236,8 +232,10 @@ const simulacaoCombate = (() => {
     if (planos.length) {
       const calculo = dependencias.ficha.calcularRolagem(nivel, planos.flat(), critico);
       const bonusPoder = inteiro(acao.bonusTestePericia) + inteiro(acao.bonusTesteAtributo);
+      const maiorPasso = Math.max(...planos.flat().map((dado) => dado.lados));
+      const parcelas = bonusPoder ? [{ nome: "bônus", valor: bonusPoder }] : [];
       teste = { indices: calculo.indices, soma: calculo.soma, bonusPasso: calculo.bonus, bonusPoder, critico,
-        total: Math.max(0, calculo.total + bonusPoder * (critico ? 2 : 1) + bonusFurtivo - penalidade.teste) };
+        total: dependencias.pura.totalTeste({ calculo, maiorPasso, parcelas, critico, bonusFurtivo, penalidade: penalidade.teste, minimo: 0 }).total };
     }
     const partes = [];
     if (acao.dano || (acao.tipo !== "Arma" && acao.bonusDano)) {

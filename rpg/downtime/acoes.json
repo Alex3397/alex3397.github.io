@@ -1,0 +1,476 @@
+{
+  "versao": 1,
+  "acoes": [
+    {
+      "id": "descanso-completo",
+      "nome": "Descanso completo",
+      "categoria": "descanso",
+      "complexidade": "intermediaria",
+      "custo": {
+        "racao": 1
+      },
+      "teste": null,
+      "efeito": {
+        "texto": "Recupera todo o PV e PD."
+      },
+      "origem": "catalogo",
+      "tempo": {
+        "valor": 1,
+        "unidade": "dias"
+      },
+      "recompensas": {
+        "pv": "max",
+        "pd": "max"
+      }
+    },
+    {
+      "id": "primeiros-socorros",
+      "nome": "Cuidar de ferimentos",
+      "categoria": "descanso",
+      "complexidade": "simples",
+      "custo": {
+        "medicamentos": 1
+      },
+      "teste": {
+        "atributo": "mente",
+        "pericia": "medicina"
+      },
+      "efeito": {
+        "texto": "Recupera parte do PV."
+      },
+      "origem": "catalogo",
+      "recompensas": {
+        "pv": 15
+      }
+    },
+    {
+      "id": "meditar",
+      "nome": "Meditar e se recompor",
+      "categoria": "descanso",
+      "complexidade": "rotina",
+      "custo": {},
+      "teste": {
+        "atributo": "mente",
+        "pericia": "disciplina"
+      },
+      "efeito": {
+        "texto": "Recupera um pouco de PD."
+      },
+      "origem": "catalogo",
+      "recompensas": {
+        "pd": 5
+      }
+    },
+    {
+      "id": "reparar-equipamento",
+      "nome": "Reparar equipamento",
+      "categoria": "oficina",
+      "complexidade": "intermediaria",
+      "custo": {
+        "pecas": 2
+      },
+      "teste": {
+        "atributo": "mente",
+        "pericia": "oficio"
+      },
+      "efeito": {
+        "texto": "Conserta um equipamento danificado."
+      },
+      "origem": "catalogo",
+      "risco": {
+        "chance": 0.2,
+        "evento": "oficina"
+      }
+    },
+    {
+      "id": "fabricar-item",
+      "nome": "Fabricar um item",
+      "categoria": "oficina",
+      "complexidade": "complexa",
+      "custo": {
+        "materiais": 3,
+        "pecas": 1
+      },
+      "teste": {
+        "atributo": "mente",
+        "pericia": "oficio"
+      },
+      "efeito": {
+        "texto": "Produz um item útil (narrar)."
+      },
+      "origem": "catalogo",
+      "risco": {
+        "chance": 0.25,
+        "evento": "oficina"
+      }
+    },
+    {
+      "id": "projeto-veiculo",
+      "nome": "Projeto: montar ou reformar um veículo",
+      "categoria": "oficina",
+      "complexidade": "projeto",
+      "custo": {
+        "materiais": 8,
+        "pecas": 6,
+        "combustivel": 2
+      },
+      "teste": {
+        "atributo": "mente",
+        "pericia": "oficio"
+      },
+      "efeito": {
+        "texto": "Um projeto longo, avançado por etapas."
+      },
+      "origem": "catalogo",
+      "risco": {
+        "chance": 0.3,
+        "evento": "oficina"
+      }
+    },
+    {
+      "id": "estudar",
+      "nome": "Estudar uma perícia",
+      "categoria": "estudo",
+      "complexidade": "complexa",
+      "custo": {
+        "racao": 2
+      },
+      "teste": {
+        "atributo": "mente",
+        "pericia": "aptidao"
+      },
+      "efeito": {
+        "texto": "Anote o avanço na ficha."
+      },
+      "origem": "catalogo",
+      "recompensas": {
+        "pd": 10
+      }
+    },
+    {
+      "id": "treinar-combate",
+      "nome": "Treinar combate",
+      "categoria": "estudo",
+      "complexidade": "intermediaria",
+      "custo": {
+        "racao": 2
+      },
+      "teste": {
+        "atributo": "fisico",
+        "pericia": "luta"
+      },
+      "efeito": {
+        "texto": "Treino rende vantagem no próximo combate (narrar)."
+      },
+      "origem": "catalogo"
+    },
+    {
+      "id": "forragear",
+      "nome": "Forragear suprimentos",
+      "categoria": "suprimentos",
+      "complexidade": "intermediaria",
+      "custo": {},
+      "teste": {
+        "atributo": "mente",
+        "pericia": "sobrevivencia"
+      },
+      "efeito": {
+        "texto": "Traz ração e materiais."
+      },
+      "origem": "catalogo",
+      "recompensas": {
+        "recursos": {
+          "racao": 4,
+          "materiais": 1
+        }
+      },
+      "risco": {
+        "chance": 0.35,
+        "evento": "exploracao"
+      }
+    },
+    {
+      "id": "vasculhar-ruinas",
+      "nome": "Vasculhar escombros",
+      "categoria": "suprimentos",
+      "complexidade": "simples",
+      "custo": {},
+      "teste": {
+        "atributo": "mente",
+        "pericia": "percepcao"
+      },
+      "efeito": {
+        "texto": "Peças e materiais soltos."
+      },
+      "origem": "catalogo",
+      "recompensas": {
+        "recursos": {
+          "pecas": 2,
+          "materiais": 2
+        }
+      },
+      "risco": {
+        "chance": 0.4,
+        "evento": "exploracao"
+      }
+    },
+    {
+      "id": "trocar-favores",
+      "nome": "Trocar favores com a vizinhança",
+      "categoria": "suprimentos",
+      "complexidade": "simples",
+      "custo": {},
+      "teste": {
+        "atributo": "emocao",
+        "pericia": "carisma"
+      },
+      "efeito": {
+        "texto": "Troca de gentilezas por suprimentos."
+      },
+      "origem": "catalogo",
+      "recompensas": {
+        "recursos": {
+          "racao": 2,
+          "medicamentos": 1
+        }
+      },
+      "risco": {
+        "chance": 0.2,
+        "evento": "social"
+      }
+    },
+    {
+      "id": "colher-rumores",
+      "nome": "Colher rumores",
+      "categoria": "investigacao",
+      "complexidade": "simples",
+      "custo": {},
+      "teste": {
+        "atributo": "emocao",
+        "pericia": "intuicao"
+      },
+      "efeito": {
+        "tipo": "rumor",
+        "texto": "Rende um rumor real do mundo."
+      },
+      "origem": "catalogo",
+      "risco": {
+        "chance": 0.5,
+        "evento": "social"
+      }
+    },
+    {
+      "id": "investigar-pista",
+      "nome": "Investigar uma pista",
+      "categoria": "investigacao",
+      "complexidade": "complexa",
+      "custo": {
+        "racao": 1
+      },
+      "teste": {
+        "atributo": "mente",
+        "pericia": "inspecionar"
+      },
+      "efeito": {
+        "texto": "Segue um fio da história em aberto."
+      },
+      "origem": "catalogo",
+      "risco": {
+        "chance": 0.4,
+        "evento": "exploracao"
+      }
+    },
+    {
+      "id": "recrutar-ajudante",
+      "nome": "Procurar um ajudante",
+      "categoria": "recrutamento",
+      "complexidade": "simples",
+      "custo": {
+        "racao": 1
+      },
+      "teste": {
+        "atributo": "emocao",
+        "pericia": "carisma"
+      },
+      "efeito": {
+        "tipo": "recrutar",
+        "texto": "Encontra um ajudante comum.",
+        "perfil": {
+          "funcao": "Ajudante",
+          "especialidades": [],
+          "manutencao": {
+            "racao": 1,
+            "periodo": "dias"
+          }
+        }
+      },
+      "origem": "catalogo",
+      "risco": {
+        "chance": 0.2,
+        "evento": "social"
+      }
+    },
+    {
+      "id": "recrutar-especialista",
+      "nome": "Localizar um especialista",
+      "categoria": "recrutamento",
+      "complexidade": "projeto",
+      "custo": {
+        "racao": 4
+      },
+      "teste": {
+        "atributo": "emocao",
+        "pericia": "carisma"
+      },
+      "efeito": {
+        "tipo": "recrutar",
+        "texto": "Convence um especialista raro a se juntar.",
+        "perfil": {
+          "funcao": "Especialista",
+          "especialidades": [
+            "oficio"
+          ],
+          "manutencao": {
+            "racao": 2,
+            "periodo": "dias"
+          }
+        }
+      },
+      "origem": "catalogo",
+      "risco": {
+        "chance": 0.35,
+        "evento": "social"
+      }
+    },
+    {
+      "id": "recrutar-medico",
+      "nome": "Procurar um médico de campo",
+      "categoria": "recrutamento",
+      "complexidade": "complexa",
+      "custo": {
+        "racao": 2
+      },
+      "teste": {
+        "atributo": "emocao",
+        "pericia": "carisma"
+      },
+      "efeito": {
+        "tipo": "recrutar",
+        "texto": "Um médico aceita acompanhar o grupo.",
+        "perfil": {
+          "funcao": "Médico",
+          "especialidades": [
+            "medicina"
+          ],
+          "manutencao": {
+            "racao": 1,
+            "periodo": "dias"
+          }
+        }
+      },
+      "origem": "catalogo",
+      "risco": {
+        "chance": 0.25,
+        "evento": "social"
+      }
+    },
+    {
+      "id": "fortificar-abrigo",
+      "nome": "Fortificar o abrigo",
+      "categoria": "suprimentos",
+      "complexidade": "complexa",
+      "custo": {
+        "materiais": 4,
+        "pecas": 2
+      },
+      "teste": {
+        "atributo": "fisico",
+        "pericia": "oficio"
+      },
+      "efeito": {
+        "texto": "O local fica mais difícil de atacar (narrar)."
+      },
+      "origem": "catalogo",
+      "risco": {
+        "chance": 0.3,
+        "evento": "ataque"
+      }
+    },
+    {
+      "id": "dormir-e-sonhar",
+      "nome": "Dormir e sonhar",
+      "categoria": "descanso",
+      "complexidade": "simples",
+      "teste": {
+        "atributo": "mente",
+        "pericia": "intuicao"
+      },
+      "efeito": {
+        "tipo": "sonhar",
+        "texto": "As visões do dia vão para o diário."
+      },
+      "custo": {},
+      "origem": "catalogo"
+    },
+    {
+      "id": "apoiar-faccao",
+      "nome": "Apoiar a facção escolhida no painel do mundo",
+      "categoria": "interacoes",
+      "complexidade": "intermediaria",
+      "custo": {
+        "racao": 2
+      },
+      "teste": {
+        "atributo": "emocao",
+        "pericia": "carisma"
+      },
+      "efeito": {
+        "tipo": "faccao",
+        "acao": "ajudar",
+        "texto": "Sobe a reputação com a facção."
+      },
+      "origem": "catalogo"
+    },
+    {
+      "id": "sabotar-faccao",
+      "nome": "Sabotar a facção escolhida no painel do mundo",
+      "categoria": "interacoes",
+      "complexidade": "intermediaria",
+      "teste": {
+        "atributo": "mente",
+        "pericia": "furtividade"
+      },
+      "efeito": {
+        "tipo": "faccao",
+        "acao": "prejudicar",
+        "texto": "Cai a reputação com a facção."
+      },
+      "risco": {
+        "chance": 0.4,
+        "evento": "social"
+      },
+      "custo": {},
+      "origem": "catalogo"
+    },
+    {
+      "id": "estudar-ritual",
+      "nome": "Estudar e preparar um ritual",
+      "categoria": "estudo",
+      "complexidade": "complexa",
+      "custo": {
+        "materiais": 1
+      },
+      "teste": {
+        "atributo": "mente",
+        "pericia": "bruxaria"
+      },
+      "exige": {
+        "ritual": true
+      },
+      "efeito": {
+        "texto": "Prepara o personagem para um ritual (só depois do MONISTA-1)."
+      },
+      "origem": "catalogo"
+    }
+  ]
+}

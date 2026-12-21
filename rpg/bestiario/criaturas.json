@@ -65,7 +65,8 @@
         "descricao": "percebe criaturas feridas próximas mesmo sem vê-las."
       }
     ],
-    "imagem": "imagens/bestiario/vigia-de-cinzas.webp"
+    "imagem": "imagens/bestiario/vigia-de-cinzas.webp",
+    "paranormal": true
   },
   {
     "id": "coracao-do-brejo",
@@ -133,7 +134,8 @@
         "descricao": "dificulta o avanço em uma área próxima."
       }
     ],
-    "imagem": "imagens/bestiario/coracao-do-brejo.webp"
+    "imagem": "imagens/bestiario/coracao-do-brejo.webp",
+    "paranormal": true
   },
   {
     "id": "cao-da-ferida",
@@ -201,7 +203,8 @@
         "descricao": "pode se deslocar antes de atacar um alvo visível."
       }
     ],
-    "imagem": "imagens/bestiario/cao-da-ferida.webp"
+    "imagem": "imagens/bestiario/cao-da-ferida.webp",
+    "paranormal": true
   },
   {
     "id": "costureira-rubra",
@@ -303,7 +306,8 @@
         }
       }
     ],
-    "imagem": "imagens/bestiario/costureira-rubra.webp"
+    "imagem": "imagens/bestiario/costureira-rubra.webp",
+    "paranormal": true
   },
   {
     "id": "arauto-da-febre",
@@ -404,7 +408,8 @@
         }
       }
     ],
-    "imagem": "imagens/bestiario/arauto-da-febre.webp"
+    "imagem": "imagens/bestiario/arauto-da-febre.webp",
+    "paranormal": true
   },
   {
     "id": "peregrino-do-ponteiro",
@@ -505,7 +510,8 @@
         }
       }
     ],
-    "imagem": "imagens/bestiario/peregrino-do-ponteiro.webp"
+    "imagem": "imagens/bestiario/peregrino-do-ponteiro.webp",
+    "paranormal": true
   },
   {
     "id": "jardineiro-do-ocaso",
@@ -606,7 +612,8 @@
         }
       }
     ],
-    "imagem": "imagens/bestiario/jardineiro-do-ocaso.webp"
+    "imagem": "imagens/bestiario/jardineiro-do-ocaso.webp",
+    "paranormal": true
   },
   {
     "id": "eco-das-horas",
@@ -707,7 +714,8 @@
         }
       }
     ],
-    "imagem": "imagens/bestiario/eco-das-horas.webp"
+    "imagem": "imagens/bestiario/eco-das-horas.webp",
+    "paranormal": true
   },
   {
     "id": "guardiao-da-ampulheta",
@@ -809,7 +817,8 @@
         }
       }
     ],
-    "imagem": "imagens/bestiario/guardiao-da-ampulheta.webp"
+    "imagem": "imagens/bestiario/guardiao-da-ampulheta.webp",
+    "paranormal": true
   },
   {
     "id": "mariposa-do-crepusculo",
@@ -877,7 +886,8 @@
         "descricao": "move-se após atacar."
       }
     ],
-    "imagem": "imagens/bestiario/mariposa-do-crepusculo.webp"
+    "imagem": "imagens/bestiario/mariposa-do-crepusculo.webp",
+    "paranormal": true
   },
   {
     "id": "escriba-sem-rosto",
@@ -945,7 +955,8 @@
         "descricao": "identifica uma informação que tenha ouvido na cena."
       }
     ],
-    "imagem": "imagens/bestiario/escriba-sem-rosto.webp"
+    "imagem": "imagens/bestiario/escriba-sem-rosto.webp",
+    "paranormal": true
   },
   {
     "id": "bibliotecario-do-vazio",
@@ -1046,7 +1057,8 @@
         }
       }
     ],
-    "imagem": "imagens/bestiario/bibliotecario-do-vazio.webp"
+    "imagem": "imagens/bestiario/bibliotecario-do-vazio.webp",
+    "paranormal": true
   },
   {
     "id": "mascara-interrogadora",
@@ -1114,7 +1126,8 @@
         "descricao": "cria uma distração que exige investigação para ser desfeita."
       }
     ],
-    "imagem": "imagens/bestiario/mascara-interrogadora.webp"
+    "imagem": "imagens/bestiario/mascara-interrogadora.webp",
+    "paranormal": true
   },
   {
     "id": "cartografo-cego",
@@ -1215,7 +1228,8 @@
         }
       }
     ],
-    "imagem": "imagens/bestiario/cartografo-cego.webp"
+    "imagem": "imagens/bestiario/cartografo-cego.webp",
+    "paranormal": true
   },
   {
     "id": "coruja-de-vidro",
@@ -1283,7 +1297,8 @@
         "descricao": "pode espiar por um espelho próximo enquanto permanece imóvel."
       }
     ],
-    "imagem": "imagens/bestiario/coruja-de-vidro.webp"
+    "imagem": "imagens/bestiario/coruja-de-vidro.webp",
+    "paranormal": true
   },
   {
     "id": "enguia-de-antena",
@@ -1384,7 +1399,8 @@
         }
       }
     ],
-    "imagem": "imagens/bestiario/enguia-de-antena.webp"
+    "imagem": "imagens/bestiario/enguia-de-antena.webp",
+    "paranormal": true
   },
   {
     "id": "dancarino-de-estatica",
@@ -1452,7 +1468,8 @@
         "descricao": "desloca-se alguns metros após ser atingido, uma vez por rodada."
       }
     ],
-    "imagem": "imagens/bestiario/dancarino-de-estatica.webp"
+    "imagem": "imagens/bestiario/dancarino-de-estatica.webp",
+    "paranormal": true
   },
   {
     "id": "coro-das-frequencias",
@@ -1553,7 +1570,8 @@
         }
       }
     ],
-    "imagem": "imagens/bestiario/coro-das-frequencias.webp"
+    "imagem": "imagens/bestiario/coro-das-frequencias.webp",
+    "paranormal": true
   },
   {
     "id": "motor-da-tempestade",
@@ -1654,7 +1672,8 @@
         }
       }
     ],
-    "imagem": "imagens/bestiario/motor-da-tempestade.webp"
+    "imagem": "imagens/bestiario/motor-da-tempestade.webp",
+    "paranormal": true
   },
   {
     "id": "estilhaco-de-neon",
@@ -1722,1528 +1741,8 @@
         "descricao": "cria uma imagem ilusória até sofrer um ataque."
       }
     ],
-    "imagem": "imagens/bestiario/estilhaco-de-neon.webp"
-  },
-  {
-    "id": "sentinela-ferrugem",
-    "nome": "Sentinela Ferrugem",
-    "nivel": 4,
-    "descricao": "Mecha de contenção improvisado para defender instalações abandonadas.",
-    "vida": 20,
-    "armadura": 1,
-    "atributos": {
-      "fisico": 6,
-      "mente": 6,
-      "emocao": 4
-    },
-    "pericias": {
-      "acrobacia": 6,
-      "atletismo": 6,
-      "bruxaria": 4,
-      "furtividade": 4,
-      "luta": 6,
-      "pontaria": 8,
-      "vigor": 6
-    },
-    "habilidades": [
-      {
-        "nome": "Canhão curto",
-        "custo": "",
-        "descricao": "alcance 8, dano 1d6 cinético.",
-        "detalhes": {
-          "nome": "Canhão curto",
-          "descricao": "alcance 8, dano 1d6 cinético.",
-          "isDano": true,
-          "isCura": false,
-          "quantidadeDadosDano": 1,
-          "quantidadeDadosCura": 0,
-          "tipoDados": "d6",
-          "tipoDadosCura": "",
-          "bonusArmadura": 0,
-          "bonusDano": 0,
-          "bonusCura": 0,
-          "efeito": "",
-          "duracao": "",
-          "custo": 0,
-          "resistencia": {
-            "teste": "",
-            "atributo": "",
-            "pericia": "",
-            "dificuldade": 0
-          },
-          "bonusPericia": {
-            "nome": "",
-            "bonus": 0
-          },
-          "bonusAtributo": {
-            "nome": "",
-            "bonus": 0
-          },
-          "persistente": false,
-          "alcance": 8,
-          "duracaoRodadas": 0
-        }
-      },
-      {
-        "nome": "Cobertura móvel",
-        "custo": "",
-        "descricao": "concede cobertura leve a um aliado adjacente."
-      }
-    ],
-    "imagem": "imagens/bestiario/sentinela-ferrugem.webp"
-  },
-  {
-    "id": "vespa-de-fronteira",
-    "nome": "Vespa de Fronteira",
-    "nivel": 4,
-    "descricao": "Unidade leve de reconhecimento que aposta em velocidade e ataques rápidos.",
-    "vida": 12,
-    "armadura": 0,
-    "atributos": {
-      "fisico": 6,
-      "mente": 6,
-      "emocao": 4
-    },
-    "pericias": {
-      "acrobacia": 6,
-      "atletismo": 6,
-      "bruxaria": 4,
-      "furtividade": 4,
-      "luta": 6,
-      "pontaria": 8,
-      "vigor": 6
-    },
-    "habilidades": [
-      {
-        "nome": "Carabina",
-        "custo": "",
-        "descricao": "alcance 10, dano 1d6 cinético.",
-        "detalhes": {
-          "nome": "Carabina",
-          "descricao": "alcance 10, dano 1d6 cinético.",
-          "isDano": true,
-          "isCura": false,
-          "quantidadeDadosDano": 1,
-          "quantidadeDadosCura": 0,
-          "tipoDados": "d6",
-          "tipoDadosCura": "",
-          "bonusArmadura": 0,
-          "bonusDano": 0,
-          "bonusCura": 0,
-          "efeito": "",
-          "duracao": "",
-          "custo": 0,
-          "resistencia": {
-            "teste": "",
-            "atributo": "",
-            "pericia": "",
-            "dificuldade": 0
-          },
-          "bonusPericia": {
-            "nome": "",
-            "bonus": 0
-          },
-          "bonusAtributo": {
-            "nome": "",
-            "bonus": 0
-          },
-          "persistente": false,
-          "alcance": 10,
-          "duracaoRodadas": 0
-        }
-      },
-      {
-        "nome": "Avanço veloz",
-        "custo": "",
-        "descricao": "move-se 2 espaços após atacar, uma vez por rodada."
-      }
-    ],
-    "imagem": "imagens/bestiario/vespa-de-fronteira.webp"
-  },
-  {
-    "id": "muralha-de-po",
-    "nome": "Muralha de Pó",
-    "nivel": 4,
-    "descricao": "Plataforma pesada equipada para proteger comboios em terrenos abertos.",
-    "vida": 24,
-    "armadura": 2,
-    "atributos": {
-      "fisico": 6,
-      "mente": 6,
-      "emocao": 4
-    },
-    "pericias": {
-      "acrobacia": 6,
-      "atletismo": 6,
-      "bruxaria": 4,
-      "furtividade": 4,
-      "luta": 6,
-      "pontaria": 8,
-      "vigor": 6
-    },
-    "habilidades": [
-      {
-        "nome": "Canhão de defesa",
-        "custo": "",
-        "descricao": "alcance 8, dano 1d6+2 cinético.",
-        "detalhes": {
-          "nome": "Canhão de defesa",
-          "descricao": "alcance 8, dano 1d6+2 cinético.",
-          "isDano": true,
-          "isCura": false,
-          "quantidadeDadosDano": 1,
-          "quantidadeDadosCura": 0,
-          "tipoDados": "d6",
-          "tipoDadosCura": "",
-          "bonusArmadura": 0,
-          "bonusDano": 2,
-          "bonusCura": 0,
-          "efeito": "",
-          "duracao": "",
-          "custo": 0,
-          "resistencia": {
-            "teste": "",
-            "atributo": "",
-            "pericia": "",
-            "dificuldade": 0
-          },
-          "bonusPericia": {
-            "nome": "",
-            "bonus": 0
-          },
-          "bonusAtributo": {
-            "nome": "",
-            "bonus": 0
-          },
-          "persistente": false,
-          "alcance": 8,
-          "duracaoRodadas": 0
-        }
-      },
-      {
-        "nome": "Escudo de comboio",
-        "custo": "",
-        "descricao": "protege um aliado adjacente até seu próximo turno.",
-        "detalhes": {
-          "nome": "Escudo de comboio",
-          "descricao": "protege um aliado adjacente até seu próximo turno.",
-          "isDano": false,
-          "isCura": false,
-          "quantidadeDadosDano": 0,
-          "quantidadeDadosCura": 0,
-          "tipoDados": "",
-          "tipoDadosCura": "",
-          "bonusArmadura": 0,
-          "bonusDano": 0,
-          "bonusCura": 0,
-          "efeito": "",
-          "duracao": "",
-          "custo": 0,
-          "resistencia": {
-            "teste": "",
-            "atributo": "",
-            "pericia": "",
-            "dificuldade": 0
-          },
-          "bonusPericia": {
-            "nome": "",
-            "bonus": 0
-          },
-          "bonusAtributo": {
-            "nome": "",
-            "bonus": 0
-          },
-          "persistente": false,
-          "alcance": 1,
-          "duracaoRodadas": 1
-        }
-      }
-    ],
-    "imagem": "imagens/bestiario/muralha-de-po.webp"
-  },
-  {
-    "id": "fio-fantasma",
-    "nome": "Fio Fantasma",
-    "nivel": 4,
-    "descricao": "Mecha de guerra eletrônica que semeia sinais falsos no campo de batalha.",
-    "vida": 14,
-    "armadura": 0,
-    "atributos": {
-      "fisico": 6,
-      "mente": 6,
-      "emocao": 4
-    },
-    "pericias": {
-      "acrobacia": 6,
-      "atletismo": 6,
-      "bruxaria": 4,
-      "furtividade": 4,
-      "luta": 6,
-      "pontaria": 8,
-      "vigor": 6
-    },
-    "habilidades": [
-      {
-        "nome": "Pulso",
-        "custo": "",
-        "descricao": "alcance 8, dano 1d6 de energia.",
-        "detalhes": {
-          "nome": "Pulso",
-          "descricao": "alcance 8, dano 1d6 de energia.",
-          "isDano": true,
-          "isCura": false,
-          "quantidadeDadosDano": 1,
-          "quantidadeDadosCura": 0,
-          "tipoDados": "d6",
-          "tipoDadosCura": "",
-          "bonusArmadura": 0,
-          "bonusDano": 0,
-          "bonusCura": 0,
-          "efeito": "",
-          "duracao": "",
-          "custo": 0,
-          "resistencia": {
-            "teste": "",
-            "atributo": "",
-            "pericia": "",
-            "dificuldade": 0
-          },
-          "bonusPericia": {
-            "nome": "",
-            "bonus": 0
-          },
-          "bonusAtributo": {
-            "nome": "",
-            "bonus": 0
-          },
-          "persistente": false,
-          "alcance": 8,
-          "duracaoRodadas": 0
-        }
-      },
-      {
-        "nome": "Sinal falso",
-        "custo": "",
-        "descricao": "impõe dificuldade ao próximo ataque de um alvo nos sensores, com salvamento.",
-        "detalhes": {
-          "nome": "Sinal falso",
-          "descricao": "impõe dificuldade ao próximo ataque de um alvo nos sensores, com salvamento.",
-          "isDano": false,
-          "isCura": false,
-          "quantidadeDadosDano": 0,
-          "quantidadeDadosCura": 0,
-          "tipoDados": "",
-          "tipoDadosCura": "",
-          "bonusArmadura": 0,
-          "bonusDano": 0,
-          "bonusCura": 0,
-          "efeito": "",
-          "duracao": "",
-          "custo": 0,
-          "resistencia": {
-            "teste": "",
-            "atributo": "fisico",
-            "pericia": "vigor",
-            "dificuldade": 14
-          },
-          "bonusPericia": {
-            "nome": "",
-            "bonus": 0
-          },
-          "bonusAtributo": {
-            "nome": "",
-            "bonus": 0
-          },
-          "persistente": false,
-          "alcance": 4,
-          "duracaoRodadas": 0
-        }
-      }
-    ],
-    "imagem": "imagens/bestiario/fio-fantasma.webp"
-  },
-  {
-    "id": "escavador-de-ion",
-    "nome": "Escavador de Íon",
-    "nivel": 4,
-    "descricao": "Máquina de mineração convertida para combates em túneis.",
-    "vida": 20,
-    "armadura": 1,
-    "atributos": {
-      "fisico": 6,
-      "mente": 6,
-      "emocao": 4
-    },
-    "pericias": {
-      "acrobacia": 6,
-      "atletismo": 6,
-      "bruxaria": 4,
-      "furtividade": 4,
-      "luta": 6,
-      "pontaria": 8,
-      "vigor": 6
-    },
-    "habilidades": [
-      {
-        "nome": "Broca",
-        "custo": "",
-        "descricao": "ameaça 1, dano 1d6+3 cinético.",
-        "detalhes": {
-          "nome": "Broca",
-          "descricao": "ameaça 1, dano 1d6+3 cinético.",
-          "isDano": true,
-          "isCura": false,
-          "quantidadeDadosDano": 1,
-          "quantidadeDadosCura": 0,
-          "tipoDados": "d6",
-          "tipoDadosCura": "",
-          "bonusArmadura": 0,
-          "bonusDano": 3,
-          "bonusCura": 0,
-          "efeito": "",
-          "duracao": "",
-          "custo": 0,
-          "resistencia": {
-            "teste": "",
-            "atributo": "",
-            "pericia": "",
-            "dificuldade": 0
-          },
-          "bonusPericia": {
-            "nome": "",
-            "bonus": 0
-          },
-          "bonusAtributo": {
-            "nome": "",
-            "bonus": 0
-          },
-          "persistente": false,
-          "alcance": 1,
-          "duracaoRodadas": 0
-        }
-      },
-      {
-        "nome": "Perfuração",
-        "custo": "",
-        "descricao": "ignora cobertura leve em ataques corpo a corpo."
-      }
-    ],
-    "imagem": "imagens/bestiario/escavador-de-ion.webp"
-  },
-  {
-    "id": "lince-do-vacuo",
-    "nome": "Lince do Vácuo",
-    "nivel": 4,
-    "descricao": "Interceptor ágil criado para abordar alvos em estações orbitais.",
-    "vida": 14,
-    "armadura": 0,
-    "atributos": {
-      "fisico": 6,
-      "mente": 6,
-      "emocao": 4
-    },
-    "pericias": {
-      "acrobacia": 6,
-      "atletismo": 6,
-      "bruxaria": 4,
-      "furtividade": 4,
-      "luta": 6,
-      "pontaria": 8,
-      "vigor": 6
-    },
-    "habilidades": [
-      {
-        "nome": "Lâmina de abordagem",
-        "custo": "",
-        "descricao": "ameaça 1, dano 1d6+2 cinético.",
-        "detalhes": {
-          "nome": "Lâmina de abordagem",
-          "descricao": "ameaça 1, dano 1d6+2 cinético.",
-          "isDano": true,
-          "isCura": false,
-          "quantidadeDadosDano": 1,
-          "quantidadeDadosCura": 0,
-          "tipoDados": "d6",
-          "tipoDadosCura": "",
-          "bonusArmadura": 0,
-          "bonusDano": 2,
-          "bonusCura": 0,
-          "efeito": "",
-          "duracao": "",
-          "custo": 0,
-          "resistencia": {
-            "teste": "",
-            "atributo": "",
-            "pericia": "",
-            "dificuldade": 0
-          },
-          "bonusPericia": {
-            "nome": "",
-            "bonus": 0
-          },
-          "bonusAtributo": {
-            "nome": "",
-            "bonus": 0
-          },
-          "persistente": false,
-          "alcance": 1,
-          "duracaoRodadas": 0
-        }
-      },
-      {
-        "nome": "Propulsores",
-        "custo": "",
-        "descricao": "ignora terreno difícil durante um movimento por rodada."
-      }
-    ],
-    "imagem": "imagens/bestiario/lince-do-vacuo.webp"
-  },
-  {
-    "id": "farol-partido",
-    "nome": "Farol Partido",
-    "nivel": 4,
-    "descricao": "Mecha de comunicações que coordena unidades aliadas em meio à névoa.",
-    "vida": 16,
-    "armadura": 0,
-    "atributos": {
-      "fisico": 6,
-      "mente": 6,
-      "emocao": 4
-    },
-    "pericias": {
-      "acrobacia": 6,
-      "atletismo": 6,
-      "bruxaria": 4,
-      "furtividade": 4,
-      "luta": 6,
-      "pontaria": 8,
-      "vigor": 6
-    },
-    "habilidades": [
-      {
-        "nome": "Pistola de serviço",
-        "custo": "",
-        "descricao": "alcance 8, dano 1d6 cinético.",
-        "detalhes": {
-          "nome": "Pistola de serviço",
-          "descricao": "alcance 8, dano 1d6 cinético.",
-          "isDano": true,
-          "isCura": false,
-          "quantidadeDadosDano": 1,
-          "quantidadeDadosCura": 0,
-          "tipoDados": "d6",
-          "tipoDadosCura": "",
-          "bonusArmadura": 0,
-          "bonusDano": 0,
-          "bonusCura": 0,
-          "efeito": "",
-          "duracao": "",
-          "custo": 0,
-          "resistencia": {
-            "teste": "",
-            "atributo": "",
-            "pericia": "",
-            "dificuldade": 0
-          },
-          "bonusPericia": {
-            "nome": "",
-            "bonus": 0
-          },
-          "bonusAtributo": {
-            "nome": "",
-            "bonus": 0
-          },
-          "persistente": false,
-          "alcance": 8,
-          "duracaoRodadas": 0
-        }
-      },
-      {
-        "nome": "Marcação",
-        "custo": "",
-        "descricao": "um aliado recebe precisão no próximo ataque contra o alvo marcado."
-      }
-    ],
-    "imagem": "imagens/bestiario/farol-partido.webp"
-  },
-  {
-    "id": "trilho-de-cerco",
-    "nome": "Trilho de Cerco",
-    "nivel": 4,
-    "descricao": "Plataforma de longo alcance que precisa de aliados para manter distância.",
-    "vida": 16,
-    "armadura": 0,
-    "atributos": {
-      "fisico": 6,
-      "mente": 6,
-      "emocao": 4
-    },
-    "pericias": {
-      "acrobacia": 6,
-      "atletismo": 6,
-      "bruxaria": 4,
-      "furtividade": 4,
-      "luta": 6,
-      "pontaria": 8,
-      "vigor": 6
-    },
-    "habilidades": [
-      {
-        "nome": "Canhão linear",
-        "custo": "",
-        "descricao": "alcance 15, dano 2d6 cinético.",
-        "detalhes": {
-          "nome": "Canhão linear",
-          "descricao": "alcance 15, dano 2d6 cinético.",
-          "isDano": true,
-          "isCura": false,
-          "quantidadeDadosDano": 2,
-          "quantidadeDadosCura": 0,
-          "tipoDados": "d6",
-          "tipoDadosCura": "",
-          "bonusArmadura": 0,
-          "bonusDano": 0,
-          "bonusCura": 0,
-          "efeito": "",
-          "duracao": "",
-          "custo": 0,
-          "resistencia": {
-            "teste": "",
-            "atributo": "",
-            "pericia": "",
-            "dificuldade": 0
-          },
-          "bonusPericia": {
-            "nome": "",
-            "bonus": 0
-          },
-          "bonusAtributo": {
-            "nome": "",
-            "bonus": 0
-          },
-          "persistente": false,
-          "alcance": 15,
-          "duracaoRodadas": 0
-        }
-      },
-      {
-        "nome": "Preparação",
-        "custo": "",
-        "descricao": "não pode disparar o canhão após se mover no mesmo turno."
-      }
-    ],
-    "imagem": "imagens/bestiario/trilho-de-cerco.webp"
-  },
-  {
-    "id": "casulo-de-drones",
-    "nome": "Casulo de Drones",
-    "nivel": 4,
-    "descricao": "Transporta pequenos drones para manutenção e distração.",
-    "vida": 18,
-    "armadura": 1,
-    "atributos": {
-      "fisico": 6,
-      "mente": 6,
-      "emocao": 4
-    },
-    "pericias": {
-      "acrobacia": 6,
-      "atletismo": 6,
-      "bruxaria": 4,
-      "furtividade": 4,
-      "luta": 6,
-      "pontaria": 8,
-      "vigor": 6
-    },
-    "habilidades": [
-      {
-        "nome": "Drones reparadores",
-        "custo": "",
-        "descricao": "restaura 1d6 PV de um aliado próximo uma vez por cena.",
-        "detalhes": {
-          "nome": "Drones reparadores",
-          "descricao": "restaura 1d6 PV de um aliado próximo uma vez por cena.",
-          "isDano": false,
-          "isCura": true,
-          "quantidadeDadosDano": 0,
-          "quantidadeDadosCura": 1,
-          "tipoDados": "",
-          "tipoDadosCura": "d6",
-          "bonusArmadura": 0,
-          "bonusDano": 0,
-          "bonusCura": 0,
-          "efeito": "",
-          "duracao": "",
-          "custo": 0,
-          "resistencia": {
-            "teste": "",
-            "atributo": "",
-            "pericia": "",
-            "dificuldade": 0
-          },
-          "bonusPericia": {
-            "nome": "",
-            "bonus": 0
-          },
-          "bonusAtributo": {
-            "nome": "",
-            "bonus": 0
-          },
-          "persistente": false,
-          "alcance": 1,
-          "duracaoRodadas": 0
-        }
-      },
-      {
-        "nome": "Drones de distração",
-        "custo": "",
-        "descricao": "impõem dificuldade a um ataque próximo."
-      }
-    ],
-    "imagem": "imagens/bestiario/casulo-de-drones.webp"
-  },
-  {
-    "id": "rastro-de-vidro",
-    "nome": "Rastro de Vidro",
-    "nivel": 4,
-    "descricao": "Espalha minas de sensores que delimitam rotas perigosas.",
-    "vida": 15,
-    "armadura": 0,
-    "atributos": {
-      "fisico": 6,
-      "mente": 6,
-      "emocao": 4
-    },
-    "pericias": {
-      "acrobacia": 6,
-      "atletismo": 6,
-      "bruxaria": 4,
-      "furtividade": 4,
-      "luta": 6,
-      "pontaria": 8,
-      "vigor": 6
-    },
-    "habilidades": [
-      {
-        "nome": "Minas",
-        "custo": "",
-        "descricao": "coloca uma zona pequena que causa 1d6 de energia ao ser atravessada.",
-        "detalhes": {
-          "nome": "Minas",
-          "descricao": "coloca uma zona pequena que causa 1d6 de energia ao ser atravessada.",
-          "isDano": true,
-          "isCura": false,
-          "quantidadeDadosDano": 1,
-          "quantidadeDadosCura": 0,
-          "tipoDados": "d6",
-          "tipoDadosCura": "",
-          "bonusArmadura": 0,
-          "bonusDano": 0,
-          "bonusCura": 0,
-          "efeito": "",
-          "duracao": "",
-          "custo": 0,
-          "resistencia": {
-            "teste": "",
-            "atributo": "",
-            "pericia": "",
-            "dificuldade": 0
-          },
-          "bonusPericia": {
-            "nome": "",
-            "bonus": 0
-          },
-          "bonusAtributo": {
-            "nome": "",
-            "bonus": 0
-          },
-          "persistente": false,
-          "alcance": 4,
-          "duracaoRodadas": 0
-        }
-      },
-      {
-        "nome": "Submetralhadora",
-        "custo": "",
-        "descricao": "alcance 8, dano 1d6 cinético.",
-        "detalhes": {
-          "nome": "Submetralhadora",
-          "descricao": "alcance 8, dano 1d6 cinético.",
-          "isDano": true,
-          "isCura": false,
-          "quantidadeDadosDano": 1,
-          "quantidadeDadosCura": 0,
-          "tipoDados": "d6",
-          "tipoDadosCura": "",
-          "bonusArmadura": 0,
-          "bonusDano": 0,
-          "bonusCura": 0,
-          "efeito": "",
-          "duracao": "",
-          "custo": 0,
-          "resistencia": {
-            "teste": "",
-            "atributo": "",
-            "pericia": "",
-            "dificuldade": 0
-          },
-          "bonusPericia": {
-            "nome": "",
-            "bonus": 0
-          },
-          "bonusAtributo": {
-            "nome": "",
-            "bonus": 0
-          },
-          "persistente": false,
-          "alcance": 8,
-          "duracaoRodadas": 0
-        }
-      }
-    ],
-    "imagem": "imagens/bestiario/rastro-de-vidro.webp"
-  },
-  {
-    "id": "alvorada-quebrada",
-    "nome": "Alvorada Quebrada",
-    "nivel": 8,
-    "descricao": "Um duelista de liga leve com propulsores instáveis.",
-    "vida": 24,
-    "armadura": 1,
-    "atributos": {
-      "fisico": 6,
-      "mente": 6,
-      "emocao": 4
-    },
-    "pericias": {
-      "acrobacia": 6,
-      "atletismo": 6,
-      "bruxaria": 4,
-      "furtividade": 4,
-      "luta": 6,
-      "pontaria": 8,
-      "vigor": 6
-    },
-    "habilidades": [
-      {
-        "nome": "Sabre térmico",
-        "custo": "",
-        "descricao": "ameaça 1, dano 2d6 de energia.",
-        "detalhes": {
-          "nome": "Sabre térmico",
-          "descricao": "ameaça 1, dano 2d6 de energia.",
-          "isDano": true,
-          "isCura": false,
-          "quantidadeDadosDano": 2,
-          "quantidadeDadosCura": 0,
-          "tipoDados": "d6",
-          "tipoDadosCura": "",
-          "bonusArmadura": 0,
-          "bonusDano": 0,
-          "bonusCura": 0,
-          "efeito": "",
-          "duracao": "",
-          "custo": 0,
-          "resistencia": {
-            "teste": "",
-            "atributo": "",
-            "pericia": "",
-            "dificuldade": 0
-          },
-          "bonusPericia": {
-            "nome": "",
-            "bonus": 0
-          },
-          "bonusAtributo": {
-            "nome": "",
-            "bonus": 0
-          },
-          "persistente": false,
-          "alcance": 1,
-          "duracaoRodadas": 0
-        }
-      },
-      {
-        "nome": "Arranque",
-        "custo": "",
-        "descricao": "avança 3 espaços antes de um ataque, uma vez por rodada."
-      }
-    ],
-    "imagem": "imagens/bestiario/alvorada-quebrada.webp"
-  },
-  {
-    "id": "fornalha-de-sal",
-    "nome": "Fornalha de Sal",
-    "nivel": 8,
-    "descricao": "Um lançador pesado projetado para limpar barricadas.",
-    "vida": 28,
-    "armadura": 1,
-    "atributos": {
-      "fisico": 6,
-      "mente": 6,
-      "emocao": 4
-    },
-    "pericias": {
-      "acrobacia": 6,
-      "atletismo": 6,
-      "bruxaria": 4,
-      "furtividade": 4,
-      "luta": 6,
-      "pontaria": 8,
-      "vigor": 6
-    },
-    "habilidades": [
-      {
-        "nome": "Morteiro",
-        "custo": "",
-        "descricao": "alcance 12, explosão pequena, 2d6 explosivo; alvos podem resistir. A arma não dispara contra alvos adjacentes.",
-        "detalhes": {
-          "nome": "Morteiro",
-          "descricao": "alcance 12, explosão pequena, 2d6 explosivo; alvos podem resistir. A arma não dispara contra alvos adjacentes.",
-          "isDano": true,
-          "isCura": false,
-          "quantidadeDadosDano": 2,
-          "quantidadeDadosCura": 0,
-          "tipoDados": "d6",
-          "tipoDadosCura": "",
-          "bonusArmadura": 0,
-          "bonusDano": 0,
-          "bonusCura": 0,
-          "efeito": "",
-          "duracao": "",
-          "custo": 0,
-          "resistencia": {
-            "teste": "",
-            "atributo": "fisico",
-            "pericia": "vigor",
-            "dificuldade": 18
-          },
-          "bonusPericia": {
-            "nome": "",
-            "bonus": 0
-          },
-          "bonusAtributo": {
-            "nome": "",
-            "bonus": 0
-          },
-          "persistente": false,
-          "alcance": 12,
-          "duracaoRodadas": 0
-        }
-      }
-    ],
-    "imagem": "imagens/bestiario/fornalha-de-sal.webp"
-  },
-  {
-    "id": "veu-de-sucata",
-    "nome": "Véu de Sucata",
-    "nivel": 8,
-    "descricao": "Uma carcaça blindada que usa placas descartadas para cobrir aliados.",
-    "vida": 36,
-    "armadura": 2,
-    "atributos": {
-      "fisico": 6,
-      "mente": 6,
-      "emocao": 4
-    },
-    "pericias": {
-      "acrobacia": 6,
-      "atletismo": 6,
-      "bruxaria": 4,
-      "furtividade": 4,
-      "luta": 6,
-      "pontaria": 8,
-      "vigor": 6
-    },
-    "habilidades": [
-      {
-        "nome": "Escudo de placas",
-        "custo": "",
-        "descricao": "concede cobertura a um aliado próximo."
-      },
-      {
-        "nome": "Maça hidráulica",
-        "custo": "",
-        "descricao": "ameaça 1, dano 2d6 cinético.",
-        "detalhes": {
-          "nome": "Maça hidráulica",
-          "descricao": "ameaça 1, dano 2d6 cinético.",
-          "isDano": true,
-          "isCura": false,
-          "quantidadeDadosDano": 2,
-          "quantidadeDadosCura": 0,
-          "tipoDados": "d6",
-          "tipoDadosCura": "",
-          "bonusArmadura": 0,
-          "bonusDano": 0,
-          "bonusCura": 0,
-          "efeito": "",
-          "duracao": "",
-          "custo": 0,
-          "resistencia": {
-            "teste": "",
-            "atributo": "",
-            "pericia": "",
-            "dificuldade": 0
-          },
-          "bonusPericia": {
-            "nome": "",
-            "bonus": 0
-          },
-          "bonusAtributo": {
-            "nome": "",
-            "bonus": 0
-          },
-          "persistente": false,
-          "alcance": 1,
-          "duracaoRodadas": 0
-        }
-      }
-    ],
-    "imagem": "imagens/bestiario/veu-de-sucata.webp"
-  },
-  {
-    "id": "oraculo-de-cobre",
-    "nome": "Oráculo de Cobre",
-    "nivel": 8,
-    "descricao": "Sistema preditivo que confunde telemetria inimiga.",
-    "vida": 22,
-    "armadura": 0,
-    "atributos": {
-      "fisico": 6,
-      "mente": 6,
-      "emocao": 4
-    },
-    "pericias": {
-      "acrobacia": 6,
-      "atletismo": 6,
-      "bruxaria": 4,
-      "furtividade": 4,
-      "luta": 6,
-      "pontaria": 8,
-      "vigor": 6
-    },
-    "habilidades": [
-      {
-        "nome": "Sobrecarga de dados",
-        "custo": "",
-        "descricao": "causa 2 de calor a um alvo nos sensores."
-      },
-      {
-        "nome": "Previsão",
-        "custo": "",
-        "descricao": "reduz o deslocamento de um alvo por uma rodada, com salvamento.",
-        "detalhes": {
-          "nome": "Previsão",
-          "descricao": "reduz o deslocamento de um alvo por uma rodada, com salvamento.",
-          "isDano": false,
-          "isCura": false,
-          "quantidadeDadosDano": 0,
-          "quantidadeDadosCura": 0,
-          "tipoDados": "",
-          "tipoDadosCura": "",
-          "bonusArmadura": 0,
-          "bonusDano": 0,
-          "bonusCura": 0,
-          "efeito": "",
-          "duracao": "",
-          "custo": 0,
-          "resistencia": {
-            "teste": "",
-            "atributo": "fisico",
-            "pericia": "vigor",
-            "dificuldade": 18
-          },
-          "bonusPericia": {
-            "nome": "",
-            "bonus": 0
-          },
-          "bonusAtributo": {
-            "nome": "",
-            "bonus": 0
-          },
-          "persistente": false,
-          "alcance": 4,
-          "duracaoRodadas": 1,
-          "condicao": "lento"
-        }
-      }
-    ],
-    "imagem": "imagens/bestiario/oraculo-de-cobre.webp"
-  },
-  {
-    "id": "caranguejo-de-estacao",
-    "nome": "Caranguejo de Estação",
-    "nivel": 8,
-    "descricao": "Mecha de múltiplas pernas projetado para corredores e superfícies externas.",
-    "vida": 34,
-    "armadura": 2,
-    "atributos": {
-      "fisico": 6,
-      "mente": 6,
-      "emocao": 4
-    },
-    "pericias": {
-      "acrobacia": 6,
-      "atletismo": 6,
-      "bruxaria": 4,
-      "furtividade": 4,
-      "luta": 6,
-      "pontaria": 8,
-      "vigor": 6
-    },
-    "habilidades": [
-      {
-        "nome": "Pinças",
-        "custo": "",
-        "descricao": "ameaça 1, dano 2d6 cinético.",
-        "detalhes": {
-          "nome": "Pinças",
-          "descricao": "ameaça 1, dano 2d6 cinético.",
-          "isDano": true,
-          "isCura": false,
-          "quantidadeDadosDano": 2,
-          "quantidadeDadosCura": 0,
-          "tipoDados": "d6",
-          "tipoDadosCura": "",
-          "bonusArmadura": 0,
-          "bonusDano": 0,
-          "bonusCura": 0,
-          "efeito": "",
-          "duracao": "",
-          "custo": 0,
-          "resistencia": {
-            "teste": "",
-            "atributo": "",
-            "pericia": "",
-            "dificuldade": 0
-          },
-          "bonusPericia": {
-            "nome": "",
-            "bonus": 0
-          },
-          "bonusAtributo": {
-            "nome": "",
-            "bonus": 0
-          },
-          "persistente": false,
-          "alcance": 1,
-          "duracaoRodadas": 0
-        }
-      },
-      {
-        "nome": "Fixação",
-        "custo": "",
-        "descricao": "enquanto imóvel, não pode ser empurrado por efeitos comuns."
-      }
-    ],
-    "imagem": "imagens/bestiario/caranguejo-de-estacao.webp"
-  },
-  {
-    "id": "falcao-de-carga",
-    "nome": "Falcão de Carga",
-    "nivel": 8,
-    "descricao": "Transportador adaptado para retirar unidades danificadas da linha de frente.",
-    "vida": 26,
-    "armadura": 1,
-    "atributos": {
-      "fisico": 6,
-      "mente": 6,
-      "emocao": 4
-    },
-    "pericias": {
-      "acrobacia": 6,
-      "atletismo": 6,
-      "bruxaria": 4,
-      "furtividade": 4,
-      "luta": 6,
-      "pontaria": 8,
-      "vigor": 6
-    },
-    "habilidades": [
-      {
-        "nome": "Cabo de resgate",
-        "custo": "",
-        "descricao": "puxa um aliado voluntário até 3 espaços."
-      },
-      {
-        "nome": "Canhão leve",
-        "custo": "",
-        "descricao": "alcance 10, dano 1d6+2 cinético.",
-        "detalhes": {
-          "nome": "Canhão leve",
-          "descricao": "alcance 10, dano 1d6+2 cinético.",
-          "isDano": true,
-          "isCura": false,
-          "quantidadeDadosDano": 1,
-          "quantidadeDadosCura": 0,
-          "tipoDados": "d6",
-          "tipoDadosCura": "",
-          "bonusArmadura": 0,
-          "bonusDano": 2,
-          "bonusCura": 0,
-          "efeito": "",
-          "duracao": "",
-          "custo": 0,
-          "resistencia": {
-            "teste": "",
-            "atributo": "",
-            "pericia": "",
-            "dificuldade": 0
-          },
-          "bonusPericia": {
-            "nome": "",
-            "bonus": 0
-          },
-          "bonusAtributo": {
-            "nome": "",
-            "bonus": 0
-          },
-          "persistente": false,
-          "alcance": 10,
-          "duracaoRodadas": 0
-        }
-      }
-    ],
-    "imagem": "imagens/bestiario/falcao-de-carga.webp"
-  },
-  {
-    "id": "sussurro-de-plasma",
-    "nome": "Sussurro de Plasma",
-    "nivel": 8,
-    "descricao": "Unidade furtiva que usa rajadas curtas e reposicionamento.",
-    "vida": 22,
-    "armadura": 0,
-    "atributos": {
-      "fisico": 6,
-      "mente": 6,
-      "emocao": 4
-    },
-    "pericias": {
-      "acrobacia": 6,
-      "atletismo": 6,
-      "bruxaria": 4,
-      "furtividade": 4,
-      "luta": 6,
-      "pontaria": 8,
-      "vigor": 6
-    },
-    "habilidades": [
-      {
-        "nome": "Pistolas de plasma",
-        "custo": "",
-        "descricao": "alcance 8, dano 2d6 de energia.",
-        "detalhes": {
-          "nome": "Pistolas de plasma",
-          "descricao": "alcance 8, dano 2d6 de energia.",
-          "isDano": true,
-          "isCura": false,
-          "quantidadeDadosDano": 2,
-          "quantidadeDadosCura": 0,
-          "tipoDados": "d6",
-          "tipoDadosCura": "",
-          "bonusArmadura": 0,
-          "bonusDano": 0,
-          "bonusCura": 0,
-          "efeito": "",
-          "duracao": "",
-          "custo": 0,
-          "resistencia": {
-            "teste": "",
-            "atributo": "",
-            "pericia": "",
-            "dificuldade": 0
-          },
-          "bonusPericia": {
-            "nome": "",
-            "bonus": 0
-          },
-          "bonusAtributo": {
-            "nome": "",
-            "bonus": 0
-          },
-          "persistente": false,
-          "alcance": 8,
-          "duracaoRodadas": 0
-        }
-      },
-      {
-        "nome": "Ocultação",
-        "custo": "",
-        "descricao": "após se mover para cobertura, pode se esconder."
-      }
-    ],
-    "imagem": "imagens/bestiario/sussurro-de-plasma.webp"
-  },
-  {
-    "id": "no-de-interferencia",
-    "nome": "Nó de Interferência",
-    "nivel": 8,
-    "descricao": "Um mecha remoto que congestiona a rede dos adversários.",
-    "vida": 24,
-    "armadura": 1,
-    "atributos": {
-      "fisico": 6,
-      "mente": 6,
-      "emocao": 4
-    },
-    "pericias": {
-      "acrobacia": 6,
-      "atletismo": 6,
-      "bruxaria": 4,
-      "furtividade": 4,
-      "luta": 6,
-      "pontaria": 8,
-      "vigor": 6
-    },
-    "habilidades": [
-      {
-        "nome": "Ruído",
-        "custo": "",
-        "descricao": "um alvo nos sensores sofre dificuldade em sistemas até o próximo turno, com salvamento.",
-        "detalhes": {
-          "nome": "Ruído",
-          "descricao": "um alvo nos sensores sofre dificuldade em sistemas até o próximo turno, com salvamento.",
-          "isDano": false,
-          "isCura": false,
-          "quantidadeDadosDano": 0,
-          "quantidadeDadosCura": 0,
-          "tipoDados": "",
-          "tipoDadosCura": "",
-          "bonusArmadura": 0,
-          "bonusDano": 0,
-          "bonusCura": 0,
-          "efeito": "",
-          "duracao": "",
-          "custo": 0,
-          "resistencia": {
-            "teste": "",
-            "atributo": "fisico",
-            "pericia": "vigor",
-            "dificuldade": 18
-          },
-          "bonusPericia": {
-            "nome": "",
-            "bonus": 0
-          },
-          "bonusAtributo": {
-            "nome": "",
-            "bonus": 0
-          },
-          "persistente": false,
-          "alcance": 4,
-          "duracaoRodadas": 1
-        }
-      },
-      {
-        "nome": "Emissor",
-        "custo": "",
-        "descricao": "alcance 10, dano 1d6 de energia.",
-        "detalhes": {
-          "nome": "Emissor",
-          "descricao": "alcance 10, dano 1d6 de energia.",
-          "isDano": true,
-          "isCura": false,
-          "quantidadeDadosDano": 1,
-          "quantidadeDadosCura": 0,
-          "tipoDados": "d6",
-          "tipoDadosCura": "",
-          "bonusArmadura": 0,
-          "bonusDano": 0,
-          "bonusCura": 0,
-          "efeito": "",
-          "duracao": "",
-          "custo": 0,
-          "resistencia": {
-            "teste": "",
-            "atributo": "",
-            "pericia": "",
-            "dificuldade": 0
-          },
-          "bonusPericia": {
-            "nome": "",
-            "bonus": 0
-          },
-          "bonusAtributo": {
-            "nome": "",
-            "bonus": 0
-          },
-          "persistente": false,
-          "alcance": 10,
-          "duracaoRodadas": 0
-        }
-      }
-    ],
-    "imagem": "imagens/bestiario/no-de-interferencia.webp"
-  },
-  {
-    "id": "tita-da-pedreira",
-    "nome": "Titã da Pedreira",
-    "nivel": 8,
-    "descricao": "Equipamento industrial monumental convertido para confrontos próximos.",
-    "vida": 40,
-    "armadura": 2,
-    "atributos": {
-      "fisico": 6,
-      "mente": 6,
-      "emocao": 4
-    },
-    "pericias": {
-      "acrobacia": 6,
-      "atletismo": 6,
-      "bruxaria": 4,
-      "furtividade": 4,
-      "luta": 6,
-      "pontaria": 8,
-      "vigor": 6
-    },
-    "habilidades": [
-      {
-        "nome": "Martelo sísmico",
-        "custo": "",
-        "descricao": "ameaça 1, dano 2d6+3 cinético.",
-        "detalhes": {
-          "nome": "Martelo sísmico",
-          "descricao": "ameaça 1, dano 2d6+3 cinético.",
-          "isDano": true,
-          "isCura": false,
-          "quantidadeDadosDano": 2,
-          "quantidadeDadosCura": 0,
-          "tipoDados": "d6",
-          "tipoDadosCura": "",
-          "bonusArmadura": 0,
-          "bonusDano": 3,
-          "bonusCura": 0,
-          "efeito": "",
-          "duracao": "",
-          "custo": 0,
-          "resistencia": {
-            "teste": "",
-            "atributo": "",
-            "pericia": "",
-            "dificuldade": 0
-          },
-          "bonusPericia": {
-            "nome": "",
-            "bonus": 0
-          },
-          "bonusAtributo": {
-            "nome": "",
-            "bonus": 0
-          },
-          "persistente": false,
-          "alcance": 1,
-          "duracaoRodadas": 0
-        }
-      },
-      {
-        "nome": "Tremor",
-        "custo": "",
-        "descricao": "inimigos adjacentes resistem ou são empurrados 1 espaço.",
-        "detalhes": {
-          "nome": "Tremor",
-          "descricao": "inimigos adjacentes resistem ou são empurrados 1 espaço.",
-          "isDano": false,
-          "isCura": false,
-          "quantidadeDadosDano": 0,
-          "quantidadeDadosCura": 0,
-          "tipoDados": "",
-          "tipoDadosCura": "",
-          "bonusArmadura": 0,
-          "bonusDano": 0,
-          "bonusCura": 0,
-          "efeito": "",
-          "duracao": "",
-          "custo": 0,
-          "resistencia": {
-            "teste": "",
-            "atributo": "fisico",
-            "pericia": "vigor",
-            "dificuldade": 18
-          },
-          "bonusPericia": {
-            "nome": "",
-            "bonus": 0
-          },
-          "bonusAtributo": {
-            "nome": "",
-            "bonus": 0
-          },
-          "persistente": false,
-          "alcance": 1,
-          "duracaoRodadas": 0
-        }
-      }
-    ],
-    "imagem": "imagens/bestiario/tita-da-pedreira.webp"
-  },
-  {
-    "id": "lamina-de-horizonte",
-    "nome": "Lâmina de Horizonte",
-    "nivel": 8,
-    "descricao": "Caçador de alvos distantes com um emissor de feixe concentrado.",
-    "vida": 23,
-    "armadura": 0,
-    "atributos": {
-      "fisico": 6,
-      "mente": 6,
-      "emocao": 4
-    },
-    "pericias": {
-      "acrobacia": 6,
-      "atletismo": 6,
-      "bruxaria": 4,
-      "furtividade": 4,
-      "luta": 6,
-      "pontaria": 8,
-      "vigor": 6
-    },
-    "habilidades": [
-      {
-        "nome": "Feixe",
-        "custo": "",
-        "descricao": "alcance 15, dano 2d6 de energia.",
-        "detalhes": {
-          "nome": "Feixe",
-          "descricao": "alcance 15, dano 2d6 de energia.",
-          "isDano": true,
-          "isCura": false,
-          "quantidadeDadosDano": 2,
-          "quantidadeDadosCura": 0,
-          "tipoDados": "d6",
-          "tipoDadosCura": "",
-          "bonusArmadura": 0,
-          "bonusDano": 0,
-          "bonusCura": 0,
-          "efeito": "",
-          "duracao": "",
-          "custo": 0,
-          "resistencia": {
-            "teste": "",
-            "atributo": "",
-            "pericia": "",
-            "dificuldade": 0
-          },
-          "bonusPericia": {
-            "nome": "",
-            "bonus": 0
-          },
-          "bonusAtributo": {
-            "nome": "",
-            "bonus": 0
-          },
-          "persistente": false,
-          "alcance": 15,
-          "duracaoRodadas": 0
-        }
-      },
-      {
-        "nome": "Mirar",
-        "custo": "",
-        "descricao": "se permanecer imóvel, recebe precisão no próximo disparo."
-      }
-    ],
-    "imagem": "imagens/bestiario/lamina-de-horizonte.webp"
+    "imagem": "imagens/bestiario/estilhaco-de-neon.webp",
+    "paranormal": true
   },
   {
     "id": "rasga-selo",
@@ -3400,7 +1899,8 @@
         }
       }
     ],
-    "imagem": "imagens/bestiario/rasga-selo.webp"
+    "imagem": "imagens/bestiario/rasga-selo.webp",
+    "paranormal": true
   },
   {
     "id": "arauto-dos-susurros",
@@ -3557,7 +2057,8 @@
         }
       }
     ],
-    "imagem": "imagens/bestiario/arauto-dos-susurros.webp"
+    "imagem": "imagens/bestiario/arauto-dos-susurros.webp",
+    "paranormal": true
   },
   {
     "id": "nekroklang",
@@ -3715,7 +2216,8 @@
         }
       }
     ],
-    "imagem": "imagens/bestiario/nekroklang.webp"
+    "imagem": "imagens/bestiario/nekroklang.webp",
+    "paranormal": true
   },
   {
     "id": "susurros",
@@ -3739,6 +2241,1023 @@
       "vigor": 4
     },
     "habilidades": [],
-    "imagem": "imagens/bestiario/susurros.webp"
+    "imagem": "imagens/bestiario/susurros.webp",
+    "paranormal": true
+  },
+  {
+    "nome": "Lobo da Estrada",
+    "nivel": 2,
+    "descricao": "Uma fera territorial que ataca quem invade o seu espaço.",
+    "vida": 90,
+    "armadura": 1,
+    "atributos": {
+      "fisico": 6,
+      "mente": 4,
+      "emocao": 4
+    },
+    "pericias": {
+      "sobrevivencia": 6,
+      "atletismo": 8,
+      "luta": 6,
+      "vigor": 4
+    },
+    "habilidades": [
+      {
+        "nome": "Mordida",
+        "custo": "",
+        "descricao": "ataque corpo a corpo, dentes e garras, 1d6+2.",
+        "detalhes": {
+          "nome": "Mordida",
+          "descricao": "ataque corpo a corpo, dentes e garras, 1d6+2.",
+          "isDano": true,
+          "isCura": false,
+          "quantidadeDadosDano": 1,
+          "quantidadeDadosCura": 0,
+          "tipoDados": "d6",
+          "tipoDadosCura": "",
+          "bonusArmadura": 0,
+          "bonusDano": 2,
+          "bonusCura": 0,
+          "efeito": "",
+          "duracao": "",
+          "custo": 0,
+          "resistencia": {
+            "teste": "",
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          },
+          "bonusPericia": {
+            "nome": "Luta",
+            "bonus": 0
+          },
+          "bonusAtributo": {
+            "nome": "",
+            "bonus": 0
+          },
+          "persistente": false,
+          "alcance": 1,
+          "duracaoRodadas": 0
+        }
+      },
+      {
+        "nome": "Faro apurado",
+        "custo": "",
+        "descricao": "percebe criaturas próximas pelo cheiro, mesmo sem vê-las."
+      }
+    ],
+    "fraqueza": "comida jogada como distração",
+    "paranormal": false,
+    "id": "lobo-da-estrada",
+    "imagem": "imagens/bestiario/lobo-da-estrada.webp"
+  },
+  {
+    "nome": "Cão selvagem da Estrada",
+    "nivel": 4,
+    "descricao": "Um animal comum empurrado para perto das cidades pela fome e pelo frio.",
+    "vida": 90,
+    "armadura": 3,
+    "atributos": {
+      "fisico": 6,
+      "mente": 4,
+      "emocao": 4
+    },
+    "pericias": {
+      "luta": 6,
+      "atletismo": 8,
+      "sobrevivencia": 6,
+      "furtividade": 8,
+      "vigor": 4
+    },
+    "habilidades": [
+      {
+        "nome": "Mordida",
+        "custo": "",
+        "descricao": "ataque corpo a corpo, dentes e garras, 1d6+1.",
+        "detalhes": {
+          "nome": "Mordida",
+          "descricao": "ataque corpo a corpo, dentes e garras, 1d6+1.",
+          "isDano": true,
+          "isCura": false,
+          "quantidadeDadosDano": 1,
+          "quantidadeDadosCura": 0,
+          "tipoDados": "d6",
+          "tipoDadosCura": "",
+          "bonusArmadura": 0,
+          "bonusDano": 1,
+          "bonusCura": 0,
+          "efeito": "",
+          "duracao": "",
+          "custo": 0,
+          "resistencia": {
+            "teste": "",
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          },
+          "bonusPericia": {
+            "nome": "Luta",
+            "bonus": 0
+          },
+          "bonusAtributo": {
+            "nome": "",
+            "bonus": 0
+          },
+          "persistente": false,
+          "alcance": 1,
+          "duracaoRodadas": 0
+        }
+      },
+      {
+        "nome": "Investida",
+        "custo": "",
+        "descricao": "avança em linha reta e derruba quem estiver no caminho."
+      }
+    ],
+    "fraqueza": "comida jogada como distração",
+    "paranormal": false,
+    "id": "cao-selvagem-da-estrada",
+    "imagem": "imagens/bestiario/cao-selvagem-da-estrada.webp"
+  },
+  {
+    "nome": "Lobo Faminto",
+    "nivel": 7,
+    "descricao": "Uma fera territorial que ataca quem invade o seu espaço.",
+    "vida": 108,
+    "armadura": 7,
+    "atributos": {
+      "fisico": 8,
+      "mente": 6,
+      "emocao": 6
+    },
+    "pericias": {
+      "luta": 6,
+      "atletismo": 6,
+      "sobrevivencia": 6,
+      "vigor": 4
+    },
+    "habilidades": [
+      {
+        "nome": "Mordida",
+        "custo": "",
+        "descricao": "ataque corpo a corpo, dentes e garras, 1d6+1.",
+        "detalhes": {
+          "nome": "Mordida",
+          "descricao": "ataque corpo a corpo, dentes e garras, 1d6+1.",
+          "isDano": true,
+          "isCura": false,
+          "quantidadeDadosDano": 1,
+          "quantidadeDadosCura": 0,
+          "tipoDados": "d6",
+          "tipoDadosCura": "",
+          "bonusArmadura": 0,
+          "bonusDano": 1,
+          "bonusCura": 0,
+          "efeito": "",
+          "duracao": "",
+          "custo": 0,
+          "resistencia": {
+            "teste": "",
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          },
+          "bonusPericia": {
+            "nome": "Luta",
+            "bonus": 0
+          },
+          "bonusAtributo": {
+            "nome": "",
+            "bonus": 0
+          },
+          "persistente": false,
+          "alcance": 1,
+          "duracaoRodadas": 0
+        }
+      },
+      {
+        "nome": "Faro apurado",
+        "custo": "",
+        "descricao": "percebe criaturas próximas pelo cheiro, mesmo sem vê-las."
+      }
+    ],
+    "fraqueza": "comida jogada como distração",
+    "paranormal": false,
+    "id": "lobo-faminto",
+    "imagem": "imagens/bestiario/lobo-faminto.webp"
+  },
+  {
+    "nome": "Cobra Cinza",
+    "nivel": 2,
+    "descricao": "Um réptil grande, paciente e silencioso, que espera o alvo chegar perto.",
+    "vida": 120,
+    "armadura": 1,
+    "atributos": {
+      "fisico": 8,
+      "mente": 4,
+      "emocao": 4
+    },
+    "pericias": {
+      "luta": 8,
+      "percepcao": 6,
+      "furtividade": 6,
+      "atletismo": 6,
+      "vigor": 6
+    },
+    "habilidades": [
+      {
+        "nome": "Bote",
+        "custo": "",
+        "descricao": "ataque corpo a corpo, mordida ou constrição, 1d6+1.",
+        "detalhes": {
+          "nome": "Bote",
+          "descricao": "ataque corpo a corpo, mordida ou constrição, 1d6+1.",
+          "isDano": true,
+          "isCura": false,
+          "quantidadeDadosDano": 1,
+          "quantidadeDadosCura": 0,
+          "tipoDados": "d6",
+          "tipoDadosCura": "",
+          "bonusArmadura": 0,
+          "bonusDano": 1,
+          "bonusCura": 0,
+          "efeito": "",
+          "duracao": "",
+          "custo": 0,
+          "resistencia": {
+            "teste": "",
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          },
+          "bonusPericia": {
+            "nome": "Luta",
+            "bonus": 0
+          },
+          "bonusAtributo": {
+            "nome": "",
+            "bonus": 0
+          },
+          "persistente": false,
+          "alcance": 1,
+          "duracaoRodadas": 0
+        }
+      },
+      {
+        "nome": "Emboscada",
+        "custo": "",
+        "descricao": "o primeiro ataque contra alvo desprevenido causa dano extra."
+      }
+    ],
+    "fraqueza": "golpes no focinho",
+    "paranormal": false,
+    "id": "cobra-cinza",
+    "imagem": "imagens/bestiario/cobra-cinza.webp"
+  },
+  {
+    "nome": "Crocodilo da Pedreira",
+    "nivel": 4,
+    "descricao": "Um réptil grande, paciente e silencioso, que espera o alvo chegar perto.",
+    "vida": 108,
+    "armadura": 3,
+    "atributos": {
+      "fisico": 8,
+      "mente": 4,
+      "emocao": 4
+    },
+    "pericias": {
+      "furtividade": 6,
+      "percepcao": 6,
+      "luta": 6,
+      "vigor": 4
+    },
+    "habilidades": [
+      {
+        "nome": "Bote",
+        "custo": "",
+        "descricao": "ataque corpo a corpo, mordida ou constrição, 1d6+3.",
+        "detalhes": {
+          "nome": "Bote",
+          "descricao": "ataque corpo a corpo, mordida ou constrição, 1d6+3.",
+          "isDano": true,
+          "isCura": false,
+          "quantidadeDadosDano": 1,
+          "quantidadeDadosCura": 0,
+          "tipoDados": "d6",
+          "tipoDadosCura": "",
+          "bonusArmadura": 0,
+          "bonusDano": 3,
+          "bonusCura": 0,
+          "efeito": "",
+          "duracao": "",
+          "custo": 0,
+          "resistencia": {
+            "teste": "",
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          },
+          "bonusPericia": {
+            "nome": "Luta",
+            "bonus": 0
+          },
+          "bonusAtributo": {
+            "nome": "",
+            "bonus": 0
+          },
+          "persistente": false,
+          "alcance": 1,
+          "duracaoRodadas": 0
+        }
+      },
+      {
+        "nome": "Veneno",
+        "custo": "",
+        "descricao": "o alvo ferido perde 1 de PD por rodada até tratar o ferimento."
+      }
+    ],
+    "fraqueza": "frio",
+    "paranormal": false,
+    "id": "crocodilo-da-pedreira",
+    "imagem": "imagens/bestiario/crocodilo-da-pedreira.webp"
+  },
+  {
+    "nome": "Lagarto de Escamas Claras",
+    "nivel": 7,
+    "descricao": "Um réptil grande, paciente e silencioso, que espera o alvo chegar perto.",
+    "vida": 90,
+    "armadura": 7,
+    "atributos": {
+      "fisico": 6,
+      "mente": 6,
+      "emocao": 4
+    },
+    "pericias": {
+      "percepcao": 8,
+      "atletismo": 8,
+      "furtividade": 6,
+      "vigor": 4
+    },
+    "habilidades": [
+      {
+        "nome": "Bote",
+        "custo": "",
+        "descricao": "ataque corpo a corpo, mordida ou constrição, 1d6+2.",
+        "detalhes": {
+          "nome": "Bote",
+          "descricao": "ataque corpo a corpo, mordida ou constrição, 1d6+2.",
+          "isDano": true,
+          "isCura": false,
+          "quantidadeDadosDano": 1,
+          "quantidadeDadosCura": 0,
+          "tipoDados": "d6",
+          "tipoDadosCura": "",
+          "bonusArmadura": 0,
+          "bonusDano": 2,
+          "bonusCura": 0,
+          "efeito": "",
+          "duracao": "",
+          "custo": 0,
+          "resistencia": {
+            "teste": "",
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          },
+          "bonusPericia": {
+            "nome": "Luta",
+            "bonus": 0
+          },
+          "bonusAtributo": {
+            "nome": "",
+            "bonus": 0
+          },
+          "persistente": false,
+          "alcance": 1,
+          "duracaoRodadas": 0
+        }
+      },
+      {
+        "nome": "Veneno",
+        "custo": "",
+        "descricao": "o alvo ferido perde 1 de PD por rodada até tratar o ferimento."
+      }
+    ],
+    "fraqueza": "golpes no focinho",
+    "paranormal": false,
+    "id": "lagarto-de-escamas-claras",
+    "imagem": "imagens/bestiario/lagarto-de-escamas-claras.webp"
+  },
+  {
+    "nome": "Gavião da Serra",
+    "nivel": 2,
+    "descricao": "Um caçador do alto, rápido e de garras afiadas.",
+    "vida": 72,
+    "armadura": 1,
+    "atributos": {
+      "fisico": 4,
+      "mente": 6,
+      "emocao": 6
+    },
+    "pericias": {
+      "acrobacia": 6,
+      "percepcao": 6,
+      "pontaria": 8,
+      "vigor": 4
+    },
+    "habilidades": [
+      {
+        "nome": "Garras em mergulho",
+        "custo": "",
+        "descricao": "ataque corpo a corpo, mergulho veloz, 1d6+0.",
+        "detalhes": {
+          "nome": "Garras em mergulho",
+          "descricao": "ataque corpo a corpo, mergulho veloz, 1d6+0.",
+          "isDano": true,
+          "isCura": false,
+          "quantidadeDadosDano": 1,
+          "quantidadeDadosCura": 0,
+          "tipoDados": "d6",
+          "tipoDadosCura": "",
+          "bonusArmadura": 0,
+          "bonusDano": 0,
+          "bonusCura": 0,
+          "efeito": "",
+          "duracao": "",
+          "custo": 0,
+          "resistencia": {
+            "teste": "",
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          },
+          "bonusPericia": {
+            "nome": "Luta",
+            "bonus": 0
+          },
+          "bonusAtributo": {
+            "nome": "",
+            "bonus": 0
+          },
+          "persistente": false,
+          "alcance": 1,
+          "duracaoRodadas": 0
+        }
+      },
+      {
+        "nome": "Voo",
+        "custo": "",
+        "descricao": "ignora terreno difícil e obstáculos ao se mover."
+      }
+    ],
+    "fraqueza": "redes e cordas",
+    "paranormal": false,
+    "id": "gaviao-da-serra",
+    "imagem": "imagens/bestiario/gaviao-da-serra.webp"
+  },
+  {
+    "nome": "Gavião das Torres",
+    "nivel": 4,
+    "descricao": "Um caçador do alto, rápido e de garras afiadas.",
+    "vida": 90,
+    "armadura": 3,
+    "atributos": {
+      "fisico": 6,
+      "mente": 6,
+      "emocao": 6
+    },
+    "pericias": {
+      "luta": 6,
+      "pontaria": 6,
+      "percepcao": 8,
+      "acrobacia": 6,
+      "furtividade": 8,
+      "vigor": 4
+    },
+    "habilidades": [
+      {
+        "nome": "Garras em mergulho",
+        "custo": "",
+        "descricao": "ataque corpo a corpo, mergulho veloz, 1d6+1.",
+        "detalhes": {
+          "nome": "Garras em mergulho",
+          "descricao": "ataque corpo a corpo, mergulho veloz, 1d6+1.",
+          "isDano": true,
+          "isCura": false,
+          "quantidadeDadosDano": 1,
+          "quantidadeDadosCura": 0,
+          "tipoDados": "d6",
+          "tipoDadosCura": "",
+          "bonusArmadura": 0,
+          "bonusDano": 1,
+          "bonusCura": 0,
+          "efeito": "",
+          "duracao": "",
+          "custo": 0,
+          "resistencia": {
+            "teste": "",
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          },
+          "bonusPericia": {
+            "nome": "Luta",
+            "bonus": 0
+          },
+          "bonusAtributo": {
+            "nome": "",
+            "bonus": 0
+          },
+          "persistente": false,
+          "alcance": 1,
+          "duracaoRodadas": 0
+        }
+      },
+      {
+        "nome": "Voo",
+        "custo": "",
+        "descricao": "ignora terreno difícil e obstáculos ao se mover."
+      }
+    ],
+    "fraqueza": "fogo próximo",
+    "paranormal": false,
+    "id": "gaviao-das-torres",
+    "imagem": "imagens/bestiario/gaviao-das-torres.webp"
+  },
+  {
+    "nome": "Condor das Torres",
+    "nivel": 7,
+    "descricao": "Uma ave grande que mergulha sobre quem se afasta do grupo.",
+    "vida": 72,
+    "armadura": 7,
+    "atributos": {
+      "fisico": 4,
+      "mente": 8,
+      "emocao": 6
+    },
+    "pericias": {
+      "furtividade": 6,
+      "luta": 6,
+      "percepcao": 6,
+      "acrobacia": 6,
+      "pontaria": 6,
+      "vigor": 4
+    },
+    "habilidades": [
+      {
+        "nome": "Garras em mergulho",
+        "custo": "",
+        "descricao": "ataque corpo a corpo, mergulho veloz, 1d6+1.",
+        "detalhes": {
+          "nome": "Garras em mergulho",
+          "descricao": "ataque corpo a corpo, mergulho veloz, 1d6+1.",
+          "isDano": true,
+          "isCura": false,
+          "quantidadeDadosDano": 1,
+          "quantidadeDadosCura": 0,
+          "tipoDados": "d6",
+          "tipoDadosCura": "",
+          "bonusArmadura": 0,
+          "bonusDano": 1,
+          "bonusCura": 0,
+          "efeito": "",
+          "duracao": "",
+          "custo": 0,
+          "resistencia": {
+            "teste": "",
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          },
+          "bonusPericia": {
+            "nome": "Luta",
+            "bonus": 0
+          },
+          "bonusAtributo": {
+            "nome": "",
+            "bonus": 0
+          },
+          "persistente": false,
+          "alcance": 1,
+          "duracaoRodadas": 0
+        }
+      },
+      {
+        "nome": "Mergulho",
+        "custo": "",
+        "descricao": "ataca e se afasta sem sofrer ataques de oportunidade."
+      }
+    ],
+    "fraqueza": "redes e cordas",
+    "paranormal": false,
+    "id": "condor-das-torres",
+    "imagem": "imagens/bestiario/condor-das-torres.webp"
+  },
+  {
+    "nome": "Vespa de Carapaça",
+    "nivel": 2,
+    "descricao": "Um bando de artrópodes grandes defendendo o ninho.",
+    "vida": 90,
+    "armadura": 1,
+    "atributos": {
+      "fisico": 6,
+      "mente": 4,
+      "emocao": 6
+    },
+    "pericias": {
+      "atletismo": 6,
+      "percepcao": 8,
+      "acrobacia": 8,
+      "furtividade": 8,
+      "vigor": 4
+    },
+    "habilidades": [
+      {
+        "nome": "Ferroada",
+        "custo": "",
+        "descricao": "ataque corpo a corpo, ferrão ou pinças, 1d6+0.",
+        "detalhes": {
+          "nome": "Ferroada",
+          "descricao": "ataque corpo a corpo, ferrão ou pinças, 1d6+0.",
+          "isDano": true,
+          "isCura": false,
+          "quantidadeDadosDano": 1,
+          "quantidadeDadosCura": 0,
+          "tipoDados": "d6",
+          "tipoDadosCura": "",
+          "bonusArmadura": 0,
+          "bonusDano": 0,
+          "bonusCura": 0,
+          "efeito": "",
+          "duracao": "",
+          "custo": 0,
+          "resistencia": {
+            "teste": "",
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          },
+          "bonusPericia": {
+            "nome": "Luta",
+            "bonus": 0
+          },
+          "bonusAtributo": {
+            "nome": "",
+            "bonus": 0
+          },
+          "persistente": false,
+          "alcance": 1,
+          "duracaoRodadas": 0
+        }
+      },
+      {
+        "nome": "Ninho",
+        "custo": "",
+        "descricao": "convoca outro inseto menor quando ferido pela primeira vez."
+      }
+    ],
+    "fraqueza": "golpes na carapaça fina das juntas",
+    "paranormal": false,
+    "id": "vespa-de-carapaca",
+    "imagem": "imagens/bestiario/vespa-de-carapaca.webp"
+  },
+  {
+    "nome": "Aranha Gigante",
+    "nivel": 4,
+    "descricao": "Um inseto que cresceu demais em ruínas quentes e escuras.",
+    "vida": 90,
+    "armadura": 3,
+    "atributos": {
+      "fisico": 6,
+      "mente": 4,
+      "emocao": 6
+    },
+    "pericias": {
+      "atletismo": 6,
+      "furtividade": 6,
+      "percepcao": 8,
+      "acrobacia": 6,
+      "vigor": 4
+    },
+    "habilidades": [
+      {
+        "nome": "Ferroada",
+        "custo": "",
+        "descricao": "ataque corpo a corpo, ferrão ou pinças, 1d6+2.",
+        "detalhes": {
+          "nome": "Ferroada",
+          "descricao": "ataque corpo a corpo, ferrão ou pinças, 1d6+2.",
+          "isDano": true,
+          "isCura": false,
+          "quantidadeDadosDano": 1,
+          "quantidadeDadosCura": 0,
+          "tipoDados": "d6",
+          "tipoDadosCura": "",
+          "bonusArmadura": 0,
+          "bonusDano": 2,
+          "bonusCura": 0,
+          "efeito": "",
+          "duracao": "",
+          "custo": 0,
+          "resistencia": {
+            "teste": "",
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          },
+          "bonusPericia": {
+            "nome": "Luta",
+            "bonus": 0
+          },
+          "bonusAtributo": {
+            "nome": "",
+            "bonus": 0
+          },
+          "persistente": false,
+          "alcance": 1,
+          "duracaoRodadas": 0
+        }
+      },
+      {
+        "nome": "Veneno",
+        "custo": "",
+        "descricao": "o alvo ferido sofre desvantagem no próximo teste."
+      }
+    ],
+    "fraqueza": "fumaça",
+    "paranormal": false,
+    "id": "aranha-gigante",
+    "imagem": "imagens/bestiario/aranha-gigante.webp"
+  },
+  {
+    "nome": "Besouro Cinzenta",
+    "nivel": 7,
+    "descricao": "Um bando de artrópodes grandes defendendo o ninho.",
+    "vida": 72,
+    "armadura": 7,
+    "atributos": {
+      "fisico": 4,
+      "mente": 4,
+      "emocao": 6
+    },
+    "pericias": {
+      "atletismo": 6,
+      "furtividade": 6,
+      "acrobacia": 8,
+      "percepcao": 6,
+      "vigor": 4
+    },
+    "habilidades": [
+      {
+        "nome": "Ferroada",
+        "custo": "",
+        "descricao": "ataque corpo a corpo, ferrão ou pinças, 1d6+2.",
+        "detalhes": {
+          "nome": "Ferroada",
+          "descricao": "ataque corpo a corpo, ferrão ou pinças, 1d6+2.",
+          "isDano": true,
+          "isCura": false,
+          "quantidadeDadosDano": 1,
+          "quantidadeDadosCura": 0,
+          "tipoDados": "d6",
+          "tipoDadosCura": "",
+          "bonusArmadura": 0,
+          "bonusDano": 2,
+          "bonusCura": 0,
+          "efeito": "",
+          "duracao": "",
+          "custo": 0,
+          "resistencia": {
+            "teste": "",
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          },
+          "bonusPericia": {
+            "nome": "Luta",
+            "bonus": 0
+          },
+          "bonusAtributo": {
+            "nome": "",
+            "bonus": 0
+          },
+          "persistente": false,
+          "alcance": 1,
+          "duracaoRodadas": 0
+        }
+      },
+      {
+        "nome": "Veneno",
+        "custo": "",
+        "descricao": "o alvo ferido sofre desvantagem no próximo teste."
+      }
+    ],
+    "fraqueza": "fumaça",
+    "paranormal": false,
+    "id": "besouro-cinzenta",
+    "imagem": "imagens/bestiario/besouro-cinzenta.webp"
+  },
+  {
+    "nome": "Bandido Cicatrizado",
+    "nivel": 2,
+    "descricao": "Um sobrevivente endurecido que já não distingue necessidade de crueldade.",
+    "vida": 90,
+    "armadura": 1,
+    "atributos": {
+      "fisico": 6,
+      "mente": 4,
+      "emocao": 4
+    },
+    "pericias": {
+      "furtividade": 6,
+      "crime": 6,
+      "pontaria": 6,
+      "vigor": 4
+    },
+    "habilidades": [
+      {
+        "nome": "Ataque armado",
+        "custo": "",
+        "descricao": "ataque com arma improvisada, 1d6+1.",
+        "detalhes": {
+          "nome": "Ataque armado",
+          "descricao": "ataque com arma improvisada, 1d6+1.",
+          "isDano": true,
+          "isCura": false,
+          "quantidadeDadosDano": 1,
+          "quantidadeDadosCura": 0,
+          "tipoDados": "d6",
+          "tipoDadosCura": "",
+          "bonusArmadura": 0,
+          "bonusDano": 1,
+          "bonusCura": 0,
+          "efeito": "",
+          "duracao": "",
+          "custo": 0,
+          "resistencia": {
+            "teste": "",
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          },
+          "bonusPericia": {
+            "nome": "Luta",
+            "bonus": 0
+          },
+          "bonusAtributo": {
+            "nome": "",
+            "bonus": 0
+          },
+          "persistente": false,
+          "alcance": 1,
+          "duracaoRodadas": 0
+        }
+      },
+      {
+        "nome": "Pedir trégua",
+        "custo": "",
+        "descricao": "se ferido gravemente, foge ou se rende."
+      }
+    ],
+    "fraqueza": "suborno e negociação",
+    "paranormal": false,
+    "id": "bandido-cicatrizado",
+    "imagem": "imagens/bestiario/bandido-cicatrizado.webp"
+  },
+  {
+    "nome": "Bandido da Estrada",
+    "nivel": 4,
+    "descricao": "Um sobrevivente endurecido que já não distingue necessidade de crueldade.",
+    "vida": 90,
+    "armadura": 3,
+    "atributos": {
+      "fisico": 6,
+      "mente": 4,
+      "emocao": 4
+    },
+    "pericias": {
+      "intimidar": 8,
+      "crime": 6,
+      "furtividade": 6,
+      "luta": 6,
+      "vigor": 4
+    },
+    "habilidades": [
+      {
+        "nome": "Ataque armado",
+        "custo": "",
+        "descricao": "ataque com arma improvisada, 1d6+3.",
+        "detalhes": {
+          "nome": "Ataque armado",
+          "descricao": "ataque com arma improvisada, 1d6+3.",
+          "isDano": true,
+          "isCura": false,
+          "quantidadeDadosDano": 1,
+          "quantidadeDadosCura": 0,
+          "tipoDados": "d6",
+          "tipoDadosCura": "",
+          "bonusArmadura": 0,
+          "bonusDano": 3,
+          "bonusCura": 0,
+          "efeito": "",
+          "duracao": "",
+          "custo": 0,
+          "resistencia": {
+            "teste": "",
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          },
+          "bonusPericia": {
+            "nome": "Luta",
+            "bonus": 0
+          },
+          "bonusAtributo": {
+            "nome": "",
+            "bonus": 0
+          },
+          "persistente": false,
+          "alcance": 1,
+          "duracaoRodadas": 0
+        }
+      },
+      {
+        "nome": "Tiro de cobertura",
+        "custo": "",
+        "descricao": "ataque à distância que impõe desvantagem ao alvo no próximo turno."
+      }
+    ],
+    "fraqueza": "moral baixa quando o líder cai",
+    "paranormal": false,
+    "id": "bandido-da-estrada",
+    "imagem": "imagens/bestiario/bandido-da-estrada.webp"
+  },
+  {
+    "nome": "Capanga do Cânion",
+    "nivel": 7,
+    "descricao": "Um humano armado que vive de assaltar viajantes e comboios.",
+    "vida": 90,
+    "armadura": 7,
+    "atributos": {
+      "fisico": 6,
+      "mente": 4,
+      "emocao": 6
+    },
+    "pericias": {
+      "furtividade": 6,
+      "atletismo": 6,
+      "luta": 8,
+      "crime": 8,
+      "vigor": 4
+    },
+    "habilidades": [
+      {
+        "nome": "Ataque armado",
+        "custo": "",
+        "descricao": "ataque com arma improvisada, 1d6+3.",
+        "detalhes": {
+          "nome": "Ataque armado",
+          "descricao": "ataque com arma improvisada, 1d6+3.",
+          "isDano": true,
+          "isCura": false,
+          "quantidadeDadosDano": 1,
+          "quantidadeDadosCura": 0,
+          "tipoDados": "d6",
+          "tipoDadosCura": "",
+          "bonusArmadura": 0,
+          "bonusDano": 3,
+          "bonusCura": 0,
+          "efeito": "",
+          "duracao": "",
+          "custo": 0,
+          "resistencia": {
+            "teste": "",
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          },
+          "bonusPericia": {
+            "nome": "Luta",
+            "bonus": 0
+          },
+          "bonusAtributo": {
+            "nome": "",
+            "bonus": 0
+          },
+          "persistente": false,
+          "alcance": 1,
+          "duracaoRodadas": 0
+        }
+      },
+      {
+        "nome": "Golpe sujo",
+        "custo": "",
+        "descricao": "ataque corpo a corpo contra alvo distraído causa dano extra."
+      }
+    ],
+    "fraqueza": "suborno e negociação",
+    "paranormal": false,
+    "id": "capanga-do-canion",
+    "imagem": "imagens/bestiario/capanga-do-canion.webp"
   }
 ]

@@ -2,6 +2,7 @@
 // Cada gerador devolve { id, titulo, semente, campos: [{ chave, rotulo, texto }] }; campos "travados" mantêm o texto.
 const geradoresSolo = (() => {
   const nucleo = typeof module !== "undefined" && module.exports ? require("./solo.js") : solo;
+  const gerCriaturas = typeof module !== "undefined" && module.exports ? require("./gerador-criaturas.js") : geradorCriaturas;
   const formas = { linear: "Linear", ramificada: "Ramificada", circular: "Circular" };
   const temas = { estacao: "Estação recuperada", "ruina-terra": "Ruína da antiga Terra", selva: "Selva viva", sonho: "Mundo dos sonhos" };
   const tipos = {
@@ -322,9 +323,27 @@ const geradoresSolo = (() => {
     return resultado("localidade", "Localidade", c);
   }
 
+  // --- Facção ---
+  function faccao(tabelas, opcoes = {}) {
+    const c = contexto(tabelas, opcoes);
+    c.campo("nome", "Nome", `${c.rolar("faccoes-detalhes", "nomeBase")} ${c.rolar("faccoes-detalhes", "nomeSufixo")}`);
+    c.campo("forma", "Forma", c.rolar("faccoes-detalhes", "forma"));
+    c.campo("ideal", "Ideal", c.rolar("faccoes-detalhes", "ideal"));
+    c.campo("metodo", "Método", c.rolar("faccoes-detalhes", "metodo"));
+    c.campo("recurso", "Recurso", c.rolar("faccoes-detalhes", "recurso"));
+    c.campo("fraqueza", "Fraqueza", c.rolar("faccoes-detalhes", "fraqueza"));
+    c.campo("lider", "Líder", `${c.nome()}: ${c.rolar("npcs", "atitude")}`);
+    c.campo("rival", "Rival", c.rolar("facoes"));
+    c.campo("segredo", "Segredo", c.rolar("faccoes-detalhes", "segredo"));
+    c.campo("simbolo", "Símbolo", c.rolar("faccoes-detalhes", "simbolo"));
+    return resultado("faccao", "Facção", c);
+  }
+
   // --- NHP ---
   function criaturasDoBestiario(opcoes) {
-    return Array.isArray(opcoes.bestiario) ? opcoes.bestiario.filter((b) => b?.nome) : [];
+    const lista = Array.isArray(opcoes.bestiario) ? opcoes.bestiario.filter((b) => b?.nome) : [];
+    // Antes do MONISTA-1 (`paranormais: false`) não existem criaturas marcadas como paranormais.
+    return opcoes.paranormais === false ? lista.filter((b) => b.paranormal !== true) : lista;
   }
 
   function nhp(tabelas, opcoes = {}) {
@@ -378,6 +397,8 @@ const geradoresSolo = (() => {
   }
 
   function criatura(tabelas, opcoes = {}) {
+    const paranormal = opcoes.paranormais !== false;
+    if (!paranormal && gerCriaturas.tipos[opcoes.tipoCriatura]?.paranormal) throw new Error("Antes do MONISTA-1 não existem criaturas paranormais.");
     const c = contexto(tabelas, opcoes);
     const nivel = limitar(opcoes.nivel, 1, 100, 5);
     const bestiario = criaturasDoBestiario(opcoes);
@@ -385,11 +406,16 @@ const geradoresSolo = (() => {
     const base = escolherBase(c, bestiario, chefes, nivel, opcoes.chefe);
     c.campo("base", opcoes.chefe ? "Chefe do bestiário" : "Base do bestiário", base ? `${base.nome} (nível ${base.nivel}, PV ${base.vida ?? "?"})` : semBase(opcoes.chefe, bestiario.length));
     c.campo("nivel", "Nível", String(nivel));
-    c.campo("origem", "Origem (NHP)", `Servo de uma NHP: ${c.rolar("nhps", "natureza").toLowerCase()}`);
-    c.campo("mutacao", "Mutação", c.rolar("criaturas-extras", "mutacao"));
+    if (paranormal) {
+      c.campo("origem", "Origem (NHP)", `Servo de uma NHP: ${c.rolar("nhps", "natureza").toLowerCase()}`);
+      c.campo("mutacao", "Mutação", c.rolar("criaturas-extras", "mutacao"));
+    }
     c.campo("comportamento", "Comportamento", c.rolar("comportamento-criaturas"));
     c.campo("onde", "Onde é encontrada", c.rolar("locais"));
-    return resultado("criatura", "Criatura paranormal", c);
+    const ficha = gerCriaturas.gerarCriatura({ semente: c.semente, nivel, tipo: opcoes.tipoCriatura, chefe: Boolean(opcoes.chefe), catalogo: opcoes.catalogo, paranormal: paranormal ? undefined : false, ids: bestiario.map((b) => b.id).filter(Boolean), nomesUsados: bestiario.map((b) => b.nome) });
+    c.campo("ficha", "Ficha completa", `${ficha.nome} · ${gerCriaturas.tipos[ficha.tipo].nome}, nível ${ficha.nivel}, PV ${ficha.vida}, armadura ${ficha.armadura}${ficha.fases ? `, ${ficha.fases.length} fases` : ""}. Fraqueza: ${ficha.fraqueza}.`);
+    if (ficha.recompensas) c.campo("recompensas", "Recompensas do chefe", recompensasDoChefe(ficha));
+    return resultado("criatura", paranormal ? "Criatura paranormal" : "Criatura comum", c, { ficha, itens: itensDasRecompensas(ficha, opcoes.catalogo) });
   }
 
   // --- NPC ---
@@ -442,7 +468,12 @@ const geradoresSolo = (() => {
     const orcamento = Math.max(1, Math.round(nivel * (1 + c.rng())));
     const lista = [];
     let gasto = 0;
-    const comuns = bestiario.filter((b) => b.chefe !== true);
+    let comuns = bestiario.filter((b) => b.chefe !== true);
+    // Antes do MONISTA-1 o bestiário pode não ter criaturas comuns suficientes: o gerador cria animais e saqueadores na hora.
+    if (opcoes.paranormais === false && comuns.length < 3) {
+      const extras = gerCriaturas.gerarVarias({ quantidade: 4, semente: c.semente, nivel: Math.max(1, Math.round(nivel * 0.6)), paranormal: false, nomesUsados: bestiario.map((b) => b.nome), ids: bestiario.map((b) => b.id).filter(Boolean) });
+      comuns = [...comuns, ...extras];
+    }
     let avisoChefe = "";
     if (opcoes.chefe) {
       const chefe = escolherBase(c, bestiario, bestiario.filter((b) => b.chefe === true), nivel, true);
@@ -522,6 +553,7 @@ const geradoresSolo = (() => {
     ruinas: { nome: "Ruínas e estações recuperadas", funcao: ruinas },
     sonhos: { nome: "Mundo dos sonhos", funcao: sonhos },
     localidade: { nome: "Localidade", funcao: localidade },
+    faccao: { nome: "Facção", funcao: faccao },
     nhp: { nome: "NHP e servos", funcao: nhp },
     criatura: { nome: "Criatura paranormal", funcao: criatura },
     npc: { nome: "NPC completo", funcao: npc },

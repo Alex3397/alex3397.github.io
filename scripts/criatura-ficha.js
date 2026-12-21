@@ -15,6 +15,7 @@
   const descricao = $("[name=descricao]");
   const fraqueza = $("[name=fraqueza]");
   const chefe = $("[name=chefe]");
+  const paranormal = $("[name=paranormal]");
   const secaoChefe = $(".chefe-detalhes");
   const listaFases = $(".fases-chefe");
   const listaRecompensas = $(".recompensas-chefe");
@@ -342,6 +343,7 @@
     corpo.classList.toggle("modo-edicao-criatura", editando);
     camposEditaveis().forEach((campo) => { campo.readOnly = !editando; });
     chefe.disabled = !editando;
+    paranormal.disabled = !editando;
     botaoImagem.disabled = !editando;
   }
 
@@ -712,6 +714,7 @@
     descricao.value = criatura.descricao;
     fraqueza.value = criatura.fraqueza || "";
     chefe.checked = criatura.chefe === true;
+    paranormal.checked = criatura.paranormal === true;
     preencherChefe(criatura);
     for (const campo of bestiarioRepositorio.atributos) {
       formulario.elements[campo].value = criatura.atributos[campo];
@@ -748,6 +751,7 @@
       nivel: inteiro("nivel"),
       descricao: descricao.value.trim(),
       ...(fraqueza.value.trim() ? { fraqueza: fraqueza.value.trim() } : {}),
+      ...(paranormal.checked ? { paranormal: true } : {}),
       ...(chefe.checked ? { chefe: true } : {}),
       ...(chefe.checked && lerFases().length ? { fases: lerFases() } : {}),
       ...(chefe.checked && lerRecompensas().length ? { recompensas: lerRecompensas() } : {}),

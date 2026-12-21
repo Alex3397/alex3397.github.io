@@ -18,6 +18,9 @@ const fichaGerada = (() => {
     [/explorad|batedor|viajante|guia|nomade/, { pericias: ["sobrevivencia", "percepcao", "atletismo"], atributo: "fisico" }]
   ];
 
+  const nivelMaximo = 1000;
+  const nivelNhp = 200;
+
   function criarRng(semente) {
     let a = (Number(semente) >>> 0) || 1;
     return () => {
@@ -59,7 +62,7 @@ const fichaGerada = (() => {
   // Cria a ficha completa de um NPC a partir do resultado do gerador; ela segue o mesmo formato das fichas criadas à mão.
   function criarFichaNpc(campos, { semente, nivel = 3, retrato = null, id } = {}) {
     if (!Array.isArray(campos)) throw new Error("O resultado do gerador de NPC é inválido.");
-    const nivelNumero = Math.max(1, Math.min(100, Math.trunc(Number(nivel)) || 1));
+    const nivelNumero = Math.max(1, Math.min(nivelMaximo, Math.trunc(Number(nivel)) || 1));
     const rng = criarRng(semente);
     const papel = campo(campos, "papel");
     const gosto = afinidade(papel);
@@ -70,6 +73,7 @@ const fichaGerada = (() => {
     const recursos = progressao.calcularRecursos(nivelNumero, attrs, peri);
     const dataLados = Object.fromEntries([...pericias, ...atributos].map((c) => [c, Number(peri[c] ?? attrs[c])]));
     const nome = nomeLimpo(campo(campos, "nome"));
+    const ehNhp = nivelNumero > nivelNhp;
     return {
       schemaVersion: 1,
       tipoFicha: "npc",
@@ -89,11 +93,22 @@ const fichaGerada = (() => {
       retrato,
       fundo: null,
       origemSolo: {
-        id: id || `solo-${Number(semente) >>> 0}`, tipo: "npc", semente: Number(semente) >>> 0,
+        id: id || `solo-${Number(semente) >>> 0}`, tipo: ehNhp ? "nhp" : "npc", semente: Number(semente) >>> 0,
         atitude: campo(campos, "atitude"), segredo: campo(campos, "segredo"), ligacao: campo(campos, "facao"),
         marca: campo(campos, "marca"), nhp: campo(campos, "nhp")
       }
     };
+  }
+
+  // Gera o NPC (ou NHP, acima do nível 200) e monta a ficha sem passar por botões; quem chama decide onde salvar.
+  function gerarNpcAutomatico({ geradores, tabelas, semente, nivel = 3, id, retratoProcedural } = {}) {
+    const resultado = geradores.gerar("npc", tabelas, { semente });
+    const nivelNumero = Math.max(1, Math.min(nivelMaximo, Math.trunc(Number(nivel)) || 1));
+    const marca = campo(resultado.campos, "marca");
+    const retrato = retratoProcedural
+      ? retratoProcedural.dataUrlSvg(retratoProcedural.svg(resultado.semente, { marca, nhp: nivelNumero > nivelNhp }))
+      : null;
+    return { resultado, ficha: criarFichaNpc(resultado.campos, { semente: resultado.semente, nivel: nivelNumero, retrato, id }) };
   }
 
   // O que o modo solo guarda sobre uma ficha criada nele; é recalculado da ficha sempre que ela muda.
@@ -110,7 +125,7 @@ const fichaGerada = (() => {
     };
   }
 
-  return { criarFichaNpc, resumo, atributos, pericias };
+  return { criarFichaNpc, gerarNpcAutomatico, nivelNhp, nivelMaximo, resumo, atributos, pericias };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = fichaGerada;

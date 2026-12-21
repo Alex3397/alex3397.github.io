@@ -24,5 +24,6 @@
     "nome": "Emoção",
     "bonus": 1
   },
-  "tipoDadosCura": ""
+  "tipoDadosCura": "",
+  "alcance": 8
 }

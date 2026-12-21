@@ -1,0 +1,29 @@
+{
+  "nome": "Golpe das Costelas",
+  "descricao": "Golpe das Costelas: técnica de lutador que transforma treino em impacto.",
+  "isDano": true,
+  "isCura": false,
+  "quantidadeDadosDano": 1,
+  "quantidadeDadosCura": 0,
+  "tipoDados": "d6",
+  "tipoDadosCura": "",
+  "bonusArmadura": 0,
+  "bonusDano": 3,
+  "bonusCura": 0,
+  "efeito": "Causa dano a um alvo ao alcance.",
+  "duracao": "Instantâneo",
+  "resistencia": {
+    "teste": "",
+    "dificuldade": 0
+  },
+  "bonusPericia": {
+    "nome": "Luta",
+    "bonus": 1
+  },
+  "bonusAtributo": {
+    "nome": "Físico",
+    "bonus": 1
+  },
+  "persistente": false,
+  "custo": 2
+}

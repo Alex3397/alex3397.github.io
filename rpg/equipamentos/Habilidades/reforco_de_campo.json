@@ -1,0 +1,29 @@
+{
+  "nome": "Reforço de Campo",
+  "descricao": "Reforço de Campo: um recurso de engenheiro para manter o grupo de pé.",
+  "isDano": false,
+  "isCura": true,
+  "quantidadeDadosDano": 0,
+  "quantidadeDadosCura": 1,
+  "tipoDados": "",
+  "tipoDadosCura": "d8",
+  "bonusArmadura": 0,
+  "bonusDano": 0,
+  "bonusCura": 2,
+  "efeito": "Recupera saúde de um aliado próximo.",
+  "duracao": "Instantâneo",
+  "resistencia": {
+    "teste": "",
+    "dificuldade": 0
+  },
+  "bonusPericia": {
+    "nome": "Ofício",
+    "bonus": 1
+  },
+  "bonusAtributo": {
+    "nome": "Mente",
+    "bonus": 1
+  },
+  "persistente": false,
+  "custo": 2
+}

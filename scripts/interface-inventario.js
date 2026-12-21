@@ -1900,6 +1900,11 @@ function criarInterfaceInventario({ secao, secaoColete, equipamentos, defesa, ap
   obter(".usar-item-inventario").addEventListener("click", () => usarItem(tipoAtual, selecionado));
 
   function pagarPergaminho(custo, acao) {
+    const bloqueio = pergaminhos.bloqueio?.();
+    if (bloqueio) {
+      status.textContent = bloqueio;
+      return false;
+    }
     if (pergaminhos.determinacao() < custo) {
       status.textContent = `Determinação insuficiente: ${acao} custa ${custo} PD.`;
       return false;
