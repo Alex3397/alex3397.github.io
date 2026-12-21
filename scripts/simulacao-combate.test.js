@@ -95,9 +95,17 @@ test("habilidade de criatura com detalhes usa alcance, duração e resistência 
   const acao = simulacao.listarAcoes(criatura).find((a) => a.nome === "Sopro");
   assert.equal(acao.dano, "3d6");
   assert.equal(acao.bonusDano, 2);
-  assert.equal(acao.alcanceTexto, 6);
+  assert.equal(acao.alcanceTexto, "6");
   assert.equal(acao.duracao, 2);
   assert.equal(acao.resistencia.dificuldade, 15);
+});
+
+test("alcance de habilidade só vale como número de casas", () => {
+  const com = (alcance) => simulacao.listarAcoes({ tipo: "criatura", dados: { nome: "V", nivel: 1, atributos: { fisico: 1, mente: 1, emocao: 1 }, pericias: {},
+    habilidades: [{ nome: "S", custo: "", descricao: "", detalhes: { isDano: true, isCura: false, quantidadeDadosDano: 1, tipoDados: "d6", alcance } }] } }).find((x) => x.nome === "S").alcanceTexto;
+  assert.equal(com(0), "0");
+  assert.equal(com(500), "100");
+  assert.equal(com("longo"), "");
 });
 
 test("amedrontado rola um d20 de medo que invalida os dados menores; enfraquecido reduz o dano", () => {

@@ -490,7 +490,7 @@ function criarInterfaceHabilidades(lista, jogavel) {
     ["tipoDados", "Tipo de dado (ex.: d6)", "text"],
     ["tipoDadosCura", "Tipo de dado de cura (ex.: d6)", "text"],
     ["bonusArmadura", "Bônus de armadura", "number"], ["bonusDano", "Bônus de dano", "number"],
-    ["bonusCura", "Bônus de cura", "number"], ["danoSanidade", "Dano de sanidade (ex.: 1d6)", "text"], ["bonusDanoSanidade", "Bônus do dano de sanidade", "number"], ["efeito", "Efeito", "text"], ["duracao", "Duração", "text"], ["alcance", "Alcance (casas, corpo a corpo, curto, médio, longo ou ex.: 6 m)", "text"],
+    ["bonusCura", "Bônus de cura", "number"], ["danoSanidade", "Dano de sanidade (ex.: 1d6)", "text"], ["bonusDanoSanidade", "Bônus do dano de sanidade", "number"], ["efeito", "Efeito", "text"], ["duracao", "Duração", "text"], ["alcance", "Alcance (casas)", "number"],
     ["resistencia.teste", "Teste de resistência", "text"], ["resistencia.dificuldade", "Dificuldade", "number"],
     ["bonusPericia.nome", "Perícia", "text"], ["bonusPericia.bonus", "Bônus da perícia", "number"],
     ["bonusAtributo.nome", "Atributo", "text"], ["bonusAtributo.bonus", "Bônus do atributo", "number"],
@@ -557,6 +557,7 @@ function criarInterfaceHabilidades(lista, jogavel) {
           const [campo, subcampo] = entrada.dataset.campo.split(".");
           const valor = entrada.type === "checkbox" ? entrada.checked
             : entrada.type === "number" ? Number(entrada.value) : entrada.value;
+          if (campo === "alcance" && entrada.value === "") { delete dados.alcance; return; }
           if (subcampo) dados[campo] = { ...dados[campo], [subcampo]: valor };
           else dados[campo] = valor;
         });
@@ -582,12 +583,14 @@ function criarInterfaceHabilidades(lista, jogavel) {
         if (tipo === "number") {
           entrada.min = "0";
           entrada.step = "1";
+          if (chave === "alcance") entrada.max = "100";
         }
         entrada.addEventListener("input", () => {
           if (!entrada.validity.valid) return;
           const dados = detalhesPorElemento.get(elemento) || {};
           const [campo, subcampo] = chave.split(".");
           const valor = tipo === "checkbox" ? entrada.checked : tipo === "number" ? Number(entrada.value) : entrada.value;
+          if (chave === "alcance" && entrada.value === "") { delete dados.alcance; detalhesPorElemento.set(elemento, dados); return; }
           if (subcampo) dados[campo] = { ...dados[campo], [subcampo]: valor };
           else dados[campo] = valor;
           if (dados.nome === undefined) dados.nome = entradas.nome.value;

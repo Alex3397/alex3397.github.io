@@ -90,7 +90,7 @@ const simulacaoCombate = (() => {
         bonusTesteAtributo: inteiro(detalhes.bonusAtributo?.bonus), dano: config.dano, bonusDano: config.bonusDano,
         cura: config.cura, bonusCura: config.bonusCura, ataque: config.temDano && nomesAtaque.includes(pericia), custo: detalhes.custo,
         ...(danoSanidade ? { danoSanidade, bonusDanoSanidade: inteiro(detalhes.bonusDanoSanidade) } : {}),
-        descricao: detalhes.efeito || detalhes.descricao || "", alcanceTexto: detalhes.alcance ?? "",
+        descricao: detalhes.efeito || detalhes.descricao || "", alcanceTexto: alcanceEmCasas(detalhes.alcance),
         duracao: inteiro(detalhes.duracaoRodadas), duracaoTexto: typeof detalhes.duracao === "string" ? detalhes.duracao : "", resistencia: resistenciaDe(detalhes.resistencia), condicao });
     }
     return acoes;
@@ -104,6 +104,8 @@ const simulacaoCombate = (() => {
     return ["luta", "pontaria", "bruxaria"].sort((a, b) => valorPasso(p, b) - valorPasso(p, a))[0];
   }
 
+  // O alcance de habilidade é um número inteiro de casas; qualquer outro valor é ignorado.
+  const alcanceEmCasas = (valor) => (Number.isInteger(valor) && valor >= 0 ? String(Math.min(100, valor)) : /^\d+$/.test(String(valor ?? "").trim()) ? String(Math.min(100, Number(valor))) : "");
   // O bestiário não tem campo de alcance: ele sai da descrição da habilidade.
   function alcanceDaDescricao(texto, pericia) {
     const t = normalizar(texto);
@@ -170,7 +172,7 @@ const simulacaoCombate = (() => {
           atributo: ofensiva ? (nomeAtributo(d.bonusAtributo?.nome) || (p.criatura ? "fisico" : "")) : "",
           bonusTestePericia: inteiro(d.bonusPericia?.bonus), bonusTesteAtributo: inteiro(d.bonusAtributo?.bonus),
           dano: config.dano, bonusDano: config.bonusDano, cura: config.cura, bonusCura: config.bonusCura,
-          ataque: config.temDano && /ataque/i.test(texto), descricao: texto, alcanceTexto: d.alcance ?? "",
+          ataque: config.temDano && /ataque/i.test(texto), descricao: texto, alcanceTexto: alcanceEmCasas(d.alcance),
           duracao: inteiro(d.duracaoRodadas), duracaoTexto: typeof d.duracao === "string" ? d.duracao : "", resistencia: resistenciaDe(d.resistencia), condicao });
         return;
       }
