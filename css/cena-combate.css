@@ -29,8 +29,8 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 #preparados button { padding: 4px 9px; margin-left: 8px; }
 .arena {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(280px, 30vw, 340px);
-  grid-template-areas: "cabecalho cabecalho" "campo comandos" "status status";
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "cabecalho" "campo" "comandos" "status";
   align-items: start;
   min-height: 630px;
   border: 1px solid #96aeb9;
@@ -68,7 +68,7 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 .iniciativa-icone { grid-area: icone; display: grid; width: 38px; height: 38px; border: 2px solid var(--equipe, #9faab5); border-radius: 50%; background: #152337; overflow: hidden; place-items: center; font-size: 1rem; }
 .iniciativa-icone img { width: 100%; height: 100%; object-fit: cover; }
 .equipes { position: relative; grid-area: campo; min-width: 0; padding: 14px 20px; }
-.comandos { grid-area: comandos; position: sticky; top: 64px; align-self: start; max-height: calc(100vh - 80px); margin: 4px 14px 20px 0; padding: 14px; overflow-y: auto; border-color: #99b7c8; border-radius: 8px; background: linear-gradient(145deg, #163352ed, #0b182ded); box-shadow: inset 0 0 0 2px #ffffff12, 0 8px 22px #0008; }
+.comandos { grid-area: comandos; align-self: stretch; margin: 0 14px 14px; padding: 12px 14px; border-color: #99b7c8; border-radius: 8px; background: linear-gradient(145deg, #163352ed, #0b182ded); box-shadow: inset 0 0 0 2px #ffffff12, 0 8px 22px #0008; }
 .comandos p { margin: 4px 0; font-size: .8rem; }
 .comandos label { margin: 10px 0 4px; }
 .comandos select, .comandos input { padding: 7px 9px; font-size: .9rem; }
@@ -125,7 +125,7 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
   .arena-cabecalho { flex-direction: column; }
   .arena-vez { text-align: left; }
   .equipes { padding: 12px; }
-  .comandos { position: static; max-height: none; margin: 0 12px 12px; }
+  .comandos { margin: 0 12px 12px; }
   .cena-topo { flex-wrap: wrap; }
   .cena-topo h1 { order: -1; flex-basis: 100%; }
   .lista-fontes { max-height: 50vh; }
@@ -254,3 +254,27 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 .resultado-rolagem .dado-critico canvas { filter: drop-shadow(0 0 7px #ffd700); }
 .resultado-rolagem .dado-critico-dano canvas { filter: drop-shadow(0 0 7px #ff2222); }
 .resultado-rolagem .dado-critico-cura canvas { filter: drop-shadow(0 0 7px #39e46b); }
+
+/* Os comandos ficam numa barra sob o mapa (antes era uma lateral), liberando a largura para a grade. */
+.comandos { display: grid; grid-template-columns: minmax(200px, 300px) minmax(0, 1fr); column-gap: 18px; align-items: start; }
+.comandos > .resumo-ativo, .comandos > .badges-status { grid-column: 1; }
+.comandos > :not(.resumo-ativo):not(.badges-status) { grid-column: 2; }
+.comandos > .resumo-ativo { grid-row: 1 / span 2; }
+.comandos > .badges-status { grid-row: 3 / span 6; }
+.comandos .acoes-contextuais { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.comandos .zona-perigo { margin-top: 10px; }
+.comandos .zona-perigo .perigo { width: auto; }
+@media (max-width: 860px) {
+  .comandos { grid-template-columns: minmax(0, 1fr); }
+  .comandos > * { grid-column: 1 !important; grid-row: auto !important; }
+}
+.feed-combate { position: absolute; z-index: 6; left: 28px; bottom: 22px; display: grid; gap: 6px; max-width: min(420px, 70%); pointer-events: none; }
+.feed-evento { padding: 6px 12px; border-left: 4px solid #6b6f8c; border-radius: 6px; background: #070e19ee; color: #f5efdf; font-size: .85rem; overflow-wrap: anywhere; box-shadow: 0 4px 14px #000a; animation: feed-surgir 3.6s ease forwards; }
+.feed-dano { border-color: #e0586b; color: #ffd3d8; }
+.feed-cura { border-color: #6fd08c; color: #c9f5d6; }
+.feed-condicao { border-color: #d6a35a; }
+.feed-movimento { border-color: #5ab6d6; }
+@keyframes feed-surgir { 0% { opacity: 0; transform: translateY(14px) scale(.96); } 8%, 78% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-10px); } }
+.combate-grade.impacto { animation: impacto-tremor .35s ease; }
+@keyframes impacto-tremor { 0%, 100% { transform: none; } 20% { transform: translate(-4px, 2px); } 40% { transform: translate(4px, -2px); } 60% { transform: translate(-3px, -1px); } 80% { transform: translate(2px, 1px); } }
+@media (prefers-reduced-motion: reduce) { .combate-grade.impacto { animation: none; } }
