@@ -597,6 +597,8 @@
       const caixa = document.createElement("input");
       caixa.type = "checkbox";
       caixa.checked = (estado.ativos || []).includes(p.nome);
+      caixa.disabled = Boolean(estado.combate);
+      caixa.title = estado.combate ? "Em combate, ative ou desative no painel de combate." : "";
       caixa.addEventListener("change", () => {
         try {
           const ligando = !(estado.ativos || []).includes(p.nome);

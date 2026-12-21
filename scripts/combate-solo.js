@@ -482,9 +482,12 @@ const combateSolo = (() => {
         `${eu.nome} hesita e baixa a guarda: talvez dê para convencê-lo.`);
     }
     const base = eu.hesitou ? { ...c, combatentes: c.combatentes.map((x) => x.id === eu.id ? { ...x, hesitou: false } : x) } : c;
-    const acoes = acoesDe(eu).filter((a) => ofensiva(a) && alcanceEfetivo(eu, a) > 0 && !motivoBloqueio(eu, a));
-    const furia = instinto === 6 && acoes.some((a) => a.tipo === "Habilidade");
-    const candidatas = furia ? acoes.filter((a) => a.tipo === "Habilidade") : acoes;
+    // NPCs só usam o que os PD pagam; criaturas não têm PD e os custos não se aplicam a elas.
+    const pd = eu.tipo === "npc" && Number.isSafeInteger(eu.determinacao) ? eu.determinacao : Infinity;
+    const acoes = acoesDe(eu).filter((a) => ofensiva(a) && alcanceEfetivo(eu, a) > 0 && !motivoBloqueio(eu, a) && (a.custoPD || 0) <= pd);
+    // Habilidades têm prioridade sempre que puderem ser usadas.
+    const habilidades = acoes.filter((a) => a.tipo === "Habilidade");
+    const candidatas = habilidades.length ? habilidades : acoes;
     const acao = candidatas.length ? candidatas[Math.min(candidatas.length - 1, Math.floor(rng() * candidatas.length))] : null;
     const alcanceAcao = acao ? alcanceEfetivo(eu, acao) : 1;
     let proximo = base;
@@ -497,6 +500,8 @@ const combateSolo = (() => {
     if (distancia(agora, alvo) > alcanceAcao) return registrar(proximo, `${eu.nome} não alcança ${alvo.nome} neste turno.`);
     if (!linhaLivre(proximo, agora, alvo)) return registrar(proximo, `${eu.nome} não enxerga ${alvo.nome} por causa de uma parede.`);
     const resolucao = resolver(agora, acao);
+    const custo = eu.tipo === "npc" && Number.isSafeInteger(eu.determinacao) ? acao.custoPD || 0 : 0;
+    if (custo) proximo = { ...proximo, combatentes: proximo.combatentes.map((x) => (x.id === eu.id ? { ...x, determinacao: x.determinacao - custo } : x)) };
     // O personagem pode reagir a ataques com teste; o golpe fica pendente até a escolha dele.
     if (reagir && alvo.lado === "jogador" && alvo.vida > 0 && resolucao.teste && (resolucao.efeitos || []).some((e) => e.tipo === "dano" || e.tipo === "sanidade")) {
       return registrar({ ...proximo, reacaoPendente: { atacanteId: eu.id, acao, resolucao } }, `${eu.nome} ataca ${alvo.nome} com ${acao.nome}: ${alvo.nome} pode reagir.`);

@@ -47,6 +47,20 @@ function criarCombateSolo({ obterEstado, atualizar, obterFonte, obterFontes, obt
     aviso(fim === "derrota" ? "O personagem caiu em combate." : fim === "vitoria" ? "Vitória!" : "Combate encerrado.");
   }
 
+  const poderesDoJogador = () => {
+    const fonte = obterFonte();
+    return fonte?.dados ? equipamentoSolo.persistentes(fonte.dados) : [];
+  };
+  // Mantém PD, habilidades ativas e Defesa do combatente iguais aos do estado do solo.
+  const sincronizar = (c, base) => ({ ...c, combatentes: c.combatentes.map((x) => (x.lado === "jogador"
+    ? { ...x, determinacao: base.personagem.determinacao, defesa: equipamentoSolo.armadura(obterFonte().dados, base.ativos || []).defesa } : x)) });
+  // No início do turno do personagem, as persistentes que custam PD esperam a decisão de mantê-las.
+  function marcarManutencao(c) {
+    if (combateSolo.resultado(c) || c.reacaoPendente || combateSolo.atual(c).lado !== "jogador") return c;
+    const nomes = persistentesCombate.pendentes(obterEstado().ativos, poderesDoJogador()).map((p) => p.nome);
+    return nomes.length ? { ...c, manutencao: nomes } : c;
+  }
+
   // Roda os turnos automáticos até voltar ao personagem ou o combate acabar.
   function avancar(c) {
     let atual = combateSolo.finalizarTurno(c);
@@ -55,7 +69,7 @@ function criarCombateSolo({ obterEstado, atualizar, obterFonte, obterFontes, obt
       if (combateSolo.resultado(atual) || atual.reacaoPendente) break;
       atual = combateSolo.finalizarTurno(atual);
     }
-    return atual;
+    return marcarManutencao(atual);
   }
 
   function concluirSeFim(c) {
@@ -119,7 +133,7 @@ function criarCombateSolo({ obterEstado, atualizar, obterFonte, obterFontes, obt
 
   function selecionar(x, y) {
     const c = combate();
-    if (!c || combateSolo.atual(c).lado !== "jogador") return;
+    if (!c || c.manutencao || combateSolo.atual(c).lado !== "jogador") return;
     pendente = pendente && pendente.x === x && pendente.y === y ? null : { x, y };
     $("combate-aviso").textContent = "";
     desenhar();
@@ -163,9 +177,103 @@ function criarCombateSolo({ obterEstado, atualizar, obterFonte, obterFontes, obt
     } catch (erro) { aviso(erro.message); desenhar(); }
   }
 
+  function alternarPersistente(poder, ligar) {
+    const c = combate();
+    if (!c || c.manutencao || combateSolo.atual(c).lado !== "jogador") return;
+    try {
+      let base = obterEstado();
+      if (ligar) {
+        persistentesCombate.ativar({ ativos: base.ativos || [], determinacao: base.personagem.determinacao }, poder);
+        if (poder.custo) base = solo.gastarDeterminacao(base, poder.custo);
+        base = solo.registrar(solo.alternarAtivo(base, poder.nome, poder.duracao), "acao", `${poder.nome} ativada em combate${poder.custo ? ` (−${poder.custo} PD)` : ""}.`);
+      } else base = solo.alternarAtivo(base, poder.nome);
+      gravar(sincronizar(c, base), base);
+    } catch (erro) { aviso(erro.message); desenhar(); }
+  }
+
+  function confirmarManutencao(mantidos) {
+    const c = combate();
+    if (!c?.manutencao) return;
+    try {
+      let base = obterEstado();
+      const poderes = poderesDoJogador();
+      const r = persistentesCombate.manter({ ativos: base.ativos || [], determinacao: base.personagem.determinacao }, poderes, mantidos);
+      for (const p of poderes) {
+        if (r.mantidas.includes(p.nome)) base = solo.gastarDeterminacao(base, p.custo);
+        if (r.encerradas.includes(p.nome)) base = solo.alternarAtivo(base, p.nome);
+      }
+      const partes = [r.mantidas.length && `mantidas: ${r.mantidas.join(", ")}`, r.encerradas.length && `encerradas: ${r.encerradas.join(", ")}`].filter(Boolean);
+      base = solo.registrar(base, "acao", `Habilidades persistentes no início do turno (${partes.join("; ")}).`);
+      const { manutencao: _, ...resto } = c;
+      gravar(sincronizar(resto, base), base);
+    } catch (erro) { aviso(erro.message); desenhar(); }
+  }
+
+  function desenharManutencao(c) {
+    let janela = $("combate-manutencao");
+    if (!c?.manutencao) { janela?.remove(); return; }
+    const poderes = poderesDoJogador().filter((p) => c.manutencao.includes(p.nome));
+    if (janela) return;
+    janela = document.createElement("div");
+    janela.id = "combate-manutencao";
+    janela.className = "combate-reacao";
+    janela.setAttribute("role", "alertdialog");
+    janela.setAttribute("aria-modal", "true");
+    const caixa = document.createElement("div");
+    caixa.className = "combate-reacao-caixa";
+    const titulo = document.createElement("h3");
+    titulo.textContent = "Manter habilidades persistentes?";
+    const info = document.createElement("p");
+    const caixas = [];
+    let disponivel = obterEstado().personagem.determinacao;
+    const lista = poderes.map((p) => {
+      const rotulo = document.createElement("label");
+      const marca = document.createElement("input");
+      marca.type = "checkbox";
+      marca.value = p.nome;
+      marca.checked = p.custo <= disponivel;
+      if (marca.checked) disponivel -= p.custo;
+      marca.addEventListener("change", resumo);
+      caixas.push({ marca, p });
+      rotulo.append(marca, ` ${p.nome} (${p.custo} PD para manter)`);
+      return rotulo;
+    });
+    function resumo() {
+      const total = caixas.filter(({ marca }) => marca.checked).reduce((soma, { p }) => soma + p.custo, 0);
+      info.textContent = `Cada habilidade mantida cobra os PD de novo: ${total} PD de ${obterEstado().personagem.determinacao} disponíveis.`;
+    }
+    resumo();
+    const confirmar = document.createElement("button");
+    confirmar.type = "button";
+    confirmar.className = "principal";
+    confirmar.textContent = "Confirmar";
+    confirmar.addEventListener("click", () => confirmarManutencao(caixas.filter(({ marca }) => marca.checked).map(({ p }) => p.nome)));
+    caixa.append(titulo, info, ...lista, confirmar);
+    janela.append(caixa);
+    document.body.append(janela);
+  }
+
+  function desenharPersistentes(c, minhaVez) {
+    const campo = $("combate-persistentes");
+    const poderes = poderesDoJogador();
+    campo.hidden = !poderes.length;
+    const ativos = obterEstado().ativos || [];
+    campo.replaceChildren(Object.assign(document.createElement("legend"), { textContent: "Habilidades persistentes (ativar não gasta a ação)" }), ...poderes.map((p) => {
+      const rotulo = document.createElement("label");
+      rotulo.className = "solo-marca";
+      const marca = document.createElement("input");
+      marca.type = "checkbox";
+      marca.checked = ativos.includes(p.nome);
+      marca.disabled = !minhaVez || Boolean(c.manutencao);
+      marca.addEventListener("change", () => alternarPersistente(p, marca.checked));
+      rotulo.append(marca, ` ${p.nome} (${p.custo} PD ao ativar e a cada turno mantida)`);
+      return rotulo;
+    }));
+  }
+
   function terminarTurno() {
     const c = combate();
-    if (!c || combateSolo.atual(c).lado !== "jogador") return;
+    if (!c || c.manutencao || combateSolo.atual(c).lado !== "jogador") return;
     try {
       pendente = null;
       const proximo = avancar(c);
@@ -327,10 +435,12 @@ function criarCombateSolo({ obterEstado, atualizar, obterFonte, obterFontes, obt
     $("combate-iniciar").disabled = !obterEstado().personagem;
     $("combate-loot").hidden = !lootPendente.length || Boolean(c);
     desenharReacao(c);
+    desenharManutencao(c);
     if (!c) { desenharPreparacao(); return; }
     const eu = combateSolo.atual(c);
     const jogador = jogadorDe(c);
-    const minhaVez = eu.lado === "jogador";
+    const minhaVez = eu.lado === "jogador" && !c.manutencao;
+    desenharPersistentes(c, minhaVez);
     const acoes = todasAcoes();
     const seletor = $("combate-acao");
     const anterior = escolhaManual;

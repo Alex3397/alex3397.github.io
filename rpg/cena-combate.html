@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Batalha offline</title>
   <link rel="icon" type="image/svg+xml" href="../favicons/rpg/favicon.svg">
-  <link rel="stylesheet" href="../css/cena-combate.css?v=5">
+  <link rel="stylesheet" href="../css/cena-combate.css?v=7">
 </head>
 <body class="pagina-cena">
   <main class="cena-conteudo">
@@ -26,7 +26,8 @@
       <label for="lado">Equipe</label>
       <select id="lado"><option value="aliado">Aliados</option><option value="inimigo">Inimigos</option></select>
       <button id="adicionar" type="button">Adicionar participante</button>
-      <h3>Ordem de iniciativa</h3>
+      <h3>Participantes</h3>
+      <p>A iniciativa é rolada (Emoção e Aptidão). Você controla um aliado; os demais agem sozinhos, a menos que você desative a IA durante a batalha.</p>
       <ol id="preparados"></ol>
       <button id="iniciar" class="principal" type="button">Iniciar batalha</button>
     </section>
@@ -40,34 +41,24 @@
           <div class="arena-vez"><span id="rodada"></span><strong id="turno"></strong></div>
         </div>
         <div class="equipes">
-          <section aria-label="Inimigos"><h2>Inimigos</h2><div id="inimigos" class="combatentes"></div></section>
-          <section aria-label="Aliados"><h2>Aliados</h2><div id="aliados" class="combatentes"></div></section>
+          <div id="combate-grade" class="combate-grade" role="group" aria-label="Grade hexagonal do combate"></div>
         </div>
         <aside class="cena-painel comandos" aria-label="Comandos da batalha">
           <p class="cena-etiqueta">Comando do mestre</p>
-          <h2>Ação</h2>
-          <p>Escolha uma ação da ficha do participante da vez: os dados são rolados na tela e o dano ou a cura é aplicado automaticamente. Os PV ficam apenas nesta batalha.</p>
-          <label for="acao-auto">Ação da ficha</label>
-          <select id="acao-auto"></select>
-          <label for="alvo-auto">Alvo</label>
-          <select id="alvo-auto"></select>
+          <h2 id="combate-vez">Ação</h2>
+          <p>Toque num hexágono para mover (até 6) ou numa criatura para agir, e confirme. O alcance vem da arma ou do ritual. PV, PD e itens gastos ficam apenas nesta batalha; as fichas não mudam. Com a IA ativa, os demais participantes jogam sozinhos; desativada, você decide o turno de cada um.</p>
+          <fieldset id="combate-persistentes" hidden></fieldset>
+          <label for="combate-acao">Ação do turno</label>
+          <select id="combate-acao"></select>
+          <label class="marca"><input id="combate-pd" type="checkbox" checked> Gastar PD ao usar</label>
+          <p id="combate-pendente" role="status" aria-live="polite"></p>
           <div class="botoes">
-            <button id="rolar-auto" class="principal" type="button">Rolar e aplicar</button>
-            <button id="avancar" type="button">Próximo turno →</button>
+            <button id="combate-confirmar-mover" class="principal" type="button" disabled>Confirmar movimento</button>
+            <button id="combate-confirmar-acao" class="principal" type="button" disabled>Confirmar ação</button>
+            <button id="combate-cancelar" type="button" disabled>Cancelar seleção</button>
+            <button id="combate-turno" type="button">Encerrar turno</button>
+            <button id="combate-ia" type="button" aria-pressed="false">Desativar IA (controlar todos)</button>
           </div>
-          <p id="resumo-auto" role="status" aria-live="polite"></p>
-          <details class="acao-manual">
-            <summary>Informar resultado manualmente</summary>
-            <label for="comando">Comando</label>
-            <select id="comando"><option value="Ataque">Ataque</option><option value="Habilidade">Habilidade</option><option value="Defesa">Defesa</option><option value="Outra ação">Outra ação</option></select>
-            <label for="tipo-acao">Tipo</label>
-            <select id="tipo-acao"><option value="dano">Dano</option><option value="cura">Cura</option><option value="acao">Outra ação</option></select>
-            <label for="alvo">Alvo</label>
-            <select id="alvo"></select>
-            <label for="valor">Valor de PV</label>
-            <input id="valor" type="number" min="0" step="1" value="0">
-            <div class="botoes"><button id="aplicar" type="button">Confirmar ação</button></div>
-          </details>
         </aside>
         <div class="painel-status" aria-label="Vida dos participantes">
           <span class="cena-etiqueta">Condição da equipe</span>
@@ -77,7 +68,7 @@
       <details class="cena-painel registro-batalha">
         <summary>Histórico e opções da batalha</summary>
         <div>
-          <h3>Histórico</h3>
+          <h3>Registro</h3>
           <ol id="historico"></ol>
           <button id="encerrar" type="button">Encerrar batalha</button>
         </div>
@@ -90,14 +81,20 @@
     <div id="resultado-dados" role="status" aria-live="polite"></div>
   </aside>
   <script src="../scripts/armazenamento-fichas.js?v=12" defer></script>
-  <script src="../scripts/cena-combate.js?v=5" defer></script>
+  <script src="../scripts/combate-solo.js?v=20" defer></script>
+  <script src="../scripts/cena-combate.js?v=6" defer></script>
   <script src="../scripts/dado-3d.js?v=20" defer></script>
   <script src="../scripts/progressao-ficha.js?v=33" defer></script>
   <script src="../scripts/equipamentos-ficha.js?v=52" defer></script>
+  <script src="../scripts/inventario-ficha.js?v=23" defer></script>
   <script src="../scripts/progressao-classes.js?v=21" defer></script>
   <script src="../scripts/rolagem-pura.js?v=2"></script>
   <script src="../scripts/propriedades-equipamento.js?v=4"></script>
-  <script src="../scripts/simulacao-combate.js?v=16" defer></script>
-  <script src="../scripts/interface-cena-combate.js?v=6" defer></script>
+  <script src="../scripts/simulacao-combate.js?v=18" defer></script>
+  <script src="../scripts/equipamento-solo.js?v=8" defer></script>
+  <script src="../scripts/interface-mapa-solo.js?v=4" defer></script>
+  <script src="../scripts/itens-combate.js?v=4" defer></script>
+  <script src="../scripts/persistentes-combate.js?v=1" defer></script>
+  <script src="../scripts/interface-cena-combate.js?v=9" defer></script>
 </body>
 </html>

@@ -4,15 +4,14 @@
     "1000409728.jpg", "1000409781.jpg", "1000409782.jpg", "1000410980.jpg",
     "1000411232.jpg", "1000411233.jpg", "1000411234.jpg", "1000411235.jpg", "1000411236.jpg", "1000411237.jpg"];
   const fontes = new Map();
-  const fontesFase = new Map();
   let preparados = [];
   let atual;
   let ocupado = false;
-  let acoes = [];
+  let pendente = null;
+  let escolhaManual = null;
+  let heroi = null;
   let cancelarAnimacao = null;
-  let ultimoAutor = "";
 
-  const fonteDe = (id) => fontes.get(id) || fontesFase.get(id);
   function aviso(texto) { $("status-cena").textContent = texto; }
   function imagemLocal(imagem) {
     if (typeof imagem !== "string") return "";
@@ -77,67 +76,12 @@
     if (!Array.isArray(criaturas)) throw new Error("O bestiário está inválido.");
     for (const criatura of criaturas) {
       adicionarFonte(`criatura:${criatura.id}`, criatura.nome, criatura, "Criatura");
-      // As fases do chefe só entram na batalha pelo chefe, então não aparecem na lista de origens.
-      (criatura.fases || []).forEach((fase, indice) => fontesFase.set(`criatura:${criatura.id}#${indice + 2}`, { id: `criatura:${criatura.id}#${indice + 2}`, nome: fase.nome, dados: fase, tipo: "Criatura" }));
     }
     const seletor = $("origem");
     seletor.replaceChildren(new Option("Selecione...", ""), ...[...fontes.values()]
       .sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"))
       .map((f) => new Option(`${f.nome} · ${f.tipo}`, f.id)));
     $("cenario").append(...arquivosCenarios.map((arquivo, i) => new Option(`Cenário ${i + 1}`, arquivo)));
-  }
-  function desenharPreparados() {
-    $("preparados").replaceChildren(...preparados.map((p, i) => {
-      const li = document.createElement("li");
-      const texto = document.createElement("span");
-      texto.textContent = `${p.nome} · ${p.lado === "aliado" ? "Aliado" : "Inimigo"}`;
-      const subir = document.createElement("button");
-      subir.type = "button";
-      subir.textContent = "↑";
-      subir.setAttribute("aria-label", `Subir ${p.nome} na iniciativa`);
-      subir.disabled = i === 0;
-      subir.addEventListener("click", () => {
-        [preparados[i - 1], preparados[i]] = [preparados[i], preparados[i - 1]];
-        desenharPreparados();
-      });
-      const remover = document.createElement("button");
-      remover.type = "button";
-      remover.textContent = "Remover";
-      remover.setAttribute("aria-label", `Remover ${p.nome}`);
-      remover.addEventListener("click", () => { preparados.splice(i, 1); desenharPreparados(); });
-      li.append(texto, subir, remover);
-      return li;
-    }));
-  }
-  function curaApenas(acao) { return Boolean(acao && !acao.dano && !acao.bonusDano && (acao.cura || acao.bonusCura)); }
-  function escolherAlvoAutomatico(cena) {
-    const autor = cena.participantes[cena.turno];
-    const acao = acoes.find((a) => a.id === $("acao-auto").value);
-    const opcoes = cena.participantes.filter((p) => curaApenas(acao) ? p.id === autor.id
-      : p.lado !== autor.lado && p.vida > 0);
-    const alvo = opcoes[0] || autor;
-    $("alvo-auto").value = alvo.id;
-  }
-  function atualizarAcoes(cena) {
-    const autor = cena.participantes[cena.turno];
-    const fonte = fonteDe(autor.fonte);
-    const anterior = $("acao-auto").value;
-    try {
-      acoes = fonte && typeof simulacaoCombate !== "undefined" ? simulacaoCombate.listarAcoes(fonte) : [];
-    } catch (erro) {
-      acoes = [];
-      aviso(`Não foi possível ler as ações de ${autor.nome}: ${erro.message}`);
-    }
-    $("acao-auto").replaceChildren(...acoes.map((a) => new Option(`${a.tipo}: ${a.nome}`, a.id)));
-    if (acoes.some((a) => a.id === anterior)) $("acao-auto").value = anterior;
-    const alvoAnterior = $("alvo-auto").value;
-    $("alvo-auto").replaceChildren(...cena.participantes.map((p) => new Option(`${p.nome} · ${p.lado}`, p.id)));
-    $("rolar-auto").disabled = !acoes.length;
-    $("resumo-auto").textContent = acoes.length ? "" : `${autor.nome} não tem ações automáticas; use o resultado manual.`;
-    if (cena.participantes.some((p) => p.id === alvoAnterior) && anterior === $("acao-auto").value && autor.id === ultimoAutor) {
-      $("alvo-auto").value = alvoAnterior;
-    } else escolherAlvoAutomatico(cena);
-    ultimoAutor = autor.id;
   }
   function item(texto, classe) {
     const p = document.createElement("p");
@@ -190,54 +134,450 @@
       cancelarAnimacao = window.animarDados3D(cenas, !reduzido, { ficha: $("batalha"), painel: $("painel-dados"), area: $("area-dados") });
     }
   }
-  async function rolarAutomatico() {
-    try {
-      const cena = cenaCombate.validar(atual);
-      const autor = cena.participantes[cena.turno];
-      const fonte = fonteDe(autor.fonte);
-      const acao = acoes.find((a) => a.id === $("acao-auto").value);
-      const alvo = cena.participantes.find((p) => p.id === $("alvo-auto").value);
-      if (!fonte || !acao) throw new Error("Selecione uma ação da ficha.");
-      if (!alvo) throw new Error("Selecione um alvo válido.");
-      const r = simulacaoCombate.resolver(fonte, acao);
-      mostrarRolagem(r, alvo.nome);
-      const comando = acao.tipo === "Habilidade" ? "Habilidade" : "Ataque";
-      const detalhe = `${acao.nome}${r.critico ? ", crítico" : ""}`;
-      const temDano = r.efeitos.some((e) => e.tipo === "dano");
-      let proxima = cena;
-      if (!r.efeitos.length) proxima = cenaCombate.aplicar(proxima, alvo.id, "acao", 0, comando, detalhe);
-      for (const efeito of r.efeitos) {
-        // Quando a ação causa dano e cura, a cura beneficia quem agiu.
-        const destino = efeito.tipo === "cura" && temDano ? autor.id : alvo.id;
-        proxima = cenaCombate.aplicar(proxima, destino, efeito.tipo, efeito.valor, comando, detalhe);
+  const sim = () => simulacaoCombate;
+  const sorteio = (fonte) => (sim().resolver(fonte, { pericia: "aptidao", atributo: "emocao" }).teste?.total || 0) + equipamentoSolo.bonusIniciativa(fonte);
+  const inteiroSeguro = (v) => Math.max(0, Math.trunc(Number(v)) || 0);
+
+  // Combatente sem iniciativa: ela só é rolada quando a batalha começa.
+  function construir(fonte) {
+    if (fonte.tipo === "Criatura") {
+      const d = fonte.dados;
+      const vidaMaxima = numero(d.vida, "Vida máxima");
+      const fases = d.chefe ? (d.fases || []).map((f) => ({ nome: f.nome, nivel: Number(f.nivel) || 1, vidaMaxima: numero(f.vida, "Vida da fase"),
+        defesa: inteiroSeguro(f.armadura), dados: f, imagem: imagemLocal(f.imagem) })).filter((f) => f.vidaMaxima > 0) : [];
+      return { tipo: "criatura", nome: fonte.nome, nivel: Number(d.nivel) || 1, vida: vidaMaxima, vidaMaxima, defesa: inteiroSeguro(d.armadura),
+        dados: d, imagem: imagemLocal(d.imagem), ...(fases.length ? { proximasFases: fases } : {}) };
+    }
+    const recursos = fonte.dados.recursos;
+    const vidaMaxima = numero(recursos?.["vida-maxima"], "Vida máxima");
+    const vida = numero(recursos?.["vida-atual"], "Vida atual");
+    if (vida > vidaMaxima) throw new Error("A vida atual da ficha excede a vida máxima.");
+    const { passivas, imunidades } = equipamentoSolo.efeitosArmadura(fonte.dados);
+    return { tipo: "npc", fonteId: fonte.id, nome: fonte.nome, nivel: Math.max(1, inteiroSeguro(fonte.dados.identificacao?.nivel)), vida: vida || vidaMaxima, vidaMaxima,
+      defesa: equipamentoSolo.armadura(fonte.dados, []).defesa, imagem: imagemLocal(fonte.dados.retrato),
+      determinacaoMaxima: inteiroSeguro(recursos?.["determinacao-maxima"]),
+      determinacao: Math.min(inteiroSeguro(recursos?.["determinacao-maxima"]), inteiroSeguro(recursos?.["determinacao-atual"])),
+      ...(passivas.length ? { passivas } : {}), ...(imunidades.length ? { imunidades } : {}) };
+  }
+
+  function controladoId() {
+    return preparados.some((p) => p.id === heroi && p.lado === "aliado") ? heroi : preparados.find((p) => p.lado === "aliado")?.id;
+  }
+  function desenharPreparados() {
+    const controlado = controladoId();
+    $("preparados").replaceChildren(...preparados.map((p, i) => {
+      const li = document.createElement("li");
+      const texto = document.createElement("span");
+      texto.textContent = `${p.nome} · ${p.lado === "aliado" ? "Aliado" : "Inimigo"}${p.id === controlado ? " · você controla" : ""}`;
+      li.append(texto);
+      if (p.lado === "aliado" && p.id !== controlado) {
+        const controlar = document.createElement("button");
+        controlar.type = "button";
+        controlar.textContent = "Controlar";
+        controlar.setAttribute("aria-label", `Controlar ${p.nome}`);
+        controlar.addEventListener("click", () => { heroi = p.id; desenharPreparados(); });
+        li.append(controlar);
       }
-      await salvar(proxima);
-      $("resumo-auto").textContent = proxima.historico[proxima.historico.length - 1] || "";
+      const remover = document.createElement("button");
+      remover.type = "button";
+      remover.textContent = "Remover";
+      remover.setAttribute("aria-label", `Remover ${p.nome}`);
+      remover.addEventListener("click", () => { preparados.splice(i, 1); desenharPreparados(); });
+      li.append(remover);
+      return li;
+    }));
+  }
+
+  const combate = () => atual?.combate || null;
+  const jogadorDe = (c) => c.combatentes.find((x) => x.lado === "jogador");
+  const ocupante = (c, x, y) => c.combatentes.find((o) => o.vida > 0 && o.x === x && o.y === y);
+  const fonteDe = (c) => (c.tipo === "npc" ? { ...fontes.get(c.fonteId), ativos: c.ativos || [] } : { tipo: "Criatura", nome: c.nome, dados: c.dados });
+  const acoesDe = (c) => {
+    const fonte = fonteDe(c);
+    if (!fonte) return [];
+    return c.tipo === "npc" ? equipamentoSolo.acoes(fonte) : sim().listarAcoes(fonte);
+  };
+  const comPenalidades = (fonte, c) => ({ ...fonte, penalidades: combateSolo.penalidadesDe(c) });
+  const resolverDe = (c, acao) => (c.tipo === "npc" ? equipamentoSolo.resolver(comPenalidades(fonteDe(c), c), acao) : sim().resolver(comPenalidades(fonteDe(c), c), acao));
+  // O alvo rola sozinho o teste de resistência da ação (atributo + perícia) contra a dificuldade.
+  const resistirAlvo = (alvo, acao) => sim().resistir(comPenalidades(fonteDe(alvo), alvo), acao.resistencia, undefined,
+    alvo.tipo === "npc" ? (f, a, rng) => equipamentoSolo.resolver(f, a, rng) : undefined);
+  const turnoAutomatico = (c) => combateSolo.turnoAutomatico(c, { acoesDe, resolver: resolverDe, resistir: resistirAlvo, reagir: true });
+  const iaLigada = () => atual?.ia !== false;
+  const ator = (c) => combateSolo.atual(c);
+  const minhaVezEm = (c) => !combateSolo.resultado(c) && !c.manutencao && (!iaLigada() || ator(c).lado === "jogador");
+  const mudar = (c, id, mudanca) => ({ ...c, combatentes: c.combatentes.map((x) => (x.id === id ? { ...x, ...mudanca(x) } : x)) });
+  // Itens, munição e PD gastos ficam só no combatente, dentro da batalha: a ficha e o repositório não mudam.
+  const acoesDoTurno = (c) => {
+    const eu = ator(c);
+    const base = acoesDe(eu);
+    const fonte = eu.tipo === "npc" ? fonteDe(eu) : null;
+    if (!fonte?.dados) return base;
+    const containers = equipamentoSolo.containers(fonte.dados, eu.usados || {});
+    return [...itensCombate.comMunicao(base, containers, Boolean(eu.municaoGasta)), ...itensCombate.acoes(containers)];
+  };
+  const acaoEscolhida = (c) => ($("combate-acao").value === "convencer" ? null : acoesDoTurno(c)[Number($("combate-acao").value)]);
+
+  // Roda os turnos automáticos até voltar ao personagem controlado, uma reação pendente ou o fim da batalha.
+  const poderesDe = (x) => {
+    const dados = x.tipo === "npc" ? fontes.get(x.fonteId)?.dados : null;
+    return dados ? equipamentoSolo.persistentes(dados) : [];
+  };
+  // No início do turno de quem é controlado à mão, as persistentes que custam PD esperam a decisão de mantê-las.
+  function marcarManutencao(c) {
+    const { manutencao: _, ...livre } = c;
+    if (combateSolo.resultado(livre) || livre.reacaoPendente) return livre;
+    const eu = ator(livre);
+    const vez = !iaLigada() || eu.lado === "jogador";
+    return vez && persistentesCombate.pendentes(eu.ativos, poderesDe(eu)).length ? { ...livre, manutencao: eu.id } : livre;
+  }
+  function ate(c) {
+    return marcarManutencao(rodarIa(c));
+  }
+  function rodarIa(c) {
+    let proximo = c;
+    for (let i = 0; i < 200 && iaLigada() && !combateSolo.resultado(proximo) && combateSolo.atual(proximo).lado !== "jogador"; i++) {
+      proximo = turnoAutomatico(proximo);
+      if (combateSolo.resultado(proximo) || proximo.reacaoPendente) break;
+      proximo = combateSolo.finalizarTurno(proximo);
+    }
+    return proximo;
+  }
+  const avancar = (c) => ate(combateSolo.finalizarTurno(c));
+
+  function alternarPersistente(poder, ligar) {
+    const c = combate();
+    if (!c || ocupado || !minhaVezEm(c)) return;
+    try {
+      const eu = ator(c);
+      const estado = { ativos: eu.ativos || [], determinacao: eu.determinacao || 0 };
+      const novo = ligar ? persistentesCombate.ativar(estado, poder) : persistentesCombate.desativar(estado, poder.nome);
+      let proximo = mudar(c, eu.id, () => novo);
+      if (ligar) proximo = registrarHistorico(proximo, `${eu.nome} ativou ${poder.nome}${poder.custo ? ` (−${poder.custo} PD)` : ""}.`);
+      gravar(proximo);
+    } catch (erro) { aviso(erro.message); desenhar(); }
+  }
+
+  function confirmarManutencao(mantidos) {
+    const c = combate();
+    if (!c?.manutencao) return;
+    try {
+      const eu = ator(c);
+      const r = persistentesCombate.manter({ ativos: eu.ativos || [], determinacao: eu.determinacao || 0 }, poderesDe(eu), mantidos);
+      const { manutencao: _, ...resto } = mudar(c, eu.id, () => ({ ativos: r.ativos, determinacao: r.determinacao }));
+      const partes = [r.mantidas.length && `mantidas: ${r.mantidas.join(", ")}`, r.encerradas.length && `encerradas: ${r.encerradas.join(", ")}`].filter(Boolean);
+      gravar(registrarHistorico(resto, `${eu.nome} — habilidades persistentes (${partes.join("; ")}).`));
+    } catch (erro) { aviso(erro.message); desenhar(); }
+  }
+
+  function desenharManutencao(c) {
+    let janela = $("combate-manutencao");
+    if (!c?.manutencao) { janela?.remove(); return; }
+    if (janela) return;
+    const eu = ator(c);
+    const poderes = persistentesCombate.pendentes(eu.ativos, poderesDe(eu));
+    janela = document.createElement("div");
+    janela.id = "combate-manutencao";
+    janela.className = "combate-reacao";
+    janela.setAttribute("role", "alertdialog");
+    janela.setAttribute("aria-modal", "true");
+    const caixa = document.createElement("div");
+    caixa.className = "combate-reacao-caixa";
+    const titulo = document.createElement("h3");
+    titulo.textContent = `${eu.nome}: manter habilidades persistentes?`;
+    const info = document.createElement("p");
+    let disponivel = eu.determinacao || 0;
+    const caixas = poderes.map((p) => {
+      const marca = document.createElement("input");
+      marca.type = "checkbox";
+      marca.value = p.nome;
+      marca.checked = p.custo <= disponivel;
+      if (marca.checked) disponivel -= p.custo;
+      marca.addEventListener("change", resumo);
+      return { marca, p };
+    });
+    function resumo() {
+      const total = caixas.filter(({ marca }) => marca.checked).reduce((soma, { p }) => soma + p.custo, 0);
+      info.textContent = `Cada habilidade mantida cobra os PD de novo: ${total} PD de ${eu.determinacao || 0} disponíveis.`;
+    }
+    resumo();
+    const confirmar = document.createElement("button");
+    confirmar.type = "button";
+    confirmar.textContent = "Confirmar";
+    confirmar.addEventListener("click", () => confirmarManutencao(caixas.filter(({ marca }) => marca.checked).map(({ p }) => p.nome)));
+    caixa.append(titulo, info, ...caixas.map(({ marca, p }) => {
+      const rotulo = document.createElement("label");
+      rotulo.append(marca, ` ${p.nome} (${p.custo} PD para manter)`);
+      return rotulo;
+    }), confirmar);
+    janela.append(caixa);
+    document.body.append(janela);
+  }
+
+  function desenharPersistentes(c, eu, minhaVez) {
+    const campo = $("combate-persistentes");
+    const poderes = poderesDe(eu);
+    campo.hidden = !poderes.length;
+    campo.replaceChildren(Object.assign(document.createElement("legend"), { textContent: "Habilidades persistentes (ativar não gasta a ação)" }), ...poderes.map((p) => {
+      const rotulo = document.createElement("label");
+      rotulo.className = "marca";
+      const marca = document.createElement("input");
+      marca.type = "checkbox";
+      marca.checked = (eu.ativos || []).includes(p.nome);
+      marca.disabled = !minhaVez || ocupado;
+      marca.addEventListener("change", () => alternarPersistente(p, marca.checked));
+      rotulo.append(marca, ` ${p.nome} (${p.custo} PD)`);
+      return rotulo;
+    }));
+  }
+
+  function selecionar(x, y) {
+    const c = combate();
+    if (!c || ocupado || !minhaVezEm(c)) return;
+    pendente = pendente && pendente.x === x && pendente.y === y ? null : { x, y };
+    aviso("");
+    desenhar();
+  }
+
+  async function gravar(c) {
+    await salvar({ ...atual, combate: c });
+    const resultado = combateSolo.resultado(c);
+    if (resultado) aviso(resultado === "derrota" ? "O personagem controlado caiu." : "Vitória! Os inimigos foram derrotados.");
+  }
+
+  function confirmarMovimento() {
+    const c = combate();
+    if (!c || !pendente || ocupante(c, pendente.x, pendente.y)) return;
+    try {
+      const destino = pendente;
+      pendente = null;
+      gravar(combateSolo.mover(c, destino.x, destino.y));
+    } catch (erro) { aviso(erro.message); desenhar(); }
+  }
+
+  function confirmarAcao() {
+    const c = combate();
+    const alvo = c && pendente ? ocupante(c, pendente.x, pendente.y) : null;
+    if (!c || !alvo || !minhaVezEm(c)) return;
+    try {
+      const eu = ator(c);
+      let proximo;
+      if ($("combate-acao").value === "convencer") {
+        const teste = resolverDe(eu, { pericia: "carisma", atributo: "emocao" }).teste;
+        proximo = combateSolo.convencer(c, alvo.id, teste?.total || 0);
+      } else {
+        const acao = acaoEscolhida(c);
+        if (!acao) return aviso("Escolha uma ação.");
+        const custo = $("combate-pd").checked ? acao.custoPD || 0 : 0;
+        if (custo > (eu.determinacao || 0)) throw new Error(`Determinação insuficiente: ${eu.determinacao || 0} PD para um custo de ${custo}.`);
+        if (acao.chaveItem && (eu.usados?.[acao.chaveItem] || 0) >= acao.totalItem) throw new Error("Não há mais unidades deste item.");
+        const resolucao = resolverDe(eu, acao);
+        mostrarRolagem(resolucao, alvo.nome);
+        proximo = combateSolo.usarAcao(c, alvo.id, acao, resolucao, resistirAlvo);
+        proximo = mudar(proximo, eu.id, (x) => ({
+          ...(custo ? { determinacao: x.determinacao - custo } : {}),
+          ...(acao.chaveItem ? { usados: { ...x.usados, [acao.chaveItem]: (x.usados?.[acao.chaveItem] || 0) + 1 } } : {}),
+          ...(acao.precisaMunicao && acao.chaveItem ? { municaoGasta: true } : {})
+        }));
+        if (acao.chaveItem && !acao.precisaMunicao) proximo = registrarHistorico(proximo, `${eu.nome} usou ${acao.nome.replace(/^Usar /, "")}.`);
+      }
+      pendente = null;
+      gravar(proximo);
+    } catch (erro) { aviso(erro.message); desenhar(); }
+  }
+  const registrarHistorico = (c, texto) => ({ ...c, historico: [...c.historico, texto].slice(-200) });
+
+  function terminarTurno() {
+    const c = combate();
+    if (!c || !minhaVezEm(c)) return;
+    try {
+      pendente = null;
+      gravar(avancar(c));
     } catch (erro) { aviso(erro.message); }
   }
+
+  // Com a IA desligada, o mestre decide o que cada aliado e inimigo faz; ao religar, a IA retoma a partir do turno atual.
+  function alternarIa() {
+    if (!atual || ocupado || combate()?.reacaoPendente || combate()?.manutencao) return;
+    try {
+      const ia = !iaLigada();
+      atual = { ...atual, ia };
+      pendente = null;
+      gravar(ia ? ate(combate()) : combate());
+    } catch (erro) { aviso(erro.message); desenhar(); }
+  }
+
+  const reacoes = {
+    defender: { rotulo: "Defender", dica: "Se vencer, sofre metade do dano.", acao: { pericia: "atletismo", atributo: "fisico" } },
+    esquivar: { rotulo: "Esquivar", dica: "Se vencer, evita o ataque.", acao: { pericia: "acrobacia", atributo: "fisico" } },
+    "contra-atacar": { rotulo: "Contra-atacar", dica: "Se vencer, evita o ataque e revida.", acao: { pericia: "luta", atributo: "fisico" } }
+  };
+
+  // A reação pode ser uma só por golpe; cada reação do round tira um passo dos dados.
+  function reagir(escolhaReacao) {
+    const c = combate();
+    if (!c?.reacaoPendente) return;
+    try {
+      let total = 0;
+      if (escolhaReacao !== "nenhuma") {
+        const heroiC = jogadorDe(c);
+        const base = fonteDe(heroiC);
+        const fonte = { ...base, penalidades: { ...combateSolo.penalidadesDe(heroiC), passosDado: combateSolo.passosDeReacao(c) } };
+        total = (heroiC.tipo === "npc" ? equipamentoSolo.resolver(fonte, reacoes[escolhaReacao].acao) : sim().resolver(fonte, reacoes[escolhaReacao].acao)).teste?.total || 0;
+      }
+      let proximo = combateSolo.resolverReacao(c, escolhaReacao, total, resistirAlvo);
+      if (!combateSolo.resultado(proximo)) proximo = avancar(proximo);
+      gravar(proximo);
+    } catch (erro) { aviso(erro.message); desenhar(); }
+  }
+
+  function desenharReacao(c) {
+    let janela = $("combate-reacao");
+    if (!c?.reacaoPendente) { janela?.remove(); return; }
+    const { atacanteId, acao, resolucao } = c.reacaoPendente;
+    const atacante = c.combatentes.find((x) => x.id === atacanteId);
+    const passos = combateSolo.passosDeReacao(c);
+    if (!janela) {
+      janela = document.createElement("div");
+      janela.id = "combate-reacao";
+      janela.className = "combate-reacao";
+      janela.setAttribute("role", "alertdialog");
+      janela.setAttribute("aria-modal", "true");
+      document.body.append(janela);
+    }
+    const caixa = document.createElement("div");
+    caixa.className = "combate-reacao-caixa";
+    const titulo = document.createElement("h3");
+    titulo.textContent = `${atacante?.nome || "Inimigo"} ataca com ${acao.nome}!`;
+    const info = document.createElement("p");
+    const efeitos = (resolucao.efeitos || []).map((e) => `${e.valor} de ${e.tipo === "sanidade" ? "sanidade" : "dano"}`).join(" e ");
+    info.textContent = `Teste do ataque: ${resolucao.teste.total}. Golpe: ${efeitos}. ${passos ? `${jogadorDe(c).nome} já reagiu ${passos} vez(es) neste round: dados ${passos} passo(s) menores (mínimo d2).` : "Primeira reação do round: sem penalidade."}`;
+    const botoes = Object.entries(reacoes).map(([chave, r]) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = r.rotulo;
+      b.title = r.dica;
+      b.addEventListener("click", () => reagir(chave));
+      return b;
+    });
+    const nenhuma = document.createElement("button");
+    nenhuma.type = "button";
+    nenhuma.textContent = "Não reagir";
+    nenhuma.addEventListener("click", () => reagir("nenhuma"));
+    const dicas = document.createElement("ul");
+    dicas.append(...Object.values(reacoes).map((r) => Object.assign(document.createElement("li"), { textContent: `${r.rotulo}: ${r.dica}` })));
+    caixa.append(titulo, info, dicas, ...botoes, nenhuma);
+    janela.replaceChildren(caixa);
+  }
+
+  let custosCache = null;
+  const custosDoJogador = (c, jogador) => {
+    if (custosCache?.c !== c) custosCache = { c, mapa: combateSolo.custosDe(c, jogador) };
+    return custosCache.mapa;
+  };
+  const numeroNoMapa = (o) => (o.lado === "jogador" ? "★" : o.id.split("-")[1]);
+
+  function hexagono(c, x, y, jogador, minhaVez) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "combate-hex";
+    const o = ocupante(c, x, y);
+    if (o) {
+      b.classList.add(o.lado === "jogador" ? "combate-jogador" : o.lado === "aliado" ? "combate-aliado" : "combate-inimigo");
+      const mini = imagemLocal(o.imagem);
+      if (mini) {
+        const img = document.createElement("img");
+        img.className = "tu-mini";
+        img.src = mini;
+        img.alt = "";
+        img.draggable = false;
+        const numero = document.createElement("span");
+        numero.className = "tu-mini-numero";
+        numero.textContent = numeroNoMapa(o);
+        b.append(img, numero);
+      } else b.textContent = numeroNoMapa(o);
+      const ativos = [...(o.efeitos || []).map((e) => `${e.nome} (${e.rodadas})`), ...(o.condicoes || []).map((k) => `${k.tipo} (${k.rodadas})`), ...(o.passivas || []).map((t) => `${t} (armadura)`)].join(", ");
+      b.setAttribute("aria-label", `${o.nome}, ${o.vida} de ${o.vidaMaxima} PV${ativos ? `, efeitos: ${ativos}` : ""}`);
+      b.title = ativos ? `${o.nome} · ${ativos}` : o.nome;
+    } else {
+      const obstaculo = combateSolo.obstaculoEm(c, x, y);
+      const custo = minhaVez && !obstaculo ? custosDoJogador(c, jogador).get(`${x},${y}`) : undefined;
+      const alcancavel = custo !== undefined && custo > 0 && custo <= combateSolo.movimentoDe(jogador) - c.movido;
+      if (alcancavel) b.classList.add("combate-alcance");
+      if (obstaculo) b.classList.add(`combate-${obstaculo}`);
+      b.textContent = obstaculo === "parede" ? "▓" : obstaculo === "dificil" ? "≈" : obstaculo === "cobertura" ? "◈" : "";
+      b.setAttribute("aria-label", `Hexágono ${x + 1},${y + 1}${obstaculo === "parede" ? ", parede" : obstaculo === "dificil" ? ", terreno difícil (custa 2)" : obstaculo === "cobertura" ? ", cobertura (+2 de armadura)" : ""}${alcancavel ? ", ao alcance do movimento" : ""}`);
+    }
+    if (pendente && pendente.x === x && pendente.y === y) b.classList.add("combate-pendente");
+    b.disabled = !minhaVez || ocupado;
+    b.addEventListener("click", () => selecionar(x, y));
+    return b;
+  }
+
+  function desenharPendente(c, jogador, minhaVez) {
+    // `jogador` aqui é quem age no turno (o personagem controlado ou, sem IA, qualquer combatente).
+    const alvo = pendente ? ocupante(c, pendente.x, pendente.y) : null;
+    const mover = $("combate-confirmar-mover");
+    const agir = $("combate-confirmar-acao");
+    const info = $("combate-pendente");
+    mover.disabled = agir.disabled = $("combate-cancelar").disabled = true;
+    if (!minhaVez || !pendente) {
+      info.textContent = minhaVez ? "Toque num hexágono livre para mover ou numa criatura para agir." : combateSolo.resultado(c) ? "A batalha terminou." : "Aguarde os turnos automáticos.";
+      return;
+    }
+    $("combate-cancelar").disabled = false;
+    if (!alvo) {
+      const custo = custosDoJogador(c, jogador).get(`${pendente.x},${pendente.y}`) ?? Infinity;
+      const restante = combateSolo.movimentoDe(jogador) - c.movido;
+      info.textContent = combateSolo.obstaculoEm(c, pendente.x, pendente.y) === "parede" ? "Essa casa é uma parede."
+        : custo === Infinity ? "Não há caminho até essa casa." : `Mover ${custo} de movimento (restam ${restante}).`;
+      mover.disabled = custo < 1 || custo > restante;
+      return;
+    }
+    const acao = acaoEscolhida(c);
+    const distancia = combateSolo.distancia(jogador, alvo);
+    if ($("combate-acao").value === "convencer") info.textContent = `Convencer ${alvo.nome} (distância ${distancia}; ${alvo.tipo === "npc" && alvo.lado === "inimigo" ? "NPC inimigo" : "só vale para NPC inimigo"}).`;
+    else info.textContent = `Usar ${acao?.nome || "—"} em ${alvo.nome} (distância ${distancia}${acao ? `; alcance ${combateSolo.alcance(acao) ?? "indefinido"}` : ""}).`;
+    agir.disabled = c.agiu || !combateSolo.linhaLivre(c, jogador, alvo);
+    if (!combateSolo.linhaLivre(c, jogador, alvo)) info.textContent += " Uma parede bloqueia a linha de visão.";
+  }
+
+  function desenharAcoes(c, eu) {
+    const seletor = $("combate-acao");
+    const anterior = escolhaManual;
+    const opcoes = acoesDoTurno(c).map((a, i) => {
+      const alcance = combateSolo.alcance(a);
+      const o = new Option(`${a.nome}${a.custoPD ? ` (${a.custoPD} PD)` : ""} · ${alcance === null ? "sem alcance definido" : alcance === 0 ? "pessoal" : `alcance ${alcance}`}${a.duracao ? ` · ${a.duracao} rodada(s)` : ""}${a.resistencia ? ` · resistência ${a.resistencia.dificuldade ?? ""}` : ""}`, String(i));
+      const bloqueio = combateSolo.motivoBloqueio(eu, a);
+      if (bloqueio) o.textContent += ` · ${bloqueio.split(":")[0]}`;
+      o.disabled = alcance === null || Boolean(bloqueio);
+      return o;
+    });
+    if (eu.lado === "jogador") opcoes.push(new Option("Convencer NPC (Carisma + Emoção)", "convencer"));
+    seletor.replaceChildren(...opcoes);
+    if ([...seletor.options].some((o) => o.value === anterior && !o.disabled)) seletor.value = anterior;
+    else if (opcoes.length) seletor.value = (opcoes.find((o) => !o.disabled) || opcoes.at(-1)).value;
+  }
+
   function desenhar() {
     const cena = cenaCombate.validar(atual);
+    const c = cena.combate;
+    const eu = combateSolo.atual(c);
+    const minhaVez = minhaVezEm(c);
     $("preparacao").hidden = true;
     $("batalha").hidden = false;
-    $("rodada").textContent = `Rodada ${cena.rodada}`;
-    $("turno").textContent = `Turno de ${cena.participantes[cena.turno].nome}`;
+    $("rodada").textContent = `Rodada ${c.rodada}`;
+    $("turno").textContent = `Turno de ${eu.nome}`;
+    $("combate-vez").textContent = `Vez de ${eu.nome}`;
+    $("combate-ia").textContent = iaLigada() ? "Desativar IA (controlar todos)" : "Ativar IA";
+    $("combate-ia").setAttribute("aria-pressed", String(!iaLigada()));
+    $("combate-ia").disabled = Boolean(c.reacaoPendente) || Boolean(combateSolo.resultado(c)) || ocupado;
     $("arena").style.backgroundImage = arquivosCenarios.includes(cena.cenario)
       ? `linear-gradient(180deg, rgba(7,8,19,.3), rgba(7,8,19,.8)), url("imagens/cenarios/${cena.cenario}")` : "";
-    for (const lado of ["aliado", "inimigo"]) {
-      $(lado === "aliado" ? "aliados" : "inimigos").replaceChildren(...cena.participantes.filter((p) => p.lado === lado).map((p) => {
-        const card = document.createElement("article");
-        card.className = "combatente";
-        if (p.id === cena.participantes[cena.turno].id) card.classList.add("combatente-atual");
-        const figura = document.createElement("div");
-        figura.className = "combatente-figura";
-        desenharImagem(figura, p);
-        const nome = document.createElement("strong");
-        nome.textContent = p.nome;
-        card.append(figura, nome);
-        return card;
-      }));
-    }
-    const fila = [...cena.participantes.slice(cena.turno), ...cena.participantes.slice(0, cena.turno)];
+    desenharReacao(c);
+    desenharManutencao(c);
+    desenharPersistentes(c, eu, minhaVez);
+    const fila = [...c.ordem.slice(c.turno), ...c.ordem.slice(0, c.turno)].map((id) => c.combatentes.find((x) => x.id === id)).filter((x) => x.vida > 0);
     $("ordem").replaceChildren(...fila.map((p, i) => {
       const li = document.createElement("li");
       const icone = document.createElement("span");
@@ -249,14 +589,15 @@
       if (i === 0) li.setAttribute("aria-current", "true");
       return li;
     }));
-    $("status-combatentes").replaceChildren(...cena.participantes.map((p) => {
+    $("status-combatentes").replaceChildren(...c.combatentes.map((p) => {
       const card = document.createElement("div");
       card.className = "status-combatente";
-      if (p.id === cena.participantes[cena.turno].id) card.classList.add("status-atual");
+      if (p.id === eu.id) card.classList.add("status-atual");
+      if (p.vida <= 0) card.classList.add("combate-caido");
       const nome = document.createElement("strong");
-      nome.textContent = p.nome;
+      nome.textContent = `${numeroNoMapa(p)} · ${p.nome} (${p.lado === "inimigo" ? "inimigo" : "aliado"}${p.tipo === "npc" ? ", NPC" : ""})${p.fase ? ` · fase ${p.fase}` : ""}`;
       const vida = document.createElement("span");
-      vida.textContent = `PV ${p.vida} / ${p.vidaMaxima}`;
+      vida.textContent = `PV ${p.vida} / ${p.vidaMaxima}${Number.isSafeInteger(p.determinacaoMaxima) && p.determinacaoMaxima > 0 ? ` · PD ${p.determinacao} / ${p.determinacaoMaxima}` : ""}`;
       const barra = document.createElement("progress");
       barra.max = p.vidaMaxima || 1;
       barra.value = p.vida;
@@ -264,11 +605,20 @@
       card.append(nome, vida, barra);
       return card;
     }));
-    const alvoAnterior = $("alvo").value;
-    $("alvo").replaceChildren(...cena.participantes.map((p) => new Option(`${p.nome} · ${p.lado}`, p.id)));
-    if (cena.participantes.some((p) => p.id === alvoAnterior)) $("alvo").value = alvoAnterior;
-    atualizarAcoes(cena);
-    $("historico").replaceChildren(...cena.historico.slice().reverse().map((texto) => {
+    desenharAcoes(c, eu);
+    const grade = $("combate-grade");
+    const linhas = [];
+    for (let y = 0; y < combateSolo.altura; y++) {
+      const linha = document.createElement("div");
+      linha.className = `combate-linha${y % 2 ? " combate-impar" : ""}`;
+      for (let x = 0; x < combateSolo.largura; x++) linha.append(hexagono(c, x, y, eu, minhaVez));
+      linhas.push(linha);
+    }
+    grade.replaceChildren(...linhas);
+    if (typeof criarEnfeitesHex === "function") grade.append(criarEnfeitesHex(combateSolo));
+    desenharPendente(c, eu, minhaVez && !ocupado);
+    $("combate-turno").disabled = !minhaVez || ocupado;
+    $("historico").replaceChildren(...c.historico.slice(-30).reverse().map((texto) => {
       const li = document.createElement("li");
       li.textContent = texto;
       return li;
@@ -281,58 +631,64 @@
       cenaCombate.validar(proxima);
       await armazenamentoFichas.salvar(cenaCombate.chave, proxima);
       atual = proxima;
-      desenhar();
       aviso("Batalha salva neste navegador.");
     } catch (erro) {
       aviso(`Não foi possível salvar a batalha: ${erro.message}`);
-    } finally { ocupado = false; }
+    } finally {
+      ocupado = false;
+      if (atual) desenhar();
+    }
   }
   $("adicionar").addEventListener("click", () => {
     try {
       const fonte = fontes.get($("origem").value);
       if (!fonte) throw new Error("Selecione um participante.");
-      if (preparados.length >= 50) throw new Error("A batalha aceita até 50 participantes.");
-      const recursos = fonte.dados.recursos;
-      const maxima = numero(fonte.tipo === "Criatura" ? fonte.dados.vida : recursos?.["vida-maxima"], "Vida máxima");
-      const vida = fonte.tipo === "Criatura" ? maxima : numero(recursos?.["vida-atual"], "Vida atual");
-      if (vida > maxima) throw new Error("A vida atual da ficha excede a vida máxima.");
-      const proximasFases = fonte.tipo === "Criatura" && fonte.dados.chefe
-        ? (fonte.dados.fases || []).map((fase, indice) => ({ nome: fase.nome, fonte: `${fonte.id}#${indice + 2}`,
-          vidaMaxima: numero(fase.vida, "Vida da fase"), imagem: imagemLocal(fase.imagem) })).filter((f) => f.vidaMaxima > 0) : [];
-      preparados.push({ id: armazenamentoFichas.novoId(), nome: fonte.nome, lado: $("lado").value,
-        fonte: fonte.id, vida, vidaMaxima: maxima, imagem: imagemLocal(fonte.tipo === "Criatura" ? fonte.dados.imagem : fonte.dados.retrato),
-        ...(proximasFases.length ? { proximasFases } : {}) });
+      if (preparados.length >= 29) throw new Error("A batalha aceita até 29 participantes.");
+      preparados.push({ id: armazenamentoFichas.novoId(), lado: $("lado").value, fonte: fonte.id, nome: fonte.nome, ...construir(fonte) });
       desenharPreparados();
       aviso("");
     } catch (erro) { aviso(erro.message); }
   });
   $("iniciar").addEventListener("click", () => {
-    if (!preparados.length) { aviso("Adicione pelo menos um participante."); return; }
-    salvar({ versao: 2, participantes: preparados, turno: 0, rodada: 1, cenario: $("cenario").value, historico: [] });
-  });
-  $("aplicar").addEventListener("click", () => {
     try {
-      if ($("tipo-acao").value !== "acao" && $("valor").value === "") throw new Error("Informe o valor de PV.");
-      salvar(cenaCombate.aplicar(atual, $("alvo").value, $("tipo-acao").value,
-        $("tipo-acao").value === "acao" ? 0 : Number($("valor").value), $("comando").value));
+      const controlado = controladoId();
+      if (!controlado) throw new Error("Adicione pelo menos um aliado para você controlar.");
+      if (!preparados.some((p) => p.lado === "inimigo")) throw new Error("Adicione pelo menos um inimigo.");
+      const pronto = (p) => {
+        const { id: _, lado: __, fonte: ___, ...combatente } = p;
+        const fonte = fontes.get(p.fonte);
+        return { ...combatente, iniciativa: sorteio(p.tipo === "npc" ? fonte : { tipo: "Criatura", nome: p.nome, dados: p.dados }) };
+      };
+      const jogador = pronto(preparados.find((p) => p.id === controlado));
+      const aliados = preparados.filter((p) => p.lado === "aliado" && p.id !== controlado).map(pronto);
+      const inimigos = preparados.filter((p) => p.lado === "inimigo").map(pronto);
+      let c = combateSolo.iniciar({ jogador, aliados, inimigos, obstaculos: combateSolo.gerarObstaculos() });
+      pendente = null;
+      c = ate(c);
+      salvar({ versao: 3, cenario: $("cenario").value, ia: true, combate: c });
     } catch (erro) { aviso(erro.message); }
   });
-  $("rolar-auto").addEventListener("click", rolarAutomatico);
-  $("acao-auto").addEventListener("change", () => { if (atual) escolherAlvoAutomatico(atual); });
+  $("combate-turno").addEventListener("click", terminarTurno);
+  $("combate-ia").addEventListener("click", alternarIa);
+  $("combate-acao").addEventListener("change", () => { escolhaManual = $("combate-acao").value; if (atual) desenhar(); });
+  $("combate-confirmar-mover").addEventListener("click", confirmarMovimento);
+  $("combate-confirmar-acao").addEventListener("click", confirmarAcao);
+  $("combate-cancelar").addEventListener("click", () => { pendente = null; desenhar(); });
   $("fechar-dados").addEventListener("click", () => {
     if (cancelarAnimacao) cancelarAnimacao();
     cancelarAnimacao = null;
     $("painel-dados").hidden = true;
   });
-  $("avancar").addEventListener("click", () => salvar(cenaCombate.avancar(atual)));
   $("encerrar").addEventListener("click", async () => {
-    if (ocupado || !confirm("Encerrar a batalha local? O histórico e a vida da batalha serão apagados; as fichas não serão alteradas.")) return;
+    if (ocupado || !confirm("Encerrar a batalha local? O registro e a vida da batalha serão apagados; as fichas não serão alteradas.")) return;
     ocupado = true;
     try {
       await armazenamentoFichas.remover(cenaCombate.chave);
       atual = null;
       preparados = [];
+      pendente = null;
       desenharPreparados();
+      desenharReacao(null);
       $("batalha").hidden = true;
       $("painel-dados").hidden = true;
       $("preparacao").hidden = false;
@@ -343,6 +699,8 @@
   (async () => {
     try {
       const salva = await armazenamentoFichas.ler(cenaCombate.chave);
+      // A batalha por turnos manuais (v2) não tem equivalente na grade hexagonal e é descartada.
+      await Promise.resolve(armazenamentoFichas.remover(cenaCombate.chaveAntiga)).catch(() => {});
       if (typeof progressaoClasses !== "undefined") await Promise.resolve(progressaoClasses.carregar()).catch(() => {});
       try { await carregarFontes(); } finally { if (salva) { atual = cenaCombate.validar(salva); desenhar(); } }
     } catch (erro) { aviso(`Não foi possível preparar a batalha: ${erro.message}`); }
