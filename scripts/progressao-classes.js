@@ -10,6 +10,94 @@ const progressaoClasses = (() => {
   const chaves = ["custo", "bonusDano", "bonusCura", "bonusArmadura", "quantidadeDadosDano", "quantidadeDadosCura",
     "passosTipoDados", "passosTipoDadosCura", "bonusPericia", "bonusAtributo", "dificuldade"];
 
+  const PESOS_PD = Object.freeze({
+    armadura: 0.5, pericia: 2, atributo: 3, condicao: 3, alcance: 0.25, area: 1,
+    turno: 1, maxTurnosAdicionais: 10, persistente: 8, dificuldade: 0.2, dificuldadeBase: 10,
+    funcaoAdicional: 2, invocado: 4, vidaFixa: 0.1, percentualVida: 1 / 25, divisor: 4,
+    riscos: Object.freeze({ nenhum: 0, moderado: 0.25, alto: 0.5 })
+  });
+  const positivo = (valor) => Number.isFinite(Number(valor)) ? Math.max(0, Number(valor)) : 0;
+  const mediaDados = (quantidade, tipo) => {
+    const lados = /^d?(\d+)$/i.exec(String(tipo || "").trim());
+    return lados ? positivo(quantidade) * (Number(lados[1]) + 1) / 2 : 0;
+  };
+  const mediaExpressao = (expressao) => {
+    const partes = /^(\d+)d(\d+)$/i.exec(String(expressao || "").trim());
+    return partes ? mediaDados(partes[1], partes[2]) : 0;
+  };
+  const possuiPoderEstruturado = (detalhes) => detalhes && ["isDano", "isCura", "bonusArmadura", "bonusPericia",
+    "bonusAtributo", "efeitos", "condicao", "invocacao", "danoSanidade"]
+    .some((campo) => Object.hasOwn(detalhes, campo));
+
+  function avaliarPoder(detalhes = {}) {
+    const d = detalhes || {};
+    const e = d.efeitos || {};
+    const inv = d.invocacao;
+    const partes = [];
+    let pontos = 0;
+    let funcoes = 0;
+    const somar = (rotulo, valor, funcao = false) => {
+      if (valor <= 0) return;
+      pontos += valor;
+      if (funcao) funcoes += 1;
+      partes.push({ rotulo, pontos: Math.round(valor * 100) / 100 });
+    };
+    somar("Dano à vida", (d.isDano ? mediaDados(d.quantidadeDadosDano, d.tipoDados) + positivo(d.bonusDano) : 0)
+      + mediaExpressao(e.danoVida), true);
+    somar("Cura à vida", (d.isCura ? mediaDados(d.quantidadeDadosCura, d.tipoDadosCura || d.tipoDados) + positivo(d.bonusCura) : 0)
+      + mediaExpressao(e.cura), true);
+    somar("Dano à sanidade", mediaExpressao(d.danoSanidade) + (d.danoSanidade ? positivo(d.bonusDanoSanidade) : 0)
+      + mediaExpressao(e.danoSanidade), true);
+    somar("Cura à sanidade", mediaExpressao(e.curaSanidade), true);
+    somar("Armadura", positivo(d.bonusArmadura) * PESOS_PD.armadura, true);
+    somar("Bônus de perícia", d.bonusPericia?.nome ? positivo(d.bonusPericia.bonus) * PESOS_PD.pericia : 0, true);
+    somar("Bônus de atributo", d.bonusAtributo?.nome ? positivo(d.bonusAtributo.bonus) * PESOS_PD.atributo : 0, true);
+    const condicao = e.condicao || d.condicao;
+    if (condicao) somar("Condição aplicada", PESOS_PD.condicao, true);
+    const removidas = Array.isArray(e.remove) ? new Set(e.remove.filter(Boolean)).size : 0;
+    somar("Condições removidas", removidas * PESOS_PD.condicao, true);
+    if (inv && typeof inv === "object" && inv.modelo) {
+      somar("Invocação", PESOS_PD.invocado + 100 * PESOS_PD.percentualVida, true);
+    }
+    if (funcoes > 0) {
+      somar("Alcance", Math.max(positivo(d.alcance), inv?.modelo ? 1 : 0) * PESOS_PD.alcance);
+      somar("Área", Math.max(0, positivo(e.area) - 1) * PESOS_PD.area);
+      const persistente = d.persistente === true || Boolean(inv?.modelo);
+      const duracaoLegada = /^(?:at[eé]\s+)?(\d+)\s*(?:turnos?|rodadas?)$/i.exec(String(d.duracao || "").trim());
+      const duracao = Math.max(positivo(d.duracaoRodadas), positivo(e.duracao), positivo(duracaoLegada?.[1]));
+      somar("Duração", persistente ? PESOS_PD.persistente
+        : Math.min(PESOS_PD.maxTurnosAdicionais, Math.max(0, duracao - 1)) * PESOS_PD.turno);
+      const temTeste = (teste) => teste && teste.dificuldade && (teste.teste || teste.atributo || teste.pericia);
+      const testes = [temTeste(e.resistir) ? e.resistir : d.resistencia, e.negar];
+      for (const teste of testes) {
+        if (teste && (teste.teste || teste.atributo || teste.pericia)) {
+          somar("Dificuldade", Math.max(0, positivo(teste.dificuldade) - PESOS_PD.dificuldadeBase) * PESOS_PD.dificuldade);
+        }
+      }
+      somar("Funções adicionais", Math.max(0, funcoes - 1) * PESOS_PD.funcaoAdicional);
+    }
+    const custoBase = funcoes ? Math.max(1, Math.ceil(pontos / PESOS_PD.divisor)) : 0;
+    const nivelRisco = pontos >= 24 ? "alto" : pontos >= 12 ? "médio" : "baixo";
+    return { pontos: Math.round(pontos * 100) / 100, partes, custoBase, nivelRisco, funcoes };
+  }
+
+  function calcularCustoPD(detalhes = {}, modificador = 0) {
+    const d = detalhes || {};
+    if (d.tipoCusto !== undefined && !["", "ativo", "passivo"].includes(d.tipoCusto)) throw new Error("Tipo de custo inválido.");
+    if (d.riscoCusto !== undefined && !Object.hasOwn(PESOS_PD.riscos, d.riscoCusto)) throw new Error("Risco de custo inválido.");
+    const custoLegado = String(d.custo ?? "").trim();
+    const passiva = d.tipoCusto === "passivo" || (d.tipoCusto !== "ativo" && /^(?:0(?:\s*pd)?|passiv[ao])$/i.test(custoLegado));
+    if (passiva) return 0;
+    if (!possuiPoderEstruturado(d)) {
+      const valor = /^(\d+)(?:\s*pd)?$/i.exec(custoLegado);
+      return valor && Number(valor[1]) > 0 ? Math.max(1, Number(valor[1]) + Number(modificador || 0)) : 0;
+    }
+    const { custoBase } = avaliarPoder(d);
+    if (!custoBase) return 0;
+    const reducao = PESOS_PD.riscos[d.riscoCusto] || 0;
+    return Math.max(1, Math.max(1, Math.round(custoBase * (1 - reducao))) + Number(modificador || 0));
+  }
+
   const arquivoHabilidade = (nome) => normalizar(nome).replace(/ /g, "_");
 
   // Nomes canônicos (um arquivo cada) listados nos arquétipos; sinônimos ficam em aliasesClasses e não geram arquivos.
@@ -127,11 +215,11 @@ const progressaoClasses = (() => {
     return destino;
   }
 
-  function aplicar(resultado, total) {
+  function aplicar(resultado, total, custoAutomatico = true) {
     const valor = (chave) => total[chave] || 0;
     const dadosDano = Number(resultado.quantidadeDadosDano) > 0 && resultado.isDano;
     const dadosCura = Number(resultado.quantidadeDadosCura) > 0 && resultado.isCura;
-    const temResistencia = resultado.resistencia && String(resultado.resistencia.teste || "").trim()
+    const temResistencia = resultado.resistencia && (resultado.resistencia.teste || resultado.resistencia.atributo || resultado.resistencia.pericia)
       && resultado.resistencia.dificuldade !== undefined && resultado.resistencia.dificuldade !== "";
     for (const [campo, ativo] of [["bonusDano", resultado.isDano], ["bonusCura", resultado.isCura],
       ["bonusArmadura", Number(resultado.bonusArmadura) > 0]]) {
@@ -140,7 +228,8 @@ const progressaoClasses = (() => {
     for (const [campo, ativo] of [["quantidadeDadosDano", dadosDano], ["quantidadeDadosCura", dadosCura]]) {
       if (ativo) resultado[campo] = Number(resultado[campo]) + valor(campo);
     }
-    for (const [campo, passos, ativo] of [["tipoDados", valor("passosTipoDados"), dadosDano || dadosCura],
+    if (dadosCura && !resultado.tipoDadosCura) resultado.tipoDadosCura = resultado.tipoDados;
+    for (const [campo, passos, ativo] of [["tipoDados", valor("passosTipoDados"), dadosDano],
       ["tipoDadosCura", valor("passosTipoDadosCura"), dadosCura]]) {
       const tipo = /^d(\d+)$/i.exec(resultado[campo] || "");
       if (ativo && tipo && Number(tipo[1]) <= 20) resultado[campo] = `d${Math.min(20, Number(tipo[1]) + passos * 2)}`;
@@ -149,23 +238,23 @@ const progressaoClasses = (() => {
       if (resultado[campo] && resultado[campo].nome) resultado[campo].bonus = Number(resultado[campo].bonus || 0) + valor(campo);
     }
     if (temResistencia) resultado.resistencia.dificuldade = Number(resultado.resistencia.dificuldade) + valor("dificuldade");
-    const custo = Number(resultado.custo);
-    if (valor("custo") && resultado.custo !== "" && Number.isFinite(custo) && custo > 0) {
-      resultado.custo = Math.max(1, custo + valor("custo"));
+    if (custoAutomatico) resultado.custo = calcularCustoPD(resultado, valor("custo"));
+    else if (valor("custo") && resultado.custo !== "" && Number.isFinite(Number(resultado.custo)) && Number(resultado.custo) > 0) {
+      resultado.custo = Math.max(1, Number(resultado.custo) + valor("custo"));
     }
     return resultado;
   }
 
   // Parte do objeto base da habilidade e soma, até o nível, os modificadores da classe/subclasse e dos arquétipos.
   // Habilidades sem entrada própria (criaturas, personalizadas) usam a progressão "padrao" de arquetipos.json.
-  function habilidade(nome, classe, subclasse, nivel, detalhes) {
+  function habilidade(nome, classe, subclasse, nivel, detalhes, opcoes = {}) {
     const referencia = localizar(nome, classe, subclasse);
     if (!referencia && !detalhes) return null;
     const resultado = combinar(structuredClone(referencia ? referencia.base || {} : {}), detalhes || {});
     resultado.nome = nome;
     const tabelas = [referencia ? referencia.marcos || {} : tabelaArquetipo("padrao"),
       ...focos(classe, subclasse).map(tabelaArquetipo)];
-    return aplicar(resultado, somar(tabelas, nivel));
+    return aplicar(resultado, somar(tabelas, nivel), opcoes.custoAutomatico !== false);
   }
 
   const sinal = (valor) => `${valor < 0 ? "−" : "+"}${Math.abs(valor)}`;
@@ -216,7 +305,8 @@ const progressaoClasses = (() => {
     return linhas;
   }
 
-  return { obter, marcosHabilidade, habilidade, arquetipo, definir, carregar, descrever, resumir, arquivoHabilidade, classesCanonicas };
+  return { obter, marcosHabilidade, habilidade, arquetipo, definir, carregar, descrever, resumir, arquivoHabilidade, classesCanonicas,
+    PESOS_PD, avaliarPoder, calcularCustoPD, possuiPoderEstruturado };
 })();
 
 if (typeof module !== "undefined" && module.exports) {

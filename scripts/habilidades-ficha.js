@@ -66,10 +66,11 @@ function ajustarLargurasCustos(listaHabilidades, medidorTexto) {
   });
 }
 
-function criarInterfaceHabilidades(lista, jogavel) {
+function criarInterfaceHabilidades(lista, jogavel, { semCusto = false } = {}) {
   // Os detalhes acompanham cada elemento sem impedir sua remoção; o resumo manual continua disponível offline.
   const detalhesPorElemento = new WeakMap();
   const detalhesConsultados = new WeakMap();
+  const editoresInvocacao = new WeakMap();
   const habilidadesAtivas = new WeakSet();
   const apiPasta = "https://api.github.com/repos/Alex3397/alex3397.github.io/contents/rpg/equipamentos/Habilidades";
   const api = `${apiPasta}?ref=master`;
@@ -176,9 +177,11 @@ function criarInterfaceHabilidades(lista, jogavel) {
       isCura: "Cura", quantidadeDadosDano: "Dados de dano", quantidadeDadosCura: "Dados de cura",
       tipoDados: "Tipo de dado", tipoDadosCura: "Tipo de dado de cura", bonusArmadura: "Bônus de armadura", bonusDano: "Bônus de dano",
       bonusCura: "Bônus de cura", danoSanidade: "Dano de sanidade", bonusDanoSanidade: "Bônus de dano de sanidade", efeito: "Efeito", duracao: "Duração", alcance: "Alcance",
-      bonusPericia: "Bônus de perícia", bonusAtributo: "Bônus de atributo", persistente: "Persistente (cena inteira)"
+      bonusPericia: "Bônus de perícia", bonusAtributo: "Bônus de atributo", persistente: "Persistente (cena inteira)",
+      invocacao: "Invocação"
     };
     Object.entries(nomes).forEach(([chave, rotulo]) => {
+      if (semCusto && chave === "custo") return;
       const valor = dados[chave];
       if (valor === undefined || valor === null || valor === "") return;
       let texto;
@@ -235,13 +238,13 @@ function criarInterfaceHabilidades(lista, jogavel) {
   // Custo digitado ou carregado da ficha; o texto exibido na caixa guarda o custo já escalonado pelo nível.
   function custoBase(elemento) {
     const campo = campos(elemento).custo;
-    return elemento.dataset && elemento.dataset.custoBase !== undefined ? elemento.dataset.custoBase : campo.value;
+    return elemento.dataset && elemento.dataset.custoBase !== undefined ? elemento.dataset.custoBase : campo ? campo.value : "";
   }
 
-  // Na ficha jogável, a caixa de custo passa a mostrar o custo efetivo (base + progressão de classe, subclasse e arquétipo).
+  // A caixa mostra o custo efetivo sem substituir a indicação legada usada para identificar passivas.
   function atualizarProgressao(elemento) {
     try {
-      if (!jogavel || typeof progressaoClasses === "undefined" || !elemento.closest || !elemento.dataset) return;
+      if (semCusto || typeof progressaoClasses === "undefined" || !elemento.closest || !elemento.dataset) return;
       const campo = campos(elemento).custo;
       const ficha = elemento.closest(".cartao-ficha");
       if (!campo || !ficha) return;
@@ -249,11 +252,12 @@ function criarInterfaceHabilidades(lista, jogavel) {
       const base = custoBase(elemento);
       const { classe, subclasse, nivel } = dadosFicha(ficha);
       const liberado = !npcOculto() || metadadosNpcRevelados(ficha);
-      const efetiva = liberado && (classe || subclasse) && progressaoFicha.nivelValido(nivel)
-        ? efetivaProgressao(elemento, detalhesParaElemento(elemento) || {}, base) : null;
+      const detalhes = detalhesParaElemento(elemento);
+      if (!jogavel && campo.tagName === "INPUT") campo.readOnly = Boolean(progressaoClasses.possuiPoderEstruturado(detalhes));
+      const efetiva = liberado && detalhes && progressaoFicha.nivelValido(nivel)
+        ? efetivaProgressao(elemento, detalhes, base) : null;
       const numero = efetiva && Number.isSafeInteger(Number(efetiva.custo)) ? Number(efetiva.custo) : null;
-      const casado = /^(\d+)(\s*pd)?$/i.exec(String(base).trim());
-      const texto = numero !== null && casado && numero > 0 ? (casado[2] ? `${numero} PD` : String(numero)) : base;
+      const texto = numero !== null ? `${numero} PD` : base;
       if (campo.value !== texto) campo.value = texto;
       elemento.dataset.custoExibido = campo.value;
     } catch (erro) {
@@ -369,7 +373,7 @@ function criarInterfaceHabilidades(lista, jogavel) {
   async function abrirDetalhes(elemento) {
     const entradas = campos(elemento);
     if (document.body.classList.contains("ficha-npc-valores-ocultos")
-        && Object.values(entradas).some((entrada) => !entrada.classList.contains("valor-npc-revelado"))) return;
+        && Object.values(entradas).filter(Boolean).some((entrada) => !entrada.classList.contains("valor-npc-revelado"))) return;
     const nome = entradas.nome.value.trim();
     const manual = { nome, custo: custoBase(elemento), descricao: entradas.descricao.value };
     const aplicarProgressao = (dados) => {
@@ -469,11 +473,12 @@ function criarInterfaceHabilidades(lista, jogavel) {
         }
         const entradas = campos(elemento);
         entradas.nome.value = selecionada.nome;
-        entradas.custo.value = `${selecionada.custo} PD`;
+        if (entradas.custo) entradas.custo.value = `${selecionada.custo} PD`;
         entradas.descricao.value = selecionada.descricao;
         detalhesPorElemento.set(elemento, selecionada);
         preencherEditor(elemento, selecionada);
-        Object.values(entradas).forEach((entrada) => entrada.dispatchEvent(new Event("input", { bubbles: true })));
+        editoresInvocacao.get(elemento)?.(selecionada);
+        Object.values(entradas).filter(Boolean).forEach((entrada) => entrada.dispatchEvent(new Event("input", { bubbles: true })));
         dialogo.close();
       });
       conteudo.append(seletor, previa, botao);
@@ -494,6 +499,7 @@ function criarInterfaceHabilidades(lista, jogavel) {
     ["resistencia.teste", "Teste de resistência", "text"], ["resistencia.dificuldade", "Dificuldade", "number"],
     ["bonusPericia.nome", "Perícia", "text"], ["bonusPericia.bonus", "Bônus da perícia", "number"],
     ["bonusAtributo.nome", "Atributo", "text"], ["bonusAtributo.bonus", "Bônus do atributo", "number"],
+    ["tempoAtivacao", "Tempo de ativação (turnos)", "number"],
     ["persistente", "Persistente (dura a cena inteira; exige manutenção em PD)", "checkbox"]
   ];
 
@@ -510,7 +516,7 @@ function criarInterfaceHabilidades(lista, jogavel) {
     const entradas = campos(elemento);
     agendarProgressao();
     if (jogavel) {
-      Object.values(entradas).forEach((entrada) => {
+      Object.values(entradas).filter(Boolean).forEach((entrada) => {
         entrada.title = "Clique para ver os detalhes; mantenha pressionado ou use Shift + Enter para selecionar.";
         entrada.addEventListener("click", () => abrirDetalhes(elemento));
         entrada.addEventListener("keydown", (evento) => {
@@ -543,9 +549,31 @@ function criarInterfaceHabilidades(lista, jogavel) {
       const tituloEditor = document.createElement("h2");
       tituloEditor.textContent = "Detalhes da habilidade";
       conteudoEditor.append(fechar, tituloEditor);
+      if (!semCusto) {
+        const label = document.createElement("label");
+        label.textContent = "Tipo de custo";
+        const seletor = document.createElement("select");
+        seletor.dataset.campo = "tipoCusto";
+        for (const [valor, texto] of [["", "Automático (respeita o custo legado)"], ["ativo", "Ativa (custo automático)"], ["passivo", "Passiva (0 PD)"]]) {
+          const opcao = document.createElement("option");
+          opcao.value = valor;
+          opcao.textContent = texto;
+          seletor.append(opcao);
+        }
+        seletor.addEventListener("change", () => {
+          const dados = detalhesPorElemento.get(elemento) || {};
+          dados.tipoCusto = seletor.value;
+          if (dados.nome === undefined) dados.nome = entradas.nome.value;
+          if (dados.descricao === undefined) dados.descricao = entradas.descricao.value;
+          detalhesPorElemento.set(elemento, dados);
+          elemento.dispatchEvent(new Event("input", { bubbles: true }));
+        });
+        label.append(seletor);
+        conteudoEditor.append(label);
+      }
       detalhes.append(conteudoEditor);
       function fecharEditor() {
-        const invalido = detalhes.querySelector("input:invalid");
+        const invalido = detalhes.querySelector("input:invalid, select:invalid");
         if (invalido) {
           invalido.reportValidity();
           return;
@@ -576,7 +604,7 @@ function criarInterfaceHabilidades(lista, jogavel) {
       });
       camposDetalhes.forEach(([chave, rotulo, tipo]) => {
         const label = document.createElement("label");
-        label.textContent = rotulo;
+        label.textContent = semCusto && chave === "persistente" ? "Persistente (dura a cena inteira)" : rotulo;
         const entrada = document.createElement("input");
         entrada.type = tipo;
         entrada.dataset.campo = chave;
@@ -584,6 +612,7 @@ function criarInterfaceHabilidades(lista, jogavel) {
           entrada.min = "0";
           entrada.step = "1";
           if (chave === "alcance") entrada.max = "100";
+          if (chave === "tempoAtivacao") entrada.max = "20";
         }
         entrada.addEventListener("input", () => {
           if (!entrada.validity.valid) return;
@@ -600,6 +629,87 @@ function criarInterfaceHabilidades(lista, jogavel) {
         label.append(entrada);
         conteudoEditor.append(label);
       });
+      const invocacao = document.createElement("fieldset");
+      const legendaInvocacao = document.createElement("legend");
+      legendaInvocacao.textContent = "Invocação";
+      invocacao.append(legendaInvocacao);
+      const controles = {};
+      function seletorInvocacao(chave, rotulo, opcoes) {
+        const label = document.createElement("label");
+        label.textContent = rotulo;
+        const select = document.createElement("select");
+        opcoes.forEach(([valor, texto]) => {
+          const opcao = document.createElement("option");
+          opcao.value = valor;
+          opcao.textContent = texto;
+          select.append(opcao);
+        });
+        controles[chave] = select;
+        label.append(select);
+        invocacao.append(label);
+        return select;
+      }
+      seletorInvocacao("modelo", "Modelo de invocação", [["", "Sem invocação"], ["bestiario", "Criatura do bestiário"], ["clone", "Cópia do invocador"]]);
+      seletorInvocacao("gatilho", "Quando invocar", [["", "Usar como ação"], ["primeiroDano", "Ao receber o primeiro dano à vida"]]);
+      const criatura = seletorInvocacao("criaturaId", "Criatura", [["", "Selecione uma criatura"]]);
+      seletorInvocacao("atributo", "Atributo do teste de invocação", [["", "Sem atributo"], ...equipamentosFicha.atributosResistencia]);
+      seletorInvocacao("pericia", "Perícia do teste de invocação", [["", "Sem perícia"], ...equipamentosFicha.periciasResistencia]);
+      seletorInvocacao("equipamentosClone", "Equipamentos copiados pelo clone", [["", "Todos"], ["todos", "Todos"], ["armaPrincipal", "Só a arma principal"], ["nenhum", "Nenhum"]]);
+      seletorInvocacao("habilidadesClone", "Habilidades copiadas pelo clone", [["", "Todas, exceto invocações"], ["copiar", "Todas, exceto invocações"], ["nenhuma", "Nenhuma"]]);
+      seletorInvocacao("limiteUsos", "Usos por batalha", Array.from({ length: 100 }, (_, i) => [String(i + 1), String(i + 1)]));
+      seletorInvocacao("manutencaoAtributo1", "Atributo do teste de manutenção", [["", "Sem atributo"], ...equipamentosFicha.atributosResistencia]);
+      seletorInvocacao("manutencaoPericia1", "Perícia do teste de manutenção", [["", "Sem perícia"], ...equipamentosFicha.periciasResistencia]);
+      const avisoInvocacao = document.createElement("p");
+      avisoInvocacao.setAttribute("role", "status");
+      invocacao.append(avisoInvocacao);
+      [
+        ["manutencaoDificuldade1", "Dificuldade do teste de manutenção", 1, 100]
+      ].forEach(([chave, rotulo, minimo, maximo]) => {
+        const label = document.createElement("label");
+        label.textContent = rotulo;
+        const entrada = document.createElement("input");
+        entrada.type = "number";
+        entrada.min = String(minimo);
+        entrada.max = String(maximo);
+        entrada.step = "1";
+        controles[chave] = entrada;
+        label.append(entrada);
+        invocacao.append(label);
+      });
+      function preencherInvocacao(dados) {
+        const config = dados.invocacao || {};
+        if (config.criaturaId) {
+          const opcao = document.createElement("option");
+          opcao.value = config.criaturaId;
+          opcao.textContent = config.criaturaId;
+          criatura.append(opcao);
+        }
+        Object.entries(controles).forEach(([chave, controle]) => { controle.value = config[chave] ?? (chave === "limiteUsos" ? "1" : ""); });
+        criatura.disabled = config.modelo !== "bestiario";
+      }
+      function atualizarInvocacao() {
+        const dados = detalhesPorElemento.get(elemento) || {};
+        if (!controles.modelo.value) delete dados.invocacao;
+        else {
+          const config = { modelo: controles.modelo.value };
+          Object.entries(controles).forEach(([chave, controle]) => {
+            if (chave === "modelo") return;
+            if (controle.value === "" || (chave === "criaturaId" && config.modelo !== "bestiario")) delete config[chave];
+            else if (controle.type === "number" || chave === "limiteUsos") {
+              if (controle.validity.valid) config[chave] = Number(controle.value);
+            } else config[chave] = controle.value;
+          });
+          dados.invocacao = config;
+        }
+        criatura.disabled = controles.modelo.value !== "bestiario";
+        if (dados.nome === undefined) dados.nome = entradas.nome.value;
+        if (dados.descricao === undefined) dados.descricao = entradas.descricao.value;
+        detalhesPorElemento.set(elemento, dados);
+        elemento.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+      Object.values(controles).forEach((controle) => controle.addEventListener("change", atualizarInvocacao));
+      conteudoEditor.append(invocacao);
+      editoresInvocacao.set(elemento, preencherInvocacao);
       const concluir = document.createElement("button");
       concluir.type = "button";
       concluir.className = "menu-ficha-dialog-confirmar";
@@ -621,6 +731,29 @@ function criarInterfaceHabilidades(lista, jogavel) {
         tituloEditor.textContent = entradas.nome.value.trim() || "Detalhes da habilidade";
         simbolosPopups.sortear(detalhes);
         detalhes.showModal();
+        fetch("bestiario/criaturas.json").then((resposta) => {
+          if (!resposta.ok) throw new Error("Não foi possível carregar o bestiário.");
+          return resposta.json();
+        }).then((criaturas) => {
+          if (!Array.isArray(criaturas)) throw new Error("O bestiário está inválido.");
+          const atual = detalhesPorElemento.get(elemento)?.invocacao?.criaturaId || "";
+          const opcoes = criaturas.map((item) => {
+            const opcao = document.createElement("option");
+            opcao.value = item.id;
+            opcao.textContent = item.nome;
+            return opcao;
+          });
+          const ausente = atual && !criaturas.some((item) => item.id === atual);
+          if (ausente) {
+            const opcao = document.createElement("option");
+            opcao.value = atual;
+            opcao.textContent = atual;
+            opcoes.push(opcao);
+          }
+          criatura.replaceChildren(criatura.firstChild, ...opcoes);
+          criatura.value = atual;
+          avisoInvocacao.textContent = ausente ? "A criatura configurada não está no bestiário." : "";
+        }).catch((erro) => { avisoInvocacao.textContent = `Não foi possível carregar as criaturas: ${erro.message}`; });
       });
       elemento.querySelector(".acoes-habilidade").prepend(botao, botaoDetalhes);
     }
@@ -654,17 +787,19 @@ function criarInterfaceHabilidades(lista, jogavel) {
       })),
     carregar: (elemento, dados) => {
       if (elemento.dataset) {
-        elemento.dataset.custoBase = campos(elemento).custo.value;
+        elemento.dataset.custoBase = campos(elemento).custo?.value ?? "";
         delete elemento.dataset.custoExibido;
       }
       if (dados.ativa === true && dados.detalhes?.persistente === true) definirAtiva(elemento, true);
       if (dados.detalhes && typeof dados.detalhes === "object" && !Array.isArray(dados.detalhes)) {
         detalhesPorElemento.set(elemento, dados.detalhes);
         preencherEditor(elemento, dados.detalhes);
+        editoresInvocacao.get(elemento)?.(dados.detalhes);
       }
+      agendarProgressao();
     },
     podeSalvar: () => {
-      const invalido = lista.querySelector(".detalhes-editaveis input:invalid");
+      const invalido = lista.querySelector(".detalhes-editaveis input:invalid, .detalhes-editaveis select:invalid");
       if (!invalido) return true;
       const dialogoEditor = invalido.closest("dialog");
       if (!dialogoEditor.open) {

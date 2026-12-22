@@ -32,7 +32,7 @@ const itensCombate = (() => {
       .map(({ entrada, efeito }) => ({
         id: `item:${entrada.chave}`, tipo: "Item", grupo: "Itens", nome: `Usar ${entrada.nome}`, alcanceTexto: ofensivo(efeito) ? "5" : "0", custoPD: 0,
         cura: efeito.cura || "", bonusCura: 0, dano: efeito.danoVida || "", bonusDano: 0, ataque: false, descricao: entrada.descricao || "",
-        danoSanidade: efeito.danoSanidade || "", bonusDanoSanidade: 0, curaSanidade: efeito.curaSanidade || "", area: efeito.area > 1 ? efeito.area : 1,
+        danoSanidade: efeito.danoSanidade || "", bonusDanoSanidade: 0, curaSanidade: efeito.curaSanidade || "", area: efeito.area > 1 ? efeito.area : 1, natureza: efeito.natureza || "",
         negacao: testeDe(efeito.negar), resistencia: testeDe(efeito.resistir),
         condicao: efeito.condicao || "", duracao: efeito.duracao || 0, remove: Array.isArray(efeito.remove) ? efeito.remove : [],
         chaveItem: entrada.chave, totalItem: entrada.total

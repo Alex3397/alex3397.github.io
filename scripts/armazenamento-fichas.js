@@ -107,6 +107,20 @@ const armazenamentoFichas = (() => {
         };
       });
     },
+    salvarSeIgual(id, dados, anterior) {
+      return executar(["fichas"], "readwrite", (tx) => {
+        const fichas = tx.objectStore("fichas");
+        const pedido = fichas.get(id);
+        pedido.onsuccess = () => {
+          if (JSON.stringify(pedido.result) !== JSON.stringify(anterior)) {
+            tx.erroPersonalizado = new Error("As fichas foram alteradas em outra aba. Exporte suas alterações e recarregue a página.");
+            tx.abort();
+            return;
+          }
+          fichas.put(dados, id);
+        };
+      });
+    },
     async adicionarBackup(id, backup) {
       let novoHistorico;
       await executar(["fichas"], "readwrite", (tx) => {

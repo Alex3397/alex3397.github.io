@@ -31,6 +31,7 @@ test("alterna os marcos completos pelo título sem exibir a instrução", () => 
     window: { addEventListener() {} },
     progressaoClasses: {
       obter: () => [{ nome: "Habilidade", marcos: [[1, { bonusDano: 1 }], [10, { bonusDano: 2 }]] }],
+      habilidade: () => ({ custo: 7 }),
       descrever: (modificadores) => Object.values(modificadores).map((valor) => `+${valor}`)
     },
     progressaoFicha: { nivelValido: () => true },
@@ -46,6 +47,7 @@ test("alterna os marcos completos pelo título sem exibir a instrução", () => 
   campo.disparar("keydown", { key: "Enter" });
   assert.equal(dialogo.open, true);
   assert.equal(lista.children.length, 1);
+  assert.equal(lista.children[0].children[0].textContent, "Habilidade · 7 PD");
   assert.equal(lista.children[0].open, true);
   assert.equal(lista.children[0].children.length, 2);
   titulo.disparar("keydown", { key: "Enter" });

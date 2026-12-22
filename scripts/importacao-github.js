@@ -87,6 +87,8 @@ const importacaoGithub = (() => {
     async function importarTudo() {
       const executar = async () => {
         const resumo = { novas: 0, atualizadas: 0, iguais: 0, mantidas: [], erros: [] };
+        const obrigatorio = await marcador.consultar({ buscar, token });
+        if (!obrigatorio) return { ...resumo, total: 0, desativada: true };
         const listas = [];
         for (const [pasta, caminho, tipo] of pastas) {
           const lista = await requisicao(`${api}/${caminho}?ref=master`, true);
@@ -94,7 +96,6 @@ const importacaoGithub = (() => {
           listas.push(...(lista || []).filter((arquivo) => arquivo.type === "file" && arquivoValido(arquivo.name)
             && /^[a-f0-9]{40}$/i.test(arquivo.sha)).map((arquivo) => [pasta, tipo, arquivo]));
         }
-        const obrigatorio = await marcador.obrigatorio({ buscar, token });
         const locais = await fichasLocais();
         let feitas = 0;
         for (const [pasta, tipo, arquivo] of listas) {
@@ -125,10 +126,29 @@ const importacaoGithub = (() => {
     return texto;
   }
 
-  function iniciarInterface() {
+  async function iniciarInterface() {
     let sessao;
     try { sessao = sessionStorage; } catch (erro) { return; }
     if (sessao.getItem(chaveSessao) || !navigator.onLine) return;
+
+    const lerToken = () => { try { return localStorage.getItem(chaveToken); } catch (erro) { return null; } };
+    try {
+      let habilitada;
+      try {
+        habilitada = await marcadorGithub.consultar({ token: lerToken });
+      } catch (erro) {
+        if (erro.status !== 401 || !lerToken()) throw erro;
+        habilitada = await marcadorGithub.consultar();
+      }
+      if (!habilitada) return;
+    } catch (erro) {
+      const aviso = document.createElement("p");
+      aviso.className = "menu-ficha-dialog-status";
+      aviso.setAttribute("role", "alert");
+      aviso.textContent = `Importação automática não iniciada: ${erro.message} Recarregue a página para tentar novamente.`;
+      (document.querySelector(".menu-ficha-cabecalho") || document.body).append(aviso);
+      return;
+    }
 
     const dialogo = document.createElement("dialog");
     dialogo.className = "menu-ficha-dialog dialogo-importacao-github";
@@ -159,7 +179,6 @@ const importacaoGithub = (() => {
     const confirmar = dialogo.querySelector(".menu-ficha-dialog-confirmar");
     let importando = false;
 
-    const lerToken = () => { try { return localStorage.getItem(chaveToken); } catch (erro) { return null; } };
     const motor = criar({
       armazenamento: armazenamentoFichas,
       token: lerToken,
@@ -200,6 +219,14 @@ const importacaoGithub = (() => {
       }
       try {
         const resumo = await motor.importarTudo();
+        if (resumo.desativada) {
+          descricao.textContent = "A importação automática foi desativada no GitHub.";
+          status.textContent = "Nenhuma ficha foi importada.";
+          cancelar.hidden = false;
+          progresso.hidden = true;
+          importando = false;
+          return;
+        }
         sessao.setItem(chaveSessao, "1");
         descricao.textContent = "Importação concluída.";
         status.textContent = resumirTexto(resumo);

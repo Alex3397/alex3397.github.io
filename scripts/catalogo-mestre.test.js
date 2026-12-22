@@ -2,9 +2,85 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
+const { JSDOM } = require("jsdom");
 const catalogo = require("./catalogo-mestre.js");
 const equipamentos = require("./equipamentos-ficha.js");
 const inventario = require("./inventario-ficha.js");
+
+test("catálogo edita configuração de invocação com opções predefinidas do bestiário", async () => {
+  const html = fs.readFileSync(path.join(__dirname, "..", "rpg", "catalogo-mestre.html"), "utf8");
+  const dom = new JSDOM(html, { runScripts: "outside-only", url: "https://site.test/rpg/catalogo-mestre.html" });
+  const { window } = dom;
+  const item = { ...require("../rpg/equipamentos/Habilidades/imagem_de_ifrit.json"), invocacao: {
+    modelo: "bestiario", criaturaId: "susurros", quantidade: 2, porResultado: 5, alcance: 1,
+    percentualVida: 100, atributo: "mente", pericia: "bruxaria", aoMorrerInvocador: "desaparece"
+  } };
+  const comum = { ...structuredClone(catalogo.modelos.Habilidades), nome: "Habilidade comum" };
+  comum.efeitos.natureza = "calor";
+  let publicado;
+  window.structuredClone = structuredClone;
+  window.progressaoClasses = require("./progressao-classes.js");
+  window.equipamentosFicha = { ...equipamentos, carregarCatalogo: async () => [item, comum],
+    origemCatalogo: (recurso) => recurso === item ? "Habilidades/imagem_de_ifrit.json" : "Habilidades/comum.json", invalidarCacheCatalogo: async () => {} };
+  window.inventarioFicha = inventario;
+  window.sincronizacaoFichas = { semPreco: structuredClone, criar: () => ({
+    atualizarItemCatalogo: async (grupo, caminho, anterior, atualizado) => { publicado = atualizado; }
+  }) };
+  window.simbolosPopups = { sortear() {} };
+  window.fetch = async () => ({ ok: true, json: async () => [{ id: "susurros", nome: "Susurros" }] });
+  window.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+  window.eval(fs.readFileSync(path.join(__dirname, "catalogo-mestre.js"), "utf8"));
+  const filtro = window.document.getElementById("filtro-catalogo");
+  filtro.value = "Habilidades";
+  filtro.dispatchEvent(new window.Event("change"));
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  window.document.querySelector(".abrir-detalhes-catalogo").click();
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  for (const nome of ["modelo", "criaturaId", "atributo", "pericia"]) {
+    assert.equal(window.document.querySelector(`[name="invocacao.${nome}"]`).tagName, "SELECT", nome);
+  }
+  assert.equal(window.document.querySelector('[name="invocacao.criaturaId"]').value, "susurros");
+  assert.equal(window.document.querySelector('[name="invocacao.criaturaId"] option:checked').textContent, "Susurros");
+  assert.equal(window.document.querySelector('[name="custo"]').readOnly, true);
+  window.document.querySelector('[name="invocacao.manutencaoPericia1"]').value = "bruxaria";
+  window.document.querySelector('[name="invocacao.manutencaoDificuldade1"]').value = "25";
+  window.document.querySelector('[name="invocacao.limiteUsos"]').value = "3";
+  window.document.querySelector('[name="invocacao.gatilho"]').value = "primeiroDano";
+  for (const nome of ["limite", "quantidade", "vinculoRitual", "materialInvocacao", "aoFalharManutencao", "manutencaoDificuldade2"]) {
+    assert.equal(window.document.querySelector(`[name="invocacao.${nome}"]`), null, nome);
+  }
+  window.document.getElementById("token-detalhes").value = "token-de-teste";
+  window.document.getElementById("form-detalhes-catalogo").dispatchEvent(new window.Event("submit", { bubbles: true, cancelable: true }));
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  assert.equal(publicado.invocacao.limite, undefined);
+  assert.equal(publicado.invocacao.criaturaId, "susurros");
+  assert.equal(publicado.invocacao.manutencaoPericia1, "bruxaria");
+  assert.equal(publicado.invocacao.manutencaoDificuldade1, 25);
+  assert.equal(publicado.invocacao.limiteUsos, 3);
+  assert.equal(publicado.invocacao.aoFalharManutencao, undefined);
+  assert.equal(publicado.invocacao.materialInvocacao, undefined);
+  assert.equal(publicado.invocacao.gatilho, "primeiroDano");
+  assert.equal(publicado.invocacao.vinculoRitual, undefined);
+  assert.equal(publicado.custo, window.progressaoClasses.calcularCustoPD(publicado));
+  assert.equal(Object.hasOwn(publicado.invocacao, "vidaFixa"), false);
+  [...window.document.querySelectorAll(".abrir-detalhes-catalogo")].find((botao) => botao.textContent === "Habilidade comum").click();
+  window.document.getElementById("token-detalhes").value = "token-de-teste";
+  window.document.getElementById("form-detalhes-catalogo").dispatchEvent(new window.Event("submit", { bubbles: true, cancelable: true }));
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  assert.equal(Object.hasOwn(publicado, "invocacao"), false);
+  assert.equal(publicado.efeitos.natureza, "calor");
+  window.document.querySelector('[name="invocacao.modelo"]').value = "clone";
+  window.document.getElementById("token-detalhes").value = "token-de-teste";
+  window.document.getElementById("form-detalhes-catalogo").dispatchEvent(new window.Event("submit", { bubbles: true, cancelable: true }));
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  assert.deepEqual(publicado.invocacao, { modelo: "clone" });
+  window.document.querySelector('[name="invocacao.modelo"]').value = "";
+  window.document.getElementById("token-detalhes").value = "token-de-teste";
+  window.document.getElementById("form-detalhes-catalogo").dispatchEvent(new window.Event("submit", { bubbles: true, cancelable: true }));
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  assert.equal(Object.hasOwn(publicado, "invocacao"), false);
+  dom.window.close();
+});
 
 test("consultas autenticam apenas a API do catálogo, sem enviar token a outros destinos", async () => {
   const requisicoes = [];
@@ -31,6 +107,20 @@ test("modelos com nome aceitam os formatos e dimensões esperados", () => {
   }
 });
 
+test("catálogo rejeita invocação ligada a ritual que permanece após a morte do invocador", () => {
+  const item = { ...structuredClone(catalogo.modelos.Habilidades), nome: "Ritual",
+    invocacao: { modelo: "bestiario", vinculoRitual: "proprio", aoMorrerInvocador: "permanece" } };
+  assert.throws(() => catalogo.validar("Habilidades", item, equipamentos), /desaparecem quando o invocador morre/);
+});
+
+test("catálogo preserva passivas legadas e o risco configurado das habilidades", () => {
+  const antiga = catalogo.comPadroes("Habilidades", { nome: "Passiva", custo: 0 });
+  assert.equal(antiga.tipoCusto, "passivo");
+  const ativa = catalogo.normalizar("Habilidades", { nome: "Ativa", custo: 0, tipoCusto: "ativo", riscoCusto: "alto" });
+  assert.equal(ativa.tipoCusto, "ativo");
+  assert.equal(ativa.riscoCusto, "alto");
+});
+
 test("remove metadados de sugestão de armas e conteúdo pessoal de mochilas", () => {
   const arma = catalogo.normalizar("Armas", { ...catalogo.modelos.Armas, nome: "Espada", propriedadesPossiveis: ["Duas mãos"] });
   const mochila = catalogo.comPadroes("Mochilas", { ...catalogo.modelos.Mochilas, nome: "Mochila", itens: [{ nome: "Atadura" }] });
@@ -46,6 +136,17 @@ test("normaliza campos legados aninhados sem expor textos arbitrários", () => {
   assert.equal(habilidade.tipoDados, "");
   assert.equal(Object.hasOwn(habilidade.resistencia, "teste"), false);
   assert.equal(habilidade.bonusAtributo.nome, "mente");
+});
+
+test("normalização preserva invocação parcial e rejeita opções inválidas", () => {
+  const invocacao = { modelo: "clone", quantidade: 1, porResultado: 0, alcance: 2, percentualVida: 50 };
+  const item = catalogo.normalizar("Habilidades", { ...catalogo.modelos.Habilidades, nome: "Imagem", invocacao });
+  assert.deepEqual(item.invocacao, invocacao);
+  assert.doesNotThrow(() => catalogo.validar("Habilidades", item, equipamentos));
+  assert.throws(() => catalogo.validar("Habilidades", { ...item, invocacao: { ...invocacao, modelo: "texto livre" } }, equipamentos), /invocação/);
+  assert.throws(() => catalogo.validar("Habilidades", { ...item, invocacao: { ...invocacao, limite: -1 } }, equipamentos), /invocação/);
+  assert.throws(() => catalogo.validar("Habilidades", { ...item, invocacao: { ...invocacao, manutencaoDificuldade1: 101 } }, equipamentos), /invocação/);
+  assert.throws(() => catalogo.validar("Habilidades", { ...item, invocacao: { ...invocacao, aoFalharManutencao: "texto livre" } }, equipamentos), /invocação/);
 });
 
 test("rejeita dimensões, armas e rigs inválidos", () => {

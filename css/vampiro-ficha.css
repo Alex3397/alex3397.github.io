@@ -1,0 +1,32 @@
+:root { color-scheme: dark; font-family: Georgia, serif; background: #160b0d; color: #eee3d1; }
+* { box-sizing: border-box; }
+body { margin: 0; padding: 1rem; }
+.ficha { max-width: 1280px; margin: auto; padding: clamp(1rem, 3vw, 2.5rem); background: #211619; border: 2px solid #8e3037; box-shadow: 0 0 0 5px #34191d; }
+header { text-align: center; border-bottom: 1px solid #9a6d55; }
+header a { float: left; }
+h1 { color: #d3b48e; letter-spacing: .04em; }
+h2 { color: #e2bd91; border-bottom: 1px solid #754a42; padding-bottom: .35rem; }
+h3 { color: #d4afa0; }
+section { margin: 1.5rem 0; }
+fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.barra, .rolagem { display: flex; flex-wrap: wrap; gap: .75rem; align-items: end; }
+.colunas { display: grid; grid-template-columns: repeat(auto-fit, minmax(255px, 1fr)); gap: 1.4rem; }
+.identidade, .recursos { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: .8rem; }
+label { display: grid; gap: .3rem; }
+input, select, textarea, button, .botao { font: inherit; color: inherit; background: #301f22; border: 1px solid #8b5f55; border-radius: .25rem; padding: .45rem; }
+textarea { width: 100%; resize: vertical; }
+button, .botao { cursor: pointer; }
+button:hover, .botao:hover { background: #5a292d; }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid #f0bf80; outline-offset: 2px; }
+button:disabled, input:disabled, select:disabled, textarea:disabled { opacity: .7; cursor: default; }
+.traco { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin: .35rem 0; }
+.traco input, .traco select { min-width: 0; width: 100%; }
+.bolinhas { display: flex; gap: .2rem; flex-shrink: 0; }
+.bolinhas button { width: 1.2rem; height: 1.2rem; border-radius: 50%; padding: 0; border: 1px solid #d5b496; }
+.bolinhas button[aria-pressed="true"] { background: #cc625e; }
+.saude { display: flex; flex-wrap: wrap; gap: .5rem; }
+.saude button { min-width: 7rem; }
+.rolagem label:has(input[type="checkbox"]) { display: flex; align-items: center; }
+#status, #resultado { min-height: 1.5em; color: #f0c98e; }
+.controle-tela-cheia-automatico { position: fixed; right: 1rem; bottom: 1rem; background: #211619; padding: .3rem; }
+@media (max-width: 550px) { body { padding: .4rem; } .ficha { padding: .8rem; } header a { float: none; } }

@@ -55,7 +55,7 @@ const equipamentosFicha = (() => {
     ["sobrevivencia", "Sobrevivência"], ["vigor", "Vigor"]];
   const dadosPermitidos = ["d4", "d6", "d8", "d10", "d12", "d20"];
   const efeitoVazio = () => ({
-    danoVida: "", danoSanidade: "", cura: "", curaSanidade: "", area: 1, condicao: "", duracao: 0, remove: [],
+    danoVida: "", danoSanidade: "", cura: "", curaSanidade: "", area: 1, natureza: "", condicao: "", duracao: 0, remove: [],
     negar: { atributo: "", pericia: "", dificuldade: 0 }, resistir: { atributo: "", pericia: "", dificuldade: 0 }
   });
   const testeValido = (teste) => teste && typeof teste === "object" && !Array.isArray(teste)
@@ -69,6 +69,7 @@ const equipamentosFicha = (() => {
       && (valor === "" || /^(?:[1-9]\d?)d(?:4|6|8|10|12|20)$/.test(valor));
     return ["danoVida", "danoSanidade", "cura", "curaSanidade"].every((campo) => expressaoValida(efeito[campo]))
       && Number.isSafeInteger(efeito.area) && efeito.area >= 1 && efeito.area <= 20
+      && (efeito.natureza === undefined || ["", "calor", "luz", "calorELuz"].includes(efeito.natureza))
       && (efeito.condicao === "" || condicoes.some(([valor]) => valor === efeito.condicao))
       && Number.isSafeInteger(efeito.duracao) && efeito.duracao >= 0 && efeito.duracao <= 100
       && Array.isArray(efeito.remove) && efeito.remove.every((valor) => condicoes.some(([chave]) => chave === valor && chave !== ""))
@@ -207,6 +208,8 @@ const equipamentosFicha = (() => {
       if (!["propriedades", "caracteristicas", "penalidades", "condicoesPassivas", "imunidades"].every((campo) => lista(item[campo]))) return false;
       if (["condicoesPassivas", "imunidades"].some((campo) => (item[campo] || []).some((c) => !condicoes.some(([valor]) => valor && valor === c)))) return false;
       if (!["isDano", "isCura", "equipada", "persistente", "ativo"].every((campo) => item[campo] === undefined || typeof item[campo] === "boolean")) return false;
+      if (item.tipoCusto !== undefined && !["", "ativo", "passivo"].includes(item.tipoCusto)) return false;
+      if (item.riscoCusto !== undefined && !["nenhum", "moderado", "alto"].includes(item.riscoCusto)) return false;
       if (item.tempoAtivacao !== undefined && !(Number.isSafeInteger(item.tempoAtivacao) && item.tempoAtivacao >= 0 && item.tempoAtivacao <= 20)) return false;
       if (!efeitoValido(item.efeitos)) return false;
       if (item.tipoDados !== undefined && item.tipoDados !== "" && !dadosPermitidos.includes(item.tipoDados)) return false;
@@ -1084,11 +1087,12 @@ function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa
           camposItem.append(rotulo);
           return;
         }
-        if (["atributo", "pericia", "condicao", "categoriaArma", "categoriaArmadura", "periciaArma", "tipoDados", "tipoDano"].includes(formato)) {
+        if (["atributo", "pericia", "condicao", "categoriaArma", "categoriaArmadura", "periciaArma", "tipoDados", "tipoDano", "natureza"].includes(formato)) {
           const rotulo = document.createElement("label");
           rotulo.textContent = titulo;
           const seletor = document.createElement("select");
-          const opcoes = formato === "atributo" ? atributosResistencia
+          const opcoes = formato === "natureza" ? [["calor", "Calor"], ["luz", "Luz"], ["calorELuz", "Calor e luz"]]
+            : formato === "atributo" ? atributosResistencia
             : formato === "condicao" ? condicoes.slice(1)
               : formato === "tipoDados" ? [["", "Nenhum"], ...[4, 6, 8, 10, 12, 20].map((n) => [`d${n}`, `d${n}`])]
                 : formato === "tipoDano" ? [["", "Nenhum"], ...["Contundente", "Cortante", "Morte", "Perfurante"].map((n) => [n, n])]

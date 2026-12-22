@@ -124,6 +124,42 @@ test("habilidade de criatura com detalhes usa alcance, duração e resistência 
   assert.equal(acao.resistencia.dificuldade, 15);
 });
 
+test("habilidades de invocação preservam seus parâmetros mesmo sem dano ou cura", () => {
+  const invocacao = { modelo: "bestiario", criaturaId: "susurros", quantidade: 2, porResultado: 5, pericia: "disciplina", atributo: "emocao", limiteUsos: 3 };
+  const detalhes = { nome: "Gestar", invocacao, bonusPericia: { nome: "Bruxaria", bonus: 0 },
+    bonusAtributo: { nome: "Mente", bonus: 0 } };
+  const criatura = { tipo: "Criatura", dados: { nome: "Arauto", atributos: { mente: 6 },
+    pericias: { bruxaria: 10 }, habilidades: [{ nome: "Gestar", detalhes }] } };
+  const acao = simulacao.listarAcoes(criatura).find((item) => item.nome === "Gestar");
+  assert.equal(acao.invocacao.quantidade, 1);
+  assert.equal(acao.invocacao.limiteUsos, 3);
+  assert.equal(acao.invocacao.alcance, 1);
+  assert.equal(acao.invocacao.percentualVida, 100);
+  assert.equal(acao.pericia, "disciplina");
+  assert.equal(acao.atributo, "emocao");
+  const ficha = { tipo: "NPC", dados: { identificacao: { nome: "Luna", nivel: "1" }, habilidades: [{ nome: "Gestar", detalhes }] } };
+  const acaoNpc = simulacao.listarAcoes(ficha).find((item) => item.nome === "Gestar");
+  assert.equal(acaoNpc.invocacao.quantidade, 1);
+  assert.equal(acaoNpc.invocacao.limiteUsos, 3);
+  assert.equal(acaoNpc.pericia, "disciplina");
+  assert.equal(acaoNpc.atributo, "emocao");
+  const ritual = { tipo: "NPC", dados: { identificacao: { nome: "Luna", nivel: "1" }, equipamentos: { rituais: [detalhes] } } };
+  const acaoRitual = simulacao.listarAcoes(ritual).find((item) => item.nome === "Gestar");
+  assert.equal(acaoRitual.invocacao.quantidade, 1);
+  assert.equal(acaoRitual.invocacao.limiteUsos, 3);
+  assert.equal(acaoRitual.pericia, "disciplina");
+});
+
+test("Consagração sepulcral usa a invocação genérica de Nekroklang", () => {
+  const criaturas = require("../rpg/bestiario/criaturas.json");
+  const dados = criaturas.find((item) => item.id === "arauto-dos-susurros");
+  assert.ok(dados);
+  const acao = simulacao.listarAcoes({ tipo: "Criatura", dados }).find((item) => item.nome === "Consagração sepulcral");
+  assert.equal(acao.invocacao.criaturaId, "nekroklang");
+  assert.equal(acao.invocacao.limiteUsos, 1);
+  assert.equal(acao.invocacao.quantidade, 1);
+});
+
 test("alcance de habilidade só vale como número de casas", () => {
   const com = (alcance) => simulacao.listarAcoes({ tipo: "criatura", dados: { nome: "V", nivel: 1, atributos: { fisico: 1, mente: 1, emocao: 1 }, pericias: {},
     habilidades: [{ nome: "S", custo: "", descricao: "", detalhes: { isDano: true, isCura: false, quantidadeDadosDano: 1, tipoDados: "d6", alcance } }] } }).find((x) => x.nome === "S").alcanceTexto;

@@ -59,11 +59,16 @@ test("ações agrupam armas, rituais e habilidades (sem ataques genéricos) e le
 });
 
 test("mochila, colete e bolsos listam itens e descontam os usados", () => {
-  const dados = ler("npcs", "ficha-k-len");
+  const dados = { inventario: {
+    mochila: { itens: [{ item: { nome: "Componentes" }, quantidade: 5 }] },
+    rig: { itens: [{ item: { nome: "Corda" }, quantidade: 1 }] },
+    bolsos: { itens: [{ item: { nome: "Chave" }, quantidade: 1 }] }
+  } };
   const lista = equipamentoSolo.containers(dados);
+  assert.deepEqual(lista.map((c) => c.id), ["mochila", "rig", "bolsos"]);
   const mochila = lista.find((c) => c.id === "mochila");
-  assert.ok(mochila.itens.length > 0);
   const componentes = mochila.itens.find((i) => i.total > 1);
+  assert.ok(componentes);
   const restante = equipamentoSolo.containers(dados, { [componentes.chave]: 2 }).find((c) => c.id === "mochila")
     .itens.find((i) => i.chave === componentes.chave);
   assert.equal(restante.quantidade, componentes.total - 2);
@@ -121,11 +126,11 @@ test("habilidades persistentes ativas somam bônus de perícia, atributo, dano e
   assert.equal(equipamentoSolo.bonusAtivos(dados, ["Fúria"], { nome: "Tiro", pericia: "pontaria", atributo: "mente", ataque: true }).bonusTestePericia, 0);
 });
 
-test("persistentes de habilidade cobram o custo da própria habilidade na ficha e rolam o dano dela no ataque", () => {
+test("persistentes de habilidade cobram o custo calculado e rolam o dano dela no ataque", () => {
   const dados = { identificacao: { nivel: "1" }, equipamentos: { armas: [] },
     habilidades: [{ nome: "Fúria", custo: "12 pd", detalhes: { nome: "Fúria", persistente: true, custo: 0, isDano: true, quantidadeDadosDano: 2, tipoDados: 6, bonusDano: 3 } }] };
   const [poder] = equipamentoSolo.persistentes(dados);
-  assert.equal(poder.custo, 12);
+  assert.equal(poder.custo, 5);
   const acao = { nome: "Soco", pericia: "luta", atributo: "fisico", ataque: true };
   const { poderesDano } = equipamentoSolo.bonusAtivos(dados, ["Fúria"], acao);
   assert.equal(poderesDano.length, 1);

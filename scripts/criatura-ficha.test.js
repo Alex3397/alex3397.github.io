@@ -1,0 +1,48 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
+const { JSDOM } = require("jsdom");
+
+test("editor da criatura cria e carrega habilidades sem campo de custo", async () => {
+  const html = fs.readFileSync(path.join(__dirname, "..", "rpg", "criatura-editar.html"), "utf8");
+  const dom = new JSDOM(html, { runScripts: "outside-only", pretendToBeVisual: true,
+    url: "https://site.test/rpg/criatura-editar.html?id=vigia" });
+  const { window } = dom;
+  window.structuredClone = structuredClone;
+  const repositorio = require("./bestiario.js");
+  const criatura = { id: "vigia", nome: "Vigia", nivel: 1, vida: 10, armadura: 0, descricao: "Vigia",
+    atributos: { fisico: 4, mente: 4, emocao: 4 }, pericias: { luta: 4, vigor: 4, sobrevivencia: 4 },
+    habilidades: [{ nome: "Garras", custo: "5 PD", descricao: "Golpe", detalhes: { nome: "Garras", descricao: "Golpe", custo: 5 } }] };
+  let publicado;
+  window.bestiarioRepositorio = { ...repositorio, criar: () => ({
+    carregar: async () => ({ criaturas: [criatura], sha: "teste" }),
+    salvar: async (criaturas) => { publicado = criaturas; return "novo-sha"; }
+  }) };
+  window.progressaoFicha = require("./progressao-ficha.js");
+  window.progressaoClasses = { habilidade: (_nome, _classe, _subclasse, _nivel, detalhes) => detalhes };
+  window.equipamentosFicha = require("./equipamentos-ficha.js");
+  window.gavetaIa = { criar: () => ({ carregar() {} }) };
+  window.simbolosPopups = { sortear() {}, sortearFundo() {} };
+  window.fetch = async () => ({ ok: true, json: async () => [] });
+  window.HTMLCanvasElement.prototype.getContext = () => ({ measureText: (texto) => ({ width: texto.length * 8 }) });
+  const contexto = dom.getInternalVMContext();
+  for (const nome of ["habilidades-ficha.js", "criatura-ficha.js"]) {
+    new vm.Script(fs.readFileSync(path.join(__dirname, nome), "utf8"), { filename: nome }).runInContext(contexto);
+  }
+  await new Promise((resolve) => setTimeout(resolve, 30));
+  assert.notEqual(window.document.querySelector(".status-ficha").dataset.tipo, "erro",
+    window.document.querySelector(".status-ficha").textContent);
+  assert.equal(window.document.querySelector(".nome-habilidade input").value, "Garras");
+  assert.equal(window.document.querySelector(".custo-habilidade"), null);
+  window.document.querySelector(".botao-adicionar-habilidade").click();
+  assert.equal(window.document.querySelectorAll(".poder").length, 2);
+  assert.equal(window.document.querySelector(".custo-habilidade"), null);
+  window.document.querySelector(".botao-salvar-criatura").click();
+  await new Promise((resolve) => setTimeout(resolve, 30));
+  assert.ok(publicado, window.document.querySelector(".status-ficha").textContent);
+  assert.equal(publicado[0].habilidades[0].custo, "5 PD");
+  assert.equal(publicado[0].habilidades[0].detalhes.custo, 5);
+  dom.window.close();
+});

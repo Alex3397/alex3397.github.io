@@ -50,7 +50,7 @@
   let indiceFase = -1;
   let ocupado = false;
   let contadorHabilidades = 0;
-  const interfaceHabilidades = criarInterfaceHabilidades(listaHabilidades, !editor);
+  const interfaceHabilidades = criarInterfaceHabilidades(listaHabilidades, !editor, { semCusto: true });
 
   function mostrar(mensagem, tipo = "info") {
     status.textContent = mensagem;
@@ -145,10 +145,7 @@
     poder.className = "poder";
     const titulo = document.createElement("div");
     titulo.className = "titulo-poder";
-    titulo.append(
-      campoHabilidade("nome-habilidade", `Nome da habilidade ${numero}`, `habilidade-${numero}`, "Habilidade", "input"),
-      campoHabilidade("custo-habilidade", `Custo da habilidade ${numero}`, `custo-habilidade-${numero}`, "Custo", "input")
-    );
+    titulo.append(campoHabilidade("nome-habilidade", `Nome da habilidade ${numero}`, `habilidade-${numero}`, "Habilidade", "input"));
     const texto = campoHabilidade("descricao-poder", `Descrição da habilidade ${numero}`, `descricao-habilidade-${numero}`, "Descrição da habilidade...", "textarea");
     poder.append(titulo, texto);
     if (editor) {
@@ -158,7 +155,7 @@
     }
     interfaceHabilidades.preparar(poder);
     poder.querySelector(".nome-habilidade input").value = dados.nome;
-    poder.querySelector(".custo-habilidade input").value = dados.custo;
+    poder.dataset.custoOriginal = dados.custo || "";
     poder.querySelector(".descricao-poder textarea").value = dados.descricao;
     return poder;
   }
@@ -166,7 +163,7 @@
   function lerHabilidade(poder) {
     return {
       nome: poder.querySelector(".nome-habilidade input").value.trim(),
-      custo: poder.querySelector(".custo-habilidade input").value.trim(),
+      custo: poder.dataset.custoOriginal,
       descricao: poder.querySelector(".descricao-poder textarea").value.trim(),
       ...(({ detalhes }) => (detalhes ? { detalhes } : {}))(interfaceHabilidades.coletar(poder))
     };
@@ -773,7 +770,7 @@
       armadura: inteiro("armadura"),
       atributos: Object.fromEntries(bestiarioRepositorio.atributos.map((campo) => [campo, inteiro(campo)])),
       pericias,
-      habilidades: [...listaHabilidades.querySelectorAll(".poder")].map(lerHabilidade).filter((item) => item.nome || item.descricao || item.custo),
+      habilidades: [...listaHabilidades.querySelectorAll(".poder")].map(lerHabilidade).filter((item) => item.nome || item.descricao),
       ...(imagem ? { imagem } : {})
     };
   }
@@ -903,7 +900,7 @@
   let carregamento = null;
   let indicadoresEstado = null;
 
-  const seletorValores = ".valor-recurso, .metadado-nivel input, .nome-habilidade input, .custo-habilidade input, .descricao-poder textarea, .descricao-criatura textarea";
+  const seletorValores = ".valor-recurso, .metadado-nivel input, .nome-habilidade input, .descricao-poder textarea, .descricao-criatura textarea";
   const moldurasRetrato = $(".moldura-retrato");
 
   // Tudo começa borrado; segurar a imagem por um segundo revela ou borra tudo de novo.

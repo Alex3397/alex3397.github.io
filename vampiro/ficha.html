@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ficha — Vampiro: Idade das Trevas</title>
+  <link rel="icon" href="../favicons/rpg/favicon.png">
+  <link rel="stylesheet" href="../css/vampiro-ficha.css?v=1">
+  <link rel="manifest" href="../manifest.webmanifest">
+</head>
+<body>
+  <main class="ficha">
+    <header>
+      <a href="../projetos.html">← Projetos</a>
+      <h1>Vampiro: Idade das Trevas</h1>
+      <p>Ficha da edição de 20º aniversário</p>
+    </header>
+    <p id="status" role="status" aria-live="polite">Carregando ficha…</p>
+    <fieldset id="aplicacao" disabled>
+      <nav class="barra" aria-label="Ações da ficha">
+        <label>Personagem <select id="personagem"></select></label>
+        <button id="novo" type="button">Nova ficha</button>
+        <button id="modo" type="button">Jogar</button>
+        <button id="exportar" type="button">Exportar JSON</button>
+        <label class="botao">Importar JSON <input id="importar" type="file" accept=".json,application/json" hidden></label>
+      </nav>
+      <section>
+        <h2>Identidade</h2>
+        <div id="identidade" class="identidade"></div>
+      </section>
+      <section>
+        <h2>Atributos</h2>
+        <div id="atributos" class="colunas"></div>
+      </section>
+      <section>
+        <h2>Habilidades</h2>
+        <div id="habilidades" class="colunas"></div>
+      </section>
+      <section>
+        <h2>Vantagens</h2>
+        <div class="colunas">
+          <div><h3>Disciplinas</h3><div id="disciplinas"></div></div>
+          <div><h3>Antecedentes</h3><div id="antecedentes"></div></div>
+          <div><h3>Virtudes</h3><div id="virtudes"></div></div>
+        </div>
+      </section>
+      <section>
+        <h2>Recursos</h2>
+        <div id="recursos" class="recursos"></div>
+        <h3>Saúde</h3>
+        <p>Selecione um nível para alternar entre vazio, contusão, letal e agravado.</p>
+        <div id="saude" class="saude"></div>
+      </section>
+      <section>
+        <h2>Teste de dados</h2>
+        <form id="rolagem" class="rolagem">
+          <label>Atributo <select id="dado-atributo"></select></label>
+          <label>Habilidade <select id="dado-habilidade"></select></label>
+          <label>Modificador de dados <input id="dado-extra" type="number" min="-30" max="30" value="0" required></label>
+          <label>Dificuldade <input id="dificuldade" type="number" min="2" max="10" value="6" required></label>
+          <label><input id="especialidade" type="checkbox"> Especialidade aplicável</label>
+          <label><input id="usar-vontade" type="checkbox"> Gastar 1 ponto de Força de Vontade</label>
+          <button type="submit">Rolar d10</button>
+        </form>
+        <p id="resultado" role="status" aria-live="polite"></p>
+      </section>
+      <section>
+        <h2>Fraqueza e anotações</h2>
+        <label>Fraqueza <textarea id="fraqueza" data-editar rows="2"></textarea></label>
+        <label>Vantagens, defeitos, rituais, equipamentos e histórico <textarea id="anotacoes" data-editar rows="5"></textarea></label>
+      </section>
+    </fieldset>
+  </main>
+  <script src="../scripts/armazenamento-fichas.js?v=1"></script>
+  <script src="../scripts/vampiro-regras.js?v=1"></script>
+  <script src="../scripts/vampiro-ficha.js?v=1"></script>
+  <script src="../scripts/tela-cheia.js?v=1"></script>
+  <script src="../scripts/offline.js?v=10"></script>
+</body>
+</html>

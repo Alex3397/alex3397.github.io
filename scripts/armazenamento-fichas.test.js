@@ -9,7 +9,9 @@ function ambiente(locks) {
   const personagens = new Map();
   const banco = {
     transaction() {
+      let abortada = false;
       const tx = {
+        abort() { abortada = true; setImmediate(() => tx.onabort()); },
         objectStore(nome) {
           const loja = nome === "fichas" ? fichas : personagens;
           return {
@@ -23,7 +25,7 @@ function ambiente(locks) {
           };
         }
       };
-      setImmediate(() => setImmediate(() => tx.oncomplete()));
+      setImmediate(() => setImmediate(() => { if (!abortada) tx.oncomplete(); }));
       return tx;
     }
   };
@@ -39,6 +41,15 @@ function ambiente(locks) {
   vm.runInContext(fonte, contexto);
   return { fichas, personagens, armazenamento: vm.runInContext("armazenamentoFichas", contexto) };
 }
+
+test("salva somente se os dados anteriores ainda forem os mesmos", async () => {
+  const { armazenamento, fichas } = ambiente();
+  await armazenamento.salvarSeIgual("vampiro", { valor: 1 }, undefined);
+  await assert.rejects(armazenamento.salvarSeIgual("vampiro", { valor: 2 }, undefined), /outra aba/);
+  assert.deepEqual(fichas.get("vampiro"), { valor: 1 });
+  await armazenamento.salvarSeIgual("vampiro", { valor: 3 }, { valor: 1 });
+  assert.deepEqual(fichas.get("vampiro"), { valor: 3 });
+});
 
 test("classifica NPCs locais e de repositório sem alterar a classificação de personagens", async () => {
   const { personagens, armazenamento } = ambiente();

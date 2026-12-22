@@ -143,6 +143,15 @@
       "detalhes": {
         "nome": "Famélicos da Terra",
         "custo": 3,
+        "invocacao": {
+          "modelo": "bestiario",
+          "quantidade": 1,
+          "porResultado": 0,
+          "alcance": 4,
+          "vidaFixa": 20,
+          "materialInvocacao": "restos",
+          "vinculoRitual": "proprio"
+        },
         "resistencia": {
           "teste": "",
           "dificuldade": 0,

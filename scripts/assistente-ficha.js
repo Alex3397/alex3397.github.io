@@ -89,12 +89,19 @@ function criarAssistenteFicha({ formulario, botao, obterDados, aplicarDados, car
   const acessoItem = (item) => ({ base: item, ler: (c) => D.lerCaminho(item, c), escrever: (c, v) => D.definirCaminho(item, c, v) });
 
   function recalcularCusto(tipo, dono, acesso) {
-    if (custoManual.has(dono) || !acesso.base) return;
+    if (!acesso.base) return;
     if (tipo === "habilidade") {
-      const r = D.aplicarRisco(dono.detalhes, dono.risco);
-      dono.custo = String(r.custo);
-      dono.detalhes.custo = r.custo;
-    } else if (tipo === "ritual") dono.custo = D.avaliarPoder(dono).custoBase;
+      if (!dono.detalhes) return;
+      dono.detalhes.riscoCusto = dono.risco || "nenhum";
+      const custoInformado = String(dono.custo || "").trim() || dono.detalhes.custo;
+      const custoAnterior = /^\s*(\d+)/.exec(String(custoInformado ?? ""));
+      if (!dono.detalhes.tipoCusto) {
+        dono.detalhes.tipoCusto = /^\s*(?:0(?:\s*pd)?|passiv[ao])\s*$/i.test(String(custoInformado)) ? "passivo" : "ativo";
+      }
+      const custo = progressaoClasses.calcularCustoPD({ ...dono.detalhes, custo: custoAnterior ? Number(custoAnterior[1]) : custoInformado });
+      dono.custo = String(custo);
+      dono.detalhes.custo = custo;
+    } else if (tipo === "ritual" && !custoManual.has(dono)) dono.custo = D.avaliarPoder(dono).custoBase;
   }
 
   function controleDoCampo(def, acesso, aoGravar) {
@@ -145,6 +152,8 @@ function criarAssistenteFicha({ formulario, botao, obterDados, aplicarDados, car
         renderizar();
       };
       let controle = controleDoCampo(def, acesso, aoGravar);
+      const automatico = tipo === "habilidade" && def.caminho === "custo" && progressaoClasses.possuiPoderEstruturado(dono.detalhes);
+      if (automatico) controle.readOnly = true;
       if (controle.classList && controle.classList.contains("assistente-com-lista")) {
         const interno = controle.querySelector("input, textarea");
         interno.addEventListener("input", () => acesso.escrever(def.caminho, interno.value));
@@ -156,7 +165,7 @@ function criarAssistenteFicha({ formulario, botao, obterDados, aplicarDados, car
       }, "assistente-sortear-campo");
       sortearCampo.title = `Sortear ${def.rotulo}`;
       sortearCampo.setAttribute("aria-label", `Sortear ${def.rotulo}`);
-      return campo(def.rotulo, def.ajuda, controle, sortearCampo);
+      return campo(def.rotulo, def.ajuda, controle, automatico ? null : sortearCampo);
     });
   }
 
@@ -192,10 +201,11 @@ function criarAssistenteFicha({ formulario, botao, obterDados, aplicarDados, car
       nome: dados.identificacao.nome, nivel: Number(dados.identificacao.nivel) || 1,
       classe: dados.identificacao.classe, subclasse: dados.identificacao.subclasse,
       atributos: num(dados.atributos), pericias: num(dados.pericias),
-      habilidades: dados.habilidades.map((h) => ({ nome: h.nome, custo: h.custo, descricao: h.descricao, detalhes: clonar(h.detalhes), ativa: h.ativa, risco: "nenhum", tipo: "dano" })),
+      habilidades: dados.habilidades.map((h) => ({ nome: h.nome, custo: h.custo, descricao: h.descricao, detalhes: clonar(h.detalhes), ativa: h.ativa, risco: h.detalhes?.riscoCusto || "nenhum", tipo: "dano" })),
       armas: clonar((dados.equipamentos && dados.equipamentos.armas) || []),
       rituais: clonar((dados.equipamentos && dados.equipamentos.rituais) || [])
     };
+    rascunho.habilidades.forEach((h) => recalcularCusto("habilidade", h, acessoHabilidade(h)));
   }
 
   function limparRascunhoAssistente() {
@@ -300,12 +310,18 @@ function criarAssistenteFicha({ formulario, botao, obterDados, aplicarDados, car
     const riscoSel = selecao([["nenhum", "Sem risco"], ["moderado", "Risco moderado (−25% custo)"], ["alto", "Risco alto (−50% custo)"]], risco, (v) => {
       h.risco = v;
       const r = D.aplicarRisco(h.detalhes, v);
-      h.custo = String(r.custo);
+      recalcularCusto("habilidade", h, acessoHabilidade(h));
       h.consequencia = r.consequencia;
       if (v === "nenhum") h.consequencia = "";
       custoManual.delete(h);
       renderizar();
     });
+    const tipoCusto = h.detalhes ? selecao([["ativo", "Ativa (custo automático)"], ["passivo", "Passiva (0 PD)"]],
+      h.detalhes.tipoCusto || (/^\s*(?:0(?:\s*pd)?|passiv[ao])\s*$/i.test(h.custo) ? "passivo" : "ativo"), (v) => {
+        h.detalhes.tipoCusto = v;
+        recalcularCusto("habilidade", h, acessoHabilidade(h));
+        renderizar();
+      }) : null;
     const consequencia = h.consequencia && risco !== "nenhum" ? el("p", { className: "assistente-nota", texto: `Se falhar: ${h.consequencia}` }) : null;
     const resumo = avaliacao ? el("p", { className: "assistente-nota" },
       `${textoPoder(h.detalhes)}. Poder ${avaliacao.pontos} (${avaliacao.nivelRisco}) → custo base ${avaliacao.custoBase}`,
@@ -318,6 +334,7 @@ function criarAssistenteFicha({ formulario, botao, obterDados, aplicarDados, car
     return el("section", { className: "assistente-cartao" },
       el("h3", { texto: `Habilidade ${indice + 1}` }),
       corpo,
+      tipoCusto ? campo("Tipo de custo", "habilidade-custo", tipoCusto) : null,
       avaliacao ? campo("Aceitar risco", "habilidade-custo", riscoSel) : null,
       consequencia,
       el("div", { className: "assistente-linha-botoes" },

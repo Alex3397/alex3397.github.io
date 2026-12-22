@@ -1,14 +1,13 @@
 // Dados e regras puras do assistente de criação de ficha. Funciona sem rede e não depende da interface.
 const assistenteFichaDados = (() => {
   const progressao = typeof progressaoFicha !== "undefined" ? progressaoFicha : require("./progressao-ficha.js");
+  const classes = typeof progressaoClasses !== "undefined" ? progressaoClasses : require("./progressao-classes.js");
 
   const normalizar = (texto) => String(texto || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
     .toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
   const inteiro = (minimo, maximo, aleatorio) => minimo + Math.floor(aleatorio() * (maximo - minimo + 1));
   const escolher = (lista, aleatorio) => lista[Math.floor(aleatorio() * lista.length)];
   const numero = (valor) => (Number.isFinite(Number(valor)) ? Number(valor) : 0);
-  const ladosDoDado = (tipo) => Number(String(tipo || "").replace(/\D/g, "")) || 0;
-  const mediaDados = (quantidade, tipo) => numero(quantidade) * (ladosDoDado(tipo) + 1) / 2;
 
   const ATRIBUTOS = [
     { chave: "fisico", nome: "Físico" },
@@ -189,40 +188,13 @@ const assistenteFichaDados = (() => {
     ]
   };
 
-  function avaliarPoder(detalhes) {
-    const d = detalhes || {};
-    const partes = [];
-    let pontos = 0;
-    const somar = (rotulo, valor) => {
-      if (valor > 0) {
-        pontos += valor;
-        partes.push({ rotulo, pontos: Math.round(valor * 10) / 10 });
-      }
-    };
-    if (d.isDano) somar("Dano", mediaDados(d.quantidadeDadosDano, d.tipoDados) + numero(d.bonusDano));
-    if (d.isCura) somar("Cura", mediaDados(d.quantidadeDadosCura, d.tipoDadosCura || d.tipoDados) + numero(d.bonusCura));
-    somar("Armadura", numero(d.bonusArmadura) * 0.5);
-    somar("Bônus de perícia", numero(d.bonusPericia && d.bonusPericia.bonus) * 2);
-    somar("Bônus de atributo", numero(d.bonusAtributo && d.bonusAtributo.bonus) * 3);
-    if (String(d.efeito || "").trim()) somar("Efeito extra", 3);
-    const dificuldade = numero(d.resistencia && d.resistencia.dificuldade);
-    if (dificuldade >= 15) somar("Resistência difícil", 2);
-    const duracao = normalizar(d.duracao);
-    if (d.persistente) somar("Persistente", 8);
-    else if (/cena|permanente|ativo/.test(duracao)) somar("Longa duração", 4);
-    else if (/([2-9]|\d\d) *(rodada|turno)/.test(duracao)) somar("Várias rodadas", 2);
-
-    const custoBase = pontos <= 0 ? 0 : Math.max(1, Math.ceil(pontos / 4));
-    const nivelRisco = pontos >= 24 ? "alto" : pontos >= 12 ? "médio" : "baixo";
-    return { pontos: Math.round(pontos * 10) / 10, partes, custoBase, nivelRisco };
-  }
+  const avaliarPoder = (detalhes) => classes.avaliarPoder(detalhes);
 
   // Aceitar risco reduz o custo: moderado −25% e alto −50%, nunca abaixo de 1 PD se a habilidade faz algo.
   function aplicarRisco(detalhes, nivelRisco, aleatorio = Math.random) {
     const avaliacao = avaliarPoder(detalhes);
     const indice = Math.max(0, NIVEIS_RISCO.indexOf(nivelRisco));
-    const reducao = [0, 0.25, 0.5][indice];
-    const custo = avaliacao.custoBase === 0 ? 0 : Math.max(1, Math.round(avaliacao.custoBase * (1 - reducao)));
+    const custo = classes.calcularCustoPD({ ...detalhes, tipoCusto: "ativo", riscoCusto: NIVEIS_RISCO[indice] });
     const consequencia = indice === 0 ? "" : escolher(CONSEQUENCIAS[nivelRisco], aleatorio);
     return { ...avaliacao, custo, risco: nivelRisco, consequencia };
   }
@@ -326,6 +298,7 @@ const assistenteFichaDados = (() => {
       const teste = escolher(TESTES_RESISTENCIA, aleatorio);
       detalhes.resistencia = { teste, atributo: "", pericia: teste, dificuldade: 12 };
     }
+    detalhes.tipoCusto = "ativo";
     const avaliacao = avaliarPoder(detalhes);
     if (modelo.resistencia) detalhes.resistencia.dificuldade = dificuldadeSugerida(avaliacao.pontos);
     detalhes.custo = avaliarPoder(detalhes).custoBase;

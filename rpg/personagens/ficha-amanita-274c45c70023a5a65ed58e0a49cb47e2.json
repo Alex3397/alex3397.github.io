@@ -186,6 +186,12 @@
       "detalhes": {
         "nome": "Convite Fúngico",
         "custo": 5,
+        "invocacao": {
+          "modelo": "bestiario",
+          "quantidade": 1,
+          "porResultado": 0,
+          "duracaoTurnos": 0
+        },
         "resistencia": {
           "teste": "Enganação",
           "dificuldade": 12,

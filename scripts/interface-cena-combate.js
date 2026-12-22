@@ -9,6 +9,7 @@
   let ocupado = false;
   let timerObservador = null;
   let pendente = null;
+  let marcandoRestos = false;
   let escolhaManual = null;
   let heroi = null;
   let cancelarAnimacao = null;
@@ -318,21 +319,140 @@
   const combate = () => atual?.combate || null;
   const jogadorDe = (c) => c.combatentes.find((x) => x.lado === "jogador");
   const ocupante = (c, x, y) => c.combatentes.find((o) => o.vida > 0 && o.x === x && o.y === y);
-  const fonteDe = (c) => (c.tipo === "npc" ? { ...fontes.get(c.fonteId), ativos: c.ativos || [] } : { tipo: "Criatura", nome: c.nome, dados: c.dados });
-  const acoesDe = (c) => {
-    const fonte = fonteDe(c);
+  const fonteDe = (c) => (c.tipo === "npc"
+    ? c.dadosInvocado ? { tipo: "NPC", nome: c.nome, dados: c.dadosInvocado, ativos: c.ativos || [] }
+      : { ...fontes.get(c.fonteId), ativos: c.ativos || [] }
+    : { tipo: "Criatura", nome: c.nome, dados: c.dados });
+  const fonteDasAcoes = (c) => c.dadosCriaturaInvocada
+    ? { tipo: "Criatura", nome: c.nome, dados: c.dadosCriaturaInvocada }
+    : fonteDe(c);
+  const restosUsaveis = (c, eu, alcance) => combateSolo.restosDisponiveis(c)
+    .filter((r) => !ocupante(c, r.x, r.y) && combateSolo.obstaculoEm(c, r.x, r.y) !== "parede"
+      && combateSolo.distancia(eu, r) <= alcance && combateSolo.linhaLivre(c, eu, r))
+    .sort((a, b) => combateSolo.distancia(eu, a) - combateSolo.distancia(eu, b) || a.y - b.y || a.x - b.x);
+  function manutencaoDe(config) {
+    const campos = ["manutencaoAtributo1", "manutencaoPericia1", "manutencaoDificuldade1",
+      "manutencaoAtributo2", "manutencaoPericia2", "manutencaoDificuldade2", "aoFalharManutencao"];
+    if (!config || !campos.some((campo) => config[campo] !== undefined)) return undefined;
+    const testes = [1, 2].map((n) => ({
+      atributo: config[`manutencaoAtributo${n}`] || "",
+      pericia: config[`manutencaoPericia${n}`] || "",
+      dificuldade: config[`manutencaoDificuldade${n}`]
+    })).filter((teste) => teste.atributo || teste.pericia || teste.dificuldade !== undefined);
+    if (!testes.length || !["permanece", "aliado", "inimigo", "desaparece"].includes(config.aoFalharManutencao)
+      || testes.some((teste) => (!teste.atributo && !teste.pericia)
+        || (teste.atributo && !equipamentosFicha.atributosResistencia.some(([valor]) => valor === teste.atributo))
+        || (teste.pericia && !equipamentosFicha.periciasResistencia.some(([valor]) => valor === teste.pericia))
+        || !Number.isSafeInteger(teste.dificuldade) || teste.dificuldade < 1 || teste.dificuldade > 100)) return false;
+    return { testes, aoFalhar: config.aoFalharManutencao };
+  }
+  function podeInvocar(eu, acao, c) {
+    const config = acao.invocacao;
+    const fonteClone = config?.modelo === "clone" ? fonteDasAcoes(eu) : null;
+    if (!config || !["bestiario", "clone"].includes(config.modelo)
+      || !Number.isSafeInteger(config.quantidade) || config.quantidade < 1 || config.quantidade > 10
+      || !Number.isSafeInteger(config.alcance) || config.alcance < 0 || config.alcance > 100
+      || !Number.isSafeInteger(config.limite) || config.limite < 1 || config.limite > 30
+      || !Number.isSafeInteger(config.porResultado) || config.porResultado < 0
+      || (config.porResultado > 0 && (!acao.pericia || !acao.atributo))
+      || (config.vidaFixa !== undefined && (!Number.isSafeInteger(config.vidaFixa) || config.vidaFixa < 1))
+      || (config.percentualVida !== undefined && (!Number.isSafeInteger(config.percentualVida) || config.percentualVida < 1 || config.percentualVida > 100))
+      || (config.vidaFixa === undefined && config.percentualVida === undefined)
+      || (config.duracaoTurnos !== undefined && (!Number.isSafeInteger(config.duracaoTurnos) || config.duracaoTurnos < 0 || config.duracaoTurnos > 100))
+      || (config.aoMorrerInvocador !== undefined && !["permanece", "desaparece"].includes(config.aoMorrerInvocador))
+      || (config.equipamentosClone !== undefined && !["todos", "armaPrincipal", "nenhum"].includes(config.equipamentosClone))
+      || (config.habilidadesClone !== undefined && !["copiar", "nenhuma"].includes(config.habilidadesClone))
+      || (config.materialInvocacao !== undefined && config.materialInvocacao !== "restos")
+      || (config.vinculoRitual !== undefined && config.vinculoRitual !== "proprio")
+      || (config.vinculoRitual === "proprio" && config.aoMorrerInvocador === "permanece")
+      || (config.gatilho !== undefined && config.gatilho !== "primeiroDano")
+      || (config.materialInvocacao === "restos" && config.quantidade !== 1)
+      || manutencaoDe(config) === false
+      || (config.modelo === "bestiario" && !fontes.has(`criatura:${config.criaturaId}`))
+      || (config.modelo === "clone" && (!fonteClone?.dados
+        || (fonteClone.tipo !== "Criatura" && (!fonteClone.dados.identificacao || !fonteClone.dados.recursos))))) return false;
+    return combateSolo.usosInvocacaoRestantes(eu, acao) > 0 && c.combatentes.length < 30
+      && combateSolo.casasInvocacao(c, eu, eu, config.alcance).length > 0
+      && (config.materialInvocacao !== "restos" || restosUsaveis(c, eu, config.alcance).length > 0)
+      && c.combatentes.filter((x) => x.vida > 0 && x.invocadorId === eu.id && x.origemInvocacao === acao.nome).length < config.limite;
+  }
+  function executarInvocacao(c, eu, acao, resolucao, centro, permitirInvocadorMorto = false) {
+    if (!podeInvocar(eu, acao, c)) throw new Error("Verifique a configuração, o limite de invocados e o espaço disponível no alcance.");
+    const config = acao.invocacao;
+    if (config.materialInvocacao === "restos"
+      && !restosUsaveis(c, eu, config.alcance).some((r) => r.x === centro.x && r.y === centro.y)) {
+      throw new Error("Escolha um cadáver ou restos orgânicos disponíveis dentro do alcance.");
+    }
+    const ativos = c.combatentes.filter((x) => x.vida > 0 && x.invocadorId === eu.id && x.origemInvocacao === acao.nome).length;
+    const resultado = config.porResultado ? Math.floor((resolucao.teste?.total || 0) / config.porResultado) : config.quantidade;
+    const desejada = Math.min(config.quantidade, resultado, config.limite - ativos);
+    if (!desejada) return registrarHistorico(c, `${eu.nome} não obteve resultado suficiente para ${acao.nome}.`);
+    const quantidade = Math.min(desejada, 30 - c.combatentes.length, combateSolo.casasInvocacao(c, eu, centro, config.alcance).length);
+    if (!quantidade) throw new Error("Não há espaço suficiente dentro do alcance da invocação.");
+    const fonte = config.modelo === "bestiario" ? fontes.get(`criatura:${config.criaturaId}`) : fonteDasAcoes(eu);
+    const origem = fonte.dados;
+    const origemCriatura = fonte.tipo === "Criatura";
+    const copiar = (objeto) => JSON.parse(JSON.stringify(objeto));
+    const dados = origemCriatura
+      ? { identificacao: { nome: fonte.nome, nivel: String(origem.nivel || 1), classe: "", subclasse: "" },
+        atributos: copiar(origem.atributos || {}), pericias: copiar(origem.pericias || {}),
+        recursos: { "vida-maxima": String(origem.vida), "vida-atual": String(origem.vida), defesa: String(origem.armadura || 0),
+          "determinacao-atual": "0", "determinacao-maxima": "0" },
+        habilidades: copiar(origem.habilidades || []), equipamentos: { armas: [], armaduras: [], rituais: [] },
+        retrato: origem.imagem }
+      : copiar(origem);
+    const baseVida = config.modelo === "clone" ? eu.vidaMaxima : Number(dados.recursos["vida-maxima"]);
+    const vida = config.vidaFixa ?? Math.floor(baseVida * config.percentualVida / 100);
+    if (!Number.isSafeInteger(vida) || vida < 1) throw new Error("A vida do invocado é inválida.");
+    dados.recursos["vida-maxima"] = String(vida);
+    dados.recursos["vida-atual"] = String(vida);
+    if (config.modelo === "clone") {
+      dados.identificacao.nome = `${eu.nome} (cópia)`;
+      dados.recursos.defesa = String(eu.defesa);
+      dados.habilidades = config.habilidadesClone === "nenhuma" ? []
+        : (dados.habilidades || []).filter((poder) => !poder.detalhes?.invocacao);
+      if (config.equipamentosClone === "armaPrincipal" || config.equipamentosClone === "nenhum") {
+        const equipamentos = dados.equipamentos || {};
+        dados.equipamentos = { ...equipamentos, armas: config.equipamentosClone === "armaPrincipal" ? (equipamentos.armas || []).slice(0, 1) : [],
+          armaduras: [], rituais: [], armaduraEquipada: null, armadurasEquipadas: { cabeca: null, tronco: null, pernas: null },
+          defesaSemArmadura: String(eu.defesa) };
+      }
+      delete dados.inventario;
+    }
+    const fichas = Array.from({ length: quantidade }, () => {
+      const fonteInvocada = { tipo: "NPC", nome: dados.identificacao.nome, dados };
+      return { nome: dados.identificacao.nome, nivel: Math.max(1, inteiroSeguro(dados.identificacao.nivel)),
+        vida, vidaMaxima: vida, defesa: inteiroSeguro(dados.recursos.defesa), dadosInvocado: copiar(dados),
+        ...(origemCriatura ? { dadosCriaturaInvocada: { ...copiar(origem), habilidades: copiar(dados.habilidades) },
+          ...(combateSolo.iaDe(origem) ? { ia: copiar(combateSolo.iaDe(origem)) } : {}) } : {}),
+        imagem: imagemLocal(dados.retrato), iniciativa: sorteio(fonteInvocada),
+        determinacao: inteiroSeguro(dados.recursos["determinacao-atual"]),
+        determinacaoMaxima: inteiroSeguro(dados.recursos["determinacao-maxima"]) };
+    });
+    const base = quantidade < desejada ? registrarHistorico(c, `${eu.nome} só consegue invocar ${quantidade} de ${desejada}: espaço insuficiente.`) : c;
+    const invocado = combateSolo.invocar(base, { invocadorId: eu.id, fichas, centro, limite: config.limite, origem: acao.nome, alcance: config.alcance,
+      duracaoTurnos: config.duracaoTurnos ?? 0, aoMorrerInvocador: config.aoMorrerInvocador,
+      manutencao: manutencaoDe(config), permitirInvocadorMorto, vinculoRitual: config.vinculoRitual });
+    return config.materialInvocacao === "restos" ? combateSolo.consumirRestos(invocado, centro.x, centro.y) : invocado;
+  }
+  const todasAcoesDe = (c) => {
+    const fonte = fonteDasAcoes(c);
     if (!fonte) return [];
     return c.tipo === "npc" ? equipamentoSolo.acoes(fonte) : sim().listarAcoes(fonte);
   };
+  const acoesDe = (c) => todasAcoesDe(c).filter((acao) => !acao.invocacao?.gatilho);
   const itensDe = (c) => {
     const fonte = c.tipo === "npc" ? fonteDe(c) : null;
     return fonte?.dados ? itensCombate.acoes(equipamentoSolo.containers(fonte.dados, c.usados || {})) : [];
   };
   const comPenalidades = (fonte, c) => ({ ...fonte, penalidades: combateSolo.penalidadesDe(c) });
-  const resolverDe = (c, acao) => (c.tipo === "npc" ? equipamentoSolo.resolver(comPenalidades(fonteDe(c), c), acao) : sim().resolver(comPenalidades(fonteDe(c), c), acao));
+  const resolverDe = (c, acao) => (c.tipo === "npc" ? equipamentoSolo.resolver(comPenalidades(fonteDasAcoes(c), c), acao) : sim().resolver(comPenalidades(fonteDasAcoes(c), c), acao));
   // O alvo rola sozinho o teste de resistência da ação (atributo + perícia) contra a dificuldade.
-  const resistirAlvo = (alvo, acao) => sim().resistir(comPenalidades(fonteDe(alvo), alvo), acao.resistencia, undefined,
-    alvo.tipo === "npc" ? (f, a, rng) => equipamentoSolo.resolver(f, a, rng) : undefined);
+  const resistirAlvo = (alvo, acao) => {
+    const fonte = comPenalidades(fonteDasAcoes(alvo), alvo);
+    return sim().resistir(fonte, acao.resistencia, undefined,
+      alvo.tipo === "npc" ? (f, a, rng) => equipamentoSolo.resolver(f, a, rng) : undefined);
+  };
   const resolverEfeitosArmadura = (alvo) => (alvo.efeitosArmadura || []).map((acao) => ({ acao, resolucao: resolverDe(alvo, acao) }));
   const testarConcentracao = (alvo, dano) => {
     const atributos = sim().perfil(fonteDe(alvo)).atributos;
@@ -340,17 +460,50 @@
     const teste = resolverDe(alvo, { tipo: "Teste", atributo, pericia: "disciplina", ataque: false }).teste;
     return { total: teste?.total || 0, dificuldade: dano, sucesso: (teste?.total || 0) >= dano };
   };
+  const testarManutencaoInvocacao = (invocador, teste) => {
+    const resultado = resolverDe(invocador, { tipo: "Teste", atributo: teste.atributo, pericia: teste.pericia, ataque: false }).teste;
+    if (!resultado) throw new Error("Não foi possível rolar o teste de manutenção da invocação.");
+    return resultado;
+  };
   let rolagemAutomatica = null;
-  const turnoAutomatico = (c) => combateSolo.turnoAutomatico(c, {
+  const turnoAutomatico = (c) => resolverGatilhos(combateSolo.turnoAutomatico(c, {
     acoesDe, itensDe, resistir: resistirAlvo, testarConcentracao, resolverEfeitosArmadura, reagir: !atual?.observador, zonaAmeaca: alcanceAmeaca,
+    executarInvocacao, podeInvocar,
+    centroInvocacao: (eu, acao, estado) => acao.invocacao.materialInvocacao === "restos"
+      ? restosUsaveis(estado, eu, acao.invocacao.alcance)[0] : undefined,
     resolver: (x, acao) => { const r = resolverDe(x, acao); if (r.dados?.length) rolagemAutomatica = r; return r; }
-  });
+  }));
   const novasLinhas = (antes, depois) => depois.historico.slice(antes.historico.length);
   const iaLigada = () => atual?.ia !== false;
   const ator = (c) => combateSolo.atual(c);
   const minhaVezEm = (c) => !combateSolo.resultado(c) && !c.manutencao && !c.reacaoPendente
     && !c.avisoAtaquePendente && !c.reacaoMovimentoPendente && !atual?.observador && (!iaLigada() || ator(c).lado === "jogador");
   const mudar = (c, id, mudanca) => ({ ...c, combatentes: c.combatentes.map((x) => (x.id === id ? { ...x, ...mudanca(x) } : x)) });
+  function resolverGatilhos(c) {
+    let estado = c;
+    for (const participante of c.combatentes.filter((x) => x.eventoPrimeiroDano)) {
+      const { eventoPrimeiroDano: _, fontePrimeiroDano, ...limpo } = participante;
+      estado = { ...estado, combatentes: estado.combatentes.map((x) => x.id === participante.id ? limpo : x) };
+      const eu = fontePrimeiroDano ? { ...limpo, tipo: "criatura", nome: fontePrimeiroDano.nome,
+        dados: fontePrimeiroDano.dados, vidaMaxima: fontePrimeiroDano.vidaMaxima,
+        defesa: fontePrimeiroDano.defesa, nivel: fontePrimeiroDano.nivel, dadosCriaturaInvocada: undefined } : limpo;
+      for (const acao of todasAcoesDe(eu).filter((a) => a.invocacao?.gatilho === "primeiroDano")) {
+        const custo = eu.tipo === "npc" ? acao.custoPD || 0 : 0;
+        const determinacaoAtual = estado.combatentes.find((x) => x.id === eu.id).determinacao || 0;
+        if (acao.tempoAtivacao > 0 || !podeInvocar(eu, acao, estado) || custo > determinacaoAtual
+          || (eu.vida <= 0 && (acao.invocacao.aoMorrerInvocador === "desaparece" || acao.invocacao.vinculoRitual === "proprio"))) {
+          estado = registrarHistorico(estado, `${eu.nome} não consegue ativar ${acao.nome} no primeiro dano: verifique a configuração, o custo e o espaço disponível.`);
+          continue;
+        }
+        const centro = acao.invocacao.materialInvocacao === "restos"
+          ? restosUsaveis(estado, eu, acao.invocacao.alcance)[0] : { x: eu.x, y: eu.y };
+        estado = combateSolo.executarInvocacaoLimitada(estado, eu, acao,
+          () => executarInvocacao(estado, eu, acao, resolverDe(eu, acao), centro, true));
+        if (custo) estado = mudar(estado, eu.id, (x) => ({ determinacao: x.determinacao - custo }));
+      }
+    }
+    return estado;
+  }
   // Itens, munição e PD gastos ficam só no combatente, dentro da batalha: a ficha e o repositório não mudam.
   const acoesDoTurno = (c) => {
     const eu = ator(c);
@@ -364,12 +517,12 @@
 
   // Roda os turnos automáticos até voltar ao personagem controlado, uma reação pendente ou o fim da batalha.
   const poderesDe = (x) => {
-    const dados = x.tipo === "npc" ? fontes.get(x.fonteId)?.dados : null;
+    const dados = x.tipo === "npc" ? fonteDe(x)?.dados : null;
     return dados ? equipamentoSolo.persistentes(dados) : [];
   };
   // A defesa inclui o bônus de armadura das persistentes ativas; recalcula sempre que a lista de ativas muda.
   const defesaCom = (x, ativos) => {
-    const dados = x.tipo === "npc" ? fontes.get(x.fonteId)?.dados : null;
+    const dados = x.tipo === "npc" ? fonteDe(x)?.dados : null;
     return dados ? { defesa: equipamentoSolo.armadura(dados, ativos).defesa } : {};
   };
   // No início do turno de quem é controlado à mão, as persistentes que custam PD esperam a decisão de mantê-las.
@@ -392,11 +545,11 @@
       proximo = turnoAutomatico(proximo);
       if (rolagemAutomatica) mostrarRolagem(rolagemAutomatica, "", novasLinhas(antes, proximo).filter((l) => /PV|dano/.test(l)));
       if (combateSolo.resultado(proximo) || proximo.reacaoPendente || proximo.avisoAtaquePendente || proximo.reacaoMovimentoPendente) break;
-      proximo = combateSolo.finalizarTurno(proximo, resistirAlvo, testarConcentracao, resolverEfeitosArmadura);
+      proximo = combateSolo.finalizarTurno(proximo, resistirAlvo, testarConcentracao, resolverEfeitosArmadura, executarInvocacao, testarManutencaoInvocacao, resolverGatilhos);
     }
     return proximo;
   }
-  const avancar = (c) => ate(combateSolo.finalizarTurno(c, resistirAlvo, testarConcentracao, resolverEfeitosArmadura));
+  const avancar = (c) => ate(combateSolo.finalizarTurno(c, resistirAlvo, testarConcentracao, resolverEfeitosArmadura, executarInvocacao, testarManutencaoInvocacao, resolverGatilhos));
 
   // Aplica de uma vez as habilidades persistentes escolhidas no menu do personagem; ativar custa PD e não gasta a ação.
   function aplicarPersistentes({ ativar, desativar }) {
@@ -471,7 +624,7 @@
     document.body.append(janela);
   }
 
-  // Clicar no próprio personagem abre o menu com abas: itens do inventário e habilidades persistentes.
+  // Clicar no próprio personagem abre o menu de ações pessoais.
   let menuEu = null;
   // Ativação aguardando confirmação (balão abaixo do personagem).
   let ativacao = null;
@@ -484,7 +637,7 @@
 
   function abrirMenuEu(c) {
     const eu = ator(c);
-    menuEu = { id: eu.id, aba: "itens", marcados: new Set(eu.ativos || []) };
+    menuEu = { id: eu.id, aba: null, marcados: new Set(eu.ativos || []) };
     ativacao = null;
     pendente = null;
     desenhar();
@@ -509,31 +662,37 @@
     if (menuEu && (!minhaVez || menuEu.id !== eu.id || ocupado)) menuEu = null;
     if (!menuEu) { janela?.remove(); return; }
     janela?.remove();
-    janela = elemento("div", "balao-ativacao balao-menu-personagem");
+    janela = elemento("div", "balao-menu-personagem");
     janela.id = "combate-menu-eu";
-    const caixa = elemento("div", "menu-personagem");
-    caixa.setAttribute("role", "dialog");
-    caixa.setAttribute("aria-label", `Menu de ${eu.nome}`);
-    const cabecalho = elemento("div", "menu-personagem-cabecalho");
-    cabecalho.append(elemento("h3", "", eu.nome));
+    janela.setAttribute("role", "group");
+    janela.setAttribute("aria-label", `Menu de ${eu.nome}`);
+    const abas = elemento("div", "menu-personagem-abas");
+    for (const [chave, rotulo, icone] of [["itens", "Itens", "⚗"], ["invocacoes", "Invocações", "✦"], ["persistentes", "Habilidades persistentes", "◈"]]) {
+      const aba = elemento("button", "", icone);
+      aba.type = "button";
+      aba.dataset.aba = chave;
+      aba.setAttribute("aria-label", rotulo);
+      aba.title = rotulo;
+      aba.setAttribute("aria-expanded", String(menuEu.aba === chave));
+      aba.setAttribute("aria-controls", "combate-menu-eu-painel");
+      aba.addEventListener("click", () => {
+        menuEu.aba = menuEu.aba === chave ? null : chave;
+        desenhar();
+        $("combate-menu-eu")?.querySelector(`[data-aba="${chave}"]`)?.focus();
+      });
+      abas.append(aba);
+    }
     const fechar = elemento("button", "", "×");
     fechar.type = "button";
     fechar.setAttribute("aria-label", "Fechar menu");
+    fechar.title = "Fechar menu";
     fechar.addEventListener("click", fecharMenuEu);
-    cabecalho.append(fechar);
-    const abas = elemento("div", "menu-personagem-abas");
-    abas.setAttribute("role", "tablist");
-    for (const [chave, rotulo] of [["itens", "Itens"], ["persistentes", "Habilidades persistentes"]]) {
-      const aba = elemento("button", "", rotulo);
-      aba.type = "button";
-      aba.dataset.aba = chave;
-      aba.setAttribute("role", "tab");
-      aba.setAttribute("aria-selected", String(menuEu.aba === chave));
-      aba.addEventListener("click", () => { menuEu.aba = chave; desenhar(); });
-      abas.append(aba);
-    }
+    abas.append(fechar);
     const painel = elemento("div", "menu-personagem-painel");
-    painel.setAttribute("role", "tabpanel");
+    painel.id = "combate-menu-eu-painel";
+    painel.setAttribute("role", "region");
+    painel.setAttribute("aria-label", { itens: "Itens", invocacoes: "Invocações", persistentes: "Habilidades persistentes" }[menuEu.aba] || "Ações");
+    painel.hidden = !menuEu.aba;
     if (menuEu.aba === "itens") {
       const itens = acoesDoTurno(c).map((acao, indice) => ({ acao, indice })).filter(({ acao }) => acao.tipo === "Item");
       if (!itens.length) painel.append(elemento("p", "", "Nenhum item utilizável equipado."));
@@ -551,7 +710,24 @@
         painel.append(botao);
       }
       painel.append(elemento("p", "dica-menu", "Escolha o item, selecione o alvo no mapa e confirme no balão."));
-    } else {
+    } else if (menuEu.aba === "invocacoes") {
+      const invocacoes = acoesDoTurno(c).map((acao, indice) => ({ acao, indice })).filter(({ acao }) => acao.invocacao);
+      if (!invocacoes.length) painel.append(elemento("p", "", "Nenhuma invocação disponível."));
+      for (const { acao, indice } of invocacoes) {
+        const restantes = combateSolo.usosInvocacaoRestantes(eu, acao);
+        const bloqueio = c.agiu ? "ação do turno já usada" : !restantes ? "limite de usos atingido" : !podeInvocar(eu, acao, c) ? "configuração incompleta, limite atingido ou local/material indisponível" : "";
+        const botao = elemento("button", "", `${acao.nome} (${restantes} uso(s) restante(s))${bloqueio ? ` · ${bloqueio}` : ""}`);
+        botao.type = "button";
+        botao.disabled = Boolean(bloqueio);
+        botao.addEventListener("click", () => {
+          escolhaManual = String(indice);
+          pendente = { x: eu.x, y: eu.y };
+          menuEu = null;
+          desenhar();
+        });
+        painel.append(botao);
+      }
+    } else if (menuEu.aba === "persistentes") {
       const poderes = poderesDe(eu);
       const resumo = elemento("p", "dica-menu");
       const revisar = elemento("button", "principal", "Revisar ativação");
@@ -580,8 +756,7 @@
       atualizar();
       painel.append(resumo, revisar);
     }
-    caixa.append(cabecalho, abas, painel);
-    janela.append(caixa);
+    janela.append(abas, painel);
     document.querySelector(".equipes").append(janela);
     posicionarBalao(janela, eu.x, eu.y);
   }
@@ -600,10 +775,30 @@
     const metade = balao.offsetWidth / 2;
     balao.style.left = `${Math.max(metade, Math.min(a.width - metade, meio))}px`;
     balao.style.top = `${r.bottom - a.top + 6}px`;
+    if (balao.id === "combate-menu-eu") {
+      balao.style.width = `${r.width}px`;
+      balao.style.height = `${r.height}px`;
+      balao.style.setProperty("--menu-largura", `${r.width}px`);
+      const centro = Math.max(r.width / 2, Math.min(a.width - r.width / 2, meio));
+      const topo = Math.max(0, Math.min(a.height - r.height, r.bottom - a.top + 6));
+      balao.style.left = `${centro}px`;
+      balao.style.top = `${topo}px`;
+      const painel = balao.querySelector(".menu-personagem-painel");
+      if (painel && !painel.hidden) {
+        const largura = painel.offsetWidth;
+        painel.style.left = `${r.width / 2 + Math.max(largura / 2, Math.min(a.width - largura / 2, centro)) - centro}px`;
+        const espacoAbaixo = Math.max(0, a.height - topo - r.height - 6);
+        const espacoAcima = Math.max(0, topo - 6);
+        const acima = espacoAbaixo < painel.scrollHeight && espacoAcima > espacoAbaixo;
+        painel.style.maxHeight = `${acima ? espacoAcima : espacoAbaixo}px`;
+        painel.classList.toggle("menu-painel-acima", acima);
+      }
+    }
   }
   function posicionarBalaos() {
     const c = combate();
     if (!c) return;
+    if (menuEu) { const eu = ator(c); posicionarBalao($("combate-menu-eu"), eu.x, eu.y); }
     if (ativacao) { const eu = ator(c); posicionarBalao($("combate-confirmar-ativacao"), eu.x, eu.y); }
     if (pendente) posicionarBalao($("combate-balao-alvo"), pendente.x, pendente.y);
     if (pendente) posicionarBalao($("combate-balao-movimento"), pendente.x, pendente.y);
@@ -694,6 +889,7 @@
     const botoes = elemento("div", "balao-acoes");
     const acoes = acoesDoTurno(c);
     acoes.forEach((acao, indice) => {
+      if (acao.invocacao) return;
       const alcance = combateSolo.alcanceEfetivo(eu, acao);
       const bloqueio = c.agiu ? "ação já usada" : combateSolo.motivoBloqueio(eu, acao)?.split(":")[0]
         || (alcance === null || alcance === undefined ? "sem alcance definido" : !livre ? "linha bloqueada" : distancia > alcance ? `fora de alcance (${distancia}/${alcance})` : "");
@@ -703,7 +899,7 @@
       b.addEventListener("click", () => escolher(String(indice)));
       botoes.append(b);
     });
-    if (eu.lado === "jogador" && alvo.tipo === "npc" && alvo.lado === "inimigo") {
+    if (eu.lado === "jogador" && alvo.tipo === "npc" && alvo.lado === "inimigo" && !alvo.independente) {
       const b = elemento("button", "", "Convencer (Carisma + Emoção)");
       b.type = "button";
       b.disabled = c.agiu;
@@ -721,9 +917,34 @@
 
   function desenharBalaoMovimento(c, eu, minhaVez) {
     $("combate-balao-movimento")?.remove();
-    const destino = pendente && minhaVez && !ocupante(c, pendente.x, pendente.y) ? pendente : null;
+    const selecionada = acaoEscolhida(c);
+    const propriaCasa = selecionada?.invocacao && pendente?.x === eu.x && pendente?.y === eu.y;
+    const destino = pendente && minhaVez && (!ocupante(c, pendente.x, pendente.y) || propriaCasa) ? pendente : null;
     if (!destino) return;
     const acao = acaoEscolhida(c);
+    if (acao?.invocacao) {
+      const bloqueio = c.agiu ? "ação já usada" : !podeInvocar(eu, acao, c) ? "configuração incompleta, limite atingido ou local/material indisponível"
+        : combateSolo.distancia(eu, destino) > acao.invocacao.alcance ? "fora de alcance"
+          : !combateSolo.linhaLivre(c, eu, destino) ? "parede bloqueia a visão"
+            : acao.invocacao.materialInvocacao === "restos" && !restosUsaveis(c, eu, acao.invocacao.alcance).some((r) => r.x === destino.x && r.y === destino.y)
+              ? "escolha um cadáver ou restos orgânicos" : "";
+      const balao = elemento("div", "balao-ativacao balao-movimento");
+      balao.id = "combate-balao-movimento";
+      balao.setAttribute("role", "alertdialog");
+      balao.setAttribute("aria-label", "Confirmar invocação");
+      balao.append(elemento("small", "", bloqueio || `Usar ${acao.nome} nesta posição${acao.custoPD ? ` (${acao.custoPD} PD)` : ""}?`));
+      const confirmar = elemento("button", "principal", "Confirmar invocação");
+      confirmar.type = "button";
+      confirmar.disabled = Boolean(bloqueio);
+      confirmar.addEventListener("click", confirmarAcao);
+      const cancelar = elemento("button", "secundario", "Cancelar");
+      cancelar.type = "button";
+      cancelar.addEventListener("click", () => { pendente = null; escolhaManual = null; desenhar(); });
+      balao.append(confirmar, cancelar);
+      document.querySelector(".equipes").append(balao);
+      posicionarBalaos();
+      return;
+    }
     if (acao && Number.isSafeInteger(acao.area) && acao.area > 1) {
       const alcance = combateSolo.alcanceEfetivo(eu, acao);
       const distancia = combateSolo.distancia(eu, destino);
@@ -804,6 +1025,17 @@
       }
       balao.append(listaArea);
     }
+    const invocacoes = acoesDoTurno(c).map((poder, indice) => ({ poder, indice })).filter(({ poder }) => poder.invocacao);
+    if (invocacoes.length) {
+      balao.append(elemento("strong", "", "Ou escolha uma invocação:"));
+      for (const { poder, indice } of invocacoes) {
+        const botao = elemento("button", "", poder.nome);
+        botao.type = "button";
+        botao.disabled = c.agiu || !podeInvocar(eu, poder, c) || combateSolo.distancia(eu, destino) > poder.invocacao.alcance;
+        botao.addEventListener("click", () => { escolhaManual = String(indice); $("combate-acao").value = String(indice); desenhar(); });
+        balao.append(botao);
+      }
+    }
     balao.append(botoes);
     document.querySelector(".equipes").append(balao);
     posicionarBalaos();
@@ -850,7 +1082,7 @@
       if (escolha === "atacar" && !arma) throw new Error("O personagem não tem uma arma para usar nesta reação.");
       let resolucao;
       if (escolha === "atacar") resolucao = resolverDe(jogador, arma);
-      let proximo = combateSolo.resolverReacaoMovimento(c, escolha, arma, () => resolucao, resistirAlvo, testarConcentracao, resolverEfeitosArmadura);
+      let proximo = resolverGatilhos(combateSolo.resolverReacaoMovimento(c, escolha, arma, () => resolucao, resistirAlvo, testarConcentracao, resolverEfeitosArmadura));
       if (resolucao) mostrarRolagem(resolucao, ator(c).nome);
       if (!combateSolo.resultado(proximo)) proximo = ate(proximo);
       gravar(proximo);
@@ -869,9 +1101,10 @@
       }, resistirAlvo, testarConcentracao, resolverEfeitosArmadura);
       if (rolagemAutomatica) mostrarRolagem(rolagemAutomatica, "", novasLinhas(c, proximo).filter((l) => /PV|dano/.test(l)));
       if (proximo.reacaoPendente) {
-        const { total, danoContra } = rolarReacao(proximo, escolha);
-        proximo = combateSolo.resolverReacao(proximo, escolha, total, resistirAlvo, danoContra, testarConcentracao, resolverEfeitosArmadura);
+        const { total, danoContra, naturezaContra } = rolarReacao(proximo, escolha);
+        proximo = combateSolo.resolverReacao(proximo, escolha, total, resistirAlvo, danoContra, testarConcentracao, resolverEfeitosArmadura, naturezaContra);
       }
+      proximo = resolverGatilhos(proximo);
       if (!proximo.reacaoPendente && !combateSolo.resultado(proximo)) proximo = avancar(proximo);
       gravar(proximo);
     } catch (erro) { aviso(erro.message); desenhar(); }
@@ -880,18 +1113,28 @@
   function selecionar(x, y) {
     const c = combate();
     if (!c || ocupado || !minhaVezEm(c)) return;
+    if (marcandoRestos) {
+      try {
+        const existe = (c.restos || []).some((r) => r.x === x && r.y === y);
+        marcandoRestos = false;
+        gravar(existe ? combateSolo.removerRestos(c, x, y) : combateSolo.adicionarRestos(c, x, y));
+      } catch (erro) { aviso(erro.message); desenhar(); }
+      return;
+    }
     const eu = ator(c);
-    if (!eu.concentracao && eu.x === x && eu.y === y && (poderesDe(eu).length || acoesDoTurno(c).some((a) => a.tipo === "Item"))) { abrirMenuEu(c); return; }
+    if (!eu.concentracao && eu.x === x && eu.y === y && (poderesDe(eu).length || acoesDoTurno(c).some((a) => a.tipo === "Item" || a.invocacao))) { abrirMenuEu(c); return; }
     pendente = pendente && pendente.x === x && pendente.y === y ? null : { x, y };
     aviso("");
     desenhar();
   }
 
-  async function gravar(c) {
-    await salvar({ ...atual, combate: c });
-    const resultado = combateSolo.resultado(c);
-    if (resultado === "derrota") aviso("");
-    else if (resultado === "vitoria") aviso("Vitória! Os inimigos foram derrotados.");
+  function gravar(c) {
+    c = resolverGatilhos(c);
+    return salvar({ ...atual, combate: c }).then(() => {
+      const resultado = combateSolo.resultado(c);
+      if (resultado === "derrota") aviso("");
+      else if (resultado === "vitoria") aviso("Vitória! Os inimigos foram derrotados.");
+    });
   }
 
   function confirmarMovimento() {
@@ -917,12 +1160,14 @@
       } else {
         const acao = acaoEscolhida(c);
         if (!acao) return aviso("Escolha uma ação.");
-        if (!alvo && (!Number.isSafeInteger(acao.area) || acao.area <= 1)) return;
-        const custo = $("combate-pd").checked ? acao.custoPD || 0 : 0;
+        if (!alvo && !acao.invocacao && (!Number.isSafeInteger(acao.area) || acao.area <= 1)) return;
+        const custo = acao.invocacao || $("combate-pd").checked ? acao.custoPD || 0 : 0;
         if (custo > (eu.determinacao || 0)) throw new Error(`Determinação insuficiente: ${eu.determinacao || 0} PD para um custo de ${custo}.`);
         if (acao.chaveItem && (eu.usados?.[acao.chaveItem] || 0) >= acao.totalItem) throw new Error("Não há mais unidades deste item.");
         const resolucao = resolverDe(eu, acao);
-        proximo = alvo
+        proximo = acao.invocacao
+          ? combateSolo.usarInvocacao(c, acao, resolucao, executarInvocacao, pendente)
+          : alvo
           ? combateSolo.usarAcao(c, alvo.id, acao, resolucao, resistirAlvo, testarConcentracao, resolverEfeitosArmadura)
           : combateSolo.usarAcaoNoChao(c, pendente.x, pendente.y, acao, resolucao, resistirAlvo, testarConcentracao, resolverEfeitosArmadura);
         mostrarRolagem(resolucao, alvo?.nome || `área ${pendente.x + 1},${pendente.y + 1}`, novasLinhas(c, proximo).filter((l) => /PV|dano/.test(l)));
@@ -944,6 +1189,7 @@
     if (!c || !minhaVezEm(c)) return;
     try {
       pendente = null;
+      marcandoRestos = false;
       gravar(avancar(c));
     } catch (erro) { aviso(erro.message); }
   }
@@ -956,6 +1202,7 @@
       const ia = !iaLigada();
       atual = { ...atual, ia };
       pendente = null;
+      marcandoRestos = false;
       gravar(ia ? ate(combate()) : combate());
     } catch (erro) { aviso(erro.message); desenhar(); }
   }
@@ -969,6 +1216,7 @@
     }
     atual = { ...atual, observador: !atual.observador };
     pendente = null;
+    marcandoRestos = false;
     gravar(ate(combate()));
   }
 
@@ -993,16 +1241,18 @@
       total = (heroiC.tipo === "npc" ? equipamentoSolo.resolver(fonte, reacoes[escolhaReacao].acao) : sim().resolver(fonte, reacoes[escolhaReacao].acao)).teste?.total || 0;
     }
     let danoContra;
+    let naturezaContra;
     if (escolhaReacao === "contra-atacar" && total >= c.reacaoPendente.resolucao.teste.total) {
       const heroiC = jogadorDe(c);
       const arma = equipamentoSolo.armaPrincipal(acoesDe(heroiC));
       if (arma) {
+        naturezaContra = arma.natureza;
         const revide = resolverDe(heroiC, arma);
         mostrarRolagem(revide, ator(c).nome);
         danoContra = equipamentoSolo.danoCausado(revide);
       }
     }
-    return { total, danoContra };
+    return { total, danoContra, naturezaContra };
   }
 
   // A reação pode ser uma só por golpe; cada reação do round tira um passo dos dados.
@@ -1010,8 +1260,8 @@
     const c = combate();
     if (!c?.reacaoPendente) return;
     try {
-      const { total, danoContra } = rolarReacao(c, escolhaReacao);
-      let proximo = combateSolo.resolverReacao(c, escolhaReacao, total, resistirAlvo, danoContra, testarConcentracao, resolverEfeitosArmadura);
+      const { total, danoContra, naturezaContra } = rolarReacao(c, escolhaReacao);
+      let proximo = resolverGatilhos(combateSolo.resolverReacao(c, escolhaReacao, total, resistirAlvo, danoContra, testarConcentracao, resolverEfeitosArmadura, naturezaContra));
       if (!combateSolo.resultado(proximo)) proximo = avancar(proximo);
       gravar(proximo);
     } catch (erro) { aviso(erro.message); desenhar(); }
@@ -1076,15 +1326,18 @@
   };
   const numeroNoMapa = (o) => (o.lado === "jogador" ? "★" : o.id.split("-")[1]);
 
-  function hexagono(c, x, y, jogador, minhaVez) {
+  function hexagono(c, x, y, jogador, minhaVez, copias) {
     const b = document.createElement("button");
     b.type = "button";
     b.className = "combate-hex";
     b.dataset.x = String(x);
     b.dataset.y = String(y);
     const o = ocupante(c, x, y);
+    const restos = combateSolo.restosDisponiveis(c).filter((r) => r.x === x && r.y === y);
     if (o) {
-      b.classList.add(o.lado === "jogador" ? "combate-jogador" : o.lado === "aliado" ? "combate-aliado" : "combate-inimigo");
+      b.classList.add(o.lado === "jogador" ? "combate-jogador" : o.lado === "aliado" && !o.independente ? "combate-aliado" : "combate-inimigo");
+      if (o.id === jogador.id) b.classList.add("combate-ativo");
+      const identificador = copias.get(o.id) || numeroNoMapa(o);
       const mini = imagemLocal(o.imagem);
       if (mini) {
         const img = document.createElement("img");
@@ -1094,12 +1347,13 @@
         img.draggable = false;
         const numero = document.createElement("span");
         numero.className = "tu-mini-numero";
-        numero.textContent = numeroNoMapa(o);
+        numero.textContent = identificador;
         b.append(img, numero);
-      } else b.textContent = numeroNoMapa(o);
+      } else b.textContent = identificador;
       const ativos = [...(o.efeitos || []).map((e) => `${e.nome} (${e.rodadas})`), ...(o.condicoes || []).map((k) => `${k.tipo} (${k.rodadas})`), ...(o.passivas || []).map((t) => `${t} (armadura)`)].join(", ");
-      b.setAttribute("aria-label", `${o.nome}, ${o.vida} de ${o.vidaMaxima} PV${ativos ? `, efeitos: ${ativos}` : ""}`);
+      b.setAttribute("aria-label", `${o.nome}, ${o.vida} de ${o.vidaMaxima} PV${ativos ? `, efeitos: ${ativos}` : ""}${restos.length ? `, ${restos.length} cadáver(es) ou resto(s)` : ""}`);
       b.title = ativos ? `${o.nome} · ${ativos}` : o.nome;
+      if (restos.length) b.title += ` · ${restos.length} cadáver(es) ou resto(s)`;
     } else {
       const obstaculo = combateSolo.obstaculoEm(c, x, y);
       const custo = minhaVez && !obstaculo ? custosDoJogador(c, jogador).get(`${x},${y}`) : undefined;
@@ -1107,8 +1361,9 @@
       if (alcancavel) b.classList.add("combate-alcance");
       else if (alcanceAmeaca > 0 && !obstaculo && minhaVez && combateSolo.distancia(jogadorDe(c), { x, y }) <= alcanceAmeaca) b.classList.add("combate-ameaca");
       if (obstaculo) b.classList.add(`combate-${obstaculo}`);
-      b.textContent = obstaculo === "parede" ? "▓" : obstaculo === "dificil" ? "≈" : obstaculo === "cobertura" ? "◈" : "";
-      b.setAttribute("aria-label", `Hexágono ${x + 1},${y + 1}${obstaculo === "parede" ? ", parede" : obstaculo === "dificil" ? ", terreno difícil (custa 2)" : obstaculo === "cobertura" ? ", cobertura (+2 de armadura)" : ""}${alcancavel ? ", ao alcance do movimento" : ""}`);
+      if (restos.length) b.classList.add("combate-restos");
+      b.textContent = restos.length ? "☠" : obstaculo === "parede" ? "▓" : obstaculo === "dificil" ? "≈" : obstaculo === "cobertura" ? "◈" : "";
+      b.setAttribute("aria-label", `Hexágono ${x + 1},${y + 1}${restos.length ? `, ${restos.length} cadáver(es) ou resto(s)` : ""}${obstaculo === "parede" ? ", parede" : obstaculo === "dificil" ? ", terreno difícil (custa 2)" : obstaculo === "cobertura" ? ", cobertura (+2 de armadura)" : ""}${alcancavel ? ", ao alcance do movimento" : ""}`);
     }
     if (pendente && pendente.x === x && pendente.y === y) b.classList.add("combate-pendente");
     b.disabled = !minhaVez || ocupado;
@@ -1161,11 +1416,13 @@
     const seletor = $("combate-acao");
     const anterior = escolhaManual;
     const opcoes = acoesDoTurno(c).map((a, i) => {
-      const alcance = combateSolo.alcance(a);
+      const alcance = a.invocacao ? a.invocacao.alcance : combateSolo.alcance(a);
       const o = new Option(`${a.nome}${a.custoPD ? ` (${a.custoPD} PD)` : ""} · ${alcance === null ? "sem alcance definido" : alcance === 0 ? "pessoal" : `alcance ${alcance}`}${a.duracao ? ` · ${a.duracao} rodada(s)` : ""}${a.resistencia ? ` · resistência ${a.resistencia.dificuldade ?? ""}` : ""}${a.tipo === "Item" && a.area > 1 ? ` · área ${a.area}` : ""}${a.negacao ? ` · negação ${a.negacao.dificuldade}` : ""}`, String(i));
       const bloqueio = combateSolo.motivoBloqueio(eu, a);
+      const esgotada = a.invocacao && !combateSolo.usosInvocacaoRestantes(eu, a);
       if (bloqueio) o.textContent += ` · ${bloqueio.split(":")[0]}`;
-      o.disabled = alcance === null || Boolean(bloqueio);
+      if (esgotada) o.textContent += " · limite de usos atingido";
+      o.disabled = alcance === null || Boolean(bloqueio) || Boolean(esgotada);
       return o;
     });
     if (eu.lado === "jogador") opcoes.push(new Option("Convencer NPC (Carisma + Emoção)", "convencer"));
@@ -1356,6 +1613,8 @@
     const cena = cenaCombate.validar(atual);
     const c = cena.combate;
     const eu = combateSolo.atual(c);
+    $("combate-restos").disabled = !minhaVezEm(c) || ocupado;
+    $("combate-restos").setAttribute("aria-pressed", String(marcandoRestos));
     alcanceAmeaca = alcanceZonaAmeaca(c);
     const minhaVez = minhaVezEm(c);
     const reforco = combateSolo.resultado(c) === "vitoria";
@@ -1382,6 +1641,14 @@
     $("arena").style.backgroundImage = arquivosCenarios.includes(cena.cenario)
       ? `linear-gradient(180deg, rgba(7,8,19,.3), rgba(7,8,19,.8)), url("imagens/cenarios/${cena.cenario}")` : "";
     desenharManutencao(c);
+    const grupos = new Map();
+    for (const participante of c.combatentes) {
+      const nome = participante.nome.trim().toLocaleLowerCase("pt-BR");
+      if (!grupos.has(nome)) grupos.set(nome, []);
+      grupos.get(nome).push(participante.id);
+    }
+    const copias = new Map();
+    for (const ids of grupos.values()) if (ids.length > 1) ids.forEach((id, i) => copias.set(id, `#${i + 1}`));
     const fila = [...c.ordem.slice(c.turno), ...c.ordem.slice(0, c.turno)].map((id) => c.combatentes.find((x) => x.id === id)).filter((x) => x.vida > 0);
     $("ordem").replaceChildren(...fila.map((p, i) => {
       const li = document.createElement("li");
@@ -1392,6 +1659,7 @@
       const nome = document.createElement("span");
       nome.className = "iniciativa-nome";
       nome.textContent = p.nome;
+      li.title = `${p.nome}${copias.has(p.id) ? ` ${copias.get(p.id)}` : ""}`;
       const pv = document.createElement("span");
       pv.className = "iniciativa-pv";
       pv.title = `${p.vida} / ${p.vidaMaxima} PV`;
@@ -1399,6 +1667,7 @@
       nivel.style.width = `${Math.max(0, Math.min(100, Math.round((p.vida / (p.vidaMaxima || 1)) * 100)))}%`;
       pv.append(nivel);
       li.append(icone, nome, pv);
+      if (copias.has(p.id)) li.append(elemento("span", "iniciativa-copia", copias.get(p.id)));
       if (i === 0) li.setAttribute("aria-current", "true");
       return li;
     }));
@@ -1408,7 +1677,7 @@
       if (p.id === eu.id) card.classList.add("status-atual");
       if (p.vida <= 0) card.classList.add("combate-caido");
       const nome = document.createElement("strong");
-      nome.textContent = `${numeroNoMapa(p)} · ${p.nome} (${p.lado === "inimigo" ? "inimigo" : "aliado"}${p.tipo === "npc" ? ", NPC" : ""})${p.fase ? ` · fase ${p.fase}` : ""}`;
+      nome.textContent = `${numeroNoMapa(p)} · ${p.nome} (${p.independente ? "independente" : p.lado === "inimigo" ? "inimigo" : "aliado"}${p.tipo === "npc" ? ", NPC" : ""})${p.fase ? ` · fase ${p.fase}` : ""}`;
       const vida = document.createElement("span");
       vida.textContent = `PV ${p.vida} / ${p.vidaMaxima}${Number.isSafeInteger(p.determinacaoMaxima) && p.determinacaoMaxima > 0 ? ` · PD ${p.determinacao} / ${p.determinacaoMaxima}` : ""}`;
       const barra = document.createElement("progress");
@@ -1427,7 +1696,7 @@
     for (let y = 0; y < combateSolo.altura; y++) {
       const linha = document.createElement("div");
       linha.className = `combate-linha${y % 2 ? " combate-impar" : ""}`;
-      for (let x = 0; x < combateSolo.largura; x++) linha.append(hexagono(c, x, y, eu, minhaVez));
+      for (let x = 0; x < combateSolo.largura; x++) linha.append(hexagono(c, x, y, eu, minhaVez, copias));
       linhas.push(linha);
     }
     mundo.replaceChildren(...linhas);
@@ -1500,7 +1769,7 @@
         let proximo = turnoAutomatico(estado);
         if (!proximo.reacaoPendente && !proximo.avisoAtaquePendente && !proximo.reacaoMovimentoPendente
           && !combateSolo.resultado(proximo)) {
-          proximo = combateSolo.finalizarTurno(proximo, resistirAlvo, testarConcentracao, resolverEfeitosArmadura);
+          proximo = combateSolo.finalizarTurno(proximo, resistirAlvo, testarConcentracao, resolverEfeitosArmadura, executarInvocacao, testarManutencaoInvocacao, resolverGatilhos);
         }
         if (rolagemAutomatica) mostrarRolagem(rolagemAutomatica, "", novasLinhas(estado, proximo).filter((l) => /PV|dano/.test(l)));
         gravar(proximo);
@@ -1564,6 +1833,14 @@
     } catch (erro) { aviso(erro.message); }
   });
   $("combate-turno").addEventListener("click", terminarTurno);
+  $("combate-restos").addEventListener("click", () => {
+    if (!combate() || !minhaVezEm(combate()) || ocupado) return;
+    marcandoRestos = !marcandoRestos;
+    pendente = null;
+    menuEu = null;
+    aviso(marcandoRestos ? "Selecione uma casa para adicionar ou remover restos orgânicos." : "");
+    desenhar();
+  });
   $("combate-ia").addEventListener("click", alternarIa);
   $("combate-observador").addEventListener("click", alternarObservador);
   $("combate-acao").addEventListener("change", () => { escolhaManual = $("combate-acao").value; if (atual) desenhar(); });
@@ -1600,6 +1877,7 @@
   });
   $("encerrar").addEventListener("click", async () => {
     if (ocupado || !confirm("Encerrar a batalha local? O registro e a vida da batalha serão apagados; as fichas não serão alteradas.")) return;
+    marcandoRestos = false;
     ocupado = true;
     try {
       await armazenamentoFichas.remover(cenaCombate.chave);
@@ -1622,8 +1900,6 @@
   (async () => {
     try {
       const salva = await armazenamentoFichas.ler(cenaCombate.chave);
-      // A batalha por turnos manuais (v2) não tem equivalente na grade hexagonal e é descartada.
-      await Promise.resolve(armazenamentoFichas.remover(cenaCombate.chaveAntiga)).catch(() => {});
       if (typeof progressaoClasses !== "undefined") await Promise.resolve(progressaoClasses.carregar()).catch(() => {});
       try { await carregarFontes(); } finally { if (salva) { atual = cenaCombate.validar(salva); desenhar(); } }
     } catch (erro) { aviso(`Não foi possível preparar a batalha: ${erro.message}`); }

@@ -394,11 +394,14 @@
       const custoTexto = String(interfaceHabilidades.custoBase(elemento)).trim();
       const custoEncontrado = /^(\d+)\s*(?:pd)?$/i.exec(custoTexto);
       const passiva = /^passiv[ao]$/i.test(custoTexto);
-      if (!nome || (!custoEncontrado && !passiva)) throw new Error("Informe o nome e um custo inteiro em PD para cada habilidade selecionada.");
-      const custo = passiva ? 0 : Number(custoEncontrado[1]);
-      if (!Number.isSafeInteger(custo)) throw new Error(`Custo inválido para ${nome}.`);
       const detalhes = interfaceHabilidades.detalhesParaRolagem(elemento);
-      const efetiva = progressaoClasses.habilidade(nome, classe, subclasse, nivel, { ...detalhes, custo });
+      if (!nome || (!custoEncontrado && !passiva && (custoTexto || !progressaoClasses.possuiPoderEstruturado(detalhes)))) {
+        throw new Error("Informe o nome e um custo inteiro em PD para cada habilidade selecionada.");
+      }
+      const custo = passiva ? 0 : custoEncontrado ? Number(custoEncontrado[1]) : undefined;
+      if (custo !== undefined && !Number.isSafeInteger(custo)) throw new Error(`Custo inválido para ${nome}.`);
+      const efetiva = progressaoClasses.habilidade(nome, classe, subclasse, nivel,
+        { ...detalhes, ...(custo === undefined ? {} : { custo }) });
       for (const campo of ["bonusPericia", "bonusAtributo"]) {
         const bonus = efetiva && efetiva[campo];
         if (bonus && bonus.bonus !== undefined && (!Number.isSafeInteger(Number(bonus.bonus)) || Number(bonus.bonus) < 0)) {

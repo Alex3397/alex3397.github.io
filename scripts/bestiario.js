@@ -64,8 +64,8 @@ const bestiarioRepositorio = (() => {
 
   // Mesma fórmula da ficha de jogador, ×3. Perícias ausentes usam o valor mínimo (2).
   function calcularVida(nivel, fisico, vigor = 2, sobrevivencia = 2) {
-    const bonus = Math.floor(Number(nivel));
-    return 3 * ((3 * bonus / 2) * Number(fisico) + bonus * (Number(vigor) + sobrevivencia));
+    const bonus = Math.floor(Number(nivel) / 10);
+    return 3 * ((3 + bonus) * Number(fisico) + (2 + bonus) * (Number(vigor) + Number(sobrevivencia)));
   }
 
   // A armadura cadastrada é a base; cada nível acima do 1 acrescenta +1.

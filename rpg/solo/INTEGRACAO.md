@@ -18,6 +18,7 @@ Cada funcionalidade da ficha e do repositório, o script responsável, o estado 
 | Bestiário completo e ficha de criatura | `bestiario.js`, `criatura-ficha.js` | parcial: os geradores usam nome e nível | `solo.test.js` |
 | Combate do solo (grade, turnos, fases de chefe) | `combate-solo.js`, `interface-combate-solo.js` | feito | `combate-solo.test.js` |
 | Cena de combate (ferramenta do mestre, fora do solo) | `cena-combate.js`, `interface-cena-combate.js` | não se aplica: ferramenta do mestre fora do solo | `cena-combate.test.js` |
+| Ficha de Vampiro: Idade das Trevas | `vampiro-regras.js`, `vampiro-ficha.js` | não se aplica: sistema independente, sem integração com o modo solo | `vampiro-regras.test.js`, `vampiro-ficha.test.js` |
 | Criação de ficha | `assistente-ficha.js`, `assistente-ficha-dados.js`, `menu-ficha.js` | feito (o assistente roda na página da ficha, por isso `assistente-ficha-dados.js` não está no solo.html; não se aplica carregá-lo): "Criar personagem (assistente)" abre o assistente e volta com a ficha nova escolhida | `solo-preservacao.test.js` |
 | Progressão (nível, redistribuição) | `progressao-ficha.js`, `visualizacao-progressao.js` | falta | |
 | Localizações e cenários | `localizacoes.js` | falta | |

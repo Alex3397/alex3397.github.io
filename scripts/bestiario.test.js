@@ -33,7 +33,7 @@ function ambiente() {
 
 test("acervo inicial tem identificadores sem prefixos de sistema", () => {
   bestiario.validar(inicial);
-  assert.equal(inicial.length, 39);
+  assert.ok(inicial.length > 0);
   assert.ok(inicial.every((item) => !/^(?:ordem|lancer)-/.test(item.id)));
   assert.ok(inicial.every((item) => !/\/(?:ordem|lancer)-/.test(item.imagem)));
   assert.ok(inicial.every((item) => !("sistema" in item)));
@@ -42,7 +42,7 @@ test("acervo inicial tem identificadores sem prefixos de sistema", () => {
 });
 
 test("cada criatura inicial tem uma imagem própria disponível", () => {
-  assert.equal(new Set(inicial.map((item) => item.imagem)).size, 39);
+  assert.equal(new Set(inicial.map((item) => item.imagem)).size, inicial.length);
   for (const item of inicial) {
     const bytes = fs.readFileSync(path.join(__dirname, "..", "rpg", item.imagem));
     assert.equal(bytes.subarray(0, 4).toString(), "RIFF");
@@ -108,7 +108,7 @@ test("cria, edita e remove criaturas preservando caracteres e versão remota", a
   sha = await a.repositorio.salvar(atual.criaturas.filter((item) => item.id !== nova.id), sha);
   atual = await a.repositorio.carregar();
   assert.equal(atual.sha, sha);
-  assert.equal(atual.criaturas.length, 39);
+  assert.deepEqual(atual.criaturas.map((item) => item.id), inicial.map((item) => item.id));
   const put = a.requisicoes.find((item) => item.opcoes.method === "PUT");
   assert.equal(put.opcoes.headers.Authorization, "Bearer token-de-teste");
   assert.equal(put.opcoes.redirect, "error");
@@ -119,7 +119,7 @@ test("não sobrescreve alterações concorrentes e informa o conflito", async ()
   const dados = await a.repositorio.carregar();
   a.alterarRemoto();
   await assert.rejects(a.repositorio.salvar(dados.criaturas, dados.sha), /mudou no GitHub/);
-  assert.equal((await a.repositorio.carregar()).criaturas.length, 38);
+  assert.deepEqual((await a.repositorio.carregar()).criaturas.map((item) => item.id), inicial.slice(1).map((item) => item.id));
 });
 
 test("recusa arquivo alterado e falhas de consulta", async () => {

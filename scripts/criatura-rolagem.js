@@ -37,7 +37,7 @@ const criaturaRolagem = (() => {
     const rotuloDado = (dado) => campoDado(dado).getAttribute("aria-label").replace(/^Valor de /, "");
     const campoOculto = (campo) => corpo.classList.contains("ficha-npc-valores-ocultos") && !campo.classList.contains("valor-npc-revelado");
     const dadoOculto = (dado) => campoOculto(campoDado(dado));
-    const camposHabilidade = (poder) => [...poder.querySelectorAll(".nome-habilidade input, .custo-habilidade input, .descricao-poder textarea")];
+    const camposHabilidade = (poder) => [...poder.querySelectorAll(".nome-habilidade input, .descricao-poder textarea")];
     const habilidadeOculta = (poder) => [...camposHabilidade(poder), nivelCampo].some(campoOculto);
 
     function fechar() {
@@ -142,7 +142,6 @@ const criaturaRolagem = (() => {
         if (!nome) throw new Error("Informe o nome de cada habilidade selecionada.");
         if (nomesSelecionados.has(normalizado)) throw new Error(`A habilidade ${nome} foi selecionada mais de uma vez.`);
         nomesSelecionados.add(normalizado);
-        const custo = elemento.querySelector(".custo-habilidade input").value.trim();
         const detalhes = interfaceHabilidades.detalhesParaRolagem(elemento);
         const efetiva = detalhes ? progressaoClasses.habilidade(nome, "", "", nivel, { ...detalhes }) : null;
         for (const campo of ["bonusPericia", "bonusAtributo"]) {
@@ -156,7 +155,7 @@ const criaturaRolagem = (() => {
           : { dano: "", cura: "", bonusDano: 0, bonusCura: 0, temDano: false, temCura: false };
         equipamentosFicha.interpretarDano(configuracao.dano);
         equipamentosFicha.interpretarDano(configuracao.cura);
-        return { nome, custo, efetiva, configuracao, ativa: interfaceHabilidades.estaAtiva(elemento) };
+        return { nome, efetiva, configuracao, ativa: interfaceHabilidades.estaAtiva(elemento) };
       });
     }
 
@@ -280,12 +279,12 @@ const criaturaRolagem = (() => {
         const secao = document.createElement("section");
         secao.className = "resultado-dano";
         const titulo = document.createElement("h3");
-        titulo.textContent = [poder.nome, poder.ativa ? "persistente ativa" : "", poder.custo].filter(Boolean).join(" · ");
+        titulo.textContent = [poder.nome, poder.ativa ? "persistente ativa" : ""].filter(Boolean).join(" · ");
         secao.append(titulo);
         if (poder.efetiva) {
-          equipamentosFicha.detalhesInformativos(poder.efetiva).forEach(([rotulo, valor]) => {
+          equipamentosFicha.detalhesInformativos(poder.efetiva).filter(([rotulo]) => rotulo !== "Custo").forEach(([rotulo, valor]) => {
             const linha = document.createElement("p");
-            linha.textContent = `${rotulo}: ${valor}`;
+            linha.textContent = `${rotulo}: ${rotulo === "Persistente" ? (poder.ativa ? "Ativa" : "Inativa") : valor}`;
             secao.append(linha);
           });
         }

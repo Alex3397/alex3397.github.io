@@ -9,11 +9,11 @@ const equipamentoSolo = (() => {
   // A ficha guarda o custo da habilidade no próprio item ("12 pd"); os detalhes só têm o custo cadastrado.
   function custoBase(custoItem, custoDetalhes) {
     const achado = /^\s*(\d+)/.exec(String(custoItem ?? ""));
-    return achado ? Number(achado[1]) : custoDetalhes;
+    return achado ? Number(achado[1]) : /^\s*passiv[ao]\s*$/i.test(String(custoItem ?? "")) ? 0 : custoDetalhes;
   }
 
   function poderes(dados) {
-    return [...(dados.equipamentos?.rituais || []).map((detalhes) => ({ nome: detalhes.nome, detalhes })),
+    return [...(dados.equipamentos?.rituais || []).map((detalhes) => ({ nome: detalhes.nome, detalhes, ritual: true })),
       ...(dados.habilidades || []).filter((h) => h.detalhes).map((h) => ({ nome: h.nome || h.detalhes.nome, detalhes: h.detalhes, custo: h.custo }))]
       .filter((p) => p.nome);
   }
@@ -25,10 +25,9 @@ const equipamentoSolo = (() => {
     const nivel = inteiro(id.nivel) || 1;
     return poderes(dados).filter((p) => p.detalhes.persistente === true)
       .map((p) => {
-        let detalhes = p.detalhes;
-        try {
-          detalhes = dependencias.classes?.habilidade(p.nome, id.classe || "", id.subclasse || "", nivel, { ...p.detalhes, custo: custoBase(p.custo, p.detalhes.custo) }) || detalhes;
-        } catch { /* mantém os valores cadastrados */ }
+        if (!dependencias.classes) throw new Error("A progressão de classes não está disponível para calcular o custo.");
+        const detalhes = dependencias.classes.habilidade(p.nome, id.classe || "", id.subclasse || "", nivel,
+          { ...p.detalhes, custo: custoBase(p.custo, p.detalhes.custo) }, { custoAutomatico: !p.ritual });
         const config = dependencias.equipamentos.dadosRolagem(detalhes, "Ritual");
         return { nome: p.nome, dano: detalhes.isDano && config.temDano ? config.dano : "", custo: /^\d+$/.test(String(detalhes.custo ?? "").trim()) ? Number(detalhes.custo) : 0, bonusArmadura: inteiro(detalhes.bonusArmadura),
           bonusPericia: detalhes.bonusPericia?.nome ? { nome: String(detalhes.bonusPericia.nome), bonus: Math.trunc(Number(detalhes.bonusPericia.bonus)) || 0 } : null,
@@ -106,7 +105,7 @@ const equipamentoSolo = (() => {
       return [{
         tipo: "Armadura", nome: peca.nome, pericia: "", atributo: "", dano: e.danoVida || "", bonusDano: 0,
         danoSanidade: e.danoSanidade || "", bonusDanoSanidade: 0, cura: e.cura || "", bonusCura: 0,
-        curaSanidade: e.curaSanidade || "", ataque: false, area: inteiro(e.area) || 1, condicao: e.condicao || "",
+        curaSanidade: e.curaSanidade || "", ataque: false, area: inteiro(e.area) || 1, natureza: e.natureza || "", condicao: e.condicao || "",
         duracao: 0, duracaoCondicao: inteiro(e.duracao), remove: Array.isArray(e.remove) ? e.remove : [],
         negacao: teste(e.negar), resistencia: teste(e.resistir), alcanceTexto: "0"
       }];

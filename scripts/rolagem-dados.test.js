@@ -4,9 +4,11 @@ const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
 const progressaoFicha = require("./progressao-ficha.js");
+const progressaoClasses = require("./progressao-classes.js");
 const equipamentosFicha = require("./equipamentos-ficha.js");
+const habilidadesFicha = require("./habilidades-ficha.js");
 
-function ambiente() {
+function ambiente({ capturarPreparacao = false } = {}) {
   class Elemento {
     constructor() {
       this.value = "";
@@ -58,12 +60,15 @@ function ambiente() {
     createDocumentFragment: () => new Elemento(),
     body: { classList: { contains: () => false } }
   };
+  const janela = { matchMedia: () => ({ matches: true }), addEventListener() {}, animarDados3D() {} };
   const contexto = vm.createContext({
     document,
-    window: { matchMedia: () => ({ matches: true }), addEventListener() {}, animarDados3D() {} },
+    window: janela,
     localStorage: { getItem: () => null },
     progressaoFicha,
+    progressaoClasses,
     equipamentosFicha,
+    habilidadesFicha,
     simbolosPopups: { sortear() {} },
     criarCampoDadosDano: (configuracao) => {
       configuracao.dano = "1d4";
@@ -71,13 +76,38 @@ function ambiente() {
     },
     Event: class { constructor(type) { this.type = type; } }
   });
-  vm.runInContext(fs.readFileSync(path.join(__dirname, "rolagem-dados.js"), "utf8"), contexto);
+  let codigo = fs.readFileSync(path.join(__dirname, "rolagem-dados.js"), "utf8");
+  if (capturarPreparacao) codigo = codigo.replace("  function prepararSelecionadas(elementos) {",
+    "  window.prepararSelecionadas = prepararSelecionadas;\n  function prepararSelecionadas(elementos) {");
+  vm.runInContext(codigo, contexto);
   return {
     obter,
+    janela,
+    contexto,
     abrir: (recurso) => botoes.find((botao) => botao.dataset.recurso === recurso).disparar("click"),
     enviar: (modo) => obter(".formulario-dano-continuo").disparar("submit", { submitter: { value: modo } })
   };
 }
+
+test("prepara habilidade estruturada sem custo legado usando o custo automático", () => {
+  const a = ambiente({ capturarPreparacao: true });
+  const detalhes = { isDano: true, quantidadeDadosDano: 2, tipoDados: "d6", tipoCusto: "ativo" };
+  let custo = "";
+  a.contexto.interfaceHabilidades = {
+    custoBase: () => custo,
+    detalhesParaRolagem: () => detalhes,
+    estaAtiva: () => false
+  };
+  const elemento = { querySelector: () => ({ value: "Raio" }) };
+  const [poder] = a.janela.prepararSelecionadas([elemento]);
+  assert.equal(poder.custo, progressaoClasses.calcularCustoPD(detalhes));
+  assert.equal(poder.custo, 2);
+  custo = "inválido";
+  assert.throws(() => a.janela.prepararSelecionadas([elemento]), /custo inteiro/);
+  custo = "";
+  a.contexto.interfaceHabilidades.detalhesParaRolagem = () => ({ nome: "Raio" });
+  assert.throws(() => a.janela.prepararSelecionadas([elemento]), /custo inteiro/);
+});
 
 test("aplica valores diretos à vida e à sanidade, respeitando os limites e notificando a ficha", () => {
   const a = ambiente();

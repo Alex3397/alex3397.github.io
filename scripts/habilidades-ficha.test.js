@@ -3,6 +3,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
+const { JSDOM } = require("jsdom");
 const habilidades = require("./habilidades-ficha.js");
 
 test("encontra habilidades antigas pelo nome sem confundir arquivos diferentes", () => {
@@ -141,6 +142,7 @@ test("mostra detalhes da habilidade selecionada e ignora resposta atrasada de se
     add(filho) { this.children.push(filho); }
     addEventListener(tipo, funcao) { this.listeners[tipo] = funcao; }
     setAttribute() {}
+    setCustomValidity() {}
     showModal() { this.open = true; }
     close() { this.open = false; }
     dispatchEvent() {}
@@ -161,6 +163,7 @@ test("mostra detalhes da habilidade selecionada e ignora resposta atrasada de se
   const lenta = new Promise((resolve) => { liberar = resolve; });
   let primeiroDialogo = true;
   const contexto = vm.createContext({
+    equipamentosFicha: require("./equipamentos-ficha.js"),
     document: {
       body: new Elemento(),
       createElement(tipo) {
@@ -176,7 +179,8 @@ test("mostra detalhes da habilidade selecionada e ignora resposta atrasada de se
         { type: "file", name: "lenta.json" }, { type: "file", name: "rapida.json" }
       ]);
       if (url.endsWith("lenta.json")) { await lenta; return Response.json({ nome: "Lenta", descricao: "Antiga", custo: 1 }); }
-      return Response.json({ nome: "Rápida", descricao: "Atual", custo: 2 });
+      return Response.json({ nome: "Rápida", descricao: "Atual", custo: 2,
+        invocacao: { modelo: "clone", quantidade: 1, porResultado: 0, alcance: 2, percentualVida: 50 } });
     }
   });
   vm.runInContext(fs.readFileSync(path.join(__dirname, "habilidades-ficha.js"), "utf8"), contexto);
@@ -195,6 +199,9 @@ test("mostra detalhes da habilidade selecionada e ignora resposta atrasada de se
   botao.listeners.click();
   assert.equal(entradas.nome.value, "Rápida");
   assert.equal(entradas.custo.value, "2 PD");
+  const descendentes = (elemento) => [elemento, ...elemento.children.flatMap(descendentes)];
+  const modelo = descendentes(item).find((elemento) => elemento.textContent === "Modelo de invocação");
+  assert.equal(modelo.children[0].value, "clone");
 });
 
 test("consulta detalhes para rolagem sem substituir os dados salvos da ficha", async () => {
@@ -250,14 +257,15 @@ test("edita os detalhes em um diálogo ligado à habilidade e impede fechamento 
     addEventListener(tipo, funcao) { this.listeners[tipo] = funcao; }
     dispatchEvent(evento) { this.ultimoEvento = evento.type; }
     setAttribute() {}
+    setCustomValidity(mensagem) { this.validity.valid = !mensagem; }
     showModal() { this.open = true; }
     close() { this.open = false; }
     reportValidity() { this.validadeExibida = true; }
     closest(tipo) { return this.tipo === tipo ? this : this.parent?.closest(tipo); }
     descendentes() { return this.children.flatMap((filho) => [filho, ...filho.descendentes()]); }
     querySelector(seletor) {
-      if (seletor === "input:invalid" || seletor === ".detalhes-editaveis input:invalid") {
-        return this.descendentes().find((filho) => filho.tipo === "input" && !filho.validity.valid) || null;
+      if (seletor === "input:invalid, select:invalid" || seletor === ".detalhes-editaveis input:invalid, .detalhes-editaveis select:invalid") {
+        return this.descendentes().find((filho) => ["input", "select"].includes(filho.tipo) && !filho.validity.valid) || null;
       }
       return this.seletores?.[seletor] || null;
     }
@@ -274,6 +282,8 @@ test("edita os detalhes em um diálogo ligado à habilidade e impede fechamento 
   let primeiroDialogo = true;
   const contexto = vm.createContext({
     simbolosPopups: { sortear() {} },
+    equipamentosFicha: require("./equipamentos-ficha.js"),
+    fetch: () => new Promise(() => {}),
     Event: class { constructor(type) { this.type = type; } },
     document: {
       body: new Elemento(),
@@ -323,6 +333,116 @@ test("edita os detalhes em um diálogo ligado à habilidade e impede fechamento 
   assert.equal(interfaceHabilidades.podeSalvar(), true);
   assert.equal(habilidade.ultimoEvento, "input");
   assert.equal(interfaceHabilidades.coletar(habilidade).detalhes.isDano, false);
+  assert.equal(interfaceHabilidades.coletar(habilidade).detalhes.invocacao, undefined);
+  const grupo = dialogo.descendentes().find((filho) => filho.tipo === "fieldset");
+  const controle = (rotulo) => grupo.children.find((filho) => filho.textContent === rotulo).children[0];
+  const modelo = controle("Modelo de invocação");
+  modelo.value = "clone";
+  modelo.listeners.change();
+  const dificuldade = controle("Dificuldade do teste de manutenção");
+  dificuldade.value = "20";
+  dificuldade.listeners.change();
+  assert.equal(interfaceHabilidades.coletar(habilidade).detalhes.invocacao.modelo, "clone");
+  assert.equal(interfaceHabilidades.coletar(habilidade).detalhes.invocacao.manutencaoDificuldade1, 20);
+  modelo.value = "";
+  modelo.listeners.change();
+  assert.equal(interfaceHabilidades.coletar(habilidade).detalhes.invocacao, undefined);
+});
+
+test("editor carrega criaturas e preserva configuração de invocação ao reabrir", async () => {
+  const dom = new JSDOM(`<body><div id="lista"><div class="poder">
+    <div class="nome-habilidade"><input value="Gestar"></div>
+    <div class="custo-habilidade"><input value="0"></div>
+    <div class="descricao-poder"><textarea></textarea></div><div class="acoes-habilidade"></div>
+    </div></div></body>`, { runScripts: "outside-only", url: "https://site.test/rpg/criatura-editar.html" });
+  const { window } = dom;
+  window.equipamentosFicha = require("./equipamentos-ficha.js");
+  window.simbolosPopups = { sortear() {} };
+  window.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+  window.HTMLDialogElement.prototype.close = function () { this.open = false; };
+  window.fetch = async () => ({ ok: true, json: async () => [{ id: "susurros", nome: "Susurros" }] });
+  window.eval(fs.readFileSync(path.join(__dirname, "habilidades-ficha.js"), "utf8"));
+  const item = window.document.querySelector(".poder");
+  const editor = window.criarInterfaceHabilidades(window.document.getElementById("lista"), false);
+  editor.preparar(item);
+  const config = { modelo: "bestiario", criaturaId: "susurros", quantidade: 2, porResultado: 5, alcance: 1, limite: 6, percentualVida: 100, atributo: "mente", pericia: "bruxaria" };
+  editor.carregar(item, { detalhes: { nome: "Gestar", invocacao: config } });
+  item.querySelector('[aria-label="Detalhes da habilidade"]').click();
+  await new Promise((resolve) => setImmediate(resolve));
+  const labels = [...item.querySelectorAll("fieldset label")];
+  const campo = (nome) => labels.find((label) => label.textContent.startsWith(nome)).querySelector("input, select");
+  assert.equal(campo("Criatura").value, "susurros");
+  assert.equal(campo("Perícia do teste").value, "bruxaria");
+  for (const nome of ["Limite de invocados ativos", "Duração em turnos do invocado", "Vida fixa do invocado",
+    "Quando o invocador morrer", "Após falhar na manutenção", "Material necessário para invocar", "Duração vinculada ao ritual"]) {
+    assert.equal(labels.some((label) => label.textContent.startsWith(nome)), false, nome);
+  }
+  campo("Perícia do teste de manutenção").value = "bruxaria";
+  campo("Perícia do teste de manutenção").dispatchEvent(new window.Event("change", { bubbles: true }));
+  campo("Dificuldade do teste de manutenção").value = "25";
+  campo("Dificuldade do teste de manutenção").dispatchEvent(new window.Event("change", { bubbles: true }));
+  campo("Quando invocar").value = "primeiroDano";
+  campo("Quando invocar").dispatchEvent(new window.Event("change", { bubbles: true }));
+  campo("Usos por batalha").value = "3";
+  campo("Usos por batalha").dispatchEvent(new window.Event("change", { bubbles: true }));
+  assert.equal(editor.coletar(item).detalhes.invocacao.limite, undefined);
+  assert.equal(editor.coletar(item).detalhes.invocacao.vidaFixa, undefined);
+  assert.equal(editor.coletar(item).detalhes.invocacao.manutencaoPericia1, "bruxaria");
+  assert.equal(editor.coletar(item).detalhes.invocacao.manutencaoDificuldade1, 25);
+  assert.equal(editor.coletar(item).detalhes.invocacao.gatilho, "primeiroDano");
+  assert.equal(editor.coletar(item).detalhes.invocacao.limiteUsos, 3);
+  assert.equal(editor.coletar(item).detalhes.invocacao.criaturaId, "susurros");
+  assert.equal(editor.podeSalvar(), true);
+  dom.window.close();
+});
+
+test("habilidades de criaturas funcionam sem campo de custo no editor e na ficha jogável", async () => {
+  for (const jogavel of [false, true]) {
+    const dom = new JSDOM(`<body><form class="cartao-ficha"><input name="nivel" value="1">
+      <div id="lista"><div class="poder"><div class="titulo-poder">
+      <label class="nome-habilidade"><input value="Garras"></label></div>
+      <label class="descricao-poder"><textarea>Descrição</textarea></label><div class="acoes-habilidade"></div>
+      </div></div></form></body>`, { runScripts: "outside-only", url: "https://site.test/rpg/criatura.html" });
+    const { window } = dom;
+    window.equipamentosFicha = require("./equipamentos-ficha.js");
+    window.simbolosPopups = { sortear() {} };
+    window.fetch = async (url) => ({ ok: true, json: async () => url.includes("Habilidades?")
+      ? [{ type: "file", name: "golpe.json" }]
+      : url.includes("Habilidades/") ? { nome: "Golpe", descricao: "Ataque", custo: 4 } : [] });
+    window.progressaoClasses = { habilidade: (_nome, _classe, _subclasse, _nivel, detalhes) => detalhes };
+    window.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+    window.HTMLDialogElement.prototype.close = function () { this.open = false; };
+    window.eval(fs.readFileSync(path.join(__dirname, "habilidades-ficha.js"), "utf8"));
+    const item = window.document.querySelector(".poder");
+    const editor = window.criarInterfaceHabilidades(window.document.getElementById("lista"), jogavel, { semCusto: true });
+    editor.preparar(item);
+    editor.carregar(item, { detalhes: { nome: "Garras", descricao: "Descrição", custo: 12, persistente: true } });
+    assert.equal(item.querySelector(".custo-habilidade"), null);
+    if (jogavel) {
+      item.querySelector(".nome-habilidade input").click();
+      const dialogo = window.document.querySelector(".dialogo-habilidade");
+      assert.equal(dialogo.querySelector(".conteudo-habilidade").textContent.includes("Custo"), false);
+      assert.equal(dialogo.querySelector(".conteudo-habilidade").textContent.includes("PD"), false);
+    } else {
+      item.querySelector('[aria-label="Detalhes da habilidade"]').click();
+      const dialogo = item.querySelector(".detalhes-editaveis");
+      assert.doesNotMatch(dialogo.textContent, /manutenção em PD/);
+      dialogo.querySelector(".menu-ficha-dialog-confirmar").click();
+      assert.equal(editor.coletar(item).detalhes.custo, 12);
+      [...item.querySelectorAll("button")].find((botao) => botao.textContent === "Escolher do repositório").click();
+      await new Promise((resolve) => setTimeout(resolve, 10));
+      const selecao = window.document.querySelector('[aria-label="Habilidade do repositório"]');
+      selecao.value = "golpe.json";
+      selecao.dispatchEvent(new window.Event("change"));
+      await new Promise((resolve) => setTimeout(resolve, 10));
+      const escolha = window.document.querySelector("body > .dialogo-habilidade");
+      assert.doesNotMatch(escolha.querySelector(".previa-habilidade-repositorio").textContent, /Custo/);
+      [...escolha.querySelectorAll("button")].find((botao) => botao.textContent === "Adicionar").click();
+      assert.equal(item.querySelector(".nome-habilidade input").value, "Golpe");
+      assert.equal(item.querySelector(".custo-habilidade"), null);
+    }
+    dom.window.close();
+  }
 });
 
 test("ajusta a largura de valores não editáveis, inclusive quando estão vazios", () => {
@@ -364,6 +484,60 @@ test("ajusta a largura de valores não editáveis, inclusive quando estão vazio
   contexto.ajustarMetadadosFicha(classe, subclasse, medidor);
   assert.equal(classe.parentElement.dataset.arquetipo, undefined);
   assert.equal(subclasse.parentElement.dataset.arquetipo, "mistico");
+});
+
+test("custo editável acompanha detalhes e nível, preservando passiva legada até ser marcada ativa", async () => {
+  const dom = new JSDOM(`<body><div class="cartao-ficha">
+    <input name="nivel" value="1"><input name="classe" value=""><input name="subclasse" value="">
+    <div id="lista"><div class="poder"><div class="nome-habilidade"><input value="Raio"></div>
+    <div class="custo-habilidade"><input value="0 PD"></div>
+    <div class="descricao-poder"><textarea></textarea></div><div class="acoes-habilidade"></div></div></div>
+    </div></body>`, { runScripts: "outside-only", url: "https://site.test/rpg/ficha-rpg-editavel.html" });
+  const { window } = dom;
+  const classes = require("./progressao-classes.js");
+  window.progressaoClasses = { ...classes, carregar: () => Promise.resolve() };
+  window.progressaoFicha = require("./progressao-ficha.js");
+  window.equipamentosFicha = require("./equipamentos-ficha.js");
+  window.simbolosPopups = { sortear() {} };
+  window.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+  window.HTMLDialogElement.prototype.close = function () { this.open = false; };
+  window.eval(fs.readFileSync(path.join(__dirname, "habilidades-ficha.js"), "utf8"));
+  const item = window.document.querySelector(".poder");
+  const editor = window.criarInterfaceHabilidades(window.document.getElementById("lista"), false);
+  editor.preparar(item);
+  editor.carregar(item, { detalhes: { nome: "Raio", custo: 0, isDano: true, quantidadeDadosDano: 1, tipoDados: "d6" } });
+  await new Promise((resolve) => setImmediate(resolve));
+  const custo = item.querySelector(".custo-habilidade input");
+  assert.equal(custo.value, "0 PD");
+  assert.equal(custo.readOnly, true);
+  const tipo = item.querySelector('[data-campo="tipoCusto"]');
+  tipo.value = "ativo";
+  tipo.dispatchEvent(new window.Event("change", { bubbles: true }));
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(custo.value, "1 PD");
+  const quantidade = item.querySelector('[data-campo="quantidadeDadosDano"]');
+  quantidade.value = "2";
+  quantidade.dispatchEvent(new window.Event("input", { bubbles: true }));
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(custo.value, "2 PD");
+  const nivel = window.document.querySelector('[name="nivel"]');
+  nivel.value = "30";
+  nivel.dispatchEvent(new window.Event("input", { bubbles: true }));
+  await new Promise((resolve) => setImmediate(resolve));
+  const salvo = editor.coletar(item);
+  assert.equal(salvo.custo, "0 PD");
+  assert.equal(salvo.detalhes.tipoCusto, "ativo");
+  const esperado = classes.habilidade("Raio", "", "", 30, { ...salvo.detalhes, custo: 0 }).custo;
+  assert.equal(custo.value, `${esperado} PD`);
+  const fonte = { tipo: "Personagem", dados: { identificacao: { nivel: "30" }, habilidades: [{ nome: "Raio", ...salvo }] } };
+  const acao = require("./equipamento-solo.js").acoes(fonte).find((a) => a.nome === "Raio");
+  assert.equal(acao.custoPD, esperado);
+  custo.value = "7 PD";
+  editor.carregar(item, { detalhes: { nome: "Raio", custo: 7 } });
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(custo.value, "7 PD");
+  assert.equal(custo.readOnly, false);
+  dom.window.close();
 });
 
 test("habilidade persistente ativa só se aplica a rolagens compatíveis", () => {

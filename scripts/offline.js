@@ -22,6 +22,11 @@
     if (ocultar) setTimeout(() => { if (textoMensagem.textContent === texto) mensagem.hidden = true; }, 8000);
   }
 
+  if (window.location.protocol === "file:") {
+    mostrar("O modo offline não funciona abrindo o HTML diretamente. Abra o site por HTTPS ou por um servidor local (localhost).");
+    return;
+  }
+
   if (!("serviceWorker" in navigator) || !window.isSecureContext) {
     mostrar("O modo offline precisa do site em HTTPS ou localhost.", true);
     return;

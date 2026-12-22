@@ -9,6 +9,43 @@ const tiro = { nome: "Tiro", tipo: "Arma", pericia: "pontaria", dano: "1d6", alc
 const bruxaria = { nome: "Ataque de Bruxaria", tipo: "Ataque", pericia: "bruxaria", dano: "1d6" };
 const dano = (valor) => ({ efeitos: [{ tipo: "dano", valor }] });
 
+test("invocações respeitam usos por combatente e habilidade, inclusive após salvar", () => {
+  let c = combate.iniciar({ jogador, inimigos: [goblin] });
+  const acao = { nome: "Servo", invocacao: { alcance: 1, limiteUsos: 2 } };
+  const executar = (estado) => estado;
+  assert.throws(() => combate.usarInvocacao(c, { ...acao, invocacao: { alcance: 1, limiteUsos: 0 } }, {}, executar), /limite de usos/i);
+  c = combate.usarInvocacao(c, acao, {}, executar);
+  c = combate.validar(JSON.parse(JSON.stringify(c)));
+  assert.equal(combate.usosInvocacaoRestantes(combate.atual(c), acao), 1);
+  assert.equal(combate.usosInvocacaoRestantes(combate.atual(c), { ...acao, nome: "Outra" }), 2);
+  assert.equal(combate.usosInvocacaoRestantes(c.combatentes.find((x) => x.id === "inimigo-1"), acao), 2);
+  c = combate.usarInvocacao({ ...c, agiu: false }, acao, {}, executar);
+  assert.throws(() => combate.usarInvocacao({ ...c, agiu: false }, acao, {}, executar), /limite de usos/i);
+  const nova = combate.iniciar({ jogador, inimigos: [goblin] });
+  assert.equal(combate.usosInvocacaoRestantes(combate.atual(nova), acao), 2);
+  assert.equal(combate.usosInvocacaoRestantes(combate.atual(nova), { ...acao, invocacao: { alcance: 1 } }), 1);
+});
+
+test("invocação com concentração só consome uso ao terminar", () => {
+  let c = combate.iniciar({ jogador, inimigos: [goblin] });
+  const acao = { nome: "Servo", invocacao: { alcance: 1, limiteUsos: 1 }, tempoAtivacao: 1 };
+  c = combate.usarInvocacao(c, acao, {}, (estado) => estado);
+  assert.equal(combate.usosInvocacaoRestantes(combate.atual(c), acao), 1);
+  c = combate.finalizarTurno(c, undefined, undefined, undefined, (estado) => estado);
+  assert.equal(combate.usosInvocacaoRestantes(c.combatentes.find((x) => x.id === "jogador"), acao), 0);
+});
+
+test("batalhas salvas com a regra removida são rejeitadas sem alterar o estado", () => {
+  const c = combate.iniciar({ jogador, inimigos: [goblin] });
+  for (const legado of [{ gestacao: {} }, { nascimentoPendente: {} }, { eventoInvocacaoGestacao: {} }, { reducoesDefesa: [] },
+    { concentracao: { acao: { gestacao: {} } } }]) {
+    const salva = { ...c, combatentes: c.combatentes.map((x, i) => i ? x : { ...x, ...legado }) };
+    const antes = JSON.stringify(salva);
+    assert.throws(() => combate.validar(salva), /gestação.*removida/i);
+    assert.equal(JSON.stringify(salva), antes);
+  }
+});
+
 test("iniciar ordena por iniciativa e posiciona sem sobrepor", () => {
   const c = combate.iniciar({ jogador, inimigos: [goblin, { ...goblin, iniciativa: 15 }] });
   assert.deepEqual(c.ordem, ["inimigo-2", "jogador", "inimigo-1"]);
@@ -35,6 +72,102 @@ test("ação corpo a corpo exige alcance 1 e aplica armadura", () => {
   assert.equal(c.combatentes[1].vida, 3);
   assert.equal(c.estatisticas.danoCausado, 3);
   assert.throws(() => combate.usarAcao(c, "inimigo-1", golpe, dano(5)), /já foi usada/);
+});
+
+test("área restrita a inimigos não atinge aliados, seja centrada em alvo ou no chão", () => {
+  const c = combate.iniciar({ jogador, aliados: [{ ...goblin, nome: "Aliado" }], inimigos: [goblin, goblin] });
+  const posicoes = { jogador: [4, 4], "aliado-1": [6, 4], "inimigo-1": [7, 4], "inimigo-2": [7, 5] };
+  const estado = { ...c, combatentes: c.combatentes.map((x) => ({ ...x, x: posicoes[x.id][0], y: posicoes[x.id][1] })) };
+  const acao = { ...tiro, area: 3, alvosArea: "inimigos" };
+  const conferir = (resultado) => {
+    assert.equal(resultado.combatentes.find((x) => x.id === "jogador").vida, 20);
+    assert.equal(resultado.combatentes.find((x) => x.id === "aliado-1").vida, 6);
+    assert.equal(resultado.combatentes.find((x) => x.id === "inimigo-1").vida, 3);
+    assert.equal(resultado.combatentes.find((x) => x.id === "inimigo-2").vida, 3);
+  };
+  conferir(combate.usarAcao(estado, "inimigo-1", acao, dano(3)));
+  conferir(combate.usarAcaoNoChao(estado, 7, 4, acao, dano(3)));
+  conferir(combate.usarAcao(estado, "aliado-1", acao, dano(3)));
+  assert.throws(() => combate.usarAcaoNoChao(estado, 7, 4, { ...acao, alvosArea: "inválido" }, dano(3)), /filtro/i);
+  const comCondicao = combate.usarAcao(estado, "aliado-1", { ...acao, condicao: "imobilizado" }, dano(3));
+  assert.equal(comCondicao.combatentes.find((x) => x.id === "aliado-1").condicoes, undefined);
+  assert.equal(comCondicao.combatentes.find((x) => x.id === "inimigo-1").condicoes[0].tipo, "imobilizado");
+  const semFiltro = combate.usarAcaoNoChao(estado, 7, 4, { ...acao, alvosArea: undefined }, dano(3));
+  assert.equal(semFiltro.combatentes.find((x) => x.id === "aliado-1").vida, 3);
+});
+
+test("área restrita a inimigos reconhece jogador e aliados como adversários de criaturas", () => {
+  const c = combate.iniciar({ jogador: { ...jogador, iniciativa: 5 }, aliados: [{ ...goblin, nome: "Aliado" }],
+    inimigos: [{ ...goblin, iniciativa: 20 }, goblin] });
+  const posicoes = { jogador: [6, 4], "aliado-1": [6, 5], "inimigo-1": [7, 4], "inimigo-2": [7, 5] };
+  const estado = { ...c, combatentes: c.combatentes.map((x) => ({ ...x, x: posicoes[x.id][0], y: posicoes[x.id][1] })) };
+  const depois = combate.usarAcaoNoChao(estado, 6, 4, { ...tiro, area: 3, alvosArea: "inimigos" }, dano(3));
+  assert.equal(depois.combatentes.find((x) => x.id === "jogador").vida, 18);
+  assert.equal(depois.combatentes.find((x) => x.id === "aliado-1").vida, 3);
+  assert.equal(depois.combatentes.find((x) => x.id === "inimigo-1").vida, 6);
+  assert.equal(depois.combatentes.find((x) => x.id === "inimigo-2").vida, 6);
+});
+
+test("primeiro dano efetivo registra gatilho apenas uma vez, inclusive em golpe fatal", () => {
+  let c = combate.iniciar({ jogador, inimigos: [{ ...goblin, vida: 10, vidaMaxima: 10, defesa: 2 }] });
+  c = combate.usarAcao(c, "inimigo-1", tiro, dano(2));
+  assert.equal(c.combatentes.find((x) => x.id === "inimigo-1").eventoPrimeiroDano, undefined);
+  c = combate.usarAcao({ ...c, agiu: false }, "inimigo-1", tiro, dano(20));
+  const alvo = c.combatentes.find((x) => x.id === "inimigo-1");
+  assert.equal(alvo.vida, 0);
+  assert.equal(alvo.primeiroDanoRecebido, true);
+  assert.equal(alvo.eventoPrimeiroDano, true);
+});
+
+test("dano posterior não reativa o gatilho mesmo após cura", () => {
+  let c = combate.iniciar({ jogador, inimigos: [{ ...goblin, vida: 10, vidaMaxima: 10 }] });
+  c = combate.usarAcao(c, "inimigo-1", tiro, dano(3));
+  c = { ...c, agiu: false, combatentes: c.combatentes.map((x) => {
+    if (x.id !== "inimigo-1") return x;
+    const { eventoPrimeiroDano: _, ...resto } = x;
+    return { ...resto, vida: resto.vidaMaxima };
+  }) };
+  c = combate.usarAcao(c, "inimigo-1", tiro, dano(3));
+  assert.equal(c.combatentes.find((x) => x.id === "inimigo-1").eventoPrimeiroDano, undefined);
+});
+
+test("transição de fase preserva a habilidade que recebeu o primeiro dano", () => {
+  const dados = { habilidades: [{ nome: "Ninho" }] };
+  const proxima = { nome: "Fase seguinte", vidaMaxima: 10, defesa: 0, nivel: 2, dados: { habilidades: [] } };
+  let c = combate.iniciar({ jogador, inimigos: [{ ...goblin, dados, proximasFases: [proxima] }] });
+  c = combate.usarAcao(c, "inimigo-1", tiro, dano(6));
+  const chefe = c.combatentes.find((x) => x.id === "inimigo-1");
+  assert.equal(chefe.eventoPrimeiroDano, true);
+  assert.equal(chefe.fontePrimeiroDano.dados.habilidades[0].nome, "Ninho");
+  c = { ...c, agiu: false, combatentes: c.combatentes.map((x) => {
+    if (x.id !== chefe.id) return x;
+    const { eventoPrimeiroDano: _, fontePrimeiroDano: __, ...resto } = x;
+    return resto;
+  }) };
+  c = combate.usarAcao(c, "inimigo-1", tiro, dano(2));
+  assert.equal(c.combatentes.find((x) => x.id === chefe.id).eventoPrimeiroDano, undefined);
+});
+
+test("dano contínuo fatal resolve gatilho antes de pular o turno do derrotado", () => {
+  let c = combate.iniciar({ jogador, inimigos: [{ ...goblin, vida: 1, vidaMaxima: 1,
+    condicoes: [{ tipo: "em chamas", rodadas: 2, origem: "Teste" }] }] });
+  let resolvido = false;
+  c = combate.finalizarTurno(c, undefined, undefined, undefined, undefined, undefined, (estado) => {
+    const alvo = estado.combatentes.find((x) => x.id === "inimigo-1");
+    if (!alvo.eventoPrimeiroDano) return estado;
+    resolvido = true;
+    const semEvento = { ...estado, combatentes: estado.combatentes.map((x) => {
+      if (x.id !== alvo.id) return x;
+      const { eventoPrimeiroDano: _, ...resto } = x;
+      return resto;
+    }) };
+    return combate.invocar(semEvento, { invocadorId: alvo.id, fichas: [{ ...goblin, nome: "Inseto", dadosInvocado: {} }],
+      centro: alvo, alcance: 1, permitirInvocadorMorto: true });
+  });
+  assert.equal(resolvido, true);
+  assert.equal(c.combatentes.find((x) => x.id === "inimigo-1").vida, 0);
+  assert.equal(c.combatentes.find((x) => x.nome === "Inseto").invocadorId, "inimigo-1");
+  assert.equal(combate.resultado(c), null);
 });
 
 test("efeitos da armadura só disparam após dano efetivo e não entram em recursão", () => {
@@ -430,6 +563,7 @@ test("defender corta o golpe pela metade, contra-atacar revida e falhar sofre tu
   assert.equal(combate.resolverReacao(comPendente(c), "defender", 10).combatentes[0].determinacao, 8);
   const revide = combate.resolverReacao(comPendente(c), "contra-atacar", 12);
   assert.equal(revide.combatentes[1].vida, 0);
+  assert.equal(revide.combatentes[1].eventoPrimeiroDano, true);
   const falha = combate.resolverReacao(comPendente(c), "esquivar", 3);
   assert.equal(falha.combatentes[0].vida, 20 - 7);
   assert.equal(falha.combatentes[0].determinacao, 6);
@@ -500,6 +634,241 @@ test("reforços entram na batalha vencida sem mudar o turno", () => {
   assert.throws(() => combate.adicionarCombatentes(c, {}), /pelo menos um/);
 });
 
+test("invocados recebem ficha, vínculo e iniciativa própria sem interromper o turno", () => {
+  const c = combate.iniciar({ jogador: { ...jogador, iniciativa: 10 }, inimigos: [goblin] });
+  const fichas = [8, 18].map((iniciativa) => ({
+    nome: "Sussurro", nivel: 1, vida: 12, vidaMaxima: 12, defesa: 0, iniciativa,
+    dadosInvocado: { identificacao: { nome: "Sussurro" }, recursos: { "vida-maxima": "12" } }
+  }));
+  const novo = combate.invocar(c, { invocadorId: "jogador", fichas, limite: 2 });
+  const invocados = novo.combatentes.filter((x) => x.invocadorId === "jogador");
+  assert.equal(invocados.length, 2);
+  assert.deepEqual(invocados.map((x) => x.iniciativa), [8, 18]);
+  assert.ok(invocados.every((x) => x.tipo === "npc" && x.lado === "aliado"));
+  assert.equal(combate.atual(novo).id, combate.atual(c).id);
+  assert.equal(new Set(novo.combatentes.map((x) => `${x.x},${x.y}`)).size, novo.combatentes.length);
+  assert.throws(() => combate.invocar(novo, { invocadorId: "jogador", fichas: [fichas[0]], limite: 2 }), /limite/i);
+});
+
+test("morte do invocador não remove invocados de rituais antigos", () => {
+  let c = combate.iniciar({ jogador: { ...jogador, vida: 2, vidaMaxima: 2, defesa: 0 }, inimigos: [{ ...goblin, iniciativa: 20 }] });
+  const ficha = { ...goblin, dadosInvocado: {} };
+  c = combate.invocar(c, { invocadorId: "jogador", origem: "Famélicos", fichas: [ficha], vinculoRitual: "proprio" });
+  c = combate.usarAcao(c, "jogador", tiro, dano(3));
+  assert.equal(c.combatentes.find((x) => x.id === "invocado-1").vida, 6);
+});
+
+test("falha na manutenção pode tornar independente um invocado vinculado ao ritual", () => {
+  const ficha = { ...goblin, nome: "Servo", dadosInvocado: {} };
+  const manutencao = { testes: [{ atributo: "", pericia: "disciplina", dificuldade: 10 }], aoFalhar: "inimigo" };
+  let c = combate.iniciar({ jogador, inimigos: [goblin] });
+  c = combate.invocar(c, { invocadorId: "jogador", origem: "Ritual", fichas: [ficha], manutencao, vinculoRitual: "proprio" });
+  while (combate.atual(c).id !== "inimigo-1") c = combate.finalizarTurno(c);
+  do { c = combate.finalizarTurno(c, undefined, undefined, undefined, undefined, () => ({ total: 1 })); }
+  while (combate.atual(c).id !== "jogador");
+  const servo = c.combatentes.find((x) => x.nome === "Servo");
+  assert.equal(servo.independente, true);
+  assert.equal(servo.vinculoRitual, undefined);
+  assert.equal(servo.aoMorrerInvocador, "permanece");
+});
+
+test("manutenção testa uma vez por habilidade no início dos turnos seguintes e aplica a falha configurada", () => {
+  const ficha = { nome: "Cópia", nivel: 1, vida: 5, vidaMaxima: 5, defesa: 0, iniciativa: 8, dadosInvocado: {} };
+  const manutencao = { testes: [{ atributo: "", pericia: "bruxaria", dificuldade: 15 },
+    { atributo: "mente", pericia: "disciplina", dificuldade: 20 }], aoFalhar: "inimigo" };
+  let c = combate.iniciar({ jogador, inimigos: [goblin] });
+  c = combate.invocar(c, { invocadorId: "jogador", origem: "Imagem", fichas: [ficha, ficha], manutencao });
+  const testes = [];
+  const rolar = (invocador, teste) => {
+    testes.push([invocador.id, teste.pericia]);
+    return { total: teste.pericia === "bruxaria" ? 14 : 21, sucesso: teste.pericia !== "bruxaria" };
+  };
+  while (combate.atual(c).id !== "inimigo-1") c = combate.finalizarTurno(c, undefined, undefined, undefined, undefined, rolar);
+  assert.equal(testes.length, 0);
+  c = combate.finalizarTurno(c, undefined, undefined, undefined, undefined, rolar);
+  assert.equal(combate.atual(c).id, "jogador");
+  assert.deepEqual(testes, [["jogador", "bruxaria"]]);
+  assert.ok(c.combatentes.filter((x) => x.invocadorId === "jogador").every((x) => x.independente && !x.manutencaoInvocacao));
+  assert.match(c.historico.join("\n"), /falha.*manutenção/i);
+  assert.doesNotThrow(() => combate.validar(JSON.parse(JSON.stringify(c))));
+});
+
+test("manutenção bem-sucedida continua ativa e exige resolução explícita", () => {
+  const ficha = { nome: "Servo", nivel: 1, vida: 5, vidaMaxima: 5, defesa: 0, iniciativa: 8, dadosInvocado: {} };
+  const manutencao = { testes: [{ atributo: "mente", pericia: "", dificuldade: 10 }], aoFalhar: "desaparece" };
+  let c = combate.iniciar({ jogador, inimigos: [goblin] });
+  c = combate.invocar(c, { invocadorId: "jogador", origem: "Ritual", fichas: [ficha], manutencao });
+  c = combate.finalizarTurno(c);
+  c = combate.finalizarTurno(c);
+  assert.throws(() => combate.finalizarTurno(c), /teste de manutenção/i);
+  c = combate.finalizarTurno(c, undefined, undefined, undefined, undefined, () => ({ total: 10, sucesso: true }));
+  assert.equal(c.combatentes.find((x) => x.nome === "Servo").lado, "aliado");
+  assert.deepEqual(c.combatentes.find((x) => x.nome === "Servo").manutencaoInvocacao, manutencao);
+  assert.match(c.historico.join("\n"), /mantém.*invocação/i);
+});
+
+test("invocado independente pode atacar antigos aliados e impede vitória antecipada", () => {
+  let c = combate.iniciar({ jogador, inimigos: [{ ...goblin, iniciativa: 20 }, goblin] });
+  c = { ...c, combatentes: c.combatentes.map((x) => x.id === "inimigo-1"
+    ? { ...x, independente: true, x: 6, y: 4 }
+    : x.id === "inimigo-2" ? { ...x, x: 7, y: 4 } : { ...x, x: 0, y: 0 }) };
+  c = combate.turnoAutomatico(c, { acoesDe: () => [golpe], resolver: () => dano(3), rng: () => 0.5 });
+  assert.equal(c.combatentes.find((x) => x.id === "inimigo-2").vida, 3);
+  const semInimigos = { ...c, combatentes: c.combatentes.map((x) => x.id === "inimigo-2" ? { ...x, vida: 0 } : x) };
+  assert.equal(combate.resultado(semInimigos), null);
+});
+
+test("turno perdido não dispensa manutenção e a falha pode encerrar invocados vinculados", () => {
+  const ficha = { nome: "Servo", nivel: 1, vida: 5, vidaMaxima: 5, defesa: 0, iniciativa: 8, dadosInvocado: {} };
+  const manutencao = { testes: [{ atributo: "", pericia: "disciplina", dificuldade: 10 }], aoFalhar: "desaparece" };
+  let c = combate.iniciar({ jogador, inimigos: [goblin] });
+  c = combate.invocar(c, { invocadorId: "jogador", origem: "Servo", fichas: [ficha], manutencao });
+  c = combate.invocar(c, { invocadorId: "invocado-1", fichas: [{ ...ficha, nome: "Vinculado" }], aoMorrerInvocador: "desaparece" });
+  c = combate.finalizarTurno(c);
+  while (combate.atual(c).id !== "inimigo-1") c = combate.finalizarTurno(c);
+  c = { ...c, combatentes: c.combatentes.map((x) => x.id === "jogador"
+    ? { ...x, condicoes: [{ tipo: "atordoado", rodadas: 1, origem: "Teste" }] } : x) };
+  c = combate.finalizarTurno(c, undefined, undefined, undefined, undefined, () => ({ total: 1 }));
+  assert.equal(c.combatentes.find((x) => x.nome === "Servo").independente, true);
+  assert.equal(c.combatentes.find((x) => x.nome === "Vinculado").vida, 5);
+  assert.match(c.historico.join("\n"), /perde o turno/);
+});
+
+test("invocados ocupam somente casas livres dentro do alcance, inclusive terreno difícil", () => {
+  let c = combate.iniciar({ jogador: { ...jogador, iniciativa: 50 }, inimigos: [goblin] });
+  const invocador = combate.atual(c);
+  const proximas = [];
+  for (let x = 0; x < combate.largura; x++) for (let y = 0; y < combate.altura; y++) {
+    if (combate.distancia(invocador, { x, y }) === 1 && !c.combatentes.some((p) => p.x === x && p.y === y)) proximas.push({ x, y });
+  }
+  assert.ok(proximas.length >= 2);
+  const [unicaLivre, ...outras] = proximas;
+  c = { ...c, obstaculos: [{ ...unicaLivre, tipo: "dificil" }, ...outras.map((p) => ({ ...p, tipo: "parede" }))] };
+  const ficha = { nome: "Servo", nivel: 1, vida: 5, vidaMaxima: 5, defesa: 0, iniciativa: 2, dadosInvocado: {} };
+  assert.throws(() => combate.invocar(c, { invocadorId: "jogador", fichas: [ficha, ficha], alcance: 1 }), /espaço.*alcance/i);
+  const novo = combate.invocar(c, { invocadorId: "jogador", fichas: [ficha], alcance: 1 });
+  const servo = novo.combatentes.find((x) => x.nome === "Servo");
+  assert.deepEqual({ x: servo.x, y: servo.y }, unicaLivre);
+  assert.throws(() => combate.invocar(c, { invocadorId: "jogador", fichas: [ficha], alcance: 0 }), /espaço.*alcance/i);
+});
+
+test("restos no mapa e corpos derrotados são recursos distintos e consumidos uma vez", () => {
+  let c = combate.iniciar({ jogador, inimigos: [goblin] });
+  c = combate.adicionarRestos(c, 2, 2);
+  assert.throws(() => combate.adicionarRestos(c, 2, 2), /restos/i);
+  assert.equal(combate.restosDisponiveis(c).length, 1);
+  assert.equal(combate.restosDisponiveis(combate.removerRestos(c, 2, 2)).length, 0);
+  c = combate.consumirRestos(c, 2, 2);
+  assert.equal(combate.restosDisponiveis(c).length, 0);
+  assert.throws(() => combate.consumirRestos(c, 2, 2), /restos/i);
+  c = combate.usarAcao(c, "inimigo-1", tiro, dano(20));
+  const corpo = c.combatentes.find((x) => x.id === "inimigo-1");
+  assert.equal(combate.restosDisponiveis(c)[0].id, corpo.id);
+  c = combate.consumirRestos(c, corpo.x, corpo.y);
+  assert.equal(combate.restosDisponiveis(c).length, 0);
+  assert.equal(c.combatentes.find((x) => x.id === corpo.id).corpoConsumido, true);
+  assert.doesNotThrow(() => combate.validar(JSON.parse(JSON.stringify(c))));
+});
+
+test("conjuração é cancelada sem travar o turno se os restos forem consumidos antes da conclusão", () => {
+  let c = combate.iniciar({ jogador, inimigos: [goblin] });
+  const eu = combate.atual(c);
+  const ponto = { x: eu.x + 1, y: eu.y };
+  c = combate.adicionarRestos(c, ponto.x, ponto.y);
+  const acao = { nome: "Reanimar", tipo: "Habilidade", tempoAtivacao: 1, invocacao: { alcance: 1, materialInvocacao: "restos" } };
+  c = combate.usarInvocacao(c, acao, { efeitos: [] }, () => { throw new Error("Não deveria invocar."); }, ponto);
+  c = combate.consumirRestos(c, ponto.x, ponto.y);
+  c = combate.finalizarTurno(c);
+  assert.equal(c.combatentes.find((x) => x.id === "jogador").concentracao, undefined);
+  assert.match(c.historico.join("\n"), /perde a conjuração.*restos/);
+});
+
+test("invocados antigos não desaparecem ao chegar à antiga duração", () => {
+  let c = combate.iniciar({ jogador: { ...jogador, iniciativa: 50 }, inimigos: [{ ...goblin, iniciativa: 1 }] });
+  c = combate.invocar(c, { invocadorId: "jogador", duracaoTurnos: 2,
+    fichas: [{ nome: "Servo", nivel: 1, vida: 5, vidaMaxima: 5, defesa: 0, iniciativa: 20, dadosInvocado: {} }] });
+  c = combate.finalizarTurno(c);
+  assert.equal(combate.atual(c).nome, "Servo");
+  c = combate.finalizarTurno(c);
+  assert.equal(c.combatentes.find((x) => x.nome === "Servo").vida, 5);
+  c = combate.finalizarTurno(c);
+  c = combate.finalizarTurno(c);
+  assert.equal(combate.atual(c).nome, "Servo");
+  c = combate.finalizarTurno(c);
+  assert.equal(c.combatentes.find((x) => x.nome === "Servo").vida, 5);
+  assert.equal(combate.restosDisponiveis(c).some((resto) => resto.id === "invocado-1"), false);
+});
+
+test("invocados antigos permanecem quando o invocador morre", () => {
+  let c = combate.iniciar({ jogador, inimigos: [{ ...goblin, iniciativa: 50 }] });
+  const ficha = { nome: "Servo", nivel: 1, vida: 5, vidaMaxima: 5, defesa: 0, iniciativa: 2, dadosInvocado: {} };
+  c = combate.invocar(c, { invocadorId: "jogador", fichas: [ficha], aoMorrerInvocador: "desaparece" });
+  c = combate.invocar(c, { invocadorId: "invocado-1", fichas: [{ ...ficha, nome: "Outro" }], aoMorrerInvocador: "desaparece" });
+  c = combate.invocar(c, { invocadorId: "jogador", fichas: [{ ...ficha, nome: "Independente" }] });
+  c = combate.usarAcao(c, "jogador", tiro, dano(50));
+  assert.equal(c.combatentes.find((x) => x.nome === "Servo").vida, 5);
+  assert.equal(c.combatentes.find((x) => x.nome === "Outro").vida, 5);
+  assert.equal(c.combatentes.find((x) => x.nome === "Independente").vida, 5);
+  assert.equal(combate.resultado(c), null);
+});
+
+test("turnos perdidos não encerram invocações antigas", () => {
+  let c = combate.iniciar({ jogador: { ...jogador, iniciativa: 50 }, inimigos: [{ ...goblin, iniciativa: 1 }] });
+  c = combate.invocar(c, { invocadorId: "jogador", duracaoTurnos: 1,
+    fichas: [{ nome: "Servo", nivel: 1, vida: 5, vidaMaxima: 5, defesa: 0, iniciativa: 20,
+      dadosInvocado: {}, condicoes: [{ tipo: "atordoado", rodadas: 1, origem: "Teste" }] }] });
+  c = combate.finalizarTurno(c);
+  assert.equal(c.combatentes.find((x) => x.nome === "Servo").vida, 5);
+  assert.match(c.historico.join("\n"), /perde o turno/);
+});
+
+test("invocação com concentração mantém o ponto escolhido até a conclusão", () => {
+  const c = combate.iniciar({ jogador: { ...jogador, iniciativa: 50 }, inimigos: [{ ...goblin, iniciativa: 1 }] });
+  const ponto = { x: c.combatentes[0].x + 1, y: c.combatentes[0].y };
+  const acao = { nome: "Invocar", tipo: "Habilidade", tempoAtivacao: 1, invocacao: { alcance: 2 } };
+  let local;
+  const executar = (estado, invocador, poder, resolucao, centro) => {
+    local = centro;
+    return combate.invocar(estado, { invocadorId: invocador.id, centro,
+      fichas: [{ nome: "Servo", nivel: 1, vida: 5, vidaMaxima: 5, defesa: 0, iniciativa: 2, dadosInvocado: {} }] });
+  };
+  let estado = combate.usarInvocacao(c, acao, { efeitos: [] }, executar, ponto);
+  assert.ok(combate.atual(estado).concentracao);
+  assert.equal(estado.combatentes.length, 2);
+  estado = combate.finalizarTurno(estado, undefined, undefined, undefined, executar);
+  assert.deepEqual(local, ponto);
+  assert.equal(estado.combatentes.length, 3);
+});
+
+test("IA só invoca quando pode pagar e respeita as ações permitidas", () => {
+  const c = combate.iniciar({ jogador, inimigos: [{ ...goblin, tipo: "npc", iniciativa: 50, determinacao: 2, determinacaoMaxima: 2 }] });
+  const acao = { nome: "Invocar", tipo: "Habilidade", custoPD: 2, invocacao: { alcance: 1 } };
+  const executar = (estado, invocador) => combate.invocar(estado, { invocadorId: invocador.id,
+    fichas: [{ nome: "Servo", nivel: 1, vida: 5, vidaMaxima: 5, defesa: 0, iniciativa: 2, dadosInvocado: {} }] });
+  const opcoes = { acoesDe: () => [acao], resolver: () => ({ efeitos: [] }), podeInvocar: () => true,
+    executarInvocacao: executar, rng: () => 0.3 };
+  const resultado = combate.turnoAutomatico(c, opcoes);
+  assert.equal(resultado.combatentes.find((x) => x.id === "inimigo-1").determinacao, 0);
+  assert.equal(resultado.combatentes.find((x) => x.nome === "Servo").lado, "inimigo");
+  const semPd = { ...c, combatentes: c.combatentes.map((x) => x.id === "inimigo-1" ? { ...x, determinacao: 1 } : x) };
+  assert.equal(combate.turnoAutomatico(semPd, opcoes).combatentes.some((x) => x.nome === "Servo"), false);
+  const bloqueado = { ...c, combatentes: c.combatentes.map((x) => x.id === "inimigo-1" ? { ...x, dados: { ia: { acoes: [] } } } : x) };
+  assert.equal(combate.turnoAutomatico(bloqueado, opcoes).combatentes.some((x) => x.nome === "Servo"), false);
+});
+
+test("IA entrega o local de invocação escolhido ao executor", () => {
+  const c = combate.iniciar({ jogador, inimigos: [{ ...goblin, iniciativa: 50 }] });
+  const acao = { nome: "Reanimar", tipo: "Habilidade", invocacao: { alcance: 1, materialInvocacao: "restos" } };
+  const ponto = { x: combate.atual(c).x - 1, y: combate.atual(c).y };
+  let recebido;
+  combate.turnoAutomatico(c, {
+    acoesDe: () => [acao], resolver: () => ({ efeitos: [] }), podeInvocar: () => true,
+    centroInvocacao: () => ponto, rng: () => 0,
+    executarInvocacao: (estado, eu, poder, resolucao, centro) => { recebido = centro; return estado; }
+  });
+  assert.deepEqual(recebido, ponto);
+});
+
 test("a IA vem da ficha: a criatura usa as ações e a distância salvas em dados.ia", () => {
   const arqueiro = { ...goblin, iniciativa: 99, dados: { ia: { acoes: ["Tiro"], distancia: 3 } } };
   let c = combate.iniciar({ jogador, inimigos: [arqueiro] });
@@ -530,6 +899,7 @@ test("ação em área atinge quem está perto do alvo e o teste de negação anu
   const naoNega = combate.usarAcao({ ...posicionado, combatentes: posicionado.combatentes.map((x) => x.id === eu.id ? { ...x, x: alvo.x, y: alvo.y } : x) }, "inimigo-1", granada, resolucao, () => ({ total: 1, dificuldade: 10, sucesso: false }));
   assert.equal(naoNega.combatentes.find((x) => x.id === "inimigo-1").vida, 5);
   assert.equal(naoNega.combatentes.find((x) => x.id === "inimigo-2").vida, 5);
+  assert.equal(naoNega.combatentes.filter((x) => x.lado === "inimigo" && x.eventoPrimeiroDano).length, 2);
   assert.equal(naoNega.combatentes.find((x) => x.id === "jogador").determinacao, 5);
   const nega = combate.usarAcao({ ...posicionado, combatentes: posicionado.combatentes.map((x) => x.id === eu.id ? { ...x, x: alvo.x, y: alvo.y } : x) }, "inimigo-1", granada, resolucao, () => ({ total: 12, dificuldade: 10, sucesso: true }));
   assert.equal(nega.combatentes.find((x) => x.id === "inimigo-1").vida, 10);

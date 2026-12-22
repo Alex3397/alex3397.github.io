@@ -69,6 +69,18 @@
       grupo.open = true;
       const cabecalho = document.createElement("summary");
       cabecalho.textContent = habilidade.nome;
+      if (typeof progressaoClasses.habilidade === "function") {
+        const cartao = [...ficha.querySelectorAll(".poder")].find((item) =>
+          item.querySelector?.(".nome-habilidade input, .nome-habilidade output")?.value.trim().toLocaleLowerCase("pt-BR")
+          === habilidade.nome.trim().toLocaleLowerCase("pt-BR"));
+        const salvo = cartao && typeof interfaceHabilidades !== "undefined" ? interfaceHabilidades.coletar(cartao) : null;
+        const custo = salvo && /^\s*(\d+)/.exec(String(salvo.custo));
+        const passiva = salvo && /^\s*passiv[ao]\s*$/i.test(String(salvo.custo));
+        const detalhes = salvo ? { ...salvo.detalhes, ...(custo ? { custo: Number(custo[1]) } : passiva ? { custo: 0 } : {}) } : undefined;
+        const efetiva = progressaoClasses.habilidade(habilidade.nome, ficha.querySelector('[name="classe"]').value,
+          ficha.querySelector('[name="subclasse"]').value, nivel, detalhes);
+        if (efetiva) cabecalho.textContent += ` · ${efetiva.custo} PD`;
+      }
       cabecalho.className = "detalhe-habilidade detalhe-habilidade-amplo";
       grupo.append(cabecalho);
       const visiveis = habilidade.marcos.filter(([, modificadores]) => descreverMarco(modificadores).length).filter(([marco]) => completa || nivel >= marco);

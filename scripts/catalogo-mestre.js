@@ -4,7 +4,7 @@ const catalogoMestre = (() => {
   // condições removidas, teste para negar o efeito por completo e teste de resistência (metade do dano).
   const testeItem = { atributo: "", pericia: "", dificuldade: 0 };
   const efeitoItem = {
-    danoVida: "", danoSanidade: "", cura: "", curaSanidade: "", area: 1, condicao: "", duracao: 0, remove: [],
+    danoVida: "", danoSanidade: "", cura: "", curaSanidade: "", area: 1, natureza: "", condicao: "", duracao: 0, remove: [],
     negar: { ...testeItem }, resistir: { ...testeItem }
   };
   const ritual = {
@@ -40,7 +40,7 @@ const catalogoMestre = (() => {
       caracteristicas: [], penalidades: [], condicoesPassivas: [], imunidades: [], efeitos: structuredClone(efeitoItem), ...fisico
     },
     Rituais: ritual,
-    Habilidades: ritual,
+    Habilidades: { ...structuredClone(ritual), tipoCusto: "ativo", riscoCusto: "nenhum" },
     Mochilas: { nome: "", descricao: "", ...fisico, colunas: 4, linhas: 4 },
     Rigs: {
       nome: "", descricao: "", peso: 1, colunas: 2, linhas: 3, armaduraEmbutida: false, reducaoDano: 0,
@@ -135,7 +135,11 @@ const catalogoMestre = (() => {
       delete origem.duracao;
     }
     const resultado = mesclarModelo(modelo, origem);
+    if (tipo === "Habilidades" && !origem.tipoCusto) {
+      resultado.tipoCusto = Number(origem.custo) === 0 ? "passivo" : "ativo";
+    }
     if (typeof origem.imagem === "string") resultado.imagem = origem.imagem;
+    if (["Habilidades", "Rituais"].includes(tipo) && origem.invocacao !== undefined) resultado.invocacao = structuredClone(origem.invocacao);
     if (typeof resultado.resistencia === "string") {
       const busca = resultado.resistencia.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
       const pericia = nomesPericia.find((nome) => nome === busca);
@@ -182,6 +186,29 @@ const catalogoMestre = (() => {
       throw new Error("Informe nome e descrição válidos.");
     }
     if (!equipamentos.imagemValida(item.imagem)) throw new Error("A imagem deve ser um data URL válido ou um caminho de imagem do catálogo.");
+    if (["Habilidades", "Rituais"].includes(tipo) && item.invocacao !== undefined) {
+      const invocacao = item.invocacao;
+      const faixas = { quantidade: [1, 10], porResultado: [0, 1000], alcance: [0, 100], limite: [1, 30], limiteUsos: [1, 100],
+        percentualVida: [1, 100], vidaFixa: [1, Number.MAX_SAFE_INTEGER], duracaoTurnos: [0, 100],
+        manutencaoDificuldade1: [1, 100], manutencaoDificuldade2: [1, 100] };
+      const escolhas = { modelo: ["bestiario", "clone"], gatilho: ["primeiroDano"], atributo: nomesAtributo, pericia: nomesPericia,
+        aoMorrerInvocador: ["permanece", "desaparece"], equipamentosClone: ["todos", "armaPrincipal", "nenhum"],
+        habilidadesClone: ["copiar", "nenhuma"], materialInvocacao: ["restos"], vinculoRitual: ["proprio"], manutencaoAtributo1: nomesAtributo, manutencaoAtributo2: nomesAtributo,
+        manutencaoPericia1: nomesPericia, manutencaoPericia2: nomesPericia,
+        aoFalharManutencao: ["permanece", "aliado", "inimigo", "desaparece"] };
+      if (!invocacao || typeof invocacao !== "object" || Array.isArray(invocacao)
+        || Object.keys(invocacao).some((chave) => !Object.hasOwn(faixas, chave) && !Object.hasOwn(escolhas, chave) && chave !== "criaturaId")
+        || Object.entries(faixas).some(([chave, [minimo, maximo]]) => invocacao[chave] !== undefined
+          && (!Number.isSafeInteger(invocacao[chave]) || invocacao[chave] < minimo || invocacao[chave] > maximo))
+        || Object.entries(escolhas).some(([chave, opcoes]) => invocacao[chave] !== undefined && !opcoes.includes(invocacao[chave]))
+        || (invocacao.criaturaId !== undefined && (typeof invocacao.criaturaId !== "string"
+          || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(invocacao.criaturaId)))) {
+        throw new Error("A configuração de invocação contém campos ou valores inválidos.");
+      }
+      if (invocacao.vinculoRitual === "proprio" && invocacao.aoMorrerInvocador === "permanece") {
+        throw new Error("Invocados vinculados ao ritual desaparecem quando o invocador morre.");
+      }
+    }
     if (["Itens", "Armas", "Armaduras"].includes(tipo)) {
       if (!Number.isFinite(item.peso) || item.peso < 0
         || !Number.isSafeInteger(item.largura) || item.largura < 1
@@ -195,6 +222,7 @@ const catalogoMestre = (() => {
       const condicoesPermitidas = equipamentos.condicoes.map(([valor]) => valor);
       if (!e || typeof e !== "object" || Array.isArray(e) || !["danoVida", "danoSanidade", "cura", "curaSanidade"].every((campo) => e[campo] === undefined || dadosOk(e[campo]))
         || (e.area !== undefined && (!Number.isSafeInteger(e.area) || e.area < 1 || e.area > 20))
+        || (e.natureza !== undefined && !["", "calor", "luz", "calorELuz"].includes(e.natureza))
         || !Number.isSafeInteger(e.duracao) || e.duracao < 0 || e.duracao > 100
         || !(e.condicao === "" || condicoesPermitidas.includes(e.condicao))
         || !Array.isArray(e.remove) || !e.remove.every((c) => condicoesPermitidas.includes(c) && c)
@@ -364,13 +392,24 @@ if (typeof document !== "undefined") {
     dano: "Dano", dados: "Dados", tipo: "Tipo", bonus: "Bônus",
     propriedades: "Propriedades", caracteristicas: "Características", caracteristicasPossiveis: "Características possíveis",
     penalidades: "Penalidades", porcentagemRouboVida: "Roubo de vida (%)", custo: "Custo",
+    tipoCusto: "Tipo de custo", riscoCusto: "Risco aceito",
     resistencia: "Resistência", teste: "Teste", dificuldade: "Dificuldade", efeito: "Efeito",
     duracao: "Duração", rodadas: "Rodadas", isDano: "Causa dano", isCura: "Cura",
     quantidadeDadosDano: "Quantidade de dados de dano", quantidadeDadosCura: "Quantidade de dados de cura",
     tipoDados: "Tipo de dado de dano", tipoDadosCura: "Tipo de dado de cura",
     bonusArmadura: "Bônus de armadura", bonusDano: "Bônus de dano", bonusCura: "Bônus de cura",
     danoSanidade: "Dano de sanidade (dados, ex.: 1d6)", bonusDanoSanidade: "Bônus do dano de sanidade",
-    condicoesPassivas: "Condições passivas no combate", imunidades: "Imune a estas condições", bonusPericia: "Bônus de perícia", bonusAtributo: "Bônus de atributo"
+    condicoesPassivas: "Condições passivas no combate", imunidades: "Imune a estas condições", bonusPericia: "Bônus de perícia", bonusAtributo: "Bônus de atributo",
+    invocacao: "Invocação", modelo: "Modelo de invocação", gatilho: "Quando invocar", criaturaId: "Criatura do bestiário",
+    quantidade: "Quantidade máxima por uso", porResultado: "Pontos do teste por invocado (0 = quantidade fixa)",
+    limite: "Limite de invocados ativos", limiteUsos: "Usos por batalha", percentualVida: "Vida do invocado (%)",
+    vidaFixa: "Vida fixa do invocado (opcional; substitui o percentual)", duracaoTurnos: "Duração em turnos do invocado (0 = até o fim da cena)",
+    aoMorrerInvocador: "Quando o invocador morrer", equipamentosClone: "Equipamentos do clone", habilidadesClone: "Habilidades do clone",
+    manutencaoAtributo1: "Atributo do teste de manutenção", manutencaoPericia1: "Perícia do teste de manutenção",
+    manutencaoDificuldade1: "Dificuldade do teste de manutenção", manutencaoAtributo2: "Atributo do teste de manutenção 2",
+    manutencaoPericia2: "Perícia do teste de manutenção 2", manutencaoDificuldade2: "Dificuldade do teste de manutenção 2",
+    aoFalharManutencao: "Após falhar na manutenção", materialInvocacao: "Material necessário para invocar",
+    vinculoRitual: "Duração vinculada ao ritual (invocados desaparecem se o invocador morrer)"
   };
 
   const faixa = (de, ate, texto, valor = (n) => n) => Array.from({ length: ate - de + 1 }, (_, i) => [valor(de + i), texto(de + i)]);
@@ -383,19 +422,29 @@ if (typeof document !== "undefined") {
   const opcoesPropriedadeArma = typeof propriedadesEquipamento !== "undefined" ? propriedadesEquipamento.arma : [];
   const categoriasArma = [["", "Nenhuma"], ["Arma corpo a corpo", "Arma corpo a corpo"], ["Arma de projétil", "Arma de projétil"],
     ["Canalizadora", "Canalizadora"], ["Leve", "Leve"], ["Amaldiçoada", "Amaldiçoada"]];
-
+  const numerosInvocacao = ["manutencaoDificuldade1", "limiteUsos"];
+  const escolhasInvocacao = ["modelo", "gatilho", "criaturaId", "atributo", "pericia", "equipamentosClone", "habilidadesClone",
+    "manutencaoAtributo1", "manutencaoPericia1"];
   function adicionarCampos(objeto, destino, grupo, campos, caminhoCampo = []) {
     const entradas = Object.entries(objeto);
     if (!caminhoCampo.length && !Object.hasOwn(objeto, "imagem")) entradas.push(["imagem", ""]);
+    if (!caminhoCampo.length && ["Habilidades", "Rituais"].includes(grupo) && !Object.hasOwn(objeto, "invocacao")) entradas.push(["invocacao", {}]);
+    if (caminhoCampo.length === 1 && caminhoCampo[0] === "invocacao") {
+      for (const chave of [...escolhasInvocacao, ...numerosInvocacao]) if (!Object.hasOwn(objeto, chave)) entradas.push([chave, null]);
+    }
     for (const [chave, valor] of entradas) {
       const caminhoAtual = [...caminhoCampo, chave];
+      if (chave === "natureza" && ["efeito", "efeitos"].includes(caminhoCampo[0])) continue;
+      if (caminhoCampo[0] === "invocacao" && ![...escolhasInvocacao, ...numerosInvocacao].includes(chave)) continue;
+      const emInvocacao = caminhoCampo[0] === "invocacao";
       const emResistencia = caminhoCampo[0] === "resistencia";
       const emBlocoEfeitos = (grupo === "Itens" && caminhoCampo[0] === "efeito")
         || (["Armas", "Armaduras", "Rituais", "Habilidades"].includes(grupo) && caminhoCampo[0] === "efeitos");
       const testeItemEfeito = emBlocoEfeitos && ["negar", "resistir"].includes(caminhoCampo[1]) ? caminhoCampo[1] : "";
       const emTeste = emResistencia || Boolean(testeItemEfeito);
-      const nome = (emBlocoEfeitos && !testeItemEfeito && {
-        danoVida: "Dano à vida", danoSanidade: "Dano à sanidade", cura: "Cura à vida", curaSanidade: "Cura à sanidade", area: "Área de efeito (em casas; 1 = só o alvo)",
+      const nome = (emInvocacao && { atributo: "Atributo do teste de invocação", pericia: "Perícia do teste de invocação",
+        alcance: "Alcance da invocação (hexágonos)" }[chave]) || (emBlocoEfeitos && !testeItemEfeito && {
+        danoVida: "Dano à vida", danoSanidade: "Dano à sanidade", cura: "Cura à vida", curaSanidade: "Cura à sanidade", area: "Área de efeito (em casas; 1 = só o alvo)", natureza: "Natureza do impacto",
         condicao: "Condição aplicada aos alvos", duracao: "Quantidade de turnos da condição aplicada", remove: "Condições removidas pelo uso do item",
         negar: "Teste para negar o efeito e o dano", resistir: "Teste de resistência do efeito e do dano" }[chave])
         || (testeItemEfeito && { atributo: { negar: "Atributo para negar", resistir: "Atributo para resistir" }[testeItemEfeito],
@@ -416,9 +465,27 @@ if (typeof document !== "undefined") {
       const listaTexto = Array.isArray(valor) && valor.every((entrada) => typeof entrada === "string");
       if (Array.isArray(valor) && !listaTexto) throw new Error(`O campo ${caminhoAtual.join(".")} precisa de uma lista de opções.`);
       const amplo = chave === "descricao" || chave === "imagem";
-      const opcoes = chave === "condicao" ? [["", "Nenhuma"], ...opcoesCondicao]
+      const opcoes = emInvocacao && chave === "modelo" ? [["", "Selecione um modelo"], ["bestiario", "Criatura do bestiário"], ["clone", "Cópia do invocador"]]
+        : emInvocacao && chave === "gatilho" ? [["", "Usar como ação"], ["primeiroDano", "Ao receber o primeiro dano à vida"]]
+        : emInvocacao && chave === "criaturaId" ? [["", "Selecione uma criatura"], ...(valor ? [[valor, valor]] : [])]
+        : emInvocacao && chave === "atributo" ? opcoesAtributo
+        : emInvocacao && chave === "pericia" ? [["", "Nenhuma"], ...opcoesPericia]
+        : emInvocacao && /^manutencaoAtributo[12]$/.test(chave) ? opcoesAtributo
+        : emInvocacao && /^manutencaoPericia[12]$/.test(chave) ? [["", "Nenhuma"], ...opcoesPericia]
+        : emInvocacao && chave === "aoFalharManutencao" ? [["", "Selecione uma consequência"], ["permanece", "Independente, mantém a equipe"],
+          ["aliado", "Independente, equipe aliada"], ["inimigo", "Independente, equipe inimiga"], ["desaparece", "Desaparece"]]
+        : emInvocacao && chave === "aoMorrerInvocador" ? [["", "Padrão: depende do vínculo"], ["permanece", "Permanece"], ["desaparece", "Desaparece"]]
+        : emInvocacao && chave === "equipamentosClone" ? [["", "Padrão: todos"], ["todos", "Todos"], ["armaPrincipal", "Só a arma principal"], ["nenhum", "Nenhum"]]
+        : emInvocacao && chave === "habilidadesClone" ? [["", "Padrão: copiar"], ["copiar", "Todas, exceto invocações"], ["nenhuma", "Nenhuma"]]
+        : emInvocacao && chave === "materialInvocacao" ? [["", "Nenhum"], ["restos", "Um cadáver ou restos orgânicos"]]
+        : emInvocacao && chave === "vinculoRitual" ? [["", "Sem vínculo com ritual"], ["proprio", "Enquanto a própria invocação estiver ativa"]]
+        : emInvocacao && numerosInvocacao.includes(chave) ? null
+        : chave === "tipoCusto" ? [["ativo", "Ativa (custo automático)"], ["passivo", "Passiva (0 PD)"]]
+        : chave === "riscoCusto" ? [["nenhum", "Nenhum"], ["moderado", "Moderado (−25%)"], ["alto", "Alto (−50%)"]]
+        : chave === "condicao" ? [["", "Nenhuma"], ...opcoesCondicao]
         : emBlocoEfeitos && ["danoVida", "danoSanidade", "cura", "curaSanidade"].includes(chave) ? opcoesDados
         : emBlocoEfeitos && chave === "area" ? faixa(1, 20, (n) => `${n} casa(s)`)
+        : emBlocoEfeitos && chave === "natureza" ? [["", "Nenhuma"], ["calor", "Calor"], ["luz", "Luz"], ["calorELuz", "Calor e luz"]]
         : emBlocoEfeitos && chave === "duracao" ? faixa(0, 100, (n) => (n ? `${n} turno(s)` : "Instantâneo (0)"))
         : testeItemEfeito && chave === "dificuldade" ? [[0, "Sem teste (0)"], ...faixa(4, 40, (n) => String(n))]
         : emTeste && chave === "atributo" ? opcoesAtributo
@@ -454,15 +521,43 @@ if (typeof document !== "undefined") {
         const valorSelecionado = String(valor ?? "");
         if (opcoes.some(([opcao]) => String(opcao) === valorSelecionado)) campo.value = valorSelecionado;
       }
+      if (emInvocacao && chave === "criaturaId") {
+        const aviso = document.createElement("small");
+        aviso.setAttribute("role", "status");
+        label.append(aviso);
+        fetch("bestiario/criaturas.json").then((resposta) => {
+          if (!resposta.ok) throw new Error("Não foi possível carregar o bestiário.");
+          return resposta.json();
+        }).then((criaturas) => {
+          if (!Array.isArray(criaturas)) throw new Error("O bestiário está inválido.");
+          const atual = campo.value;
+          const opcoesCriaturas = criaturas.map((criatura) => new Option(criatura.nome, criatura.id));
+          if (atual && !criaturas.some((criatura) => criatura.id === atual)) {
+            opcoesCriaturas.push(new Option(atual, atual));
+            aviso.textContent = "A criatura configurada não está no bestiário.";
+          }
+          campo.replaceChildren(new Option("Selecione uma criatura", ""), ...opcoesCriaturas);
+          campo.value = atual;
+        }).catch((erro) => { aviso.textContent = `Não foi possível carregar as criaturas: ${erro.message}`; });
+      } else if (emInvocacao && opcoes && typeof valor === "string" && valor && !opcoes.some(([opcao]) => String(opcao) === valor)) {
+        throw new Error(`O campo ${caminhoAtual.join(".")} possui uma opção inválida.`);
+      }
       if (amplo) label.className = "campo-amplo-catalogo";
       campo.name = caminhoAtual.join(".");
+      if (grupo === "Habilidades" && campo.name === "custo") campo.readOnly = true;
       if (campo.tagName === "INPUT") {
         if (campo.type !== "hidden") campo.type = chave === "imagem" ? "text"
-          : typeof valor === "number" ? "number" : typeof valor === "boolean" ? "checkbox" : "text";
+          : typeof valor === "number" || (emInvocacao && numerosInvocacao.includes(chave)) ? "number" : typeof valor === "boolean" ? "checkbox" : "text";
         if (campo.type === "number") {
           campo.step = "any";
-          campo.required = true;
+          campo.required = !emInvocacao;
           if (chave === "alcance" || chave === "duracaoRodadas" || chave === "tempoAtivacao") { campo.min = "0"; campo.max = "100"; campo.step = "1"; }
+          if (emInvocacao && ["quantidade", "porResultado", "limite", "limiteUsos", "percentualVida", "vidaFixa", "duracaoTurnos", "manutencaoDificuldade1", "manutencaoDificuldade2"].includes(chave)) {
+            campo.min = ["quantidade", "limite", "limiteUsos", "percentualVida", "vidaFixa", "manutencaoDificuldade1", "manutencaoDificuldade2"].includes(chave) ? "1" : "0";
+            campo.max = String({ quantidade: 10, porResultado: 1000, limite: 30, limiteUsos: 100, percentualVida: 100, vidaFixa: Number.MAX_SAFE_INTEGER, duracaoTurnos: 100, manutencaoDificuldade1: 100, manutencaoDificuldade2: 100 }[chave]);
+            campo.step = "1";
+            if (chave === "limiteUsos") campo.placeholder = "1 (padrão)";
+          }
         }
       }
       if (chave === "imagem" && caminhoCampo.length === 0) {
@@ -470,7 +565,7 @@ if (typeof document !== "undefined") {
         campo.accept = "image/png,image/jpeg,image/webp,image/gif";
       } else if (typeof valor === "boolean") campo.checked = valor;
       else if (listaTexto) campo.value = valor.join("\n");
-      else if (campo.tagName !== "SELECT") campo.value = String(valor);
+      else if (campo.tagName !== "SELECT") campo.value = valor === null ? "" : String(valor);
       label.append(campo);
       campos.push({ caminho: caminhoAtual, campo, valor, listaTexto });
       destino.append(label);
@@ -481,7 +576,7 @@ if (typeof document !== "undefined") {
       if (tabelas) {
         label.hidden = true;
         const seletor = propriedadesEquipamento.criarSeletor({ titulo: nome, tabela: tabelas, atuais: valor,
-          aoAlterar: (marcados) => { campo.value = marcados.join("\n"); } });
+          aoAlterar: (marcados) => { campo.value = marcados.join("\n"); campo.dispatchEvent(new Event("input", { bubbles: true })); } });
         seletor.classList.add("campo-amplo-catalogo");
         destino.append(seletor);
       } else if (listaTexto) {
@@ -504,7 +599,10 @@ if (typeof document !== "undefined") {
           itemOpcao.selected = valor.includes(opcao);
           seletor.add(itemOpcao);
         }
-        seletor.addEventListener("change", () => { campo.value = [...seletor.selectedOptions].map((opcao) => opcao.value).join("\n"); });
+        seletor.addEventListener("change", () => {
+          campo.value = [...seletor.selectedOptions].map((opcao) => opcao.value).join("\n");
+          campo.dispatchEvent(new Event("input", { bubbles: true }));
+        });
         label.append(seletor);
       } else if (typeof valor === "string" && !["nome", "descricao", "imagem"].includes(chave) && !opcoes) {
         throw new Error(`O campo ${caminhoAtual.join(".")} precisa de opções definidas.`);
@@ -514,10 +612,28 @@ if (typeof document !== "undefined") {
 
   function coletarCampos(original, campos) {
     const resultado = sincronizacaoFichas.semPreco(original);
+    if (resultado.invocacao) {
+      resultado.invocacao = Object.fromEntries(Object.entries(resultado.invocacao)
+        .filter(([chave]) => [...escolhasInvocacao, ...numerosInvocacao].includes(chave)));
+    }
     let imagem = null;
     for (const { caminho, campo, valor, listaTexto } of campos) {
       if (caminho.length === 1 && caminho[0] === "imagem") {
         imagem = campo.files[0] || null;
+        continue;
+      }
+      if (caminho[0] === "invocacao" && caminho.length === 2) {
+        const chave = caminho[1];
+        if (!campo.value.trim()) {
+          if (resultado.invocacao) delete resultado.invocacao[chave];
+        } else if (numerosInvocacao.includes(chave)) {
+          if (!campo.validity.valid || !Number.isSafeInteger(campo.valueAsNumber)) throw new Error(`Informe um número válido em ${caminho.join(".")}.`);
+          if (!resultado.invocacao) resultado.invocacao = {};
+          resultado.invocacao[chave] = campo.valueAsNumber;
+        } else {
+          if (!resultado.invocacao) resultado.invocacao = {};
+          resultado.invocacao[chave] = campo.value;
+        }
         continue;
       }
       let novoValor;
@@ -540,7 +656,25 @@ if (typeof document !== "undefined") {
       for (const parte of caminho.slice(0, -1)) destino = destino[parte];
       destino[caminho[caminho.length - 1]] = novoValor;
     }
+    if (resultado.invocacao && !Object.keys(resultado.invocacao).length) delete resultado.invocacao;
     return { resultado, imagem };
+  }
+
+  function atualizarCustoEditor(grupo, original, campos, aviso) {
+    if (grupo !== "Habilidades") return;
+    const custo = campos.find(({ caminho }) => caminho.length === 1 && caminho[0] === "custo")?.campo;
+    if (!custo) return;
+    if (campos.some(({ campo }) => campo.validity && !campo.validity.valid)) {
+      aviso.textContent = "Corrija os campos inválidos para atualizar o custo automático.";
+      return;
+    }
+    try {
+      const { resultado } = coletarCampos(original, campos);
+      custo.value = String(progressaoClasses.calcularCustoPD(resultado));
+      aviso.textContent = "";
+    } catch (erro) {
+      aviso.textContent = `Não foi possível calcular o custo: ${erro.message}`;
+    }
   }
 
   async function publicarImagem(motor, arquivo) {
@@ -567,8 +701,11 @@ if (typeof document !== "undefined") {
     camposNovo = [];
     adicionarCampos(catalogoMestre.modelos[tipo.value], camposCriacao, tipo.value, camposNovo);
     status.textContent = "";
+    atualizarCustoEditor(tipo.value, catalogoMestre.modelos[tipo.value], camposNovo, status);
   }
   renderizarCriacao();
+  camposCriacao.addEventListener("input", () => atualizarCustoEditor(tipo.value, catalogoMestre.modelos[tipo.value], camposNovo, status));
+  camposCriacao.addEventListener("change", () => atualizarCustoEditor(tipo.value, catalogoMestre.modelos[tipo.value], camposNovo, status));
   tipo.addEventListener("change", renderizarCriacao);
   document.querySelector("#abrir-criacao-catalogo").addEventListener("click", () => {
     simbolosPopups.sortear(dialogoCriacao);
@@ -586,6 +723,7 @@ if (typeof document !== "undefined") {
     let imagemPublicada = false;
     try {
       const { resultado: bruto, imagem } = coletarCampos(catalogoMestre.modelos[tipo.value], camposNovo);
+      if (tipo.value === "Habilidades") bruto.custo = progressaoClasses.calcularCustoPD(bruto);
       const item = catalogoMestre.normalizar(tipo.value, bruto);
       catalogoMestre.validar(tipo.value, item, equipamentosFicha);
       const credencial = tokenCriacao.value.trim() || campoToken.value.trim() || localStorage.getItem(chaveToken);
@@ -631,6 +769,7 @@ if (typeof document !== "undefined") {
     conteudoDetalhes.replaceChildren();
     camposDetalhes = [];
     adicionarCampos(catalogoMestre.comPadroes(grupo, sincronizacaoFichas.semPreco(item)), conteudoDetalhes, grupo, camposDetalhes);
+    atualizarCustoEditor(grupo, catalogoMestre.comPadroes(grupo, item), camposDetalhes, statusDetalhes);
     const tipo = catalogoMestre.tiposChao[grupo];
     const valido = tipo && inventarioFicha.itemChaoValido(tipo, catalogoMestre.itemParaChao(grupo, item));
 
@@ -660,6 +799,13 @@ if (typeof document !== "undefined") {
       selecionarDetalhes.textContent = selecionados.has(caminho) ? "Remover da seleção" : "Selecionar para o chão";
     };
   }
+
+  const atualizarCustoDetalhes = () => {
+    if (recursoDetalhes) atualizarCustoEditor(recursoDetalhes.grupo,
+      catalogoMestre.comPadroes(recursoDetalhes.grupo, recursoDetalhes.item), camposDetalhes, statusDetalhes);
+  };
+  conteudoDetalhes.addEventListener("input", atualizarCustoDetalhes);
+  conteudoDetalhes.addEventListener("change", atualizarCustoDetalhes);
 
   function abrirDetalhes(grupo, item, caminho) {
     recursoDetalhes = { grupo, item, caminho };
@@ -699,6 +845,7 @@ if (typeof document !== "undefined") {
     try {
       const { grupo, item, caminho } = recursoDetalhes;
       const { resultado: bruto, imagem } = coletarCampos(catalogoMestre.comPadroes(grupo, item), camposDetalhes);
+      if (grupo === "Habilidades") bruto.custo = progressaoClasses.calcularCustoPD(bruto);
       const atualizado = catalogoMestre.normalizar(grupo, bruto);
       catalogoMestre.validar(grupo, atualizado, equipamentosFicha);
       const credencial = tokenDetalhes.value.trim() || campoToken.value.trim() || localStorage.getItem(chaveToken);
