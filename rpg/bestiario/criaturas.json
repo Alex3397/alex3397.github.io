@@ -2091,20 +2091,20 @@
     "descricao": "Entidade espectral nascida da gestação terminal do Arauto dos Sussurros, erguida sobre uma mortalha azul-turquesa rasgada e tentáculos com ventosas. O crânio em chamas frias e as costelas expostas projetam uma presença psíquica densa, onde os Sussurros orbitam como relés de som — amplificando o eco de tudo o que já morreu na cena antes de rasgar os alvos com garras longas.",
     "fraqueza": "Ressonância dissonante e ruptura do coro: efeitos sónicos, luz concentrada ou calor intenso quebram a coerência da chama turquesa e desalinham a linha de Bruxaria que governa os Sussurros. Enquanto o efeito persistir, a defesa/armadura da criatura cai, os Sussurros perdem coordenação para investidas físicas e Nekroklang não consegue reabsorver ou reforçar o enxame até ao fim do turno seguinte.",
     "paranormal": true,
-    "vida": 132,
-    "armadura": 15,
+    "vida": 144,
+    "armadura": 25,
     "atributos": {
       "fisico": 8,
       "mente": 10,
       "emocao": 8
     },
     "pericias": {
-      "bruxaria": 14,
-      "disciplina": 10,
-      "furtividade": 8,
-      "pontaria": 8,
-      "sobrevivencia": 8,
-      "vigor": 8
+      "bruxaria": 16,
+      "disciplina": 12,
+      "furtividade": 10,
+      "pontaria": 10,
+      "sobrevivencia": 10,
+      "vigor": 10
     },
     "habilidades": [
       {
@@ -3294,5 +3294,133 @@
     "paranormal": false,
     "id": "capanga-do-canion",
     "imagem": "imagens/bestiario/capanga-do-canion.webp"
+  },
+  {
+    "id": "sarkoth",
+    "nome": "Sarkoth",
+    "nivel": 8,
+    "descricao": "",
+    "paranormal": true,
+    "chefe": true,
+    "vida": 312,
+    "armadura": 40,
+    "atributos": {
+      "fisico": 20,
+      "mente": 14,
+      "emocao": 14
+    },
+    "pericias": {
+      "acrobacia": 4,
+      "aptidao": 10,
+      "atletismo": 8,
+      "bruxaria": 20,
+      "crime": 4,
+      "disciplina": 4,
+      "enganacao": 8,
+      "intimidar": 14,
+      "intuicao": 14,
+      "luta": 20,
+      "percepcao": 4,
+      "pontaria": 4,
+      "sobrevivencia": 20,
+      "vigor": 20
+    },
+    "habilidades": [
+      {
+        "nome": "Lâmina Turquesa",
+        "custo": "",
+        "descricao": "Golpe de montante com rastro de lodo corrosivo (50% Físico / 50% Mental); alvos atingidos têm deslocamento reduzido e sofrem penalidade em testes de guarda até o fim do próximo turno."
+      },
+      {
+        "nome": "Colheita de Braços",
+        "custo": "",
+        "descricao": "Os membros que brotam do manto e da guarda avançam em área/cone para agarrar, puxar e desarmar alvos, bloqueando reações enquanto a constrição durar."
+      },
+      {
+        "nome": "Maré do Trono",
+        "custo": "",
+        "descricao": "Eleva a base turquesa num domínio persistente que converte o solo em terreno difícil, corrói armaduras e causa desgaste contínuo (50% Físico / 50% Mental) a quem entra ou encerra o turno imerso."
+      },
+      {
+        "nome": "Sentença do Coroado",
+        "custo": "",
+        "descricao": "O soberano ergue o montante engastado de lodo e concentra a pressão turquesa do manto sobre um alvo já marcado por Bruxaria, contido pelos braços ou com a guarda aberta, desferindo um corte de execução que atravessa defesas parciais com dano dividido em 50% Físico e 50% Mental. Se o alvo tentar recuar, quebrar o agarrão ou falhar no teste de resistência contra a imposição régia, o impacto amplifica a corrosão e converte o impulso de fuga em dano extra antes de a lâmina se recolher."
+      }
+    ],
+    "imagem": "imagens/bestiario/sarkoth.webp",
+    "fases": [
+      {
+        "nome": "Sarkoth 2",
+        "nivel": 1,
+        "descricao": "",
+        "vida": 72,
+        "armadura": 0,
+        "atributos": {
+          "fisico": 4,
+          "mente": 4,
+          "emocao": 4
+        },
+        "pericias": {
+          "acrobacia": 4,
+          "animais": 4,
+          "aptidao": 4,
+          "atletismo": 4,
+          "bruxaria": 4,
+          "carisma": 4,
+          "crime": 4,
+          "disciplina": 4,
+          "enganacao": 4,
+          "furtividade": 4,
+          "inspecionar": 4,
+          "intimidar": 4,
+          "intuicao": 4,
+          "luta": 4,
+          "medicina": 4,
+          "oficio": 4,
+          "percepcao": 4,
+          "pontaria": 4,
+          "sobrevivencia": 4,
+          "vigor": 4
+        },
+        "habilidades": [],
+        "imagem": "imagens/bestiario/sarkoth-fase-2.webp"
+      },
+      {
+        "nome": "Sarkoth 3",
+        "nivel": 1,
+        "descricao": "",
+        "vida": 72,
+        "armadura": 0,
+        "atributos": {
+          "fisico": 4,
+          "mente": 4,
+          "emocao": 4
+        },
+        "pericias": {
+          "acrobacia": 4,
+          "animais": 4,
+          "aptidao": 4,
+          "atletismo": 4,
+          "bruxaria": 4,
+          "carisma": 4,
+          "crime": 4,
+          "disciplina": 4,
+          "enganacao": 4,
+          "furtividade": 4,
+          "inspecionar": 4,
+          "intimidar": 4,
+          "intuicao": 4,
+          "luta": 4,
+          "medicina": 4,
+          "oficio": 4,
+          "percepcao": 4,
+          "pontaria": 4,
+          "sobrevivencia": 4,
+          "vigor": 4
+        },
+        "habilidades": [],
+        "imagem": "imagens/bestiario/sarkoth-fase-3.webp"
+      }
+    ]
   }
 ]
