@@ -3364,10 +3364,11 @@
         "imagem": "imagens/bestiario/sarkoth-fase-2.webp"
       },
       {
+        "retratoEspelhado": true,
         "nome": "Sarkoth 3",
         "nivel": 1,
         "descricao": "",
-        "vida": 72,
+        "vida": 84,
         "armadura": 0,
         "atributos": {
           "fisico": 4,
