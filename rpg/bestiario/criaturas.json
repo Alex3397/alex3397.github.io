@@ -2092,7 +2092,7 @@
     "fraqueza": "Ressonância dissonante e ruptura do coro: efeitos sónicos, luz concentrada ou calor intenso quebram a coerência da chama turquesa e desalinham a linha de Bruxaria que governa os Sussurros. Enquanto o efeito persistir, a defesa/armadura da criatura cai, os Sussurros perdem coordenação para investidas físicas e Nekroklang não consegue reabsorver ou reforçar o enxame até ao fim do turno seguinte.",
     "paranormal": true,
     "vida": 144,
-    "armadura": 15,
+    "armadura": 25,
     "atributos": {
       "fisico": 8,
       "mente": 10,
