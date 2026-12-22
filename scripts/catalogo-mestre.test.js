@@ -70,6 +70,19 @@ test("separa os recursos por tipo e combina filtro com busca sem misturar seçõ
   assert.deepEqual(catalogo.agrupar(recursos, "Armas", "golpe")[0].itens, []);
 });
 
+test("separa itens por categoria e filtra sem alterar as seções por tipo", () => {
+  const recursos = [
+    { tipo: "Itens", item: { nome: "Ataduras", categoria: "cura" } },
+    { tipo: "Itens", item: { nome: "Corda", categoria: "ferramenta" } },
+    { tipo: "Itens", item: { nome: "Kit", categoria: "cura" } },
+    { tipo: "Itens", item: { nome: "Antigo", categoria: "legado" } }
+  ];
+  assert.deepEqual(catalogo.agruparItensPorCategoria(recursos).map(({ titulo, itens }) => [titulo, itens.length]),
+    [["Cura", 2], ["Ferramentas", 1], ["Outros", 1]]);
+  assert.deepEqual(catalogo.agrupar(recursos, "Itens", "", "ferramenta")[0].itens, [recursos[1]]);
+  assert.equal(catalogo.rotuloCategoriaItem("municao"), "Munições");
+});
+
 test("detalhes apresentam atributos específicos de armas, rituais e contêineres", () => {
   const arma = catalogo.detalhes("Armas", { nome: "Espada", descricao: "Rápida", dano: { dados: "1d6", tipo: "corte", bonus: 2 },
     pericia: "Luta", peso: 1, largura: 1, altura: 3 }, equipamentos);
@@ -106,6 +119,34 @@ test("catálogo de itens contém os recursos solicitados em formatos publicávei
     "Diário de Campo / Lupa de Investigação", "Molho de Chaves / Gazua", "Lanterna Tática / Lampião",
     "Corda com Gancho (15m)", "Pé de Cabra / Alicate de Corte", "Rádio Comunicador / Sinalizador",
     "Binóculo / Luneta"]) assert.ok(nomes.includes(nome), nome);
+});
+
+test("imagens do catálogo de itens existem e todas as imagens de catálogo têm um item associado", () => {
+  const rpg = path.join(__dirname, "..", "rpg");
+  const pastaItens = path.join(rpg, "equipamentos", "Itens");
+  const referenciadas = new Set();
+  for (const arquivo of fs.readdirSync(pastaItens).filter((nome) => nome.endsWith(".json"))) {
+    const item = JSON.parse(fs.readFileSync(path.join(pastaItens, arquivo), "utf8"));
+    if (!item.imagem || !item.imagem.startsWith("imagens/itens/catalogo/")) continue;
+    assert.ok(fs.existsSync(path.join(rpg, ...item.imagem.split("/"))), item.imagem);
+    referenciadas.add(item.imagem);
+  }
+  const imagens = fs.readdirSync(path.join(rpg, "imagens", "itens", "catalogo"))
+    .filter((nome) => /^recurso-.*\.jpg$/i.test(nome))
+    .map((nome) => `imagens/itens/catalogo/${nome}`);
+  assert.deepEqual([...referenciadas].sort(), imagens.sort());
+});
+
+test("habilidades e rituais em formato atual passam pela validação estrita do catálogo", () => {
+  const raiz = path.join(__dirname, "..", "rpg", "equipamentos");
+  for (const pasta of ["Rituais", "Habilidades"]) {
+    const diretorio = path.join(raiz, pasta);
+    for (const arquivo of fs.readdirSync(diretorio).filter((nome) => nome.endsWith(".json"))) {
+      const item = JSON.parse(fs.readFileSync(path.join(diretorio, arquivo), "utf8"));
+      if (!equipamentos.novoFormato("rituais", item)) continue;
+      assert.equal(equipamentos.valido({ ...equipamentos.vazio(), rituais: [item] }), true, `${pasta}/${arquivo}`);
+    }
+  }
 });
 
 test("cada imagem de armadura, mochila e colete tem um modelo publicável e selecionável", () => {

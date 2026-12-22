@@ -6,7 +6,7 @@
   <title>Catálogo do mestre</title>
   <link rel="icon" type="image/svg+xml" href="../favicons/rpg/favicon.svg">
   <link rel="stylesheet" href="../css/ficha-rpg.css?v=141">
-  <link rel="stylesheet" href="../css/catalogo-mestre.css?v=19">
+  <link rel="stylesheet" href="../css/catalogo-mestre.css?v=20">
   <link rel="stylesheet" href="../css/rpg-viewport.css?v=1">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -60,6 +60,17 @@
               <option value="Mochilas">Mochilas</option>
               <option value="Rigs">Coletes táticos</option>
               <option value="Itens">Itens</option>
+            </select>
+          </label>
+          <label id="filtro-categoria-catalogo-label" for="filtro-categoria-catalogo" hidden>Categoria do item
+            <select id="filtro-categoria-catalogo">
+              <option value="">Todas</option>
+              <option value="consumivel">Consumíveis</option>
+              <option value="cura">Cura</option>
+              <option value="municao">Munições</option>
+              <option value="ritualistico">Ritualísticos</option>
+              <option value="ferramenta">Ferramentas</option>
+              <option value="tatico">Táticos</option>
             </select>
           </label>
           <label for="buscar-catalogo">Buscar
@@ -125,11 +136,11 @@
   <script src="../scripts/armazenamento-fichas.js?v=12" defer></script>
   <script src="../scripts/simbolos-popups.js?v=18" defer></script>
   <script src="../scripts/propriedades-equipamento.js?v=5" defer></script>
-  <script src="../scripts/equipamentos-ficha.js?v=53" defer></script>
+  <script src="../scripts/equipamentos-ficha.js?v=54" defer></script>
   <script src="../scripts/inventario-ficha.js?v=23" defer></script>
   <script src="../scripts/sincronizacao-fichas.js?v=33" defer></script>
   <script src="../scripts/chao-ficha.js?v=12" defer></script>
-  <script src="../scripts/catalogo-mestre.js?v=38" defer></script>
+  <script src="../scripts/catalogo-mestre.js?v=40" defer></script>
   <script src="../scripts/voltar.js?v=7"></script>
   <script src="../scripts/offline.js?v=9" defer></script>
   <script src="../scripts/tela-cheia.js?v=8" defer></script>

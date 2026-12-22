@@ -489,6 +489,25 @@ test("catálogo de rituais identifica arquivo JSON ou formato inválido e erros 
     /Habilidades\/quebrado\.json: GitHub respondeu HTTP 403/);
 });
 
+test("cache de rituais ignora a versão antiga e salva a categoria sob a nova chave", async () => {
+  const raiz = "https://api.github.com/repos/Alex3397/alex3397.github.io/contents/rpg/equipamentos";
+  const item = { nome: "Ritual", isDano: false, isCura: true, quantidadeDadosCura: 1, tipoDados: "d6" };
+  const leituras = [];
+  const gravacoes = [];
+  const armazenamento = {
+    ler: async (chave) => { leituras.push(chave); return null; },
+    salvar: async (chave) => { gravacoes.push(chave); }
+  };
+  const ok = (valor) => ({ ok: true, json: async () => valor });
+  const buscar = async (url) => url === raiz
+    ? ok([{ name: "Habilidades", type: "dir" }])
+    : url === `${raiz}/Habilidades` ? ok([{ type: "file", name: "ritual.json" }]) : ok(item);
+
+  assert.deepEqual((await equipamentos.carregarCatalogo("rituais", buscar, undefined, { armazenamento })).map((x) => x.nome), ["Ritual"]);
+  assert.deepEqual(leituras, ["catalogo-local-v3:rituais"]);
+  assert.deepEqual(gravacoes, ["catalogo-local-v3:rituais"]);
+});
+
 test("rola e soma todos os dados de dano, incluindo grupos de tipos diferentes", () => {
   const valores = [0, 0.99, 0.5];
   assert.deepEqual(equipamentos.rolarDano("2d6 + d8", () => valores.shift()), {

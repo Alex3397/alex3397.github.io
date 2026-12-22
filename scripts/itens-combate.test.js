@@ -16,6 +16,22 @@ test("só itens equipados, com efeito e quantidade viram ações", () => {
   assert.equal(acoes[1].cura, "1d4");
 });
 
+test("itens dos bolsos podem ser usados e sua munição fica disponível", () => {
+  const bolsos = [{ id: "bolsos", equipado: false, itens: [entrada("Ataduras", 1, { chave: "bolsos:Ataduras" })] }];
+  const [ataduras] = itens.acoes(bolsos);
+  assert.equal(ataduras.chaveItem, "bolsos:Ataduras");
+  const base = combate.iniciar({
+    jogador: { nome: "Ana", vida: 5, vidaMaxima: 10, defesa: 0, nivel: 1, iniciativa: 10 },
+    inimigos: [{ nome: "Goblin", vida: 6, vidaMaxima: 6, defesa: 0, nivel: 1, iniciativa: 5 }]
+  });
+  const depois = combate.usarAcao(base, "jogador", ataduras, { efeitos: [{ tipo: "cura", valor: 3 }] });
+  assert.equal(depois.combatentes.find((x) => x.id === "jogador").vida, 8);
+  const [tiro] = itens.comMunicao([{ tipo: "Arma", nome: "Pistola", precisaMunicao: true }], [{
+    id: "bolsos", equipado: false, itens: [entrada("Cartucho", 2, { chave: "bolsos:Cartucho", categoria: "municao" })]
+  }]);
+  assert.equal(tiro.chaveItem, "bolsos:Cartucho");
+});
+
 test("usar um item remove as condições listadas e aplica a condição positiva em si", () => {
   const base = combate.iniciar({ jogador: { nome: "Ana", vida: 10, vidaMaxima: 20, defesa: 0, nivel: 1, iniciativa: 10 },
     inimigos: [{ nome: "Goblin", vida: 6, vidaMaxima: 6, defesa: 0, nivel: 1, iniciativa: 5 }] });

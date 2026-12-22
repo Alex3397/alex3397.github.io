@@ -50,7 +50,7 @@
   .ficha-criatura .envoltoria-retrato::after { animation: none; }
 }
 
-.ficha-criatura .voltar-bestiario {
+.ficha-criatura :is(.voltar-bestiario, .voltar-fase) {
   display: inline-block;
   text-decoration: none;
 }

@@ -20,7 +20,7 @@
   "bonusCura": 0,
   "bonusDano": 0,
   "bonusArmadura": 0,
-  "tipoDados": "0",
+  "tipoDados": "",
   "isDano": false,
   "isCura": false,
   "custo": 0

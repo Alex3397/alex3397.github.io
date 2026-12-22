@@ -167,3 +167,21 @@ test("a IA de combate da criatura é validada", () => {
   assert.equal(bestiario.criaturaValida({ ...base, ia: { distancia: 0 } }), false);
   assert.equal(bestiario.criaturaValida({ ...base, ia: { outro: 1 } }), false);
 });
+
+test("uma fase aceita campos próprios de criatura, inclusive imagem", () => {
+  const fase = {
+    nome: "Fase seguinte",
+    nivel: 4,
+    descricao: "Descrição da fase.",
+    fraqueza: "Fogo",
+    paranormal: true,
+    ia: { distancia: 2 },
+    vida: 48,
+    armadura: 3,
+    atributos: { fisico: 8, mente: 6, emocao: 4 },
+    pericias: { luta: 8, sobrevivencia: 6 },
+    habilidades: [{ nome: "Investida", custo: "", descricao: "Avança contra o alvo." }],
+    imagem: "imagens/bestiario/fase-seguinte.webp"
+  };
+  assert.equal(bestiario.faseValida(fase), true);
+});

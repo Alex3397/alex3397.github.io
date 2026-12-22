@@ -1,4 +1,4 @@
-// Itens de mochila usados como ação no combate solo. Os valores são sugestões para playtest.
+// Itens de recipientes acessíveis usados como ações de combate. Os valores são sugestões para playtest.
 // Um item pode trazer o próprio `efeito` ({ danoVida, danoSanidade, cura, curaSanidade, area, condicao, duracao, remove, negar, resistir }); sem ele vale a tabela abaixo, pelo nome.
 const itensCombate = (() => {
   const normalizar = (texto) => String(texto || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
@@ -21,10 +21,11 @@ const itensCombate = (() => {
   // Itens que ferem ou pedem teste do alvo são arremessados (alcance 5); os demais só valem para quem os usa.
   const ofensivo = (e) => Boolean(e.danoVida || e.danoSanidade || (e.condicao && !beneficas.includes(e.condicao)));
   const beneficas = ["regenerando", "regeneracao de determinacao", "protegido", "inspirado", "acelerado", "fortalecido"];
+  const acessivelEmCombate = (container) => container.equipado || container.id === "bolsos";
 
-  // Ações de item para os recipientes equipados; só entram itens com efeito e quantidade disponível.
+  // Itens equipados e os que estão nos bolsos podem ser usados durante o combate.
   function acoes(containers) {
-    return containers.filter((c) => c.equipado).flatMap((c) => c.itens)
+    return containers.filter(acessivelEmCombate).flatMap((c) => c.itens)
       .filter((entrada) => entrada.tipo === "item" && entrada.quantidade > 0)
       .map((entrada) => ({ entrada, efeito: efeitoDe(entrada) }))
       .filter(({ efeito }) => efeito)
@@ -49,10 +50,10 @@ const itensCombate = (() => {
     return partes.filter(Boolean).join(" · ");
   }
 
-  // Armas de projétil gastam uma munição por cena (item de categoria "municao" nos recipientes equipados); sem ela a arma fica indisponível.
+  // Armas de projétil gastam uma munição por cena (item de categoria "municao" em recipiente acessível); sem ela a arma fica indisponível.
   // Depois que a munição da cena foi gasta, os demais tiros da cena não gastam mais.
   function comMunicao(lista, containers, jaGastou = false) {
-    const municao = containers.filter((c) => c.equipado).flatMap((c) => c.itens)
+    const municao = containers.filter(acessivelEmCombate).flatMap((c) => c.itens)
       .find((entrada) => normalizar(entrada.categoria) === "municao" && entrada.quantidade > 0);
     return lista.map((acao) => {
       if (!acao.precisaMunicao || jaGastou) return acao;

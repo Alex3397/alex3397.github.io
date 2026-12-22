@@ -6,7 +6,7 @@
   "quantidadeDadosDano": 1,
   "quantidadeDadosCura": 0,
   "tipoDados": "d6",
-  "tipoDadosCura": "d0",
+  "tipoDadosCura": "",
   "bonusArmadura": 0,
   "bonusDano": 2,
   "bonusCura": 0,

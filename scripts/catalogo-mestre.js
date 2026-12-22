@@ -17,6 +17,10 @@ const catalogoMestre = (() => {
   const nomesAtributo = ["fisico", "mente", "emocao"];
   const nomesPericia = ["acrobacia", "animais", "aptidao", "atletismo", "bruxaria", "carisma", "crime", "disciplina", "enganacao",
     "furtividade", "inspecionar", "intimidar", "intuicao", "luta", "medicina", "oficio", "percepcao", "pontaria", "sobrevivencia", "vigor"];
+  const categoriasItens = [
+    ["consumivel", "Consumíveis"], ["cura", "Cura"], ["municao", "Munições"],
+    ["ritualistico", "Ritualísticos"], ["ferramenta", "Ferramentas"], ["tatico", "Táticos"]
+  ];
   const categoriasArmaValidas = ["", "Arma corpo a corpo", "Arma de projétil", "Canalizadora", "Leve", "Amaldiçoada"];
   const categoriasArmaduraValidas = ["", "Armadura leve", "Armadura normal", "Armadura pesada", "Leve", "leve", "media", "pesada"];
   const dadosEfeito = /^[1-9]\d?d(4|6|8|10|12|20)$/;
@@ -64,11 +68,26 @@ const catalogoMestre = (() => {
     return resultado;
   }
 
-  function agrupar(recursos, tipo, busca) {
+  function rotuloCategoriaItem(categoria) {
+    return categoriasItens.find(([valor]) => valor === categoria)?.[1] || "Outros";
+  }
+
+  function agruparItensPorCategoria(itens) {
+    const gruposPorCategoria = new Map(categoriasItens.map(([categoria, titulo]) => [categoria, { categoria, titulo, itens: [] }]));
+    const outros = { categoria: "outros", titulo: "Outros", itens: [] };
+    for (const recurso of itens) {
+      (gruposPorCategoria.get(recurso.item.categoria) || outros).itens.push(recurso);
+    }
+    return [...gruposPorCategoria.values()].filter((grupo) => grupo.itens.length).concat(outros.itens.length ? [outros] : []);
+  }
+
+  function agrupar(recursos, tipo, busca, categoria = "") {
     const termo = busca.trim().toLocaleLowerCase("pt-BR");
     return grupos.filter(([grupo]) => !tipo || grupo === tipo).map(([grupo, , titulo]) => ({
       grupo, titulo,
-      itens: recursos.filter((recurso) => recurso.tipo === grupo && recurso.item.nome.toLocaleLowerCase("pt-BR").includes(termo))
+      itens: recursos.filter((recurso) => recurso.tipo === grupo
+        && (!categoria || grupo !== "Itens" || recurso.item.categoria === categoria)
+        && recurso.item.nome.toLocaleLowerCase("pt-BR").includes(termo))
     }));
   }
 
@@ -228,7 +247,8 @@ const catalogoMestre = (() => {
       return buscar(endereco, { ...opcoes, headers: { ...opcoes.headers, Authorization: `Bearer ${token}` }, redirect: "error" });
     };
   }
-  return { modelos, validar, comPadroes, normalizar, grupos, agrupar, detalhes, tiposChao, itemParaChao, buscarCatalogo };
+  return { modelos, validar, comPadroes, normalizar, grupos, categoriasItens, rotuloCategoriaItem, agruparItensPorCategoria,
+    agrupar, detalhes, tiposChao, itemParaChao, buscarCatalogo };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = catalogoMestre;
@@ -254,6 +274,8 @@ if (typeof document !== "undefined") {
   const statusDisputas = document.querySelector("#status-disputas");
   const atualizarCatalogo = document.querySelector("#atualizar-catalogo");
   const filtroCatalogo = document.querySelector("#filtro-catalogo");
+  const filtroCategoriaCatalogo = document.querySelector("#filtro-categoria-catalogo");
+  const rotuloFiltroCategoriaCatalogo = document.querySelector("#filtro-categoria-catalogo-label");
   const buscaCatalogo = document.querySelector("#buscar-catalogo");
   const cartoesCatalogo = document.querySelector("#cartoes-catalogo");
   const statusCatalogo = document.querySelector("#status-catalogo");
@@ -356,9 +378,7 @@ if (typeof document !== "undefined") {
   const opcoesPericia = ["acrobacia", "animais", "aptidao", "atletismo", "bruxaria", "carisma", "crime", "disciplina", "enganacao",
     "furtividade", "inspecionar", "intimidar", "intuicao", "luta", "medicina", "oficio", "percepcao", "pontaria", "sobrevivencia", "vigor"]
     .map((pericia) => [pericia, pericia.charAt(0).toUpperCase() + pericia.slice(1)]);
-  const opcoesCondicao = typeof propriedadesEquipamento !== "undefined"
-    ? propriedadesEquipamento.condicoes
-    : [["lento", "Lento"], ["imobilizado", "Imobilizado"], ["atordoado", "Atordoado"]];
+  const opcoesCondicao = equipamentosFicha.condicoes.slice(1);
   const opcoesDados = [["", "Nenhum"], ...[4, 6, 8, 10, 12, 20].flatMap((lados) => faixa(1, 10, (n) => `${n}d${lados}`, (n) => `${n}d${lados}`))];
   const opcoesPropriedadeArma = typeof propriedadesEquipamento !== "undefined" ? propriedadesEquipamento.arma : [];
   const categoriasArma = [["", "Nenhuma"], ["Arma corpo a corpo", "Arma corpo a corpo"], ["Arma de projétil", "Arma de projétil"],
@@ -467,7 +487,7 @@ if (typeof document !== "undefined") {
       } else if (listaTexto) {
         const escolhas = chave === "penalidades" ? opcoesPericia
           : chave === "itens" ? recursos.filter((recurso) => recurso.tipo === "Itens").map((recurso) => [recurso.item.nome, recurso.item.nome])
-            : chave === "remove" ? opcoesCondicao.slice(1) : [];
+            : chave === "remove" ? opcoesCondicao : [];
         for (const valorAtual of valor) {
           if (!escolhas.some(([opcao]) => opcao === valorAtual)) escolhas.push([valorAtual, valorAtual]);
         }
@@ -811,7 +831,8 @@ if (typeof document !== "undefined") {
     conteudo.className = "identificacao-equipamento";
     const categoria = document.createElement("p");
     categoria.className = "categoria-cartao-catalogo";
-    categoria.textContent = catalogoMestre.grupos.find(([nome]) => nome === grupo)[2];
+    categoria.textContent = grupo === "Itens" ? catalogoMestre.rotuloCategoriaItem(item.categoria)
+      : catalogoMestre.grupos.find(([nome]) => nome === grupo)[2];
     const titulo = document.createElement("h4");
     const linkDetalhes = document.createElement("button");
     linkDetalhes.type = "button";
@@ -885,7 +906,9 @@ if (typeof document !== "undefined") {
   function renderizarCatalogo() {
     cartoesCatalogo.replaceChildren();
     marcadores.clear();
-    for (const { grupo, titulo: nomeGrupo, itens } of catalogoMestre.agrupar(recursos, filtroCatalogo.value, buscaCatalogo.value)) {
+    for (const { grupo, titulo: nomeGrupo, itens } of catalogoMestre.agrupar(
+      recursos, filtroCatalogo.value, buscaCatalogo.value, filtroCategoriaCatalogo.value
+    )) {
       const secao = document.createElement("section");
       secao.className = "secao-equipamentos secao-catalogo";
       secao.setAttribute("aria-labelledby", `catalogo-${grupo}`);
@@ -937,10 +960,27 @@ if (typeof document !== "undefined") {
       } else if (!itens.length) {
         const vazio = document.createElement("p");
         vazio.className = "vazio-catalogo";
-        vazio.textContent = buscaCatalogo.value.trim() ? "Nenhum recurso corresponde à busca." : "Nenhum recurso publicado nesta seção.";
+        vazio.textContent = filtroCategoriaCatalogo.value ? "Nenhum item nesta categoria."
+          : buscaCatalogo.value.trim() ? "Nenhum recurso corresponde à busca." : "Nenhum recurso publicado nesta seção.";
         lista.append(vazio);
       }
-      for (const { item, caminho } of itens) lista.append(criarCartao(grupo, item, caminho));
+      if (grupo === "Itens") {
+        for (const categoria of catalogoMestre.agruparItensPorCategoria(itens)) {
+          const subsecao = document.createElement("section");
+          subsecao.className = "subsecao-itens-catalogo";
+          const tituloCategoria = document.createElement("h4");
+          tituloCategoria.id = `catalogo-itens-${categoria.categoria}`;
+          tituloCategoria.textContent = categoria.titulo;
+          subsecao.setAttribute("aria-labelledby", tituloCategoria.id);
+          const listaCategoria = document.createElement("div");
+          listaCategoria.className = "lista-itens-categoria";
+          for (const { item, caminho } of categoria.itens) listaCategoria.append(criarCartao(grupo, item, caminho));
+          subsecao.append(tituloCategoria, listaCategoria);
+          lista.append(subsecao);
+        }
+      } else {
+        for (const { item, caminho } of itens) lista.append(criarCartao(grupo, item, caminho));
+      }
       cartoesCatalogo.append(secao);
     }
     quantidadeChao.textContent = `${selecionados.size} item(ns) selecionado(s) para o chão.`;
@@ -1029,6 +1069,9 @@ if (typeof document !== "undefined") {
   function filtrarCatalogo() {
     const busca = buscaCatalogo.value.trim();
     const grupo = filtroCatalogo.value;
+    const categoriaAtiva = grupo === "Itens";
+    rotuloFiltroCategoriaCatalogo.hidden = !categoriaAtiva;
+    if (!categoriaAtiva) filtroCategoriaCatalogo.value = "";
     if (busca || grupo) {
       for (const [nome] of catalogoMestre.grupos) {
         if (grupo && grupo !== nome) continue;
@@ -1040,6 +1083,7 @@ if (typeof document !== "undefined") {
   }
   atualizarCatalogo.addEventListener("click", carregarCatalogo);
   filtroCatalogo.addEventListener("change", filtrarCatalogo);
+  filtroCategoriaCatalogo.addEventListener("change", filtrarCatalogo);
   buscaCatalogo.addEventListener("input", filtrarCatalogo);
   statusCatalogo.textContent = "Abra uma categoria para carregar seus itens ou atualize o catálogo inteiro para uso offline.";
   renderizarCatalogo();

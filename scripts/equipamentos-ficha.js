@@ -3,6 +3,7 @@ const equipamentosFicha = (() => {
   const camposComuns = ["nome", "bonus", "efeito", "dano", "rodadas"];
   const campos = { armas: camposComuns, rituais: camposComuns, armaduras: camposComuns };
   const diretorios = { armas: "Armas", rituais: "Rituais", habilidades: "Habilidades", armaduras: "Armaduras", itens: "Itens", mochilas: "Mochilas", rigs: "Rigs" };
+  const chaveCacheCatalogo = (tipo) => `catalogo-local-${tipo === "rituais" ? "v3" : "v2"}:${tipo}`;
   const api = "https://api.github.com/repos/Alex3397/alex3397.github.io/contents/rpg/equipamentos";
   const arquivosBrutos = "https://raw.githubusercontent.com/Alex3397/alex3397.github.io/master/rpg/equipamentos";
   const origensCatalogo = new WeakMap();
@@ -470,7 +471,7 @@ const equipamentosFicha = (() => {
   }
 
   async function carregarCatalogoDesbloqueado(tipo, buscar, validarItem, atualizar, armazenamento) {
-    const chaveCache = `catalogo-local-v2:${tipo}`;
+    const chaveCache = chaveCacheCatalogo(tipo);
     const cache = armazenamento && !atualizar ? await armazenamento.ler(chaveCache) : null;
     if (cache) {
       if (cache.versao !== 1 || !Array.isArray(cache.itens)) throw new Error("O catálogo local está inválido; atualize esta categoria.");
@@ -542,7 +543,7 @@ const equipamentosFicha = (() => {
 
   async function invalidarCacheCatalogo(tipo) {
     if (typeof armazenamentoFichas === "undefined") return;
-    const limpar = () => armazenamentoFichas.salvar(`catalogo-local-v2:${tipo}`, null);
+    const limpar = () => armazenamentoFichas.salvar(chaveCacheCatalogo(tipo), null);
     if (typeof navigator !== "undefined" && navigator.locks?.request) {
       await navigator.locks.request(`catalogo-fichas:${tipo}`, limpar);
     } else await limpar();

@@ -104,6 +104,10 @@ main > section, .editor-catalogo, .configuracao-catalogo {
   flex: 1 1 200px;
 }
 
+.filtros-catalogo label[hidden] {
+  display: none;
+}
+
 .filtros-catalogo button {
   width: auto;
 }
@@ -127,6 +131,26 @@ main > section, .editor-catalogo, .configuracao-catalogo {
 .cartoes-catalogo {
   display: grid;
   gap: 28px;
+}
+
+.subsecao-itens-catalogo {
+  display: grid;
+  gap: 12px;
+}
+
+.subsecao-itens-catalogo > h4 {
+  margin: 0;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(223, 192, 108, 0.2);
+  color: #d3b86e;
+  font-size: 1.05em;
+}
+
+.lista-itens-categoria {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  align-items: stretch;
+  gap: 14px;
 }
 
 .secao-catalogo {

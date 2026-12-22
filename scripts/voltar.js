@@ -18,7 +18,31 @@
     return botao;
   }
 
+  function criarLink(classe, destino, rotulo) {
+    const link = document.createElement("a");
+    link.className = classe;
+    link.href = destino;
+    link.textContent = rotulo;
+    return link;
+  }
+
+  function voltarNaFicha() {
+    const parametros = new URLSearchParams(location.search);
+    const fase = parametros.get("fase");
+    const id = parametros.get("id");
+    const numero = Number(fase);
+    if (!fase) return criarLink("botao-ficha voltar-bestiario", "bestiario.html", "Voltar ao bestiário");
+    if (!id || !Number.isSafeInteger(numero) || numero < 2) {
+      return criarLink("botao-ficha voltar-bestiario", "bestiario.html", "Voltar ao bestiário");
+    }
+    const anterior = numero === 2 ? "" : `&fase=${numero - 1}`;
+    return criarLink("botao-ficha voltar-fase", `criatura.html?id=${encodeURIComponent(id)}${anterior}`, "← Fase anterior");
+  }
+
   document.querySelectorAll(".grupo-acoes-ficha").forEach((grupo) => {
-    grupo.prepend(criarBotao("botao-ficha voltar-pagina-anterior", "← Página anterior"));
+    const botaoVoltar = pagina === "criatura.html"
+      ? voltarNaFicha()
+      : criarBotao("botao-ficha voltar-pagina-anterior", "← Página anterior");
+    grupo.prepend(botaoVoltar);
   });
 })();

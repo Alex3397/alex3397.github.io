@@ -8,7 +8,7 @@
   "bonusArmadura": 0,
   "bonusDano": 0,
   "bonusCura": 0,
-  "tipoDados": "0",
+  "tipoDados": "",
   "resistencia": {
     "teste": "Mente",
     "dificuldade": 14
