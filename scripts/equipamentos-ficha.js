@@ -1,6 +1,6 @@
 const equipamentosFicha = (() => {
   class ErroDadosDano extends Error {}
-  const camposComuns = ["nome", "bonus", "efeito", "dano", "rodadas", "resistencia"];
+  const camposComuns = ["nome", "bonus", "efeito", "dano", "rodadas"];
   const campos = { armas: camposComuns, rituais: camposComuns, armaduras: camposComuns };
   const diretorios = { armas: "Armas", rituais: "Rituais", habilidades: "Habilidades", armaduras: "Armaduras", itens: "Itens", mochilas: "Mochilas", rigs: "Rigs" };
   const api = "https://api.github.com/repos/Alex3397/alex3397.github.io/contents/rpg/equipamentos";
@@ -52,6 +52,27 @@ const equipamentosFicha = (() => {
     ["furtividade", "Furtividade"], ["inspecionar", "Inspecionar"], ["intimidar", "Intimidar"], ["intuicao", "Intuição"], ["luta", "Luta"],
     ["medicina", "Medicina"], ["oficio", "Ofício"], ["percepcao", "Percepção"], ["pontaria", "Pontaria"],
     ["sobrevivencia", "Sobrevivência"], ["vigor", "Vigor"]];
+  const dadosPermitidos = ["d4", "d6", "d8", "d10", "d12", "d20"];
+  const efeitoVazio = () => ({
+    danoVida: "", danoSanidade: "", cura: "", curaSanidade: "", area: 1, condicao: "", duracao: 0, remove: [],
+    negar: { atributo: "", pericia: "", dificuldade: 0 }, resistir: { atributo: "", pericia: "", dificuldade: 0 }
+  });
+  const testeValido = (teste) => teste && typeof teste === "object" && !Array.isArray(teste)
+    && atributosResistencia.some(([valor]) => valor === teste.atributo || teste.atributo === "")
+    && periciasResistencia.some(([valor]) => valor === teste.pericia || teste.pericia === "")
+    && Number.isSafeInteger(teste.dificuldade) && teste.dificuldade >= 0 && teste.dificuldade <= 100;
+  const efeitoValido = (efeito) => {
+    if (efeito === undefined) return true;
+    if (!efeito || typeof efeito !== "object" || Array.isArray(efeito)) return false;
+    const expressaoValida = (valor) => typeof valor === "string"
+      && (valor === "" || /^(?:[1-9]\d?)d(?:4|6|8|10|12|20)$/.test(valor));
+    return ["danoVida", "danoSanidade", "cura", "curaSanidade"].every((campo) => expressaoValida(efeito[campo]))
+      && Number.isSafeInteger(efeito.area) && efeito.area >= 1 && efeito.area <= 20
+      && (efeito.condicao === "" || condicoes.some(([valor]) => valor === efeito.condicao))
+      && Number.isSafeInteger(efeito.duracao) && efeito.duracao >= 0 && efeito.duracao <= 100
+      && Array.isArray(efeito.remove) && efeito.remove.every((valor) => condicoes.some(([chave]) => chave === valor && chave !== ""))
+      && testeValido(efeito.negar) && testeValido(efeito.resistir);
+  };
 
   function imagemValida(imagem) {
     if (imagem === undefined) return true;
@@ -185,6 +206,10 @@ const equipamentosFicha = (() => {
       if (!["propriedades", "caracteristicas", "penalidades", "condicoesPassivas", "imunidades"].every((campo) => lista(item[campo]))) return false;
       if (["condicoesPassivas", "imunidades"].some((campo) => (item[campo] || []).some((c) => !condicoes.some(([valor]) => valor && valor === c)))) return false;
       if (!["isDano", "isCura", "equipada", "persistente", "ativo"].every((campo) => item[campo] === undefined || typeof item[campo] === "boolean")) return false;
+      if (item.tempoAtivacao !== undefined && !(Number.isSafeInteger(item.tempoAtivacao) && item.tempoAtivacao >= 0 && item.tempoAtivacao <= 20)) return false;
+      if (!efeitoValido(item.efeitos)) return false;
+      if (item.tipoDados !== undefined && item.tipoDados !== "" && !dadosPermitidos.includes(item.tipoDados)) return false;
+      if (item.tipoDadosCura !== undefined && item.tipoDadosCura !== "" && !dadosPermitidos.includes(item.tipoDadosCura)) return false;
       if (tipo === "armas" && item.dano && typeof item.dano === "object"
         && (!texto(item.dano.dados) || !texto(item.dano.tipo) || !numero(item.dano.bonus, true))) return false;
       if (item.condicao !== undefined && !condicoes.some(([valor]) => valor === item.condicao)) return false;
@@ -523,7 +548,7 @@ const equipamentosFicha = (() => {
     } else await limpar();
   }
 
-  return { campos, vazio, valido, compativeisColete, transicaoColete, slotArmadura, selecaoArmadurasLegada,
+  return { campos, vazio, efeitoVazio, valido, compativeisColete, transicaoColete, slotArmadura, selecaoArmadurasLegada,
     definirSelecao, removerArmadura, temProtecao, resumoArmaduras,
     ritualAtivo, bonusArmaduraRituais, interpretarDano, resumirDados, rolarDano, unificarDados, dadosCombinadosLegados, dadosRolagem,
     carregarCatalogo, invalidarCacheCatalogo, origemCatalogo: (item) => origensCatalogo.get(item), novoFormato, alcanceEmCasas, imagemValida, detalhesInformativos, resumoEquipamento, efeitosRitualLegado, bonusTeste, ErroDadosDano, condicoes, atributosResistencia, periciasResistencia };
@@ -570,7 +595,6 @@ function renderizarPreviaCatalogo(raiz, tipo, item) {
 }
 
 function criarCampoDadosDano(item, aoAlterar, rotulo = "Dados de dano ou cura") {
-    // Permite corrigir texto legado inválido em vez de descartá-lo ao abrir o editor visual.
     const campo = document.createElement("div");
     campo.className = "campo-dados-dano";
     const titulo = document.createElement("span");
@@ -588,17 +612,16 @@ function criarCampoDadosDano(item, aoAlterar, rotulo = "Dados de dano ou cura") 
       } catch (erro) {
         if (!(erro instanceof equipamentosFicha.ErroDadosDano)) throw erro;
         const aviso = document.createElement("p");
-        aviso.textContent = `Dano salvo não reconhecido: ${erro.message} Corrija o texto para editar os dados.`;
-        const entrada = document.createElement("textarea");
-        entrada.rows = 2;
-        entrada.setAttribute("aria-label", "Corrigir dados de dano");
-        entrada.value = item.dano;
-        entrada.addEventListener("input", () => {
-          item.dano = entrada.value;
+        aviso.textContent = `Dado salvo não reconhecido (${erro.message}).`;
+        const limpar = document.createElement("button");
+        limpar.type = "button";
+        limpar.textContent = "Remover dado inválido";
+        limpar.addEventListener("click", () => {
+          item.dano = "";
+          renderizarDados();
           aoAlterar();
         });
-        entrada.addEventListener("change", renderizarDados);
-        conteudo.append(aviso, entrada);
+        conteudo.append(aviso, limpar);
         return;
       }
 
@@ -682,42 +705,64 @@ function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa
   const modelos = {
     armas: () => ({ nome: "", descricao: "", categoria: "", pericia: "", alcance: 1,
       dano: { dados: "", tipo: "", bonus: 0 }, quantidadeDadosCura: 0, tipoDadosCura: "", bonusCura: 0, duracaoRodadas: 0, condicao: "",
-      resistencia: { atributo: "", pericia: "", dificuldade: 0 }, propriedades: [], porcentagemRouboVida: 0, peso: 0, largura: 1, altura: 1 }),
-    rituais: () => ({ nome: "", custo: 0, alcance: 1, duracaoRodadas: 0, condicao: "", resistencia: { atributo: "", pericia: "", dificuldade: 0 }, descricao: "", isDano: false, isCura: false,
+      resistencia: { atributo: "", pericia: "", dificuldade: 0 }, efeitos: efeitoVazio(), propriedades: [], porcentagemRouboVida: 0, tempoAtivacao: 0, peso: 0, largura: 1, altura: 1 }),
+    rituais: () => ({ nome: "", custo: 0, alcance: 1, duracaoRodadas: 0, tempoAtivacao: 0, condicao: "", resistencia: { atributo: "", pericia: "", dificuldade: 0 }, descricao: "", isDano: false, isCura: false,
       quantidadeDadosDano: 0, quantidadeDadosCura: 0, tipoDados: "", tipoDadosCura: "", bonusArmadura: 0, bonusDano: 0,
-      bonusCura: 0, efeito: "", duracao: "", persistente: false, bonusPericia: { nome: "", bonus: 0 }, bonusAtributo: { nome: "", bonus: 0 } }),
+      bonusCura: 0, persistente: false, bonusPericia: { nome: "", bonus: 0 }, bonusAtributo: { nome: "", bonus: 0 }, efeitos: efeitoVazio() }),
     armaduras: () => ({ nome: "", descricao: "", categoria: "", slot: "tronco", categoriaPeso: "normal", bonusPericias: 0,
-      reducaoDano: 0, caracteristicas: [], penalidades: [], condicoesPassivas: [], imunidades: [], peso: 0, largura: 1, altura: 1 })
+      reducaoDano: 0, caracteristicas: [], penalidades: [], condicoesPassivas: [], imunidades: [], efeitos: efeitoVazio(), peso: 0, largura: 1, altura: 1 })
   };
   const camposNovos = {
-    armas: [["nome", "Nome"], ["descricao", "Descrição", "texto"], ["categoria", "Categoria"], ["pericia", "Perícia"],
-      ["alcance", "Alcance em casas (0 a 100; 0 = só em si)", "alcance"], ["dano.dados", "Dados de dano", "dados"], ["dano.tipo", "Tipo de dano"],
+    armas: [["nome", "Nome"], ["descricao", "Descrição", "texto"], ["categoria", "Categoria", "categoriaArma"], ["pericia", "Perícia", "periciaArma"],
+      ["alcance", "Alcance em casas (0 a 100; 0 = só em si)", "alcance"], ["dano.dados", "Dados de dano", "dados"], ["dano.tipo", "Tipo de dano", "tipoDano"],
       ["dano.bonus", "Bônus de dano", "numero"],
-      ["quantidadeDadosCura", "Quantidade de dados de cura", "numero"], ["tipoDadosCura", "Tipo de dado de cura (ex.: d6)"], ["bonusCura", "Bônus de cura", "numero"],
-      ["duracaoRodadas", "Duração do efeito (rodadas; 0 = instantâneo)", "alcance"],
+      ["quantidadeDadosCura", "Quantidade de dados de cura", "numero"], ["tipoDadosCura", "Tipo de dado de cura", "tipoDados"], ["bonusCura", "Bônus de cura", "numero"],
+      ["duracaoRodadas", "Duração do efeito (rodadas; 0 = instantâneo)", "duracao"],
       ["condicao", "Condição aplicada ao alvo", "condicao"],
       ["resistencia.atributo", "Atributo do teste de resistência", "atributo"], ["resistencia.pericia", "Perícia do teste de resistência", "pericia"],
       ["resistencia.dificuldade", "Dificuldade da resistência (0 = sem teste)", "numero"], ["propriedades", "Propriedades", "marcas"],
-      ["porcentagemRouboVida", "Roubo de vida (%)", "numero"], ["peso", "Peso", "numero"],
+      ["efeitos.danoVida", "Dano à vida (área/efeitos)", "dadosUnico"], ["efeitos.danoSanidade", "Dano à sanidade", "dadosUnico"],
+      ["efeitos.cura", "Cura à vida", "dadosUnico"], ["efeitos.curaSanidade", "Cura à sanidade", "dadosUnico"],
+      ["efeitos.area", "Área de efeito (casas)", "area"], ["efeitos.condicao", "Condição aplicada", "condicao"],
+      ["efeitos.duracao", "Duração da condição (turnos)", "duracao"], ["efeitos.remove", "Condições removidas", "condicoes"],
+      ["efeitos.negar.atributo", "Atributo para negar", "atributo"], ["efeitos.negar.pericia", "Perícia para negar", "pericia"],
+      ["efeitos.negar.dificuldade", "Dificuldade de negação", "numero"], ["efeitos.resistir.atributo", "Atributo para resistir", "atributo"],
+      ["efeitos.resistir.pericia", "Perícia para resistir", "pericia"], ["efeitos.resistir.dificuldade", "Dificuldade de resistência", "numero"],
+      ["porcentagemRouboVida", "Roubo de vida (%)", "numero"], ["tempoAtivacao", "Tempo de ativação (turnos)", "duracao"], ["peso", "Peso", "numero"],
       ["largura", "Largura (células)", "dimensao"], ["altura", "Altura (células)", "dimensao"]],
     rituais: [["nome", "Nome"], ["descricao", "Descrição", "texto"], ["custo", "Custo", "numero"],
-      ["alcance", "Alcance em casas (0 a 100; 0 = só em si)", "alcance"],
+      ["alcance", "Alcance em casas (0 a 100; 0 = só em si)", "alcance"], ["tempoAtivacao", "Tempo de ativação (turnos)", "duracao"],
       ["condicao", "Condição aplicada ao alvo", "condicao"],
       ["resistencia.atributo", "Atributo do teste de resistência", "atributo"], ["resistencia.pericia", "Perícia do teste de resistência", "pericia"],
       ["resistencia.dificuldade", "Dificuldade da resistência (0 = sem teste)", "numeroOpcional"],
       ["isDano", "Causa dano", "booleano"], ["isCura", "Causa cura", "booleano"],
       ["quantidadeDadosDano", "Quantidade de dados de dano", "numero"], ["quantidadeDadosCura", "Quantidade de dados de cura", "numero"],
-      ["tipoDados", "Tipo de dado de dano (ex.: d8)"], ["tipoDadosCura", "Tipo de dado de cura (vazio usa o tipo de dano)"],
+      ["tipoDados", "Tipo de dado de dano", "tipoDados"], ["tipoDadosCura", "Tipo de dado de cura", "tipoDados"],
       ["bonusDano", "Bônus de dano", "numero"], ["bonusCura", "Bônus de cura", "numero"],
-      ["bonusArmadura", "Bônus de armadura", "numero"], ["bonusPericia.nome", "Perícia beneficiada"],
-      ["bonusPericia.bonus", "Bônus de perícia", "numero"], ["bonusAtributo.nome", "Atributo beneficiado"],
-      ["bonusAtributo.bonus", "Bônus de atributo", "numero"], ["efeito", "Efeito", "texto"], ["duracao", "Duração (texto)"], ["duracaoRodadas", "Duração do efeito (rodadas; 0 = instantâneo)", "alcance"],
+      ["bonusArmadura", "Bônus de armadura", "numero"],       ["bonusPericia.nome", "Perícia beneficiada", "pericia"],
+      ["bonusPericia.bonus", "Bônus de perícia", "numero"],       ["bonusAtributo.nome", "Atributo beneficiado", "atributo"],
+      ["bonusAtributo.bonus", "Bônus de atributo", "numero"], ["duracaoRodadas", "Duração do efeito (rodadas; 0 = instantâneo)", "duracao"],
+      ["efeitos.danoVida", "Dano à vida (área/efeitos)", "dadosUnico"], ["efeitos.danoSanidade", "Dano à sanidade", "dadosUnico"],
+      ["efeitos.cura", "Cura à vida", "dadosUnico"], ["efeitos.curaSanidade", "Cura à sanidade", "dadosUnico"],
+      ["efeitos.area", "Área de efeito (casas)", "area"], ["efeitos.condicao", "Condição aplicada", "condicao"],
+      ["efeitos.duracao", "Duração da condição (turnos)", "duracao"], ["efeitos.remove", "Condições removidas", "condicoes"],
+      ["efeitos.negar.atributo", "Atributo para negar", "atributo"], ["efeitos.negar.pericia", "Perícia para negar", "pericia"],
+      ["efeitos.negar.dificuldade", "Dificuldade de negação", "numero"], ["efeitos.resistir.atributo", "Atributo para resistir", "atributo"],
+      ["efeitos.resistir.pericia", "Perícia para resistir", "pericia"], ["efeitos.resistir.dificuldade", "Dificuldade de resistência", "numero"],
       ["persistente", "Persistente (manter exige gastar PD)", "booleano"]],
-    armaduras: [["nome", "Nome"], ["descricao", "Descrição", "texto"], ["categoria", "Categoria"],
+    armaduras: [["nome", "Nome"], ["descricao", "Descrição", "texto"], ["categoria", "Categoria", "categoriaArmadura"],
       ["reducaoDano", "Redução de dano / Defesa", "numero"], ["caracteristicas", "Características", "marcas"],
-      ["penalidades", "Penalidades (uma por linha)", "lista"],
+      ["penalidades", "Penalidades (perícias)", "lista"],
       ["condicoesPassivas", "Condições passivas no combate", "marcas"],
-      ["imunidades", "Imune a estas condições", "marcas"], ["peso", "Peso", "numero"],
+      ["imunidades", "Imune a estas condições", "marcas"],
+      ["efeitos.danoVida", "Dano à vida quando atingido", "dadosUnico"], ["efeitos.danoSanidade", "Dano à sanidade quando atingido", "dadosUnico"],
+      ["efeitos.cura", "Cura à vida quando atingido", "dadosUnico"], ["efeitos.curaSanidade", "Cura à sanidade quando atingido", "dadosUnico"],
+      ["efeitos.area", "Área do efeito (casas)", "area"], ["efeitos.condicao", "Condição aplicada ao atacante", "condicao"],
+      ["efeitos.duracao", "Duração da condição (turnos)", "duracao"], ["efeitos.remove", "Condições removidas", "condicoes"],
+      ["efeitos.negar.atributo", "Atributo para negar", "atributo"], ["efeitos.negar.pericia", "Perícia para negar", "pericia"],
+      ["efeitos.negar.dificuldade", "Dificuldade de negação", "numero"], ["efeitos.resistir.atributo", "Atributo para resistir", "atributo"],
+      ["efeitos.resistir.pericia", "Perícia para resistir", "pericia"], ["efeitos.resistir.dificuldade", "Dificuldade de resistência", "numero"],
+      ["peso", "Peso", "numero"],
       ["largura", "Largura (células)", "dimensao"], ["altura", "Altura (células)", "dimensao"]]
   };
   const novoFormato = equipamentosFicha.novoFormato;
@@ -756,6 +801,10 @@ function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa
   }
 
   function criarItem(tipo, item, indice) {
+    const padraoEfeito = equipamentosFicha.efeitoVazio();
+    item.efeitos = { ...padraoEfeito, ...item.efeitos,
+      negar: { ...padraoEfeito.negar, ...item.efeitos?.negar },
+      resistir: { ...padraoEfeito.resistir, ...item.efeitos?.resistir } };
     const bloco = document.createElement("article");
     bloco.className = "item-equipamento";
     if (!rituaisDosItens.has(item)) rituaisDosItens.set(item, simbolosPopups.sortearRituais(3));
@@ -1002,35 +1051,71 @@ function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa
     function criarCamposNovos(camposLista) {
       camposLista.forEach(([caminho, titulo, formato]) => {
         const partes = caminho.split(".");
-        const obter = () => partes.length === 1 ? item[partes[0]]
-          : partes[0] === "resistencia" && partes[1] === "teste" && typeof item.resistencia === "string"
-            ? item.resistencia : (item[partes[0]] || {})[partes[1]];
+        const obter = () => partes.reduce((valor, parte) => valor && typeof valor === "object" ? valor[parte] : undefined, item);
         const definir = (valor) => {
-          if (partes.length === 1) item[partes[0]] = valor;
-          else {
-            if (!item[partes[0]] || typeof item[partes[0]] !== "object") {
-              const anterior = item[partes[0]];
-              item[partes[0]] = partes[0] === "resistencia" && typeof anterior === "string" ? { teste: anterior } : {};
-            }
-            item[partes[0]][partes[1]] = valor;
+          let destino = item;
+          for (const parte of partes.slice(0, -1)) {
+            if (!destino[parte] || typeof destino[parte] !== "object" || Array.isArray(destino[parte])) destino[parte] = {};
+            destino = destino[parte];
           }
+          destino[partes[partes.length - 1]] = valor;
         };
         if (formato === "dados") {
           const proxy = { dano: obter() || "" };
           camposItem.append(criarCampoDadosDano(proxy, () => { definir(proxy.dano); atualizarResumo(); aoAlterar(); }));
           return;
         }
-        if (formato === "atributo" || formato === "pericia" || formato === "condicao") {
+        if (formato === "dadosUnico") {
           const rotulo = document.createElement("label");
           rotulo.textContent = titulo;
           const seletor = document.createElement("select");
-          const opcoes = formato === "atributo" ? atributosResistencia : formato === "condicao" ? condicoes.slice(1) : periciasResistencia;
-          seletor.append(new Option("Nenhum", ""), ...opcoes.map(([valor, nome]) => new Option(nome, valor)));
-          // Fichas antigas guardavam um único teste de resistência em texto.
-          const legado = partes[1] === "pericia" && !obter() ? String((item.resistencia || {}).teste || "") : "";
-          const normal = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-          seletor.value = obter() || (opcoes.find(([, nome]) => legado && normal(nome) === normal(legado)) || [""])[0];
+          seletor.append(new Option("Nenhum", ""));
+          [4, 6, 8, 10, 12, 20].forEach((lados) => {
+            for (let quantidade = 1; quantidade <= 10; quantidade += 1) {
+              const formula = `${quantidade}d${lados}`;
+              seletor.add(new Option(formula, formula));
+            }
+          });
+          if (obter() && ![...seletor.options].some((opcao) => opcao.value === obter())) seletor.add(new Option(obter(), obter()));
+          seletor.value = obter() || "";
           seletor.addEventListener("change", () => { definir(seletor.value); atualizarResumo(); aoAlterar(); });
+          rotulo.append(seletor);
+          camposItem.append(rotulo);
+          return;
+        }
+        if (["atributo", "pericia", "condicao", "categoriaArma", "categoriaArmadura", "periciaArma", "tipoDados", "tipoDano"].includes(formato)) {
+          const rotulo = document.createElement("label");
+          rotulo.textContent = titulo;
+          const seletor = document.createElement("select");
+          const opcoes = formato === "atributo" ? atributosResistencia
+            : formato === "condicao" ? condicoes.slice(1)
+              : formato === "tipoDados" ? [["", "Nenhum"], ...[4, 6, 8, 10, 12, 20].map((n) => [`d${n}`, `d${n}`])]
+                : formato === "tipoDano" ? [["", "Nenhum"], ...["Contundente", "Cortante", "Morte", "Perfurante"].map((n) => [n, n])]
+                  : formato === "categoriaArma" ? [["", "Nenhuma"], ["Arma corpo a corpo", "Arma corpo a corpo"], ["Arma de projétil", "Arma de projétil"],
+                    ["Canalizadora", "Canalizadora"], ["Leve", "Leve"], ["Amaldiçoada", "Amaldiçoada"]]
+                    : formato === "categoriaArmadura" ? [["", "Nenhuma"], ["Armadura leve", "Armadura leve"], ["Armadura normal", "Armadura normal"],
+                      ["Armadura pesada", "Armadura pesada"], ["Leve", "Leve"], ["leve", "leve"], ["media", "Média"], ["pesada", "Pesada"]]
+                      : periciasResistencia;
+          if (formato === "periciaArma") opcoes.push(["Luta + Bruxaria", "Luta + Bruxaria"]);
+          seletor.append(new Option("Nenhum", ""), ...opcoes.map(([valor, nome]) => new Option(nome, valor)));
+          seletor.value = opcoes.some(([valor]) => valor === obter()) ? obter() : "";
+          seletor.addEventListener("change", () => { definir(seletor.value); atualizarResumo(); aoAlterar(); });
+          rotulo.append(seletor);
+          camposItem.append(rotulo);
+          return;
+        }
+        if (formato === "condicoes") {
+          const rotulo = document.createElement("label");
+          rotulo.textContent = titulo;
+          const seletor = document.createElement("select");
+          seletor.multiple = true;
+          seletor.setAttribute("aria-label", titulo);
+          condicoes.slice(1).forEach(([valor, nome]) => {
+            const opcao = new Option(nome, valor);
+            opcao.selected = (obter() || []).includes(valor);
+            seletor.add(opcao);
+          });
+          seletor.addEventListener("change", () => { definir([...seletor.selectedOptions].map((opcao) => opcao.value)); atualizarResumo(); aoAlterar(); });
           rotulo.append(seletor);
           camposItem.append(rotulo);
           return;
@@ -1043,32 +1128,53 @@ function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa
           camposItem.append(grupo);
           return;
         }
+        if (formato === "lista") {
+          const rotulo = document.createElement("label");
+          rotulo.textContent = titulo;
+          const seletor = document.createElement("select");
+          seletor.multiple = true;
+          seletor.setAttribute("aria-label", titulo);
+          periciasResistencia.forEach(([valor, nome]) => {
+            const opcao = new Option(nome, valor);
+            opcao.selected = (obter() || []).includes(valor);
+            seletor.add(opcao);
+          });
+          seletor.addEventListener("change", () => { definir([...seletor.selectedOptions].map((opcao) => opcao.value)); atualizarResumo(); aoAlterar(); });
+          rotulo.append(seletor);
+          camposItem.append(rotulo);
+          return;
+        }
+        if (typeof obter() === "string" && !["nome", "descricao", "dano"].includes(caminho) && !formato) {
+          throw new Error(`O campo ${caminho} não possui parâmetros definidos.`);
+        }
         const label = document.createElement("label");
         label.textContent = titulo;
-        if (formato === "texto" || formato === "lista" || formato === "marcas") label.className = "campo-equipamento-amplo";
-        const entrada = document.createElement(formato === "texto" || formato === "lista" || formato === "marcas" ? "textarea" : "input");
+        if (formato === "texto") label.className = "campo-equipamento-amplo";
+        const entrada = document.createElement(formato === "texto" ? "textarea" : "input");
         if (formato === "booleano") {
           entrada.type = "checkbox";
           entrada.checked = Boolean(obter());
         } else {
-          if (formato === "numero" || formato === "numeroOpcional" || formato === "dimensao" || formato === "alcance") {
+          if (formato === "numero" || formato === "numeroOpcional" || formato === "dimensao" || formato === "alcance"
+            || formato === "area" || formato === "duracao") {
             entrada.type = "number";
-            entrada.min = formato === "dimensao" ? "1" : "0";
+            entrada.min = formato === "dimensao" || formato === "area" ? "1" : "0";
             if (formato === "alcance") entrada.max = "100";
+            if (formato === "area") entrada.max = "20";
+            if (formato === "duracao") entrada.max = caminho === "tempoAtivacao" ? "20" : "100";
             if (caminho.startsWith("quantidadeDados") || caminho === "porcentagemRouboVida" || caminho === "resistencia.dificuldade") entrada.max = "100";
             entrada.step = caminho === "peso" ? "any" : "1";
             entrada.required = formato !== "numeroOpcional" && formato !== "alcance";
           }
-          entrada.value = (formato === "lista" || formato === "marcas") && Array.isArray(obter()) ? obter().join("\n")
-            : formato === "alcance" ? equipamentosFicha.alcanceEmCasas(obter())
+          if (caminho === "nome") entrada.type = "text";
+          entrada.value = formato === "alcance" ? equipamentosFicha.alcanceEmCasas(obter())
             : (obter() === undefined || obter() === null ? (formato === "dimensao" || caminho === "peso" ? 1 : formato === "numero" ? 0 : "") : obter());
         }
         entrada.addEventListener("input", () => {
           let valor = entrada.value;
           if (formato === "booleano") valor = entrada.checked;
-          else if (formato === "lista" || formato === "marcas") valor = entrada.value.split("\n").map((linha) => linha.trim()).filter(Boolean);
           else if (formato === "alcance") valor = entrada.value === "" ? (caminho === "duracaoRodadas" ? 0 : "") : Math.min(100, Math.max(0, Math.trunc(Number(entrada.value))));
-          else if (formato === "numero" || formato === "numeroOpcional" || formato === "dimensao") valor = entrada.value === "" ? null : Number(entrada.value);
+          else if (["numero", "numeroOpcional", "dimensao", "area", "duracao"].includes(formato)) valor = entrada.value === "" ? null : Number(entrada.value);
           if (formato === "numeroOpcional" && valor === null) {
             if (partes.length === 1) delete item[partes[0]];
             else if (item[partes[0]] && typeof item[partes[0]] === "object") delete item[partes[0]][partes[1]];
@@ -1094,7 +1200,15 @@ function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa
     if (novoFormato(tipo, item)) {
       criarCamposNovos(camposNovos[tipo]);
     } else equipamentosFicha.campos[tipo].forEach((campo) => {
-      if (tipo === "rituais" && campo === "resistencia") return;
+      if (campo === "resistencia") return;
+      if (campo === "efeito") {
+        criarCamposNovos([["efeito", "Condição aplicada", "condicao"]]);
+        return;
+      }
+      if (campo === "rodadas") {
+        criarCamposNovos([["rodadas", "Duração do efeito (turnos)", "duracao"]]);
+        return;
+      }
       if (campo === "dano") {
         if (tipo === "rituais") {
           const proxy = { dano: curaLegadaNoDano ? "" : item.dano || "" };
@@ -1111,15 +1225,12 @@ function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa
       }
       const label = document.createElement("label");
       label.textContent = rotulos[campo];
-      if (["resistencia", "efeito", "rodadas"].includes(campo)) label.className = "campo-equipamento-amplo";
-      const entrada = document.createElement(["resistencia", "efeito", "rodadas"].includes(campo) ? "textarea" : "input");
+      const entrada = document.createElement("input");
       if (campo === "bonus") {
         entrada.type = "number";
         entrada.min = "0";
         entrada.step = "1";
         entrada.required = true;
-      } else if (entrada.tagName === "TEXTAREA") {
-        entrada.rows = 2;
       }
       entrada.value = item[campo] === undefined ? "" : item[campo];
       entrada.addEventListener("input", () => {
@@ -1146,7 +1257,10 @@ function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa
     }
 
     if (!novoFormato(tipo, item) && tipo !== "rituais") {
-      criarCamposNovos([["peso", "Peso", "numero"], ["largura", "Largura (células)", "dimensao"], ["altura", "Altura (células)", "dimensao"]]);
+      criarCamposNovos([
+        ["descricao", "Descrição", "texto"], ["peso", "Peso", "numero"], ["largura", "Largura (células)", "dimensao"], ["altura", "Altura (células)", "dimensao"],
+        ...camposNovos[tipo].filter(([caminho]) => caminho.startsWith("efeitos."))
+      ]);
     }
 
     if (tipo === "rituais" && !novoFormato(tipo, item)) {
@@ -1156,9 +1270,10 @@ function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa
         ["resistencia.atributo", "Atributo do teste de resistência", "atributo"], ["resistencia.pericia", "Perícia do teste de resistência", "pericia"],
         ["resistencia.dificuldade", "Dificuldade da resistência (0 = sem teste)", "numeroOpcional"],
         ["bonusDano", "Bônus de dano", "numeroOpcional"], ["bonusCura", "Bônus de cura", "numeroOpcional"],
-        ["bonusArmadura", "Bônus de armadura", "numeroOpcional"], ["bonusPericia.nome", "Perícia beneficiada"],
-        ["bonusPericia.bonus", "Bônus de perícia", "numeroOpcional"], ["bonusAtributo.nome", "Atributo beneficiado"],
-        ["bonusAtributo.bonus", "Bônus de atributo", "numeroOpcional"], ["duracao", "Duração"]
+        ["bonusArmadura", "Bônus de armadura", "numeroOpcional"], ["bonusPericia.nome", "Perícia beneficiada", "pericia"],
+        ["bonusPericia.bonus", "Bônus de perícia", "numeroOpcional"], ["bonusAtributo.nome", "Atributo beneficiado", "atributo"],
+        ["bonusAtributo.bonus", "Bônus de atributo", "numeroOpcional"], ["tempoAtivacao", "Tempo de ativação (turnos)", "duracao"],
+        ...camposNovos.rituais.filter(([caminho]) => caminho.startsWith("efeitos."))
       ]);
     }
 

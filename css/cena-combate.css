@@ -30,9 +30,11 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 .arena {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: "cabecalho" "campo" "comandos" "status";
-  align-items: start;
-  min-height: 630px;
+  grid-template-areas: "cabecalho" "campo" "acoes" "status";
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  align-items: stretch;
+  height: min(88vh, 960px);
+  min-height: 440px;
   border: 1px solid #96aeb9;
   border-radius: 8px 8px 0 0;
   background: linear-gradient(135deg, #414263, #111528);
@@ -67,8 +69,13 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 .iniciativa-pv i { display: block; height: 100%; background: #77d7a2; }
 .iniciativa-icone { grid-area: icone; display: grid; width: 38px; height: 38px; border: 2px solid var(--equipe, #9faab5); border-radius: 50%; background: #152337; overflow: hidden; place-items: center; font-size: 1rem; }
 .iniciativa-icone img { width: 100%; height: 100%; object-fit: cover; }
-.equipes { position: relative; grid-area: campo; min-width: 0; padding: 14px 20px; }
-.comandos { grid-area: comandos; align-self: stretch; margin: 0 14px 14px; padding: 12px 14px; border-color: #99b7c8; border-radius: 8px; background: linear-gradient(145deg, #163352ed, #0b182ded); box-shadow: inset 0 0 0 2px #ffffff12, 0 8px 22px #0008; }
+.equipes { position: relative; grid-area: campo; min-width: 0; min-height: 0; padding: 14px 20px; }
+.acoes-batalha { grid-area: acoes; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding: 0 14px 12px; }
+.acoes-batalha button { min-height: 42px; }
+.acoes-batalha .encerrar-turno { background: #dbc07d; color: #21180c; font-weight: bold; }
+.acoes-batalha .encerrar-turno:hover:not(:disabled) { background: #f3dfaa; }
+.acoes-batalha .perigo { border-color: #b94a56; background: #2b1015; color: #ffb4bb; }
+.comandos { display: none !important; }
 .comandos p { margin: 4px 0; font-size: .8rem; }
 .comandos label { margin: 10px 0 4px; }
 .comandos select, .comandos input { padding: 7px 9px; font-size: .9rem; }
@@ -121,11 +128,10 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 #historico .evento-cura { border-color: #6fd08c; }
 #status-cena:not(:empty) { padding: 12px; border-left: 3px solid #f5d477; background: #25253a; overflow-wrap: anywhere; }
 @media (max-width: 860px) {
-  .arena { grid-template-columns: minmax(0, 1fr); grid-template-areas: "cabecalho" "campo" "comandos" "status"; min-height: 0; }
+  .arena { grid-template-columns: minmax(0, 1fr); grid-template-areas: "cabecalho" "campo" "acoes" "status"; grid-template-rows: auto minmax(0, 1fr) auto auto; height: 84vh; min-height: 360px; }
   .arena-cabecalho { flex-direction: column; }
   .arena-vez { text-align: left; }
-  .equipes { padding: 12px; }
-  .comandos { margin: 0 12px 12px; }
+  .equipes { padding: 8px; }
   .cena-topo { flex-wrap: wrap; }
   .cena-topo h1 { order: -1; flex-basis: 100%; }
   .lista-fontes { max-height: 50vh; }
@@ -146,7 +152,7 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 #resultado-dados .total.sucesso { border-color: #6fd08c; }
 #resultado-dados .dado-critico { color: #ffd45e; font-weight: bold; }
 
-.combate-grade { --zoom: 1; --colunas: 10.5; position: relative; height: clamp(320px, 68vh, 680px); border-radius: 8px; background: #0b0d1ae6; overflow: hidden; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+.combate-grade { --zoom: 1; --colunas: 10.5; position: relative; height: 100%; min-height: 0; border-radius: 8px; background: #0b0d1ae6; overflow: hidden; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
 .combate-grade:active { cursor: grabbing; }
 .combate-mundo { position: absolute; top: 0; left: 0; width: calc(var(--zoom) * 100%); padding: 8px 8px 10px; transform-origin: 0 0; will-change: transform; }
 .combate-camera { position: absolute; right: 8px; bottom: 8px; z-index: 3; display: none; gap: 6px; }
@@ -174,11 +180,14 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 .tu-mini-numero { position: absolute; right: 18%; bottom: 8%; padding: 0 4px; border-radius: 6px; background: rgba(0, 0, 0, .8); font-size: .7rem; line-height: 1.2; color: #fff3d4; pointer-events: none; }
 .combate-caido { text-decoration: line-through; opacity: .6; }
 #combate-pendente { min-height: 3em; }
-.combate-reacao { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 12px; background: rgba(0, 0, 0, .65); }
-.combate-reacao-caixa { display: flex; flex-direction: column; gap: 8px; max-width: 420px; max-height: 90vh; overflow: auto; padding: 14px; border: 1px solid #fff4; border-radius: 10px; background: #1d203b; }
+.combate-reacao { position: absolute; z-index: 12; display: block; width: min(340px, 92%); padding: 0; pointer-events: none; transform: translateX(-50%); }
+.combate-reacao-caixa { display: flex; flex-direction: column; gap: 8px; max-width: 100%; max-height: 55vh; overflow: auto; padding: 10px; border: 1px solid #f4d781; border-radius: 10px; background: #141729f2; box-shadow: 0 8px 24px #000a; pointer-events: auto; }
+.combate-manutencao-janela { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 12px; background: rgba(0, 0, 0, .65); }
+.combate-manutencao-janela .combate-reacao-caixa { width: min(420px, 100%); max-height: 90vh; }
 .combate-reacao-caixa h3, .combate-reacao-caixa p, .combate-reacao-caixa ul { margin: 0; }
 .combate-reacao-caixa ul { padding-left: 18px; font-size: .85em; }
 .combate-reacao-caixa button { min-height: 44px; }
+.combate-reacao-caixa .aviso-ataque { color: #f9dfa2; font-size: .9rem; }
 .comandos label.marca { display: flex; align-items: center; gap: 8px; }
 .comandos label.marca input { width: auto; }
 
@@ -201,6 +210,7 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 #preparados li { padding: 6px 0; }
 
 .menu-personagem { width: min(420px, 100%); }
+.balao-menu-personagem { width: min(420px, 95%); max-height: min(70vh, 620px); overflow: auto; }
 .menu-personagem-cabecalho { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .menu-personagem-cabecalho button { min-width: 40px; min-height: 40px; }
 .menu-personagem-abas { display: flex; gap: 6px; border-bottom: 1px solid #ffffff2e; }
@@ -214,12 +224,15 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 .balao-ativacao { position: absolute; z-index: 5; width: min(260px, 90%); display: grid; gap: 6px; padding: 10px 12px; border: 1px solid #f4d781; border-radius: 8px; background: #141729; box-shadow: 0 8px 24px #000a; transform: translateX(-50%); }
 .balao-ativacao::before { content: ""; position: absolute; top: -7px; left: 50%; width: 12px; height: 12px; border-top: 1px solid #f4d781; border-left: 1px solid #f4d781; background: #141729; transform: translateX(-50%) rotate(45deg); }
 .balao-alvo { width: min(300px, 92%); }
+.balao-movimento { width: min(300px, 92%); }
 .balao-cabecalho { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .balao-cabecalho strong { overflow-wrap: anywhere; color: #f9dfa2; }
 .balao-fechar { min-width: 32px; min-height: 32px; padding: 0 8px; }
 .balao-acoes { display: grid; gap: 6px; max-height: 40vh; overflow-y: auto; }
 .balao-acoes button { min-height: 40px; text-align: left; font-size: .85rem; }
 .balao-alvo small { color: #b9bccc; }
+.balao-ativacao label.marca { display: flex; align-items: center; gap: 8px; font-size: .82rem; }
+.balao-ativacao label.marca input { width: auto; }
 .balao-ativacao ul { margin: 0; padding-left: 18px; font-size: .85rem; }
 .balao-ativacao .botoes { margin: 0; gap: 8px; }
 .balao-ativacao .botoes button { flex: 1; min-height: 40px; }
@@ -264,6 +277,14 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 .comandos .acoes-contextuais { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
 .comandos .zona-perigo { margin-top: 10px; }
 .comandos .zona-perigo .perigo { width: auto; }
+:fullscreen .cena-topo { display: none; }
+:fullscreen .pagina-cena { height: 100dvh; min-height: 0; overflow: hidden; }
+:fullscreen .cena-conteudo { width: 100%; height: 100dvh; margin: 0; padding: 0; }
+:fullscreen #status-cena { display: none; }
+:fullscreen #batalha { height: 100%; }
+:fullscreen .arena { height: 100%; min-height: 0; border: 0; border-radius: 0; box-shadow: none; }
+:fullscreen .equipes { padding: 0; }
+:fullscreen .combate-grade { height: 100%; min-height: 0; border-radius: 0; }
 @media (max-width: 860px) {
   .comandos { grid-template-columns: minmax(0, 1fr); }
   .comandos > * { grid-column: 1 !important; grid-row: auto !important; }

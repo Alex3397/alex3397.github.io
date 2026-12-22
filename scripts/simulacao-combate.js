@@ -8,6 +8,7 @@ const simulacaoCombate = (() => {
   const rotulos = { fisico: "Físico", mente: "Mente", emocao: "Emoção" };
   const numero = (valor) => (Number.isFinite(Number(valor)) ? Number(valor) : 0);
   const inteiro = (valor) => Math.max(0, Math.trunc(numero(valor)));
+  const unirDados = (...expressoes) => expressoes.map((valor) => String(valor || "").trim()).filter(Boolean).join(" + ");
   const aleatorioSeguro = () => crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32;
 
   function perfil(fonte) {
@@ -55,15 +56,21 @@ const simulacaoCombate = (() => {
     const acoes = [];
     for (const arma of dados.equipamentos?.armas || []) {
       const config = dependencias.equipamentos.dadosRolagem(arma, "Arma");
+      const efeito = arma.efeitos || {};
       const pericia = normalizar(arma.pericia);
       const prop = dependencias.propriedades.efeitoArma(arma.propriedades);
       acoes.push({ id: `arma:${acoes.length}`, tipo: "Arma", nome: arma.nome, pericia: nomesAtaque.includes(pericia) ? pericia : "luta",
-        atributo: "fisico", dano: config.dano, bonusDano: config.bonusDano + prop.dano, cura: config.cura, bonusCura: config.bonusCura, ataque: true,
+        atributo: "fisico", dano: unirDados(config.dano, efeito.danoVida), bonusDano: config.bonusDano + prop.dano,
+        cura: unirDados(config.cura, efeito.cura), bonusCura: config.bonusCura, ataque: true,
         bonusTestePericia: prop.teste, descricao: [arma.categoria, ...(Array.isArray(arma.propriedades) ? arma.propriedades : [])].filter(Boolean).join(" · "),
         efeitosPropriedades: [...prop.aplicadas, ...prop.notas],
         ...(Array.isArray(arma.propriedades) && arma.propriedades.includes("Recarga") ? { recarga: true } : {}),
         precisaMunicao: pericia === "pontaria" || /proj[eé]til/i.test(String(arma.categoria || "")),
-        alcanceTexto: arma.alcance ?? "", duracao: inteiro(arma.duracaoRodadas), resistencia: resistenciaDe(arma.resistencia),
+        alcanceTexto: arma.alcance ?? "", duracao: inteiro(efeito.duracao || arma.duracaoRodadas),
+        resistencia: resistenciaDe(efeito.resistir) || resistenciaDe(arma.resistencia), negacao: resistenciaDe(efeito.negar),
+        danoSanidade: unirDados(arma.danoSanidade, efeito.danoSanidade), curaSanidade: efeito.curaSanidade || "",
+        area: inteiro(efeito.area) || 1, condicao: efeito.condicao || condicaoDe(arma, arma.descricao),
+        remove: Array.isArray(efeito.remove) ? efeito.remove : [], tempoAtivacao: inteiro(arma.tempoAtivacao),
         ...(prop.alcanceExtra ? { alcanceExtra: prop.alcanceExtra } : {}), ...(prop.alcanceMin ? { alcanceMin: prop.alcanceMin } : {}),
         ...(prop.perfura ? { perfura: prop.perfura } : {}), ...(prop.naoLetal ? { naoLetal: true } : {}),
         rouboVida: Array.isArray(arma.propriedades) && arma.propriedades.includes("Vampírica") ? Math.max(0, Math.min(100, inteiro(arma.porcentagemRouboVida))) : 0 });
@@ -81,17 +88,24 @@ const simulacaoCombate = (() => {
       } catch { /* mantém os valores cadastrados */ }
       if (detalhes.isDano === undefined && detalhes.isCura === undefined) continue;
       const config = dependencias.equipamentos.dadosRolagem(detalhes, "Ritual");
-      const condicao = condicaoDe(detalhes, detalhes.descricao);
-      const danoSanidade = String(detalhes.danoSanidade || "").trim();
-      if (!config.temDano && !config.temCura && !condicao && !danoSanidade) continue;
+      const efeito = detalhes.efeitos || {};
+      const condicao = efeito.condicao || condicaoDe(detalhes, detalhes.descricao);
+      const danoSanidade = unirDados(detalhes.danoSanidade, efeito.danoSanidade);
+      const danoVida = unirDados(config.dano, efeito.danoVida);
+      const curaVida = unirDados(config.cura, efeito.cura);
+      if (!danoVida && !curaVida && !efeito.curaSanidade && !condicao && !danoSanidade) continue;
       const pericia = normalizar(detalhes.bonusPericia?.nome);
       acoes.push({ id: `poder:${acoes.length}`, tipo: "Habilidade", nome: poder.nome, pericia,
         atributo: nomeAtributo(detalhes.bonusAtributo?.nome), bonusTestePericia: inteiro(detalhes.bonusPericia?.bonus),
-        bonusTesteAtributo: inteiro(detalhes.bonusAtributo?.bonus), dano: config.dano, bonusDano: config.bonusDano,
-        cura: config.cura, bonusCura: config.bonusCura, ataque: config.temDano && nomesAtaque.includes(pericia), custo: detalhes.custo,
+        bonusTesteAtributo: inteiro(detalhes.bonusAtributo?.bonus), dano: danoVida, bonusDano: config.bonusDano,
+        cura: curaVida, bonusCura: config.bonusCura, ataque: Boolean(danoVida) && nomesAtaque.includes(pericia), custo: detalhes.custo,
         ...(danoSanidade ? { danoSanidade, bonusDanoSanidade: inteiro(detalhes.bonusDanoSanidade) } : {}),
+        ...(efeito.curaSanidade ? { curaSanidade: efeito.curaSanidade } : {}),
         descricao: detalhes.efeito || detalhes.descricao || "", alcanceTexto: alcanceEmCasas(detalhes.alcance),
-        duracao: inteiro(detalhes.duracaoRodadas), duracaoTexto: typeof detalhes.duracao === "string" ? detalhes.duracao : "", resistencia: resistenciaDe(detalhes.resistencia), condicao });
+        duracao: inteiro(efeito.duracao || detalhes.duracaoRodadas), duracaoTexto: typeof detalhes.duracao === "string" ? detalhes.duracao : "",
+        resistencia: resistenciaDe(efeito.resistir) || resistenciaDe(detalhes.resistencia), negacao: resistenciaDe(efeito.negar),
+        area: inteiro(efeito.area) || 1, remove: Array.isArray(efeito.remove) ? efeito.remove : [], condicao,
+        tempoAtivacao: inteiro(detalhes.tempoAtivacao) });
     }
     return acoes;
   }
@@ -162,18 +176,25 @@ const simulacaoCombate = (() => {
       if (d && (d.isDano !== undefined || d.isCura !== undefined)) {
         // Habilidade estruturada: dano, cura, alcance, duração e resistência vêm dos campos, sem ler o texto.
         const config = dependencias.equipamentos.dadosRolagem(d, "Ritual");
-        const condicao = condicaoDe(d, texto);
-        const danoSanidade = String(d.danoSanidade || "").trim();
-        const ofensiva = config.temDano || Boolean(danoSanidade);
-        if (!ofensiva && !config.temCura && !condicao) return;
+        const efeito = d.efeitos || {};
+        const condicao = efeito.condicao || condicaoDe(d, texto);
+        const danoSanidade = unirDados(d.danoSanidade, efeito.danoSanidade);
+        const danoVida = unirDados(config.dano, efeito.danoVida);
+        const curaVida = unirDados(config.cura, efeito.cura);
+        const ofensiva = Boolean(danoVida || danoSanidade);
+        if (!ofensiva && !curaVida && !efeito.curaSanidade && !condicao) return;
         const pericia = normalizar(d.bonusPericia?.nome) || periciaDaDescricao(texto, p);
         acoes.push({ id: `habilidade:${indice}`, tipo: "Habilidade", nome: habilidade.nome, pericia: ofensiva ? pericia : "",
           ...(danoSanidade ? { danoSanidade, bonusDanoSanidade: inteiro(d.bonusDanoSanidade) } : {}),
+          ...(efeito.curaSanidade ? { curaSanidade: efeito.curaSanidade } : {}),
           atributo: ofensiva ? (nomeAtributo(d.bonusAtributo?.nome) || (p.criatura ? "fisico" : "")) : "",
           bonusTestePericia: inteiro(d.bonusPericia?.bonus), bonusTesteAtributo: inteiro(d.bonusAtributo?.bonus),
-          dano: config.dano, bonusDano: config.bonusDano, cura: config.cura, bonusCura: config.bonusCura,
-          ataque: config.temDano && /ataque/i.test(texto), descricao: texto, alcanceTexto: alcanceEmCasas(d.alcance),
-          duracao: inteiro(d.duracaoRodadas), duracaoTexto: typeof d.duracao === "string" ? d.duracao : "", resistencia: resistenciaDe(d.resistencia), condicao });
+          dano: danoVida, bonusDano: config.bonusDano, cura: curaVida, bonusCura: config.bonusCura,
+          ataque: Boolean(danoVida) && nomesAtaque.includes(pericia), descricao: texto, alcanceTexto: alcanceEmCasas(d.alcance),
+          duracao: inteiro(efeito.duracao || d.duracaoRodadas), duracaoTexto: typeof d.duracao === "string" ? d.duracao : "",
+          resistencia: resistenciaDe(efeito.resistir) || resistenciaDe(d.resistencia), negacao: resistenciaDe(efeito.negar),
+          area: inteiro(efeito.area) || 1, remove: Array.isArray(efeito.remove) ? efeito.remove : [], condicao,
+          tempoAtivacao: inteiro(d.tempoAtivacao) });
         return;
       }
       const dano = /(\d+)d(\d+)(?:\s*\+\s*(\d+))?/i.exec(texto);

@@ -90,15 +90,29 @@ const equipamentoSolo = (() => {
     return { protecao, pecas, colete: coleteAtivo, reducaoDano: resumo.reducaoDano, bonusCaracteristicas, defesaBase, bonusAtivo, defesa: defesaBase + bonusAtivo };
   }
 
-  // Condições passivas e imunidades das peças de armadura equipadas (campos `condicoesPassivas` e `imunidades`).
+  // Condições passivas, imunidades e efeitos disparados quando uma peça equipada é atingida.
   function efeitosArmadura(dados) {
     const equipamentos = dados.equipamentos || {};
     let selecao;
-    try { selecao = dependencias.equipamentos.selecaoArmadurasLegada(equipamentos); } catch { return { passivas: [], imunidades: [] }; }
+    try { selecao = dependencias.equipamentos.selecaoArmadurasLegada(equipamentos); } catch { return { passivas: [], imunidades: [], efeitos: [] }; }
     const pecas = Object.values(selecao).filter((indice) => indice !== null && equipamentos.armaduras?.[indice]).map((indice) => equipamentos.armaduras[indice]);
     const juntar = (campo) => [...new Set(pecas.flatMap((peca) => (Array.isArray(peca[campo]) ? peca[campo] : [])))];
     const caracteristicas = caracteristicasEquipadas(dados);
-    return { passivas: [...new Set([...juntar("condicoesPassivas"), ...caracteristicas.passivas])], imunidades: [...new Set([...juntar("imunidades"), ...caracteristicas.imunidades])] };
+    const teste = (valor) => valor && valor.dificuldade > 0 && (valor.atributo || valor.pericia)
+      ? { atributo: valor.atributo || "", pericia: valor.pericia || "", dificuldade: inteiro(valor.dificuldade) } : null;
+    const efeitos = pecas.flatMap((peca) => {
+      const e = peca.efeitos || {};
+      if (![e.danoVida, e.danoSanidade, e.cura, e.curaSanidade, e.condicao, e.remove?.length].some(Boolean)) return [];
+      return [{
+        tipo: "Armadura", nome: peca.nome, pericia: "", atributo: "", dano: e.danoVida || "", bonusDano: 0,
+        danoSanidade: e.danoSanidade || "", bonusDanoSanidade: 0, cura: e.cura || "", bonusCura: 0,
+        curaSanidade: e.curaSanidade || "", ataque: false, area: inteiro(e.area) || 1, condicao: e.condicao || "",
+        duracao: 0, duracaoCondicao: inteiro(e.duracao), remove: Array.isArray(e.remove) ? e.remove : [],
+        negacao: teste(e.negar), resistencia: teste(e.resistir), alcanceTexto: "0"
+      }];
+    });
+    return { passivas: [...new Set([...juntar("condicoesPassivas"), ...caracteristicas.passivas])],
+      imunidades: [...new Set([...juntar("imunidades"), ...caracteristicas.imunidades])], efeitos };
   }
 
   function containers(dados, usados = {}) {

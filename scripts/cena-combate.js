@@ -5,7 +5,9 @@ const cenaCombate = (() => {
   const combate = typeof module !== "undefined" && module.exports ? require("./combate-solo.js") : combateSolo;
 
   function validar(cena) {
-    if (!cena || cena.versao !== 3 || typeof cena.cenario !== "string" || (cena.ia !== undefined && typeof cena.ia !== "boolean")) throw new Error("Os dados da batalha local são inválidos.");
+    if (!cena || cena.versao !== 3 || typeof cena.cenario !== "string"
+      || (cena.ia !== undefined && typeof cena.ia !== "boolean")
+      || (cena.observador !== undefined && typeof cena.observador !== "boolean")) throw new Error("Os dados da batalha local são inválidos.");
     combate.validar(cena.combate);
     return cena;
   }

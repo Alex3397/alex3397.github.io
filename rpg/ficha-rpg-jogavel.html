@@ -7,16 +7,17 @@
   <link rel="icon" type="image/svg+xml" href="../favicons/rpg/favicon.svg">
   <title>Ficha de Personagem Jogável | RPG</title>
   <link rel="stylesheet" href="../css/styles.css?v=23">
-  <link rel="stylesheet" href="../css/ficha-rpg.css?v=141">
+  <link rel="stylesheet" href="../css/ficha-rpg.css?v=142">
   <link rel="stylesheet" href="../css/assimilacoes.css?v=13">
   <link rel="stylesheet" href="../css/inventario-ficha.css?v=27">
+  <link rel="stylesheet" href="../css/rpg-viewport.css?v=1">
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=New+Rocker&display=swap" rel="stylesheet">
 </head>
-<body class="corpo ficha-pagina ficha-jogavel">
+<body class="corpo ficha-pagina ficha-jogavel rpg-pagina">
   <main class="moldura ficha-moldura">
     <div class="ficha-cv">
       <div class="sigilos-fundo-ficha" aria-hidden="true"></div>
@@ -274,7 +275,7 @@
 
   <!-- Dependências compartilhadas devem carregar antes do script da página e manter a mesma ordem na ficha editável. -->
   <script src="../scripts/moldura-simbolos.js?v=10"></script>
-  <script src="../scripts/tela-cheia.js?v=7"></script>
+  <script src="../scripts/tela-cheia.js?v=8"></script>
   <script src="../scripts/armazenamento-fichas.js?v=12"></script>
   <script src="../scripts/retrato-ficha.js?v=8"></script>
   <script src="../scripts/fundo-ficha.js?v=6"></script>
@@ -772,17 +773,21 @@
     function ajustarLargurasValoresRecursos() {
       atualizarBonusDefesaHabilidades();
       formFicha.querySelectorAll(".valores-recurso .valor-recurso").forEach((input) => {
-        medidorTexto.font = getComputedStyle(input).font;
-        const larguraTexto = medidorTexto.measureText(input.textContent || input.value || "00").width;
-        input.style.width = `${larguraTexto + 2}px`;
+        const estilo = getComputedStyle(input);
+        const texto = input.value || input.textContent || "0";
+        const espacamento = parseFloat(estilo.letterSpacing) || 0;
+        const preenchimento = (parseFloat(estilo.paddingLeft) || 0) + (parseFloat(estilo.paddingRight) || 0);
+        const bordas = (parseFloat(estilo.borderLeftWidth) || 0) + (parseFloat(estilo.borderRightWidth) || 0);
+        medidorTexto.font = estilo.font;
+        const larguraTexto = medidorTexto.measureText(texto).width
+          + Math.max(0, texto.length - 1) * espacamento + preenchimento + bordas + 4;
+        input.style.width = `${Math.ceil(larguraTexto)}px`;
       });
     }
 
-    formFicha.querySelectorAll(".valores-recurso .valor-recurso").forEach((input) => {
-      input.addEventListener("input", ajustarLargurasValoresRecursos);
-    });
+    formFicha.addEventListener("input", ajustarLargurasValoresRecursos);
+    formFicha.addEventListener("change", ajustarLargurasValoresRecursos);
     ajustarLargurasValoresRecursos();
-    formFicha.addEventListener("input", atualizarBonusDefesaHabilidades);
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(ajustarLargurasValoresRecursos);
     }

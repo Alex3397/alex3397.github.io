@@ -13,23 +13,6 @@
     "Leve",
     "Vampírica"
   ],
-  "propriedadesPossiveis": [
-    "Leve",
-    "Pesada",
-    "Duas mãos",
-    "Versátil",
-    "Alcance",
-    "Arremesso",
-    "Rápida",
-    "Precisa",
-    "Brutal",
-    "Não letal",
-    "Quebra-armadura",
-    "Área",
-    "Recarga",
-    "Mágica",
-    "Vampírica"
-  ],
   "porcentagemRouboVida": 25,
   "peso": 1
 

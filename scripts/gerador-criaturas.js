@@ -156,7 +156,7 @@ const geradorCriaturas = (() => {
     const extras = [...def.extras].sort(() => rng() - 0.5).slice(0, 1 + (nivel >= 8 ? 1 : 0) + (chefe ? 1 : 0));
     for (const [titulo, texto] of extras) habilidades.push({ nome: titulo, custo: "", descricao: texto });
     return {
-      nome, nivel, descricao: "", vida: bestiario.calcularVida(nivel, atributos.fisico, pericias.vigor), armadura: bestiario.calcularArmadura(armaduraBase, nivel),
+      nome, nivel, descricao: "", vida: bestiario.calcularVida(nivel, atributos.fisico, pericias.vigor, pericias.sobrevivencia ?? 2), armadura: bestiario.calcularArmadura(armaduraBase, nivel),
       atributos, pericias, habilidades
     };
   }

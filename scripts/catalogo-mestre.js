@@ -1,11 +1,5 @@
 const catalogoMestre = (() => {
   const fisico = { peso: 1, largura: 1, altura: 1 };
-  const ritual = {
-    nome: "", custo: 0, alcance: 1, duracaoRodadas: 0, condicao: "", resistencia: { atributo: "", pericia: "", dificuldade: 0 }, descricao: "",
-    isDano: false, isCura: false, quantidadeDadosDano: 0, quantidadeDadosCura: 0,
-    tipoDados: "d6", tipoDadosCura: "d6", bonusArmadura: 0, bonusDano: 0, bonusCura: 0, danoSanidade: "", bonusDanoSanidade: 0,
-    efeito: "", duracao: "", bonusPericia: { nome: "", bonus: 0 }, bonusAtributo: { nome: "", bonus: 0 }
-  };
   // Efeito de um item usado no combate solo: dano e cura (vida e sanidade, em dados), área em casas, condição aplicada (com duração),
   // condições removidas, teste para negar o efeito por completo e teste de resistência (metade do dano).
   const testeItem = { atributo: "", pericia: "", dificuldade: 0 };
@@ -13,10 +7,20 @@ const catalogoMestre = (() => {
     danoVida: "", danoSanidade: "", cura: "", curaSanidade: "", area: 1, condicao: "", duracao: 0, remove: [],
     negar: { ...testeItem }, resistir: { ...testeItem }
   };
+  const ritual = {
+    nome: "", custo: 0, alcance: 1, duracaoRodadas: 0, tempoAtivacao: 0, condicao: "", resistencia: { atributo: "", pericia: "", dificuldade: 0 }, descricao: "",
+    isDano: false, isCura: false, quantidadeDadosDano: 0, quantidadeDadosCura: 0,
+    tipoDados: "d6", tipoDadosCura: "d6", bonusArmadura: 0, bonusDano: 0, bonusCura: 0, danoSanidade: "", bonusDanoSanidade: 0,
+    bonusPericia: { nome: "", bonus: 0 }, bonusAtributo: { nome: "", bonus: 0 }, persistente: false, ativo: false,
+    efeitos: structuredClone(efeitoItem)
+  };
   const nomesAtributo = ["fisico", "mente", "emocao"];
   const nomesPericia = ["acrobacia", "animais", "aptidao", "atletismo", "bruxaria", "carisma", "crime", "disciplina", "enganacao",
     "furtividade", "inspecionar", "intimidar", "intuicao", "luta", "medicina", "oficio", "percepcao", "pontaria", "sobrevivencia", "vigor"];
+  const categoriasArmaValidas = ["", "Arma corpo a corpo", "Arma de projétil", "Canalizadora", "Leve", "Amaldiçoada"];
+  const categoriasArmaduraValidas = ["", "Armadura leve", "Armadura normal", "Armadura pesada", "Leve", "leve", "media", "pesada"];
   const dadosEfeito = /^[1-9]\d?d(4|6|8|10|12|20)$/;
+  const dadosArmaValidos = /^\s*(?:[1-9]\d?d(?:4|6|8|10|12|20)\s*)(?:\+\s*[1-9]\d?d(?:4|6|8|10|12|20)\s*)*$/i;
   const testeValido = (t) => t && typeof t === "object" && !Array.isArray(t) && (t.atributo === "" || nomesAtributo.includes(t.atributo))
     && (t.pericia === "" || nomesPericia.includes(t.pericia)) && Number.isSafeInteger(t.dificuldade) && t.dificuldade >= 0 && t.dificuldade <= 100;
   const modelos = {
@@ -24,19 +28,19 @@ const catalogoMestre = (() => {
     Armas: {
       nome: "", descricao: "", categoria: "", pericia: "", alcance: 1,
       dano: { dados: "", tipo: "", bonus: 0 }, quantidadeDadosCura: 0, tipoDadosCura: "", bonusCura: 0, duracaoRodadas: 0, condicao: "",
-      resistencia: { atributo: "", pericia: "", dificuldade: 0 }, propriedades: [], propriedadesPossiveis: [],
-      porcentagemRouboVida: 0, ...fisico
+      resistencia: { atributo: "", pericia: "", dificuldade: 0 }, efeitos: structuredClone(efeitoItem), propriedades: [],
+      porcentagemRouboVida: 0, tempoAtivacao: 0, ...fisico
     },
     Armaduras: {
       nome: "", descricao: "", categoria: "", slot: "tronco", categoriaPeso: "normal", bonusPericias: 0, equipada: false, reducaoDano: 0,
-      caracteristicas: [], penalidades: [], condicoesPassivas: [], imunidades: [], ...fisico
+      caracteristicas: [], penalidades: [], condicoesPassivas: [], imunidades: [], efeitos: structuredClone(efeitoItem), ...fisico
     },
     Rituais: ritual,
     Habilidades: ritual,
-    Mochilas: { nome: "", descricao: "", peso: 1, colunas: 4, linhas: 4 },
+    Mochilas: { nome: "", descricao: "", ...fisico, colunas: 4, linhas: 4 },
     Rigs: {
       nome: "", descricao: "", peso: 1, colunas: 2, linhas: 3, armaduraEmbutida: false, reducaoDano: 0,
-      categoriaPeso: "normal", bonusPericias: 0, penalidades: []
+      categoriaPeso: "normal", bonusPericias: 0, penalidades: [], largura: 1, altura: 1
     }
   };
   const grupos = [
@@ -48,6 +52,17 @@ const catalogoMestre = (() => {
     ["Rigs", "rigs", "Coletes táticos"],
     ["Itens", "itens", "Itens"]
   ];
+
+  function mesclarModelo(modelo, origem) {
+    if (Array.isArray(modelo)) return Array.isArray(origem) ? origem : structuredClone(modelo);
+    if (!modelo || typeof modelo !== "object") return origem === undefined ? modelo : origem;
+    const resultado = structuredClone(modelo);
+    if (!origem || typeof origem !== "object" || Array.isArray(origem)) return resultado;
+    for (const [chave, valor] of Object.entries(origem)) {
+      if (Object.hasOwn(modelo, chave)) resultado[chave] = mesclarModelo(modelo[chave], valor);
+    }
+    return resultado;
+  }
 
   function agrupar(recursos, tipo, busca) {
     const termo = busca.trim().toLocaleLowerCase("pt-BR");
@@ -86,22 +101,60 @@ const catalogoMestre = (() => {
     return linhas;
   }
 
-  // Todo item guarda o bloco `efeito`; os que não têm ganham os campos vazios para edição.
   const listasArmadura = ["condicoesPassivas", "imunidades"];
   const comPadroes = (tipo, item) => {
     if (!item) return item;
-    if (tipo === "Itens") {
-      const modelo = modelos.Itens.efeito;
-      const efeito = { ...modelo, ...item.efeito };
-      for (const teste of ["negar", "resistir"]) efeito[teste] = { ...modelo[teste], ...item.efeito?.[teste] };
-      return { ...item, efeito: Object.fromEntries(Object.keys(modelo).map((campo) => [campo, efeito[campo]])) };
+    const modelo = modelos[tipo];
+    if (!modelo) return item;
+    const origem = { ...item };
+    if (typeof origem.efeito === "string" && !origem.descricao) origem.descricao = origem.efeito;
+    delete origem.propriedadesPossiveis;
+    delete origem.efeitoTexto;
+    if (typeof origem.duracao === "string") {
+      const turnos = /^\s*(\d+)\s*(?:turnos?|rodadas?)?\s*$/i.exec(origem.duracao);
+      if (turnos && origem.duracaoRodadas === undefined) origem.duracaoRodadas = Number(turnos[1]);
+      delete origem.duracao;
     }
-    return tipo === "Armaduras" ? { ...Object.fromEntries(listasArmadura.map((campo) => [campo, []])), ...item } : item;
+    const resultado = mesclarModelo(modelo, origem);
+    if (typeof origem.imagem === "string") resultado.imagem = origem.imagem;
+    if (typeof resultado.resistencia === "string") {
+      const busca = resultado.resistencia.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+      const pericia = nomesPericia.find((nome) => nome === busca);
+      resultado.resistencia = { ...modelos[tipo].resistencia, ...(pericia ? { pericia } : {}) };
+    }
+    if (tipo === "Armas") {
+      const padronizar = (valor, opcoes) => opcoes.find((opcao) => opcao.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+        === String(valor).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()) || "";
+      resultado.categoria = padronizar(resultado.categoria, categoriasArmaValidas);
+      resultado.pericia = padronizar(resultado.pericia, [...nomesPericia, "Luta + Bruxaria"]);
+      if (resultado.dano && typeof resultado.dano === "object") {
+        resultado.dano.tipo = padronizar(resultado.dano.tipo, ["Contundente", "Cortante", "Morte", "Perfurante"]);
+      }
+    }
+    if (tipo === "Armaduras") {
+      const padronizar = (valor, opcoes) => opcoes.find((opcao) => opcao.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+        === String(valor).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()) || "";
+      resultado.categoria = padronizar(resultado.categoria, categoriasArmaduraValidas);
+    }
+    if (["Rituais", "Habilidades"].includes(tipo)) {
+      const dadosPermitidos = ["d4", "d6", "d8", "d10", "d12", "d20"];
+      for (const chave of ["tipoDados", "tipoDadosCura"]) {
+        if (!dadosPermitidos.includes(resultado[chave])) resultado[chave] = "";
+      }
+      const pericia = String(resultado.bonusPericia?.nome || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+      const atributo = String(resultado.bonusAtributo?.nome || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+      resultado.bonusPericia.nome = nomesPericia.includes(pericia) ? pericia : resultado.bonusPericia.nome;
+      resultado.bonusAtributo.nome = nomesAtributo.includes(atributo) ? atributo : "";
+    }
+    if (tipo === "Armas") delete resultado.propriedadesPossiveis;
+    if (tipo === "Armaduras") for (const campo of listasArmadura) resultado[campo] = Array.isArray(resultado[campo]) ? resultado[campo] : [];
+    return resultado;
   };
   const normalizar = (tipo, item) => {
     if (!item) return item;
-    if (tipo === "Armaduras") return Object.fromEntries(Object.entries(item).filter(([campo, valor]) => !(listasArmadura.includes(campo) && Array.isArray(valor) && !valor.length)));
-    return item;
+    const resultado = comPadroes(tipo, item);
+    if (tipo === "Armas") delete resultado.propriedadesPossiveis;
+    return resultado;
   };
 
   function validar(tipo, item, equipamentos) {
@@ -120,10 +173,12 @@ const catalogoMestre = (() => {
     if (tipo === "Itens" && item.efeito !== undefined) {
       const e = item.efeito;
       const dadosOk = (v) => typeof v === "string" && (!v || dadosEfeito.test(v));
+      const condicoesPermitidas = equipamentos.condicoes.map(([valor]) => valor);
       if (!e || typeof e !== "object" || Array.isArray(e) || !["danoVida", "danoSanidade", "cura", "curaSanidade"].every((campo) => e[campo] === undefined || dadosOk(e[campo]))
         || (e.area !== undefined && (!Number.isSafeInteger(e.area) || e.area < 1 || e.area > 20))
-        || !Number.isSafeInteger(e.duracao) || e.duracao < 0 || e.duracao > 100 || typeof e.condicao !== "string"
-        || !Array.isArray(e.remove) || !e.remove.every((c) => typeof c === "string" && c.trim())
+        || !Number.isSafeInteger(e.duracao) || e.duracao < 0 || e.duracao > 100
+        || !(e.condicao === "" || condicoesPermitidas.includes(e.condicao))
+        || !Array.isArray(e.remove) || !e.remove.every((c) => condicoesPermitidas.includes(c) && c)
         || (e.negar !== undefined && !testeValido(e.negar)) || (e.resistir !== undefined && !testeValido(e.resistir))) {
         throw new Error("O efeito do item deve ter dano e cura como dados (ex.: 1d6), área de 1 a 20, duração de 0 a 100, condições e testes válidos.");
       }
@@ -131,6 +186,15 @@ const catalogoMestre = (() => {
     if (tipo === "Itens" && (!["consumivel", "municao", "ritualistico", "ferramenta", "cura", "tatico"].includes(item.categoria)
       || typeof item.empilhavel !== "boolean")) {
       throw new Error("Informe uma categoria de item válida e se ele é empilhável.");
+    }
+    const periciaArma = String(item.pericia || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    if (tipo === "Armas" && (!categoriasArmaValidas.includes(item.categoria)
+      || !(item.pericia === "" || nomesPericia.includes(periciaArma) || item.pericia === "Luta + Bruxaria")
+      || !(item.dano?.tipo === undefined || ["Contundente", "Cortante", "Morte", "Perfurante", ""].includes(item.dano.tipo)))) {
+      throw new Error("Selecione uma categoria, perícia e tipo de dano disponíveis para a arma.");
+    }
+    if (tipo === "Armaduras" && !categoriasArmaduraValidas.includes(item.categoria)) {
+      throw new Error("Selecione uma categoria de armadura disponível.");
     }
     if (["Mochilas", "Rigs"].includes(tipo) && (!Number.isFinite(item.peso) || item.peso < 0
       || !Number.isSafeInteger(item.colunas) || item.colunas < 1 || item.colunas > 20
@@ -276,7 +340,7 @@ if (typeof document !== "undefined") {
     bonusPericias: "Bônus de perícias", reducaoDano: "Redução de dano", armaduraEmbutida: "Armadura embutida",
     duracaoRodadas: "Duração do efeito (rodadas; 0 = instantâneo)", condicao: "Condição aplicada ao alvo", empilhavel: "Empilhável", equipada: "Equipada", pericia: "Perícia", alcance: "Alcance",
     dano: "Dano", dados: "Dados", tipo: "Tipo", bonus: "Bônus",
-    propriedades: "Propriedades", propriedadesPossiveis: "Propriedades possíveis", caracteristicas: "Características", caracteristicasPossiveis: "Características possíveis",
+    propriedades: "Propriedades", caracteristicas: "Características", caracteristicasPossiveis: "Características possíveis",
     penalidades: "Penalidades", porcentagemRouboVida: "Roubo de vida (%)", custo: "Custo",
     resistencia: "Resistência", teste: "Teste", dificuldade: "Dificuldade", efeito: "Efeito",
     duracao: "Duração", rodadas: "Rodadas", isDano: "Causa dano", isCura: "Cura",
@@ -288,6 +352,17 @@ if (typeof document !== "undefined") {
   };
 
   const faixa = (de, ate, texto, valor = (n) => n) => Array.from({ length: ate - de + 1 }, (_, i) => [valor(de + i), texto(de + i)]);
+  const opcoesAtributo = [["", "Nenhum"], ["fisico", "Físico"], ["mente", "Mente"], ["emocao", "Emoção"]];
+  const opcoesPericia = ["acrobacia", "animais", "aptidao", "atletismo", "bruxaria", "carisma", "crime", "disciplina", "enganacao",
+    "furtividade", "inspecionar", "intimidar", "intuicao", "luta", "medicina", "oficio", "percepcao", "pontaria", "sobrevivencia", "vigor"]
+    .map((pericia) => [pericia, pericia.charAt(0).toUpperCase() + pericia.slice(1)]);
+  const opcoesCondicao = typeof propriedadesEquipamento !== "undefined"
+    ? propriedadesEquipamento.condicoes
+    : [["lento", "Lento"], ["imobilizado", "Imobilizado"], ["atordoado", "Atordoado"]];
+  const opcoesDados = [["", "Nenhum"], ...[4, 6, 8, 10, 12, 20].flatMap((lados) => faixa(1, 10, (n) => `${n}d${lados}`, (n) => `${n}d${lados}`))];
+  const opcoesPropriedadeArma = typeof propriedadesEquipamento !== "undefined" ? propriedadesEquipamento.arma : [];
+  const categoriasArma = [["", "Nenhuma"], ["Arma corpo a corpo", "Arma corpo a corpo"], ["Arma de projétil", "Arma de projétil"],
+    ["Canalizadora", "Canalizadora"], ["Leve", "Leve"], ["Amaldiçoada", "Amaldiçoada"]];
 
   function adicionarCampos(objeto, destino, grupo, campos, caminhoCampo = []) {
     const entradas = Object.entries(objeto);
@@ -295,10 +370,11 @@ if (typeof document !== "undefined") {
     for (const [chave, valor] of entradas) {
       const caminhoAtual = [...caminhoCampo, chave];
       const emResistencia = caminhoCampo[0] === "resistencia";
-      const emEfeitoItem = grupo === "Itens" && caminhoCampo[0] === "efeito";
-      const testeItemEfeito = emEfeitoItem && ["negar", "resistir"].includes(caminhoCampo[1]) ? caminhoCampo[1] : "";
+      const emBlocoEfeitos = (grupo === "Itens" && caminhoCampo[0] === "efeito")
+        || (["Armas", "Armaduras", "Rituais", "Habilidades"].includes(grupo) && caminhoCampo[0] === "efeitos");
+      const testeItemEfeito = emBlocoEfeitos && ["negar", "resistir"].includes(caminhoCampo[1]) ? caminhoCampo[1] : "";
       const emTeste = emResistencia || Boolean(testeItemEfeito);
-      const nome = (emEfeitoItem && !testeItemEfeito && {
+      const nome = (emBlocoEfeitos && !testeItemEfeito && {
         danoVida: "Dano à vida", danoSanidade: "Dano à sanidade", cura: "Cura à vida", curaSanidade: "Cura à sanidade", area: "Área de efeito (em casas; 1 = só o alvo)",
         condicao: "Condição aplicada aos alvos", duracao: "Quantidade de turnos da condição aplicada", remove: "Condições removidas pelo uso do item",
         negar: "Teste para negar o efeito e o dano", resistir: "Teste de resistência do efeito e do dano" }[chave])
@@ -318,64 +394,36 @@ if (typeof document !== "undefined") {
       const label = document.createElement("label");
       label.append(document.createTextNode(nome));
       const listaTexto = Array.isArray(valor) && valor.every((entrada) => typeof entrada === "string");
-      const opcoesDados = [["", "Nenhum"], ...[4, 6, 8, 10, 12, 20].flatMap((lados) => faixa(1, 10, (n) => `${n}d${lados}`, (n) => `${n}d${lados}`))];
-      const complexo = (Array.isArray(valor) && !listaTexto) || valor === null;
-      const amplo = complexo || listaTexto || ["descricao", "imagem", "efeito", "duracao"].includes(chave);
-      const opcoes = chave === "condicao" ? [["", "Nenhuma"],
-        ["lento", "Lento (metade do movimento)"],
-        ["imobilizado", "Imobilizado (sem movimento)"],
-        ["atordoado", "Atordoado (perde o turno)"],
-        ["cego", "Cego (alcance máximo 1)"],
-        ["silenciado", "Silenciado (sem habilidades e rituais)"],
-        ["desarmado", "Desarmado (sem armas)"],
-        ["amedrontado", "Amedrontado (dado de medo d20)"],
-        ["enfraquecido", "Enfraquecido (−2 no dano)"],
-        ["derrubado", "Derrubado (metade do movimento, alcance 1)"],
-        ["vulneravel", "Vulnerável (ignora a armadura)"],
-        ["sangrando", "Sangrando (−2 PV por turno)"],
-        ["em chamas", "Em chamas (−3 PV por turno)"],
-        ["envenenado", "Envenenado (−2 PV por turno)"],
-        ["abalado", "Abalado (−1 nos testes)"],
-        ["alquebrado", "Alquebrado (−2 nos testes, −1 no dano)"],
-        ["apavorado", "Apavorado (dado de medo e metade do movimento)"],
-        ["debilitado", "Debilitado (−2 nos testes e no dano)"],
-        ["fatigado", "Fatigado (metade do movimento, −1 nos testes)"],
-        ["exausto", "Exausto (metade do movimento, −2 nos testes e no dano)"],
-        ["paralisado", "Paralisado (perde o turno, sem armadura)"],
-        ["inconsciente", "Inconsciente (perde o turno, sem armadura)"],
-        ["indefeso", "Indefeso (sem armadura, −2 nos testes)"],
-        ["petrificado", "Petrificado (perde o turno, +3 de armadura)"],
-        ["confuso", "Confuso (−2 nos testes, alvo aleatório)"],
-        ["fascinado", "Fascinado (não age contra ninguém)"],
-        ["enjoado", "Enjoado (−1 nos testes e no dano)"],
-        ["doente", "Doente (−1 PV por turno, −1 nos testes)"],
-        ["ofuscado", "Ofuscado (−2 nos testes)"],
-        ["surdo", "Surdo (não ouve conversas)"],
-        ["emaranhado", "Emaranhado (metade do movimento, −2 nos testes)"],
-        ["agarrado", "Agarrado (sem movimento, −2 nos testes)"],
-        ["desprevenido", "Desprevenido (−2 de armadura)"],
-        ["regenerando", "Regenerando (+2 PV por turno)"],
-        ["regeneracao de determinacao", "Regeneração de Determinação (+2 PD por turno)"],
-        ["protegido", "Protegido (+2 de armadura)"],
-        ["inspirado", "Inspirado (+2 nos testes)"],
-        ["acelerado", "Acelerado (+2 de movimento)"],
-        ["fortalecido", "Fortalecido (+2 no dano)"]]
-        : emEfeitoItem && ["danoVida", "danoSanidade", "cura", "curaSanidade"].includes(chave) ? opcoesDados
-        : emEfeitoItem && chave === "area" ? faixa(1, 10, (n) => `${n} casa(s)`)
-        : emEfeitoItem && chave === "duracao" ? faixa(0, 20, (n) => (n ? `${n} turno(s)` : "Instantâneo (0)"))
+      if (Array.isArray(valor) && !listaTexto) throw new Error(`O campo ${caminhoAtual.join(".")} precisa de uma lista de opções.`);
+      const amplo = chave === "descricao" || chave === "imagem";
+      const opcoes = chave === "condicao" ? [["", "Nenhuma"], ...opcoesCondicao]
+        : emBlocoEfeitos && ["danoVida", "danoSanidade", "cura", "curaSanidade"].includes(chave) ? opcoesDados
+        : emBlocoEfeitos && chave === "area" ? faixa(1, 20, (n) => `${n} casa(s)`)
+        : emBlocoEfeitos && chave === "duracao" ? faixa(0, 100, (n) => (n ? `${n} turno(s)` : "Instantâneo (0)"))
         : testeItemEfeito && chave === "dificuldade" ? [[0, "Sem teste (0)"], ...faixa(4, 40, (n) => String(n))]
-        : emTeste && chave === "atributo" ? [["", "Nenhum"], ["fisico", "Físico"], ["mente", "Mente"], ["emocao", "Emoção"]]
-        : emTeste && chave === "pericia" ? [["", "Nenhuma"], ...["acrobacia", "animais", "aptidao", "atletismo", "bruxaria", "carisma", "crime", "disciplina", "enganacao",
-          "furtividade", "inspecionar", "intimidar", "intuicao", "luta", "medicina", "oficio", "percepcao", "pontaria", "sobrevivencia", "vigor"].map((p) => [p, p.charAt(0).toUpperCase() + p.slice(1)])]
-          : chave === "slot" ? [["cabeca", "Cabeça"], ["tronco", "Tronco"], ["pernas", "Pernas"]]
+        : emTeste && chave === "atributo" ? opcoesAtributo
+        : emTeste && chave === "pericia" ? [["", "Nenhuma"], ...opcoesPericia]
+        : chave === "slot" ? [["cabeca", "Cabeça"], ["tronco", "Tronco"], ["pernas", "Pernas"]]
         : chave === "categoriaPeso" ? [["leve", "Leve"], ["normal", "Normal"], ["pesada", "Pesada"]]
-          : chave === "categoria" && grupo === "Itens"
-            ? ["consumivel", "municao", "ritualistico", "ferramenta", "cura", "tatico"].map((opcao) => [opcao, opcao])
-            : null;
-      // Valores fora da lista (catálogos antigos) continuam disponíveis para não serem perdidos ao salvar.
-      if (opcoes && emEfeitoItem && valor !== "" && !opcoes.some(([opcao]) => String(opcao) === String(valor))) opcoes.push([valor, String(valor)]);
-      const campo = document.createElement(opcoes && opcoes.some(([opcao]) => String(opcao) === String(valor)) ? "select"
-        : amplo && chave !== "imagem" ? "textarea" : "input");
+        : chave === "categoria" && grupo === "Itens" ? ["consumivel", "municao", "ritualistico", "ferramenta", "cura", "tatico"].map((opcao) => [opcao, opcao])
+        : chave === "categoria" && grupo === "Armas" ? categoriasArma
+        : chave === "categoria" && grupo === "Armaduras" ? categoriasArmaduraValidas.map((opcao) => [opcao, opcao || "Nenhuma"])
+        : chave === "pericia" ? [["", "Nenhuma"], ...opcoesPericia, ["Luta + Bruxaria", "Luta + Bruxaria"]]
+        : chave === "nome" && caminhoCampo[0] === "bonusPericia" ? [["", "Nenhuma"], ...opcoesPericia, ["Luta, Pontaria, Intimidar", "Luta, Pontaria, Intimidar"]]
+        : chave === "nome" && caminhoCampo[0] === "bonusAtributo" ? opcoesAtributo
+        : ["tipoDados", "tipoDadosCura"].includes(chave) ? [["", "Nenhum"], ...[2, 4, 6, 8, 10, 12, 20].map((n) => [`d${n}`, `d${n}`])]
+        : chave === "danoSanidade" ? opcoesDados
+        : chave === "tipo" && caminhoCampo[0] === "dano" ? [["", "Nenhum"], ...["Contundente", "Cortante", "Morte", "Perfurante"].map((tipo) => [tipo, tipo])]
+        : chave === "dados" && caminhoCampo[0] === "dano" ? opcoesDados
+        : chave === "tempoAtivacao" ? faixa(0, 20, (n) => `${n} turno(s)`)
+        : chave === "alcance" || chave === "duracaoRodadas" ? faixa(0, 100, (n) => String(n))
+        : null;
+      if (opcoes && typeof valor === "string" && valor && !opcoes.some(([opcao]) => String(opcao) === valor)
+        && (dadosEfeito.test(valor) || (caminhoCampo[0] === "dano" && chave === "dados" && dadosArmaValidos.test(valor)))) {
+        opcoes.push([valor, valor]);
+      }
+      const campo = document.createElement(listaTexto ? "input" : opcoes ? "select" : amplo && chave !== "imagem" ? "textarea" : "input");
+      if (listaTexto) campo.type = "hidden";
       if (campo.tagName === "SELECT") {
         for (const [opcao, texto] of opcoes) {
           const elemento = document.createElement("option");
@@ -383,15 +431,18 @@ if (typeof document !== "undefined") {
           elemento.textContent = texto;
           campo.append(elemento);
         }
+        const valorSelecionado = String(valor ?? "");
+        if (opcoes.some(([opcao]) => String(opcao) === valorSelecionado)) campo.value = valorSelecionado;
       }
       if (amplo) label.className = "campo-amplo-catalogo";
       campo.name = caminhoAtual.join(".");
       if (campo.tagName === "INPUT") {
-        campo.type = typeof valor === "number" ? "number" : typeof valor === "boolean" ? "checkbox" : "text";
+        if (campo.type !== "hidden") campo.type = chave === "imagem" ? "text"
+          : typeof valor === "number" ? "number" : typeof valor === "boolean" ? "checkbox" : "text";
         if (campo.type === "number") {
           campo.step = "any";
           campo.required = true;
-          if (chave === "alcance" || chave === "duracaoRodadas") { campo.min = "0"; campo.max = "100"; campo.step = "1"; }
+          if (chave === "alcance" || chave === "duracaoRodadas" || chave === "tempoAtivacao") { campo.min = "0"; campo.max = "100"; campo.step = "1"; }
         }
       }
       if (chave === "imagem" && caminhoCampo.length === 0) {
@@ -399,23 +450,12 @@ if (typeof document !== "undefined") {
         campo.accept = "image/png,image/jpeg,image/webp,image/gif";
       } else if (typeof valor === "boolean") campo.checked = valor;
       else if (listaTexto) campo.value = valor.join("\n");
-      else campo.value = complexo ? JSON.stringify(valor, null, 2) : String(valor);
-      if (listaTexto) {
-        const ajuda = document.createElement("small");
-        ajuda.textContent = "Uma entrada por linha";
-        label.append(ajuda);
-      }
-      if (complexo) {
-        const ajuda = document.createElement("small");
-        ajuda.textContent = "Formato JSON";
-        label.append(ajuda);
-      }
+      else if (campo.tagName !== "SELECT") campo.value = String(valor);
       label.append(campo);
       campos.push({ caminho: caminhoAtual, campo, valor, listaTexto });
       destino.append(label);
-      // Propriedades e características: lista de seleção; o texto oculto continua sendo a fonte lida ao salvar.
-      const tabelas = typeof propriedadesEquipamento !== "undefined" && listaTexto && (caminhoCampo.length === 0 || (emEfeitoItem && chave === "remove"))
-        ? { propriedades: propriedadesEquipamento.arma, propriedadesPossiveis: propriedadesEquipamento.arma,
+      const tabelas = typeof propriedadesEquipamento !== "undefined" && listaTexto && (caminhoCampo.length === 0 || (emBlocoEfeitos && chave === "remove"))
+        ? { propriedades: propriedadesEquipamento.arma,
           caracteristicas: propriedadesEquipamento.armadura, caracteristicasPossiveis: propriedadesEquipamento.armadura,
           condicoesPassivas: propriedadesEquipamento.condicoes, imunidades: propriedadesEquipamento.condicoes, remove: propriedadesEquipamento.condicoes }[chave] : null;
       if (tabelas) {
@@ -424,6 +464,30 @@ if (typeof document !== "undefined") {
           aoAlterar: (marcados) => { campo.value = marcados.join("\n"); } });
         seletor.classList.add("campo-amplo-catalogo");
         destino.append(seletor);
+      } else if (listaTexto) {
+        const escolhas = chave === "penalidades" ? opcoesPericia
+          : chave === "itens" ? recursos.filter((recurso) => recurso.tipo === "Itens").map((recurso) => [recurso.item.nome, recurso.item.nome])
+            : chave === "remove" ? opcoesCondicao.slice(1) : [];
+        for (const valorAtual of valor) {
+          if (!escolhas.some(([opcao]) => opcao === valorAtual)) escolhas.push([valorAtual, valorAtual]);
+        }
+        const seletor = document.createElement("select");
+        seletor.multiple = true;
+        seletor.setAttribute("aria-label", nome);
+        if (!escolhas.length) {
+          const opcaoVazia = new Option("Nenhuma opção disponível", "");
+          opcaoVazia.disabled = true;
+          seletor.add(opcaoVazia);
+        }
+        for (const [opcao, rotulo] of escolhas) {
+          const itemOpcao = new Option(rotulo, opcao);
+          itemOpcao.selected = valor.includes(opcao);
+          seletor.add(itemOpcao);
+        }
+        seletor.addEventListener("change", () => { campo.value = [...seletor.selectedOptions].map((opcao) => opcao.value).join("\n"); });
+        label.append(seletor);
+      } else if (typeof valor === "string" && !["nome", "descricao", "imagem"].includes(chave) && !opcoes) {
+        throw new Error(`O campo ${caminhoAtual.join(".")} precisa de opções definidas.`);
       }
     }
   }
@@ -891,13 +955,25 @@ if (typeof document !== "undefined") {
       if (!atualizar) return;
     }
     const tipoCatalogo = catalogoMestre.grupos.find(([nome]) => nome === grupo)[1];
+    const validar = grupo === "Itens" ? inventarioFicha.itemCatalogoValido
+      : ["Habilidades", "Mochilas", "Rigs"].includes(grupo) ? validoGenerico : undefined;
+    const buscar = catalogoMestre.buscarCatalogo(fetch, campoToken.value.trim() || localStorage.getItem(chaveToken));
     const tarefa = (async () => {
-      const validar = grupo === "Itens" ? inventarioFicha.itemCatalogoValido
-        : ["Habilidades", "Mochilas", "Rigs"].includes(grupo) ? validoGenerico : undefined;
-      const buscar = catalogoMestre.buscarCatalogo(fetch, campoToken.value.trim() || localStorage.getItem(chaveToken));
       const itens = await equipamentosFicha.carregarCatalogo(tipoCatalogo, buscar, validar, { atualizar });
       const novos = itens.filter((item) => grupo !== "Rituais" || equipamentosFicha.origemCatalogo(item).startsWith("Rituais/"))
         .map((item) => ({ tipo: grupo, item, caminho: equipamentosFicha.origemCatalogo(item) }));
+      if (atualizar) {
+        const imagens = [...new Set(novos.map(({ item }) => item.imagem)
+          .filter((imagem) => imagem && !imagem.startsWith("data:")))];
+        for (let i = 0; i < imagens.length; i += 6) {
+          await Promise.all(imagens.slice(i, i + 6).map(async (imagem) => {
+            const url = new URL(imagem, location.href);
+            if (url.origin !== location.origin) throw new Error(`A imagem ${imagem} não pertence ao catálogo local.`);
+            const resposta = await fetch(url.href, { cache: "reload" });
+            if (!resposta.ok) throw new Error(`Não foi possível salvar a imagem ${imagem} para uso offline (HTTP ${resposta.status}).`);
+          }));
+        }
+      }
       recursos = [...recursos.filter((recurso) => recurso.tipo !== grupo), ...novos];
       gruposCarregados.add(grupo);
       falhasPorTipo.delete(grupo);
@@ -915,8 +991,23 @@ if (typeof document !== "undefined") {
     try {
       await tarefa;
     } catch (erro) {
-      falhasPorTipo.set(grupo, erro.message);
-      statusCatalogo.textContent = `Não foi possível carregar ${grupo}: ${erro.message}`;
+      if (atualizar) {
+        try {
+          const itens = await equipamentosFicha.carregarCatalogo(tipoCatalogo, buscar, validar);
+          const locais = itens.filter((item) => grupo !== "Rituais" || equipamentosFicha.origemCatalogo(item).startsWith("Rituais/"))
+            .map((item) => ({ tipo: grupo, item, caminho: equipamentosFicha.origemCatalogo(item) }));
+          recursos = [...recursos.filter((recurso) => recurso.tipo !== grupo), ...locais];
+          gruposCarregados.add(grupo);
+          falhasPorTipo.set(grupo, `Atualização indisponível (${erro.message}); exibindo a cópia local.`);
+          statusCatalogo.textContent = `${grupo} carregado da cópia local. Não foi possível atualizar: ${erro.message}`;
+        } catch (erroLocal) {
+          falhasPorTipo.set(grupo, `${erro.message} Cópia local indisponível: ${erroLocal.message}`);
+          statusCatalogo.textContent = `Não foi possível carregar ${grupo}: ${erro.message}`;
+        }
+      } else {
+        falhasPorTipo.set(grupo, erro.message);
+        statusCatalogo.textContent = `Não foi possível carregar ${grupo}: ${erro.message}`;
+      }
     } finally {
       carregamentos.delete(grupo);
       renderizarCatalogo();
@@ -924,10 +1015,13 @@ if (typeof document !== "undefined") {
   }
   async function carregarCatalogo() {
     atualizarCatalogo.disabled = true;
+    statusCatalogo.textContent = "Atualizando todas as categorias e salvando imagens para uso offline...";
     try {
-      const grupos = new Set([...gruposCarregados, ...falhasPorTipo.keys()]);
-      await Promise.all([...grupos].map((grupo) => carregarGrupo(grupo, true)));
-      if (!grupos.size) statusCatalogo.textContent = "Abra uma categoria para carregar seus itens.";
+      await Promise.all(catalogoMestre.grupos.map(([grupo]) => carregarGrupo(grupo, true)));
+      const falhas = [...falhasPorTipo.keys()];
+      statusCatalogo.textContent = falhas.length
+        ? `Catálogo parcialmente atualizado: ${recursos.length} recurso(s) disponível(is). Falha em: ${falhas.join(", ")}.`
+        : `Catálogo atualizado: ${recursos.length} recurso(s) e suas imagens salvos para uso offline.`;
     } finally {
       atualizarCatalogo.disabled = false;
     }
@@ -947,7 +1041,7 @@ if (typeof document !== "undefined") {
   atualizarCatalogo.addEventListener("click", carregarCatalogo);
   filtroCatalogo.addEventListener("change", filtrarCatalogo);
   buscaCatalogo.addEventListener("input", filtrarCatalogo);
-  statusCatalogo.textContent = "Abra uma categoria para carregar seus itens. Use Atualizar catálogo para buscar alterações.";
+  statusCatalogo.textContent = "Abra uma categoria para carregar seus itens ou atualize o catálogo inteiro para uso offline.";
   renderizarCatalogo();
 
   publicarChao.addEventListener("click", async () => {

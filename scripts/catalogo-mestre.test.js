@@ -31,6 +31,23 @@ test("modelos com nome aceitam os formatos e dimensões esperados", () => {
   }
 });
 
+test("remove metadados de sugestão de armas e conteúdo pessoal de mochilas", () => {
+  const arma = catalogo.normalizar("Armas", { ...catalogo.modelos.Armas, nome: "Espada", propriedadesPossiveis: ["Duas mãos"] });
+  const mochila = catalogo.comPadroes("Mochilas", { ...catalogo.modelos.Mochilas, nome: "Mochila", itens: [{ nome: "Atadura" }] });
+  assert.equal(Object.hasOwn(arma, "propriedadesPossiveis"), false);
+  assert.equal(Object.hasOwn(mochila, "itens"), false);
+});
+
+test("normaliza campos legados aninhados sem expor textos arbitrários", () => {
+  const habilidade = catalogo.normalizar("Habilidades", {
+    ...catalogo.modelos.Habilidades, nome: "Primeiros Socorros", tipoDados: "d0",
+    resistencia: { teste: "Não existe", dificuldade: 0 }, bonusAtributo: { nome: "Mente", bonus: 1 }
+  });
+  assert.equal(habilidade.tipoDados, "");
+  assert.equal(Object.hasOwn(habilidade.resistencia, "teste"), false);
+  assert.equal(habilidade.bonusAtributo.nome, "mente");
+});
+
 test("rejeita dimensões, armas e rigs inválidos", () => {
   assert.throws(() => catalogo.validar("Itens", { ...catalogo.modelos.Itens, nome: "Atadura", largura: 0 }, equipamentos), /dimensões/);
   assert.throws(() => catalogo.validar("Armas", { ...catalogo.modelos.Armas, nome: "Espada", dano: { dados: "abc" } }, equipamentos), /dados/);

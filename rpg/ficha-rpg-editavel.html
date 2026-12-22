@@ -7,17 +7,18 @@
   <link rel="icon" type="image/svg+xml" href="../favicons/rpg/favicon.svg">
   <title>Ficha de Personagem Editável | RPG</title>
   <link rel="stylesheet" href="../css/styles.css?v=23">
-  <link rel="stylesheet" href="../css/ficha-rpg.css?v=141">
+  <link rel="stylesheet" href="../css/ficha-rpg.css?v=142">
   <link rel="stylesheet" href="../css/assistente-ficha.css?v=9">
   <link rel="stylesheet" href="../css/inventario-ficha.css?v=27">
   <link rel="stylesheet" href="../css/gaveta-ia.css?v=1">
+  <link rel="stylesheet" href="../css/rpg-viewport.css?v=1">
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=New+Rocker&display=swap" rel="stylesheet">
 </head>
-<body class="corpo ficha-pagina">
+<body class="corpo ficha-pagina rpg-pagina">
   <main class="moldura ficha-moldura">
     <div class="ficha-cv">
       <div class="sigilos-fundo-ficha" aria-hidden="true"></div>
@@ -224,7 +225,7 @@
 
   <!-- Dependências compartilhadas devem carregar antes do script da página e manter a mesma ordem na ficha jogável. -->
   <script src="../scripts/moldura-simbolos.js?v=10"></script>
-  <script src="../scripts/tela-cheia.js?v=7"></script>
+  <script src="../scripts/tela-cheia.js?v=8"></script>
   <script src="../scripts/armazenamento-fichas.js?v=12"></script>
   <script src="../scripts/retrato-ficha.js?v=8"></script>
   <script src="../scripts/fundo-ficha.js?v=6"></script>
@@ -250,8 +251,8 @@
   <script src="../scripts/interface-sincronizacao.js?v=11"></script>
   <script src="../scripts/rolagem-pura.js?v=2"></script>
   <script src="../scripts/simulacao-combate.js?v=21"></script>
-  <script src="../scripts/equipamento-solo.js?v=9"></script>
-  <script src="../scripts/combate-solo.js?v=24"></script>
+  <script src="../scripts/equipamento-solo.js?v=10"></script>
+  <script src="../scripts/combate-solo.js?v=26"></script>
   <script src="../scripts/gaveta-ia.js?v=2"></script>
   <script>
     window.addEventListener("pageshow", () => simbolosPopups.sortearFundo(document.querySelector(".ficha-cv")));
@@ -481,6 +482,28 @@
 
     const formFicha = document.querySelector(".cartao-ficha");
     const indicadoresEstado = criarIndicadoresEstado(formFicha);
+    function ajustarLargurasValoresRecursos() {
+      formFicha.querySelectorAll(".valores-recurso .valor-recurso").forEach((input) => {
+        const estilo = getComputedStyle(input);
+        const texto = input.value || input.textContent || "0";
+        const espacamento = parseFloat(estilo.letterSpacing) || 0;
+        const preenchimento = (parseFloat(estilo.paddingLeft) || 0) + (parseFloat(estilo.paddingRight) || 0);
+        const bordas = (parseFloat(estilo.borderLeftWidth) || 0) + (parseFloat(estilo.borderRightWidth) || 0);
+        medidorTexto.font = estilo.font;
+        const largura = medidorTexto.measureText(texto).width
+          + Math.max(0, texto.length - 1) * espacamento + preenchimento + bordas + 4;
+        input.style.width = `${Math.ceil(largura)}px`;
+      });
+    }
+    const agendarAjusteLargurasRecursos = () => {
+      ajustarLargurasValoresRecursos();
+      requestAnimationFrame(ajustarLargurasValoresRecursos);
+    };
+    formFicha.addEventListener("input", agendarAjusteLargurasRecursos);
+    formFicha.addEventListener("change", agendarAjusteLargurasRecursos);
+    window.addEventListener("resize", ajustarLargurasValoresRecursos);
+    ajustarLargurasValoresRecursos();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(ajustarLargurasValoresRecursos);
     const botaoCriarPersonagem = document.querySelector(".botao-criar-personagem");
     const botoesAcaoFicha = document.querySelector(".grupo-acoes-ficha");
     let assistenteFicha = null;
@@ -688,6 +711,7 @@
       indicadoresEstado.atualizar();
       ajustarNomePersonagem();
       ajustarLargurasMetadados();
+      ajustarLargurasValoresRecursos();
     }
 
     function mostrarStatusFicha(mensagem, tipo) {

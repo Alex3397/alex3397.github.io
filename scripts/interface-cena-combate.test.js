@@ -36,13 +36,26 @@ async function abrir(criaturas = [{ id: "vigia", nome: "Vigia", vida: 8, nivel: 
 
 // O Vigia pode atacar antes ou depois do personagem controlado, que então escolhe como reagir ao golpe.
 async function dispensarReacao(document, salva) {
-  if (!salva().combate.reacaoPendente) return;
-  const janela = document.getElementById("combate-reacao");
-  assert.ok(janela);
-  [...janela.querySelectorAll("button")].find((b) => b.textContent === "Não reagir").click();
-  await new Promise((resolver) => setTimeout(resolver, 20));
+  for (let i = 0; i < 10; i += 1) {
+    const c = salva()?.combate;
+    if (!c?.avisoAtaquePendente && !c?.reacaoMovimentoPendente && !c?.reacaoPendente) break;
+    const janela = document.getElementById("combate-reacao");
+    if (c.avisoAtaquePendente) document.querySelector("#combate-aviso-ataque button").click();
+    else {
+      assert.ok(janela);
+      [...janela.querySelectorAll("button")].find((b) => b.textContent === "Não reagir").click();
+    }
+    await new Promise((resolver) => setTimeout(resolver, 20));
+  }
   assert.equal(document.getElementById("combate-reacao"), null);
 }
+
+test("a câmera pode afastar até mostrar o campo de batalha inteiro", async () => {
+  const { window, document } = await abrir();
+  for (let i = 0; i < 10; i += 1) document.getElementById("camera-menos").click();
+  assert.equal(document.getElementById("combate-grade").style.getPropertyValue("--zoom"), "0.25");
+  window.close();
+});
 
 test("prepara e inicia uma batalha na grade hexagonal com turnos automáticos", async () => {
   const { window, document, salva } = await abrir();
@@ -73,12 +86,14 @@ test("prepara e inicia uma batalha na grade hexagonal com turnos automáticos", 
     assert.equal(document.getElementById(painel).hidden, true);
   }
   assert.equal(document.querySelector("aside.comandos").closest("#batalha") !== null, true);
+  assert.equal(document.querySelector("aside.comandos").hidden, true);
   assert.ok(salva().combate.combatentes.find((c) => c.lado === "jogador").vida <= 300);
 
   const livre = [...document.querySelectorAll("#combate-grade .combate-alcance")][0];
   livre.click();
-  assert.equal(document.getElementById("combate-confirmar-mover").disabled, false);
-  document.getElementById("combate-confirmar-mover").click();
+  const confirmarMovimento = document.querySelector("#combate-balao-movimento button.principal");
+  assert.ok(confirmarMovimento);
+  confirmarMovimento.click();
   await new Promise((resolver) => setTimeout(resolver, 20));
   assert.ok(salva().combate.movido > 0);
   assert.ok(document.querySelectorAll("#feed-combate .feed-evento").length > 0, "eventos novos animam sobre o mapa");
@@ -131,6 +146,8 @@ test("com a IA desligada o mestre controla cada turno; itens e PD ficam só na b
   assert.ok(ataduras);
   const eu = salva().combate.combatentes.find((c) => c.lado === "jogador");
   document.querySelector(`#combate-grade .combate-jogador`).click();
+  assert.equal(document.getElementById("combate-menu-eu").parentElement.classList.contains("equipes"), true);
+  assert.equal(document.getElementById("combate-menu-eu").getAttribute("aria-modal"), null);
   const botaoItem = [...document.querySelectorAll("#combate-menu-eu .menu-personagem-painel button")].find((b) => /Ataduras/.test(b.textContent));
   botaoItem.click();
   assert.equal(document.getElementById("combate-menu-eu"), null);
@@ -143,6 +160,71 @@ test("com a IA desligada o mestre controla cada turno; itens e PD ficam só na b
   assert.equal(depois.determinacao, 4);
   assert.equal(ficha.inventario.mochila.itens[0].quantidade, 1);
   assert.equal(ficha.recursos["determinacao-atual"], "4");
+  window.close();
+});
+
+test("item de área pode ser apontado para um hexágono vazio e pede confirmação", async () => {
+  const { window, document, salva, ficha } = await abrir();
+  const esperar = () => new Promise((resolver) => setTimeout(resolver, 20));
+  ficha.inventario.mochila.itens[0].item = {
+    nome: "Granada", descricao: "", empilhavel: true,
+    efeito: { danoVida: "1d6", area: 3 }
+  };
+  const escolher = (id, valor) => { document.getElementById(id).value = valor; };
+  escolher("origem", "local:luna"); escolher("lado", "aliado"); document.getElementById("adicionar").click();
+  escolher("origem", "criatura:vigia"); escolher("lado", "inimigo"); document.getElementById("adicionar").click();
+  document.getElementById("iniciar").click();
+  await esperar();
+  await dispensarReacao(document, salva);
+  document.getElementById("combate-ia").click();
+  await esperar();
+  while (!/Turno de Luna/.test(document.getElementById("turno").textContent)) {
+    document.getElementById("combate-turno").click();
+    await esperar();
+  }
+
+  const eu = salva().combate.combatentes.find((x) => x.id === "jogador");
+  const centro = { x: eu.x + 1, y: eu.y };
+  document.querySelector(`#combate-grade .combate-hex[data-x="${centro.x}"][data-y="${centro.y}"]`).click();
+  let balao = document.getElementById("combate-balao-movimento");
+  assert.ok([...balao.querySelectorAll("button")].some((botao) => /Granada/.test(botao.textContent)),
+    "o balão do chão deve listar itens com área sem precisar da janela de comandos");
+  [...balao.querySelectorAll("button")].find((botao) => /Granada/.test(botao.textContent)).click();
+  balao = document.getElementById("combate-balao-movimento");
+  assert.ok(balao);
+  assert.match(balao.textContent, /área de 3 casas/);
+  const confirmar = [...balao.querySelectorAll("button")].find((botao) => botao.textContent === "Confirmar uso");
+  assert.ok(confirmar);
+  assert.equal(confirmar.disabled, false);
+  confirmar.click();
+  await esperar();
+  assert.equal(salva().combate.combatentes.find((x) => x.id === "jogador").usados["mochila:Granada"], 1);
+  window.close();
+});
+
+test("modo observador automatiza todos os turnos e avança com intervalo maior", async () => {
+  const { window, document, salva } = await abrir();
+  const esperar = (ms = 20) => new Promise((resolver) => setTimeout(resolver, ms));
+  const escolher = (id, valor) => { document.getElementById(id).value = valor; };
+  escolher("origem", "local:luna");
+  escolher("lado", "aliado");
+  document.getElementById("adicionar").click();
+  escolher("origem", "criatura:vigia");
+  escolher("lado", "inimigo");
+  document.getElementById("adicionar").click();
+  document.getElementById("iniciar").click();
+  await esperar();
+  await dispensarReacao(document, salva);
+
+  const turnoInicial = salva().combate.turno;
+  document.getElementById("combate-observador").click();
+  await esperar();
+  assert.equal(salva().observador, true);
+  assert.equal(document.getElementById("combate-turno").disabled, true);
+  await esperar(300);
+  assert.equal(salva().combate.turno, turnoInicial);
+  await esperar(3000);
+  assert.notEqual(salva().combate.turno, turnoInicial);
   window.close();
 });
 
@@ -261,7 +343,11 @@ test("tocar num inimigo abre o balão de ações e a rolagem mostra os totais de
   for (let rodada = 0; rodada < 5 && !disponivel; rodada += 1) {
     const alvo = salva().combate.combatentes.find((c) => c.lado !== "jogador");
     const perto = [...document.querySelectorAll("#combate-grade .combate-alcance")].sort((a, b) => distancia(a, alvo) - distancia(b, alvo))[0];
-    if (perto) { perto.click(); document.getElementById("combate-confirmar-mover").click(); await esperar(); }
+    if (perto) {
+      perto.click();
+      document.querySelector("#combate-balao-movimento button.principal").click();
+      await esperar();
+    }
     document.querySelector("#combate-grade .combate-inimigo").click();
     disponivel = [...document.querySelectorAll("#combate-balao-alvo .balao-acoes button")].find((b) => !b.disabled);
     if (disponivel) break;
@@ -276,5 +362,40 @@ test("tocar num inimigo abre o balão de ações e a rolagem mostra os totais de
   assert.ok(document.querySelector("#resultado-dados .resultado-dano summary"));
   assert.equal(document.getElementById("combate-balao-alvo"), null);
   assert.equal(document.getElementById("status-cena").textContent.includes("salva"), false);
+  window.close();
+});
+
+test("o aviso de ataque oferece as reações antes da rolagem, sem abrir modal", async () => {
+  const { window, document, salva } = await abrir();
+  const esperar = () => new Promise((resolver) => setTimeout(resolver, 20));
+  const adicionar = (id, lado) => {
+    document.getElementById("origem").value = id;
+    document.getElementById("lado").value = lado;
+    document.getElementById("adicionar").click();
+  };
+  adicionar("local:luna", "aliado");
+  adicionar("criatura:vigia", "inimigo");
+  document.getElementById("iniciar").click();
+  await esperar();
+  for (let i = 0; i < 10 && !salva().combate.avisoAtaquePendente; i += 1) {
+    const c = salva().combate;
+    if (c.reacaoMovimentoPendente) {
+      [...document.querySelectorAll("#combate-reacao button")].find((b) => b.textContent === "Não reagir").click();
+    } else if (c.reacaoPendente) {
+      [...document.querySelectorAll("#combate-reacao button")].find((b) => b.textContent === "Não reagir").click();
+    } else if (!document.getElementById("combate-turno").disabled) document.getElementById("combate-turno").click();
+    await esperar();
+  }
+  const aviso = document.getElementById("combate-aviso-ataque");
+  assert.ok(aviso);
+  assert.match(aviso.textContent, /vai atacar/);
+  assert.equal(aviso.parentElement.classList.contains("equipes"), true);
+  assert.equal(aviso.getAttribute("aria-modal"), null);
+  const botoes = [...aviso.querySelectorAll("button")].map((b) => b.textContent);
+  assert.ok(botoes.includes("Defender"));
+  assert.ok(botoes.includes("Esquivar"));
+  assert.ok(botoes.includes("Não reagir"));
+  assert.ok(botoes.every((texto) => ["Defender", "Esquivar", "Contra-atacar", "Não reagir"].includes(texto)));
+  window.close();
   window.close();
 });

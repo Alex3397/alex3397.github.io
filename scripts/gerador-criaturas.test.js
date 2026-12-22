@@ -9,6 +9,7 @@ test("gera criaturas válidas de todos os tipos e níveis, repetindo pela sement
       const c = gerador.gerarCriatura({ semente: 7 + nivel, nivel, tipo });
       assert.ok(bestiario.criaturaValida(c), `${tipo} nível ${nivel}`);
       assert.equal(c.tipo, tipo);
+      assert.equal(c.vida, bestiario.calcularVida(c.nivel, c.atributos.fisico, c.pericias.vigor, c.pericias.sobrevivencia ?? 2));
       assert.deepEqual(gerador.gerarCriatura({ semente: 7 + nivel, nivel, tipo }), c);
       assert.match(gerador.imagemSvg(c), /^<svg[\s\S]*<\/svg>$/);
     }

@@ -49,7 +49,7 @@ Armas e armaduras podem ser guardadas pelo botão no cartão e equipadas pelo it
 
 ## Exemplo de arma
 
-Armas usam uma estrutura própria. O dano agrupa a rolagem, o tipo de dano e o bônus; `pericia` indica a perícia usada para manejar a arma. Uma arma com a propriedade `Vampírica` cura o personagem que a empunha com a porcentagem do dano causado definida em `porcentagemRouboVida`. No exemplo, `propriedades` contém as propriedades da arma; `propriedadesPossiveis` é apenas um catálogo de sugestões comuns para ajudar a criar outras armas, não um campo que precisa ser copiado para cada arma.
+Armas usam uma estrutura própria. O dano agrupa a rolagem, o tipo de dano e o bônus; `pericia` indica a perícia usada para manejar a arma. Uma arma com a propriedade `Vampírica` cura o personagem que a empunha com a porcentagem do dano causado definida em `porcentagemRouboVida`. O campo `propriedades` contém as propriedades efetivamente aplicadas à arma.
 
 ```json
 {
@@ -65,23 +65,6 @@ Armas usam uma estrutura própria. O dano agrupa a rolagem, o tipo de dano e o b
   },
   "propriedades": [
     "Leve",
-    "Vampírica"
-  ],
-  "propriedadesPossiveis": [
-    "Leve",
-    "Pesada",
-    "Duas mãos",
-    "Versátil",
-    "Alcance",
-    "Arremesso",
-    "Rápida",
-    "Precisa",
-    "Brutal",
-    "Não letal",
-    "Quebra-armadura",
-    "Área",
-    "Recarga",
-    "Mágica",
     "Vampírica"
   ],
   "porcentagemRouboVida": 25,

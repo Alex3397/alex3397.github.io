@@ -6,6 +6,11 @@ function criarCombateSolo({ obterEstado, atualizar, obterFonte, obterFontes, obt
   const acoesAutomaticas = (c) => (c.tipo === "npc" ? equipamentoSolo.acoes(fonteDe(c)).filter((a) => rituaisLiberados() || a.grupo !== "Rituais") : sim.listarAcoes(fonteDe(c)));
   const comPenalidades = (fonte, c) => ({ ...fonte, penalidades: combateSolo.penalidadesDe(c) });
   const resolverAutomatico = (c, acao) => (c.tipo === "npc" ? equipamentoSolo.resolver(comPenalidades(fonteDe(c), c), acao) : sim.resolver(comPenalidades(fonteDe(c), c), acao));
+  const resolverEfeitosArmadura = (alvo) => (alvo.efeitosArmadura || []).map((acao) => ({
+    acao, resolucao: alvo.lado === "jogador"
+      ? equipamentoSolo.resolver(comPenalidades(obterFonte(), alvo), acao)
+      : resolverAutomatico(alvo, acao)
+  }));
   // O alvo rola sozinho o teste de resistência da ação (atributo + perícia) contra a dificuldade.
   const resistirAlvo = (alvo, acao) => {
     const fonte = comPenalidades(alvo.lado === "jogador" ? obterFonte() : fonteDe(alvo), alvo);
@@ -28,7 +33,9 @@ function criarCombateSolo({ obterEstado, atualizar, obterFonte, obterFontes, obt
     if (atualizado.personagem && Number.isSafeInteger(jogador.determinacao) && atualizado.personagem.determinacao !== jogador.determinacao) atualizado = solo.ajustarRecurso(atualizado, "determinacao", jogador.determinacao);
     return atualizado;
   };
-  const turnoDosInimigos = (c) => combateSolo.turnoAutomatico(c, { acoesDe: acoesAutomaticas, resolver: resolverAutomatico, resistir: resistirAlvo, reagir: true });
+  const turnoDosInimigos = (c) => combateSolo.turnoAutomatico(c, {
+    acoesDe: acoesAutomaticas, resolver: resolverAutomatico, resistir: resistirAlvo, resolverEfeitosArmadura, reagir: true
+  });
   const gravar = (c, estadoBase = obterEstado()) => atualizar(comVida({ ...estadoBase, combate: c }, c));
 
   function encerrar(c, estadoBase = obterEstado()) {
@@ -63,11 +70,11 @@ function criarCombateSolo({ obterEstado, atualizar, obterFonte, obterFontes, obt
 
   // Roda os turnos automáticos até voltar ao personagem ou o combate acabar.
   function avancar(c) {
-    let atual = combateSolo.finalizarTurno(c);
+    let atual = combateSolo.finalizarTurno(c, resistirAlvo, undefined, resolverEfeitosArmadura);
     for (let i = 0; i < 200 && !combateSolo.resultado(atual) && combateSolo.atual(atual).lado !== "jogador"; i++) {
       atual = turnoDosInimigos(atual);
       if (combateSolo.resultado(atual) || atual.reacaoPendente) break;
-      atual = combateSolo.finalizarTurno(atual);
+      atual = combateSolo.finalizarTurno(atual, resistirAlvo, undefined, resolverEfeitosArmadura);
     }
     return marcarManutencao(atual);
   }
@@ -79,8 +86,9 @@ function criarCombateSolo({ obterEstado, atualizar, obterFonte, obterFontes, obt
   }
 
   const efeitosDeArmadura = (fonte) => {
-    const { passivas, imunidades } = equipamentoSolo.efeitosArmadura(fonte.dados);
-    return { ...(passivas.length ? { passivas } : {}), ...(imunidades.length ? { imunidades } : {}) };
+    const { passivas, imunidades, efeitos } = equipamentoSolo.efeitosArmadura(fonte.dados);
+    return { ...(passivas.length ? { passivas } : {}), ...(imunidades.length ? { imunidades } : {}),
+      ...(efeitos.length ? { efeitosArmadura: efeitos } : {}) };
   };
 
   function combatenteNpc(fonte) {
@@ -112,7 +120,7 @@ function criarCombateSolo({ obterEstado, atualizar, obterFonte, obterFontes, obt
       while (!combateSolo.resultado(c) && !c.reacaoPendente && combateSolo.atual(c).lado !== "jogador") {
         c = turnoDosInimigos(c);
         if (c.reacaoPendente) break;
-        c = combateSolo.finalizarTurno(c);
+        c = combateSolo.finalizarTurno(c, resistirAlvo, undefined, resolverEfeitosArmadura);
       }
       pendente = null;
       if (!concluirSeFim(c)) gravar(c);
@@ -168,7 +176,7 @@ function criarCombateSolo({ obterEstado, atualizar, obterFonte, obterFontes, obt
         if (acao.chaveItem) base = solo.registrar(solo.usarItem(base, acao.chaveItem, acao.totalItem), "item", `Usou ${acao.rotuloItem || acao.nome.replace(/^Usar /, "")} em combate.`);
         const resolucao = equipamentoSolo.resolver(comPenalidades(fonte, jogadorDe(c)), { ...acao, ...solo.modificadoresRolagem(base, acao) });
         base = solo.concluirRolagem(base, resolucao);
-        proximo = combateSolo.usarAcao(c, alvo.id, acao, resolucao, resistirAlvo);
+        proximo = combateSolo.usarAcao(c, alvo.id, acao, resolucao, resistirAlvo, undefined, resolverEfeitosArmadura);
         if (acao.precisaMunicao && acao.chaveItem) proximo = { ...proximo, municaoGasta: true };
         const causado = alvo.vida - (proximo.combatentes.find((o) => o.id === alvo.id)?.vida ?? alvo.vida);
         base = solo.rouboDeVida(base, acao, causado);
@@ -303,7 +311,7 @@ function criarCombateSolo({ obterEstado, atualizar, obterFonte, obterFontes, obt
         const arma = equipamentoSolo.armaPrincipal(equipamentoSolo.acoes(obterFonte()));
         if (arma) danoContra = equipamentoSolo.danoCausado(equipamentoSolo.resolver(comPenalidades(obterFonte(), jogadorDe(c)), arma));
       }
-      let proximo = combateSolo.resolverReacao(c, escolhaReacao, total, resistirAlvo, danoContra);
+      let proximo = combateSolo.resolverReacao(c, escolhaReacao, total, resistirAlvo, danoContra, undefined, resolverEfeitosArmadura);
       if (!combateSolo.resultado(proximo)) proximo = avancar(proximo);
       if (!concluirSeFim(proximo)) gravar(proximo);
     } catch (erro) { aviso(erro.message); desenhar(); }

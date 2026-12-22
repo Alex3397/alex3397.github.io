@@ -1,0 +1,43 @@
+body.rpg-pagina {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0;
+}
+
+body.rpg-pagina > main {
+  flex: 1 0 auto;
+  width: 100%;
+  max-width: none;
+}
+
+.controle-tela-cheia-automatico {
+  position: fixed;
+  z-index: 10000;
+  top: 10px;
+  right: 10px;
+  display: grid;
+  justify-items: end;
+  gap: 4px;
+}
+
+.controle-tela-cheia-automatico .botao-tela-cheia {
+  padding: 6px 12px;
+  border: 1px solid #d6bd7e;
+  border-radius: 999px;
+  background: #101426eF;
+  color: #fff3d4;
+  font: inherit;
+  cursor: pointer;
+}
+
+.controle-tela-cheia-automatico .status-tela-cheia {
+  max-width: min(320px, 90vw);
+  margin: 0;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: #101426ef;
+  color: #fff3d4;
+}

@@ -1,5 +1,11 @@
 (() => {
-  const controle = document.querySelector(".controle-tela-cheia, .controle-tela-cheia-menu-ficha, .controle-tela-cheia-ficha-editavel, .controle-tela-cheia-localizacoes");
+  let controle = document.querySelector(".controle-tela-cheia, .controle-tela-cheia-menu-ficha, .controle-tela-cheia-ficha-editavel, .controle-tela-cheia-localizacoes");
+  if (!controle) {
+    controle = document.createElement("div");
+    controle.className = "controle-tela-cheia-automatico";
+    controle.innerHTML = '<button class="botao-tela-cheia" type="button" aria-pressed="false">Tela cheia</button><p class="status-tela-cheia" role="status" hidden></p>';
+    document.body.append(controle);
+  }
   const botao = controle.querySelector(".botao-tela-cheia");
   const status = controle.querySelector(".status-tela-cheia");
 

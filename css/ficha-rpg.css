@@ -2311,12 +2311,19 @@
 
 .valores-recurso {
   display: flex;
-  width: 64px;
-  min-width: 64px;
+  width: max-content;
+  min-width: 0;
   align-items: center;
   justify-content: center;
   justify-self: end;
   gap: 4px;
+}
+
+.valores-recurso > .valor-recurso {
+  width: 3ch;
+  min-width: 3ch;
+  flex: 0 0 auto;
+  field-sizing: content;
 }
 
 .recurso-defesa > .valor-recurso {
@@ -4062,6 +4069,7 @@
 
 .ficha-jogavel .valores-recurso > .valor-recurso {
   width: 1.2em;
+  min-width: 1.2em;
   flex: 0 0 auto;
 }
 

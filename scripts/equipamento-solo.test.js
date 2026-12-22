@@ -21,6 +21,26 @@ test("armadura soma a redução de dano das peças equipadas e das habilidades p
   assert.equal(equipamentoSolo.armadura(dados, [poder.nome]).defesa, resumo.defesa + poder.bonusArmadura);
 });
 
+test("efeitos estruturados das armaduras equipadas são exportados como respostas de combate", () => {
+  const dados = ler("personagens", "ficha-brock");
+  const indice = Object.values(dados.equipamentos.armadurasEquipadas).find((valor) => valor !== null);
+  assert.notEqual(indice, undefined);
+  dados.equipamentos.armaduras[indice].efeitos = {
+    danoVida: "1d4", danoSanidade: "", cura: "", curaSanidade: "", area: 2, condicao: "abalado", duracao: 2,
+    remove: ["envenenado"], negar: { atributo: "mente", pericia: "disciplina", dificuldade: 8 },
+    resistir: { atributo: "", pericia: "", dificuldade: 0 }
+  };
+  const resposta = equipamentoSolo.efeitosArmadura(dados).efeitos[0];
+  assert.equal(resposta.tipo, "Armadura");
+  assert.equal(resposta.dano, "1d4");
+  assert.equal(resposta.duracao, 0);
+  assert.equal(resposta.duracaoCondicao, 2);
+  assert.equal(resposta.area, 2);
+  assert.equal(resposta.condicao, "abalado");
+  assert.deepEqual(resposta.remove, ["envenenado"]);
+  assert.deepEqual(resposta.negacao, { atributo: "mente", pericia: "disciplina", dificuldade: 8 });
+});
+
 test("sem proteção equipada a defesa vem do valor da ficha", () => {
   const dados = { equipamentos: { armaduras: [], armadurasEquipadas: { cabeca: null, tronco: null, pernas: null } }, recursos: { defesa: "12" } };
   assert.equal(equipamentoSolo.armadura(dados).defesa, 12);

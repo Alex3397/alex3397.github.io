@@ -37,6 +37,39 @@ test("ação corpo a corpo exige alcance 1 e aplica armadura", () => {
   assert.throws(() => combate.usarAcao(c, "inimigo-1", golpe, dano(5)), /já foi usada/);
 });
 
+test("efeitos da armadura só disparam após dano efetivo e não entram em recursão", () => {
+  const c = combate.iniciar({
+    jogador: { ...jogador, efeitosArmadura: [{ tipo: "Armadura", nome: "Reflexo", area: 1, duracao: 0, duracaoCondicao: 0, remove: [] }] },
+    inimigos: [{ ...goblin, vida: 5, efeitosArmadura: [{ tipo: "Armadura", nome: "Reflexo", area: 1, duracao: 0, duracaoCondicao: 0, remove: [] }],
+      condicoes: [{ tipo: "envenenado", rodadas: 2, origem: "Teste" }] }]
+  });
+  let acionamentos = 0;
+  const resolverEfeitosArmadura = () => {
+    acionamentos++;
+    return [{
+      acao: { tipo: "Armadura", nome: "Reflexo", area: 1, duracao: 0, duracaoCondicao: 1, remove: ["envenenado"], condicao: "abalado", alcanceTexto: "0" },
+      resolucao: { efeitos: [{ tipo: "dano", valor: 3 }, { tipo: "cura", valor: 2 }] }
+    }];
+  };
+  const resultado = combate.usarAcao(c, "inimigo-1", tiro, dano(2), undefined, undefined, resolverEfeitosArmadura);
+  assert.equal(acionamentos, 1);
+  assert.equal(resultado.combatentes.find((x) => x.id === "jogador").vida, 18);
+  assert.equal(resultado.combatentes.find((x) => x.id === "inimigo-1").vida, 5);
+  assert.deepEqual(resultado.combatentes.find((x) => x.id === "inimigo-1").condicoes || [], []);
+  assert.equal(resultado.combatentes.find((x) => x.id === "jogador").condicoes[0].tipo, "abalado");
+});
+
+test("armadura não dispara quando defesa bloqueia todo o dano", () => {
+  const c = combate.iniciar({ jogador, inimigos: [{ ...goblin, defesa: 20, efeitosArmadura: [{ tipo: "Armadura", nome: "Reflexo", area: 1, duracao: 0, duracaoCondicao: 0, remove: [] }] }] });
+  let acionamentos = 0;
+  const resultado = combate.usarAcao(c, "inimigo-1", tiro, dano(2), undefined, undefined, () => {
+    acionamentos++;
+    return [];
+  });
+  assert.equal(resultado.combatentes.find((x) => x.id === "inimigo-1").vida, goblin.vida);
+  assert.equal(acionamentos, 0);
+});
+
 test("o alcance vem do texto da arma ou do ritual; sem alcance a ação não vale", () => {
   let c = combate.iniciar({ jogador, inimigos: [goblin] });
   c = combate.mover(c, 2, 4);
@@ -78,6 +111,34 @@ test("criaturas nunca hesitam, nem com instinto 1", () => {
   assert.equal(combate.distancia(atacado.combatentes[0], atacado.combatentes[1]), 1);
 });
 
+test("a IA avisa antes de rolar o ataque e só resolve depois da confirmação", () => {
+  const c = combate.iniciar({ jogador, inimigos: [{ ...goblin, iniciativa: 99 }] });
+  const aviso = combate.turnoAutomatico(c, {
+    acoesDe: () => [golpe], reagir: true, resolver: () => dano(4), rng: () => 0.5
+  });
+  assert.ok(aviso.avisoAtaquePendente);
+  assert.equal(aviso.combatentes.find((x) => x.lado === "jogador").vida, jogador.vida);
+  const pendente = combate.resolverAtaqueAvisado(aviso,
+    () => ({ teste: { total: 10 }, efeitos: [{ tipo: "dano", valor: 4 }] }));
+  assert.ok(pendente.reacaoPendente);
+  assert.equal(pendente.combatentes.find((x) => x.lado === "jogador").vida, jogador.vida);
+});
+
+test("entrar na zona de ameaça pausa a IA e permite atacar como reação sem gastar a ação do turno", () => {
+  const c = combate.iniciar({ jogador, inimigos: [{ ...goblin, iniciativa: 99 }] });
+  const aviso = combate.turnoAutomatico(c, {
+    acoesDe: () => [golpe], reagir: true, zonaAmeaca: 1, resolver: () => dano(4), rng: () => 0.5
+  });
+  assert.ok(aviso.reacaoMovimentoPendente);
+  const antes = aviso.combatentes.find((x) => x.id === "inimigo-1");
+  assert.equal(combate.distancia(antes, aviso.combatentes.find((x) => x.id === "jogador")), 1);
+  const reacao = combate.resolverReacaoMovimento(aviso, "atacar", golpe, () => dano(2));
+  assert.equal(reacao.combatentes.find((x) => x.id === "inimigo-1").vida, goblin.vida - 2);
+  assert.equal(reacao.agiu, false);
+  assert.equal(reacao.turno, aviso.turno);
+  assert.equal(reacao.reacoes, 1);
+});
+
 test("NPCs hesitam e podem ser convencidos a lutar contra os seus", () => {
   const npc = { ...goblin, nome: "Rex", tipo: "npc", iniciativa: 99, ia: { distancia: 1 }, nivel: 2 };
   let c = combate.iniciar({ jogador, inimigos: [npc, { ...goblin, iniciativa: 1 }] });
@@ -111,6 +172,46 @@ test("derrota quando o personagem cai", () => {
   let c = combate.iniciar({ jogador: { ...jogador, vida: 2 }, inimigos: [{ ...goblin, iniciativa: 99 }] });
   c = combate.turnoAutomatico(c, { acoesDe: () => [tiro], resolver: () => dano(9), rng: () => 0.5 });
   assert.equal(combate.resultado(c), "derrota");
+});
+
+test("o combate continua após a queda do personagem controlado enquanto houver aliados vivos", () => {
+  const inicial = combate.iniciar({ jogador, aliados: [{ ...goblin, nome: "Aliada" }], inimigos: [goblin] });
+  const c = { ...inicial, combatentes: inicial.combatentes.map((x) => x.id === "jogador" ? { ...x, vida: 0 } : x) };
+  assert.equal(combate.resultado(c), null);
+  const semEquipe = { ...c, combatentes: c.combatentes.map((x) => x.id === "aliado-1" ? { ...x, vida: 0 } : x) };
+  assert.equal(combate.resultado(semEquipe), "derrota");
+});
+
+test("a IA se cura e consome um item de colete quando está ferida", () => {
+  const item = { tipo: "Item", nome: "Kit de cura", alcanceTexto: "0", cura: "1d6",
+    chaveItem: "colete:Kit de cura", totalItem: 1 };
+  const c = combate.iniciar({
+    jogador,
+    inimigos: [{ ...goblin, iniciativa: 99, vida: 2 }]
+  });
+  const resultado = combate.turnoAutomatico(c, {
+    acoesDe: () => [],
+    itensDe: () => [item],
+    resolver: () => ({ efeitos: [{ tipo: "cura", valor: 4 }] }),
+    rng: () => 0.5
+  });
+  const inimigo = resultado.combatentes.find((x) => x.id === "inimigo-1");
+  assert.equal(inimigo.vida, 6);
+  assert.equal(inimigo.usados["colete:Kit de cura"], 1);
+});
+
+test("a IA usa e consome itens ofensivos de colete", () => {
+  const item = { tipo: "Item", nome: "Bomba", alcanceTexto: "10", dano: "1d6",
+    chaveItem: "colete:Bomba", totalItem: 1 };
+  const c = combate.iniciar({ jogador, inimigos: [{ ...goblin, iniciativa: 99 }] });
+  const resultado = combate.turnoAutomatico(c, {
+    acoesDe: () => [],
+    itensDe: () => [item],
+    resolver: () => dano(3),
+    rng: () => 0.5
+  });
+  assert.equal(resultado.combatentes.find((x) => x.id === "jogador").vida, jogador.vida - 2);
+  assert.equal(resultado.combatentes.find((x) => x.id === "inimigo-1").usados["colete:Bomba"], 1);
 });
 
 test("validar rejeita combate corrompido", () => {
@@ -434,6 +535,59 @@ test("ação em área atinge quem está perto do alvo e o teste de negação anu
   assert.equal(nega.combatentes.find((x) => x.id === "inimigo-1").vida, 10);
   assert.equal(nega.combatentes.find((x) => x.id === "inimigo-2").vida, 10);
   assert.match(nega.historico.join("\n"), /nega Granada/);
+});
+
+test("ação com área pode ser centrada em um hexágono vazio e atinge todos no raio", () => {
+  const base = combate.iniciar({ jogador, aliados: [{ ...goblin, nome: "Aliada" }],
+    inimigos: [{ ...goblin, vida: 10, vidaMaxima: 10 }, { ...goblin, vida: 10, vidaMaxima: 10 }] });
+  const posicionado = { ...base, combatentes: base.combatentes.map((x) => ({
+    ...x, x: ({ jogador: 1, "aliado-1": 4, "inimigo-1": 6, "inimigo-2": 9 })[x.id], y: 4
+  })) };
+  const acao = { nome: "Granada", tipo: "Item", alcanceTexto: "5", area: 3 };
+  const depois = combate.usarAcaoNoChao(posicionado, 5, 4, acao, dano(5));
+
+  assert.equal(depois.combatentes.find((x) => x.id === "aliado-1").vida, 1);
+  assert.equal(depois.combatentes.find((x) => x.id === "inimigo-1").vida, 5);
+  assert.equal(depois.combatentes.find((x) => x.id === "inimigo-2").vida, 10);
+  assert.throws(() => combate.usarAcaoNoChao(posicionado, 5, 4, { ...acao, area: 1 }, dano(5)), /área/);
+});
+
+test("conjuração com tempo de ativação bloqueia ações e só aplica o efeito ao concluir", () => {
+  const base = combate.iniciar({ jogador: { ...jogador, iniciativa: 20 },
+    inimigos: [{ ...goblin, vida: 20, vidaMaxima: 20, iniciativa: 5 }] });
+  const acao = { nome: "Raio", tipo: "Habilidade", pericia: "bruxaria", alcanceTexto: "10", tempoAtivacao: 2 };
+  let c = combate.usarAcao(base, "inimigo-1", acao, dano(4));
+  assert.equal(c.combatentes.find((x) => x.id === "jogador").concentracao.turnosRestantes, 2);
+  assert.equal(c.combatentes.find((x) => x.id === "inimigo-1").vida, 20);
+  assert.equal(combate.movimentoDe(c.combatentes.find((x) => x.id === "jogador")), 0);
+
+  c = combate.finalizarTurno(c);
+  assert.equal(c.combatentes.find((x) => x.id === "jogador").concentracao.turnosRestantes, 1);
+  c = combate.finalizarTurno(c);
+  assert.equal(combate.atual(c).id, "jogador");
+  assert.equal(c.agiu, true);
+  c = combate.finalizarTurno(c);
+  assert.equal(c.combatentes.find((x) => x.id === "jogador").concentracao, undefined);
+  assert.equal(c.combatentes.find((x) => x.id === "inimigo-1").vida, 16);
+});
+
+test("dano recebido exige teste de Mente/Emoção + Disciplina para manter concentração", () => {
+  const base = combate.iniciar({ jogador: { ...jogador, iniciativa: 20 },
+    inimigos: [{ ...goblin, vida: 20, vidaMaxima: 20, iniciativa: 5 }] });
+  const conjuracao = { nome: "Raio", tipo: "Habilidade", pericia: "bruxaria", alcanceTexto: "10", tempoAtivacao: 2 };
+  let c = combate.usarAcao(base, "inimigo-1", conjuracao, dano(4));
+  const atacante = { nome: "Golpe", tipo: "Arma", alcanceTexto: "10" };
+  c = { ...c, turno: c.ordem.indexOf("inimigo-1"), agiu: false };
+  const teste = (sucesso) => (alvo, dificuldade) => ({ total: sucesso ? dificuldade : dificuldade - 1, dificuldade, sucesso });
+  c = combate.usarAcao(c, "jogador", atacante, dano(3), undefined, teste(false));
+  assert.equal(c.combatentes.find((x) => x.id === "jogador").concentracao, undefined);
+  assert.match(c.historico.at(-1), /falha no teste de concentração/);
+
+  let mantida = combate.usarAcao(base, "inimigo-1", conjuracao, dano(4));
+  mantida = { ...mantida, turno: mantida.ordem.indexOf("inimigo-1"), agiu: false };
+  mantida = combate.usarAcao(mantida, "jogador", atacante, dano(3), undefined, teste(true));
+  assert.equal(mantida.combatentes.find((x) => x.id === "jogador").concentracao.turnosRestantes, 2);
+  assert.match(mantida.historico.at(-1), /mantém a concentração/);
 });
 
 test("item com duração e cura de sanidade mantém a batalha válida", () => {

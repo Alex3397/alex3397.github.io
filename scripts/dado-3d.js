@@ -623,7 +623,7 @@
     })), ficha);
   };
 
-  window.animarDados3D = (dados, comAnimacao, { area, ficha, painel, somenteDano = false, confinar = false }) => {
+  window.animarDados3D = (dados, comAnimacao, { area, ficha, painel, somenteDano = false, confinar = false, duracao: duracaoSolicitada = 1800 }) => {
     const ladoInicial = Math.floor(Math.random() * 3);
     const cenas = dados.map((dado, indice) => ({
       ...dado,
@@ -655,7 +655,7 @@
     }
     area.replaceChildren(...cenas.map((cena) => cena.canvasFicha));
     // A função de limpeza abaixo desconecta observadores e eventos ao substituir ou fechar a rolagem.
-    const duracao = comAnimacao ? 1800 : 0;
+    const duracao = comAnimacao ? Math.max(0, duracaoSolicitada) : 0;
     let inicio;
     let ultimoInstante;
     let quadro;

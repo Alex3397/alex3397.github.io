@@ -108,7 +108,10 @@
       const remover = document.createElement("button");
       remover.type = "button";
       remover.className = "alternar-pericia";
-      remover.addEventListener("click", () => definirPericiaRemovida(linha, !linha.classList.contains("pericia-removida")));
+      remover.addEventListener("click", () => {
+        definirPericiaRemovida(linha, !linha.classList.contains("pericia-removida"));
+        if (chave === "sobrevivencia") atualizarVida();
+      });
       linha.append(remover);
       definirPericiaRemovida(linha, false);
     }
@@ -172,21 +175,28 @@
   botaoAdicionar.addEventListener("click", () => listaHabilidades.append(criarHabilidade()));
   botaoRemoverHabilidade.addEventListener("click", () => listaHabilidades.lastElementChild?.remove());
 
-  // A vida máxima é calculada (físico, vigor e nível); a vida atual começa cheia e nunca passa da máxima.
+  // A vida máxima é calculada (físico, vigor, sobrevivência e nível); a vida atual nunca passa da máxima.
   const campoVida = $("[name=vida]");
   campoVida.readOnly = true;
   campoVida.tabIndex = -1;
+  const periciaParaVida = (campo) => {
+    const entrada = formulario.elements[campo];
+    if (!entrada || entrada.disabled || entrada.value.trim() === "") return 2;
+    const valor = Number(entrada.value);
+    return Number.isSafeInteger(valor) && valor >= 2 ? valor : 2;
+  };
   function atualizarVida() {
     const valor = (campo) => Number(formulario.elements[campo].value);
     const nivel = valor("nivel");
-    if (!Number.isSafeInteger(nivel) || nivel < 1) return;
+    const fisico = valor("fisico");
+    if (!Number.isSafeInteger(nivel) || nivel < 1 || !Number.isSafeInteger(fisico) || fisico < 2) return;
     const vidaAnterior = Number(campoVida.value);
-    campoVida.value = bestiarioRepositorio.calcularVida(nivel, valor("fisico"), valor("vigor"));
+    campoVida.value = bestiarioRepositorio.calcularVida(nivel, fisico, periciaParaVida("vigor"), periciaParaVida("sobrevivencia"));
     campoVida.readOnly = true;
     if (!Number.isFinite(Number(vidaAtual.value)) || vidaAtual.value === "" || Number(vidaAtual.value) > Number(campoVida.value)
         || Number(vidaAtual.value) === vidaAnterior) vidaAtual.value = campoVida.value;
   }
-  ["nivel", "fisico", "vigor"].forEach((campo) => ["input", "change"].forEach((tipo) => formulario.elements[campo].addEventListener(tipo, atualizarVida)));
+  ["nivel", "fisico", "vigor", "sobrevivencia"].forEach((campo) => ["input", "change"].forEach((tipo) => formulario.elements[campo].addEventListener(tipo, atualizarVida)));
 
   // Pontos por nível: 1 de atributo a cada 2 níveis e 3 de perícia por nível. O saldo é relativo
   // ao que a criatura já tem; saldo negativo (ao diminuir o nível) exige devolver pontos.
@@ -746,6 +756,8 @@
     const valor = (campo) => formulario.elements[campo].value;
     const inteiro = (campo) => (valor(campo).trim() === "" ? NaN : Number(valor(campo)));
     const imagem = (criaturaAtual?.imagem || "").trim();
+    const pericias = Object.fromEntries(bestiarioRepositorio.pericias.filter((campo) => !formulario.elements[campo].disabled)
+      .map((campo) => [campo, inteiro(campo)]));
     return {
       id: criaturaAtual?.id,
       nome: nome.value.trim(),
@@ -757,10 +769,10 @@
       ...(iaCriatura ? { ia: iaCriatura } : {}),
       ...(chefe.checked && lerFases().length ? { fases: lerFases() } : {}),
       ...(chefe.checked && lerRecompensas().length ? { recompensas: lerRecompensas() } : {}),
-      vida: bestiarioRepositorio.calcularVida(inteiro("nivel"), inteiro("fisico"), inteiro("vigor")),
+      vida: bestiarioRepositorio.calcularVida(inteiro("nivel"), inteiro("fisico"), pericias.vigor ?? 2, pericias.sobrevivencia ?? 2),
       armadura: inteiro("armadura"),
       atributos: Object.fromEntries(bestiarioRepositorio.atributos.map((campo) => [campo, inteiro(campo)])),
-      pericias: Object.fromEntries(bestiarioRepositorio.pericias.filter((campo) => !formulario.elements[campo].disabled).map((campo) => [campo, inteiro(campo)])),
+      pericias,
       habilidades: [...listaHabilidades.querySelectorAll(".poder")].map(lerHabilidade).filter((item) => item.nome || item.descricao || item.custo),
       ...(imagem ? { imagem } : {})
     };

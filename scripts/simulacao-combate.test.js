@@ -87,6 +87,30 @@ test("armas e habilidades expõem duração, resistência separada em atributo e
   assert.equal(teste.sucesso, teste.total >= 1);
 });
 
+test("efeitos estruturados de armas, rituais e habilidades viram ações de combate", () => {
+  const dados = JSON.parse(JSON.stringify(ficha.dados));
+  dados.equipamentos.armas[0].efeitos = {
+    danoVida: "1d4", area: 3, condicao: "lento", duracao: 2, remove: ["sangrando"],
+    negar: { atributo: "mente", pericia: "disciplina", dificuldade: 12 },
+    resistir: { atributo: "fisico", pericia: "vigor", dificuldade: 14 }
+  };
+  dados.equipamentos.rituais[0] = { nome: "Pulso", isDano: false, isCura: false, efeitos: { danoVida: "2d6", area: 4, duracao: 3 },
+    tempoAtivacao: 2 };
+  dados.habilidades = [{ nome: "Onda", detalhes: { isDano: false, isCura: false, efeitos: { cura: "1d8", area: 2 }, tempoAtivacao: 1 } }];
+
+  const [arma, ritual, habilidade] = simulacao.listarAcoes({ ...ficha, dados });
+  assert.equal(arma.dano, "1d6 + 1d4");
+  assert.equal(arma.area, 3);
+  assert.equal(arma.negacao.dificuldade, 12);
+  assert.equal(arma.resistencia.dificuldade, 14);
+  assert.equal(arma.duracao, 2);
+  assert.equal(ritual.dano, "2d6");
+  assert.equal(ritual.tempoAtivacao, 2);
+  assert.equal(habilidade.cura, "1d8");
+  assert.equal(habilidade.area, 2);
+  assert.equal(habilidade.tempoAtivacao, 1);
+});
+
 test("habilidade de criatura com detalhes usa alcance, duração e resistência estruturados", () => {
   const criatura = { tipo: "criatura", dados: { nome: "Vigia", nivel: 5, atributos: { fisico: 4, mente: 2, emocao: 2 }, pericias: { luta: 4 },
     habilidades: [{ nome: "Sopro", custo: "", descricao: "causa 3d6 de dano em área curta, com resistência.",
