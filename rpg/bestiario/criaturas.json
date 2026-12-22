@@ -2091,7 +2091,7 @@
     "descricao": "Entidade espectral nascida da gestação terminal do Arauto dos Sussurros, erguida sobre uma mortalha azul-turquesa rasgada e tentáculos com ventosas. O crânio em chamas frias e as costelas expostas projetam uma presença psíquica densa, onde os Sussurros orbitam como relés de som — amplificando o eco de tudo o que já morreu na cena antes de rasgar os alvos com garras longas.",
     "fraqueza": "Ressonância dissonante e ruptura do coro: efeitos sónicos, luz concentrada ou calor intenso quebram a coerência da chama turquesa e desalinham a linha de Bruxaria que governa os Sussurros. Enquanto o efeito persistir, a defesa/armadura da criatura cai, os Sussurros perdem coordenação para investidas físicas e Nekroklang não consegue reabsorver ou reforçar o enxame até ao fim do turno seguinte.",
     "paranormal": true,
-    "vida": 132,
+    "vida": 144,
     "armadura": 15,
     "atributos": {
       "fisico": 8,
@@ -2102,9 +2102,9 @@
       "bruxaria": 16,
       "disciplina": 12,
       "furtividade": 10,
-      "pontaria": 8,
-      "sobrevivencia": 8,
-      "vigor": 8
+      "pontaria": 10,
+      "sobrevivencia": 10,
+      "vigor": 10
     },
     "habilidades": [
       {
