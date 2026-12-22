@@ -3347,6 +3347,44 @@
         "descricao": "O soberano ergue o montante engastado de lodo e concentra a pressão turquesa do manto sobre um alvo já marcado por Bruxaria, contido pelos braços ou com a guarda aberta, desferindo um corte de execução que atravessa defesas parciais com dano dividido em 50% Físico e 50% Mental. Se o alvo tentar recuar, quebrar o agarrão ou falhar no teste de resistência contra a imposição régia, o impacto amplifica a corrosão e converte o impulso de fuga em dano extra antes de a lâmina se recolher."
       }
     ],
-    "imagem": "imagens/bestiario/sarkoth.webp"
+    "imagem": "imagens/bestiario/sarkoth.webp",
+    "fases": [
+      {
+        "nome": "Sarkoth 2",
+        "nivel": 1,
+        "descricao": "",
+        "vida": 72,
+        "armadura": 0,
+        "atributos": {
+          "fisico": 4,
+          "mente": 4,
+          "emocao": 4
+        },
+        "pericias": {
+          "acrobacia": 4,
+          "animais": 4,
+          "aptidao": 4,
+          "atletismo": 4,
+          "bruxaria": 4,
+          "carisma": 4,
+          "crime": 4,
+          "disciplina": 4,
+          "enganacao": 4,
+          "furtividade": 4,
+          "inspecionar": 4,
+          "intimidar": 4,
+          "intuicao": 4,
+          "luta": 4,
+          "medicina": 4,
+          "oficio": 4,
+          "percepcao": 4,
+          "pontaria": 4,
+          "sobrevivencia": 4,
+          "vigor": 4
+        },
+        "habilidades": [],
+        "imagem": "imagens/bestiario/sarkoth-fase-2.webp"
+      }
+    ]
   }
 ]
