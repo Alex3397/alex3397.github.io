@@ -3300,6 +3300,8 @@
     "nome": "Sarkoth",
     "nivel": 8,
     "descricao": "",
+    "paranormal": true,
+    "chefe": true,
     "vida": 312,
     "armadura": 40,
     "atributos": {
