@@ -13,7 +13,7 @@ test("catálogo edita configuração de invocação com opções predefinidas do
   const { window } = dom;
   const item = { ...require("../rpg/equipamentos/Habilidades/imagem_de_ifrit.json"), invocacao: {
     modelo: "bestiario", criaturaId: "susurros", quantidade: 2, porResultado: 5, alcance: 1,
-    percentualVida: 100, atributo: "mente", pericia: "bruxaria", aoMorrerInvocador: "desaparece"
+    percentualVida: 100, atributo: "mente", pericia: "bruxaria", aoMorrerInvocador: "desaparece", gatilho: "primeiroDano"
   } };
   const comum = { ...structuredClone(catalogo.modelos.Habilidades), nome: "Habilidade comum" };
   comum.efeitos.natureza = "calor";
@@ -45,8 +45,7 @@ test("catálogo edita configuração de invocação com opções predefinidas do
   window.document.querySelector('[name="invocacao.manutencaoPericia1"]').value = "bruxaria";
   window.document.querySelector('[name="invocacao.manutencaoDificuldade1"]').value = "25";
   window.document.querySelector('[name="invocacao.limiteUsos"]').value = "3";
-  window.document.querySelector('[name="invocacao.gatilho"]').value = "primeiroDano";
-  for (const nome of ["limite", "quantidade", "vinculoRitual", "materialInvocacao", "aoFalharManutencao", "manutencaoDificuldade2"]) {
+  for (const nome of ["gatilho", "equipamentosClone", "habilidadesClone", "limite", "quantidade", "vinculoRitual", "materialInvocacao", "aoFalharManutencao", "manutencaoDificuldade2"]) {
     assert.equal(window.document.querySelector(`[name="invocacao.${nome}"]`), null, nome);
   }
   window.document.getElementById("token-detalhes").value = "token-de-teste";

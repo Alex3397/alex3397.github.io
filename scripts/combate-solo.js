@@ -158,7 +158,7 @@ const combateSolo = (() => {
   }
 
   function efeitoValido(e) {
-    return e && typeof e.nome === "string" && ["dano", "cura"].includes(e.tipo) && Number.isSafeInteger(e.valor) && e.valor >= 0
+    return e && typeof e.nome === "string" && ["dano", "cura", "sanidade", "curaSanidade"].includes(e.tipo) && Number.isSafeInteger(e.valor) && e.valor >= 0
       && Number.isSafeInteger(e.rodadas) && e.rodadas >= 1 && e.rodadas <= 100 && typeof e.origem === "string"
       && (e.natureza === undefined || ["calor", "luz", "calorELuz"].includes(e.natureza));
   }
@@ -185,6 +185,13 @@ const combateSolo = (() => {
       || !Number.isSafeInteger(c.turno) || c.turno < 0 || c.turno >= c.ordem.length
       || !Number.isSafeInteger(c.rodada) || c.rodada < 1 || !Number.isSafeInteger(c.movido) || c.movido < 0
       || typeof c.agiu !== "boolean" || !Array.isArray(c.historico) || c.historico.some((t) => typeof t !== "string")
+      || (c.auras !== undefined && (!Array.isArray(c.auras) || c.auras.length > 30 || c.auras.some((a) =>
+        !a || typeof a.origemId !== "string" || !c.combatentes.some((x) => x.id === a.origemId)
+        || !Number.isSafeInteger(a.rodadas) || a.rodadas < 1 || a.rodadas > 100 || typeof a.recemCriada !== "boolean"
+        || !a.acao || typeof a.acao.nome !== "string" || !Number.isSafeInteger(a.acao.area) || a.acao.area < 1 || a.acao.area > 20
+        || !a.resolucao || !Array.isArray(a.resolucao.efeitos)
+        || a.resolucao.efeitos.some((e) => !e || !["dano", "cura", "sanidade", "curaSanidade"].includes(e.tipo)
+          || !Number.isSafeInteger(e.valor) || e.valor < 0))))
       || (c.obstaculos !== undefined && (!Array.isArray(c.obstaculos) || c.obstaculos.length > 40
         || c.obstaculos.some((o) => !o || !dentro(o.x, o.y) || !tiposObstaculo.includes(o.tipo))))
       || (c.restos !== undefined && (!Array.isArray(c.restos) || c.restos.length > 100
@@ -229,7 +236,16 @@ const combateSolo = (() => {
   // `ia`: { acoes: nomes das ações que a IA pode usar (ausente = todas), distancia: casas em que ela prefere ficar do alvo (ausente = automática) }.
   const iaValida = (ia) => Boolean(ia) && typeof ia === "object"
     && (ia.acoes === undefined || (Array.isArray(ia.acoes) && ia.acoes.length <= 60 && ia.acoes.every((n) => typeof n === "string" && n.length <= 120)))
-    && (ia.distancia === undefined || (Number.isSafeInteger(ia.distancia) && ia.distancia >= 1 && ia.distancia <= 30));
+    && (ia.distancia === undefined || (Number.isSafeInteger(ia.distancia) && ia.distancia >= 1 && ia.distancia <= 30))
+    && (ia.invocacoes === undefined || (Array.isArray(ia.invocacoes) && ia.invocacoes.length <= 60
+      && new Set(ia.invocacoes.map((i) => i?.nome)).size === ia.invocacoes.length
+      && ia.invocacoes.every((i) => i && typeof i === "object" && !Array.isArray(i)
+        && Object.keys(i).every((k) => ["nome", "gatilho", "equipamentosClone", "habilidadesClone", "morreAoInvocar"].includes(k))
+        && typeof i.nome === "string" && i.nome.trim() && i.nome.length <= 120
+        && (i.gatilho === undefined || ["acao", "primeiroDano"].includes(i.gatilho))
+        && (i.equipamentosClone === undefined || ["todos", "armaPrincipal", "nenhum"].includes(i.equipamentosClone))
+        && (i.habilidadesClone === undefined || ["copiar", "nenhuma"].includes(i.habilidadesClone))
+        && (i.morreAoInvocar === undefined || typeof i.morreAoInvocar === "boolean"))));
   // A IA vem da ficha do NPC ou da criatura (campo `ia`); valores inválidos são ignorados.
   const iaDe = (dados) => (dados && iaValida(dados.ia) ? dados.ia : undefined);
   const iaEfetiva = (c) => (iaValida(c.ia) ? c.ia : iaDe(c.dados));
@@ -552,7 +568,25 @@ const combateSolo = (() => {
 
   function executarInvocacaoLimitada(c, eu, acao, executar) {
     if (!usosInvocacaoRestantes(eu, acao)) throw new Error(`${acao.nome} atingiu o limite de usos nesta batalha.`);
-    const proximo = executar();
+    let proximo = executar();
+    const idsAnteriores = new Set(c.combatentes.map((x) => x.id));
+    const invocou = proximo.combatentes.some((x) => !idsAnteriores.has(x.id) && x.invocadorId === eu.id);
+    const invocador = proximo.combatentes.find((x) => x.id === eu.id);
+    if (invocou && acao.invocacao.morreAoInvocar === true && invocador?.vida > 0) {
+      const parcial = causarDano(proximo, eu.id, invocador.vida, () => `${invocador.nome} morre ao invocar.`, false);
+      const combatentes = parcial.combatentes.map((x) => {
+        if (x.id !== eu.id) return x;
+        const resultado = { ...x };
+        for (const campo of ["primeiroDanoRecebido", "eventoPrimeiroDano", "fontePrimeiroDano"]) {
+          if (Object.hasOwn(invocador, campo)) resultado[campo] = invocador[campo];
+          else delete resultado[campo];
+        }
+        return resultado;
+      });
+      const campoDano = invocador.lado === "inimigo" ? "danoCausado" : "danoSofrido";
+      proximo = { ...proximo, combatentes, estatisticas: { ...parcial.estatisticas, [campoDano]: proximo.estatisticas[campoDano] },
+        historico: [...proximo.historico, ...parcial.eventos].slice(-maxHistorico) };
+    }
     const combatentes = proximo.combatentes.map((x) => x.id === eu.id
       ? { ...x, usosInvocacao: { ...x.usosInvocacao, [acao.nome]: (Object.hasOwn(x.usosInvocacao || {}, acao.nome) ? x.usosInvocacao[acao.nome] : 0) + 1 } } : x);
     return validar({ ...proximo, combatentes });
@@ -592,21 +626,32 @@ const combateSolo = (() => {
     const alvo = c.combatentes.find((x) => x.id === alvoId);
     validarAlvosArea(acao);
     if (inteiro(acao.tempoAtivacao) > 0) return iniciarConcentracao(c, acao, resolucao, alvoId, null);
+    if (acao.aura && alvoId !== atual(c).id) throw new Error("Uma aura deve ser centrada no conjurador.");
+    const duracaoAura = acao.aura ? inteiro(acao.duracao) : 0;
+    if (acao.aura) acao = { ...acao, duracao: 0 };
     const respostaArmadura = acao.tipo === "Armadura";
     const afetaCentro = !alvo || alvoDaArea(atual(c), alvo, acao);
     const acaoCentro = afetaCentro ? acao : { ...acao, condicao: "", remove: [], negacao: null, resistencia: null, duracao: 0 };
     const resolucaoCentro = afetaCentro ? resolucao : { ...resolucao, efeitos: [] };
     const principal = usarAcaoEm(c, alvoId, acaoCentro, resolucaoCentro, resistir, respostaArmadura, respostaArmadura, testarConcentracao, resolverEfeitosArmadura);
     const raio = inteiro(acao.area) - 1;
-    if (raio < 1) return principal;
+    if (raio < 1) return duracaoAura ? adicionarAura(principal, c, acao, resolucao, duracaoAura) : principal;
     const centro = c.combatentes.find((x) => x.id === alvoId);
     let estado = principal;
     for (const outro of c.combatentes) {
       if (outro.id === alvoId || outro.vida <= 0 || distancia(centro, outro) > raio || !alvoDaArea(atual(c), outro, acao)) continue;
-      if (estado.combatentes.find((x) => x.id === outro.id).vida <= 0 || atual(estado).vida <= 0) continue;
+      if (estado.combatentes.find((x) => x.id === outro.id).vida <= 0 || (!acao.areaIndiscriminada && atual(estado).vida <= 0)) continue;
       estado = usarAcaoEm({ ...estado, agiu: false }, outro.id, acao, resolucao, resistir, true, true, testarConcentracao, resolverEfeitosArmadura);
     }
-    return estado;
+    return duracaoAura ? adicionarAura(estado, c, acao, resolucao, duracaoAura) : estado;
+  }
+
+  function adicionarAura(estado, original, acao, resolucao, rodadas) {
+    const origemId = atual(original).id;
+    if (estado.combatentes.find((x) => x.id === origemId).vida <= 0) return estado;
+    const aura = { origemId, rodadas, recemCriada: true, acao: { ...acao, aura: false, tempoAtivacao: 0, recarga: false }, resolucao };
+    const auras = [...(estado.auras || []).filter((a) => a.origemId !== origemId || a.acao.nome !== acao.nome), aura];
+    return validar({ ...estado, auras });
   }
 
   function usarAcaoNoChao(c, x, y, acao, resolucao, resistir, testarConcentracao, resolverEfeitosArmadura) {
@@ -630,7 +675,7 @@ const combateSolo = (() => {
     }
     let estado = c;
     alvos.forEach((alvo, indice) => {
-      if (estado.combatentes.find((x) => x.id === alvo.id)?.vida <= 0 || atual(estado).vida <= 0) return;
+      if (estado.combatentes.find((x) => x.id === alvo.id)?.vida <= 0 || (!acao.areaIndiscriminada && atual(estado).vida <= 0)) return;
       estado = usarAcaoEm({ ...estado, ...(indice ? { agiu: false } : {}) }, alvo.id, acao, resolucao, resistir, indice > 0, indice === 0, testarConcentracao, resolverEfeitosArmadura);
     });
     return estado;
@@ -655,7 +700,7 @@ const combateSolo = (() => {
     }
     const negou = acao.negacao && alvo.id !== eu.id && typeof resistir === "function" ? resistir(alvo, { ...acao, resistencia: acao.negacao }) : null;
     const negado = Boolean(negou?.sucesso);
-    const efeitos = negado ? [] : (resolucao.efeitos || []).filter((e) => !(secundario && acao.tipo !== "Armadura" && e.tipo === "cura"
+    const efeitos = negado ? [] : (resolucao.efeitos || []).filter((e) => !(secundario && !acao.areaIndiscriminada && acao.tipo !== "Armadura" && e.tipo === "cura"
       && (resolucao.efeitos || []).some((o) => o.tipo === "dano" || o.tipo === "sanidade")));
     const temDano = efeitos.some((e) => e.tipo === "dano" || e.tipo === "sanidade");
     const duracao = inteiro(acao.duracao);
@@ -668,7 +713,7 @@ const combateSolo = (() => {
     const teste = (temDano || condicao) && acao.resistencia && alvo.id !== eu.id && typeof resistir === "function" ? resistir(alvo, acao) : null;
     const rotuloTeste = teste ? ` ${alvo.nome} ${teste.sucesso ? "resiste" : "falha na resistência"} (${teste.total} contra ${teste.dificuldade}).` : "";
     for (const efeito of efeitos) {
-      const destinoId = (efeito.tipo === "cura" && temDano)
+      const destinoId = (efeito.tipo === "cura" && temDano && !acao.areaIndiscriminada)
         || (acao.tipo === "Armadura" && ["cura", "curaSanidade"].includes(efeito.tipo)) ? eu.id : alvo.id;
       const destino = parcial.combatentes.find((x) => x.id === destinoId);
       const resistiu = (efeito.tipo === "dano" || efeito.tipo === "sanidade") && Boolean(teste?.sucesso);
@@ -696,7 +741,8 @@ const combateSolo = (() => {
         danoRecebido += Math.max(0, (aplicado.estatisticas[campoDano] || 0) - danoAntes);
       }
       const depois = parcial.combatentes.find((x) => x.id === destino.id);
-      if (duracao > 0 && ["dano", "cura"].includes(efeito.tipo) && !resistiu && depois.vida > 0 && depois.fase === destino.fase) {
+      if (duracao > 0 && (["dano", "cura"].includes(efeito.tipo) || (acao.tipo === "Habilidade" && ["sanidade", "curaSanidade"].includes(efeito.tipo)))
+        && !resistiu && depois.vida > 0 && depois.fase === destino.fase) {
         const novo = { nome: acao.nome, tipo: efeito.tipo, valor: efeito.valor, rodadas: duracao, origem: eu.nome,
           ...(efeito.tipo === "dano" && acao.natureza ? { natureza: acao.natureza } : {}) };
         parcial = { ...parcial, combatentes: parcial.combatentes.map((x) => x.id === depois.id ? { ...x, efeitos: [...(x.efeitos || []), novo].slice(-20) } : x) };
@@ -782,7 +828,9 @@ const combateSolo = (() => {
     for (const efeito of [...(alvo.efeitos || []), ...dots]) {
       const atualAlvo = parcial.combatentes.find((x) => x.id === id);
       if (atualAlvo.vida <= 0) break;
-      const aplicado = efeito.tipo === "curaSanidade"
+      const aplicado = efeito.tipo === "sanidade"
+        ? perderSanidade(parcial, id, efeito.valor, `${efeito.nome} (de ${efeito.origem}) causa ${efeito.valor} de dano de sanidade a ${atualAlvo.nome}.`)
+        : efeito.tipo === "curaSanidade"
         ? recuperarSanidade(parcial, id, efeito.valor, `${efeito.nome} (de ${efeito.origem}) age em ${atualAlvo.nome}:`)
         : efeito.tipo === "dano"
         ? causarDano(parcial, id, efeito.valor, (efetivo) => `${efeito.nome} (de ${efeito.origem}) causa ${efetivo} PV a ${atualAlvo.nome}.`, false, 0,
@@ -798,6 +846,29 @@ const combateSolo = (() => {
       return restantes.length && x.vida > 0 ? { ...resto, efeitos: restantes } : resto;
     });
     return { ...c, combatentes, estatisticas: parcial.estatisticas, historico: [...c.historico, ...eventos].slice(-maxHistorico) };
+  }
+
+  function aplicarAuras(c, id, resistir, testarConcentracao, resolverEfeitosArmadura) {
+    let estado = c;
+    for (const aura of c.auras || []) {
+      const origem = estado.combatentes.find((x) => x.id === aura.origemId);
+      const alvo = estado.combatentes.find((x) => x.id === id);
+      if (!origem || origem.vida <= 0 || !alvo || alvo.vida <= 0 || distancia(origem, alvo) >= aura.acao.area) continue;
+      const turno = estado.turno;
+      const agiu = estado.agiu;
+      estado = usarAcaoEm({ ...estado, turno: estado.ordem.indexOf(origem.id), agiu: false }, id,
+        aura.acao, aura.resolucao, resistir, true, true, testarConcentracao, resolverEfeitosArmadura);
+      estado = { ...estado, turno, agiu };
+    }
+    return estado;
+  }
+
+  function avancarAuras(c, id) {
+    if (!c.auras?.length) return c;
+    const auras = c.auras.filter((a) => c.combatentes.find((x) => x.id === a.origemId)?.vida > 0)
+      .map((a) => a.origemId !== id ? a : a.recemCriada ? { ...a, recemCriada: false } : { ...a, rodadas: a.rodadas - 1 })
+      .filter((a) => a.rodadas > 0);
+    return { ...c, auras };
   }
 
   function resultado(c) {
@@ -873,6 +944,7 @@ const combateSolo = (() => {
       }
     }
     if (resolverGatilhos) estado = resolverGatilhos(estado);
+    estado = avancarAuras(estado, encerrando.id);
     estado = expirarCondicoes(estado, encerrando.id);
     for (let i = 0; i < estado.ordem.length; i++) {
       const turno = (estado.turno + 1) % estado.ordem.length;
@@ -880,6 +952,7 @@ const combateSolo = (() => {
       const id = estado.ordem[turno];
       if (estado.combatentes.find((x) => x.id === id).vida <= 0) continue;
       estado = aplicarContinuos(estado, id);
+      estado = aplicarAuras(estado, id, resistir, testarConcentracao, resolverEfeitosArmadura);
       if (resolverGatilhos) estado = resolverGatilhos(estado);
       const quem = estado.combatentes.find((x) => x.id === id);
       if (quem.vida <= 0) continue;

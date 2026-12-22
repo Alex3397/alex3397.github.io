@@ -15,7 +15,7 @@ test("bolsos têm quatro células, persistem sem mochila e contam apenas para pe
     dados = { ...dados, bolsos: inventario.adicionar(dados.bolsos, "bolsos", item) };
   }
   assert.deepEqual(inventario.resumoContainer(dados.bolsos, "bolsos"), { peso: 10, ocupadas: 4, capacidade: 4 });
-  assert.deepEqual(inventario.carga(dados), { peso: 10, passosPeso: 1, passosVolume: 0, ocupadas: 0 });
+  assert.deepEqual(inventario.carga(dados), { peso: 10, passosPeso: 0, passosVolume: 0, ocupadas: 0 });
   assert.throws(() => inventario.adicionar(dados.bolsos, "bolsos", entrada({ nome: "Excesso" })), /espaço/);
   assert.equal(inventario.valido({ ...dados, bolsos: { ...dados.bolsos, colunas: 3 } }), false);
   assert.equal(inventario.valido({ ...dados, bolsos: { ...dados.bolsos, equipado: false } }), false);
@@ -97,8 +97,8 @@ test("calcula peso exato nos limiares, volume e penalidades apenas de itens equi
     peso: 0.1, largura: 1, altura: 1, empilhavel: true }, { quantidade: 5 }));
   mochila = inventario.adicionar(mochila, "mochila", entrada({ nome: "Kit", peso: 0, largura: 2, altura: 2 }, { x: 1 }));
   const dados = { mochila, rig: null };
-  assert.deepEqual(inventario.carga(dados), { peso: 10, passosPeso: 1, passosVolume: 1, ocupadas: 5 });
-  assert.equal(inventario.dadoComPenalidade(10, "Furtividade", dados), 6);
+  assert.deepEqual(inventario.carga(dados), { peso: 10, passosPeso: 0, passosVolume: 1, ocupadas: 5 });
+  assert.equal(inventario.dadoComPenalidade(10, "Furtividade", dados), 8);
   assert.equal(inventario.dadoComPenalidade(4, "Físico", dados), 4);
   assert.equal(inventario.dadoComPenalidade(10, "Mente", dados), 10);
   assert.deepEqual(inventario.carga({ mochila: { ...mochila, equipado: false }, rig: null }),
@@ -106,10 +106,11 @@ test("calcula peso exato nos limiares, volume e penalidades apenas de itens equi
 });
 
 test("combina carga de mochila e rig sem arredondar pesos abaixo do limite", () => {
-  const mochila = modelo({ peso: 9.9 });
+  const mochila = modelo({ peso: 19.9 });
   const rig = modelo({ nome: "Rig", peso: 0.099999999999, armaduraEmbutida: true, reducaoDano: 2 });
   assert.equal(inventario.carga({ mochila, rig }).passosPeso, 0);
   assert.equal(inventario.carga({ mochila, rig: { ...rig, peso: 0.1 } }).passosPeso, 1);
+  assert.equal(inventario.carga({ mochila: { ...mochila, peso: 29.9 }, rig: { ...rig, peso: 0.1 } }).passosPeso, 2);
   assert.equal(inventario.carga({ mochila: { ...mochila, equipado: false }, rig }).peso, 0.099999999999);
 });
 
@@ -218,8 +219,8 @@ test("soma peso de peças equipadas e aplica os modificadores apenas às períci
     { nome: "Grevas", slot: "pernas", reducaoDano: 15, categoriaPeso: "pesada", peso: 0 }
   ] }, { cabeca: 0, tronco: null, pernas: 1 });
   assert.equal(inventario.carga(dados, ativos).peso, 10);
-  assert.equal(inventario.dadoComPenalidade(10, "Furtividade", dados, ativos), 6);
-  assert.equal(inventario.dadoComPenalidade(10, "Luta", dados, ativos), 8);
+  assert.equal(inventario.dadoComPenalidade(10, "Furtividade", dados, ativos), 8);
+  assert.equal(inventario.dadoComPenalidade(10, "Luta", dados, ativos), 10);
   assert.equal(inventario.dadoComPenalidade(10, "Mente", dados, ativos), 10);
   assert.equal(inventario.bonusArmadura("Atletismo", ativos, null), 2);
   assert.equal(inventario.bonusArmadura("Luta", ativos, null), 0);

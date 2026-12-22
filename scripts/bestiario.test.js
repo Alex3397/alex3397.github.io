@@ -3,6 +3,7 @@ const assert = require("node:assert/strict");
 const { createHash, webcrypto } = require("node:crypto");
 const fs = require("node:fs");
 const path = require("node:path");
+const vm = require("node:vm");
 const bestiario = require("./bestiario.js");
 const inicial = require("../rpg/bestiario/criaturas.json");
 
@@ -130,6 +131,23 @@ test("recusa arquivo alterado e falhas de consulta", async () => {
   const ausente = bestiario.criar({ buscar: async () => new Response("", { status: 404 }) });
   await assert.rejects(ausente.carregar(), /não foi encontrado/);
   await assert.rejects(ausente.salvar(inicial, "a".repeat(40)), /token/);
+});
+
+test("verifica o bestiário mesmo sem Web Crypto, sem aceitar conteúdo alterado", async () => {
+  const contexto = vm.createContext({ crypto: {}, TextEncoder, TextDecoder, Uint8Array, ArrayBuffer, atob, btoa });
+  contexto.window = contexto;
+  vm.runInContext(fs.readFileSync(path.join(__dirname, "vendor", "sha1.min.js"), "utf8"), contexto);
+  contexto.module = { exports: {} };
+  vm.runInContext(fs.readFileSync(path.join(__dirname, "bestiario.js"), "utf8"), contexto);
+  const bytes = Buffer.from("[]");
+  const sha = createHash("sha1").update(`blob ${bytes.length}\0`).update(bytes).digest("hex");
+  let shaRecebido = sha;
+  const repositorio = contexto.module.exports.criar({ buscar: async () => Response.json({
+    type: "file", sha: shaRecebido, encoding: "base64", content: bytes.toString("base64")
+  }) });
+  assert.equal((await repositorio.carregar()).sha, sha);
+  shaRecebido = "a".repeat(40);
+  await assert.rejects(repositorio.carregar(), /não corresponde/);
 });
 
 test("envia a imagem da criatura ao repositório, reaproveitando a versão existente", async () => {

@@ -108,6 +108,29 @@ test("área restrita a inimigos reconhece jogador e aliados como adversários de
   assert.equal(depois.combatentes.find((x) => x.id === "inimigo-2").vida, 6);
 });
 
+test("aura acompanha conjurador, afeta todos no raio por turno e expira após salvar", () => {
+  const c = combate.iniciar({ jogador: { ...jogador, defesa: 0 }, aliados: [{ ...goblin, nome: "Aliado" }],
+    inimigos: [{ ...goblin, vida: 20, vidaMaxima: 20 }] });
+  const posicoes = { jogador: [4, 4], "aliado-1": [5, 4], "inimigo-1": [6, 4] };
+  let estado = { ...c, combatentes: c.combatentes.map((x) => ({ ...x, x: posicoes[x.id][0], y: posicoes[x.id][1] })) };
+  const acao = { nome: "Aura", tipo: "Habilidade", alcanceTexto: "0", area: 2, aura: true,
+    areaIndiscriminada: true, alvosArea: "todos", duracao: 1 };
+  estado = combate.usarAcao(estado, "jogador", acao, dano(1));
+  assert.equal(estado.combatentes.find((x) => x.id === "jogador").vida, 19);
+  assert.equal(estado.combatentes.find((x) => x.id === "aliado-1").vida, 5);
+  assert.equal(estado.combatentes.find((x) => x.id === "inimigo-1").vida, 20);
+  estado = combate.validar(JSON.parse(JSON.stringify(estado)));
+  estado = combate.mover(estado, 5, 3);
+  estado = combate.finalizarTurno(estado);
+  assert.equal(estado.combatentes.find((x) => x.id === "aliado-1").vida, 4);
+  estado = combate.finalizarTurno(estado);
+  assert.equal(estado.combatentes.find((x) => x.id === "inimigo-1").vida, 19);
+  estado = combate.finalizarTurno(estado);
+  assert.equal(estado.combatentes.find((x) => x.id === "jogador").vida, 18);
+  estado = combate.finalizarTurno(estado);
+  assert.equal(estado.auras.length, 0);
+});
+
 test("primeiro dano efetivo registra gatilho apenas uma vez, inclusive em golpe fatal", () => {
   let c = combate.iniciar({ jogador, inimigos: [{ ...goblin, vida: 10, vidaMaxima: 10, defesa: 2 }] });
   c = combate.usarAcao(c, "inimigo-1", tiro, dano(2));
@@ -854,6 +877,25 @@ test("IA só invoca quando pode pagar e respeita as ações permitidas", () => {
   assert.equal(combate.turnoAutomatico(semPd, opcoes).combatentes.some((x) => x.nome === "Servo"), false);
   const bloqueado = { ...c, combatentes: c.combatentes.map((x) => x.id === "inimigo-1" ? { ...x, dados: { ia: { acoes: [] } } } : x) };
   assert.equal(combate.turnoAutomatico(bloqueado, opcoes).combatentes.some((x) => x.nome === "Servo"), false);
+});
+
+test("morre somente após invocar com sucesso, nos modos manual e automático", () => {
+  const c = combate.iniciar({ jogador: { ...jogador, iniciativa: 50 }, inimigos: [{ ...goblin, iniciativa: 1 }] });
+  const acao = { nome: "Invocar", tipo: "Habilidade", invocacao: { alcance: 1, morreAoInvocar: true } };
+  const executar = (estado, invocador) => combate.invocar(estado, { invocadorId: invocador.id,
+    fichas: [{ nome: "Servo", nivel: 1, vida: 5, vidaMaxima: 5, defesa: 0, iniciativa: 2, dadosInvocado: {} }] });
+  const resultado = combate.usarInvocacao(c, acao, { efeitos: [] }, executar);
+  assert.equal(resultado.combatentes.find((x) => x.id === "jogador").vida, 0);
+  assert.equal(resultado.combatentes.find((x) => x.nome === "Servo").vida, 5);
+  assert.equal(resultado.combatentes.find((x) => x.id === "jogador").eventoPrimeiroDano, undefined);
+  assert.equal(combate.resultado(resultado), null);
+  const falha = combate.usarInvocacao(c, acao, { efeitos: [] }, (estado) => estado);
+  assert.equal(falha.combatentes.find((x) => x.id === "jogador").vida, jogador.vida);
+  const inimigo = combate.iniciar({ jogador, inimigos: [{ ...goblin, iniciativa: 50 }] });
+  const automatico = combate.turnoAutomatico(inimigo, { acoesDe: () => [acao], resolver: () => ({ efeitos: [] }),
+    podeInvocar: () => true, executarInvocacao: executar, rng: () => 0 });
+  assert.equal(automatico.combatentes.find((x) => x.id === "inimigo-1").vida, 0);
+  assert.equal(automatico.combatentes.find((x) => x.nome === "Servo").vida, 5);
 });
 
 test("IA entrega o local de invocação escolhido ao executor", () => {

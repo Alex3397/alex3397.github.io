@@ -55,7 +55,8 @@ test("exibe detalhes quando o nome do JSON difere do arquivo, mas rejeita nomes 
   let falharApiArquivo = false;
   const habilidade = () => ({ nome: "Circuito de Raízes", descricao: "Detalhes", custo: 3, tipoDados: "d8",
     bonusPericia: { nome: "Medicina", bonus: 1 }, bonusAtributo: { nome: "Mente", bonus: 0 },
-    resistencia: { teste: "Vigor", dificuldade: 12 } });
+    resistencia: { teste: "Vigor", dificuldade: 12 },
+    invocacao: { modelo: "bestiario", criaturaId: "susurros", limiteUsos: 2 } });
   const contexto = vm.createContext({
     simbolosPopups: { sortear() {} },
     progressaoClasses: { habilidade: (nome, classe, subclasse, nivel, detalhes) => detalhes },
@@ -82,6 +83,9 @@ test("exibe detalhes quando o nome do JSON difere do arquivo, mas rejeita nomes 
   assert.ok(conteudo.children.some((linha) => linha.children[0].textContent === "Bônus de perícia:" && linha.children[1].textContent === "Medicina: +1"));
   assert.ok(conteudo.children.some((linha) => linha.children[0].textContent === "Bônus de atributo:" && linha.children[1].textContent === "Mente: +0"));
   assert.ok(conteudo.children.some((linha) => linha.children[0].textContent === "Resistência:" && linha.children[1].textContent === "Vigor · Dificuldade: 12"));
+  assert.ok(conteudo.children.some((linha) => linha.children[0].textContent === "Invocação:" && linha.children[1].textContent === "Criatura do bestiário"));
+  assert.ok(conteudo.children.some((linha) => linha.children[0].textContent === "Criatura:" && linha.children[1].textContent === "susurros"));
+  assert.ok(conteudo.children.some((linha) => linha.children[0].textContent === "Limite de usos:" && linha.children[1].textContent === "2"));
   assert.match(status.textContent, /Circuito de Raízes/);
 
   arquivos.push({ type: "file", name: "circulo-de-raizes.json" });
@@ -334,8 +338,8 @@ test("edita os detalhes em um diálogo ligado à habilidade e impede fechamento 
   assert.equal(habilidade.ultimoEvento, "input");
   assert.equal(interfaceHabilidades.coletar(habilidade).detalhes.isDano, false);
   assert.equal(interfaceHabilidades.coletar(habilidade).detalhes.invocacao, undefined);
-  const grupo = dialogo.descendentes().find((filho) => filho.tipo === "fieldset");
-  const controle = (rotulo) => grupo.children.find((filho) => filho.textContent === rotulo).children[0];
+  const grupo = dialogo.descendentes().find((filho) => filho.tipo === "fieldset" && filho.children.some((item) => item.textContent === "Invocação"));
+  const controle = (rotulo) => grupo.descendentes().find((filho) => filho.tipo === "label" && filho.textContent === rotulo).children[0];
   const modelo = controle("Modelo de invocação");
   modelo.value = "clone";
   modelo.listeners.change();
@@ -365,7 +369,7 @@ test("editor carrega criaturas e preserva configuração de invocação ao reabr
   const item = window.document.querySelector(".poder");
   const editor = window.criarInterfaceHabilidades(window.document.getElementById("lista"), false);
   editor.preparar(item);
-  const config = { modelo: "bestiario", criaturaId: "susurros", quantidade: 2, porResultado: 5, alcance: 1, limite: 6, percentualVida: 100, atributo: "mente", pericia: "bruxaria" };
+  const config = { modelo: "bestiario", criaturaId: "susurros", quantidade: 2, porResultado: 5, alcance: 1, limite: 6, percentualVida: 100, atributo: "mente", pericia: "bruxaria", gatilho: "primeiroDano" };
   editor.carregar(item, { detalhes: { nome: "Gestar", invocacao: config } });
   item.querySelector('[aria-label="Detalhes da habilidade"]').click();
   await new Promise((resolve) => setImmediate(resolve));
@@ -373,7 +377,7 @@ test("editor carrega criaturas e preserva configuração de invocação ao reabr
   const campo = (nome) => labels.find((label) => label.textContent.startsWith(nome)).querySelector("input, select");
   assert.equal(campo("Criatura").value, "susurros");
   assert.equal(campo("Perícia do teste").value, "bruxaria");
-  for (const nome of ["Limite de invocados ativos", "Duração em turnos do invocado", "Vida fixa do invocado",
+  for (const nome of ["Quando invocar", "Equipamentos copiados pelo clone", "Habilidades copiadas pelo clone", "Limite de invocados ativos", "Duração em turnos do invocado", "Vida fixa do invocado",
     "Quando o invocador morrer", "Após falhar na manutenção", "Material necessário para invocar", "Duração vinculada ao ritual"]) {
     assert.equal(labels.some((label) => label.textContent.startsWith(nome)), false, nome);
   }
@@ -381,8 +385,6 @@ test("editor carrega criaturas e preserva configuração de invocação ao reabr
   campo("Perícia do teste de manutenção").dispatchEvent(new window.Event("change", { bubbles: true }));
   campo("Dificuldade do teste de manutenção").value = "25";
   campo("Dificuldade do teste de manutenção").dispatchEvent(new window.Event("change", { bubbles: true }));
-  campo("Quando invocar").value = "primeiroDano";
-  campo("Quando invocar").dispatchEvent(new window.Event("change", { bubbles: true }));
   campo("Usos por batalha").value = "3";
   campo("Usos por batalha").dispatchEvent(new window.Event("change", { bubbles: true }));
   assert.equal(editor.coletar(item).detalhes.invocacao.limite, undefined);
@@ -393,6 +395,48 @@ test("editor carrega criaturas e preserva configuração de invocação ao reabr
   assert.equal(editor.coletar(item).detalhes.invocacao.limiteUsos, 3);
   assert.equal(editor.coletar(item).detalhes.invocacao.criaturaId, "susurros");
   assert.equal(editor.podeSalvar(), true);
+  dom.window.close();
+});
+
+test("editor agrupa opções, restringe dados e duração e configura aura", () => {
+  const dom = new JSDOM(`<body><div id="lista"><div class="poder">
+    <div class="nome-habilidade"><input value="Aura"></div><div class="descricao-poder"><textarea></textarea></div>
+    <div class="acoes-habilidade"></div></div></div></body>`, { runScripts: "outside-only" });
+  const { window } = dom;
+  window.equipamentosFicha = require("./equipamentos-ficha.js");
+  window.simbolosPopups = { sortear() {} };
+  window.eval(fs.readFileSync(path.join(__dirname, "habilidades-ficha.js"), "utf8"));
+  const item = window.document.querySelector(".poder");
+  const editor = window.criarInterfaceHabilidades(window.document.getElementById("lista"), false, { semCusto: true });
+  editor.preparar(item);
+  const dialogo = item.querySelector(".detalhes-editaveis");
+  assert.deepEqual([...dialogo.querySelectorAll(".detalhes-marcadores label")].map((e) => e.textContent), ["Dano", "Cura", "Persistente", "Aura"]);
+  assert.equal(dialogo.querySelector("details summary").textContent, "Invocação");
+  const manutencao = dialogo.querySelector(".detalhes-manutencao");
+  assert.deepEqual([...manutencao.querySelectorAll("label")].map((e) => e.firstChild.textContent), [
+    "Perícia do teste de manutenção", "Dificuldade do teste de manutenção"
+  ]);
+  assert.doesNotMatch(dialogo.textContent, /Ao falhar na manutenção/);
+  const dado = dialogo.querySelector('[data-campo="danoSanidade"]');
+  assert.ok([...dado.options].some((e) => e.value === "20d18"));
+  assert.ok(![...dado.options].some((e) => e.value === "21d20" || e.value === "1d3"));
+  const duracao = dialogo.querySelector('[data-campo="duracaoRodadas"]');
+  assert.equal(duracao.parentElement.nextElementSibling.querySelector('[data-campo="tempoAtivacao"]').dataset.campo, "tempoAtivacao");
+  duracao.value = "1.5";
+  assert.equal(duracao.checkValidity(), false);
+  duracao.value = "3";
+  duracao.dispatchEvent(new window.Event("input"));
+  const raio = dialogo.querySelector('[data-campo="efeitos.area"]');
+  raio.value = "2";
+  raio.dispatchEvent(new window.Event("input"));
+  const aura = dialogo.querySelector('[data-campo="aura"]');
+  aura.checked = true;
+  aura.dispatchEvent(new window.Event("input"));
+  const alcance = dialogo.querySelector('[data-campo="alcance"]');
+  assert.equal(alcance.value, "0");
+  assert.equal(alcance.disabled, true);
+  assert.equal(editor.coletar(item).detalhes.efeitos.area, 3);
+  assert.equal(editor.coletar(item).detalhes.duracaoRodadas, 3);
   dom.window.close();
 });
 
@@ -516,7 +560,7 @@ test("custo editável acompanha detalhes e nível, preservando passiva legada at
   await new Promise((resolve) => setImmediate(resolve));
   assert.equal(custo.value, "1 PD");
   const quantidade = item.querySelector('[data-campo="quantidadeDadosDano"]');
-  quantidade.value = "2";
+  quantidade.value = "4";
   quantidade.dispatchEvent(new window.Event("input", { bubbles: true }));
   await new Promise((resolve) => setImmediate(resolve));
   assert.equal(custo.value, "2 PD");

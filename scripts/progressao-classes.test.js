@@ -19,8 +19,8 @@ test("aplica a progressão padrão do arquetipos.json sem alterar a base", () =>
   const base = { custo: 2, isDano: true, quantidadeDadosDano: 2, tipoDados: "d8", bonusDano: 3,
     bonusPericia: { nome: "Luta", bonus: 1 }, resistencia: { teste: "Vigor", dificuldade: 12 } };
   const esperado = [
-    [1, 5, 2, "d8", 3, 1, 12], [10, 5, 2, "d8", 5, 1, 15], [30, 8, 3, "d10", 7, 2, 18],
-    [59, 15, 5, "d12", 11, 3, 20], [60, 19, 6, "d14", 13, 4, 22], [100, 36, 10, "d18", 21, 6, 30], [120, 36, 10, "d18", 21, 6, 30]
+    [1, 3, 2, "d8", 3, 1, 12], [10, 3, 2, "d8", 5, 1, 15], [30, 4, 3, "d10", 7, 2, 18],
+    [59, 8, 5, "d12", 11, 3, 20], [60, 10, 6, "d14", 13, 4, 22], [100, 18, 10, "d18", 21, 6, 30], [120, 18, 10, "d18", 21, 6, 30]
   ];
   for (const [nivel, custo, quantidade, tipo, bonus, pericia, dificuldade] of esperado) {
     const resultado = progresso.habilidade("Personalizada", "", "", nivel, base);

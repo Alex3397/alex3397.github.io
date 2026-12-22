@@ -13,8 +13,8 @@ test("calcula o custo a partir de dados, funções e modificadores estruturados"
   // 8 + 3,5 + 1 + 2 + 9 + 1 + 2 + 2 + 1 + 5 funções extras × 2 = 39,5.
   const avaliacao = classes.avaliarPoder(habilidade);
   assert.equal(avaliacao.pontos, 39.5);
-  assert.equal(classes.calcularCustoPD(habilidade), 10);
-  assert.equal(classes.calcularCustoPD(habilidade, -2), 8);
+  assert.equal(classes.calcularCustoPD(habilidade), 5);
+  assert.equal(classes.calcularCustoPD(habilidade, -2), 4);
   assert.equal(classes.calcularCustoPD(habilidade, -100), 1);
 });
 
@@ -23,7 +23,7 @@ test("custo da invocação usa uma criatura com vida integral e ignora parâmetr
     invocacao: { modelo: "clone", quantidade: 2, alcance: 4, duracaoTurnos: 3, vidaFixa: 30, percentualVida: 100 } };
   // Uma criatura com vida integral, alcance 4 da habilidade e duração persistente.
   assert.equal(classes.avaliarPoder(habilidade).pontos, 17);
-  assert.equal(classes.calcularCustoPD(habilidade), 5);
+  assert.equal(classes.calcularCustoPD(habilidade), 3);
   assert.equal(classes.avaliarPoder({ custo: 1, invocacao: { modelo: "clone", quantidade: 1, percentualVida: 50 } }).pontos, 16.25);
 });
 
@@ -49,8 +49,8 @@ test("progressão recalcula após os passos dos dados, sem modificar a base", ()
 
 test("aplica o risco antes dos modificadores diretos, sem reduzir passivas abaixo de zero", () => {
   const base = { custo: 5, isDano: true, quantidadeDadosDano: 4, tipoDados: "d8", riscoCusto: "alto" };
-  assert.equal(classes.calcularCustoPD(base), 3);
-  assert.equal(classes.calcularCustoPD(base, -1), 2);
+  assert.equal(classes.calcularCustoPD(base), 2);
+  assert.equal(classes.calcularCustoPD(base, -1), 1);
   assert.equal(classes.calcularCustoPD({ ...base, tipoCusto: "passivo" }, 5), 0);
   assert.throws(() => classes.calcularCustoPD({ ...base, riscoCusto: "desconhecido" }), /Risco/);
 });

@@ -1,5 +1,5 @@
 // Atualize a versão ao alterar os recursos locais para não modificar o cache da instalação ativa.
-const VERSAO = "site-v321";
+const VERSAO = "site-v325";
 const META = "fichas-meta-v1";
 const PREFIXO = "fichas-dados-";
 const ARVORE = "https://api.github.com/repos/Alex3397/alex3397.github.io/git/trees/master?recursive=1";
@@ -10,7 +10,7 @@ const arquivos = [
   "", "index.html", "projetos.html", "manifest.webmanifest", "vampiro/ficha.html", "css/vampiro-ficha.css", "scripts/vampiro-regras.js", "scripts/vampiro-ficha.js",
   "css/styles.css", "css/tela-unica.css", "css/ficha-rpg.css", "css/assistente-ficha.css", "css/menu-ficha.css", "css/catalogo-mestre.css", "css/bestiario.css", "css/criatura.css", "css/gaveta-ia.css", "css/localizacoes.css", "css/inventario-ficha.css", "css/assimilacoes.css", "css/cena-combate.css", "css/solo.css",
   "rpg/regras/criação de ficha.md", "rpg/regras/cálculos da ficha.md", "rpg/regras/dano, combate e testes.md", "rpg/regras/progressão de classe e subclasse.md", "rpg/regras/progressão de nível.md",
-  "corpo.svg", "moldura.svg", "cv.svg", "arabesco.svg", "cabecalho.svg",
+  "corpo.svg", "moldura.svg", "cv.svg", "arabesco.svg", "cabecalho.svg", "scripts/vendor/sha1.min.js",
   "images/foto.jpg", "favicons/site/favicon.png", "favicons/site/favicon.svg",
   "favicons/rpg/favicon.png", "favicons/rpg/favicon.svg", "favicons/rpg/icone-192.png", "favicons/rpg/icone-512.png",
   "pdfs/Brasil Ecommerce - Analise de Produtos e Pedidos.pdf", "pdfs/Open Finance - Analise Financeira.pdf",

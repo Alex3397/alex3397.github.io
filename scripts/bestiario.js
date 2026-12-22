@@ -42,15 +42,24 @@ const bestiarioRepositorio = (() => {
 
   // IA de combate: ações liberadas (nomes) e melhor distância do alvo em casas.
   function iaValida(ia) {
-    return ehObjeto(ia) && Object.keys(ia).every((campo) => ["acoes", "distancia"].includes(campo))
+    return ehObjeto(ia) && Object.keys(ia).every((campo) => ["acoes", "distancia", "invocacoes"].includes(campo))
       && (ia.acoes === undefined || (Array.isArray(ia.acoes) && ia.acoes.length <= 60 && ia.acoes.every((n) => typeof n === "string" && n.length <= 120)))
-      && (ia.distancia === undefined || (Number.isSafeInteger(ia.distancia) && ia.distancia >= 1 && ia.distancia <= 30));
+      && (ia.distancia === undefined || (Number.isSafeInteger(ia.distancia) && ia.distancia >= 1 && ia.distancia <= 30))
+      && (ia.invocacoes === undefined || (Array.isArray(ia.invocacoes) && ia.invocacoes.length <= 60
+        && new Set(ia.invocacoes.map((i) => i?.nome)).size === ia.invocacoes.length
+        && ia.invocacoes.every((i) => ehObjeto(i) && Object.keys(i).every((k) => ["nome", "gatilho", "equipamentosClone", "habilidadesClone", "morreAoInvocar"].includes(k))
+          && typeof i.nome === "string" && i.nome.trim() && i.nome.length <= 120
+          && (i.gatilho === undefined || ["acao", "primeiroDano"].includes(i.gatilho))
+          && (i.equipamentosClone === undefined || ["todos", "armaPrincipal", "nenhum"].includes(i.equipamentosClone))
+          && (i.habilidadesClone === undefined || ["copiar", "nenhuma"].includes(i.habilidadesClone))
+          && (i.morreAoInvocar === undefined || typeof i.morreAoInvocar === "boolean"))));
   }
 
   function criaturaValida(criatura) {
     return ehObjeto(criatura)
       && ["nome"].every((campo) => typeof criatura[campo] === "string" && criatura[campo].trim())
       && typeof criatura.descricao === "string"
+      && (criatura.retratoEspelhado === undefined || typeof criatura.retratoEspelhado === "boolean")
       && (criatura.fraqueza === undefined || typeof criatura.fraqueza === "string")
       && (criatura.paranormal === undefined || typeof criatura.paranormal === "boolean")
       && (criatura.chefe === undefined || typeof criatura.chefe === "boolean")
@@ -140,6 +149,10 @@ const bestiarioRepositorio = (() => {
     const dados = new Uint8Array(cabecalho.length + bytes.length);
     dados.set(cabecalho);
     dados.set(bytes, cabecalho.length);
+    if (!globalThis.crypto?.subtle) {
+      if (typeof globalThis.sha1 !== "function") throw new Error("A verificação do bestiário está indisponível. Recarregue a página.");
+      return globalThis.sha1(dados);
+    }
     const hash = await crypto.subtle.digest("SHA-1", dados);
     return Array.from(new Uint8Array(hash), (byte) => byte.toString(16).padStart(2, "0")).join("");
   }

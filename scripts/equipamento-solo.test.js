@@ -130,7 +130,7 @@ test("persistentes de habilidade cobram o custo calculado e rolam o dano dela no
   const dados = { identificacao: { nivel: "1" }, equipamentos: { armas: [] },
     habilidades: [{ nome: "Fúria", custo: "12 pd", detalhes: { nome: "Fúria", persistente: true, custo: 0, isDano: true, quantidadeDadosDano: 2, tipoDados: 6, bonusDano: 3 } }] };
   const [poder] = equipamentoSolo.persistentes(dados);
-  assert.equal(poder.custo, 5);
+  assert.equal(poder.custo, 3);
   const acao = { nome: "Soco", pericia: "luta", atributo: "fisico", ataque: true };
   const { poderesDano } = equipamentoSolo.bonusAtivos(dados, ["Fúria"], acao);
   assert.equal(poderesDano.length, 1);

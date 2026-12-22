@@ -57,7 +57,7 @@ Exemplo — Despertar Carmesim (base de armadura +30): a ficha de nível 100 exi
 
 ## 8. Peso, volume e penalidades
 
-- Peso total = mochila e colete equipados + conteúdo + armaduras equipadas. **Passos de peso** = `piso(peso / 10 kg)`.
+- Peso total = mochila e colete equipados + conteúdo + armaduras equipadas. **Passos de peso** = `máximo(0, piso(peso / 10 kg) - 1)`: 1 passo aos 20 kg e mais 1 a cada 10 kg adicionais.
 - Volume = células ocupadas na mochila. **Passos de volume** = `piso(células / 5)`.
 - Cada passo reduz o dado em 2 lados (mínimo d2):
   - Peso: Físico, Acrobacia, Atletismo, Furtividade, Luta, Vigor, Pontaria.

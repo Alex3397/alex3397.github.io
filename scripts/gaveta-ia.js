@@ -4,10 +4,11 @@ const gavetaIa = (() => {
   const ofensiva = (acao) => Boolean(acao.dano || acao.ataque || acao.bonusDano || acao.condicao || acao.danoSanidade);
 
   // Sem restrições nem distância a IA volta ao comportamento automático e o campo `ia` some da ficha.
-  function montar(acoesLiberadas, distancia) {
+  function montar(acoesLiberadas, distancia, invocacoes) {
     const ia = {};
     if (acoesLiberadas) ia.acoes = acoesLiberadas;
     if (Number.isSafeInteger(distancia) && distancia >= 1) ia.distancia = Math.min(30, distancia);
+    if (invocacoes?.length) ia.invocacoes = invocacoes;
     return Object.keys(ia).length ? ia : undefined;
   }
 
@@ -28,13 +29,13 @@ const gavetaIa = (() => {
     fundo.hidden = true;
     const gaveta = criarElemento("aside", "gaveta-ia");
     gaveta.id = "gaveta-ia";
-    gaveta.setAttribute("aria-label", "Gaveta da IA de combate");
+    gaveta.setAttribute("aria-label", "Opções de combate");
     gaveta.inert = true;
     const cabecalho = criarElemento("header", "gaveta-ia-cabecalho");
     const fechar = criarElemento("button", "gaveta-ia-fechar", "×");
     fechar.type = "button";
-    fechar.setAttribute("aria-label", "Fechar gaveta da IA de combate");
-    cabecalho.append(criarElemento("h2", "", "IA de combate"), fechar);
+    fechar.setAttribute("aria-label", "Fechar opções de combate");
+    cabecalho.append(criarElemento("h2", "", "Opções de combate"), fechar);
     const corpo = criarElemento("div", "gaveta-ia-corpo");
     gaveta.append(cabecalho, corpo);
     raiz.append(fundo, gaveta);
@@ -42,7 +43,7 @@ const gavetaIa = (() => {
     function emitir(caixas, nomes, campo) {
       const marcadas = caixas.filter((marca) => marca.checked).map((marca) => marca.value);
       const distancia = campo.value === "" ? undefined : Math.trunc(Number(campo.value));
-      ia = montar(marcadas.length === nomes.length ? undefined : marcadas, distancia);
+      ia = montar(marcadas.length === nomes.length ? undefined : marcadas, distancia, ia?.invocacoes);
       aoAlterar(ia);
     }
 
@@ -99,7 +100,52 @@ const gavetaIa = (() => {
       const secaoDistancia = criarElemento("section", "gaveta-ia-secao");
       secaoDistancia.append(criarElemento("h3", "", "Posicionamento"), rotuloCampo, campo,
         criarElemento("p", "gaveta-ia-dica", "Na cena de combate e no RPG solo ela tenta terminar o movimento a essa distância e escolhe uma ação que alcance daí. Vazio = a maior distância entre as ações liberadas."));
-      corpo.replaceChildren(...(criatura ? [secaoTipo(criatura)] : []), secaoAcoes, secaoDistancia);
+      const secaoInvocacoes = criarElemento("section", "gaveta-ia-secao");
+      const invocacoes = lista.filter((acao, indice) => acao.invocacao && lista.findIndex((a) => a.invocacao && a.nome === acao.nome) === indice);
+      if (invocacoes.length) secaoInvocacoes.append(criarElemento("h3", "", "Invocações"));
+      for (const acao of invocacoes) {
+        const grupo = criarElemento("fieldset", "gaveta-ia-invocacao");
+        grupo.append(criarElemento("legend", "", acao.nome));
+        const controles = {};
+        const seletor = (chave, texto, opcoes, atual) => {
+          const label = criarElemento("label", "", texto);
+          const select = document.createElement("select");
+          select.name = chave;
+          for (const [valor, descricao] of opcoes) {
+            const opcao = document.createElement("option");
+            opcao.value = valor;
+            opcao.textContent = descricao;
+            select.append(opcao);
+          }
+          select.value = atual;
+          controles[chave] = select;
+          label.append(select);
+          grupo.append(label);
+        };
+        const config = { ...acao.invocacao, ...ia?.invocacoes?.find((item) => item.nome === acao.nome) };
+        seletor("gatilho", "Quando invocar", [["acao", "Usar como ação"], ["primeiroDano", "Ao receber o primeiro dano à vida"]], config.gatilho || "acao");
+        seletor("equipamentosClone", "Equipamentos copiados pelo clone", [["todos", "Todos"], ["armaPrincipal", "Só a arma principal"], ["nenhum", "Nenhum"]], config.equipamentosClone || "todos");
+        seletor("habilidadesClone", "Habilidades copiadas pelo clone", [["copiar", "Todas, exceto invocações"], ["nenhuma", "Nenhuma"]], config.habilidadesClone || "copiar");
+        const labelMorte = criarElemento("label", "gaveta-ia-acao");
+        const morte = document.createElement("input");
+        morte.type = "checkbox";
+        morte.name = "morreAoInvocar";
+        morte.checked = config.morreAoInvocar === true;
+        labelMorte.append(morte, " Morre ao invocar");
+        grupo.append(labelMorte);
+        const salvarInvocacao = () => {
+          const configuracao = { nome: acao.nome, gatilho: controles.gatilho.value,
+            equipamentosClone: controles.equipamentosClone.value, habilidadesClone: controles.habilidadesClone.value,
+            morreAoInvocar: morte.checked };
+          const anteriores = (ia?.invocacoes || []).filter((item) => item.nome !== acao.nome);
+          ia = montar(ia?.acoes, ia?.distancia, [...anteriores, configuracao]);
+          aoAlterar(ia);
+        };
+        Object.values(controles).forEach((controle) => controle.addEventListener("change", salvarInvocacao));
+        morte.addEventListener("change", salvarInvocacao);
+        secaoInvocacoes.append(grupo);
+      }
+      corpo.replaceChildren(...(criatura ? [secaoTipo(criatura)] : []), secaoAcoes, secaoDistancia, ...(invocacoes.length ? [secaoInvocacoes] : []));
     }
 
     function abrir() {

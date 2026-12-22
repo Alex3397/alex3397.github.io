@@ -22,6 +22,7 @@
   const listaRecompensas = $(".recompensas-chefe");
   const botaoFase = $(".adicionar-fase");
   const linkProximaFase = opcional(".proxima-fase");
+  const secaoProximaFase = opcional(".proxima-fase-secao");
   const botaoRecompensa = $(".adicionar-recompensa");
   const status = $(".status-ficha");
   const botaoSalvar = opcional(".botao-salvar-criatura");
@@ -37,6 +38,11 @@
   let imagemPendente = null;
   const preview = $(".preview-retrato");
   const moldura = $(".moldura-retrato");
+  const botaoEspelhar = opcional(".espelhar-retrato");
+  botaoEspelhar?.addEventListener("click", () => {
+    formulario.dataset.retratoEspelhado = String(formulario.dataset.retratoEspelhado !== "true");
+    botaoEspelhar.setAttribute("aria-pressed", formulario.dataset.retratoEspelhado);
+  });
   const medidor = document.createElement("canvas").getContext("2d");
   const parametros = new URLSearchParams(location.search);
   const idCriatura = parametros.get("id");
@@ -364,11 +370,20 @@
       const chefeAtual = paiFase || criaturaAtual;
       const proxima = indiceFase + 3;
       const existe = chefeAtual?.chefe && (paiFase ? indiceFase + 1 : 0) < (chefeAtual.fases || []).length;
-      linkProximaFase.hidden = !existe;
-      if (existe) linkProximaFase.href = `criatura.html?id=${encodeURIComponent(chefeAtual.id)}&fase=${paiFase ? proxima : 2}`;
+      const fase = existe ? chefeAtual.fases[paiFase ? indiceFase + 1 : 0] : null;
+      const revelar = !editor && fase && vidaAtual.value !== "" && Number(vidaAtual.value) <= 0;
+      secaoProximaFase.hidden = !revelar;
+      if (revelar) {
+        linkProximaFase.href = `criatura.html?id=${encodeURIComponent(chefeAtual.id)}&fase=${paiFase ? proxima : 2}`;
+        linkProximaFase.textContent = `Fase ${paiFase ? proxima : 2}: ${fase.nome} (nível ${fase.nivel})`;
+      } else {
+        linkProximaFase.removeAttribute("href");
+        linkProximaFase.textContent = "";
+      }
     }
     if (consulta) document.querySelectorAll(".editar-ficha").forEach((editar) => { editar.href = `criatura-editar.html?${consulta}`; });
   }
+  if (!editor) vidaAtual.addEventListener("input", atualizarLinks);
 
   // Na leitura nada pode ser selecionado nem abrir o menu de texto do celular; os toques caem nos contêineres, então o bloqueio é global.
   if (!editor) {
@@ -613,6 +628,11 @@
   const paginaCriatura = editor ? "criatura-editar.html" : "criatura.html";
 
   function desenharFases() {
+    if (!editor) {
+      listaFases.replaceChildren();
+      atualizarSecaoChefe();
+      return;
+    }
     listaFases.replaceChildren(...fasesChefe.map((fase, indice) => {
       const item = document.createElement("li");
       const texto = `Fase ${indice + 2}: ${fase.nome} (nível ${fase.nivel})`;
@@ -685,7 +705,7 @@
   }
 
   function atualizarSecaoChefe() {
-    secaoChefe.hidden = paiFase || !chefe.checked || (!editor && !fasesChefe.length && !listaRecompensas.children.length);
+    secaoChefe.hidden = paiFase || !chefe.checked || (!editor && !listaRecompensas.children.length);
     botaoFase.hidden = botaoRecompensa.hidden = !editor;
   }
 
@@ -710,6 +730,8 @@
   botaoRecompensa.addEventListener("click", () => adicionarRecompensa());
 
   function preencher(criatura) {
+    formulario.dataset.retratoEspelhado = String(criatura.retratoEspelhado === true);
+    botaoEspelhar?.setAttribute("aria-pressed", formulario.dataset.retratoEspelhado);
     nome.value = criatura.nome;
     formulario.elements.nivel.value = criatura.nivel;
     formulario.elements.vida.value = criatura.vida;
@@ -757,6 +779,7 @@
       .map((campo) => [campo, inteiro(campo)]));
     return {
       id: criaturaAtual?.id,
+      retratoEspelhado: formulario.dataset.retratoEspelhado === "true",
       nome: nome.value.trim(),
       nivel: inteiro("nivel"),
       descricao: descricao.value.trim(),

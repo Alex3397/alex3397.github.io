@@ -14,6 +14,7 @@ function ambiente(classe = "controle-tela-cheia") {
   const status = { hidden: true };
   const controle = {
     hidden: false,
+    contains(alvo) { return alvo === botao; },
     querySelector(seletor) { return seletor === ".botao-tela-cheia" ? botao : status; }
   };
   const documento = {
@@ -67,4 +68,11 @@ test("informa quando tela cheia não é suportada ou a solicitação falha", asy
   await a.eventos.click();
   assert.match(a.status.textContent, /Permissão negada/);
   assert.equal(a.controle.hidden, false);
+});
+
+test("não ativa tela cheia ao interagir fora do botão", () => {
+  const a = ambiente();
+  assert.equal(a.eventos.pointerdown, undefined);
+  assert.equal(a.eventos.keydown, undefined);
+  assert.equal(a.documento.fullscreenElement, null);
 });

@@ -22,3 +22,6 @@
 .gaveta-ia-secao label { display: block; margin-bottom: 6px; }
 .gaveta-ia-secao input[type="number"] { max-width: 9em; }
 .gaveta-ia-dica { margin: 8px 0 0; color: #b9bccc; font-size: .8rem; }
+.gaveta-ia-invocacao { display: grid; gap: 8px; min-width: 0; margin: 8px 0; padding: 10px; border: 1px solid rgba(223, 192, 108, 0.35); }
+.gaveta-ia-invocacao legend { color: #dfc06c; }
+.gaveta-ia-invocacao select { display: block; width: 100%; margin-top: 4px; }

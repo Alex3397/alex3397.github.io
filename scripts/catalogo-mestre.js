@@ -435,6 +435,7 @@ if (typeof document !== "undefined") {
     for (const [chave, valor] of entradas) {
       const caminhoAtual = [...caminhoCampo, chave];
       if (chave === "natureza" && ["efeito", "efeitos"].includes(caminhoCampo[0])) continue;
+      if (caminhoCampo[0] === "invocacao" && ["gatilho", "equipamentosClone", "habilidadesClone"].includes(chave)) continue;
       if (caminhoCampo[0] === "invocacao" && ![...escolhasInvocacao, ...numerosInvocacao].includes(chave)) continue;
       const emInvocacao = caminhoCampo[0] === "invocacao";
       const emResistencia = caminhoCampo[0] === "resistencia";

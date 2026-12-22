@@ -1624,14 +1624,25 @@
   background: none;
   outline: none;
 
-  max-width: 20px !important;
-  margin-left: 10px;
-
   color: #ffffff;
   text-shadow:
     0 0 6px #ffffff,
     0 0 12px #00d4ff,
     0 0 24px #6edaf0;
+}
+
+.metadado-nivel output {
+  max-width: 20px;
+  margin-left: 10px;
+}
+
+.ficha-pagina:not(.ficha-jogavel) .metadado-nivel input {
+  flex: 0 0 4ch;
+  width: 4ch;
+  min-width: 4ch;
+  max-width: none;
+  padding-inline: 0;
+  margin-left: 0;
 }
 
 .ficha-jogavel button.metadado-nivel {
@@ -2654,6 +2665,66 @@
 
 .detalhes-editaveis {
   color: #f3efe8;
+}
+
+.dialogo-habilidade.detalhes-editaveis .menu-ficha-dialog-conteudo {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 12px;
+}
+
+.detalhes-editaveis .menu-ficha-dialog-conteudo > :is(h2, fieldset, .detalhes-invocacao, .detalhes-marcadores, button:not(.menu-ficha-dialog-fechar)) {
+  grid-column: 1 / -1;
+}
+
+.detalhes-marcadores {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+
+.detalhes-editaveis .detalhes-marcadores label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.detalhes-invocacao > summary {
+  cursor: pointer;
+  font-weight: bold;
+  margin-bottom: 8px;
+}
+
+.detalhes-editaveis fieldset {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 12px;
+  min-width: 0;
+  padding: 8px;
+}
+
+.detalhes-editaveis fieldset > [role="status"] {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.detalhes-manutencao,
+.detalhes-tempos {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 12px;
+  min-width: 0;
+}
+
+.detalhes-editaveis label {
+  min-width: 0;
+}
+
+@media (max-width: 380px) {
+  .dialogo-habilidade.detalhes-editaveis .menu-ficha-dialog-conteudo,
+  .detalhes-editaveis fieldset {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .detalhes-editaveis label {
@@ -5189,3 +5260,5 @@
 .campo-marcas .opcao-marca:hover { background: #8882; }
 .campo-marcas .opcao-marca input { margin-top: 3px; }
 .campo-marcas .opcao-marca small { grid-column: 2; opacity: .75; }
+
+.cartao-ficha[data-retrato-espelhado="true"] .preview-retrato { transform: scaleX(-1); }

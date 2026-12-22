@@ -184,6 +184,29 @@ function criarInterfaceHabilidades(lista, jogavel, { semCusto = false } = {}) {
       if (semCusto && chave === "custo") return;
       const valor = dados[chave];
       if (valor === undefined || valor === null || valor === "") return;
+      if (chave === "invocacao" && typeof valor === "object") {
+        const campos = [
+          ["Invocação", valor.modelo === "bestiario" ? "Criatura do bestiário" : valor.modelo === "clone" ? "Clone" : valor.modelo],
+          ["Criatura", valor.modelo === "bestiario" && valor.criaturaId ? valor.criaturaId.replace(/-/g, " ") : ""],
+          ["Ativação", valor.gatilho === "primeiroDano" ? "Ao sofrer o primeiro dano" : valor.gatilho === "manual" ? "Manual" : valor.gatilho],
+          ["Atributo", valor.atributo], ["Perícia", valor.pericia],
+          ["Limite de usos", valor.limiteUsos],
+          ["Manutenção: atributo", valor.manutencaoAtributo1],
+          ["Manutenção: perícia", valor.manutencaoPericia1],
+          ["Manutenção: dificuldade", valor.manutencaoDificuldade1]
+        ];
+        campos.filter(([, conteudo]) => conteudo !== undefined && conteudo !== null && conteudo !== "").forEach(([nome, conteudo]) => {
+          const linha = document.createElement("p");
+          linha.className = "detalhe-habilidade";
+          const label = document.createElement("strong");
+          label.textContent = `${nome}:`;
+          const texto = document.createElement("span");
+          texto.textContent = String(conteudo);
+          linha.append(label, texto);
+          destino.append(linha);
+        });
+        return;
+      }
       let texto;
       if (typeof valor === "object" && ["bonusPericia", "bonusAtributo"].includes(chave)) {
         const bonus = valor.bonus === undefined || valor.bonus === null ? "" : String(valor.bonus);
@@ -489,18 +512,17 @@ function criarInterfaceHabilidades(lista, jogavel, { semCusto = false } = {}) {
   }
 
   const camposDetalhes = [
-    ["isDano", "Causa dano", "checkbox"], ["isCura", "Cura", "checkbox"],
+    ["isDano", "Dano", "checkbox"], ["isCura", "Cura", "checkbox"], ["persistente", "Persistente", "checkbox"],
     ["quantidadeDadosDano", "Quantidade de dados de dano", "number"],
     ["quantidadeDadosCura", "Quantidade de dados de cura", "number"],
-    ["tipoDados", "Tipo de dado (ex.: d6)", "text"],
-    ["tipoDadosCura", "Tipo de dado de cura (ex.: d6)", "text"],
+    ["tipoDados", "Tipo de dado de dano", "dado"],
+    ["tipoDadosCura", "Tipo de dado de cura", "dado"],
     ["bonusArmadura", "Bônus de armadura", "number"], ["bonusDano", "Bônus de dano", "number"],
-    ["bonusCura", "Bônus de cura", "number"], ["danoSanidade", "Dano de sanidade (ex.: 1d6)", "text"], ["bonusDanoSanidade", "Bônus do dano de sanidade", "number"], ["efeito", "Efeito", "text"], ["duracao", "Duração", "text"], ["alcance", "Alcance (casas)", "number"],
+    ["bonusCura", "Bônus de cura", "number"], ["danoSanidade", "Dano de sanidade", "dados"], ["bonusDanoSanidade", "Bônus do dano de sanidade", "number"], ["efeito", "Efeito", "text"], ["duracaoRodadas", "Duração (turnos)", "number"], ["tempoAtivacao", "Tempo de ativação (turnos)", "number"], ["alcance", "Alcance (casas)", "number"],
+    ["efeitos.area", "Raio da área (casas)", "raio"], ["aura", "Aura", "checkbox"],
     ["resistencia.teste", "Teste de resistência", "text"], ["resistencia.dificuldade", "Dificuldade", "number"],
     ["bonusPericia.nome", "Perícia", "text"], ["bonusPericia.bonus", "Bônus da perícia", "number"],
-    ["bonusAtributo.nome", "Atributo", "text"], ["bonusAtributo.bonus", "Bônus do atributo", "number"],
-    ["tempoAtivacao", "Tempo de ativação (turnos)", "number"],
-    ["persistente", "Persistente (dura a cena inteira; exige manutenção em PD)", "checkbox"]
+    ["bonusAtributo.nome", "Atributo", "text"], ["bonusAtributo.bonus", "Bônus do atributo", "number"]
   ];
 
   function preencherEditor(elemento, dados) {
@@ -508,8 +530,19 @@ function criarInterfaceHabilidades(lista, jogavel, { semCusto = false } = {}) {
       const [chave, subchave] = entrada.dataset.campo.split(".");
       const valor = subchave ? dados[chave]?.[subchave] : dados[chave];
       if (entrada.type === "checkbox") entrada.checked = Boolean(valor);
-      else entrada.value = valor ?? "";
+      else if (entrada.dataset.raio) entrada.value = String(Math.max(0, (Number(valor) || 1) - 1));
+      else {
+        if (entrada.tagName === "SELECT" && valor && ![...entrada.options].some((opcao) => opcao.value === String(valor))) {
+          const opcao = document.createElement("option");
+          opcao.value = String(valor);
+          opcao.textContent = `Valor anterior: ${valor}`;
+          entrada.append(opcao);
+        }
+        entrada.value = valor ?? "";
+      }
     });
+    const alcance = elemento.querySelector('.detalhes-editaveis [data-campo="alcance"]');
+    if (alcance) alcance.disabled = dados.aura === true;
   }
 
   function preparar(elemento) {
@@ -584,7 +617,8 @@ function criarInterfaceHabilidades(lista, jogavel, { semCusto = false } = {}) {
         detalhes.querySelectorAll("[data-campo]").forEach((entrada) => {
           const [campo, subcampo] = entrada.dataset.campo.split(".");
           const valor = entrada.type === "checkbox" ? entrada.checked
-            : entrada.type === "number" ? Number(entrada.value) : entrada.value;
+            : entrada.dataset.raio ? Number(entrada.value) + 1
+              : entrada.type === "number" ? Number(entrada.value) : entrada.value;
           if (campo === "alcance" && entrada.value === "") { delete dados.alcance; return; }
           if (subcampo) dados[campo] = { ...dados[campo], [subcampo]: valor };
           else dados[campo] = valor;
@@ -602,23 +636,57 @@ function criarInterfaceHabilidades(lista, jogavel, { semCusto = false } = {}) {
       detalhes.addEventListener("click", (evento) => {
         if (evento.target === detalhes) fecharEditor();
       });
+      const marcadores = document.createElement("div");
+      marcadores.className = "detalhes-marcadores";
+      const tempos = document.createElement("div");
+      tempos.className = "detalhes-tempos";
+      const bonus = document.createElement("fieldset");
+      bonus.className = "detalhes-bonus";
+      const legendaBonus = document.createElement("legend");
+      legendaBonus.textContent = "Bônus de perícia e atributo";
+      bonus.append(legendaBonus);
+      conteudoEditor.append(marcadores);
       camposDetalhes.forEach(([chave, rotulo, tipo]) => {
         const label = document.createElement("label");
-        label.textContent = semCusto && chave === "persistente" ? "Persistente (dura a cena inteira)" : rotulo;
-        const entrada = document.createElement("input");
-        entrada.type = tipo;
+        label.textContent = rotulo;
+        const entrada = document.createElement(tipo === "dado" || tipo === "dados" ? "select" : "input");
+        if (tipo === "dado" || tipo === "dados") {
+          const vazio = document.createElement("option");
+          vazio.value = "";
+          vazio.textContent = "Nenhum";
+          entrada.append(vazio);
+          for (let quantidade = 1; quantidade <= (tipo === "dados" ? 20 : 1); quantidade++) {
+            for (let lados = 2; lados <= 20; lados += 2) {
+              const opcao = document.createElement("option");
+              opcao.value = `${tipo === "dados" ? quantidade : ""}d${lados}`;
+              opcao.textContent = opcao.value;
+              entrada.append(opcao);
+            }
+          }
+        } else entrada.type = tipo === "raio" ? "number" : tipo;
         entrada.dataset.campo = chave;
-        if (tipo === "number") {
+        if (tipo === "raio") entrada.dataset.raio = "true";
+        if (tipo === "number" || tipo === "raio") {
           entrada.min = "0";
           entrada.step = "1";
+          if (tipo === "raio") entrada.max = "19";
           if (chave === "alcance") entrada.max = "100";
+          if (chave === "duracaoRodadas") entrada.max = "100";
+          if (chave === "quantidadeDadosDano" || chave === "quantidadeDadosCura") entrada.max = "20";
           if (chave === "tempoAtivacao") entrada.max = "20";
         }
         entrada.addEventListener("input", () => {
           if (!entrada.validity.valid) return;
           const dados = detalhesPorElemento.get(elemento) || {};
           const [campo, subcampo] = chave.split(".");
-          const valor = tipo === "checkbox" ? entrada.checked : tipo === "number" ? Number(entrada.value) : entrada.value;
+          const valor = tipo === "checkbox" ? entrada.checked : tipo === "raio" ? Number(entrada.value) + 1
+            : tipo === "number" ? Number(entrada.value) : entrada.value;
+          if (chave === "aura" && entrada.checked) {
+            dados.alcance = 0;
+            const alcance = detalhes.querySelector('[data-campo="alcance"]');
+            alcance.value = "0";
+          }
+          if (chave === "aura") detalhes.querySelector('[data-campo="alcance"]').disabled = entrada.checked;
           if (chave === "alcance" && entrada.value === "") { delete dados.alcance; detalhesPorElemento.set(elemento, dados); return; }
           if (subcampo) dados[campo] = { ...dados[campo], [subcampo]: valor };
           else dados[campo] = valor;
@@ -626,15 +694,30 @@ function criarInterfaceHabilidades(lista, jogavel, { semCusto = false } = {}) {
           if (dados.descricao === undefined) dados.descricao = entradas.descricao.value;
           detalhesPorElemento.set(elemento, dados);
         });
+        if (tipo === "dado" || tipo === "dados") entrada.addEventListener("change", () => entrada.dispatchEvent(new Event("input", { bubbles: true })));
         label.append(entrada);
-        conteudoEditor.append(label);
+        if (tipo === "checkbox") marcadores.append(label);
+        else if (chave === "duracaoRodadas" || chave === "tempoAtivacao") {
+          if (chave === "duracaoRodadas") conteudoEditor.append(tempos);
+          tempos.append(label);
+        }
+        else if (chave.startsWith("bonusPericia.") || chave.startsWith("bonusAtributo.")) {
+          if (chave === "bonusPericia.nome") conteudoEditor.append(bonus);
+          bonus.append(label);
+        }
+        else conteudoEditor.append(label);
       });
       const invocacao = document.createElement("fieldset");
+      const invocacaoRecolhivel = document.createElement("details");
+      invocacaoRecolhivel.className = "detalhes-invocacao";
+      const resumoInvocacao = document.createElement("summary");
+      resumoInvocacao.textContent = "Invocação";
+      invocacaoRecolhivel.append(resumoInvocacao, invocacao);
       const legendaInvocacao = document.createElement("legend");
       legendaInvocacao.textContent = "Invocação";
       invocacao.append(legendaInvocacao);
       const controles = {};
-      function seletorInvocacao(chave, rotulo, opcoes) {
+      function seletorInvocacao(chave, rotulo, opcoes, destino = invocacao) {
         const label = document.createElement("label");
         label.textContent = rotulo;
         const select = document.createElement("select");
@@ -646,22 +729,19 @@ function criarInterfaceHabilidades(lista, jogavel, { semCusto = false } = {}) {
         });
         controles[chave] = select;
         label.append(select);
-        invocacao.append(label);
+        destino.append(label);
         return select;
       }
       seletorInvocacao("modelo", "Modelo de invocação", [["", "Sem invocação"], ["bestiario", "Criatura do bestiário"], ["clone", "Cópia do invocador"]]);
-      seletorInvocacao("gatilho", "Quando invocar", [["", "Usar como ação"], ["primeiroDano", "Ao receber o primeiro dano à vida"]]);
       const criatura = seletorInvocacao("criaturaId", "Criatura", [["", "Selecione uma criatura"]]);
       seletorInvocacao("atributo", "Atributo do teste de invocação", [["", "Sem atributo"], ...equipamentosFicha.atributosResistencia]);
       seletorInvocacao("pericia", "Perícia do teste de invocação", [["", "Sem perícia"], ...equipamentosFicha.periciasResistencia]);
-      seletorInvocacao("equipamentosClone", "Equipamentos copiados pelo clone", [["", "Todos"], ["todos", "Todos"], ["armaPrincipal", "Só a arma principal"], ["nenhum", "Nenhum"]]);
-      seletorInvocacao("habilidadesClone", "Habilidades copiadas pelo clone", [["", "Todas, exceto invocações"], ["copiar", "Todas, exceto invocações"], ["nenhuma", "Nenhuma"]]);
       seletorInvocacao("limiteUsos", "Usos por batalha", Array.from({ length: 100 }, (_, i) => [String(i + 1), String(i + 1)]));
       seletorInvocacao("manutencaoAtributo1", "Atributo do teste de manutenção", [["", "Sem atributo"], ...equipamentosFicha.atributosResistencia]);
-      seletorInvocacao("manutencaoPericia1", "Perícia do teste de manutenção", [["", "Sem perícia"], ...equipamentosFicha.periciasResistencia]);
-      const avisoInvocacao = document.createElement("p");
-      avisoInvocacao.setAttribute("role", "status");
-      invocacao.append(avisoInvocacao);
+      const manutencao = document.createElement("div");
+      manutencao.className = "detalhes-manutencao";
+      invocacao.append(manutencao);
+      seletorInvocacao("manutencaoPericia1", "Perícia do teste de manutenção", [["", "Sem perícia"], ...equipamentosFicha.periciasResistencia], manutencao);
       [
         ["manutencaoDificuldade1", "Dificuldade do teste de manutenção", 1, 100]
       ].forEach(([chave, rotulo, minimo, maximo]) => {
@@ -674,8 +754,11 @@ function criarInterfaceHabilidades(lista, jogavel, { semCusto = false } = {}) {
         entrada.step = "1";
         controles[chave] = entrada;
         label.append(entrada);
-        invocacao.append(label);
+        manutencao.append(label);
       });
+      const avisoInvocacao = document.createElement("p");
+      avisoInvocacao.setAttribute("role", "status");
+      invocacao.append(avisoInvocacao);
       function preencherInvocacao(dados) {
         const config = dados.invocacao || {};
         if (config.criaturaId) {
@@ -691,7 +774,11 @@ function criarInterfaceHabilidades(lista, jogavel, { semCusto = false } = {}) {
         const dados = detalhesPorElemento.get(elemento) || {};
         if (!controles.modelo.value) delete dados.invocacao;
         else {
+          const anterior = dados.invocacao || {};
           const config = { modelo: controles.modelo.value };
+          for (const chave of ["gatilho", "equipamentosClone", "habilidadesClone"]) {
+            if (anterior[chave] !== undefined) config[chave] = anterior[chave];
+          }
           Object.entries(controles).forEach(([chave, controle]) => {
             if (chave === "modelo") return;
             if (controle.value === "" || (chave === "criaturaId" && config.modelo !== "bestiario")) delete config[chave];
@@ -708,7 +795,7 @@ function criarInterfaceHabilidades(lista, jogavel, { semCusto = false } = {}) {
         elemento.dispatchEvent(new Event("input", { bubbles: true }));
       }
       Object.values(controles).forEach((controle) => controle.addEventListener("change", atualizarInvocacao));
-      conteudoEditor.append(invocacao);
+      conteudoEditor.append(invocacaoRecolhivel);
       editoresInvocacao.set(elemento, preencherInvocacao);
       const concluir = document.createElement("button");
       concluir.type = "button";

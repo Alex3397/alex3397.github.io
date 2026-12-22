@@ -110,10 +110,11 @@ const simulacaoCombate = (() => {
         cura: curaVida, bonusCura: config.bonusCura, ataque: Boolean(danoVida) && nomesAtaque.includes(pericia), custo: detalhes.custo,
         ...(danoSanidade ? { danoSanidade, bonusDanoSanidade: inteiro(detalhes.bonusDanoSanidade) } : {}),
         ...(efeito.curaSanidade ? { curaSanidade: efeito.curaSanidade } : {}),
-        descricao: detalhes.efeito || detalhes.descricao || "", alcanceTexto: alcanceEmCasas(detalhes.alcance),
+        descricao: detalhes.efeito || detalhes.descricao || "", alcanceTexto: detalhes.aura === true ? "0" : alcanceEmCasas(detalhes.alcance),
         duracao: inteiro(efeito.duracao || detalhes.duracaoRodadas), duracaoTexto: typeof detalhes.duracao === "string" ? detalhes.duracao : "",
         resistencia: resistenciaDe(efeito.resistir) || resistenciaDe(detalhes.resistencia), negacao: resistenciaDe(efeito.negar),
-        area: inteiro(efeito.area) || 1, natureza: efeito.natureza || "", remove: Array.isArray(efeito.remove) ? efeito.remove : [], condicao,
+        area: inteiro(efeito.area) || 1, alvosArea: "todos", areaIndiscriminada: inteiro(efeito.area) > 1 || detalhes.aura === true, aura: detalhes.aura === true,
+        natureza: efeito.natureza || "", remove: Array.isArray(efeito.remove) ? efeito.remove : [], condicao,
         tempoAtivacao: inteiro(detalhes.tempoAtivacao),
         ...(detalhes.invocacao ? { invocacao: invocacaoPadrao(detalhes.invocacao) } : {}) });
     }
@@ -200,10 +201,11 @@ const simulacaoCombate = (() => {
           atributo: ofensiva || d.invocacao ? (nomeAtributo(d.invocacao?.atributo || d.bonusAtributo?.nome) || (p.criatura ? "fisico" : "")) : "",
           bonusTestePericia: inteiro(d.bonusPericia?.bonus), bonusTesteAtributo: inteiro(d.bonusAtributo?.bonus),
           dano: danoVida, bonusDano: config.bonusDano, cura: curaVida, bonusCura: config.bonusCura,
-          ataque: Boolean(danoVida) && nomesAtaque.includes(pericia), descricao: texto, alcanceTexto: alcanceEmCasas(d.alcance),
+          ataque: Boolean(danoVida) && nomesAtaque.includes(pericia), descricao: texto, alcanceTexto: d.aura === true ? "0" : alcanceEmCasas(d.alcance),
           duracao: inteiro(efeito.duracao || d.duracaoRodadas), duracaoTexto: typeof d.duracao === "string" ? d.duracao : "",
           resistencia: resistenciaDe(efeito.resistir) || resistenciaDe(d.resistencia), negacao: resistenciaDe(efeito.negar),
-          area: inteiro(efeito.area) || 1, natureza: efeito.natureza || "", remove: Array.isArray(efeito.remove) ? efeito.remove : [], condicao,
+          area: inteiro(efeito.area) || 1, alvosArea: "todos", areaIndiscriminada: inteiro(efeito.area) > 1 || d.aura === true, aura: d.aura === true,
+          natureza: efeito.natureza || "", remove: Array.isArray(efeito.remove) ? efeito.remove : [], condicao,
           tempoAtivacao: inteiro(d.tempoAtivacao), ...(d.invocacao ? { invocacao: invocacaoPadrao(d.invocacao) } : {}) });
         return;
       }
@@ -230,7 +232,17 @@ const simulacaoCombate = (() => {
       acoes.push({ id: "ataque:desarmado", tipo: "Ataque", nome: "Ataque desarmado", pericia: "luta", atributo: "fisico", dano: "", bonusDano: 0,
         cura: "", bonusCura: 0, ataque: true, descricao: "Golpe sem arma.", alcanceTexto: "Corpo a corpo" });
     }
-    return acoes;
+    return acoes.map((acao) => {
+      if (!acao.invocacao) return acao;
+      const config = fonte.dados.ia?.invocacoes?.find((item) => item.nome === acao.nome);
+      if (!config) return acao;
+      const invocacao = { ...acao.invocacao };
+      if (config.gatilho !== undefined) invocacao.gatilho = config.gatilho === "acao" ? undefined : config.gatilho;
+      for (const campo of ["equipamentosClone", "habilidadesClone", "morreAoInvocar"]) {
+        if (config[campo] !== undefined) invocacao[campo] = config[campo];
+      }
+      return { ...acao, invocacao };
+    });
   }
 
   // Dado de medo (d20): dados já lançados com valor menor que o dele são invalidados e passam a valer 0.

@@ -95,7 +95,8 @@ const progressaoClasses = (() => {
     const { custoBase } = avaliarPoder(d);
     if (!custoBase) return 0;
     const reducao = PESOS_PD.riscos[d.riscoCusto] || 0;
-    return Math.max(1, Math.max(1, Math.round(custoBase * (1 - reducao))) + Number(modificador || 0));
+    const custo = Math.max(1, Math.max(1, Math.round(custoBase * (1 - reducao))) + Number(modificador || 0));
+    return Math.max(1, Math.ceil(custo / 2));
   }
 
   const arquivoHabilidade = (nome) => normalizar(nome).replace(/ /g, "_");

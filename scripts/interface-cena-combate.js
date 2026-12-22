@@ -346,7 +346,7 @@
         || !Number.isSafeInteger(teste.dificuldade) || teste.dificuldade < 1 || teste.dificuldade > 100)) return false;
     return { testes, aoFalhar: config.aoFalharManutencao };
   }
-  function podeInvocar(eu, acao, c) {
+  function motivoBloqueioInvocacao(eu, acao, c) {
     const config = acao.invocacao;
     const fonteClone = config?.modelo === "clone" ? fonteDasAcoes(eu) : null;
     if (!config || !["bestiario", "clone"].includes(config.modelo)
@@ -368,16 +368,20 @@
       || (config.gatilho !== undefined && config.gatilho !== "primeiroDano")
       || (config.materialInvocacao === "restos" && config.quantidade !== 1)
       || manutencaoDe(config) === false
-      || (config.modelo === "bestiario" && !fontes.has(`criatura:${config.criaturaId}`))
       || (config.modelo === "clone" && (!fonteClone?.dados
-        || (fonteClone.tipo !== "Criatura" && (!fonteClone.dados.identificacao || !fonteClone.dados.recursos))))) return false;
-    return combateSolo.usosInvocacaoRestantes(eu, acao) > 0 && c.combatentes.length < 30
-      && combateSolo.casasInvocacao(c, eu, eu, config.alcance).length > 0
-      && (config.materialInvocacao !== "restos" || restosUsaveis(c, eu, config.alcance).length > 0)
-      && c.combatentes.filter((x) => x.vida > 0 && x.invocadorId === eu.id && x.origemInvocacao === acao.nome).length < config.limite;
+        || (fonteClone.tipo !== "Criatura" && (!fonteClone.dados.identificacao || !fonteClone.dados.recursos))))) return "configuração inválida";
+    if (config.modelo === "bestiario" && !fontes.has(`criatura:${config.criaturaId}`)) return `criatura "${config.criaturaId || "(não selecionada)"}" indisponível no bestiário da cena`;
+    if (combateSolo.usosInvocacaoRestantes(eu, acao) <= 0) return "limite de usos atingido";
+    if (c.combatentes.length >= 30) return "limite de participantes atingido";
+    if (!combateSolo.casasInvocacao(c, eu, eu, config.alcance).length) return "não há espaço disponível no alcance";
+    if (config.materialInvocacao === "restos" && !restosUsaveis(c, eu, config.alcance).length) return "não há restos disponíveis no alcance";
+    if (c.combatentes.filter((x) => x.vida > 0 && x.invocadorId === eu.id && x.origemInvocacao === acao.nome).length >= config.limite) return "limite de invocados atingido";
+    return "";
   }
+  const podeInvocar = (eu, acao, c) => !motivoBloqueioInvocacao(eu, acao, c);
   function executarInvocacao(c, eu, acao, resolucao, centro, permitirInvocadorMorto = false) {
-    if (!podeInvocar(eu, acao, c)) throw new Error("Verifique a configuração, o limite de invocados e o espaço disponível no alcance.");
+    const bloqueio = motivoBloqueioInvocacao(eu, acao, c);
+    if (bloqueio) throw new Error(bloqueio);
     const config = acao.invocacao;
     if (config.materialInvocacao === "restos"
       && !restosUsaveis(c, eu, config.alcance).some((r) => r.x === centro.x && r.y === centro.y)) {
@@ -715,7 +719,7 @@
       if (!invocacoes.length) painel.append(elemento("p", "", "Nenhuma invocação disponível."));
       for (const { acao, indice } of invocacoes) {
         const restantes = combateSolo.usosInvocacaoRestantes(eu, acao);
-        const bloqueio = c.agiu ? "ação do turno já usada" : !restantes ? "limite de usos atingido" : !podeInvocar(eu, acao, c) ? "configuração incompleta, limite atingido ou local/material indisponível" : "";
+        const bloqueio = c.agiu ? "ação do turno já usada" : motivoBloqueioInvocacao(eu, acao, c);
         const botao = elemento("button", "", `${acao.nome} (${restantes} uso(s) restante(s))${bloqueio ? ` · ${bloqueio}` : ""}`);
         botao.type = "button";
         botao.disabled = Boolean(bloqueio);
@@ -923,11 +927,11 @@
     if (!destino) return;
     const acao = acaoEscolhida(c);
     if (acao?.invocacao) {
-      const bloqueio = c.agiu ? "ação já usada" : !podeInvocar(eu, acao, c) ? "configuração incompleta, limite atingido ou local/material indisponível"
-        : combateSolo.distancia(eu, destino) > acao.invocacao.alcance ? "fora de alcance"
+      const bloqueio = (c.agiu ? "ação já usada" : motivoBloqueioInvocacao(eu, acao, c))
+        || (combateSolo.distancia(eu, destino) > acao.invocacao.alcance ? "fora de alcance"
           : !combateSolo.linhaLivre(c, eu, destino) ? "parede bloqueia a visão"
             : acao.invocacao.materialInvocacao === "restos" && !restosUsaveis(c, eu, acao.invocacao.alcance).some((r) => r.x === destino.x && r.y === destino.y)
-              ? "escolha um cadáver ou restos orgânicos" : "";
+              ? "escolha um cadáver ou restos orgânicos" : "");
       const balao = elemento("div", "balao-ativacao balao-movimento");
       balao.id = "combate-balao-movimento";
       balao.setAttribute("role", "alertdialog");

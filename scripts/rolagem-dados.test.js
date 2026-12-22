@@ -101,7 +101,7 @@ test("prepara habilidade estruturada sem custo legado usando o custo automático
   const elemento = { querySelector: () => ({ value: "Raio" }) };
   const [poder] = a.janela.prepararSelecionadas([elemento]);
   assert.equal(poder.custo, progressaoClasses.calcularCustoPD(detalhes));
-  assert.equal(poder.custo, 2);
+  assert.equal(poder.custo, 1);
   custo = "inválido";
   assert.throws(() => a.janela.prepararSelecionadas([elemento]), /custo inteiro/);
   custo = "";

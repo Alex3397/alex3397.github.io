@@ -127,6 +127,7 @@ const criaturaRolagem = (() => {
         estado.aplicada = true;
         escolha.disabled = true;
         vidaAtual.value = String(novoValor);
+        vidaAtual.dispatchEvent(new Event("input", { bubbles: true }));
         status.textContent = `Cura aplicada. Vida atual: ${novoValor}.`;
       });
       container.append(label, status);

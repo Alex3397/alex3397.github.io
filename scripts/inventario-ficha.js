@@ -1,5 +1,5 @@
 const inventarioFicha = ((equipamentos) => {
-  const categoriasRig = new Set(["municao", "cura", "tatico"]);
+  const categoriasRig = new Set(["municao", "cura", "tatico", "ritualistico"]);
   const periciasPeso = new Set(["fisico", "acrobacia", "atletismo", "furtividade", "luta", "vigor", "pontaria"]);
   const periciasVolume = new Set(["acrobacia", "atletismo", "furtividade", "luta"]);
   const periciasArmadura = new Set(["acrobacia", "atletismo", "furtividade", "vigor"]);
@@ -249,7 +249,7 @@ const inventarioFicha = ((equipamentos) => {
       throw new Error("O item ou o contêiner é inválido.");
     }
     const candidato = { ...entrada, item: dimensoes(entrada.item) };
-    if (!permitido(tipoContainer, candidato)) throw new Error("O colete tático aceita apenas itens de munição, cura ou utilidade tática.");
+    if (!permitido(tipoContainer, candidato)) throw new Error("O colete tático aceita apenas itens de munição, cura, rituais ou utilidade tática.");
     if (!cabe(container, candidato)) throw new Error("Não há espaço livre nessa posição.");
     const novo = { ...container, itens: [...container.itens, candidato] };
     if (!validarContainer(novo, tipoContainer)) throw new Error("O item ou o contêiner é inválido.");
@@ -410,7 +410,7 @@ const inventarioFicha = ((equipamentos) => {
     const volume = dados.mochila && dados.mochila.equipado ? conteudoCarga(dados.mochila.itens).volume : 0n;
     if (volume > BigInt(Number.MAX_SAFE_INTEGER)) throw new Error("Volume total fora do limite suportado.");
     const ocupadas = Number(volume);
-    return { peso: calculo.peso, passosPeso: calculo.passos, passosVolume: Math.floor(ocupadas / 5), ocupadas };
+    return { peso: calculo.peso, passosPeso: Math.max(0, calculo.passos - 1), passosVolume: Math.floor(ocupadas / 5), ocupadas };
   }
 
   function dadoComPenalidade(lados, nome, dados, equipamentosAtivos) {

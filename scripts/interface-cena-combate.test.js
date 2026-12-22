@@ -75,6 +75,51 @@ test("menu bloqueia invocação sem usos restantes ao reabrir a batalha", async 
   aberta.window.close();
 });
 
+test("criatura com configuração de invocação editada pode invocar do bestiário", async () => {
+  const criaturas = [
+    { id: "arauto", nome: "Arauto", vida: 30, nivel: 1, armadura: 0,
+      atributos: { mente: 4, emocao: 4 }, pericias: { bruxaria: 4, aptidao: 4 },
+      ia: { invocacoes: [{ nome: "Invocar", gatilho: "acao", morreAoInvocar: true }] },
+      habilidades: [{ nome: "Invocar", detalhes: { isDano: false, isCura: false,
+        invocacao: { modelo: "bestiario", criaturaId: "servo", atributo: "mente", pericia: "bruxaria", limiteUsos: 1 } } }] },
+    { id: "servo", nome: "Servo", vida: 5, nivel: 1, armadura: 0, habilidades: [] }
+  ];
+  const motor = require("./combate-solo.js");
+  motor.definirGrade(16, 12);
+  const combate = motor.iniciar({ jogador: { nome: "Arauto", tipo: "criatura", dados: criaturas[0],
+    vida: 30, vidaMaxima: 30, defesa: 0, nivel: 1, iniciativa: 20 },
+  inimigos: [{ nome: "Luna", tipo: "npc", fonteId: "local:luna", vida: 30, vidaMaxima: 30, defesa: 0, nivel: 1, iniciativa: 5 }] });
+  const aberta = await abrir(criaturas, { versao: 3, cenario: "", ia: false, combate });
+  aberta.document.querySelector(".combate-jogador").click();
+  aberta.document.querySelector('#combate-menu-eu [data-aba="invocacoes"]').click();
+  const botao = [...aberta.document.querySelectorAll("#combate-menu-eu-painel button")].find((item) => /Invocar/.test(item.textContent));
+  assert.ok(botao);
+  assert.equal(botao.disabled, false, botao.textContent);
+  botao.click();
+  aberta.document.querySelector("#combate-balao-movimento .principal").click();
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  assert.ok(aberta.salva().combate.combatentes.some((item) => item.nome === "Servo"));
+  assert.equal(aberta.salva().combate.combatentes.find((item) => item.nome === "Arauto").vida, 0);
+  aberta.window.close();
+});
+
+test("invocação indisponível informa a criatura ausente da cena", async () => {
+  const arauto = { id: "arauto", nome: "Arauto", vida: 30, nivel: 1, armadura: 0,
+    habilidades: [{ nome: "Invocar", detalhes: { invocacao: { modelo: "bestiario", criaturaId: "ausente", limiteUsos: 1 } } }] };
+  const motor = require("./combate-solo.js");
+  motor.definirGrade(16, 12);
+  const combate = motor.iniciar({ jogador: { nome: "Arauto", tipo: "criatura", dados: arauto,
+    vida: 30, vidaMaxima: 30, defesa: 0, nivel: 1, iniciativa: 20 },
+  inimigos: [{ nome: "Luna", tipo: "npc", fonteId: "local:luna", vida: 30, vidaMaxima: 30, defesa: 0, nivel: 1, iniciativa: 5 }] });
+  const aberta = await abrir([arauto], { versao: 3, cenario: "", ia: false, combate });
+  aberta.document.querySelector(".combate-jogador").click();
+  aberta.document.querySelector('#combate-menu-eu [data-aba="invocacoes"]').click();
+  const botao = [...aberta.document.querySelectorAll("#combate-menu-eu-painel button")].find((item) => /Invocar/.test(item.textContent));
+  assert.ok(botao.disabled);
+  assert.match(botao.textContent, /criatura "ausente" indisponível no bestiário da cena/i);
+  aberta.window.close();
+});
+
 // O Vigia pode atacar antes ou depois do personagem controlado, que então escolhe como reagir ao golpe.
 async function dispensarReacao(document, salva) {
   for (let i = 0; i < 10; i += 1) {
@@ -275,11 +320,12 @@ test("personagem invoca criatura do bestiário como NPC vinculado na cena", asyn
   reaberta.window.close();
 });
 
-test("primeiro dano fatal ativa invocação passiva antes da vitória e preserva o vínculo", async () => {
+for (const valorDano of [4, 20]) test(`primeiro dano ${valorDano} ativa a invocação configurada nas opções de combate`, async () => {
   const criaturas = [
-    { id: "ninho", nome: "Ninho", vida: 8, nivel: 1, armadura: 0, habilidades: [{
+    { id: "ninho", nome: "Ninho", vida: 8, nivel: 1, armadura: 0,
+      ia: { invocacoes: [{ nome: "Ninho", gatilho: "primeiroDano", morreAoInvocar: true }] }, habilidades: [{
       nome: "Ninho", descricao: "Invoca um inseto ao sofrer dano.",
-      detalhes: { invocacao: { modelo: "bestiario", criaturaId: "inseto", gatilho: "primeiroDano",
+      detalhes: { invocacao: { modelo: "bestiario", criaturaId: "inseto",
         quantidade: 1, porResultado: 0, limite: 1, alcance: 1, percentualVida: 100 } }
     }] },
     { id: "inseto", nome: "Inseto", vida: 5, nivel: 1, armadura: 0, habilidades: [] }
@@ -299,7 +345,7 @@ test("primeiro dano fatal ativa invocação passiva antes da vitória e preserva
     const original = equipamentoSolo.resolver;
     equipamentoSolo.resolver = (fonte, acao, ...resto) => {
       const resultado = original(fonte, acao, ...resto);
-      if (acao.nome === "Raio") resultado.efeitos = [{ tipo: "dano", valor: 20 }];
+      if (acao.nome === "Raio") resultado.efeitos = [{ tipo: "dano", valor: ${valorDano} }];
       return resultado;
     };
   }`, contexto);
@@ -666,7 +712,7 @@ test("modo observador automatiza todos os turnos e avança com intervalo maior",
 
 test("persistentes: ativar cobra PD na hora sem gastar a ação e cada turno pede para manter", async () => {
   const { window, document, salva, ficha } = await abrir();
-  ficha.recursos["determinacao-atual"] = "5";
+  ficha.recursos["determinacao-atual"] = "4";
   const esperar = () => new Promise((resolver) => setTimeout(resolver, 20));
   const escolher = (id, valor) => { document.getElementById(id).value = valor; };
   escolher("origem", "local:luna"); escolher("lado", "aliado"); document.getElementById("adicionar").click();
@@ -713,7 +759,7 @@ test("persistentes: ativar cobra PD na hora sem gastar a ação e cada turno ped
   assert.equal(eu.ativos.length, 1);
   assert.equal(eu.determinacao, 0);
   assert.equal(salva().combate.manutencao, undefined);
-  assert.equal(ficha.recursos["determinacao-atual"], "5");
+  assert.equal(ficha.recursos["determinacao-atual"], "4");
   window.close();
 });
 

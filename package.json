@@ -6,6 +6,7 @@
   },
   "dependencies": {
     "express": "^5.1.0",
+    "js-sha1": "^0.7.0",
     "ws": "^8.18.0"
   },
   "devDependencies": {

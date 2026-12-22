@@ -27,6 +27,23 @@ test("lista ações de armas, rituais, perícias de ataque e habilidades de cria
   assert.equal(acoes[1].bonusCura, 10);
 });
 
+test("configurações da IA sobrescrevem os valores antigos de cada invocação", () => {
+  const fonte = { tipo: "Criatura", nome: "Arauto", dados: { nivel: 1, atributos: {}, pericias: {},
+    habilidades: [
+      { nome: "A", detalhes: { invocacao: { modelo: "clone", gatilho: "primeiroDano", equipamentosClone: "todos" } } },
+      { nome: "B", detalhes: { invocacao: { modelo: "clone", gatilho: "primeiroDano" } } }
+    ],
+    ia: { invocacoes: [{ nome: "A", gatilho: "acao", equipamentosClone: "nenhum", habilidadesClone: "nenhuma", morreAoInvocar: true }] }
+  } };
+  const acoes = simulacao.listarAcoes(fonte);
+  const a = acoes.find((x) => x.nome === "A").invocacao;
+  assert.equal(a.gatilho, undefined);
+  assert.equal(a.equipamentosClone, "nenhum");
+  assert.equal(a.habilidadesClone, "nenhuma");
+  assert.equal(a.morreAoInvocar, true);
+  assert.equal(acoes.find((x) => x.nome === "B").invocacao.gatilho, "primeiroDano");
+});
+
 test("sem arma equipada o único ataque é o desarmado, e armas de projétil pedem munição", () => {
   const semArma = { ...ficha, dados: { ...ficha.dados, equipamentos: { ...ficha.dados.equipamentos, armas: [] } } };
   const acoes = simulacao.listarAcoes(semArma).filter((a) => a.tipo === "Ataque");

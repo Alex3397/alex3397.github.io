@@ -584,3 +584,16 @@ body:not(.modo-edicao-criatura) .ficha-criatura .cartao-ficha .chefe-detalhes a 
 .ficha-criatura .chefe-detalhes li select {
   flex: 1 1 220px;
 }
+
+.ficha-criatura .proxima-fase-secao a {
+  display: block;
+  padding: 6px 8px;
+  color: #f7e5bb;
+  background: #101426cc;
+  border-radius: 4px;
+  pointer-events: auto;
+}
+.ficha-criatura .proxima-fase-secao[hidden] { display: none; }
+body:not(.modo-edicao-criatura) .ficha-criatura .cartao-ficha .proxima-fase {
+  pointer-events: auto !important;
+}

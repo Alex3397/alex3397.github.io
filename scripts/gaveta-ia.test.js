@@ -48,3 +48,35 @@ test("carregar mostra a IA salva na ficha", () => {
   assert.deepEqual([...painel.querySelectorAll("input:checked")].map((c) => c.value), ["Faca"]);
   assert.equal(painel.querySelector('input[type="number"]').value, "2");
 });
+
+test("configura cada invocação na gaveta e preserva as opções ao alterar a distância", () => {
+  const window = abrir();
+  const invocacoes = [{ nome: "Sussurro", invocacao: { modelo: "bestiario", gatilho: "primeiroDano" } },
+    { nome: "Cópia", invocacao: { modelo: "clone" } }];
+  const gaveta = gavetaIa.criar({ raiz: window.document.body, acoes: () => invocacoes, alcance, aoAlterar: () => {} });
+  gaveta.abrir();
+  const grupos = [...window.document.querySelectorAll(".gaveta-ia-invocacao")];
+  assert.equal(grupos.length, 2);
+  assert.equal(grupos[0].querySelector('[name="gatilho"]').value, "primeiroDano");
+  const disparo = grupos[0].querySelector('[name="gatilho"]');
+  disparo.value = "acao";
+  disparo.dispatchEvent(new window.Event("change"));
+  const morte = grupos[1].querySelector('[name="morreAoInvocar"]');
+  morte.checked = true;
+  morte.dispatchEvent(new window.Event("change"));
+  const armas = grupos[1].querySelector('[name="equipamentosClone"]');
+  armas.value = "armaPrincipal";
+  armas.dispatchEvent(new window.Event("change"));
+  const distancia = window.document.querySelector("#gaveta-ia-distancia");
+  distancia.value = "3";
+  distancia.dispatchEvent(new window.Event("change"));
+  const salvo = gaveta.coletar();
+  assert.equal(salvo.invocacoes.find((i) => i.nome === "Sussurro").gatilho, "acao");
+  assert.equal(salvo.invocacoes.find((i) => i.nome === "Cópia").morreAoInvocar, true);
+  assert.equal(salvo.invocacoes.find((i) => i.nome === "Cópia").equipamentosClone, "armaPrincipal");
+  assert.equal(salvo.distancia, 3);
+  gaveta.fechar();
+  gaveta.abrir();
+  assert.equal(window.document.querySelectorAll('[name="morreAoInvocar"]')[1].checked, true);
+  window.close();
+});

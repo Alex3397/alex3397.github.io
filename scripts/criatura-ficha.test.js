@@ -39,10 +39,61 @@ test("editor da criatura cria e carrega habilidades sem campo de custo", async (
   window.document.querySelector(".botao-adicionar-habilidade").click();
   assert.equal(window.document.querySelectorAll(".poder").length, 2);
   assert.equal(window.document.querySelector(".custo-habilidade"), null);
+  window.document.querySelector(".espelhar-retrato").click();
   window.document.querySelector(".botao-salvar-criatura").click();
   await new Promise((resolve) => setTimeout(resolve, 30));
   assert.ok(publicado, window.document.querySelector(".status-ficha").textContent);
   assert.equal(publicado[0].habilidades[0].custo, "5 PD");
   assert.equal(publicado[0].habilidades[0].detalhes.custo, 5);
+  assert.equal(publicado[0].retratoEspelhado, true);
   dom.window.close();
+});
+
+test("ficha só revela a próxima fase enquanto a vida atual é zero", async () => {
+  const html = fs.readFileSync(path.join(__dirname, "..", "rpg", "criatura.html"), "utf8");
+  const base = { nome: "Chefe", nivel: 1, vida: 10, armadura: 0, descricao: "",
+    atributos: { fisico: 4, mente: 4, emocao: 4 }, pericias: { luta: 4, vigor: 4, sobrevivencia: 4 }, habilidades: [] };
+  const chefe = { ...base, id: "chefe", chefe: true, fases: [
+    { ...base, nome: "Segunda" }, { ...base, nome: "Terceira" }
+  ] };
+  for (const [parametro, esperado, posterior] of [["", "Segunda", "Terceira"], ["&fase=2", "Terceira", "Segunda"], ["&fase=3", "", "Segunda"]]) {
+    const dom = new JSDOM(html, { runScripts: "outside-only", pretendToBeVisual: true,
+      url: `https://site.test/rpg/criatura.html?id=chefe${parametro}` });
+    const { window } = dom;
+    window.structuredClone = structuredClone;
+    window.bestiarioRepositorio = { ...require("./bestiario.js"), criar: () => ({ carregar: async () => ({ criaturas: [chefe], sha: "teste" }) }) };
+    window.progressaoFicha = require("./progressao-ficha.js");
+    window.progressaoClasses = { carregar: async () => {}, habilidade: (_n, _c, _s, _v, detalhes) => detalhes };
+    window.equipamentosFicha = require("./equipamentos-ficha.js");
+    window.simbolosPopups = { sortear() {}, sortearFundo() {} };
+    window.furtividadeGuardados = { criar: () => ({ carregar() {} }), valido: () => false };
+    window.criaturaRolagem = { criar: () => ({}) };
+    window.criarIndicadoresEstado = () => ({ atualizar() {} });
+    window.ResizeObserver = class { observe() {} disconnect() {} };
+    window.HTMLCanvasElement.prototype.getContext = () => ({ measureText: (texto) => ({ width: texto.length * 8 }) });
+    const contexto = dom.getInternalVMContext();
+    for (const nome of ["habilidades-ficha.js", "criatura-ficha.js"]) {
+      new vm.Script(fs.readFileSync(path.join(__dirname, nome), "utf8"), { filename: nome }).runInContext(contexto);
+    }
+    await new Promise((resolve) => setTimeout(resolve, 30));
+    assert.notEqual(window.document.querySelector(".status-ficha").dataset.tipo, "erro",
+      window.document.querySelector(".status-ficha").textContent);
+    const secao = window.document.querySelector(".proxima-fase-secao");
+    const vida = window.document.querySelector('[name="vida-atual"]');
+    assert.equal(secao.hidden, true);
+    assert.equal(window.document.querySelector(".fases-chefe").textContent, "");
+    vida.value = "0";
+    vida.dispatchEvent(new window.Event("input", { bubbles: true }));
+    assert.equal(secao.hidden, !esperado);
+    if (esperado) {
+      assert.match(secao.textContent, new RegExp(esperado));
+      assert.doesNotMatch(secao.textContent, new RegExp(posterior));
+      assert.match(secao.querySelector("a").href, new RegExp(parametro ? "fase=3" : "fase=2"));
+    }
+    vida.value = "1";
+    vida.dispatchEvent(new window.Event("input", { bubbles: true }));
+    assert.equal(secao.hidden, true);
+    if (esperado) assert.equal(secao.textContent.includes(esperado), false);
+    dom.window.close();
+  }
 });
