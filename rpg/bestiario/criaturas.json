@@ -3319,57 +3319,12 @@
   },
   {
     "id": "sarkoth",
+    "retratoEspelhado": true,
     "nome": "Sarkoth",
     "nivel": 8,
     "descricao": "",
     "paranormal": true,
     "chefe": true,
-    "vida": 312,
-    "armadura": 40,
-    "atributos": {
-      "fisico": 20,
-      "mente": 14,
-      "emocao": 14
-    },
-    "pericias": {
-      "acrobacia": 4,
-      "aptidao": 10,
-      "atletismo": 8,
-      "bruxaria": 20,
-      "crime": 4,
-      "disciplina": 4,
-      "enganacao": 8,
-      "intimidar": 14,
-      "intuicao": 14,
-      "luta": 20,
-      "percepcao": 4,
-      "pontaria": 4,
-      "sobrevivencia": 20,
-      "vigor": 20
-    },
-    "habilidades": [
-      {
-        "nome": "Lâmina Turquesa",
-        "custo": "",
-        "descricao": "Golpe de montante com rastro de lodo corrosivo (50% Físico / 50% Mental); alvos atingidos têm deslocamento reduzido e sofrem penalidade em testes de guarda até o fim do próximo turno."
-      },
-      {
-        "nome": "Colheita de Braços",
-        "custo": "",
-        "descricao": "Os membros que brotam do manto e da guarda avançam em área/cone para agarrar, puxar e desarmar alvos, bloqueando reações enquanto a constrição durar."
-      },
-      {
-        "nome": "Maré do Trono",
-        "custo": "",
-        "descricao": "Eleva a base turquesa num domínio persistente que converte o solo em terreno difícil, corrói armaduras e causa desgaste contínuo (50% Físico / 50% Mental) a quem entra ou encerra o turno imerso."
-      },
-      {
-        "nome": "Sentença do Coroado",
-        "custo": "",
-        "descricao": "O soberano ergue o montante engastado de lodo e concentra a pressão turquesa do manto sobre um alvo já marcado por Bruxaria, contido pelos braços ou com a guarda aberta, desferindo um corte de execução que atravessa defesas parciais com dano dividido em 50% Físico e 50% Mental. Se o alvo tentar recuar, quebrar o agarrão ou falhar no teste de resistência contra a imposição régia, o impacto amplifica a corrosão e converte o impulso de fuga em dano extra antes de a lâmina se recolher."
-      }
-    ],
-    "imagem": "imagens/bestiario/sarkoth.webp",
     "fases": [
       {
         "nome": "Sarkoth 2",
@@ -3443,6 +3398,52 @@
         "habilidades": [],
         "imagem": "imagens/bestiario/sarkoth-fase-3.webp"
       }
-    ]
+    ],
+    "vida": 420,
+    "armadura": 40,
+    "atributos": {
+      "fisico": 20,
+      "mente": 14,
+      "emocao": 14
+    },
+    "pericias": {
+      "acrobacia": 4,
+      "aptidao": 10,
+      "atletismo": 8,
+      "bruxaria": 20,
+      "crime": 4,
+      "disciplina": 4,
+      "enganacao": 8,
+      "intimidar": 14,
+      "intuicao": 14,
+      "luta": 20,
+      "percepcao": 4,
+      "pontaria": 4,
+      "sobrevivencia": 20,
+      "vigor": 20
+    },
+    "habilidades": [
+      {
+        "nome": "Lâmina Turquesa",
+        "custo": "",
+        "descricao": "Golpe de montante com rastro de lodo corrosivo (50% Físico / 50% Mental); alvos atingidos têm deslocamento reduzido e sofrem penalidade em testes de guarda até o fim do próximo turno."
+      },
+      {
+        "nome": "Colheita de Braços",
+        "custo": "",
+        "descricao": "Os membros que brotam do manto e da guarda avançam em área/cone para agarrar, puxar e desarmar alvos, bloqueando reações enquanto a constrição durar."
+      },
+      {
+        "nome": "Maré do Trono",
+        "custo": "",
+        "descricao": "Eleva a base turquesa num domínio persistente que converte o solo em terreno difícil, corrói armaduras e causa desgaste contínuo (50% Físico / 50% Mental) a quem entra ou encerra o turno imerso."
+      },
+      {
+        "nome": "Sentença do Coroado",
+        "custo": "",
+        "descricao": "O soberano ergue o montante engastado de lodo e concentra a pressão turquesa do manto sobre um alvo já marcado por Bruxaria, contido pelos braços ou com a guarda aberta, desferindo um corte de execução que atravessa defesas parciais com dano dividido em 50% Físico e 50% Mental. Se o alvo tentar recuar, quebrar o agarrão ou falhar no teste de resistência contra a imposição régia, o impacto amplifica a corrosão e converte o impulso de fuga em dano extra antes de a lâmina se recolher."
+      }
+    ],
+    "imagem": "imagens/bestiario/sarkoth.webp"
   }
 ]
