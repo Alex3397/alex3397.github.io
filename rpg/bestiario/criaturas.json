@@ -3327,10 +3327,11 @@
     "chefe": true,
     "fases": [
       {
+        "retratoEspelhado": true,
         "nome": "Sarkoth 2",
         "nivel": 1,
         "descricao": "",
-        "vida": 72,
+        "vida": 84,
         "armadura": 0,
         "atributos": {
           "fisico": 4,
