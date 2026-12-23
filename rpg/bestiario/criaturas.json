@@ -2004,15 +2004,15 @@
         }
       },
       {
-        "nome": "Salva de Brasa Gélida",
+        "nome": "Brasa Gélida",
         "custo": "",
         "descricao": "Disparo de artilharia à distância. Atinge uma área pequena ou um alvo marcado pelos espectros, causando dano físico e mental.",
         "detalhes": {
           "isDano": true,
-          "nome": "Salva de Brasa Gélida",
+          "nome": "Brasa Gélida",
           "descricao": "Disparo de artilharia à distância. Atinge uma área pequena ou um alvo marcado pelos espectros, causando dano físico e mental.",
           "quantidadeDadosDano": 3,
-          "tipoDados": "d6",
+          "tipoDados": "d12",
           "bonusDano": 6,
           "duracao": "1 turno",
           "isCura": false,
@@ -2022,22 +2022,22 @@
           "bonusCura": 0,
           "efeito": "Chama paradoxalmente gélida: divide o dano total em 50% Físico e 50% Mental (arredondando conforme a regra da mesa). Não causa ignição; em vez disso, corrói matéria, carapaças e equipamentos no impacto, reduzindo a proteção/armadura do alvo por 1 turno e aplicando choque térmico entorpecente em alvos marcados pelos Sussurros.",
           "resistencia": {
-            "teste": "Vigor ou Disciplina",
-            "dificuldade": 14
+            "teste": "fisico + vigor",
+            "dificuldade": 16
           },
           "bonusPericia": {
-            "nome": "Bruxaria",
+            "nome": "bruxaria",
             "bonus": 6
           },
           "bonusAtributo": {
-            "nome": "Mente",
+            "nome": "mente",
             "bonus": 6
           },
-          "persistente": false,
-          "alcance": 6,
-          "danoSanidade": "3d6",
+          "persistente": true,
+          "alcance": 0,
+          "danoSanidade": "3d12",
           "bonusDanoSanidade": 6,
-          "aura": false,
+          "aura": true,
           "duracaoRodadas": 0,
           "tempoAtivacao": 0,
           "efeitos": {
@@ -2133,47 +2133,6 @@
           "tempoAtivacao": 5,
           "efeito": "",
           "duracaoRodadas": 0
-        }
-      },
-      {
-        "nome": "Gestação maldita",
-        "custo": "",
-        "descricao": "O Arauto dos Sussuros começa a arder em chamas gélidas.",
-        "detalhes": {
-          "isDano": true,
-          "nome": "Gestação maldita",
-          "descricao": "O Arauto dos Sussuros começa a arder em chamas gélidas.",
-          "alcance": 0,
-          "aura": true,
-          "persistente": true,
-          "quantidadeDadosDano": 3,
-          "tipoDados": "d12",
-          "bonusArmadura": 15,
-          "bonusDano": 6,
-          "danoSanidade": "3d12",
-          "bonusDanoSanidade": 6,
-          "duracaoRodadas": 0,
-          "tempoAtivacao": 0,
-          "efeitos": {
-            "area": 6
-          },
-          "resistencia": {
-            "teste": "fisico + vigor",
-            "dificuldade": 16
-          },
-          "bonusPericia": {
-            "nome": "bruxaria",
-            "bonus": 8
-          },
-          "bonusAtributo": {
-            "nome": "mente",
-            "bonus": 8
-          },
-          "isCura": false,
-          "quantidadeDadosCura": 0,
-          "tipoDadosCura": "",
-          "bonusCura": 0,
-          "efeito": ""
         }
       }
     ],
