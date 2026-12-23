@@ -3322,6 +3322,7 @@
     "retratoEspelhado": true,
     "nome": "Sarkoth",
     "nivel": 8,
+    "tamanho": 2,
     "descricao": "",
     "paranormal": true,
     "chefe": true,
