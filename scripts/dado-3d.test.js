@@ -48,6 +48,20 @@ test("lança dados pelas laterais e pela base, sem lançar pelo topo", () => {
   assert.equal(a.area.children.length, 0);
 });
 
+test("não mede novamente a ficha em cada quadro da animação", () => {
+  const a = ambiente();
+  const medir = a.ficha.getBoundingClientRect;
+  let medicoes = 0;
+  a.ficha.getBoundingClientRect = () => { medicoes++; return medir(); };
+  const parar = a.janela.animarDados3D(a.dados, true, a);
+  const inicial = medicoes;
+  a.quadro(1000);
+  a.quadro(1016);
+  a.quadro(1032);
+  assert.equal(medicoes, inicial);
+  parar();
+});
+
 test("dados colidem entre si e invertem a direção", () => {
   let chamada = 0;
   const a = ambiente(() => chamada++ === 0 ? 0.1 : 0.5);

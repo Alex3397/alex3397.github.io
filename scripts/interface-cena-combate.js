@@ -259,7 +259,7 @@
     if (typeof window.animarDados3D === "function" && cenas.length) {
       const reduzido = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
       cancelarAnimacao = window.animarDados3D(cenas, !reduzido, {
-        ficha: $("batalha"), painel: $("painel-dados"), area: $("area-dados"), duracao: atual?.observador ? 3000 : 1800,
+        ficha: $("batalha"), painel: $("painel-dados"), area: $("area-dados"), observarConteudo: false, duracao: atual?.observador ? 3000 : 1800,
         tamanhoMaximo: () => window.matchMedia?.("(max-width: 1024px), (pointer: coarse)").matches ? 76 : 120
       });
     }
@@ -1398,18 +1398,19 @@
   };
   const numeroNoMapa = (o) => (o.lado === "jogador" ? "★" : o.id.split("-")[1]);
 
-  function hexagono(c, x, y, jogador, minhaVez, copias) {
+  function hexagono(c, x, y, jogador, minhaVez, copias, dadosMapa) {
     const b = document.createElement("button");
     b.type = "button";
     b.className = "combate-hex";
     b.dataset.x = String(x);
     b.dataset.y = String(y);
-    const terreno = cenaCombate.terrenoEm(c, x, y);
+    const chave = `${x},${y}`;
+    const terreno = cenaCombate.terrenoEm(c, x, y, dadosMapa.terrenos);
     b.dataset.terreno = terreno;
-    const o = ocupante(c, x, y);
-    const obstaculo = combateSolo.obstaculoEm(c, x, y);
+    const o = dadosMapa.ocupantes.get(chave);
+    const obstaculo = dadosMapa.obstaculos.get(chave)?.tipo;
     if (obstaculo) b.classList.add(`combate-${obstaculo}`);
-    const restos = combateSolo.restosDisponiveis(c).filter((r) => r.x === x && r.y === y);
+    const restos = dadosMapa.restos.get(chave) || 0;
     if (o) {
       b.dataset.combatenteId = o.id;
       b.classList.add(o.lado === "jogador" ? "combate-jogador" : o.lado === "aliado" && !o.independente ? "combate-aliado" : "combate-inimigo");
@@ -1428,18 +1429,18 @@
         b.append(img, numero);
       } else b.append(elemento("span", "combate-simbolo", identificador));
       const ativos = [...(o.efeitos || []).map((e) => `${e.nome} (${e.rodadas})`), ...(o.condicoes || []).map((k) => `${k.tipo} (${k.rodadas})`), ...(o.passivas || []).map((t) => `${t} (armadura)`)].join(", ");
-      b.setAttribute("aria-label", `${o.nome}, ${o.vida} de ${o.vidaMaxima} PV${ativos ? `, efeitos: ${ativos}` : ""}${restos.length ? `, ${restos.length} cadáver(es) ou resto(s)` : ""}`);
+      b.setAttribute("aria-label", `${o.nome}, ${o.vida} de ${o.vidaMaxima} PV${ativos ? `, efeitos: ${ativos}` : ""}${restos ? `, ${restos} cadáver(es) ou resto(s)` : ""}`);
       b.title = ativos ? `${o.nome} · ${ativos}` : o.nome;
-      if (restos.length) b.title += ` · ${restos.length} cadáver(es) ou resto(s)`;
+      if (restos) b.title += ` · ${restos} cadáver(es) ou resto(s)`;
     } else {
       const custo = (minhaVez || previaObservador?.tipo === "movimento") && obstaculo !== "parede"
         ? custosDoJogador(c, jogador).get(`${x},${y}`) : undefined;
       const alcancavel = custo !== undefined && custo > 0 && custo <= combateSolo.movimentoDe(jogador) - c.movido;
       if (alcancavel) b.classList.add("combate-alcance");
       else if (alcanceAmeaca > 0 && !obstaculo && minhaVez && combateSolo.distancia(jogadorDe(c), { x, y }) <= alcanceAmeaca) b.classList.add("combate-ameaca");
-      if (restos.length) b.classList.add("combate-restos");
-      b.textContent = restos.length ? "☠" : "";
-      b.setAttribute("aria-label", `Hexágono ${x + 1},${y + 1}, ${cenaCombate.terrenos[terreno]}${restos.length ? `, ${restos.length} cadáver(es) ou resto(s)` : ""}${obstaculo === "parede" ? ", parede" : obstaculo === "dificil" ? ", terreno difícil (custa 2)" : obstaculo === "cobertura" ? ", cobertura (+2 de armadura)" : ""}${alcancavel ? `, ao alcance do movimento, custo ${custo}` : ""}`);
+      if (restos) b.classList.add("combate-restos");
+      b.textContent = restos ? "☠" : "";
+      b.setAttribute("aria-label", `Hexágono ${x + 1},${y + 1}, ${cenaCombate.terrenos[terreno]}${restos ? `, ${restos} cadáver(es) ou resto(s)` : ""}${obstaculo === "parede" ? ", parede" : obstaculo === "dificil" ? ", terreno difícil (custa 2)" : obstaculo === "cobertura" ? ", cobertura (+2 de armadura)" : ""}${alcancavel ? `, ao alcance do movimento, custo ${custo}` : ""}`);
       if (alcancavel) b.title = `Ao alcance do movimento · custo ${custo}`;
     }
     if (pendente && pendente.x === x && pendente.y === y) b.classList.add("combate-pendente");
@@ -1598,11 +1599,10 @@
       camera.y = grade.clientHeight / 2 - (grade.clientHeight / 2 - camera.y) * razao;
       camera.zoom = minimo;
     }
-    grade.style.setProperty("--zoom", String(camera.zoom));
     const limitar = (valor, visivel, total) => (total <= visivel ? (visivel - total) / 2 : Math.min(0, Math.max(visivel - total, valor)));
-    camera.x = limitar(camera.x, grade.clientWidth, mundo.offsetWidth);
-    camera.y = limitar(camera.y, grade.clientHeight, mundo.offsetHeight);
-    mundo.style.transform = `translate(${camera.x}px, ${camera.y}px)`;
+    camera.x = limitar(camera.x, grade.clientWidth, mundo.offsetWidth * camera.zoom);
+    camera.y = limitar(camera.y, grade.clientHeight, mundo.offsetHeight * camera.zoom);
+    mundo.style.transform = `translate(${camera.x}px, ${camera.y}px) scale(${camera.zoom})`;
     posicionarBalaos();
   }
   function zoomPara(zoom, cx, cy) {
@@ -1616,8 +1616,7 @@
   }
   function centralizarCamera(x, y) {
     const grade = $("combate-grade");
-    grade.style.setProperty("--zoom", String(camera.zoom));
-    const lado = $("combate-mundo").offsetWidth;
+    const lado = $("combate-mundo").offsetWidth * camera.zoom;
     camera.x = grade.clientWidth / 2 - ((x + 0.5 + (y % 2) * 0.5) / (combateSolo.largura + 0.5)) * lado;
     camera.y = grade.clientHeight / 2 - ((y * 0.866 + 0.5774) / (combateSolo.largura + 0.5)) * lado;
     aplicarCamera();
@@ -1953,11 +1952,30 @@
     desenharAcoes(c, eu);
     const mundo = $("combate-mundo");
     $("combate-grade").style.setProperty("--colunas", String(combateSolo.largura + 0.5));
+    const chaveCasa = (p) => `${p.x},${p.y}`;
+    const primeirosPorCasa = (lista) => {
+      const resultado = new Map();
+      for (const item of lista) {
+        const chave = chaveCasa(item);
+        if (!resultado.has(chave)) resultado.set(chave, item);
+      }
+      return resultado;
+    };
+    const dadosMapa = {
+      ocupantes: primeirosPorCasa(c.combatentes.filter((p) => p.vida > 0)),
+      obstaculos: primeirosPorCasa(c.obstaculos || []),
+      terrenos: primeirosPorCasa(c.terrenos || []),
+      restos: new Map()
+    };
+    for (const resto of combateSolo.restosDisponiveis(c)) {
+      const chave = chaveCasa(resto);
+      dadosMapa.restos.set(chave, (dadosMapa.restos.get(chave) || 0) + 1);
+    }
     const linhas = [];
     for (let y = 0; y < combateSolo.altura; y++) {
       const linha = document.createElement("div");
       linha.className = `combate-linha${y % 2 ? " combate-impar" : ""}`;
-      for (let x = 0; x < combateSolo.largura; x++) linha.append(hexagono(c, x, y, eu, minhaVez, copias));
+      for (let x = 0; x < combateSolo.largura; x++) linha.append(hexagono(c, x, y, eu, minhaVez, copias, dadosMapa));
       linhas.push(linha);
     }
     mundo.replaceChildren(...linhas);
@@ -2051,8 +2069,9 @@
     if (!eu) throw new Error("Não foi possível localizar o combatente da animação.");
     const mundo = $("combate-mundo");
     const origem = retanguloVisual(eu);
-    const horizontal = (valor) => mundo.offsetWidth ? `${valor / mundo.offsetWidth * 100}%` : `${valor}px`;
-    const vertical = (valor) => mundo.offsetHeight ? `${valor / mundo.offsetHeight * 100}%` : `${valor}px`;
+    const retanguloMundo = mundo.getBoundingClientRect();
+    const horizontal = (valor) => mundo.offsetWidth ? `${valor / retanguloMundo.width * 100}%` : `${valor}px`;
+    const vertical = (valor) => mundo.offsetHeight ? `${valor / retanguloMundo.height * 100}%` : `${valor}px`;
     if (evento.tipo === "movimento") {
       const posicoes = caminhoVisual(c, eu, evento.destino);
       const caminho = posicoes.map(retanguloVisual);
@@ -2068,7 +2087,7 @@
       hexAtual?.classList.add("animacao-oculta-miniatura");
       mundo.append(mini);
       try {
-        const quadros = caminho.map((p) => ({ left: horizontal(p.x), top: vertical(p.y), transform: "translate(-50%, -50%)" }));
+        const quadros = caminho.map((p) => ({ transform: `translate(-50%, -50%) translate(${(p.x - origem.x) / camera.zoom}px, ${(p.y - origem.y) / camera.zoom}px)` }));
         const duracao = Math.min(4000, 420 + 240 * (caminho.length - 1));
         await esperarAnimacao(mini.animate(quadros, { duration: duracao, easing: "linear" }),
           acompanharCamera(posicoes, duracao));
@@ -2087,7 +2106,7 @@
     efeito.style.left = horizontal(origem.x);
     efeito.style.top = vertical(origem.y);
     const tamanho = Math.max(12, Math.min(38, origem.largura * .7));
-    efeito.style.width = efeito.style.height = `${tamanho}px`;
+    efeito.style.width = efeito.style.height = `${tamanho / camera.zoom}px`;
     mundo.append(efeito);
     try {
       const dx = destino.x - origem.x;
@@ -2095,9 +2114,9 @@
       const duracao = 1000;
       await esperarAnimacao(
         efeito.animate([
-          { opacity: 0, left: horizontal(origem.x), top: vertical(origem.y), transform: "translate(-50%, -50%) scale(.3)" },
-          { opacity: 1, left: horizontal(origem.x + dx * .8), top: vertical(origem.y + dy * .8), transform: "translate(-50%, -50%) scale(.8)", offset: .7 },
-          { opacity: 0, left: horizontal(destino.x), top: vertical(destino.y), transform: "translate(-50%, -50%) scale(2)" }
+          { opacity: 0, transform: "translate(-50%, -50%) scale(.3)" },
+          { opacity: 1, transform: `translate(-50%, -50%) translate(${dx * .8 / camera.zoom}px, ${dy * .8 / camera.zoom}px) scale(.8)`, offset: .7 },
+          { opacity: 0, transform: `translate(-50%, -50%) translate(${dx / camera.zoom}px, ${dy / camera.zoom}px) scale(2)` }
         ], { duration: duracao, easing: "linear" }),
         acompanharCamera([eu, alvo], duracao));
     } finally { efeito.remove(); }

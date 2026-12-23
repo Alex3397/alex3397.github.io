@@ -160,10 +160,10 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 #resultado-dados .total.sucesso { border-color: #6fd08c; }
 #resultado-dados .dado-critico { color: #ffd45e; font-weight: bold; }
 
-.combate-grade { --zoom: 1; --colunas: 10.5; position: relative; height: 100%; min-height: 0; border-radius: 8px; background: #0b0d1ae6; overflow: hidden; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+.combate-grade { --colunas: 10.5; position: relative; height: 100%; min-height: 0; border-radius: 8px; background: #0b0d1ae6; overflow: hidden; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
 .combate-grade::after { content: ""; position: absolute; inset: 0; z-index: 2; border-radius: inherit; box-shadow: inset 0 0 42px 12px #08070db3, inset 0 0 0 1px #d8b5753b; pointer-events: none; }
 .combate-grade:active { cursor: grabbing; }
-.combate-mundo { position: absolute; top: 0; left: 0; width: calc(var(--zoom) * 100%); padding: 8px 8px 10px; transform-origin: 0 0; will-change: transform; }
+.combate-mundo { position: absolute; top: 0; left: 0; width: 100%; padding: 8px 8px 10px; transform-origin: 0 0; will-change: transform; }
 .combate-camera { position: absolute; right: 18px; bottom: 18px; z-index: 3; display: none; gap: 4px; padding: 5px; border: 1px solid #c7a96a80; border-radius: 28px; background: #100e19d9; box-shadow: 0 6px 18px #0009; backdrop-filter: blur(8px); }
 @media (hover: hover) and (pointer: fine) { .combate-camera { display: grid; } }
 .combate-camera button { width: 38px; height: 38px; padding: 0; border-color: #b8a47766; border-radius: 50%; background: #25202a; font-size: 1.2rem; line-height: 1; }
@@ -397,10 +397,10 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
   background: var(--marcador-movimento, linear-gradient(transparent, transparent)), linear-gradient(var(--realce-terreno, transparent), var(--realce-terreno, transparent)), var(--pintura-terreno);
 }
 .pagina-cena .combate-hex[data-terreno="grama"] { --pintura-terreno: radial-gradient(ellipse at 23% 32%, #acc08099 0 4%, transparent 18%), radial-gradient(ellipse at 78% 72%, #496c4388 0 4%, transparent 23%), radial-gradient(ellipse at 68% 15%, #cad29a66 0 3%, transparent 18%), #77965d; }
-.pagina-cena .combate-hex[data-terreno="floresta"] { --pintura-terreno: url("../rpg/imagens/terrenos/floresta.svg") center / cover no-repeat; }
+.pagina-cena .combate-hex[data-terreno="floresta"] { --pintura-terreno: url("../rpg/imagens/terrenos/floresta.svg") center / cover no-repeat, #416c40; }
 .pagina-cena .combate-hex[data-terreno="terra"] { --pintura-terreno: radial-gradient(ellipse at 27% 32%, #c3a17a99 0 4%, transparent 28%), radial-gradient(ellipse at 76% 74%, #755b4988 0 3%, transparent 25%), radial-gradient(ellipse at 70% 15%, #d2b58b66 0 4%, transparent 20%), #a18465; }
 .pagina-cena .combate-hex[data-terreno="areia"] { --pintura-terreno: radial-gradient(ellipse at 30% 25%, #f8e9baaa 0 4%, transparent 32%), radial-gradient(ellipse at 75% 75%, #bda06b77 0 4%, transparent 27%), radial-gradient(ellipse at 78% 16%, #f5e5bb88 0 5%, transparent 26%), #dfc99a; }
-.pagina-cena .combate-hex[data-terreno="rocha"] { --pintura-terreno: url("../rpg/imagens/terrenos/rocha.svg") center / cover no-repeat; }
+.pagina-cena .combate-hex[data-terreno="rocha"] { --pintura-terreno: url("../rpg/imagens/terrenos/rocha.svg") center / cover no-repeat, #858273; }
 .pagina-cena .combate-hex[data-terreno="agua"] { --pintura-terreno: radial-gradient(ellipse at 35% 28%, #b4d7cc55 0 4%, transparent 55%), radial-gradient(ellipse at 75% 75%, #286e7b55 0 3%, transparent 58%), #70aeb0; }
 .pagina-cena .combate-hex[data-terreno="neve"] { --pintura-terreno: radial-gradient(ellipse at 30% 25%, #fffef4bb 0 6%, transparent 32%), radial-gradient(ellipse at 74% 77%, #9cb6ba88 0 4%, transparent 28%), #d8e4de; }
 .pagina-cena .combate-hex[data-terreno="pantano"] { --pintura-terreno: radial-gradient(ellipse at 18% 40%, #86aaa288 0 8%, #567d6d88 20%, transparent 38%), radial-gradient(ellipse at 85% 80%, #779f8b88 0 6%, transparent 40%), radial-gradient(ellipse at 75% 20%, #a1a46b66 0 5%, transparent 38%), #68794f; }

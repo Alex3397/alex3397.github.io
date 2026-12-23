@@ -41,26 +41,31 @@ async function abrir(criaturas = [{ id: "vigia", nome: "Vigia", vida: 8, nivel: 
   return { window, document: window.document, salva: () => salva, ficha, contexto, removidas };
 }
 
+function zoomDaCamera(document) {
+  const transform = document.getElementById("combate-mundo").style.transform;
+  return Number(/scale\(([-.\d]+)\)/.exec(transform)?.[1] || 1);
+}
+
 function simularLayoutCamera({ window, document }) {
   const grade = document.getElementById("combate-grade");
   const mundo = document.getElementById("combate-mundo");
   Object.defineProperties(grade, { clientWidth: { value: 800 }, clientHeight: { value: 500 } });
-  const zoom = () => Number(grade.style.getPropertyValue("--zoom")) || 1;
+  const zoom = () => zoomDaCamera(document);
   const colunas = () => Number(grade.style.getPropertyValue("--colunas"));
   const altura = () => mundo.querySelectorAll(".combate-linha").length;
   Object.defineProperties(mundo, {
-    offsetWidth: { get: () => 800 * zoom() },
-    offsetHeight: { get: () => 800 * zoom() * (altura() * 0.866 + 0.289) / colunas() }
+    offsetWidth: { get: () => 800 },
+    offsetHeight: { get: () => 800 * (altura() * 0.866 + 0.289) / colunas() }
   });
   window.Element.prototype.getBoundingClientRect = function () {
     const deslocamento = /translate\(([-.\d]+)px, ([-.\d]+)px\)/.exec(mundo.style.transform);
     const left = deslocamento ? Number(deslocamento[1]) : 0;
     const top = deslocamento ? Number(deslocamento[2]) : 0;
-    if (this === mundo) return { left, top, width: mundo.offsetWidth, height: mundo.offsetHeight };
+    if (this === mundo) return { left, top, width: mundo.offsetWidth * zoom(), height: mundo.offsetHeight * zoom() };
     if (this.classList.contains("combate-hex")) {
       const x = Number(this.dataset.x);
       const y = Number(this.dataset.y);
-      const largura = mundo.offsetWidth / colunas();
+      const largura = mundo.offsetWidth * zoom() / colunas();
       return { left: left + (x + (y % 2) * 0.5) * largura, top: top + y * 0.866 * largura,
         width: largura, height: largura * 1.1548 };
     }
@@ -148,11 +153,14 @@ test("destaca apenas destinos alcançáveis, inclusive terreno difícil e cobert
     inimigos: [{ ...criatura, tipo: "criatura", dados: criatura, vidaMaxima: 8, defesa: 0, iniciativa: 5 }] });
   combate.combatentes[0].x = 4;
   combate.combatentes[0].y = 4;
-  combate.obstaculos = [{ x: 5, y: 4, tipo: "dificil" }, { x: 4, y: 5, tipo: "cobertura" }, { x: 3, y: 4, tipo: "parede" }];
+  combate.obstaculos = [{ x: 5, y: 4, tipo: "dificil" }, { x: 5, y: 4, tipo: "cobertura" },
+    { x: 4, y: 5, tipo: "cobertura" }, { x: 3, y: 4, tipo: "parede" }];
   const aberta = await abrir(undefined, { versao: 3, cenario: "", ia: false, combate });
   try {
     const hex = (x, y) => aberta.document.querySelector(`#combate-grade [data-x="${x}"][data-y="${y}"]`);
     assert.ok(hex(5, 4).classList.contains("combate-alcance"));
+    assert.ok(hex(5, 4).classList.contains("combate-dificil"));
+    assert.ok(!hex(5, 4).classList.contains("combate-cobertura"));
     assert.match(hex(5, 4).getAttribute("aria-label"), /custo 2/);
     assert.ok(hex(4, 5).classList.contains("combate-alcance"));
     assert.ok(!hex(3, 4).classList.contains("combate-alcance"));
@@ -198,7 +206,7 @@ test("anima movimento pelo caminho disponível e aguarda antes de liberar os con
     aberta.document.querySelector("#combate-balao-movimento button.principal").click();
     await new Promise((resolver) => setTimeout(resolver, 20));
     assert.ok(quadros.length >= 4);
-    assert.ok(!quadros.some((q) => q.left === "550px" && q.top === "350px"));
+    assert.ok(!quadros.some((q) => q.transform.includes("translate(100px, 0px)")));
     assert.ok(aberta.document.querySelector(".animacao-miniatura"));
     assert.equal(aberta.document.getElementById("combate-turno").disabled, true);
     terminar();
@@ -220,7 +228,6 @@ test("câmera aproxima, acompanha o movimento e retorna à visão geral sem ante
   const aberta = await abrir(undefined, { versao: 3, cenario: "", ia: false, combate });
   try {
     simularLayoutCamera(aberta);
-    const grade = aberta.document.getElementById("combate-grade");
     const mundo = aberta.document.getElementById("combate-mundo");
     let terminar;
     aberta.window.Element.prototype.animate = function () {
@@ -230,7 +237,7 @@ test("câmera aproxima, acompanha o movimento e retorna à visão geral sem ante
     aberta.document.querySelector('#combate-grade [data-x="6"][data-y="4"]').click();
     aberta.document.querySelector("#combate-balao-movimento button.principal").click();
     await esperarCondicao(() => terminar);
-    const zoomFoco = Number(grade.style.getPropertyValue("--zoom"));
+    const zoomFoco = zoomDaCamera(aberta.document);
     const inicio = mundo.style.transform;
     assert.ok(zoomFoco > 1);
     assert.equal(aberta.salva().combate.combatentes[0].x, 6);
@@ -239,7 +246,7 @@ test("câmera aproxima, acompanha o movimento e retorna à visão geral sem ante
     terminar();
     await esperarCondicao(() => !aberta.document.getElementById("combate-turno").disabled);
     assert.equal(mundo.querySelector('[data-combatente-id="jogador"]').dataset.x, "6");
-    assert.ok(Number(grade.style.getPropertyValue("--zoom")) < zoomFoco);
+    assert.ok(zoomDaCamera(aberta.document) < zoomFoco);
   } finally { aberta.window.close(); }
 });
 
@@ -263,13 +270,13 @@ test("controle manual interrompe a câmera automática até o fim da sequência"
     aberta.document.querySelector('#combate-grade [data-x="6"][data-y="4"]').click();
     aberta.document.querySelector("#combate-balao-movimento button.principal").click();
     await esperarCondicao(() => terminar);
-    assert.ok(quadros.every((quadro) => quadro.left.endsWith("%") && quadro.top.endsWith("%")));
+    assert.ok(quadros.every((quadro) => quadro.transform.includes("translate(")));
     aberta.document.getElementById("camera-mais").click();
-    const zoomManual = aberta.document.getElementById("combate-grade").style.getPropertyValue("--zoom");
+    const zoomManual = zoomDaCamera(aberta.document);
     const posicaoManual = aberta.document.getElementById("combate-mundo").style.transform;
     terminar();
     await esperarCondicao(() => !aberta.document.getElementById("combate-turno").disabled);
-    assert.equal(aberta.document.getElementById("combate-grade").style.getPropertyValue("--zoom"), zoomManual);
+    assert.equal(zoomDaCamera(aberta.document), zoomManual);
     assert.equal(aberta.document.getElementById("combate-mundo").style.transform, posicaoManual);
   } finally { aberta.window.close(); }
 });
@@ -283,13 +290,9 @@ test("a câmera mostra a visão geral entre turnos automáticos de unidades dife
   const aberta = await abrir(undefined, { versao: 3, cenario: "", ia: true, combate });
   try {
     simularLayoutCamera(aberta);
-    const grade = aberta.document.getElementById("combate-grade");
-    const definir = grade.style.setProperty.bind(grade.style);
     const zooms = [];
-    grade.style.setProperty = (propriedade, valor, prioridade) => {
-      if (propriedade === "--zoom") zooms.push(Number(valor));
-      definir(propriedade, valor, prioridade);
-    };
+    const observador = new aberta.window.MutationObserver(() => zooms.push(zoomDaCamera(aberta.document)));
+    observador.observe(aberta.document.getElementById("combate-mundo"), { attributes: true, attributeFilter: ["style"] });
     const acoes = [];
     aberta.window.Element.prototype.animate = function () {
       acoes.push(zooms.length);
@@ -305,6 +308,7 @@ test("a câmera mostra a visão geral entre turnos automáticos de unidades dife
     const intervalo = zooms.slice(acoes[0], acoes[1]);
     assert.ok(Math.min(...intervalo) < zooms[acoes[0] - 1]);
     assert.ok(zooms[acoes[1] - 1] > Math.min(...intervalo));
+    observador.disconnect();
   } finally { aberta.window.close(); }
 });
 
@@ -346,14 +350,14 @@ test("movimento reduzido dispensa animação sem alterar o resultado", async () 
     simularLayoutCamera(aberta);
     aberta.document.getElementById("camera-centro").click();
     let animacoes = 0;
-    const zoomInicial = aberta.document.getElementById("combate-grade").style.getPropertyValue("--zoom");
+    const zoomInicial = zoomDaCamera(aberta.document);
     aberta.window.matchMedia = () => ({ matches: true });
     aberta.window.Element.prototype.animate = () => { animacoes++; };
     aberta.document.querySelector('#combate-grade [data-x="5"][data-y="4"]').click();
     aberta.document.querySelector("#combate-balao-movimento button.principal").click();
     await new Promise((resolver) => setTimeout(resolver, 20));
     assert.equal(animacoes, 0);
-    assert.equal(aberta.document.getElementById("combate-grade").style.getPropertyValue("--zoom"), zoomInicial);
+    assert.equal(zoomDaCamera(aberta.document), zoomInicial);
     assert.equal(aberta.salva().combate.combatentes[0].x, 5);
   } finally { aberta.window.close(); }
 });
@@ -629,7 +633,7 @@ async function dispensarReacao(document, salva) {
 test("a câmera não afasta além da largura da área visível", async () => {
   const { window, document } = await abrir();
   for (let i = 0; i < 10; i += 1) document.getElementById("camera-menos").click();
-  assert.equal(document.getElementById("combate-grade").style.getPropertyValue("--zoom"), "1");
+  assert.equal(zoomDaCamera(document), 1);
   window.close();
 });
 
@@ -643,7 +647,7 @@ test("menu compacto acompanha o tamanho do hexágono ao mudar o zoom", async () 
   const retangulo = (left, top, width, height) => ({ left, top, width, height, right: left + width, bottom: top + height });
   window.Element.prototype.getBoundingClientRect = function () {
     if (this.classList.contains("combate-hex")) {
-      const zoom = Number(document.getElementById("combate-grade").style.getPropertyValue("--zoom")) || 1;
+      const zoom = zoomDaCamera(document);
       return retangulo(100, 100, 100 * zoom, 120 * zoom);
     }
     return retangulo(0, 0, 800, 600);

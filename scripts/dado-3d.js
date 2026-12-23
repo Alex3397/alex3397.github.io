@@ -623,7 +623,7 @@
     })), ficha);
   };
 
-  window.animarDados3D = (dados, comAnimacao, { area, ficha, painel, somenteDano = false, confinar = false, duracao: duracaoSolicitada = 1800, tamanhoMaximo = () => 120 }) => {
+  window.animarDados3D = (dados, comAnimacao, { area, ficha, painel, somenteDano = false, confinar = false, observarConteudo = true, duracao: duracaoSolicitada = 1800, tamanhoMaximo = () => 120 }) => {
     const ladoInicial = Math.floor(Math.random() * 3);
     const cenas = dados.map((dado, indice) => ({
       ...dado,
@@ -667,8 +667,8 @@
     observadorTamanho.observe(ficha);
     observadorTamanho.observe(ficha.parentElement);
     observadorTamanho.observe(painel);
-    const observadorConteudo = new MutationObserver(reposicionar);
-    observadorConteudo.observe(ficha.parentElement, {
+    const observadorConteudo = observarConteudo ? new MutationObserver(reposicionar) : null;
+    observadorConteudo?.observe(ficha.parentElement, {
       childList: true,
       subtree: true,
       attributes: true,
@@ -683,6 +683,9 @@
       if (ultimoInstante !== undefined && duracao && !area.hidden) {
         const intervalo = Math.max(0, Math.min(instante, inicio + duracao) - ultimoInstante) / 1000;
         simularDados(cenas, painel, intervalo, progressoAtual);
+        cenas.forEach((cena) => {
+          if (!cena.imovel) cena.canvasFicha.style.transform = `translate(${cena.x}px, ${cena.y}px)`;
+        });
       }
       ultimoInstante = instante;
       cenas.forEach((cena) => {
@@ -694,7 +697,6 @@
         cena.renderizada = true;
       });
       if (confinar && duracao && progressoAtual >= 1) cenas.forEach((cena) => { cena.imovel = true; });
-      reposicionar();
       if (progressoAtual < 1) quadro = requestAnimationFrame(animar);
       else if (duracao && !efeitoExibido) {
         efeitoExibido = true;
@@ -709,7 +711,7 @@
       window.removeEventListener("resize", reposicionar);
       window.removeEventListener("scroll", reposicionar, true);
       observadorTamanho.disconnect();
-      observadorConteudo.disconnect();
+      observadorConteudo?.disconnect();
       area.replaceChildren();
       area.hidden = true;
     };

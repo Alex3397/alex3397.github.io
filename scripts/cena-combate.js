@@ -12,8 +12,8 @@ const cenaCombate = (() => {
   const larguraMinima = 36;
   const alturaMinima = 18;
 
-  function terrenoEm(c, x, y) {
-    const pintado = (c.terrenos || []).find((t) => t.x === x && t.y === y);
+  function terrenoEm(c, x, y, terrenosPorCasa) {
+    const pintado = terrenosPorCasa ? terrenosPorCasa.get(`${x},${y}`) : (c.terrenos || []).find((t) => t.x === x && t.y === y);
     if (pintado) return pintado.tipo;
     const blocoX = Math.floor(x / 4);
     const blocoY = Math.floor(y / 4);
