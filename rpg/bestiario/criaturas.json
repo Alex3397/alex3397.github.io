@@ -2092,7 +2092,7 @@
         "custo": "",
         "descricao": "O Arauto dos Sussurros invoca Nekroklang em uma casa adjacente.",
         "detalhes": {
-          "persistente": true,
+          "persistente": false,
           "nome": "Consagração sepulcral",
           "invocacao": {
             "modelo": "bestiario",
@@ -2102,33 +2102,33 @@
             "limiteUsos": 1
           },
           "descricao": "O Arauto dos Sussurros invoca Nekroklang em uma casa adjacente.",
-          "isDano": true,
+          "isDano": false,
           "quantidadeDadosCura": 0,
-          "tipoDados": "d12",
-          "bonusArmadura": 15,
-          "bonusDano": 6,
+          "tipoDados": "",
+          "bonusArmadura": 0,
+          "bonusDano": 0,
           "resistencia": {
-            "teste": "Vigor ou Disciplina.",
-            "dificuldade": 16
+            "teste": "",
+            "dificuldade": 0
           },
           "bonusPericia": {
-            "nome": "Bruxaria",
+            "nome": "bruxaria",
             "bonus": 8
           },
           "bonusAtributo": {
-            "nome": "Mente",
+            "nome": "mente",
             "bonus": 8
           },
           "isCura": false,
-          "quantidadeDadosDano": 3,
+          "quantidadeDadosDano": 0,
           "tipoDadosCura": "",
           "bonusCura": 0,
           "danoSanidade": "",
           "bonusDanoSanidade": 0,
           "alcance": 0,
-          "aura": true,
+          "aura": false,
           "efeitos": {
-            "area": 7
+            "area": 1
           },
           "tempoAtivacao": 5,
           "efeito": "",
