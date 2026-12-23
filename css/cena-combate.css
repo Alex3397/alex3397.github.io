@@ -266,6 +266,7 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 .resultado-rolagem li { display: flex; flex-direction: row; align-items: center; gap: 8px; text-align: left; font-size: .9rem; }
 .resultado-rolagem canvas { display: block; flex: 0 0 48px; width: 48px; height: 48px; }
 .resultado-rolagem .dado-contabilizado span { color: #ffe294; font-weight: bold; }
+.resultado-rolagem .dado-invalido span { color: #ffb6a8; }
 .resultado-dano { display: block; margin-top: 14px; padding-top: 10px; border-top: 1px solid #dfc06c; }
 .resultado-dano > :not(summary) { margin-top: 8px; }
 .resultado-dano > summary { margin: 0; font-size: 1.17em; font-weight: bold; cursor: pointer; list-style: none; }

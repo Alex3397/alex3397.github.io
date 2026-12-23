@@ -30,6 +30,7 @@ const equipamentoSolo = (() => {
           { ...p.detalhes, custo: custoBase(p.custo, p.detalhes.custo) }, { custoAutomatico: !p.ritual });
         const config = dependencias.equipamentos.dadosRolagem(detalhes, "Ritual");
         return { nome: p.nome, dano: detalhes.isDano && config.temDano ? config.dano : "", custo: /^\d+$/.test(String(detalhes.custo ?? "").trim()) ? Number(detalhes.custo) : 0, bonusArmadura: inteiro(detalhes.bonusArmadura),
+          aura: detalhes.aura === true, invocacao: Boolean(detalhes.invocacao), tempoAtivacao: inteiro(detalhes.tempoAtivacao),
           bonusPericia: detalhes.bonusPericia?.nome ? { nome: String(detalhes.bonusPericia.nome), bonus: Math.trunc(Number(detalhes.bonusPericia.bonus)) || 0 } : null,
           bonusAtributo: detalhes.bonusAtributo?.nome ? { nome: String(detalhes.bonusAtributo.nome), bonus: Math.trunc(Number(detalhes.bonusAtributo.bonus)) || 0 } : null,
           bonusDano: detalhes.isDano ? inteiro(detalhes.bonusDano) : 0, bonusCura: detalhes.isCura ? inteiro(detalhes.bonusCura) : 0, duracao: typeof detalhes.duracao === "string" ? detalhes.duracao : "", resistencia: detalhes.resistencia?.dificuldade > 0 ? detalhes.resistencia : null };
@@ -162,7 +163,7 @@ const equipamentoSolo = (() => {
   }
 
   function ajustar(fonte, acaoOriginal) {
-    const extra = fonte.tipo !== "Criatura" && fonte.dados && fonte.ativos?.length ? bonusAtivos(fonte.dados, fonte.ativos, acaoOriginal) : null;
+    const extra = fonte.dados && fonte.ativos?.length ? bonusAtivos(fonte.dados, fonte.ativos, acaoOriginal) : null;
     const acao = extra ? { ...acaoOriginal, bonusTestePericia: (Number(acaoOriginal.bonusTestePericia) || 0) + extra.bonusTestePericia,
       bonusTesteAtributo: (Number(acaoOriginal.bonusTesteAtributo) || 0) + extra.bonusTesteAtributo, ...(extra.poderesDano.length ? { poderesDano: extra.poderesDano } : {}),
       bonusCura: (Number(acaoOriginal.bonusCura) || 0) + extra.bonusCura } : acaoOriginal;

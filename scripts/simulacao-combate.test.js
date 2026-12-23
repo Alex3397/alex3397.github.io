@@ -27,6 +27,20 @@ test("lista ações de armas, rituais, perícias de ataque e habilidades de cria
   assert.equal(acoes[1].bonusCura, 10);
 });
 
+test("lista auras persistentes sem dano ou cura de fichas e criaturas", () => {
+  const habilidade = { nome: "Proteção", detalhes: { nome: "Proteção", persistente: true, aura: true,
+    bonusArmadura: 2, efeitos: { area: 3 } } };
+  for (const fonte of [
+    { ...ficha, dados: { ...ficha.dados, habilidades: [habilidade] } },
+    { ...criatura, dados: { ...criatura.dados, habilidades: [habilidade] } }
+  ]) {
+    const aura = simulacao.listarAcoes(fonte).find((acao) => acao.nome === "Proteção");
+    assert.ok(aura?.aura);
+    assert.equal(aura.area, 3);
+    assert.equal(aura.persistente, true);
+  }
+});
+
 test("condição selecionada substitui a inferência do texto, inclusive ao escolher nenhuma", () => {
   const comCondicao = (condicao) => ({ tipo: "Criatura", dados: { nivel: 1, atributos: {}, pericias: {},
     habilidades: [{ nome: "Olhar", descricao: "Deixa o alvo cego", detalhes: { nome: "Olhar", condicao, isDano: true, quantidadeDadosDano: 1, tipoDados: "d4" } }] } });
@@ -258,6 +272,13 @@ test("amedrontado rola um d20 de medo que invalida os dados menores; enfraquecid
   const forte = simulacao.resolver(base, golpe, meio).efeitos[0].valor;
   const fraco = simulacao.resolver({ ...base, penalidades: { medo: false, dano: 2 } }, golpe, meio).efeitos[0].valor;
   assert.equal(fraco, forte - 2);
+});
+
+test("resistência de personagem amedrontado preserva o dado de medo no resultado", () => {
+  const fonte = { ...ficha, penalidades: { medo: true } };
+  const r = simulacao.resistir(fonte, { atributo: "fisico", pericia: "luta", dificuldade: 12 }, () => 0.5);
+  assert.equal(r.medo.valor, 11);
+  assert.ok(r.medo.invalidados > 0);
 });
 
 test("vantagem soma um dado ao maior tipo e desvantagem retira dados, como o controle da ficha", () => {

@@ -36,7 +36,12 @@ async function abrir(criaturas = [{ id: "vigia", nome: "Vigia", vida: 8, nivel: 
   window.fetch = async () => ({ ok: true, json: async () => criaturas });
   window.confirm = () => true;
   const contexto = dom.getInternalVMContext();
-  for (const nome of scripts) new vm.Script(fs.readFileSync(path.join(__dirname, `${nome}.js`), "utf8"), { filename: nome }).runInContext(contexto);
+  for (const nome of scripts) {
+    let codigo = fs.readFileSync(path.join(__dirname, `${nome}.js`), "utf8");
+    if (nome === "interface-cena-combate") codigo = codigo.replace("  function mostrarRolagem(r, alvoNome, aplicado = []) {",
+      "  window.mostrarRolagemTeste = mostrarRolagem;\n  function mostrarRolagem(r, alvoNome, aplicado = []) {");
+    new vm.Script(codigo, { filename: nome }).runInContext(contexto);
+  }
   await new Promise((resolver) => setTimeout(resolver, 20));
   return { window, document: window.document, salva: () => salva, ficha, contexto, removidas };
 }
@@ -45,6 +50,22 @@ function zoomDaCamera(document) {
   const transform = document.getElementById("combate-mundo").style.transform;
   return Number(/scale\(([-.\d]+)\)/.exec(transform)?.[1] || 1);
 }
+
+test("cena mostra o dado de medo e o valor original dos dados anulados", async () => {
+  const aberta = await abrir();
+  try {
+    const r = vm.runInContext(`simulacaoCombate.resolver(
+      { tipo: "Criatura", nome: "Vigia", dados: { nivel: 1, atributos: { fisico: 4 }, pericias: {} },
+        penalidades: { medo: true } },
+      { nome: "Teste", tipo: "Teste", atributo: "fisico" }, () => 0.45)`, aberta.contexto);
+    aberta.window.animarDados3D = (cenas) => { aberta.window.cenasTeste = cenas; return () => {}; };
+    aberta.window.mostrarRolagemTeste(r, "");
+    const texto = aberta.document.getElementById("resultado-dados").textContent;
+    assert.match(texto, /Dado de medo \(d20\): 10/);
+    assert.match(texto, /2 \(anulado pelo medo; vale 0\)/);
+    assert.ok(aberta.window.cenasTeste.some((cena) => cena.lados === 4 && cena.valor === 2));
+  } finally { aberta.window.close(); }
+});
 
 function simularLayoutCamera({ window, document }) {
   const grade = document.getElementById("combate-grade");
@@ -1715,6 +1736,25 @@ test("persistentes: ativar cobra PD na hora sem gastar a ação e cada turno ped
   window.close();
 });
 
+test("IA na cena ativa persistentes de NPC com bônus e custo", async () => {
+  const motor = require("./combate-solo.js");
+  motor.definirGrade(36, 18);
+  const criatura = { nome: "Vigia", nivel: 1, vida: 300, armadura: 0 };
+  const combate = motor.iniciar({ jogador: { ...criatura, tipo: "criatura", dados: criatura, vidaMaxima: 300, defesa: 0, iniciativa: 20 },
+    inimigos: [{ nome: "Luna", tipo: "npc", fonteId: "local:luna", vida: 300, vidaMaxima: 300,
+      determinacao: 4, determinacaoMaxima: 5, defesa: 0, nivel: 1, iniciativa: 5 }] });
+  const aberta = await abrir([criatura], { versao: 3, cenario: "", ia: true, combate });
+  try {
+    simularLayoutCamera(aberta);
+    aberta.document.getElementById("combate-turno").click();
+    await esperarCondicao(() => aberta.salva().combate.combatentes.find((x) => x.nome === "Luna").manutencaoPersistentesRodada === 1);
+    const npc = aberta.salva().combate.combatentes.find((x) => x.nome === "Luna");
+    assert.equal(npc.determinacao, 1);
+    assert.equal(npc.defesa, 1);
+    assert.deepEqual(npc.ativos, ["Escudo", "Foco"]);
+  } finally { aberta.window.close(); }
+});
+
 test("criatura ativa e desativa aura persistente pela gaveta", async () => {
   const criaturas = [{ id: "arauto", nome: "Arauto", vida: 30, nivel: 1, armadura: 0,
     atributos: { fisico: 4 }, pericias: { bruxaria: 4 },
@@ -1753,7 +1793,7 @@ test("criatura ativa e desativa aura persistente pela gaveta", async () => {
 test("persistente que também invoca aguarda a conjuração antes de marcar aura ou ferir alvo", async () => {
   const criaturas = [{ id: "arauto", nome: "Arauto", vida: 30, nivel: 1, armadura: 0,
     atributos: { fisico: 4 }, pericias: { bruxaria: 4 },
-    habilidades: [{ nome: "Consagração", detalhes: { isDano: true, aura: true, persistente: true,
+    habilidades: [{ nome: "Consagração", detalhes: { isDano: true, aura: true, persistente: true, bonusArmadura: 3,
       tempoAtivacao: 5, invocacao: { modelo: "bestiario", criaturaId: "servo" }, efeitos: { danoVida: "1d4", area: 2 } } }] },
   { id: "servo", nome: "Servo", vida: 10, nivel: 1, armadura: 0 }];
   const motor = require("./combate-solo.js");
@@ -1776,6 +1816,7 @@ test("persistente que também invoca aguarda a conjuração antes de marcar aura
     const estado = aberta.salva().combate;
     assert.equal(estado.auras?.length || 0, 0);
     assert.equal(estado.combatentes[0].concentracao.turnosRestantes, 5);
+    assert.equal(estado.combatentes[0].defesa, 0);
     assert.equal(estado.combatentes[1].vida, 30);
     assert.equal(aberta.document.querySelector('[data-x="5"][data-y="4"]').classList.contains("combate-aura"), false);
   } finally { aberta.window.close(); }

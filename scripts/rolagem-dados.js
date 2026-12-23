@@ -147,11 +147,30 @@
       const texto = document.createElement("span");
       const criticoDado = indicesCriticos.has(indice);
       linha.classList.toggle(cura ? "dado-critico-cura" : "dado-critico-dano", criticoDado);
-      texto.textContent = `${cura ? "Cura" : "Dano"} (d${dado.lados}): ${dado.valor}${criticoDado ? " (crítico)" : ""}`;
+      linha.classList.toggle("dado-invalido", Boolean(dado.invalido));
+      texto.textContent = `${cura ? "Cura" : "Dano"} (d${dado.lados}): ${dado.invalido ? `${dado.original} (anulado pelo medo; vale 0)` : dado.valor}${criticoDado ? " (crítico)" : ""}`;
       linha.append(canvas, texto);
       lista.append(linha);
       return { ...dado, canvas, dano: !cura, cura, critico: criticoDado };
     });
+  }
+
+  const cenasParaAnimacao = (cenas) => cenas.map((cena) => cena.invalido ? { ...cena, valor: cena.original } : cena);
+  function mostrarMedo(conteudo, medo) {
+    if (!medo) return [];
+    const lista = document.createElement("ul");
+    const item = document.createElement("li");
+    item.className = "dado-medo";
+    const canvas = document.createElement("canvas");
+    canvas.width = 120;
+    canvas.height = 120;
+    canvas.setAttribute("aria-hidden", "true");
+    const texto = document.createElement("span");
+    texto.textContent = `Dado de medo (d20): ${medo.valor} · dados menores são anulados.`;
+    item.append(canvas, texto);
+    lista.append(item);
+    conteudo.append(lista);
+    return [{ canvas, lados: 20, valor: medo.valor }];
   }
 
   function mostrarErro(mensagem) {
@@ -259,10 +278,10 @@
     try {
       consequenciasFicha.aplicarCondicao(condicaoRecurso.value, Number(duracaoCondicao.value));
       const regra = combateSolo.efeitosCondicao[condicaoRecurso.value];
-      const acompanhamento = ["mov", "bloqueia", "perdeTurno", "alcance1", "medo", "aleatorio", "surdo"]
+      const acompanhamento = ["mov", "bloqueia", "perdeTurno", "alcance1", "aleatorio", "surdo"]
         .some((campo) => regra[campo]);
       statusDanoContinuo.textContent = "Condição aplicada. Você pode removê-la ou avançar seus turnos na gaveta de consequências."
-        + (acompanhamento ? " Fora da cena de combate, acompanhe manualmente as restrições de movimento, ação e dados especiais." : "");
+        + (acompanhamento ? " Fora da cena de combate, acompanhe manualmente as restrições de movimento e ação." : "");
     } catch (erro) {
       statusDanoContinuo.textContent = erro.message;
     }
@@ -389,6 +408,14 @@
       mostrarErro("A armadura equipada não possui dados de dano ou cura cadastrados.");
       return;
     }
+    const condicoes = consequenciasFicha.coletar().efeitosAplicados || [];
+    const desconhecida = condicoes.find((condicao) => !Object.hasOwn(combateSolo.efeitosCondicao, condicao.tipo));
+    if (desconhecida) {
+      mostrarErro(`A condição "${desconhecida.tipo}" está indisponível no catálogo deste dispositivo.`);
+      return;
+    }
+    const medo = combateSolo.penalidadesDe({ condicoes }).medo ? rolagemPura.rolarMedo() : null;
+    rolagemPura.invalidarPeloMedo(rolagem.dados, medo);
     const calculo = progressaoFicha.calcularDadosDano(Number(nivelPersonagem.value), rolagem.dados);
     const conteudo = document.createDocumentFragment();
     const totais = document.createElement("div");
@@ -402,10 +429,12 @@
     const lista = document.createElement("ul");
     lista.className = "dados-dano-rolados";
     const cenas = criarCenasDano(rolagem.dados, new Set(calculo.criticos), lista);
-    conteudo.append(totais, descricao, lista);
+    conteudo.append(totais, descricao);
+    const cenasMedo = mostrarMedo(conteudo, medo);
+    conteudo.append(lista);
     mostrarResultado(conteudo);
-    cenasAtuais = cenas;
-    cancelarAnimacao = window.animarDados3D(cenas, animacaoAtivada, { ficha, painel, area: areaDados });
+    cenasAtuais = [...cenasMedo, ...cenas];
+    cancelarAnimacao = window.animarDados3D(cenasParaAnimacao(cenasAtuais), animacaoAtivada, { ficha, painel, area: areaDados });
   }
 
   document.querySelector(".rolar-armadura").addEventListener("click", jogarArmadura);
@@ -627,6 +656,7 @@
     const consequencias = consequenciasFicha.coletar();
     const efeitosConsequencias = consequenciasRpg.efeitos(consequencias.condicoes);
     const penalidadesCondicoes = combateSolo.penalidadesDe({ condicoes: consequencias.efeitosAplicados || [] });
+    const medo = penalidadesCondicoes.medo ? rolagemPura.rolarMedo() : null;
     efeitosConsequencias.teste += penalidadesCondicoes.teste;
     efeitosConsequencias.dano += penalidadesCondicoes.dano;
     const basesDados = dados.map((dado) => Math.max(1, progressaoFicha.quantidadeDados(dado.ladosBase) + dado.dadosAssimilacao));
@@ -635,7 +665,10 @@
     dados.forEach((dado, grupo) => {
       const quantidadeBase = basesDados[grupo];
       const { quantidade, valores } = sorteados[grupo];
-      valores.forEach((valor, posicao) => {
+      const resultados = valores.map((valor) => ({ lados: dado.lados, valor }));
+      rolagemPura.invalidarPeloMedo(resultados, medo);
+      resultados.forEach((resultadoDado, posicao) => {
+        const { valor, original, invalido } = resultadoDado;
         const indice = posicao + 1;
         const item = document.createElement("li");
         const canvas = document.createElement("canvas");
@@ -644,11 +677,12 @@
         canvas.setAttribute("aria-hidden", "true");
         const texto = document.createElement("span");
         const descricao = dado.lados === 2 && quantidade === 1 ? "moeda" : `${quantidade}d${dado.lados}, dado ${indice}/${quantidade}`;
-        texto.textContent = `${dado.nome} (${descricao}${dado.dadosAssimilacao ? `, ${dado.dadosAssimilacao > 0 ? "+" : ""}${dado.dadosAssimilacao} dado(s) de Assimilações` : ""}${rolagemPura.rotuloAjuste(indice, quantidadeBase, quantidade)}): ${valor}`;
+        texto.textContent = `${dado.nome} (${descricao}${dado.dadosAssimilacao ? `, ${dado.dadosAssimilacao > 0 ? "+" : ""}${dado.dadosAssimilacao} dado(s) de Assimilações` : ""}${rolagemPura.rotuloAjuste(indice, quantidadeBase, quantidade)}): ${invalido ? `${original} (anulado pelo medo; vale 0)` : valor}`;
+        item.classList.toggle("dado-invalido", Boolean(invalido));
         item.append(canvas, texto);
-        if (dado.nome === "Furtividade") tornarGuardavel(item, dado.lados, valor);
+        if (dado.nome === "Furtividade" && !invalido) tornarGuardavel(item, dado.lados, valor);
         lista.append(item);
-        cenas.push({ canvas, lados: dado.lados, valor, grupo });
+        cenas.push({ canvas, ...resultadoDado, grupo });
       });
     });
 
@@ -664,8 +698,10 @@
     const calculo = cenas.length ? progressaoFicha.calcularRolagem(nivelRolagem, cenas, critico) : null;
     if (calculo) calculo.indices.forEach((indice) => {
       const item = lista.children[indice];
-      item.classList.add("dado-contabilizado");
-      item.querySelector("span").textContent += " (considerado)";
+      if (!cenas[indice].invalido) {
+        item.classList.add("dado-contabilizado");
+        item.querySelector("span").textContent += " (considerado)";
+      }
     });
     const totais = document.createElement("div");
     totais.className = "totais-rolagem";
@@ -729,6 +765,7 @@
       ? `Maiores dados: ${calculo.indices.map((indice) => `${cenas[indice].valor} (${dados[cenas[indice].grupo].nome}, d${cenas[indice].lados})`).join(" + ")} = ${calculo.soma} · Bônus do maior passo d${Math.max(...dados.map((dado) => dado.lados))}: +${calculo.bonus}`
       : "Habilidades selecionadas sem teste de perícia ou atributo.";
     conteudo.append(detalhes);
+    const cenasMedo = mostrarMedo(conteudo, medo);
 
     const cenasHabilidades = [];
     poderes.forEach((poder) => {
@@ -748,6 +785,7 @@
       for (const [tipo, cura] of [["dano", false], ["cura", true]]) {
         if (!poder.configuracao[cura ? "temCura" : "temDano"]) continue;
         const rolagem = equipamentosFicha.rolarDano(poder.configuracao[tipo]);
+        rolagemPura.invalidarPeloMedo(rolagem.dados, medo);
         const calculoPoder = progressaoFicha.calcularDadosDano(nivelRolagem, rolagem.dados);
         const bonus = poder.configuracao[cura ? "bonusCura" : "bonusDano"];
         const totalPoder = criarTotal(cura ? "Cura da habilidade" : "Dano da habilidade", cura ? "total-cura" : "total-dano");
@@ -862,8 +900,8 @@
 
       function atualizarCenas(cenasDano = [], animar = false) {
         pararAnimacao();
-        cenasAtuais = [...cenas, ...cenasHabilidades, ...cenasDano];
-        cancelarAnimacao = window.animarDados3D(cenasAtuais, animar && animacaoAtivada,
+        cenasAtuais = [...cenasMedo, ...cenas, ...cenasHabilidades, ...cenasDano];
+        cancelarAnimacao = window.animarDados3D(cenasParaAnimacao(cenasAtuais), animar && animacaoAtivada,
           { ficha, painel, area: areaDados, somenteDano: true });
       }
 
@@ -894,6 +932,8 @@
             if (!rolagensEquipamento.has(seletor.value)) {
               const dano = equipamentosFicha.rolarDano(configuracao.dano);
               const cura = equipamentosFicha.rolarDano(configuracao.cura);
+              rolagemPura.invalidarPeloMedo(dano.dados, medo);
+              rolagemPura.invalidarPeloMedo(cura.dados, medo);
               rolagensEquipamento.set(seletor.value, { dano, cura, estadoCura: { aplicada: false } });
               novosDados = true;
             }
@@ -1016,8 +1056,8 @@
     }
     conteudo.append(lista);
     mostrarResultado(conteudo);
-    cenasAtuais = [...cenas, ...cenasHabilidades];
-    cancelarAnimacao = window.animarDados3D(cenasAtuais, animacaoAtivada, { ficha, painel, area: areaDados });
+    cenasAtuais = [...cenasMedo, ...cenas, ...cenasHabilidades];
+    cancelarAnimacao = window.animarDados3D(cenasParaAnimacao(cenasAtuais), animacaoAtivada, { ficha, painel, area: areaDados });
     if (restanteSanidade !== undefined) {
       sanidade.value = String(restanteSanidade);
       sanidade.dispatchEvent(new Event("input", { bubbles: true }));
@@ -1036,7 +1076,7 @@
     atualizarControleAnimacao();
     if (cenasAtuais.length) {
       pararAnimacao();
-      cancelarAnimacao = window.animarDados3D(cenasAtuais, animacaoAtivada, { ficha, painel, area: areaDados });
+      cancelarAnimacao = window.animarDados3D(cenasParaAnimacao(cenasAtuais), animacaoAtivada, { ficha, painel, area: areaDados });
     }
   });
 

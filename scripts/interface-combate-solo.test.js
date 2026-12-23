@@ -26,7 +26,7 @@ test("modo solo mostra aviso antes da rolagem e continua após a escolha", () =>
   let rolagens = 0;
   window.combateSolo = combateSolo;
   window.simulacaoCombate = { resolver: () => { rolagens++; return { teste: { total: 10 }, efeitos: [{ tipo: "dano", valor: 5 }] }; } };
-  window.equipamentoSolo = { persistentes: () => [], acoes: () => [], armaPrincipal: () => null,
+  window.equipamentoSolo = { persistentes: () => [], acoes: () => [], armaPrincipal: () => null, resolver: (...args) => window.simulacaoCombate.resolver(...args),
     containers: () => ({}), armadura: () => ({ defesa: 0 }) };
   window.itensCombate = { acoes: () => [], comMunicao: (acoes) => acoes };
   window.persistentesCombate = { pendentes: () => [] };
@@ -84,5 +84,46 @@ test("modo solo pausa a IA para o teste manual de NPC morrendo", () => {
     assert.equal(estado.combate.combatentes[1].consequencias.dificuldadeMorte, 14);
     window.document.getElementById("combate-turno").click();
     assert.equal(combateSolo.atual(estado.combate).id, "jogador");
+  } finally { window.close(); }
+});
+
+test("IA de NPC ativa, mantém e encerra persistente conforme a determinação", () => {
+  const html = fs.readFileSync(path.join(__dirname, "..", "rpg", "solo.html"), "utf8")
+    .replace(/<script[^>]*><\/script>/g, "");
+  const dom = new JSDOM(html, { runScripts: "outside-only" });
+  const { window } = dom;
+  combateSolo.definirGrade(10, 8);
+  const combate = combateSolo.iniciar({
+    jogador: { nome: "Jogador", vida: 20, vidaMaxima: 20, defesa: 0, nivel: 1, iniciativa: 10 },
+    inimigos: [{ nome: "NPC", tipo: "npc", fonteId: "npc", vida: 10, vidaMaxima: 10, defesa: 0, nivel: 1,
+      determinacao: 4, determinacaoMaxima: 4, iniciativa: 5 }]
+  });
+  let estado = { personagem: { nome: "Jogador", vida: 20, vidaMaxima: 20 }, ativos: [], combate };
+  window.combateSolo = combateSolo;
+  window.simulacaoCombate = {};
+  window.equipamentoSolo = { persistentes: () => [{ nome: "Escudo", custo: 2 }],
+    acoes: () => [], armaPrincipal: () => null, containers: () => ({}),
+    armadura: (_dados, ativos) => ({ defesa: ativos.includes("Escudo") ? 3 : 0 }) };
+  window.itensCombate = { acoes: () => [], comMunicao: (acoes) => acoes };
+  window.persistentesCombate = require("./persistentes-combate.js");
+  window.solo = { ajustarRecurso: (base, campo, valor) => ({ ...base, personagem: { ...base.personagem, [campo]: valor } }) };
+  vm.runInContext(fs.readFileSync(path.join(__dirname, "interface-combate-solo.js"), "utf8"), dom.getInternalVMContext());
+  const ui = window.criarCombateSolo({ obterEstado: () => estado, atualizar: (novo) => { estado = novo; ui.desenhar(); },
+    obterFonte: () => ({ dados: {} }), obterFontes: () => new Map([["npc", { dados: {} }]]), obterAcoes: () => [],
+    obterEncontro: () => null, aviso: () => {}, aoVencer: () => {} });
+  try {
+    ui.ligar();
+    ui.desenhar();
+    const inimigo = () => estado.combate.combatentes.find((x) => x.id === "inimigo-1");
+    window.document.getElementById("combate-turno").click();
+    assert.equal(inimigo().determinacao, 2);
+    assert.equal(inimigo().defesa, 3);
+    window.document.getElementById("combate-turno").click();
+    assert.equal(inimigo().determinacao, 0);
+    assert.equal(inimigo().defesa, 3);
+    window.document.getElementById("combate-turno").click();
+    assert.equal(inimigo().determinacao, 0);
+    assert.equal(inimigo().defesa, 0);
+    assert.equal(inimigo().ativos.includes("Escudo"), false);
   } finally { window.close(); }
 });

@@ -26,6 +26,20 @@ const rolagemPura = (() => {
 
   const aleatorioSeguro = () => crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32;
 
+  const rolarMedo = (aleatorio = aleatorioSeguro) => ({ lados: 20, valor: Math.floor(aleatorio() * 20) + 1, invalidados: 0 });
+
+  function invalidarPeloMedo(dados, medo) {
+    if (!medo) return;
+    for (const dado of dados) {
+      if (!dado.invalido && dado.valor < medo.valor) {
+        dado.original = dado.valor;
+        dado.valor = 0;
+        dado.invalido = true;
+        medo.invalidados++;
+      }
+    }
+  }
+
   // Sorteia os dados de cada grupo ({ lados, base }) já com vantagem/desvantagem aplicada; devolve os valores na ordem de rolagem.
   function rolarGrupos(grupos, ajuste = 0, aleatorio = aleatorioSeguro) {
     const quantidades = quantidadesAjustadas(grupos, ajuste);
@@ -54,7 +68,7 @@ const rolagemPura = (() => {
     return `${critico ? `(${partes.join(" + ")}) × 2 (crítico)` : partes.join(" + ")}${textoFurtivo} =`;
   }
 
-  return { LIMITE_REMOCAO, quantidadesAjustadas, bonusFurtivo, ehAtaque, rolarGrupos, rotuloAjuste, totalTeste, textoTotalTeste };
+  return { LIMITE_REMOCAO, quantidadesAjustadas, bonusFurtivo, ehAtaque, rolarMedo, invalidarPeloMedo, rolarGrupos, rotuloAjuste, totalTeste, textoTotalTeste };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = rolagemPura;

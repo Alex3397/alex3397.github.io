@@ -4,6 +4,7 @@
 
 - Implementar componentes ritualísticos das invocações, seu consumo persistente e os descontos de custo conforme a disponibilidade.
 - Validar a Consagração sepulcral com os valores efetivamente configurados, sem inventar danos, incluindo invocação, concentração, reações e manutenção. Auras persistentes são exibidas no mapa e atingem inimigos que entram no raio; a ativação e desativação de aura de criatura foram verificadas com dados sintéticos.
+- Integrar invocações ao combate solo, inclusive habilidades que combinam invocação e aura; a cena de combate já as executa.
 - Migrar os textos de efeito legados restantes das habilidades e do catálogo sem perder informações. O editor da ficha já oferece condições predefinidas e preserva o texto antigo na descrição ao concluir a edição.
 - Completar a integração da categoria editável de efeitos, características e condições do catálogo do mestre: ainda faltam a atualização de características de armaduras em batalhas ativas e a revisão dos demais efeitos. Edições devem atualizar também as aplicações já ativas. A publicação explícita no GitHub e o carregamento das regras compartilhadas foram implementados.
 - Permitir criar progressões para classes ou subclasses ainda não cadastradas. O editor e a publicação atuais operam apenas sobre habilidades das progressões existentes.
@@ -12,7 +13,7 @@
 
 ## Tamanho, engajamento e consequências
 
-As fichas permitem aplicar condições físicas e mentais pelos popups de vida e sanidade, guardam condições removíveis e aplicam seus ajustes numéricos de teste, dano e defesa. O avanço de duração e os efeitos por turno na ficha são manuais; restrições de movimento, ação e dados especiais também exigem acompanhamento fora do combate. Condições da ficha são copiadas ao iniciar a batalha, mas ainda não são sincronizadas de volta. As regras abaixo continuam parcialmente pendentes.
+As fichas permitem aplicar condições físicas e mentais pelos popups de vida e sanidade, guardam condições removíveis e aplicam seus ajustes numéricos de teste, dano e defesa. Amedrontado e apavorado também aplicam o dado de medo nas rolagens. O avanço de duração e os efeitos por turno na ficha são manuais; restrições de movimento e ação também exigem acompanhamento fora do combate. Condições da ficha são copiadas ao iniciar a batalha, mas ainda não são sincronizadas de volta. As regras abaixo continuam parcialmente pendentes.
 
 - Completar e validar as demais regras de tamanho de Lancer, incluindo levantamento e arrasto. A cobertura pintada agora considera tamanho, mas ainda não implementa direção, adjacência e tipos de cobertura de Lancer. Ocupação, alcance, passagem, engajamento, obstáculos dimensionados e migração de batalhas antigas foram implementados; mudanças de fase também verificam entrada em auras, mas precisam de mais testes de integração. Ver [resumo de tamanho](./rpg/regras/tamanho-lancer.md).
 - Automatizar o disparo dos testes de morte no início do turno e após ataque na cena e no combate solo. Em ambos, **Rolar teste de morte** resolve Físico + Vigor, dificuldade crescente, críticos e tabela de vida na batalha; o acionamento ainda é manual. A IA pausa para a decisão.

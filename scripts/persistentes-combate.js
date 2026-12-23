@@ -27,7 +27,31 @@ const persistentesCombate = (() => {
     return { ativos: ativos.filter((n) => !encerradas.includes(n)), determinacao: restante, mantidas, encerradas };
   }
 
-  return { ativar, desativar, pendentes, manter };
+  function automatizar(estado, poderes, permitidas, podeAtivar = true) {
+    let disponivel = estado.determinacao;
+    const manterNomes = pendentes(estado.ativos, poderes).filter((p) => {
+      if (p.custo > disponivel) return false;
+      disponivel -= p.custo;
+      return true;
+    }).map((p) => p.nome);
+    const resultado = manter(estado, poderes, manterNomes);
+    const ativadas = [];
+    for (const poder of poderes) {
+      if (!podeAtivar || poder.aura || poder.invocacao || poder.tempoAtivacao > 0
+        || resultado.ativos.includes(poder.nome) || (permitidas && !permitidas.includes(poder.nome))
+        || poder.custo > resultado.determinacao) continue;
+      const proximo = ativar(resultado, poder);
+      resultado.ativos = proximo.ativos;
+      resultado.determinacao = proximo.determinacao;
+      ativadas.push(poder.nome);
+    }
+    const conjuracao = podeAtivar ? poderes.find((poder) => !poder.aura && !poder.invocacao && poder.tempoAtivacao > 0
+      && !resultado.ativos.includes(poder.nome) && (!permitidas || permitidas.includes(poder.nome))
+      && poder.custo <= resultado.determinacao) : undefined;
+    return { ...resultado, ativadas, conjuracao };
+  }
+
+  return { ativar, desativar, pendentes, manter, automatizar };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = persistentesCombate;

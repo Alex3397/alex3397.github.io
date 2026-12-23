@@ -24,3 +24,16 @@ test("manter cobra de novo, encerra as recusadas e ignora as gratuitas", () => {
 test("desativar não custa nada", () => {
   assert.deepEqual(p.desativar({ ativos: ["Escudo"], determinacao: 3 }, "Escudo"), { ativos: [], determinacao: 3 });
 });
+
+test("IA mantém o que pode pagar e ativa persistentes permitidas sem antecipar auras", () => {
+  const lista = [{ nome: "Mantida", custo: 2 }, { nome: "Escudo", custo: 1 },
+    { nome: "Bloqueada", custo: 0 }, { nome: "Aura", custo: 0, aura: true },
+    { nome: "Lenta", custo: 0, tempoAtivacao: 2 }];
+  const r = p.automatizar({ ativos: ["Mantida"], determinacao: 3 }, lista, ["Mantida", "Escudo", "Aura", "Lenta"]);
+  assert.deepEqual(r.ativos, ["Mantida", "Escudo"]);
+  assert.equal(r.determinacao, 0);
+  assert.deepEqual(r.ativadas, ["Escudo"]);
+  const semPD = p.automatizar({ ativos: ["Mantida"], determinacao: 1 }, lista, ["Mantida"]);
+  assert.deepEqual(semPD.encerradas, ["Mantida"]);
+  assert.deepEqual(semPD.ativos, []);
+});

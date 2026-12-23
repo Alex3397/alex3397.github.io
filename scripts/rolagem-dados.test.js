@@ -3,10 +3,12 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
+const { JSDOM } = require("jsdom");
 const progressaoFicha = require("./progressao-ficha.js");
 const progressaoClasses = require("./progressao-classes.js");
 const equipamentosFicha = require("./equipamentos-ficha.js");
 const habilidadesFicha = require("./habilidades-ficha.js");
+const rolagemPura = require("./rolagem-pura.js");
 
 function ambiente({ capturarPreparacao = false } = {}) {
   class Elemento {
@@ -197,4 +199,94 @@ test("aceita zero e não exige nível válido para aplicar um valor direto", () 
   a.enviar("manual");
   assert.equal(a.obter('[name="vida-atual"]').value, "10");
   assert.equal(a.obter(".dialogo-dano-continuo").open, false);
+});
+
+function ambienteRolagem(tipoCondicao) {
+  const html = fs.readFileSync(path.join(__dirname, "..", "rpg", "ficha-rpg-jogavel.html"), "utf8");
+  const dom = new JSDOM(html, { runScripts: "outside-only" });
+  const { window } = dom;
+  const { document } = window;
+  window.matchMedia = () => ({ matches: true });
+  window.animarDados3D = (cenas) => { window.ultimasCenas = cenas; return () => {}; };
+  window.progressaoFicha = progressaoFicha;
+  window.progressaoClasses = progressaoClasses;
+  window.equipamentosFicha = { ...equipamentosFicha,
+    rolarDano: (expressao) => equipamentosFicha.rolarDano(expressao, () => 0.5) };
+  window.habilidadesFicha = habilidadesFicha;
+  window.combateSolo = require("./combate-solo.js");
+  window.consequenciasRpg = require("./consequencias-rpg.js");
+  window.consequenciasFicha = { coletar: () => ({ condicoes: [], efeitosAplicados: tipoCondicao ? [{ tipo: tipoCondicao, rodadas: 1 }] : [] }) };
+  window.rolagemPura = { ...rolagemPura, rolarMedo: () => rolagemPura.rolarMedo(() => 0.45),
+    rolarGrupos: (grupos, ajuste) => rolagemPura.rolarGrupos(grupos, ajuste, () => 0.5) };
+  window.assimilacoes = { coletar: () => ({}) };
+  window.assimilacoesFicha = { condicionais: () => [], efeitos: () => ({ pericias: {}, dados: {} }) };
+  window.inventario = { coletar: () => ({}) };
+  window.inventarioFicha = { dadoComPenalidade: (lados) => lados, bonusArmadura: () => 0 };
+  window.equipamentos = { coletar: () => ({}), rituaisAtivos: () => [], listarAtaque: () => [],
+    armaduraEquipada: () => ({ nome: "Armadura", dano: "1d4" }) };
+  window.interfaceHabilidades = { listarAtivas: () => [], custoBase: () => "0",
+    detalhesParaRolagem: () => ({ nome: "Poder", isDano: true, quantidadeDadosDano: 1, tipoDados: "d4" }),
+    estaAtiva: () => true };
+  window.furtividade = { consumirTodos: () => [] };
+  window.simbolosPopups = { sortear() {} };
+  window.regrasCatalogo = { assinar() {} };
+  window.ajusteDados = { valor: () => 0 };
+  document.querySelector('.metadado-nivel [name="nivel"]').value = "1";
+  document.querySelector('[name="determinacao-atual"]').value = "10";
+  document.querySelector('[name="determinacao-maxima"]').value = "10";
+  const codigo = fs.readFileSync(path.join(__dirname, "rolagem-dados.js"), "utf8")
+    .replace("  function jogar(botoes, habilidades = [], ativas = null, aoJogar = () => {}) {",
+      "  window.jogarTeste = jogar;\n  function jogar(botoes, habilidades = [], ativas = null, aoJogar = () => {}) {");
+  vm.runInContext(codigo, dom.getInternalVMContext());
+  return { dom, window, document };
+}
+
+test("ficha amedrontada mostra o d20 e anula dados do teste e da habilidade", () => {
+  const { dom, window, document } = ambienteRolagem("amedrontado");
+  try {
+    const botao = document.querySelector('[name="fisico"].dado-valor');
+    const poder = document.createElement("div");
+    poder.innerHTML = '<div class="nome-habilidade"><output>Poder</output></div>';
+    assert.equal(window.jogarTeste([botao], [poder], []), true);
+    const resultado = document.querySelector(".resultado-rolagem");
+    assert.match(resultado.textContent, /Dado de medo \(d20\): 10/);
+    assert.match(resultado.textContent, /3 \(anulado pelo medo; vale 0\)/);
+    assert.equal(resultado.querySelector(".total-teste strong").textContent, "1");
+    assert.equal(resultado.querySelector(".resultado-dano .total-dano strong").textContent, "0");
+    assert.ok(window.ultimasCenas.some((d) => d.lados === 20 && d.valor === 10));
+    assert.ok(window.ultimasCenas.filter((d) => d.invalido).every((d) => d.valor === 3));
+  } finally { dom.window.close(); }
+});
+
+test("sem medo a ficha mantém os valores e não mostra o d20", () => {
+  const { dom, window, document } = ambienteRolagem(null);
+  try {
+    assert.equal(window.jogarTeste([document.querySelector('[name="fisico"].dado-valor')], [], []), true);
+    assert.equal(document.querySelector(".total-teste strong").textContent, "14");
+    assert.doesNotMatch(document.querySelector(".resultado-rolagem").textContent, /Dado de medo/);
+  } finally { dom.window.close(); }
+});
+
+test("medo também anula dados de arma escolhida após o ataque e dados de armadura", () => {
+  const { dom, window, document } = ambienteRolagem("apavorado");
+  try {
+    window.equipamentos.listarAtaque = () => [{ tipo: "Arma", nome: "Arma", dano: { dados: "1d4", bonus: 0 } }];
+    const grupo = document.querySelector(".grade-pericias");
+    const botao = document.createElement("button");
+    botao.className = "dado-valor";
+    botao.name = "luta";
+    botao.value = "4";
+    botao.dataset.nome = "Luta";
+    grupo.append(botao);
+    assert.equal(window.jogarTeste([botao], [], []), true);
+    const seletor = document.querySelector('[aria-label="Arma ou ritual usado no ataque"]');
+    seletor.value = "0";
+    seletor.dispatchEvent(new window.Event("change"));
+    assert.equal(document.querySelector(".totais-rolagem .total-dano strong").textContent, "0");
+    assert.match(document.querySelector(".dados-dano-rolados").textContent, /3 \(anulado pelo medo; vale 0\)/);
+    assert.equal(window.ultimasCenas.filter((d) => d.lados === 20 && d.valor === 10).length, 1);
+    document.querySelector(".rolar-armadura").click();
+    assert.match(document.querySelector(".resultado-rolagem").textContent, /Dado de medo \(d20\): 10/);
+    assert.equal(document.querySelector(".total-dano strong").textContent, "0");
+  } finally { dom.window.close(); }
 });

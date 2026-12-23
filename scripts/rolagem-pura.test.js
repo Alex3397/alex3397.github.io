@@ -2,6 +2,18 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const pura = require("./rolagem-pura.js");
 
+test("medo invalida apenas valores menores, preserva o original e não conta duas vezes", () => {
+  const medo = pura.rolarMedo(() => 0.45);
+  const dados = [{ lados: 20, valor: 9 }, { lados: 20, valor: 10 }, { lados: 20, valor: 11 }];
+  pura.invalidarPeloMedo(dados, medo);
+  pura.invalidarPeloMedo(dados, medo);
+  assert.equal(medo.valor, 10);
+  assert.equal(medo.invalidados, 1);
+  assert.deepEqual(dados.map((d) => d.valor), [0, 10, 11]);
+  assert.equal(dados[0].original, 9);
+  assert.equal(dados[0].invalido, true);
+});
+
 test("rolarGrupos sorteia a quantidade ajustada com o aleatório injetado", () => {
   const grupos = pura.rolarGrupos([{ lados: 8, base: 2 }], 1, () => 0.5);
   assert.equal(grupos[0].quantidade, 3);

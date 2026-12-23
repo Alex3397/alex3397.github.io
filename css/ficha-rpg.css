@@ -3982,6 +3982,10 @@
   color: #fffaf0;
 }
 
+.resultado-rolagem .dado-invalido span {
+  color: #ffb6a8;
+}
+
 .resultado-rolagem .dado-critico canvas,
 .area-animacao-dados canvas.dado-critico {
   filter: drop-shadow(0 0 7px #ffd700);

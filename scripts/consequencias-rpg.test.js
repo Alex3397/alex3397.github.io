@@ -14,6 +14,21 @@ test("tabelas cobrem todos os resultados e rejeitam dados inválidos", () => {
   assert.match(consequencias.resultado("sanidade", 20), /1 PD/);
 });
 
+test("teste de morte exibe o dado de medo quando a rolagem foi afetada", () => {
+  const dom = new JSDOM('<details><div id="tabelas"></div></details>');
+  const raiz = dom.window.document.getElementById("tabelas");
+  consequencias.montar(raiz);
+  global.simulacaoCombate = { resolver: () => ({ teste: { total: 12, critico: false },
+    dados: [], medo: { valor: 10, invalidados: 2 } }) };
+  try {
+    const controle = consequencias.criarControle(raiz, { dadosFicha: () => ({
+      identificacao: { nome: "Ana" }, recursos: { "vida-atual": 0, "vida-maxima": 20 }
+    }), aoAlterar: () => {}, aoMudarRecurso: () => {} });
+    controle.rolar("vida");
+    assert.match(raiz.querySelector('[role="status"]').textContent, /Dado de medo: 10; 2 dado\(s\) anulado\(s\)/);
+  } finally { delete global.simulacaoCombate; dom.window.close(); }
+});
+
 test("controles apresentam tabelas e resultado sem alterar recursos", () => {
   const dom = new JSDOM('<div id="tabelas"></div><input value="12">');
   const raiz = dom.window.document.getElementById("tabelas");

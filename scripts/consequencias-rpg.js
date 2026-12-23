@@ -286,6 +286,7 @@ const consequenciasRpg = (() => {
           registrar("vida", valor);
           status.textContent = `Teste ${r.teste.total} contra ${dificuldade}: falha. ${status.textContent}`;
         }
+        if (r.medo) status.textContent += ` Dado de medo: ${r.medo.valor}; ${r.medo.invalidados} dado(s) anulado(s).`;
         aoAlterar();
       } else {
         registrar("sanidade", Math.floor(Math.random() * 20) + 1);

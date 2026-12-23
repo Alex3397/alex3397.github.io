@@ -9,6 +9,60 @@ const tiro = { nome: "Tiro", tipo: "Arma", pericia: "pontaria", dano: "1d6", alc
 const bruxaria = { nome: "Ataque de Bruxaria", tipo: "Ataque", pericia: "bruxaria", dano: "1d6" };
 const dano = (valor) => ({ efeitos: [{ tipo: "dano", valor }] });
 
+test("persistente automática lenta só ativa ao concluir e paga uma vez", () => {
+  let c = combate.iniciar({ jogador: { ...jogador, determinacao: 5, determinacaoMaxima: 5 }, inimigos: [goblin] });
+  c = combate.iniciarPersistenteAutomatica(c, { nome: "Proteção", custo: 2, tempoAtivacao: 2 });
+  assert.equal(combate.atual(c).determinacao, 3);
+  assert.ok(!(combate.atual(c).ativos || []).includes("Proteção"));
+  c = combate.validar(JSON.parse(JSON.stringify(c)));
+  c = combate.finalizarTurno(c);
+  c = combate.finalizarTurno(c);
+  assert.ok(!(combate.atual(c).ativos || []).includes("Proteção"));
+  c = combate.finalizarTurno(c, undefined, undefined, undefined, undefined, undefined, undefined,
+    (estado, id) => ({ ...estado, combatentes: estado.combatentes.map((x) => x.id === id ? { ...x, defesa: 7 } : x) }));
+  const conjurador = c.combatentes.find((x) => x.id === "jogador");
+  assert.ok(conjurador.ativos.includes("Proteção"));
+  assert.equal(conjurador.determinacao, 3);
+  assert.equal(conjurador.defesa, 7);
+});
+
+test("persistente automática interrompida não concede bônus", () => {
+  let c = combate.iniciar({ jogador: { ...jogador, determinacao: 5, determinacaoMaxima: 5 }, inimigos: [goblin] });
+  c = combate.iniciarPersistenteAutomatica(c, { nome: "Proteção", custo: 2, tempoAtivacao: 2 });
+  c = combate.finalizarTurno(c);
+  c = combate.usarAcao(c, "jogador", { ...tiro, ataque: false }, dano(2), undefined,
+    () => ({ total: 0, dificuldade: 2, sucesso: false }));
+  const conjurador = c.combatentes.find((x) => x.id === "jogador");
+  assert.equal(conjurador.concentracao, undefined);
+  assert.ok(!(conjurador.ativos || []).includes("Proteção"));
+  assert.equal(conjurador.determinacao, 3);
+});
+
+test("IA ativa aura persistente mesmo sem inimigos dentro do raio e não a repete", () => {
+  let c = combate.iniciar({ jogador: { ...jogador, iniciativa: 5 }, inimigos: [{ ...goblin, iniciativa: 10, tipo: "criatura" }] });
+  c = { ...c, combatentes: c.combatentes.map((x) => ({ ...x, x: x.id === "jogador" ? 1 : 8, y: 1 })) };
+  const aura = { nome: "Aura", tipo: "Habilidade", alcanceTexto: "0", area: 2, aura: true,
+    persistente: true, dano: "1d6", alvosArea: "inimigos" };
+  const opcoes = { acoesDe: () => [aura], resolver: () => dano(2), rng: () => 0.5 };
+  c = combate.turnoAutomatico(c, opcoes);
+  assert.equal(c.auras.length, 1);
+  assert.ok(combate.atual(c).ativos.includes("Aura"));
+  c = combate.finalizarTurno(c);
+  c = combate.finalizarTurno(c);
+  c = combate.turnoAutomatico(c, opcoes);
+  assert.equal(c.auras.length, 1);
+});
+
+test("encerrar manutenção interrompe aura ainda em conjuração", () => {
+  let c = combate.iniciar({ jogador: { ...jogador, iniciativa: 5 }, inimigos: [{ ...goblin, iniciativa: 10 }] });
+  const aura = { nome: "Aura", tipo: "Habilidade", alcanceTexto: "0", area: 2, aura: true, persistente: true, tempoAtivacao: 2 };
+  c = combate.usarAcao(c, "inimigo-1", aura, dano(1));
+  c = { ...c, combatentes: c.combatentes.map((x) => x.id === "inimigo-1" ? { ...x, ativos: [] } : x) };
+  c = combate.limparAurasPersistentes(c);
+  assert.equal(combate.atual(c).concentracao, undefined);
+  assert.match(c.historico.at(-1), /interrompe Aura/);
+});
+
 test("invocações respeitam usos por combatente e habilidade, inclusive após salvar", () => {
   let c = combate.iniciar({ jogador, inimigos: [goblin] });
   const acao = { nome: "Servo", invocacao: { alcance: 1, limiteUsos: 2 } };
@@ -298,6 +352,43 @@ test("IA aproxima-se para usar aura pessoal, que não é conjurada de novo enqua
   estado = combate.turnoAutomatico({ ...estado, agiu: false }, opcoes);
   assert.equal(estado.combatentes.find((x) => x.id === "jogador").vida, 18);
   assert.equal(estado.auras.length, 1);
+});
+
+test("IA ativa aura persistente com concentração e não repete o custo", () => {
+  const c = combate.iniciar({ jogador: { ...jogador, iniciativa: 5, defesa: 0 },
+    inimigos: [{ ...goblin, tipo: "npc", iniciativa: 20, determinacao: 4, determinacaoMaxima: 4 }] });
+  let estado = { ...c, combatentes: c.combatentes.map((x) => ({ ...x, x: x.id === "jogador" ? 4 : 5, y: 4 })) };
+  const aura = { nome: "Aura", tipo: "Habilidade", alcanceTexto: "0", area: 2, aura: true, persistente: true,
+    tempoAtivacao: 2, custoPD: 2, dano: "1d4", alvosArea: "inimigos", areaIndiscriminada: true };
+  const opcoes = { acoesDe: () => [aura], resolver: () => dano(2), rng: () => 0.5 };
+  estado = combate.turnoAutomatico(estado, opcoes);
+  const conjurador = estado.combatentes[1];
+  assert.equal(conjurador.determinacao, 2);
+  assert.deepEqual(conjurador.ativos, ["Aura"]);
+  assert.equal(conjurador.concentracao.turnosRestantes, 2);
+  assert.equal(estado.auras?.length || 0, 0);
+  estado = combate.finalizarTurno(estado);
+  estado = combate.finalizarTurno(estado);
+  estado = combate.finalizarTurno(estado);
+  assert.equal(estado.auras.length, 1);
+  assert.equal(estado.combatentes[1].determinacao, 2);
+});
+
+test("IA usa invocação com aura persistente pelo caminho de invocação, sem repetir", () => {
+  const c = combate.iniciar({ jogador: { ...jogador, iniciativa: 5, defesa: 0 },
+    inimigos: [{ ...goblin, iniciativa: 20, vida: 20, vidaMaxima: 20 }] });
+  const estado = { ...c, combatentes: c.combatentes.map((x) => ({ ...x, x: x.id === "jogador" ? 4 : 5, y: 4 })) };
+  const aura = { nome: "Convocação", tipo: "Habilidade", alcanceTexto: "0", area: 2, aura: true, persistente: true,
+    dano: "1d4", alvosArea: "inimigos", invocacao: { alcance: 1, limiteUsos: 2 } };
+  let invocacoes = 0;
+  const opcoes = { acoesDe: () => [aura], resolver: () => dano(1), podeInvocar: () => true,
+    executarInvocacao: (base) => { invocacoes++; return combate.invocar(base, { invocadorId: "inimigo-1",
+      fichas: [{ ...goblin, nome: "Servo", dadosInvocado: {} }], alcance: 1 }); }, rng: () => 0.8 };
+  const proximo = combate.turnoAutomatico(estado, opcoes);
+  assert.equal(invocacoes, 1);
+  assert.equal(proximo.auras.length, 1);
+  combate.turnoAutomatico({ ...proximo, agiu: false }, opcoes);
+  assert.equal(invocacoes, 1);
 });
 
 test("dano recorrente da aura exige concentração e deixa de agir após derrota do conjurador", () => {
@@ -1002,6 +1093,14 @@ test("resistência reduz o dano à metade e evita o efeito contínuo", () => {
   const falhou = combate.usarAcao(c, "inimigo-1", veneno, dano(8), () => ({ total: 5, dificuldade: 12, sucesso: false }));
   assert.equal(falhou.combatentes[1].vida, 12);
   assert.equal(falhou.combatentes[1].efeitos[0].rodadas, 2);
+});
+
+test("registra o dado de medo usado no teste de resistência", () => {
+  let c = combate.iniciar({ jogador, inimigos: [{ ...goblin, vida: 20, vidaMaxima: 20 }] });
+  c = combate.mover(c, 2, 4);
+  c = combate.usarAcao(c, "inimigo-1", veneno, dano(8),
+    () => ({ total: 5, dificuldade: 12, sucesso: false, medo: { valor: 11, invalidados: 2 } }));
+  assert.match(c.historico.join("\n"), /dado de medo 11, 2 dado\(s\) invalidado\(s\) na resistência/);
 });
 
 test("efeitos com duração agem no início do turno do alvo, ignoram a defesa e expiram", () => {

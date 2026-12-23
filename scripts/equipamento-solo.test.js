@@ -126,6 +126,16 @@ test("habilidades persistentes ativas somam bônus de perícia, atributo, dano e
   assert.equal(equipamentoSolo.bonusAtivos(dados, ["Fúria"], { nome: "Tiro", pericia: "pontaria", atributo: "mente", ataque: true }).bonusTestePericia, 0);
 });
 
+test("persistente ativa de criatura modifica a ação sem modificar seus dados", () => {
+  const dados = { nivel: 1, habilidades: [{ nome: "Fúria", detalhes: { nome: "Fúria", persistente: true,
+    bonusPericia: { nome: "Luta", bonus: 3 }, bonusAtributo: { nome: "Físico", bonus: 1 } } }] };
+  const acao = { nome: "Soco", pericia: "luta", atributo: "fisico", ataque: true };
+  const resultado = equipamentoSolo.ajustar({ tipo: "Criatura", dados, ativos: ["Fúria"] }, acao);
+  assert.equal(resultado.acao.bonusTestePericia, 3);
+  assert.equal(resultado.acao.bonusTesteAtributo, 1);
+  assert.equal(acao.bonusTestePericia, undefined);
+});
+
 test("persistentes de habilidade cobram o custo calculado e rolam o dano dela no ataque", () => {
   const dados = { identificacao: { nivel: "1" }, equipamentos: { armas: [] },
     habilidades: [{ nome: "Fúria", custo: "12 pd", detalhes: { nome: "Fúria", persistente: true, custo: 0, isDano: true, quantidadeDadosDano: 2, tipoDados: 6, bonusDano: 3 } }] };

@@ -210,11 +210,12 @@
         canvas.height = 120;
         canvas.setAttribute("aria-hidden", "true");
         const texto = document.createElement("span");
-        texto.textContent = `${dado.rotulo}: ${dado.valor}${dado.critico ? " (crítico)" : ""}`;
+        texto.textContent = `${dado.rotulo}: ${dado.invalido ? `${dado.original} (anulado pelo medo; vale 0)` : dado.valor}${dado.critico ? " (crítico)" : ""}`;
         if (dado.critico) li.className = dado.tipo === "cura" ? "dado-critico-cura" : dado.tipo === "teste" ? "dado-critico" : "dado-critico-dano";
+        li.classList.toggle("dado-invalido", Boolean(dado.invalido));
         li.append(canvas, texto);
         lista.append(li);
-        cenas.push({ canvas, lados: dado.lados, valor: dado.valor, critico: dado.critico, dano: dado.tipo === "dano" || dado.tipo === "sanidade", cura: dado.tipo === "cura" || dado.tipo === "curaSanidade" });
+        cenas.push({ canvas, lados: dado.lados, valor: dado.invalido ? dado.original : dado.valor, critico: dado.critico, dano: dado.tipo === "dano" || dado.tipo === "sanidade", cura: dado.tipo === "cura" || dado.tipo === "curaSanidade" });
       }
       return lista;
     };
@@ -228,7 +229,7 @@
       const lista = criarLista(dadosTeste);
       const considerados = new Set(r.teste?.indices || []);
       [...lista.children].forEach((li, i) => {
-        if (!considerados.has(i)) return;
+        if (!considerados.has(i) || dadosTeste[i].invalido) return;
         li.classList.add("dado-contabilizado");
         li.querySelector("span").textContent += " (considerado)";
       });
@@ -346,12 +347,16 @@
     const alvo = ocupante(c, p.x, p.y);
     return alvo?.id === eu.id && (p.x !== eu.x || p.y !== eu.y) ? null : alvo;
   };
+  const ativosEfetivos = (c, ativos = c.ativos || []) => {
+    const pendente = c.concentracao?.acao;
+    return pendente?.aura && pendente.persistente ? ativos.filter((nome) => nome !== pendente.nome) : ativos;
+  };
   const fonteDe = (c) => (c.tipo === "npc"
-    ? c.dadosInvocado ? { tipo: "NPC", nome: c.nome, dados: c.dadosInvocado, ativos: c.ativos || [] }
-      : { ...fontes.get(c.fonteId), ativos: c.ativos || [] }
-    : { tipo: "Criatura", nome: c.nome, dados: c.dados });
+    ? c.dadosInvocado ? { tipo: "NPC", nome: c.nome, dados: c.dadosInvocado, ativos: ativosEfetivos(c) }
+      : { ...fontes.get(c.fonteId), ativos: ativosEfetivos(c) }
+    : { tipo: "Criatura", nome: c.nome, dados: c.dados, ativos: ativosEfetivos(c) });
   const fonteDasAcoes = (c) => c.dadosCriaturaInvocada
-    ? { tipo: "Criatura", nome: c.nome, dados: c.dadosCriaturaInvocada }
+    ? { tipo: "Criatura", nome: c.nome, dados: c.dadosCriaturaInvocada, ativos: ativosEfetivos(c) }
     : fonteDe(c);
   const restosUsaveis = (c, eu, alcance) => combateSolo.restosDisponiveis(c)
     .filter((r) => !ocupante(c, r.x, r.y) && combateSolo.obstaculoEm(c, r.x, r.y) !== "parede"
@@ -481,19 +486,20 @@
   const comPenalidades = (fonte, c) => ({ ...fonte,
     ...(fonte.dados && c.consequencias ? { dados: { ...fonte.dados, consequencias: c.consequencias } } : {}),
     penalidades: combateSolo.penalidadesDe(c) });
-  const resolverDe = (c, acao) => (c.tipo === "npc" ? equipamentoSolo.resolver(comPenalidades(fonteDasAcoes(c), c), acao) : sim().resolver(comPenalidades(fonteDasAcoes(c), c), acao));
+  const resolverDe = (c, acao) => equipamentoSolo.resolver(comPenalidades(fonteDasAcoes(c), c), acao);
   // O alvo rola sozinho o teste de resistência da ação (atributo + perícia) contra a dificuldade.
   const resistirAlvo = (alvo, acao) => {
     const fonte = comPenalidades(fonteDasAcoes(alvo), alvo);
-    return sim().resistir(fonte, acao.resistencia, undefined,
-      alvo.tipo === "npc" ? (f, a, rng) => equipamentoSolo.resolver(f, a, rng) : undefined);
+    return sim().resistir(fonte, acao.resistencia, undefined, (f, a, rng) => equipamentoSolo.resolver(f, a, rng));
   };
   const resolverEfeitosArmadura = (alvo) => (alvo.efeitosArmadura || []).map((acao) => ({ acao, resolucao: resolverDe(alvo, acao) }));
   const testarConcentracao = (alvo, dano) => {
     const atributos = sim().perfil(fonteDe(alvo)).atributos;
     const atributo = Number(atributos.mente) >= Number(atributos.emocao) ? "mente" : "emocao";
-    const teste = resolverDe(alvo, { tipo: "Teste", atributo, pericia: "disciplina", ataque: false }).teste;
-    return { total: teste?.total || 0, dificuldade: dano, sucesso: (teste?.total || 0) >= dano };
+    const resultado = resolverDe(alvo, { tipo: "Teste", atributo, pericia: "disciplina", ataque: false });
+    const teste = resultado.teste;
+    return { total: teste?.total || 0, dificuldade: dano, sucesso: (teste?.total || 0) >= dano,
+      ...(resultado.medo ? { medo: resultado.medo } : {}) };
   };
   const testarManutencaoInvocacao = (invocador, teste) => {
     const resultado = resolverDe(invocador, { tipo: "Teste", atributo: teste.atributo, pericia: teste.pericia, ataque: false }).teste;
@@ -508,26 +514,26 @@
     const eu = combateSolo.atual(c);
     if (eu.manutencaoPersistentesRodada !== c.rodada) {
       const poderes = poderesDe(eu);
-      let disponivel = eu.determinacao || 0;
-      const manter = persistentesCombate.pendentes(eu.ativos, poderes).filter((p) => {
-        if (p.custo > disponivel) return false;
-        disponivel -= p.custo;
-        return true;
-      }).map((p) => p.nome);
-      const resultado = persistentesCombate.manter({ ativos: eu.ativos || [], determinacao: eu.determinacao || 0 }, poderes, manter);
+      const resultado = persistentesCombate.automatizar({ ativos: eu.ativos || [], determinacao: eu.determinacao || 0 }, poderes,
+        eu.ia?.acoes || combateSolo.iaDe(eu.dados)?.acoes, !c.agiu && !combateSolo.motivoBloqueio(eu, { tipo: "Habilidade" }));
       inicio = combateSolo.limparAurasPersistentes(mudar(c, eu.id, (x) => ({ ativos: resultado.ativos, determinacao: resultado.determinacao,
         manutencaoPersistentesRodada: c.rodada, ...defesaCom(x, resultado.ativos) })));
       if (resultado.mantidas.length || resultado.encerradas.length) {
         inicio = registrarHistorico(inicio, `${eu.nome} mantém ${resultado.mantidas.join(", ") || "nenhuma"}${resultado.encerradas.length ? `; encerra ${resultado.encerradas.join(", ")}` : ""}.`);
       }
+      if (resultado.ativadas.length) inicio = registrarHistorico(inicio, `${eu.nome} ativa ${resultado.ativadas.join(", ")}.`);
+      if (resultado.conjuracao && !combateSolo.motivoBloqueio(eu, { tipo: "Habilidade" })) {
+        inicio = combateSolo.iniciarPersistenteAutomatica(inicio, resultado.conjuracao);
+      }
     }
-    const proximo = resolverGatilhos(combateSolo.turnoAutomatico(inicio, {
+    let proximo = resolverGatilhos(combateSolo.turnoAutomatico(inicio, {
       acoesDe, itensDe, resistir: resistirAlvo, testarConcentracao, resolverEfeitosArmadura, reagir: !atual?.observador, zonaAmeaca: alcanceAmeaca,
       executarInvocacao, podeInvocar, observar: (etapa) => etapas.push(etapa),
       centroInvocacao: (eu, acao, estado) => acao.invocacao.materialInvocacao === "restos"
         ? restosUsaveis(estado, eu, acao.invocacao.alcance)[0] : undefined,
       resolver: (x, acao) => { const r = resolverDe(x, acao); if (r.dados?.length) rolagemAutomatica = r; return r; }
     }), gatilhos);
+    proximo = mudar(proximo, eu.id, (x) => defesaCom(x, x.ativos || []));
     const realizadas = proximo.avisoAtaquePendente ? etapas.filter((etapa) => etapa.tipo !== "acao") : etapas;
     if (observar) { etapas.forEach(observar); extrasVisuais.push(...gatilhos); }
     else eventosVisuais.push(...realizadas, ...gatilhos);
@@ -587,13 +593,17 @@
       const dados = fonteDe(x)?.dados;
       return dados ? equipamentoSolo.persistentes(dados) : [];
     }
-    return (x.dados?.habilidades || []).filter((h) => h.detalhes?.persistente === true)
-      .map((h) => ({ nome: h.nome, custo: 0, bonusArmadura: 0 }));
+    const dados = x.dadosCriaturaInvocada || x.dados;
+    return dados ? equipamentoSolo.persistentes(dados).map((p) => ({ ...p, custo: 0 })) : [];
   };
   // A defesa inclui o bônus de armadura das persistentes ativas; recalcula sempre que a lista de ativas muda.
   const defesaCom = (x, ativos) => {
+    ativos = ativosEfetivos(x, ativos);
     const dados = x.tipo === "npc" ? fonteDe(x)?.dados : null;
-    return dados ? { defesa: equipamentoSolo.armadura(dados, ativos).defesa } : {};
+    if (dados) return { defesa: equipamentoSolo.armadura(dados, ativos).defesa };
+    const criatura = x.dadosCriaturaInvocada || x.dados;
+    return criatura ? { defesa: inteiroSeguro(criatura.armadura) + poderesDe(x).filter((p) => ativos.includes(p.nome))
+      .reduce((soma, p) => soma + p.bonusArmadura, 0) } : {};
   };
   // No início do turno de quem é controlado à mão, as persistentes que custam PD esperam a decisão de mantê-las.
   function marcarManutencao(c) {
@@ -629,7 +639,8 @@
   function finalizarTurnoComAnimacao(c, visuais = eventosVisuais) {
     const eu = ator(c);
     const proximo = combateSolo.finalizarTurno(c, resistirAlvo, testarConcentracao, resolverEfeitosArmadura,
-      executarInvocacao, testarManutencaoInvocacao, (estado) => resolverGatilhos(estado, visuais));
+      executarInvocacao, testarManutencaoInvocacao, (estado) => resolverGatilhos(estado, visuais),
+      (estado, id) => mudar(estado, id, (x) => defesaCom(x, x.ativos || [])));
     const ultimoAnterior = proximo.historico.lastIndexOf(c.historico[c.historico.length - 1]);
     const novas = ultimoAnterior < 0 ? proximo.historico : proximo.historico.slice(ultimoAnterior + 1);
     if (eu.concentracao && novas.includes(`${eu.nome} conclui a conjuração de ${eu.concentracao.acao.nome}.`)) {
@@ -665,6 +676,7 @@
         if (!acao.tempoAtivacao && !acao.invocacao) proximo = { ...proximo, agiu };
         mostrarRolagem(resolucao, eu.nome, linhasRolagem(c, proximo));
       }
+      proximo = mudar(proximo, eu.id, (x) => defesaCom(x, x.ativos || []));
       for (const nome of desativar) proximo = registrarHistorico(proximo, `${eu.nome} encerrou ${nome}.`);
       for (const poder of ativar) proximo = registrarHistorico(proximo, `${eu.nome} ativou ${poder.nome}${poder.custo ? ` (−${poder.custo} PD)` : ""}.`);
       eventosVisuais.push({ tipo: "acao", estado: c, acao: { tipo: "Habilidade" }, alvoId: eu.id });
@@ -1248,13 +1260,15 @@
         alvoId: c.avisoAtaquePendente.alvoId, acao: c.avisoAtaquePendente.acao });
       if (rolagemAutomatica) mostrarRolagem(rolagemAutomatica, "", linhasRolagem(c, proximo));
       if (proximo.reacaoPendente) {
-        const { total, danoContra, naturezaContra } = rolarReacao(proximo, escolha);
+        const { total, danoContra, naturezaContra, medo } = rolarReacao(proximo, escolha);
         proximo = combateSolo.resolverReacao(proximo, escolha, total, resistirAlvo, danoContra, testarConcentracao, resolverEfeitosArmadura, naturezaContra);
+        if (medo) proximo = registrarHistorico(proximo, `${jogadorDe(proximo).nome}: dado de medo ${medo.valor}, ${medo.invalidados} dado(s) invalidado(s) na reação.`);
         const reagenteId = c.avisoAtaquePendente.reacaoAlvoId || c.avisoAtaquePendente.alvoId;
         if (escolha !== "nenhuma") eventosVisuais.push({ tipo: "acao", estado: c, atorId: reagenteId,
           alvoId: escolha === "contra-atacar" ? c.avisoAtaquePendente.atacanteId : reagenteId, acao: { tipo: "Reação" } });
       }
       proximo = resolverGatilhos(proximo);
+      proximo = mudar(proximo, c.avisoAtaquePendente.atacanteId, (x) => defesaCom(x, x.ativos || []));
       if (!proximo.reacaoPendente && !combateSolo.resultado(proximo)) proximo = avancar(proximo);
       gravar(proximo);
     } catch (erro) { eventosVisuais.length = 0; aviso(erro.message); desenhar(); }
@@ -1404,6 +1418,7 @@
 
   function rolarReacao(c, escolhaReacao) {
     let total = 0;
+    let medo;
     if (escolhaReacao !== "nenhuma") {
       const heroiC = jogadorDe(c);
       if (escolhaReacao === "contra-atacar") {
@@ -1414,7 +1429,9 @@
       }
       const base = fonteDe(heroiC);
       const fonte = { ...base, penalidades: { ...combateSolo.penalidadesDe(heroiC), passosDado: combateSolo.passosDeReacao(c) } };
-      total = (heroiC.tipo === "npc" ? equipamentoSolo.resolver(fonte, reacoes[escolhaReacao].acao) : sim().resolver(fonte, reacoes[escolhaReacao].acao)).teste?.total || 0;
+      const resultado = equipamentoSolo.resolver(fonte, reacoes[escolhaReacao].acao);
+      total = resultado.teste?.total || 0;
+      medo = resultado.medo;
     }
     let danoContra;
     let naturezaContra;
@@ -1428,7 +1445,7 @@
         danoContra = equipamentoSolo.danoCausado(revide);
       }
     }
-    return { total, danoContra, naturezaContra };
+    return { total, danoContra, naturezaContra, medo };
   }
 
   // A reação pode ser uma só por golpe; cada reação do round tira um passo dos dados.
@@ -1436,8 +1453,9 @@
     const c = combate();
     if (!c?.reacaoPendente) return;
     try {
-      const { total, danoContra, naturezaContra } = rolarReacao(c, escolhaReacao);
+      const { total, danoContra, naturezaContra, medo } = rolarReacao(c, escolhaReacao);
       let proximo = resolverGatilhos(combateSolo.resolverReacao(c, escolhaReacao, total, resistirAlvo, danoContra, testarConcentracao, resolverEfeitosArmadura, naturezaContra));
+      if (medo) proximo = registrarHistorico(proximo, `${jogadorDe(proximo).nome}: dado de medo ${medo.valor}, ${medo.invalidados} dado(s) invalidado(s) na reação.`);
       if (escolhaReacao !== "nenhuma") eventosVisuais.push({ tipo: "acao", estado: c, atorId: jogadorDe(c).id,
         alvoId: escolhaReacao === "contra-atacar" ? c.reacaoPendente.atacanteId : jogadorDe(c).id, acao: { tipo: "Reação" } });
       if (!combateSolo.resultado(proximo)) proximo = avancar(proximo);
