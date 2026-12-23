@@ -2036,7 +2036,13 @@
           "persistente": false,
           "alcance": 6,
           "danoSanidade": "",
-          "bonusDanoSanidade": 0
+          "bonusDanoSanidade": 0,
+          "aura": false,
+          "duracaoRodadas": 0,
+          "tempoAtivacao": 0,
+          "efeitos": {
+            "area": 1
+          }
         }
       },
       {
@@ -2090,7 +2096,7 @@
             "limiteUsos": 1
           },
           "descricao": "O Arauto dos Sussurros invoca Nekroklang em uma casa adjacente.",
-          "isDano": false,
+          "isDano": true,
           "quantidadeDadosCura": 0,
           "tipoDados": "d12",
           "bonusArmadura": 15,
