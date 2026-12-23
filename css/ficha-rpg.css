@@ -1859,6 +1859,34 @@
   gap: 24px;
 }
 
+.tabelas-consequencias {
+  min-width: 0;
+  margin: 12px;
+  padding: 12px;
+  border: 1px solid #967441;
+  border-radius: 4px;
+  color: #f3efe8;
+  background: #21171c;
+}
+
+.tabelas-consequencias summary {
+  padding: 6px 0;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.tabelas-consequencias table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.tabelas-consequencias :is(th, td) {
+  padding: 6px;
+  border-bottom: 1px solid #66544f;
+  vertical-align: top;
+}
+
 .grade-atributos {
   display: grid;
   align-content: start;

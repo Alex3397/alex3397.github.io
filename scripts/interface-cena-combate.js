@@ -493,6 +493,10 @@
     return proximo;
   };
   const novasLinhas = (antes, depois) => depois.historico.slice(antes.historico.length);
+  const linhasRolagem = (antes, depois) => novasLinhas(antes, depois).flatMap((linha) => {
+    if (linha.includes("começa a conjurar")) return [`${linha} Os efeitos da rolagem só serão aplicados ao concluir a conjuração.`];
+    return /PV|dano/.test(linha) ? [linha] : [];
+  });
   const iaLigada = () => atual?.ia !== false;
   const ator = (c) => combateSolo.atual(c);
   const minhaVezEm = (c) => !combateSolo.resultado(c) && !c.manutencao && !c.reacaoPendente
@@ -563,7 +567,7 @@
       rolagemAutomatica = null;
       const antes = proximo;
       proximo = turnoAutomatico(proximo);
-      if (rolagemAutomatica) mostrarRolagem(rolagemAutomatica, "", novasLinhas(antes, proximo).filter((l) => /PV|dano/.test(l)));
+      if (rolagemAutomatica) mostrarRolagem(rolagemAutomatica, "", linhasRolagem(antes, proximo));
       if (combateSolo.resultado(proximo) || proximo.reacaoPendente || proximo.avisoAtaquePendente || proximo.reacaoMovimentoPendente) break;
       proximo = finalizarTurnoComAnimacao(proximo);
     }
@@ -1172,7 +1176,7 @@
       }, resistirAlvo, testarConcentracao, resolverEfeitosArmadura);
       eventosVisuais.push({ tipo: "acao", estado: c, atorId: c.avisoAtaquePendente.atacanteId,
         alvoId: c.avisoAtaquePendente.alvoId, acao: c.avisoAtaquePendente.acao });
-      if (rolagemAutomatica) mostrarRolagem(rolagemAutomatica, "", novasLinhas(c, proximo).filter((l) => /PV|dano/.test(l)));
+      if (rolagemAutomatica) mostrarRolagem(rolagemAutomatica, "", linhasRolagem(c, proximo));
       if (proximo.reacaoPendente) {
         const { total, danoContra, naturezaContra } = rolarReacao(proximo, escolha);
         proximo = combateSolo.resolverReacao(proximo, escolha, total, resistirAlvo, danoContra, testarConcentracao, resolverEfeitosArmadura, naturezaContra);
@@ -1243,12 +1247,12 @@
         if (acao.chaveItem && (eu.usados?.[acao.chaveItem] || 0) >= acao.totalItem) throw new Error("Não há mais unidades deste item.");
         const resolucao = resolverDe(eu, acao);
         proximo = acao.invocacao
-          ? combateSolo.usarInvocacao(c, acao, resolucao, executarInvocacao, pendente)
+          ? combateSolo.usarInvocacao(c, acao, resolucao, executarInvocacao, pendente, resistirAlvo, testarConcentracao, resolverEfeitosArmadura)
           : alvo
           ? combateSolo.usarAcao(c, alvo.id, acao, resolucao, resistirAlvo, testarConcentracao, resolverEfeitosArmadura)
           : combateSolo.usarAcaoNoChao(c, pendente.x, pendente.y, acao, resolucao, resistirAlvo, testarConcentracao, resolverEfeitosArmadura);
         eventosVisuais.push({ tipo: "acao", estado: c, alvoId: alvo?.id, centro: { ...pendente }, acao });
-        mostrarRolagem(resolucao, alvo?.nome || `área ${pendente.x + 1},${pendente.y + 1}`, novasLinhas(c, proximo).filter((l) => /PV|dano/.test(l)));
+        mostrarRolagem(resolucao, alvo?.nome || `área ${pendente.x + 1},${pendente.y + 1}`, linhasRolagem(c, proximo));
         proximo = mudar(proximo, eu.id, (x) => ({
           ...(custo ? { determinacao: x.determinacao - custo } : {}),
           ...(acao.chaveItem ? { usados: { ...x.usados, [acao.chaveItem]: (x.usados?.[acao.chaveItem] || 0) + 1 } } : {}),
@@ -2260,7 +2264,7 @@
               desenhar();
               timerObservador = window.setTimeout(exibirEtapa, reduzido ? 400 : 1200);
             } else {
-              if (rolagem) mostrarRolagem(rolagem, "", novasLinhas(estado, proximo).filter((l) => /PV|dano/.test(l)));
+              if (rolagem) mostrarRolagem(rolagem, "", linhasRolagem(estado, proximo));
               eventosVisuais.push(...visuais);
               gravar(proximo);
             }

@@ -562,7 +562,8 @@ const combateSolo = (() => {
       return registrar({ ...pronto, agiu: true }, `${conjurador.nome} perde a conjuração de ${concentracao.acao.nome}: os restos não estão disponíveis.`);
     }
     const resolvido = concentracao.acao.invocacao
-      ? usarInvocacao(pronto, concentracao.acao, concentracao.resolucao, executarInvocacao, { x: concentracao.x, y: concentracao.y })
+      ? usarInvocacao(pronto, concentracao.acao, concentracao.resolucao, executarInvocacao, { x: concentracao.x, y: concentracao.y },
+        resistir, testarConcentracao, resolverEfeitosArmadura)
       : concentracao.alvoId
       ? usarAcao(pronto, concentracao.alvoId, concentracao.acao, concentracao.resolucao, resistir, testarConcentracao, resolverEfeitosArmadura)
       : usarAcaoNoChao(pronto, concentracao.x, concentracao.y, concentracao.acao, concentracao.resolucao, resistir, testarConcentracao, resolverEfeitosArmadura);
@@ -604,7 +605,7 @@ const combateSolo = (() => {
     return validar({ ...proximo, combatentes });
   }
 
-  function usarInvocacao(c, acao, resolucao, executarInvocacao, centro) {
+  function usarInvocacao(c, acao, resolucao, executarInvocacao, centro, resistir, testarConcentracao, resolverEfeitosArmadura) {
     validar(c);
     const eu = atual(c);
     if (!acao.invocacao || typeof executarInvocacao !== "function") throw new Error("Invocação não configurada na cena.");
@@ -619,7 +620,11 @@ const combateSolo = (() => {
       throw new Error("Local de invocação inválido ou fora de alcance.");
     }
     if (inteiro(acao.tempoAtivacao) > 0) return iniciarConcentracao(c, acao, resolucao, null, ponto);
-    return validar({ ...executarInvocacaoLimitada(c, eu, acao, () => executarInvocacao(c, eu, acao, resolucao, ponto)), agiu: true });
+    const invocado = executarInvocacaoLimitada(c, eu, acao, () => executarInvocacao(c, eu, acao, resolucao, ponto));
+    if (acao.aura && invocado.combatentes.find((x) => x.id === eu.id)?.vida > 0) {
+      return usarAcao({ ...invocado, agiu: false }, eu.id, acao, resolucao, resistir, testarConcentracao, resolverEfeitosArmadura);
+    }
+    return validar({ ...invocado, agiu: true });
   }
 
   function validarAlvosArea(acao) {
@@ -1071,7 +1076,7 @@ const combateSolo = (() => {
         ? { ...x, determinacao: x.determinacao - custo } : x) } : base;
       const centro = centroInvocacao ? centroInvocacao(eu, acao, pago) : undefined;
       observar({ tipo: "acao", estado: base, acao, alvoId: eu.id, centro: centro || { x: eu.x, y: eu.y } });
-      return usarInvocacao(pago, acao, resolucao, executarInvocacao, centro);
+      return usarInvocacao(pago, acao, resolucao, executarInvocacao, centro, resistir, testarConcentracao, resolverEfeitosArmadura);
     }
     const itensOfensivos = itens.filter((a) => (a.dano || a.danoSanidade || (a.condicao && !curativas.includes(a.condicao)))
       && alcanceEfetivo(eu, a) > 0);

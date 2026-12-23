@@ -629,6 +629,32 @@ test("criatura com configuração de invocação editada pode invocar do bestiá
   aberta.window.close();
 });
 
+test("rolagem de invocação demorada informa que os efeitos aguardam a conclusão", async () => {
+  const criaturas = [
+    { id: "arauto", nome: "Arauto", vida: 30, nivel: 1, armadura: 0,
+      atributos: { mente: 4, emocao: 4 }, pericias: { bruxaria: 4, aptidao: 4 },
+      habilidades: [{ nome: "Consagração", detalhes: { isDano: true, aura: true, tempoAtivacao: 2,
+        efeitos: { danoVida: "1d4", area: 2, duracao: 2 },
+        invocacao: { modelo: "bestiario", criaturaId: "servo", atributo: "mente", pericia: "bruxaria", alcance: 1 } } }] },
+    { id: "servo", nome: "Servo", vida: 5, nivel: 1, armadura: 0, habilidades: [] }
+  ];
+  const motor = require("./combate-solo.js");
+  motor.definirGrade(16, 12);
+  const combate = motor.iniciar({ jogador: { nome: "Arauto", tipo: "criatura", dados: criaturas[0],
+    vida: 30, vidaMaxima: 30, defesa: 0, nivel: 1, iniciativa: 20 },
+  inimigos: [{ nome: "Alvo", tipo: "npc", fonteId: "local:luna", vida: 30, vidaMaxima: 30, defesa: 0, nivel: 1, iniciativa: 5 }] });
+  const aberta = await abrir(criaturas, { versao: 3, cenario: "", ia: false, combate });
+  try {
+    aberta.document.querySelector(".combate-jogador").click();
+    aberta.document.querySelector('#combate-menu-eu [data-aba="invocacoes"]').click();
+    [...aberta.document.querySelectorAll("#combate-menu-eu-painel button")].find((item) => /Consagração/.test(item.textContent)).click();
+    aberta.document.querySelector("#combate-balao-movimento .principal").click();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    assert.match(aberta.document.getElementById("resultado-dados").textContent, /efeitos da rolagem só serão aplicados ao concluir/i);
+    assert.equal(aberta.salva().combate.combatentes.find((item) => item.nome === "Alvo").vida, 30);
+  } finally { aberta.window.close(); }
+});
+
 test("arauto invoca mesmo após 30 participantes históricos e pode mover sem selecionar invocação", async () => {
   const criaturas = JSON.parse(fs.readFileSync(path.join(raiz, "rpg", "bestiario", "criaturas.json"), "utf8"));
   const arauto = criaturas.find((criatura) => criatura.id === "arauto-dos-susurros");

@@ -6,7 +6,7 @@
   <title>Batalha Offline</title>
   <link rel="icon" type="image/svg+xml" href="../favicons/rpg/favicon.svg">
   <link href="https://fonts.googleapis.com/css2?family=New+Rocker&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../css/cena-combate.css?v=25">
+  <link rel="stylesheet" href="../css/cena-combate.css?v=26">
   <link rel="stylesheet" href="../css/rpg-viewport.css?v=1">
 </head>
 <body class="pagina-cena rpg-pagina">
@@ -23,7 +23,7 @@
         <button id="combate-observador" class="alternador-ia" type="button" aria-pressed="false" hidden>Modo observador</button>
       </div>
     </header>
-    <p id="status-cena" role="status" aria-live="polite"></p>
+    <p id="status-cena" role="status" aria-live="polite" style="display: none;"></p>
     <section id="batalha" hidden aria-label="Batalha">
       <div class="arena" id="arena">
         <div class="moldura-arena" aria-hidden="true"></div>
@@ -137,7 +137,7 @@
     <div id="resultado-dados" class="resultado-rolagem" role="status" aria-live="polite"></div>
   </aside>
   <script src="../scripts/armazenamento-fichas.js?v=12" defer></script>
-  <script src="../scripts/combate-solo.js?v=39" defer></script>
+  <script src="../scripts/combate-solo.js?v=40" defer></script>
   <script src="../scripts/cena-combate.js?v=15" defer></script>
   <script src="../scripts/dado-3d.js?v=23" defer></script>
   <script src="../scripts/progressao-ficha.js?v=33" defer></script>
@@ -151,6 +151,6 @@
   <script src="../scripts/interface-mapa-solo.js?v=4" defer></script>
   <script src="../scripts/itens-combate.js?v=6" defer></script>
   <script src="../scripts/persistentes-combate.js?v=1" defer></script>
-  <script src="../scripts/interface-cena-combate.js?v=41" defer></script>
+  <script src="../scripts/interface-cena-combate.js?v=42" defer></script>
 </body>
 </html>

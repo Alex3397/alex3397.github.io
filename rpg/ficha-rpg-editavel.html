@@ -7,7 +7,7 @@
   <link rel="icon" type="image/svg+xml" href="../favicons/rpg/favicon.svg">
   <title>Ficha de Personagem Editável | RPG</title>
   <link rel="stylesheet" href="../css/styles.css?v=23">
-  <link rel="stylesheet" href="../css/ficha-rpg.css?v=148">
+  <link rel="stylesheet" href="../css/ficha-rpg.css?v=149">
   <link rel="stylesheet" href="../css/assistente-ficha.css?v=9">
   <link rel="stylesheet" href="../css/inventario-ficha.css?v=27">
   <link rel="stylesheet" href="../css/gaveta-ia.css?v=2">
@@ -138,6 +138,10 @@
           <div class="lista-habilidades"></div>
         </section>
       </form>
+      <details class="tabelas-consequencias">
+        <summary>Tabelas de consequências</summary>
+        <div data-tabelas-consequencias></div>
+      </details>
       <details class="painel-equipamentos" inert>
         <summary>Armas, rituais, armaduras, mochila e colete tático</summary>
         <div class="conteudo-equipamentos">
@@ -253,9 +257,10 @@
   <script src="../scripts/chao-ficha.js?v=12"></script>
   <script src="../scripts/interface-sincronizacao.js?v=11"></script>
   <script src="../scripts/rolagem-pura.js?v=2"></script>
+  <script src="../scripts/consequencias-rpg.js?v=1"></script>
   <script src="../scripts/simulacao-combate.js?v=30"></script>
   <script src="../scripts/equipamento-solo.js?v=11"></script>
-  <script src="../scripts/combate-solo.js?v=39"></script>
+  <script src="../scripts/combate-solo.js?v=40"></script>
   <script src="../scripts/gaveta-ia.js?v=4"></script>
   <script>
     window.addEventListener("pageshow", () => simbolosPopups.sortearFundo(document.querySelector(".ficha-cv")));

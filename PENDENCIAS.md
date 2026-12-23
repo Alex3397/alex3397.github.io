@@ -3,14 +3,14 @@
 ## Fichas e combate
 
 - Implementar componentes ritualísticos das invocações, seu consumo persistente e os descontos de custo conforme a disponibilidade.
-- Integrar auras a habilidades persistentes de personagens e criaturas: a aura deve permanecer enquanto a habilidade estiver ativa e sua manutenção for paga. Exibir as persistentes das criaturas e fazer habilidades que também invocam executar todos os efeitos, inclusive após concentração. Testar a Consagração sepulcral com os valores efetivamente configurados, sem inventar danos.
+- Integrar auras a habilidades persistentes de personagens e criaturas: a aura deve permanecer enquanto a habilidade estiver ativa e sua manutenção for paga. Exibir as persistentes das criaturas e integrar reações e gatilhos. A invocação com aura já aplica seus efeitos ao concluir a concentração, em teste sintético; falta testar a Consagração sepulcral com os valores efetivamente configurados, sem inventar danos.
 - Substituir o campo livre de efeito das habilidades por opções predefinidas e migrar os textos existentes sem perder informações.
 - Migrar as resistências legadas das fichas e do catálogo para atributo + perícia. Os seletores de habilidade já oferecem combinações predefinidas e preservam valores anteriores para revisão; valores ambíguos ainda precisam ser resolvidos. Revisar também campos equivalentes em outros editores.
 - Verificar em celular e tablet a renderização e a fluidez do mapa e dos dados. O mapa reaproveita hexágonos inalterados e não usa mais as imagens de ritual no fundo, mas a causa das faixas ausentes e o desempenho nos aparelhos ainda não foram confirmados.
 
 ## Tamanho, engajamento e consequências
 
-As regras abaixo ainda não estão implementadas.
+As tabelas de vida e sanidade estão disponíveis para consulta e rolagem manual nas fichas e no modo solo. A aplicação e o registro ainda são manuais; as regras automáticas abaixo não estão implementadas.
 
 - Aplicar as regras de tamanho do livro básico de Lancer a personagens, NPCs e criaturas: ocupação, alcance, passagem, posicionamento e engajamento, preservando batalhas e fichas já salvas.
 - Personagens e NPCs, aliados ou inimigos, ficam inativos e morrendo ao chegar a 0 PV; criaturas não usam esta regra.

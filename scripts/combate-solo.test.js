@@ -35,6 +35,22 @@ test("invocação com concentração só consome uso ao terminar", () => {
   assert.equal(combate.usosInvocacaoRestantes(c.combatentes.find((x) => x.id === "jogador"), acao), 0);
 });
 
+test("invocação com aura aplica o dano aos alvos após concluir a concentração", () => {
+  const c = combate.iniciar({ jogador: { ...jogador, iniciativa: 5, defesa: 0 },
+    inimigos: [{ ...goblin, iniciativa: 20, vida: 20, vidaMaxima: 20 }] });
+  let estado = { ...c, combatentes: c.combatentes.map((x) => ({ ...x, x: x.id === "jogador" ? 4 : 5, y: 4 })) };
+  const acao = { nome: "Consagração de teste", tipo: "Habilidade", alcanceTexto: "0", area: 2, aura: true,
+    alvosArea: "inimigos", areaIndiscriminada: true, duracao: 2, tempoAtivacao: 1, invocacao: { alcance: 1 } };
+  const executar = (base, invocador) => combate.invocar(base, { invocadorId: invocador.id,
+    fichas: [{ ...goblin, nome: "Invocado", dadosInvocado: {} }], alcance: 1 });
+  estado = combate.usarInvocacao(estado, acao, dano(3), executar);
+  assert.equal(estado.combatentes.find((x) => x.id === "jogador").vida, 20);
+  estado = combate.finalizarTurno(estado, undefined, undefined, undefined, executar);
+  assert.equal(estado.combatentes.find((x) => x.id === "jogador").vida, 14);
+  assert.equal(estado.auras.length, 1);
+  assert.ok(estado.combatentes.some((x) => x.nome === "Invocado"));
+});
+
 test("batalhas salvas com a regra removida são rejeitadas sem alterar o estado", () => {
   const c = combate.iniciar({ jogador, inimigos: [goblin] });
   for (const legado of [{ gestacao: {} }, { nascimentoPendente: {} }, { eventoInvocacaoGestacao: {} }, { reducoesDefesa: [] },
