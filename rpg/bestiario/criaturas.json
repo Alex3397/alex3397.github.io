@@ -2004,15 +2004,15 @@
         }
       },
       {
-        "nome": "Salva de Brasa Gélida",
+        "nome": "Brasa Gélida",
         "custo": "",
         "descricao": "Disparo de artilharia à distância. Atinge uma área pequena ou um alvo marcado pelos espectros, causando dano físico e mental.",
         "detalhes": {
           "isDano": true,
-          "nome": "Salva de Brasa Gélida",
+          "nome": "Brasa Gélida",
           "descricao": "Disparo de artilharia à distância. Atinge uma área pequena ou um alvo marcado pelos espectros, causando dano físico e mental.",
           "quantidadeDadosDano": 3,
-          "tipoDados": "d6",
+          "tipoDados": "d12",
           "bonusDano": 6,
           "duracao": "1 turno",
           "isCura": false,
@@ -2022,22 +2022,22 @@
           "bonusCura": 0,
           "efeito": "Chama paradoxalmente gélida: divide o dano total em 50% Físico e 50% Mental (arredondando conforme a regra da mesa). Não causa ignição; em vez disso, corrói matéria, carapaças e equipamentos no impacto, reduzindo a proteção/armadura do alvo por 1 turno e aplicando choque térmico entorpecente em alvos marcados pelos Sussurros.",
           "resistencia": {
-            "teste": "Vigor ou Disciplina",
-            "dificuldade": 14
+            "teste": "fisico + vigor",
+            "dificuldade": 16
           },
           "bonusPericia": {
-            "nome": "Bruxaria",
+            "nome": "bruxaria",
             "bonus": 6
           },
           "bonusAtributo": {
-            "nome": "Mente",
+            "nome": "mente",
             "bonus": 6
           },
-          "persistente": false,
-          "alcance": 6,
-          "danoSanidade": "3d6",
+          "persistente": true,
+          "alcance": 0,
+          "danoSanidade": "3d12",
           "bonusDanoSanidade": 6,
-          "aura": false,
+          "aura": true,
           "duracaoRodadas": 0,
           "tempoAtivacao": 0,
           "efeitos": {
@@ -2092,7 +2092,7 @@
         "custo": "",
         "descricao": "O Arauto dos Sussurros invoca Nekroklang em uma casa adjacente.",
         "detalhes": {
-          "persistente": true,
+          "persistente": false,
           "nome": "Consagração sepulcral",
           "invocacao": {
             "modelo": "bestiario",
@@ -2102,33 +2102,33 @@
             "limiteUsos": 1
           },
           "descricao": "O Arauto dos Sussurros invoca Nekroklang em uma casa adjacente.",
-          "isDano": true,
+          "isDano": false,
           "quantidadeDadosCura": 0,
-          "tipoDados": "d12",
-          "bonusArmadura": 15,
-          "bonusDano": 6,
+          "tipoDados": "",
+          "bonusArmadura": 0,
+          "bonusDano": 0,
           "resistencia": {
-            "teste": "Vigor ou Disciplina.",
-            "dificuldade": 16
+            "teste": "",
+            "dificuldade": 0
           },
           "bonusPericia": {
-            "nome": "Bruxaria",
+            "nome": "bruxaria",
             "bonus": 8
           },
           "bonusAtributo": {
-            "nome": "Mente",
+            "nome": "mente",
             "bonus": 8
           },
           "isCura": false,
-          "quantidadeDadosDano": 3,
+          "quantidadeDadosDano": 0,
           "tipoDadosCura": "",
           "bonusCura": 0,
           "danoSanidade": "",
           "bonusDanoSanidade": 0,
           "alcance": 0,
-          "aura": true,
+          "aura": false,
           "efeitos": {
-            "area": 7
+            "area": 1
           },
           "tempoAtivacao": 5,
           "efeito": "",
