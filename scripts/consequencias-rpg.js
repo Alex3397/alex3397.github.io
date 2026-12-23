@@ -95,6 +95,58 @@ const consequenciasRpg = (() => {
   function criarControle(raiz, { dadosFicha, aoAlterar, aoMudarRecurso }) {
     let dados = { condicoes: [], dificuldadeMorte: 10 };
     const documento = raiz.ownerDocument;
+    const gaveta = raiz.closest(".gaveta-consequencias");
+    const abrirBotao = documento.querySelector(".abrir-consequencias");
+    const fundo = documento.querySelector(".consequencias-fundo");
+    const fecharBotao = gaveta?.querySelector(".fechar-consequencias");
+    let focoAnterior = null;
+    function abrirGaveta() {
+      if (!gaveta) {
+        const detalhes = raiz.closest("details");
+        if (detalhes) detalhes.open = true;
+        return;
+      }
+      if (gaveta.classList.contains("aberta")) return;
+      focoAnterior = documento.activeElement;
+      gaveta.inert = false;
+      gaveta.classList.add("aberta");
+      fundo.hidden = false;
+      abrirBotao.setAttribute("aria-expanded", "true");
+      fecharBotao.focus({ preventScroll: true });
+    }
+    function fecharGaveta() {
+      if (!gaveta?.classList.contains("aberta")) return;
+      gaveta.classList.remove("aberta");
+      gaveta.inert = true;
+      fundo.hidden = true;
+      abrirBotao.setAttribute("aria-expanded", "false");
+      if (focoAnterior?.isConnected) focoAnterior.focus({ preventScroll: true });
+    }
+    if (gaveta) {
+      documento.body.append(abrirBotao, fundo, gaveta);
+      abrirBotao.addEventListener("click", abrirGaveta);
+      fecharBotao.addEventListener("click", fecharGaveta);
+      fundo.addEventListener("click", fecharGaveta);
+      documento.addEventListener("keydown", (evento) => {
+        if (evento.key === "Escape" && gaveta.classList.contains("aberta")) fecharGaveta();
+      });
+      let inicioToque = null;
+      documento.addEventListener("touchstart", (evento) => {
+        const toque = evento.touches[0];
+        inicioToque = evento.touches.length === 1 && toque
+          ? { x: toque.clientX, y: toque.clientY, cabecalho: gaveta.querySelector("header").contains(evento.target) } : null;
+      }, { passive: true });
+      documento.addEventListener("touchend", (evento) => {
+        const inicio = inicioToque;
+        inicioToque = null;
+        const toque = evento.changedTouches[0];
+        if (!inicio || !toque) return;
+        const dy = toque.clientY - inicio.y;
+        if (Math.abs(dy) <= Math.abs(toque.clientX - inicio.x) * 1.5) return;
+        if (!gaveta.classList.contains("aberta") && inicio.y >= documento.defaultView.innerHeight - 40 && dy <= -60) abrirGaveta();
+        else if (gaveta.classList.contains("aberta") && inicio.cabecalho && dy >= 60) fecharGaveta();
+      }, { passive: true });
+    }
     const lista = documento.createElement("div");
     const status = documento.createElement("p");
     status.setAttribute("role", "status");
@@ -197,7 +249,7 @@ const consequenciasRpg = (() => {
       } else {
         registrar("sanidade", Math.floor(Math.random() * 20) + 1);
       }
-      raiz.closest("details").open = true;
+      abrirGaveta();
       raiz.scrollIntoView?.({ block: "nearest" });
     }
     atualizar();

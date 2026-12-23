@@ -7,7 +7,7 @@
   <link rel="icon" type="image/svg+xml" href="../favicons/rpg/favicon.svg">
   <title>Ficha de Personagem Editável | RPG</title>
   <link rel="stylesheet" href="../css/styles.css?v=23">
-  <link rel="stylesheet" href="../css/ficha-rpg.css?v=149">
+  <link rel="stylesheet" href="../css/ficha-rpg.css?v=150">
   <link rel="stylesheet" href="../css/assistente-ficha.css?v=9">
   <link rel="stylesheet" href="../css/inventario-ficha.css?v=27">
   <link rel="stylesheet" href="../css/gaveta-ia.css?v=2">
@@ -186,10 +186,12 @@
           <p class="status-equipamentos" role="status" aria-live="polite" tabindex="0"></p>
         </div>
       </details>
-      <details class="tabelas-consequencias">
-        <summary>Consequências e condições</summary>
-        <div data-tabelas-consequencias></div>
-      </details>
+      <button type="button" class="abrir-consequencias" aria-controls="gaveta-consequencias" aria-expanded="false">Consequências e condições</button>
+      <div class="consequencias-fundo" hidden></div>
+      <aside id="gaveta-consequencias" class="gaveta-consequencias" aria-label="Consequências e condições" inert>
+        <header class="consequencias-cabecalho"><h2>Consequências e condições</h2><button type="button" class="fechar-consequencias" aria-label="Fechar consequências">×</button></header>
+        <div class="consequencias-corpo" data-tabelas-consequencias></div>
+      </aside>
       <div class="barra-acoes-ficha" aria-label="Ações da ficha">
         <div class="grupo-acoes-ficha">
           <button class="botao-adicionar-habilidade" type="button">+ Adicionar habilidade</button>
@@ -257,10 +259,10 @@
   <script src="../scripts/chao-ficha.js?v=12"></script>
   <script src="../scripts/interface-sincronizacao.js?v=11"></script>
   <script src="../scripts/rolagem-pura.js?v=2"></script>
-  <script src="../scripts/consequencias-rpg.js?v=2"></script>
+  <script src="../scripts/consequencias-rpg.js?v=3"></script>
   <script src="../scripts/simulacao-combate.js?v=32"></script>
   <script src="../scripts/equipamento-solo.js?v=11"></script>
-  <script src="../scripts/combate-solo.js?v=42"></script>
+  <script src="../scripts/combate-solo.js?v=43"></script>
   <script src="../scripts/gaveta-ia.js?v=4"></script>
   <script>
     window.addEventListener("pageshow", () => simbolosPopups.sortearFundo(document.querySelector(".ficha-cv")));

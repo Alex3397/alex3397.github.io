@@ -412,6 +412,21 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 .pagina-cena .combate-hex.combate-inimigo { --realce-terreno: #6b1c2899; }
 .pagina-cena .combate-hex.combate-parede { --realce-terreno: #0b0c1877; }
 .tu-mini { inset: 10%; width: 80%; height: 80%; }
+.pagina-cena .combate-hex[data-tamanho="2"] .tu-mini,
+.pagina-cena .combate-hex[data-tamanho="3"] .tu-mini,
+.pagina-cena .combate-hex[data-tamanho="4"] .tu-mini { visibility: hidden; }
+.combate-miniaturas-grandes { position: absolute; inset: 0; z-index: 3; container-type: inline-size; pointer-events: none; }
+.combate-miniatura-grande {
+  position: absolute;
+  left: calc((var(--x) + .5 + var(--impar) * .5) * 100cqw / var(--colunas));
+  top: calc((var(--y) * .866 + .5774) * 100cqw / var(--colunas));
+  width: calc(var(--tamanho) * 80cqw / var(--colunas));
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+}
+.combate-miniatura-grande[hidden] { display: none; }
+.combate-miniatura-grande img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; filter: drop-shadow(0 3px 4px #000b); }
+.combate-miniatura-grande span { position: absolute; right: 12%; bottom: 3%; padding: 1px 4px; border-radius: 5px; background: #000c; color: #fff3d4; font-size: clamp(8px, .7vw, 14px); }
 .combate-camera { display: grid; right: 8px; bottom: 60px; z-index: 8; }
 .combate-camera button { width: 40px; height: 40px; }
 @media (max-width: 860px), (max-height: 500px) { .combate-camera { display: none; } }

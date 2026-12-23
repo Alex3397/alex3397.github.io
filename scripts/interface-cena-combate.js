@@ -827,7 +827,9 @@
         marca.type = "checkbox";
         marca.checked = menuEu.marcados.has(p.nome);
         marca.addEventListener("change", () => { if (marca.checked) menuEu.marcados.add(p.nome); else menuEu.marcados.delete(p.nome); atualizar(); });
-        rotulo.append(marca, ` ${p.nome} (${p.custo} PD${(eu.ativos || []).includes(p.nome) ? " · ativa" : ""})`);
+        const estado = eu.concentracao?.acao?.nome === p.nome ? " · em conjuração"
+          : (eu.ativos || []).includes(p.nome) ? " · ativa" : "";
+        rotulo.append(marca, ` ${p.nome} (${p.custo} PD${estado})`);
         painel.append(rotulo);
       }
       revisar.addEventListener("click", () => {
@@ -1450,6 +1452,11 @@
     return custosCache.mapa;
   };
   const numeroNoMapa = (o) => (o.lado === "jogador" ? "★" : o.id.split("-")[1]);
+  const tamanhoNoMapa = (o) => {
+    const valor = Number(o.dados?.tamanho ?? o.dadosInvocado?.identificacao?.tamanho
+      ?? fontes.get(o.fonteId)?.dados?.identificacao?.tamanho ?? 1);
+    return [0.5, 1, 2, 3, 4].includes(valor) ? valor : 1;
+  };
 
   function hexagono(c, x, y, jogador, minhaVez, copias, dadosMapa, anterior) {
     const chave = `${x},${y}`;
@@ -1468,7 +1475,7 @@
       || (previaObservador?.tipo === "movimento" && previaObservador.destino.x === x && previaObservador.destino.y === y));
     const desabilitado = (!minhaVez && !pincelAtivo) || ocupado;
     const assinatura = JSON.stringify([terreno, obstaculo, restos, o && [o.id, o.nome, o.lado, o.independente, o.vida,
-      o.vidaMaxima, o.imagem, o.efeitos, o.condicoes, o.passivas, copias.get(o.id), o.id === jogador.id],
+      o.vidaMaxima, o.imagem, o.efeitos, o.condicoes, o.passivas, tamanhoNoMapa(o), copias.get(o.id), o.id === jogador.id],
     alcancavel, alcancavel ? custo : null, ameaca, selecionado, desabilitado, auras]);
     if (anterior?.assinaturaHex === assinatura) return anterior;
     const b = document.createElement("button");
@@ -1481,7 +1488,9 @@
     if (auras.length) b.classList.add("combate-aura");
     if (obstaculo) b.classList.add(`combate-${obstaculo}`);
     if (o) {
+      const tamanho = tamanhoNoMapa(o);
       b.dataset.combatenteId = o.id;
+      b.dataset.tamanho = String(tamanho);
       b.classList.add(o.lado === "jogador" ? "combate-jogador" : o.lado === "aliado" && !o.independente ? "combate-aliado" : "combate-inimigo");
       if (o.id === jogador.id) b.classList.add("combate-ativo");
       const identificador = copias.get(o.id) || numeroNoMapa(o);
@@ -1498,7 +1507,7 @@
         b.append(img, numero);
       } else b.append(elemento("span", "combate-simbolo", identificador));
       const ativos = [...(o.efeitos || []).map((e) => `${e.nome} (${e.rodadas})`), ...(o.condicoes || []).map((k) => `${k.tipo} (${k.rodadas})`), ...(o.passivas || []).map((t) => `${t} (armadura)`)].join(", ");
-      b.setAttribute("aria-label", `${o.nome}, ${o.vida} de ${o.vidaMaxima} PV${ativos ? `, efeitos: ${ativos}` : ""}${restos ? `, ${restos} cadáver(es) ou resto(s)` : ""}`);
+      b.setAttribute("aria-label", `${o.nome}, tamanho ${tamanho}, ${o.vida} de ${o.vidaMaxima} PV${ativos ? `, efeitos: ${ativos}` : ""}${restos ? `, ${restos} cadáver(es) ou resto(s)` : ""}`);
       b.title = ativos ? `${o.nome} · ${ativos}` : o.nome;
       if (restos) b.title += ` · ${restos} cadáver(es) ou resto(s)`;
     } else {
@@ -2061,6 +2070,31 @@
         else if (anterior !== proximo) anterior.replaceWith(proximo);
       }
     }
+    let camada = mundo.querySelector(".combate-miniaturas-grandes");
+    if (!camada) {
+      camada = elemento("div", "combate-miniaturas-grandes");
+      camada.setAttribute("aria-hidden", "true");
+      mundo.append(camada);
+    }
+    const grandes = c.combatentes.filter((o) => o.vida > 0 && tamanhoNoMapa(o) > 1 && imagemLocal(o.imagem));
+    const assinaturaGrandes = JSON.stringify(grandes.map((o) => [o.id, o.x, o.y, o.imagem, tamanhoNoMapa(o), copias.get(o.id)]));
+    if (camada.dataset.assinatura !== assinaturaGrandes) {
+      camada.replaceChildren(...grandes.map((o) => {
+        const mini = elemento("div", "combate-miniatura-grande");
+        mini.dataset.id = o.id;
+        mini.style.setProperty("--x", o.x);
+        mini.style.setProperty("--y", o.y);
+        mini.style.setProperty("--impar", o.y % 2);
+        mini.style.setProperty("--tamanho", tamanhoNoMapa(o));
+        const imagem = document.createElement("img");
+        imagem.src = imagemLocal(o.imagem);
+        imagem.alt = "";
+        imagem.draggable = false;
+        mini.append(imagem, elemento("span", "", `${copias.get(o.id) || numeroNoMapa(o)} · T${tamanhoNoMapa(o)}`));
+        return mini;
+      }));
+      camada.dataset.assinatura = assinaturaGrandes;
+    }
     if (!camera.iniciada && $("combate-grade").clientWidth > 0) { camera.iniciada = true; centralizarCamera(eu.x, eu.y); } else aplicarCamera();
     desenharPendente(c, eu, minhaVez && !ocupado);
     desenharMenuEu(c, eu, minhaVez);
@@ -2140,13 +2174,15 @@
       const mini = elemento("div", `animacao-miniatura animacao-${eu.lado}`);
       mini.style.left = horizontal(origem.x);
       mini.style.top = vertical(origem.y);
-      mini.style.width = horizontal(origem.largura * .8);
-      mini.style.height = vertical(origem.altura * .8);
+      mini.style.width = horizontal(origem.largura * .8 * Math.max(1, tamanhoNoMapa(eu)));
+      mini.style.height = vertical(origem.altura * .8 * Math.max(1, tamanhoNoMapa(eu)));
       desenharImagem(mini, eu);
       mini.setAttribute("aria-hidden", "true");
       const hexAtual = [...$("combate-mundo").querySelectorAll("[data-combatente-id]")]
         .find((hex) => hex.dataset.combatenteId === eu.id);
+      const miniGrande = [...mundo.querySelectorAll(".combate-miniatura-grande")].find((item) => item.dataset.id === eu.id);
       hexAtual?.classList.add("animacao-oculta-miniatura");
+      if (miniGrande) miniGrande.hidden = true;
       mundo.append(mini);
       try {
         const quadros = caminho.map((p) => ({ transform: `translate(-50%, -50%) translate(${(p.x - origem.x) / camera.zoom}px, ${(p.y - origem.y) / camera.zoom}px)` }));
@@ -2156,6 +2192,7 @@
       } finally {
         mini.remove();
         hexAtual?.classList.remove("animacao-oculta-miniatura");
+        if (miniGrande) miniGrande.hidden = false;
       }
       return;
     }

@@ -222,6 +222,23 @@ test("mostra a área de uma aura ativa usando o centro e o raio do combate", asy
   } finally { aberta.window.close(); }
 });
 
+test("miniatura da criatura usa o tamanho da fase atual sem bloquear cliques no mapa", async () => {
+  const motor = require("./combate-solo.js");
+  motor.definirGrade(36, 18);
+  const combate = motor.iniciar({ jogador: { nome: "Sarkoth", tipo: "criatura", dados: { tamanho: 2 },
+    imagem: "imagens/bestiario/sarkoth.webp", vida: 30, vidaMaxima: 30, defesa: 0, nivel: 1, iniciativa: 10 },
+  inimigos: [{ nome: "Alvo", tipo: "criatura", vida: 8, vidaMaxima: 8, defesa: 0, nivel: 1, iniciativa: 5 }] });
+  const aberta = await abrir(undefined, { versao: 3, cenario: "", ia: false, grade: { largura: 36, altura: 18 }, combate });
+  try {
+    const hex = aberta.document.querySelector('[data-combatente-id="jogador"]');
+    assert.equal(hex.dataset.tamanho, "2");
+    assert.match(hex.getAttribute("aria-label"), /tamanho 2/);
+    const mini = aberta.document.querySelector(".combate-miniatura-grande");
+    assert.equal(mini.style.getPropertyValue("--tamanho"), "2");
+    assert.match(mini.textContent, /T2/);
+  } finally { aberta.window.close(); }
+});
+
 test("posiciona o balão acima do hexágono quando falta espaço abaixo", async () => {
   const motor = require("./combate-solo.js");
   motor.definirGrade(36, 18);
@@ -1479,6 +1496,37 @@ test("criatura ativa e desativa aura persistente pela gaveta", async () => {
     assert.ok(aberta.salva().combate.combatentes.find((x) => x.nome === "Alvo").vida < 30);
     await alterar(false);
     assert.equal(aberta.salva().combate.auras.length, 0);
+  } finally { aberta.window.close(); }
+});
+
+test("persistente que também invoca aguarda a conjuração antes de marcar aura ou ferir alvo", async () => {
+  const criaturas = [{ id: "arauto", nome: "Arauto", vida: 30, nivel: 1, armadura: 0,
+    atributos: { fisico: 4 }, pericias: { bruxaria: 4 },
+    habilidades: [{ nome: "Consagração", detalhes: { isDano: true, aura: true, persistente: true,
+      tempoAtivacao: 5, invocacao: { modelo: "bestiario", criaturaId: "servo" }, efeitos: { danoVida: "1d4", area: 2 } } }] },
+  { id: "servo", nome: "Servo", vida: 10, nivel: 1, armadura: 0 }];
+  const motor = require("./combate-solo.js");
+  motor.definirGrade(36, 18);
+  const combate = motor.iniciar({ jogador: { nome: "Arauto", tipo: "criatura", dados: criaturas[0],
+    vida: 30, vidaMaxima: 30, defesa: 0, nivel: 1, iniciativa: 20 },
+  inimigos: [{ nome: "Alvo", tipo: "npc", fonteId: "local:luna", vida: 30, vidaMaxima: 30, defesa: 0, nivel: 1, iniciativa: 5 }] });
+  Object.assign(combate.combatentes[0], { x: 4, y: 4 });
+  Object.assign(combate.combatentes[1], { x: 5, y: 4 });
+  const aberta = await abrir(criaturas, { versao: 3, cenario: "", ia: false, grade: { largura: 36, altura: 18 }, combate });
+  try {
+    aberta.document.querySelector(".combate-jogador").click();
+    aberta.document.querySelector('#combate-menu-eu [data-aba="persistentes"]').click();
+    const caixa = aberta.document.querySelector("#combate-menu-eu input");
+    caixa.checked = true;
+    caixa.dispatchEvent(new aberta.window.Event("change"));
+    [...aberta.document.querySelectorAll("#combate-menu-eu button")].find((b) => b.textContent === "Revisar ativação").click();
+    [...aberta.document.querySelectorAll("#combate-confirmar-ativacao button")].find((b) => b.textContent === "Confirmar").click();
+    await new Promise((resolve) => setTimeout(resolve, 30));
+    const estado = aberta.salva().combate;
+    assert.equal(estado.auras?.length || 0, 0);
+    assert.equal(estado.combatentes[0].concentracao.turnosRestantes, 5);
+    assert.equal(estado.combatentes[1].vida, 30);
+    assert.equal(aberta.document.querySelector('[data-x="5"][data-y="4"]').classList.contains("combate-aura"), false);
   } finally { aberta.window.close(); }
 });
 

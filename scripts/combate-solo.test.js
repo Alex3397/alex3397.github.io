@@ -51,6 +51,47 @@ test("invocação com aura aplica o dano aos alvos após concluir a concentraç�
   assert.ok(estado.combatentes.some((x) => x.nome === "Invocado"));
 });
 
+test("aura persistente com invocação só entra em ação após a concentração", () => {
+  const c = combate.iniciar({ jogador: { ...jogador, iniciativa: 5, defesa: 0 },
+    inimigos: [{ ...goblin, iniciativa: 20, vida: 30, vidaMaxima: 30 }] });
+  let estado = { ...c, combatentes: c.combatentes.map((x) => ({ ...x, x: x.id === "jogador" ? 4 : 5, y: 4 })) };
+  const acao = { nome: "Consagração", tipo: "Habilidade", alcanceTexto: "0", area: 2, aura: true,
+    persistente: true, alvosArea: "inimigos", areaIndiscriminada: true, tempoAtivacao: 2, invocacao: { alcance: 1 } };
+  const executar = (base, invocador) => combate.invocar(base, { invocadorId: invocador.id,
+    fichas: [{ ...goblin, nome: "Invocado", dadosInvocado: {} }], alcance: 1 });
+  estado = combate.usarInvocacao(estado, acao, dano(3), executar);
+  assert.equal(estado.auras?.length || 0, 0);
+  assert.equal(estado.combatentes.find((x) => x.id === "jogador").vida, 20);
+  assert.equal(combate.atual(estado).concentracao.turnosRestantes, 2);
+  estado = combate.finalizarTurno(estado, undefined, undefined, undefined, executar);
+  estado = combate.finalizarTurno(estado, undefined, undefined, undefined, executar);
+  const antes = estado.combatentes.find((x) => x.id === "jogador").vida;
+  estado = combate.finalizarTurno(estado, undefined, undefined, undefined, executar);
+  assert.equal(estado.auras.length, 1);
+  assert.ok(estado.combatentes.some((x) => x.nome === "Invocado"));
+  assert.equal(estado.combatentes.find((x) => x.id === "jogador").vida, antes - 6);
+});
+
+test("aura persistente independente espera cinco turnos, sobrevive ao salvamento e fere quem entra", () => {
+  const c = combate.iniciar({ jogador: { ...jogador, iniciativa: 5, defesa: 0 },
+    inimigos: [{ ...goblin, iniciativa: 20, vida: 30, vidaMaxima: 30 }] });
+  let estado = { ...c, combatentes: c.combatentes.map((x) => ({ ...x, x: x.id === "jogador" ? 4 : 7, y: 4 })) };
+  const acao = { nome: "Aura", tipo: "Habilidade", alcanceTexto: "0", area: 2, aura: true,
+    persistente: true, alvosArea: "inimigos", areaIndiscriminada: true, tempoAtivacao: 5 };
+  estado = combate.usarAcao(estado, "inimigo-1", acao, dano(3));
+  for (let i = 0; i < 4; i++) {
+    estado = combate.finalizarTurno(estado);
+    assert.equal(estado.auras?.length || 0, 0);
+    estado = combate.finalizarTurno(estado);
+  }
+  estado = combate.validar(JSON.parse(JSON.stringify(estado)));
+  estado = combate.finalizarTurno(estado);
+  assert.equal(estado.auras.length, 1);
+  assert.equal(estado.combatentes.find((x) => x.id === "jogador").vida, 20);
+  estado = combate.mover(estado, 6, 4);
+  assert.equal(estado.combatentes.find((x) => x.id === "jogador").vida, 17);
+});
+
 test("batalhas salvas com a regra removida são rejeitadas sem alterar o estado", () => {
   const c = combate.iniciar({ jogador, inimigos: [goblin] });
   for (const legado of [{ gestacao: {} }, { nascimentoPendente: {} }, { eventoInvocacaoGestacao: {} }, { reducoesDefesa: [] },

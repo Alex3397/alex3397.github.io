@@ -80,3 +80,29 @@ test("resultado 20 estabiliza e recuperação limpa o estado de morte", () => {
   assert.equal(controle.coletar().dificuldadeMorte, 10);
   dom.window.close();
 });
+
+test("gaveta abre por gesto da borda e fecha pelo cabeçalho sem interceptar rolagem do conteúdo", () => {
+  const dom = new JSDOM('<button class="abrir-consequencias" aria-expanded="false"></button><div class="consequencias-fundo" hidden></div><aside class="gaveta-consequencias"><header><button class="fechar-consequencias"></button></header><div data-tabelas-consequencias></div></aside>');
+  const { document, Event } = dom.window;
+  const raiz = document.querySelector("[data-tabelas-consequencias]");
+  const gaveta = document.querySelector(".gaveta-consequencias");
+  consequencias.montar(raiz);
+  consequencias.criarControle(raiz, { dadosFicha: () => ({}), aoAlterar: () => {}, aoMudarRecurso: () => {} });
+  const toque = (alvo, tipo, x, y) => {
+    const evento = new Event(tipo, { bubbles: true });
+    const ponto = { clientX: x, clientY: y };
+    Object.defineProperty(evento, tipo === "touchstart" ? "touches" : "changedTouches", { value: [ponto] });
+    alvo.dispatchEvent(evento);
+  };
+  toque(document.body, "touchstart", 100, dom.window.innerHeight - 10);
+  toque(document.body, "touchend", 100, dom.window.innerHeight - 90);
+  assert.ok(gaveta.classList.contains("aberta"));
+  assert.equal(document.querySelector(".abrir-consequencias").getAttribute("aria-expanded"), "true");
+  toque(raiz, "touchstart", 100, 100);
+  toque(raiz, "touchend", 100, 190);
+  assert.ok(gaveta.classList.contains("aberta"));
+  toque(gaveta.querySelector("header"), "touchstart", 100, 100);
+  toque(gaveta.querySelector("header"), "touchend", 100, 190);
+  assert.equal(gaveta.classList.contains("aberta"), false);
+  dom.window.close();
+});
