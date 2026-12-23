@@ -9,8 +9,8 @@ const cenaCombate = (() => {
     neon: "Cidade neon", laboratorio: "Piso de laboratório"
   };
   const terrenosNaturais = ["grama", "floresta", "terra", "areia", "rocha", "agua", "neve", "pantano"];
-  const larguraMinima = 36;
-  const alturaMinima = 18;
+  const larguraMinima = 16;
+  const alturaMinima = 16;
 
   function terrenoEm(c, x, y, terrenosPorCasa) {
     const pintado = terrenosPorCasa ? terrenosPorCasa.get(`${x},${y}`) : (c.terrenos || []).find((t) => t.x === x && t.y === y);

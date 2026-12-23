@@ -48,9 +48,178 @@ const consequenciasRpg = (() => {
     })[1];
   }
 
+  function valido(dados) {
+    return dados === undefined || Boolean(dados && typeof dados === "object" && Array.isArray(dados.condicoes)
+      && Number.isSafeInteger(dados.dificuldadeMorte) && dados.dificuldadeMorte >= 10
+      && (dados.estabilizado === undefined || typeof dados.estabilizado === "boolean")
+      && dados.condicoes.every((c) => c && ["vida", "sanidade"].includes(c.tipo)
+        && Number.isInteger(c.valor) && c.valor >= 1 && c.valor <= 20
+        && (c.condicional === undefined || typeof c.condicional === "boolean")
+        && (c.turnos === undefined || (Number.isSafeInteger(c.turnos) && c.turnos >= 1 && c.turnos <= 4))
+        && (c.olho === undefined || ["direito", "esquerdo"].includes(c.olho))));
+  }
+
+  function passos(condicoes, nome) {
+    return (condicoes || []).reduce((total, c) => {
+      if (c.tipo === "vida") {
+        if ([3, 4, 5, 6].includes(c.valor) && nome === "fisico") return total + 2;
+        if ([8, 9, 10, 11].includes(c.valor) && nome === "fisico") return total + 1;
+        if ([7, 10].includes(c.valor) && nome === "percepcao") return total + 1;
+        if (c.valor === 7 && nome === "pontaria") return total + 1;
+      } else {
+        if (c.valor === 1 && ["mente", "emocao"].includes(nome)) return total + 2;
+        if ([3, 4].includes(c.valor) && ["mente", "emocao"].includes(nome)) return total + 1;
+        if (c.valor === 2 && c.condicional && ["mente", "emocao"].includes(nome)) return total + 2;
+      }
+      return total;
+    }, 0);
+  }
+
+  function efeitos(condicoes) {
+    return (condicoes || []).reduce((total, c) => {
+      if (c.tipo === "vida") {
+        if ([12, 13, 14, 15, 16].includes(c.valor)) total.teste += 1;
+        if (c.valor === 14) total.defesa -= 2;
+        if ([5, 6].includes(c.valor)) total.movimentoMetade = true;
+        if (c.valor === 11) total.movimentoReduzido += 2;
+      } else {
+        if ([5, 6, 7, 8, 9, 10, 11, 12].includes(c.valor)) total.teste += 2;
+        if ([5, 6, 7, 8].includes(c.valor)) total.dano += 1;
+        if ([13, 14, 15, 16].includes(c.valor)) total.teste += 1;
+        if (c.valor === 3 && c.condicional) total.desvantagemPercepcao = true;
+      }
+      return total;
+    }, { teste: 0, dano: 0, defesa: 0, movimentoMetade: false, movimentoReduzido: 0, desvantagemPercepcao: false });
+  }
+
+  function criarControle(raiz, { dadosFicha, aoAlterar, aoMudarRecurso }) {
+    let dados = { condicoes: [], dificuldadeMorte: 10 };
+    const documento = raiz.ownerDocument;
+    const lista = documento.createElement("div");
+    const status = documento.createElement("p");
+    status.setAttribute("role", "status");
+    raiz.prepend(lista, status);
+    const aviso = raiz.querySelector("[data-aviso-consequencias]");
+    if (aviso) aviso.textContent = "As condições são guardadas na ficha. Avance os turnos e remova condições quando terminarem.";
+    function atualizar() {
+      lista.replaceChildren();
+      const titulo = documento.createElement("strong");
+      titulo.textContent = "Consequências ativas";
+      lista.append(titulo);
+      if (!dados.condicoes.length) lista.append(documento.createTextNode(": nenhuma."));
+      if (dados.estabilizado) {
+        const estado = documento.createElement("p");
+        estado.textContent = "Estabilizado com 0 PV. ";
+        const voltar = documento.createElement("button");
+        voltar.type = "button";
+        voltar.textContent = "Voltar a morrer";
+        voltar.addEventListener("click", () => { dados.estabilizado = false; atualizar(); aoAlterar(); });
+        estado.append(voltar);
+        lista.append(estado);
+      }
+      dados.condicoes.forEach((c, indice) => {
+        const linha = documento.createElement("p");
+        linha.textContent = `${c.tipo === "vida" ? "Vida" : "Sanidade"} ${c.valor}: ${resultado(c.tipo, c.valor)}${c.olho ? ` Olho ${c.olho}.` : ""}${c.turnos ? ` Restam ${c.turnos} turno(s).` : ""} `;
+        if (c.tipo === "sanidade" && [2, 3].includes(c.valor)) {
+          const label = documento.createElement("label");
+          const caixa = documento.createElement("input");
+          caixa.type = "checkbox";
+          caixa.checked = Boolean(c.condicional);
+          caixa.addEventListener("change", () => { c.condicional = caixa.checked; aoAlterar(); });
+          label.append(caixa, c.valor === 2 ? " Ameaça semelhante presente " : " Ambiente escuro ");
+          linha.append(label);
+        }
+        const remover = documento.createElement("button");
+        remover.type = "button";
+        remover.textContent = "Remover condição";
+        remover.addEventListener("click", () => { dados.condicoes.splice(indice, 1); atualizar(); aoAlterar(); });
+        linha.append(remover);
+        lista.append(linha);
+      });
+      if (dados.condicoes.some((c) => c.turnos || (c.tipo === "vida" && c.valor === 8))) {
+        const avancar = documento.createElement("button");
+        avancar.type = "button";
+        avancar.textContent = "Avançar turno das condições";
+        avancar.addEventListener("click", () => {
+          const hemorragias = dados.condicoes.filter((c) => c.tipo === "vida" && c.valor === 8);
+          if (hemorragias.length) {
+            const dano = hemorragias.reduce((total) => total + Math.floor(Math.random() * 4) + 1, 0);
+            aoMudarRecurso("vida", -dano);
+            status.textContent = `Hemorragia interna: ${dano} PV de dano.`;
+          }
+          dados.condicoes = dados.condicoes.map((c) => c.turnos ? { ...c, turnos: c.turnos - 1 } : c)
+            .filter((c) => c.turnos !== 0);
+          atualizar();
+          aoAlterar();
+        });
+        lista.append(avancar);
+      }
+    }
+    function registrar(tipo, valor, olho) {
+      const c = { tipo, valor };
+      if (tipo === "vida" && valor === 7) c.olho = olho || (Math.random() < 0.5 ? "direito" : "esquerdo");
+      const turnosVida = { 12: 3, 13: 2, 14: 1, 15: 2, 16: 1 };
+      const turnosSanidade = { 5: 4, 6: 3, 7: 3, 8: 2, 9: 3, 10: 2, 11: 2, 12: 1, 13: 2, 14: 2, 15: 1, 16: 1 };
+      c.turnos = tipo === "vida" ? turnosVida[valor] : turnosSanidade[valor];
+      if (!c.turnos) delete c.turnos;
+      if ((tipo === "vida" && valor <= 16) || (tipo === "sanidade" && valor <= 16)) dados.condicoes.push(c);
+      if (tipo === "vida" && valor === 20 && Number(dadosFicha().recursos["vida-atual"]) === 0) dados.estabilizado = true;
+      if (tipo === "sanidade" && valor === 20) aoMudarRecurso("determinacao", 1);
+      status.textContent = `${tipo === "vida" ? "Vida" : "Sanidade"} ${valor}: ${resultado(tipo, valor)}${c.olho ? ` Olho ${c.olho}.` : ""}`;
+      atualizar();
+      aoAlterar();
+    }
+    raiz.addEventListener("consequencia-sorteada", (evento) => registrar(evento.detail.tipo, evento.detail.valor, evento.detail.olho));
+    function rolar(tipo) {
+      if (tipo === "vida") {
+        const ficha = dadosFicha();
+        if (Number(ficha.recursos["vida-atual"]) > 0) throw new Error("O teste de morte exige vida igual a zero.");
+        if (dados.estabilizado) throw new Error("O personagem está estabilizado.");
+        if (dados.condicoes.some((c) => c.tipo === "vida" && c.valor <= 2)) throw new Error("O personagem está morto.");
+        const r = simulacaoCombate.resolver({ nome: ficha.identificacao.nome, tipo: "Personagem", dados: ficha },
+          { tipo: "Teste", atributo: "fisico", pericia: "vigor", dano: "", cura: "", ataque: false });
+        const dificuldade = dados.dificuldadeMorte;
+        dados.dificuldadeMorte += 2;
+        if (r.teste.total >= dificuldade && r.teste.critico) {
+          aoMudarRecurso("vida", Math.max(1, Math.ceil(Number(ficha.recursos["vida-maxima"]) * 0.1)));
+          status.textContent = `Teste ${r.teste.total} contra ${dificuldade}: acerto crítico, recupera 10% da vida.`;
+        } else if (r.teste.total >= dificuldade) {
+          status.textContent = `Teste ${r.teste.total} contra ${dificuldade}: sucesso.`;
+        } else if (r.dados.filter((d) => d.tipo === "teste" && d.valor === 1).length >= 2) {
+          registrar("vida", 1);
+          status.textContent = `Teste ${r.teste.total} contra ${dificuldade}: falha crítica. Morte.`;
+        } else {
+          const valor = Math.floor(Math.random() * 20) + 1;
+          registrar("vida", valor);
+          status.textContent = `Teste ${r.teste.total} contra ${dificuldade}: falha. ${status.textContent}`;
+        }
+        aoAlterar();
+      } else {
+        registrar("sanidade", Math.floor(Math.random() * 20) + 1);
+      }
+      raiz.closest("details").open = true;
+      raiz.scrollIntoView?.({ block: "nearest" });
+    }
+    atualizar();
+    return {
+      rolar,
+      carregar(valor) { if (!valido(valor)) throw new Error("Consequências da ficha inválidas."); dados = structuredClone(valor || { condicoes: [], dificuldadeMorte: 10 }); atualizar(); },
+      recuperar() {
+        if (dados.dificuldadeMorte !== 10 || dados.estabilizado) {
+          dados.dificuldadeMorte = 10;
+          delete dados.estabilizado;
+          atualizar();
+          aoAlterar();
+        }
+      },
+      coletar: () => structuredClone(dados)
+    };
+  }
+
   function montar(raiz) {
     const documento = raiz.ownerDocument;
     const aviso = documento.createElement("p");
+    aviso.dataset.avisoConsequencias = "";
     aviso.textContent = "Consulta e rolagem manual: aplique e registre as consequências na ficha.";
     raiz.append(aviso);
     for (const [tipo, titulo] of [["vida", "Consequências de vida"], ["sanidade", "Consequências de sanidade"]]) {
@@ -65,8 +234,9 @@ const consequenciasRpg = (() => {
       saida.setAttribute("aria-live", "polite");
       botao.addEventListener("click", () => {
         const valor = Math.floor(Math.random() * 20) + 1;
-        const olho = tipo === "vida" && valor === 7 ? ` Olho sorteado: ${Math.random() < 0.5 ? "direito" : "esquerdo"}.` : "";
-        saida.textContent = `${valor}: ${resultado(tipo, valor)}${olho}`;
+        const olho = tipo === "vida" && valor === 7 ? (Math.random() < 0.5 ? "direito" : "esquerdo") : undefined;
+        saida.textContent = `${valor}: ${resultado(tipo, valor)}${olho ? ` Olho sorteado: ${olho}.` : ""}`;
+        raiz.dispatchEvent(new documento.defaultView.CustomEvent("consequencia-sorteada", { detail: { tipo, valor, olho } }));
       });
       const lista = documento.createElement("table");
       const cabecalho = documento.createElement("tr");
@@ -95,7 +265,7 @@ const consequenciasRpg = (() => {
     }
   }
 
-  return { resultado, montar };
+  return { resultado, montar, valido, passos, efeitos, criarControle };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = consequenciasRpg;

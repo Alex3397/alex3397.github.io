@@ -96,6 +96,7 @@ function criarCombateSolo({ obterEstado, atualizar, obterFonte, obterFontes, obt
     const vidaMaxima = r.vidaMaxima || 1;
     return { tipo: "npc", fonteId: fonte.id, nome: fonte.nome, nivel: r.nivel, vida: r.vida || vidaMaxima, vidaMaxima,
       defesa: equipamentoSolo.armadura(fonte.dados, []).defesa, iniciativa: rolagemIniciativa(fonte), ...efeitosDeArmadura(fonte),
+      ...(fonte.dados.consequencias ? { consequencias: structuredClone(fonte.dados.consequencias) } : {}),
       ...(combateSolo.iaDe(fonte.dados) ? { ia: combateSolo.iaDe(fonte.dados) } : {}) };
   }
 
@@ -114,6 +115,7 @@ function criarCombateSolo({ obterEstado, atualizar, obterFonte, obterFontes, obt
       const npcs = (lado) => npcsEscolhidos.filter((n) => n.lado === lado).map((n) => obterFontes().get(n.id)).filter(Boolean).map(combatenteNpc);
       const jogador = { nome: p.nome, nivel: p.nivel, vida: p.vida, vidaMaxima: p.vidaMaxima,
         defesa: equipamentoSolo.armadura(fonte.dados, obterEstado().ativos || []).defesa, iniciativa: rolagemIniciativa(fonte), ...efeitosDeArmadura(fonte),
+        ...(fonte.dados.consequencias ? { consequencias: structuredClone(fonte.dados.consequencias) } : {}),
         determinacao: p.determinacao, determinacaoMaxima: p.determinacaoMaxima };
       if (jogador.vida <= 0) return aviso("O personagem está com 0 PV.");
       let c = combateSolo.iniciar({ jogador, aliados: npcs("aliado"), inimigos: [...npcs("inimigo"), ...bestiario], obstaculos: combateSolo.gerarObstaculos() });
@@ -154,7 +156,7 @@ function criarCombateSolo({ obterEstado, atualizar, obterFonte, obterFontes, obt
     try {
       const destino = pendente;
       pendente = null;
-      gravar(combateSolo.mover(c, destino.x, destino.y));
+      gravar(combateSolo.mover(c, destino.x, destino.y, resistirAlvo, undefined, resolverEfeitosArmadura));
     } catch (erro) { aviso(erro.message); desenhar(); }
   }
 

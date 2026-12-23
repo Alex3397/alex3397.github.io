@@ -19,6 +19,7 @@
   const tipoEfeitoContinuo = document.querySelector("#tipo-efeito-continuo");
   const valorEfeitoContinuo = document.querySelector("#valor-efeito-continuo");
   const statusDanoContinuo = document.querySelector("#status-dano-continuo");
+  const botaoConsequencia = document.querySelector(".rolar-consequencia");
   const chaveAnimacao = "ficha-rpg-animacao-dados";
   const selecionados = new Set();
   const habilidadesSelecionadas = new Set();
@@ -212,6 +213,7 @@
     recursoContinuo = recurso;
     const ehVida = recurso === "vida";
     tituloDanoContinuo.textContent = ehVida ? "Dano ou cura de vida" : "Dano ou cura de sanidade";
+    if (botaoConsequencia) botaoConsequencia.textContent = ehVida ? "Rolar teste de morte" : "Rolar loucura";
     descricaoDanoContinuo.textContent = ehVida
       ? "Informe um valor ou selecione os dados do efeito recebido na vida."
       : "Informe um valor ou selecione os dados do efeito recebido na sanidade.";
@@ -241,6 +243,12 @@
     });
   });
   document.querySelector(".fechar-dano-continuo").addEventListener("click", () => dialogoDanoContinuo.close());
+  botaoConsequencia?.addEventListener("click", () => {
+    try {
+      consequenciasFicha.rolar(recursoContinuo === "vida" ? "vida" : "sanidade");
+      dialogoDanoContinuo.close();
+    } catch (erro) { statusDanoContinuo.textContent = erro.message; }
+  });
   document.querySelector(".cancelar-dano-continuo").addEventListener("click", () => dialogoDanoContinuo.close());
   dialogoDanoContinuo.addEventListener("click", (evento) => {
     if (evento.target === dialogoDanoContinuo) dialogoDanoContinuo.close();
@@ -526,8 +534,12 @@
       const efeitosAssimilacoes = assimilacoesFicha.efeitos(assimilacoes.coletar(), ativas || []);
       dados.forEach((dado) => {
         dado.lados = inventarioFicha.dadoComPenalidade(dado.lados, dado.nome, carga, armaduras);
+        dado.ladosBase = dado.lados;
         dado.bonusArmadura = inventarioFicha.bonusArmadura(dado.nome, armaduras, carga.rig);
         const chave = dado.nome.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+        if (typeof consequenciasFicha !== "undefined") {
+          dado.lados = Math.max(2, dado.lados - 2 * consequenciasRpg.passos(consequenciasFicha.coletar().condicoes, chave));
+        }
         dado.bonusAssimilacao = efeitosAssimilacoes.pericias[chave] || 0;
         dado.dadosAssimilacao = efeitosAssimilacoes.dados[chave] || 0;
       });
@@ -566,8 +578,10 @@
     const cenas = [];
     const nivelRolagem = Number(nivelPersonagem.value);
 
-    const basesDados = dados.map((dado) => Math.max(1, progressaoFicha.quantidadeDados(dado.lados) + dado.dadosAssimilacao));
-    const sorteados = rolagemPura.rolarGrupos(dados.map((dado, grupo) => ({ lados: dado.lados, base: basesDados[grupo] })), window.ajusteDados.valor());
+    const efeitosConsequencias = typeof consequenciasFicha !== "undefined" ? consequenciasRpg.efeitos(consequenciasFicha.coletar().condicoes) : null;
+    const basesDados = dados.map((dado) => Math.max(1, progressaoFicha.quantidadeDados(dado.ladosBase) + dado.dadosAssimilacao));
+    const desvantagem = efeitosConsequencias?.desvantagemPercepcao && botoes.some((botao) => botao.name === "percepcao") ? 1 : 0;
+    const sorteados = rolagemPura.rolarGrupos(dados.map((dado, grupo) => ({ lados: dado.lados, base: basesDados[grupo] })), window.ajusteDados.valor() - desvantagem);
     dados.forEach((dado, grupo) => {
       const quantidadeBase = basesDados[grupo];
       const { quantidade, valores } = sorteados[grupo];
@@ -633,9 +647,10 @@
       const maiorPasso = Math.max(...dados.map((dado) => dado.lados));
       atualizarTeste = (bonusRitual = []) => {
         const todosBonus = [...parcelasBonus, ...bonusRitual];
-        const r = rolagemPura.totalTeste({ calculo, maiorPasso, parcelas: todosBonus, critico, bonusFurtivo, textoFurtivo });
+        const penalidade = efeitosConsequencias?.teste || 0;
+        const r = rolagemPura.totalTeste({ calculo, maiorPasso, parcelas: todosBonus, critico, bonusFurtivo, textoFurtivo, penalidade, minimo: 0 });
         resultadoTeste = r.total;
-        total.operacao.textContent = r.texto;
+        total.operacao.textContent = penalidade ? `${r.texto.replace(/ =$/, "")} − ${penalidade} (condições) =` : r.texto;
         total.valor.textContent = resultadoTeste;
         atualizadoresPoderes.forEach((atualizar) => atualizar());
       };
@@ -648,8 +663,9 @@
     const parcelasDanoHabilidades = [];
     const atualizarTotalHabilidades = () => {
       if (calculoAtaque || !resultadoDano) return;
-      resultadoDano.operacao.textContent = `${parcelasDanoHabilidades.join(" + ")} =`;
-      resultadoDano.valor.textContent = danoHabilidades;
+      const penalidade = efeitosConsequencias?.dano || 0;
+      resultadoDano.operacao.textContent = `${parcelasDanoHabilidades.join(" + ")}${penalidade ? ` − ${penalidade} (condições)` : ""} =`;
+      resultadoDano.valor.textContent = Math.max(0, danoHabilidades - penalidade);
     };
     if (resultadoDano) totais.append(resultadoDano.caixa);
     const resultadoCura = calculoAtaque ? criarTotal("Cura do ritual", "total-cura") : null;
@@ -858,8 +874,9 @@
           + (configuracao.temDano ? descreverDados("Dano do equipamento", rolagens.dano, calculoDados, configuracao.bonusDano) : "")
           + (configuracao.temCura ? descreverDados("Cura do ritual", rolagens.cura, calculoCura, configuracao.bonusCura) : "");
         const ataqueTexto = `${dano.somaDados} (dados) + ${configuracao.bonusAtaque} (ataque) + ${dano.bonusNivel} (nível)`;
-        resultadoDano.operacao.textContent = `${dano.criticos.length ? `(${ataqueTexto}) × 2 (crítico)` : ataqueTexto} + ${calculoDados.total} (dados do equipamento) + ${configuracao.bonusDano} (bônus do equipamento)${textoFurtivo}${parcelasDanoHabilidades.map((parcela) => ` + ${parcela}`).join("")} =`;
-        resultadoDano.valor.textContent = dano.total + calculoDados.total + configuracao.bonusDano + bonusFurtivo + danoHabilidades;
+        const penalidade = efeitosConsequencias?.dano || 0;
+        resultadoDano.operacao.textContent = `${dano.criticos.length ? `(${ataqueTexto}) × 2 (crítico)` : ataqueTexto} + ${calculoDados.total} (dados do equipamento) + ${configuracao.bonusDano} (bônus do equipamento)${textoFurtivo}${parcelasDanoHabilidades.map((parcela) => ` + ${parcela}`).join("")}${penalidade ? ` − ${penalidade} (condições)` : ""} =`;
+        resultadoDano.valor.textContent = Math.max(0, dano.total + calculoDados.total + configuracao.bonusDano + bonusFurtivo + danoHabilidades - penalidade);
         const dadosCuraTexto = rolagens.cura.dados.map((dado) => dado.valor).join(" + ") || "0";
         resultadoCura.operacao.textContent = `${calculoCura.criticos.length ? `(${dadosCuraTexto}) × 2 (crítico)` : `(${dadosCuraTexto})`} + ${configuracao.bonusCura} (bônus fixo) =`;
         resultadoCura.valor.textContent = configuracao.temCura ? calculoCura.total + configuracao.bonusCura : "";

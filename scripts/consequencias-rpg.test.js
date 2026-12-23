@@ -24,3 +24,59 @@ test("controles apresentam tabelas e resultado sem alterar recursos", () => {
   assert.equal(dom.window.document.querySelector("input").value, "12");
   dom.window.close();
 });
+
+test("condições são guardadas, aplicam passos e podem ser removidas ou expirar", () => {
+  const dom = new JSDOM('<details><div id="tabelas"></div></details>');
+  const raiz = dom.window.document.getElementById("tabelas");
+  consequencias.montar(raiz);
+  let alteracoes = 0;
+  const controle = consequencias.criarControle(raiz, { dadosFicha: () => ({}), aoAlterar: () => alteracoes++, aoMudarRecurso: () => {} });
+  raiz.dispatchEvent(new dom.window.CustomEvent("consequencia-sorteada", { detail: { tipo: "vida", valor: 3 } }));
+  raiz.dispatchEvent(new dom.window.CustomEvent("consequencia-sorteada", { detail: { tipo: "sanidade", valor: 8 } }));
+  let salvo = controle.coletar();
+  assert.equal(consequencias.passos(salvo.condicoes, "fisico"), 2);
+  assert.equal(consequencias.efeitos(salvo.condicoes).teste, 2);
+  controle.carregar(JSON.parse(JSON.stringify(salvo)));
+  assert.equal(raiz.querySelectorAll("button").length >= 4, true);
+  [...raiz.querySelectorAll("button")].find((b) => b.textContent === "Avançar turno das condições").click();
+  [...raiz.querySelectorAll("button")].find((b) => b.textContent === "Avançar turno das condições").click();
+  salvo = controle.coletar();
+  assert.equal(salvo.condicoes.length, 1);
+  assert.equal(salvo.condicoes[0].valor, 3);
+  [...raiz.querySelectorAll("button")].find((b) => b.textContent === "Remover condição").click();
+  assert.equal(controle.coletar().condicoes.length, 0);
+  assert.ok(alteracoes >= 5);
+  dom.window.close();
+});
+
+test("avançar turno aplica hemorragia até a condição ser removida", () => {
+  const dom = new JSDOM('<details><div id="tabelas"></div></details>');
+  const raiz = dom.window.document.getElementById("tabelas");
+  consequencias.montar(raiz);
+  const danos = [];
+  consequencias.criarControle(raiz, { dadosFicha: () => ({}), aoAlterar: () => {},
+    aoMudarRecurso: (nome, valor) => danos.push({ nome, valor }) });
+  raiz.dispatchEvent(new dom.window.CustomEvent("consequencia-sorteada", { detail: { tipo: "vida", valor: 8 } }));
+  [...raiz.querySelectorAll("button")].find((b) => b.textContent === "Avançar turno das condições").click();
+  assert.equal(danos.length, 1);
+  assert.equal(danos[0].nome, "vida");
+  assert.ok(danos[0].valor <= -1 && danos[0].valor >= -4);
+  [...raiz.querySelectorAll("button")].find((b) => b.textContent === "Remover condição").click();
+  assert.equal([...raiz.querySelectorAll("button")].some((b) => b.textContent === "Avançar turno das condições"), false);
+  dom.window.close();
+});
+
+test("resultado 20 estabiliza e recuperação limpa o estado de morte", () => {
+  const dom = new JSDOM('<details><div id="tabelas"></div></details>');
+  const raiz = dom.window.document.getElementById("tabelas");
+  consequencias.montar(raiz);
+  const controle = consequencias.criarControle(raiz, { dadosFicha: () => ({ recursos: { "vida-atual": 0 } }),
+    aoAlterar: () => {}, aoMudarRecurso: () => {} });
+  raiz.dispatchEvent(new dom.window.CustomEvent("consequencia-sorteada", { detail: { tipo: "vida", valor: 20 } }));
+  assert.equal(controle.coletar().estabilizado, true);
+  assert.throws(() => controle.rolar("vida"), /estabilizado/);
+  controle.recuperar();
+  assert.equal(controle.coletar().estabilizado, undefined);
+  assert.equal(controle.coletar().dificuldadeMorte, 10);
+  dom.window.close();
+});

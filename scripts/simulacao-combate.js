@@ -117,6 +117,7 @@ const simulacaoCombate = (() => {
         duracao: inteiro(efeito.duracao || detalhes.duracaoRodadas), duracaoTexto: typeof detalhes.duracao === "string" ? detalhes.duracao : "",
         resistencia: resistenciaDe(efeito.resistir) || resistenciaDe(detalhes.resistencia), negacao: resistenciaDe(efeito.negar),
         area: inteiro(efeito.area) || 1, alvosArea: "todos", areaIndiscriminada: inteiro(efeito.area) > 1 || detalhes.aura === true, aura: detalhes.aura === true,
+        persistente: detalhes.persistente === true,
         natureza: efeito.natureza || "", remove: Array.isArray(efeito.remove) ? efeito.remove : [], condicao,
         tempoAtivacao: inteiro(detalhes.tempoAtivacao),
         ...(detalhes.invocacao ? { invocacao: invocacaoPadrao(detalhes.invocacao) } : {}) });
@@ -208,6 +209,7 @@ const simulacaoCombate = (() => {
           duracao: inteiro(efeito.duracao || d.duracaoRodadas), duracaoTexto: typeof d.duracao === "string" ? d.duracao : "",
           resistencia: resistenciaDe(efeito.resistir) || resistenciaDe(d.resistencia), negacao: resistenciaDe(efeito.negar),
           area: inteiro(efeito.area) || 1, alvosArea: "todos", areaIndiscriminada: inteiro(efeito.area) > 1 || d.aura === true, aura: d.aura === true,
+          persistente: d.persistente === true,
           natureza: efeito.natureza || "", remove: Array.isArray(efeito.remove) ? efeito.remove : [], condicao,
           tempoAtivacao: inteiro(d.tempoAtivacao), ...(d.invocacao ? { invocacao: invocacaoPadrao(d.invocacao) } : {}) });
         return;
@@ -278,8 +280,17 @@ const simulacaoCombate = (() => {
     // Cada reação extra no mesmo round rebaixa o dado em um passo (de 2 em 2, até d2), mas a quantidade de dados continua a original.
     const brutos = pools.map((pool) => valorPasso(p, pool.chave));
     const passosPerdidos = Math.max(0, Math.trunc(numero(fonte.penalidades?.passosDado)));
-    const passos = brutos.map((lados) => Math.max(2, lados - 2 * passosPerdidos));
-    const sorteados = dependencias.pura.rolarGrupos(passos.map((lados, i) => ({ lados, base: dependencias.ficha.quantidadeDados(brutos[i]) })), acao.ajusteDados, aleatorio);
+    const consequencias = fonte.dados?.consequencias?.condicoes || [];
+    const regrasConsequencias = typeof module !== "undefined" && module.exports ? require("./consequencias-rpg.js")
+      : typeof consequenciasRpg !== "undefined" ? consequenciasRpg : null;
+    if (consequencias.length && !regrasConsequencias) throw new Error("As regras de consequências não estão disponíveis.");
+    const efeitosConsequencias = regrasConsequencias?.efeitos(consequencias);
+    penalidade.teste += efeitosConsequencias?.teste || 0;
+    penalidade.dano += efeitosConsequencias?.dano || 0;
+    const passos = brutos.map((lados, i) => Math.max(2, lados - 2 * (passosPerdidos
+      + (regrasConsequencias ? regrasConsequencias.passos(consequencias, pools[i].chave) : 0))));
+    const ajuste = (Number(acao.ajusteDados) || 0) - (efeitosConsequencias?.desvantagemPercepcao && pools.some((p) => p.chave === "percepcao") ? 1 : 0);
+    const sorteados = dependencias.pura.rolarGrupos(passos.map((lados, i) => ({ lados, base: dependencias.ficha.quantidadeDados(brutos[i]) })), ajuste, aleatorio);
     const grupos = pools.map((pool, i) => ({ rotulo: pool.rotulo, lados: passos[i], dados: sorteados[i].valores.map((valor) => ({ lados: passos[i], valor })) }));
     grupos.forEach((grupo) => invalidarPeloMedo(grupo.dados, medo));
     const planos = grupos.map((grupo) => grupo.dados);

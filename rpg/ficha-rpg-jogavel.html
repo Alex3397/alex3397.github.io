@@ -144,10 +144,6 @@
           <div class="lista-habilidades"></div>
         </section>
       </form>
-      <details class="tabelas-consequencias">
-        <summary>Tabelas de consequências</summary>
-        <div data-tabelas-consequencias></div>
-      </details>
       <details id="painel-equipamentos" class="painel-equipamentos esconder" inert>
         <summary>Armas, rituais, armaduras, mochila e colete tático</summary>
         <div class="conteudo-equipamentos">
@@ -195,6 +191,10 @@
           </section>
           <p class="status-equipamentos" role="status" aria-live="polite" tabindex="0"></p>
         </div>
+      </details>
+      <details class="tabelas-consequencias">
+        <summary>Consequências e condições</summary>
+        <div data-tabelas-consequencias></div>
       </details>
       <div id="acoes-ficha" class="barra-acoes-ficha esconder" aria-label="Ações da ficha">
         <div class="grupo-acoes-ficha">
@@ -252,6 +252,7 @@
       <div class="seletor-dados-continuo"></div>
       <p id="status-dano-continuo" class="menu-ficha-dialog-status" role="status" aria-live="polite" tabindex="0"></p>
       <div class="menu-ficha-dialog-acoes">
+        <button class="menu-ficha-dialog-confirmar rolar-consequencia" type="button">Rolar teste de morte</button>
         <button class="menu-ficha-dialog-cancelar cancelar-dano-continuo" type="button">Cancelar</button>
         <button class="menu-ficha-dialog-confirmar" type="submit" value="manual">Aplicar valor</button>
         <button class="menu-ficha-dialog-confirmar" type="submit" value="dados">Rolar</button>
@@ -298,9 +299,9 @@
   <script src="../scripts/progressao-ficha.js?v=33"></script>
   <script src="../scripts/progressao-classes.js?v=25"></script>
   <script src="../scripts/rolagem-pura.js?v=2"></script>
-  <script src="../scripts/consequencias-rpg.js?v=1"></script>
+  <script src="../scripts/consequencias-rpg.js?v=2"></script>
   <script src="../scripts/propriedades-equipamento.js?v=5"></script>
-  <script src="../scripts/simulacao-combate.js?v=30"></script>
+  <script src="../scripts/simulacao-combate.js?v=32"></script>
   <script src="../scripts/repositorio-fichas.js?v=12"></script>
   <script src="../scripts/marcador-github.js?v=5"></script>
   <script src="../scripts/sincronizacao-fichas.js?v=33"></script>
@@ -765,8 +766,10 @@
     const campoDefesa = formFicha.querySelector('[name="defesa"]');
     let defesaBase = campoDefesa.value;
     let bonusArmaduraRituais = () => 0;
+    let consequenciasFicha;
     function atualizarBonusDefesaHabilidades() {
-      const total = (Number(defesaBase) || 0) + interfaceHabilidades.bonusArmaduraAtivas() + bonusArmaduraRituais();
+      const penalidade = consequenciasFicha ? consequenciasRpg.efeitos(consequenciasFicha.coletar().condicoes).defesa : 0;
+      const total = Math.max(0, (Number(defesaBase) || 0) + interfaceHabilidades.bonusArmaduraAtivas() + bonusArmaduraRituais() + penalidade);
       campoDefesa.textContent = defesaBase === "" ? "" : String(total);
     }
     Object.defineProperty(campoDefesa, "value", {
@@ -806,6 +809,20 @@
       }, {});
     }
 
+    consequenciasFicha = consequenciasRpg.criarControle(document.querySelector("[data-tabelas-consequencias]"), {
+      dadosFicha: () => coletarDadosFicha(),
+      aoAlterar: () => { atualizarBonusDefesaHabilidades(); agendarSalvamentoFicha(); },
+      aoMudarRecurso: (nome, valor) => {
+        const campo = formFicha.elements[`${nome}-atual`];
+        const maximo = Number(formFicha.elements[`${nome}-maxima`].value);
+        campo.value = String(Math.max(0, Math.min(maximo, Number(campo.value) + valor)));
+        campo.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+    });
+    formFicha.elements["vida-atual"].addEventListener("input", () => {
+      if (Number(formFicha.elements["vida-atual"].value) > 0) consequenciasFicha.recuperar();
+    });
+
     const catalogoAssimilacoesPronto = Promise.all([assimilacoesCatalogo.carregar(), progressaoClasses.carregar()]);
     catalogoAssimilacoesPronto.catch(() => {});
 
@@ -830,6 +847,7 @@
         atributos: coletarCampos(".grade-atributos"),
         pericias: coletarCampos(".grade-pericias"),
         recursos: coletarCampos(".grade-recursos"),
+        consequencias: consequenciasFicha.coletar(),
         dataLados,
         habilidades: [...listaHabilidades.querySelectorAll(".poder")].map((habilidade) => ({
           ...interfaceHabilidades.coletar(habilidade),
@@ -872,6 +890,7 @@
     function validarDadosFicha(dados) {
       if (!ehObjeto(dados) || dados.schemaVersion !== 1 || !ehObjeto(dados.identificacao)) return false;
       if (!equipamentosFicha.valido(dados.equipamentos)) return false;
+      if (!consequenciasRpg.valido(dados.consequencias)) return false;
       if (!inventarioFicha.valido(dados.inventario)) return false;
       if (dados.inventario?.rig?.equipado && dados.inventario.rig.armaduraEmbutida && !dados.equipamentos) return false;
       if (!equipamentosFicha.compativeisColete(dados.inventario?.rig, dados.equipamentos?.armaduraEquipada)) return false;
@@ -964,6 +983,8 @@
       });
 
       recriarHabilidades(dados.habilidades);
+      consequenciasFicha.carregar(dados.consequencias);
+      atualizarBonusDefesaHabilidades();
       equipamentos.carregar(dados.equipamentos, dados.inventario?.rig);
       inventario.carregar(dados.inventario);
       furtividade.carregar(dados.furtividadeGuardados);
@@ -1459,7 +1480,7 @@
   <script src="../scripts/descricoes-caracteristicas.js?v=1"></script>
   <script src="../scripts/ajuda-caracteristicas.js?v=7"></script>
   <script src="../scripts/ajuste-dados.js?v=6"></script>
-  <script src="../scripts/rolagem-dados.js?v=48"></script>
+  <script src="../scripts/rolagem-dados.js?v=49"></script>
   <script src="../scripts/voltar.js?v=7"></script>
   <script src="../scripts/offline.js?v=10"></script>
 </body>

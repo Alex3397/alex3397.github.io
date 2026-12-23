@@ -3,23 +3,23 @@
 ## Fichas e combate
 
 - Implementar componentes ritualísticos das invocações, seu consumo persistente e os descontos de custo conforme a disponibilidade.
-- Integrar auras a habilidades persistentes de personagens e criaturas: a aura deve permanecer enquanto a habilidade estiver ativa e sua manutenção for paga. Exibir as persistentes das criaturas e integrar reações e gatilhos. A invocação com aura já aplica seus efeitos ao concluir a concentração, em teste sintético; falta testar a Consagração sepulcral com os valores efetivamente configurados, sem inventar danos.
+- Validar a Consagração sepulcral com os valores efetivamente configurados, sem inventar danos, incluindo invocação, concentração, reações e manutenção. Auras persistentes são exibidas no mapa e atingem inimigos que entram no raio; a ativação e desativação de aura de criatura foram verificadas com dados sintéticos.
 - Substituir o campo livre de efeito das habilidades por opções predefinidas e migrar os textos existentes sem perder informações.
 - Migrar as resistências legadas das fichas e do catálogo para atributo + perícia. Os seletores de habilidade já oferecem combinações predefinidas e preservam valores anteriores para revisão; valores ambíguos ainda precisam ser resolvidos. Revisar também campos equivalentes em outros editores.
 - Verificar em celular e tablet a renderização e a fluidez do mapa e dos dados. O mapa reaproveita hexágonos inalterados e não usa mais as imagens de ritual no fundo, mas a causa das faixas ausentes e o desempenho nos aparelhos ainda não foram confirmados.
 
 ## Tamanho, engajamento e consequências
 
-As tabelas de vida e sanidade estão disponíveis para consulta e rolagem manual nas fichas e no modo solo. A aplicação e o registro ainda são manuais; as regras automáticas abaixo não estão implementadas.
+As fichas guardam condições removíveis, aplicam parte das penalidades e permitem rolar testes de morte e loucura. O avanço de duração e a hemorragia na ficha são manuais. O modo solo ainda apresenta as tabelas para consulta; as regras abaixo continuam parcialmente pendentes.
 
 - Aplicar as regras de tamanho do livro básico de Lancer a personagens, NPCs e criaturas: ocupação, alcance, passagem, posicionamento e engajamento, preservando batalhas e fichas já salvas.
 - Personagens e NPCs, aliados ou inimigos, ficam inativos e morrendo ao chegar a 0 PV; criaturas não usam esta regra.
 - No início de cada turno enquanto estiver morrendo e sempre que for atacado e continuar morrendo, rolar Físico + Vigor. A dificuldade começa em 10 e aumenta em 2 a cada novo teste.
 - Falha crítica: o teste falha e pelo menos dois dados mostram 1; causa morte imediata. Acerto crítico: segue a regra de críticos de dano e levanta o personagem com 10% dos PV máximos.
 - Após falha normal, rolar 1d20 na tabela de vida abaixo. A cura usa seu alcance normal; estabilizar exige um aliado adjacente, teste de Mente + Medicina contra dificuldade 18 e, em caso de sucesso, recupera 1 PV.
-- Aplicar as regras tanto à cena quanto à ficha e registrar as consequências permanentes na ficha original.
+- Completar os efeitos das consequências na ficha e no combate, incluindo restrições por perda de membros, paralisia, tratamento e efeitos temporários. Automatizar sua duração e hemorragia nos turnos e registrar na ficha original as consequências adquiridas durante a batalha.
 - Rolar a tabela de sanidade sempre que PD/sanidade chegar a zero, inclusive por gasto de habilidades. A tabela não causa morte.
-- Implementar controles manuais na ficha e na cena para aplicar as penalidades condicionais de escuridão e ameaças semelhantes ao trauma dos resultados 2 e 3 da tabela de sanidade.
+- Implementar na cena os controles de escuridão e ameaças semelhantes ao trauma dos resultados 2 e 3 da tabela de sanidade. As fichas já oferecem controles manuais para essas penalidades.
 
 ### Consequências de vida: 1d20
 

@@ -186,7 +186,7 @@ test("reutiliza hexágonos inalterados e atualiza os selecionados", async () => 
     jogador: { nome: "Luna", tipo: "npc", fonteId: "local:luna", vida: 30, vidaMaxima: 30, defesa: 0, nivel: 1, iniciativa: 10 },
     inimigos: [{ nome: "Vigia", tipo: "criatura", vida: 8, vidaMaxima: 8, defesa: 0, nivel: 1, iniciativa: 5 }]
   });
-  const aberta = await abrir(undefined, { versao: 3, cenario: "", ia: false, combate });
+  const aberta = await abrir(undefined, { versao: 3, cenario: "", ia: false, grade: { largura: 36, altura: 18 }, combate });
   try {
     const hex = (x, y) => aberta.document.querySelector(`#combate-grade [data-x="${x}"][data-y="${y}"]`);
     const destino = hex(5, 4);
@@ -212,7 +212,7 @@ test("mostra a área de uma aura ativa usando o centro e o raio do combate", asy
   combate.combatentes[0].y = 4;
   combate.auras = [{ origemId: combate.combatentes[0].id, rodadas: 2, recemCriada: true,
     acao: { nome: "Aura de teste", area: 2 }, resolucao: { efeitos: [] } }];
-  const aberta = await abrir(undefined, { versao: 3, cenario: "", ia: false, combate });
+  const aberta = await abrir(undefined, { versao: 3, cenario: "", ia: false, grade: { largura: 36, altura: 18 }, combate });
   try {
     const hex = (x, y) => aberta.document.querySelector(`#combate-grade [data-x="${x}"][data-y="${y}"]`);
     assert.ok(hex(4, 4).classList.contains("combate-aura"));
@@ -229,7 +229,7 @@ test("posiciona o balão acima do hexágono quando falta espaço abaixo", async 
     jogador: { nome: "Luna", tipo: "npc", fonteId: "local:luna", vida: 30, vidaMaxima: 30, defesa: 0, nivel: 1, iniciativa: 10 },
     inimigos: [{ nome: "Vigia", tipo: "criatura", vida: 8, vidaMaxima: 8, defesa: 0, nivel: 1, iniciativa: 5 }]
   });
-  const aberta = await abrir(undefined, { versao: 3, cenario: "", ia: false, combate });
+  const aberta = await abrir(undefined, { versao: 3, cenario: "", ia: false, grade: { largura: 36, altura: 18 }, combate });
   try {
     const { window, document } = aberta;
     window.Element.prototype.getBoundingClientRect = function () {
@@ -1447,6 +1447,39 @@ test("persistentes: ativar cobra PD na hora sem gastar a ação e cada turno ped
   assert.equal(salva().combate.manutencao, undefined);
   assert.equal(ficha.recursos["determinacao-atual"], "4");
   window.close();
+});
+
+test("criatura ativa e desativa aura persistente pela gaveta", async () => {
+  const criaturas = [{ id: "arauto", nome: "Arauto", vida: 30, nivel: 1, armadura: 0,
+    atributos: { fisico: 4 }, pericias: { bruxaria: 4 },
+    habilidades: [{ nome: "Aura", detalhes: { isDano: true, aura: true, persistente: true,
+      efeitos: { danoVida: "1d4", area: 2 } } }] }];
+  const motor = require("./combate-solo.js");
+  motor.definirGrade(36, 18);
+  const combate = motor.iniciar({ jogador: { nome: "Arauto", tipo: "criatura", dados: criaturas[0],
+    vida: 30, vidaMaxima: 30, defesa: 0, nivel: 1, iniciativa: 20 },
+  inimigos: [{ nome: "Alvo", tipo: "npc", fonteId: "local:luna", vida: 30, vidaMaxima: 30, defesa: 0, nivel: 1, iniciativa: 5 }] });
+  Object.assign(combate.combatentes[0], { x: 4, y: 4 });
+  Object.assign(combate.combatentes[1], { x: 5, y: 4 });
+  const aberta = await abrir(criaturas, { versao: 3, cenario: "", ia: false, combate });
+  try {
+    const alterar = async (marcar) => {
+      aberta.document.querySelector(".combate-jogador").click();
+      aberta.document.querySelector('#combate-menu-eu [data-aba="persistentes"]').click();
+      const caixa = aberta.document.querySelector("#combate-menu-eu input");
+      assert.ok(caixa);
+      caixa.checked = marcar;
+      caixa.dispatchEvent(new aberta.window.Event("change"));
+      [...aberta.document.querySelectorAll("#combate-menu-eu button")].find((b) => b.textContent === "Revisar ativação").click();
+      [...aberta.document.querySelectorAll("#combate-confirmar-ativacao button")].find((b) => b.textContent === "Confirmar").click();
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    };
+    await alterar(true);
+    assert.equal(aberta.salva().combate.auras.length, 1);
+    assert.ok(aberta.salva().combate.combatentes.find((x) => x.nome === "Alvo").vida < 30);
+    await alterar(false);
+    assert.equal(aberta.salva().combate.auras.length, 0);
+  } finally { aberta.window.close(); }
 });
 
 test("o seletor não repete fichas, filtra por tipo e busca pelo nome", async () => {

@@ -79,6 +79,19 @@ test("mover respeita limite de movimento, grade e ocupação", () => {
   assert.throws(() => combate.mover(c, alvo.x, alvo.y), /ocupada/);
 });
 
+test("consequências da ficha modificam movimento e defesa sem alterar valores base", () => {
+  const c = combate.iniciar({ jogador: { ...jogador, movimento: 6, defesa: 5,
+    consequencias: { condicoes: [{ tipo: "vida", valor: 5 }, { tipo: "vida", valor: 11 },
+      { tipo: "vida", valor: 14, turnos: 1 }], dificuldadeMorte: 10 } }, inimigos: [goblin] });
+  const eu = combate.atual(c);
+  assert.equal(combate.movimentoDe(eu), 1);
+  assert.equal(combate.defesaDe(eu), 3);
+  assert.equal(eu.movimento, 6);
+  assert.equal(eu.defesa, 5);
+  assert.equal(combate.movimentoDe({ ...eu, consequencias: { ...eu.consequencias, condicoes: [] } }), 6);
+  assert.equal(combate.defesaDe({ ...eu, consequencias: { ...eu.consequencias, condicoes: [] } }), 5);
+});
+
 test("ação corpo a corpo exige alcance 1 e aplica armadura", () => {
   let c = combate.iniciar({ jogador, inimigos: [{ ...goblin, defesa: 2 }] });
   assert.throws(() => combate.usarAcao(c, "inimigo-1", golpe, dano(5)), /fora de alcance/);
@@ -140,11 +153,46 @@ test("aura acompanha conjurador, afeta todos no raio por turno e expira após sa
   estado = combate.finalizarTurno(estado);
   assert.equal(estado.combatentes.find((x) => x.id === "aliado-1").vida, 4);
   estado = combate.finalizarTurno(estado);
-  assert.equal(estado.combatentes.find((x) => x.id === "inimigo-1").vida, 19);
+  assert.equal(estado.combatentes.find((x) => x.id === "inimigo-1").vida, 18);
   estado = combate.finalizarTurno(estado);
   assert.equal(estado.combatentes.find((x) => x.id === "jogador").vida, 18);
   estado = combate.finalizarTurno(estado);
   assert.equal(estado.auras.length, 0);
+});
+
+test("entrar e atravessar aura hostil causa dano por entrada e respeita resistência", () => {
+  const c = combate.iniciar({ jogador: { ...jogador, defesa: 0, iniciativa: 5 },
+    inimigos: [{ ...goblin, iniciativa: 20, vida: 20, vidaMaxima: 20 }] });
+  let estado = { ...c, combatentes: c.combatentes.map((x) => ({ ...x, x: x.id === "jogador" ? 1 : 4, y: 4 })) };
+  const acao = { nome: "Aura", tipo: "Habilidade", alcanceTexto: "0", area: 2, aura: true,
+    alvosArea: "inimigos", areaIndiscriminada: true, duracao: 2, resistencia: {} };
+  const resistir = () => ({ total: 15, dificuldade: 10, sucesso: true });
+  estado = combate.usarAcao(estado, "inimigo-1", acao, dano(4), resistir);
+  estado = combate.finalizarTurno(estado, resistir);
+  estado = combate.mover(estado, 6, 4, resistir);
+  assert.equal(estado.combatentes.find((x) => x.id === "jogador").vida, 18);
+  assert.equal(estado.combatentes.find((x) => x.id === "jogador").x, 6);
+});
+
+test("mover a origem faz inimigo entrar na aura; uma entrada fatal interrompe o deslocamento", () => {
+  const c = combate.iniciar({ jogador: { ...jogador, defesa: 0, iniciativa: 5, vida: 2 },
+    inimigos: [{ ...goblin, iniciativa: 20, vida: 20, vidaMaxima: 20 }] });
+  let estado = { ...c, combatentes: c.combatentes.map((x) => ({ ...x, x: x.id === "jogador" ? 1 : 4, y: 4 })) };
+  const acao = { nome: "Aura", tipo: "Habilidade", alcanceTexto: "0", area: 2, aura: true,
+    alvosArea: "inimigos", areaIndiscriminada: true, duracao: 2 };
+  estado = combate.usarAcao(estado, "inimigo-1", acao, dano(3));
+  estado = combate.mover(estado, 2, 4);
+  assert.equal(estado.combatentes.find((x) => x.id === "jogador").vida, 0);
+
+  estado = combate.iniciar({ jogador: { ...jogador, defesa: 0, iniciativa: 5, vida: 2 },
+    inimigos: [{ ...goblin, iniciativa: 20, vida: 20, vidaMaxima: 20 }] });
+  estado = { ...estado, combatentes: estado.combatentes.map((x) => ({ ...x, x: x.id === "jogador" ? 1 : 4, y: 4 })) };
+  estado = combate.usarAcao(estado, "inimigo-1", acao, dano(3));
+  estado = combate.finalizarTurno(estado);
+  estado = combate.mover(estado, 6, 4);
+  const alvo = estado.combatentes.find((x) => x.id === "jogador");
+  assert.equal(alvo.vida, 0);
+  assert.notEqual(alvo.x, 6);
 });
 
 test("aura restrita a inimigos mantém o filtro nos turnos seguintes e permite resistência", () => {
@@ -163,6 +211,35 @@ test("aura restrita a inimigos mantém o filtro nos turnos seguintes e permite r
   assert.equal(estado.combatentes.find((x) => x.id === "aliado-1").vida, 6);
   estado = combate.finalizarTurno(estado, resistir);
   assert.equal(estado.combatentes.find((x) => x.id === "inimigo-1").vida, 16);
+});
+
+test("aura persistente sem duração permanece ativa e termina quando desativada", () => {
+  const c = combate.iniciar({ jogador: { ...jogador, defesa: 0 }, inimigos: [{ ...goblin, vida: 30, vidaMaxima: 30 }] });
+  let estado = { ...c, combatentes: c.combatentes.map((x) => ({ ...x, x: x.id === "jogador" ? 4 : 5, y: 4 })) };
+  const acao = { nome: "Aura persistente", tipo: "Habilidade", alcanceTexto: "0", area: 2, aura: true,
+    persistente: true, areaIndiscriminada: true, alvosArea: "inimigos", duracao: 0 };
+  estado = combate.usarAcao(estado, "jogador", acao, dano(1));
+  assert.equal(estado.auras.length, 1);
+  assert.deepEqual(estado.combatentes.find((x) => x.id === "jogador").ativos, ["Aura persistente"]);
+  for (let i = 0; i < 6; i++) estado = combate.finalizarTurno(estado);
+  assert.equal(estado.auras.length, 1);
+  estado = { ...estado, combatentes: estado.combatentes.map((x) => x.id === "jogador" ? { ...x, ativos: [] } : x) };
+  estado = combate.limparAurasPersistentes(estado);
+  assert.equal(estado.auras.length, 0);
+});
+
+test("interromper concentração remove ativação pendente da aura persistente", () => {
+  const c = combate.iniciar({ jogador: { ...jogador, defesa: 0, ativos: ["Aura"] }, inimigos: [goblin] });
+  let estado = { ...c, combatentes: c.combatentes.map((x) => ({ ...x, x: x.id === "jogador" ? 4 : 5, y: 4 })) };
+  const acao = { nome: "Aura", tipo: "Habilidade", alcanceTexto: "0", area: 2, aura: true,
+    persistente: true, tempoAtivacao: 2, alvosArea: "inimigos" };
+  estado = combate.usarAcao(estado, "jogador", acao, dano(1));
+  estado = combate.finalizarTurno(estado);
+  estado = combate.usarAcao(estado, "jogador", golpe, dano(1), undefined, () => ({ sucesso: false, total: 0 }));
+  const conjurador = estado.combatentes.find((x) => x.id === "jogador");
+  assert.equal(conjurador.concentracao, undefined);
+  assert.deepEqual(conjurador.ativos, []);
+  assert.equal(estado.auras?.length || 0, 0);
 });
 
 test("IA aproxima-se para usar aura pessoal, que não é conjurada de novo enquanto ativa", () => {

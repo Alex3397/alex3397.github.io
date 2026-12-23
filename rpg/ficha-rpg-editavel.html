@@ -138,10 +138,6 @@
           <div class="lista-habilidades"></div>
         </section>
       </form>
-      <details class="tabelas-consequencias">
-        <summary>Tabelas de consequências</summary>
-        <div data-tabelas-consequencias></div>
-      </details>
       <details class="painel-equipamentos" inert>
         <summary>Armas, rituais, armaduras, mochila e colete tático</summary>
         <div class="conteudo-equipamentos">
@@ -189,6 +185,10 @@
           </section>
           <p class="status-equipamentos" role="status" aria-live="polite" tabindex="0"></p>
         </div>
+      </details>
+      <details class="tabelas-consequencias">
+        <summary>Consequências e condições</summary>
+        <div data-tabelas-consequencias></div>
       </details>
       <div class="barra-acoes-ficha" aria-label="Ações da ficha">
         <div class="grupo-acoes-ficha">
@@ -257,10 +257,10 @@
   <script src="../scripts/chao-ficha.js?v=12"></script>
   <script src="../scripts/interface-sincronizacao.js?v=11"></script>
   <script src="../scripts/rolagem-pura.js?v=2"></script>
-  <script src="../scripts/consequencias-rpg.js?v=1"></script>
-  <script src="../scripts/simulacao-combate.js?v=30"></script>
+  <script src="../scripts/consequencias-rpg.js?v=2"></script>
+  <script src="../scripts/simulacao-combate.js?v=32"></script>
   <script src="../scripts/equipamento-solo.js?v=11"></script>
-  <script src="../scripts/combate-solo.js?v=40"></script>
+  <script src="../scripts/combate-solo.js?v=42"></script>
   <script src="../scripts/gaveta-ia.js?v=4"></script>
   <script>
     window.addEventListener("pageshow", () => simbolosPopups.sortearFundo(document.querySelector(".ficha-cv")));
@@ -542,6 +542,19 @@
     catalogoAssimilacoesPronto.catch(() => {});
     // Dados exclusivos da ficha jogável preservados para que a edição não os apague.
     let dadosJogaveis = {};
+    const consequenciasFicha = consequenciasRpg.criarControle(document.querySelector("[data-tabelas-consequencias]"), {
+      dadosFicha: () => coletarDadosFicha(),
+      aoAlterar: () => agendarSalvamentoFicha(),
+      aoMudarRecurso: (nome, valor) => {
+        const campo = formFicha.elements[`${nome}-atual`];
+        const maximo = Number(formFicha.elements[`${nome}-maxima`].value);
+        campo.value = String(Math.max(0, Math.min(maximo, Number(campo.value) + valor)));
+        campo.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+    });
+    formFicha.elements["vida-atual"].addEventListener("input", () => {
+      if (Number(formFicha.elements["vida-atual"].value) > 0) consequenciasFicha.recuperar();
+    });
     let origemRepositorio = null;
     let origemSolo = null;
     let temporizadorSalvamento;
@@ -596,6 +609,7 @@
         equipamentos: equipamentos.coletar(),
         inventario: inventario.coletar(),
         ...dadosJogaveis,
+        consequencias: consequenciasFicha.coletar(),
         retrato: retratoBase64,
         retratoEspelhado: formFicha.dataset.retratoEspelhado === "true",
         fundo: fundo.obter(),
@@ -626,6 +640,7 @@
     function validarDadosFicha(dados) {
       if (!ehObjeto(dados) || dados.schemaVersion !== 1 || !ehObjeto(dados.identificacao)) return false;
       if (!equipamentosFicha.valido(dados.equipamentos)) return false;
+      if (!consequenciasRpg.valido(dados.consequencias)) return false;
       if (!inventarioFicha.valido(dados.inventario)) return false;
       if (dados.inventario?.rig?.equipado && dados.inventario.rig.armaduraEmbutida && !dados.equipamentos) return false;
       if (!equipamentosFicha.compativeisColete(dados.inventario?.rig, dados.equipamentos?.armaduraEquipada)) return false;
@@ -715,6 +730,7 @@
       });
 
       recriarHabilidades(dados.habilidades);
+      consequenciasFicha.carregar(dados.consequencias);
       equipamentos.carregar(dados.equipamentos, dados.inventario?.rig);
       inventario.carregar(dados.inventario);
       dadosJogaveis = {
@@ -853,6 +869,7 @@
       equipamentos.carregar(undefined);
       inventario.carregar(undefined);
       dadosJogaveis = {};
+      consequenciasFicha.carregar(undefined);
       gavetaDeIa.carregar(undefined);
       atualizarPreviewRetrato(null);
       fundo.atualizar(null);

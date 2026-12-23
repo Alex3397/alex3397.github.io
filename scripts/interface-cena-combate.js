@@ -286,6 +286,7 @@
     const { passivas, imunidades, efeitos } = equipamentoSolo.efeitosArmadura(fonte.dados);
     return { tipo: "npc", fonteId: fonte.id, nome: fonte.nome, nivel: Math.max(1, inteiroSeguro(fonte.dados.identificacao?.nivel)), vida: vida || vidaMaxima, vidaMaxima,
       defesa: equipamentoSolo.armadura(fonte.dados, []).defesa, imagem: imagemLocal(fonte.dados.retrato),
+      ...(fonte.dados.consequencias ? { consequencias: structuredClone(fonte.dados.consequencias) } : {}),
       determinacaoMaxima: inteiroSeguro(recursos?.["determinacao-maxima"]),
       determinacao: Math.min(inteiroSeguro(recursos?.["determinacao-maxima"]), inteiroSeguro(recursos?.["determinacao-atual"])),
       ...(efeitos.length ? { efeitosArmadura: efeitos } : {}),
@@ -480,7 +481,24 @@
   const turnoAutomatico = (c, observar, extrasVisuais) => {
     const etapas = [];
     const gatilhos = [];
-    const proximo = resolverGatilhos(combateSolo.turnoAutomatico(c, {
+    let inicio = c;
+    const eu = combateSolo.atual(c);
+    if (eu.manutencaoPersistentesRodada !== c.rodada) {
+      const poderes = poderesDe(eu);
+      let disponivel = eu.determinacao || 0;
+      const manter = persistentesCombate.pendentes(eu.ativos, poderes).filter((p) => {
+        if (p.custo > disponivel) return false;
+        disponivel -= p.custo;
+        return true;
+      }).map((p) => p.nome);
+      const resultado = persistentesCombate.manter({ ativos: eu.ativos || [], determinacao: eu.determinacao || 0 }, poderes, manter);
+      inicio = combateSolo.limparAurasPersistentes(mudar(c, eu.id, (x) => ({ ativos: resultado.ativos, determinacao: resultado.determinacao,
+        manutencaoPersistentesRodada: c.rodada, ...defesaCom(x, resultado.ativos) })));
+      if (resultado.mantidas.length || resultado.encerradas.length) {
+        inicio = registrarHistorico(inicio, `${eu.nome} mantém ${resultado.mantidas.join(", ") || "nenhuma"}${resultado.encerradas.length ? `; encerra ${resultado.encerradas.join(", ")}` : ""}.`);
+      }
+    }
+    const proximo = resolverGatilhos(combateSolo.turnoAutomatico(inicio, {
       acoesDe, itensDe, resistir: resistirAlvo, testarConcentracao, resolverEfeitosArmadura, reagir: !atual?.observador, zonaAmeaca: alcanceAmeaca,
       executarInvocacao, podeInvocar, observar: (etapa) => etapas.push(etapa),
       centroInvocacao: (eu, acao, estado) => acao.invocacao.materialInvocacao === "restos"
@@ -541,8 +559,12 @@
 
   // Roda os turnos automáticos até voltar ao personagem controlado, uma reação pendente ou o fim da batalha.
   const poderesDe = (x) => {
-    const dados = x.tipo === "npc" ? fonteDe(x)?.dados : null;
-    return dados ? equipamentoSolo.persistentes(dados) : [];
+    if (x.tipo === "npc") {
+      const dados = fonteDe(x)?.dados;
+      return dados ? equipamentoSolo.persistentes(dados) : [];
+    }
+    return (x.dados?.habilidades || []).filter((h) => h.detalhes?.persistente === true)
+      .map((h) => ({ nome: h.nome, custo: 0, bonusArmadura: 0 }));
   };
   // A defesa inclui o bônus de armadura das persistentes ativas; recalcula sempre que a lista de ativas muda.
   const defesaCom = (x, ativos) => {
@@ -555,7 +577,8 @@
     if (combateSolo.resultado(livre) || livre.reacaoPendente || livre.avisoAtaquePendente || livre.reacaoMovimentoPendente) return livre;
     const eu = ator(livre);
     const vez = !atual?.observador && (!iaLigada() || eu.lado === "jogador");
-    return vez && persistentesCombate.pendentes(eu.ativos, poderesDe(eu)).length ? { ...livre, manutencao: eu.id } : livre;
+    return vez && eu.manutencaoPersistentesRodada !== livre.rodada
+      && persistentesCombate.pendentes(eu.ativos, poderesDe(eu)).length ? { ...livre, manutencao: eu.id } : livre;
   }
   function ate(c) {
     return marcarManutencao(rodarIa(c));
@@ -597,7 +620,21 @@
       let estado = { ativos: eu.ativos || [], determinacao: eu.determinacao || 0 };
       for (const nome of desativar) estado = persistentesCombate.desativar(estado, nome);
       for (const poder of ativar) estado = persistentesCombate.ativar(estado, poder);
-      let proximo = mudar(c, eu.id, (x) => ({ ...estado, ...defesaCom(x, estado.ativos) }));
+      let proximo = combateSolo.limparAurasPersistentes(mudar(c, eu.id, (x) => ({ ...estado,
+        manutencaoPersistentesRodada: c.rodada, ...defesaCom(x, estado.ativos) })));
+      for (const poder of ativar) {
+        const acao = todasAcoesDe(eu).find((a) => a.nome === poder.nome && a.aura);
+        if (!acao) continue;
+        if (proximo.agiu && (acao.tempoAtivacao || acao.invocacao)) throw new Error("A ação deste turno já foi usada.");
+        const resolucao = resolverDe(eu, acao);
+        const agiu = proximo.agiu;
+        proximo = acao.invocacao
+          ? combateSolo.usarInvocacao({ ...proximo, agiu: false }, acao, resolucao, executarInvocacao, { x: eu.x, y: eu.y },
+            resistirAlvo, testarConcentracao, resolverEfeitosArmadura)
+          : combateSolo.usarAcao({ ...proximo, agiu: false }, eu.id, acao, resolucao, resistirAlvo, testarConcentracao, resolverEfeitosArmadura);
+        if (!acao.tempoAtivacao && !acao.invocacao) proximo = { ...proximo, agiu };
+        mostrarRolagem(resolucao, eu.nome, linhasRolagem(c, proximo));
+      }
       for (const nome of desativar) proximo = registrarHistorico(proximo, `${eu.nome} encerrou ${nome}.`);
       for (const poder of ativar) proximo = registrarHistorico(proximo, `${eu.nome} ativou ${poder.nome}${poder.custo ? ` (−${poder.custo} PD)` : ""}.`);
       eventosVisuais.push({ tipo: "acao", estado: c, acao: { tipo: "Habilidade" }, alvoId: eu.id });
@@ -612,9 +649,10 @@
     try {
       const eu = ator(c);
       const r = persistentesCombate.manter({ ativos: eu.ativos || [], determinacao: eu.determinacao || 0 }, poderesDe(eu), mantidos);
-      const { manutencao: _, ...resto } = mudar(c, eu.id, (x) => ({ ativos: r.ativos, determinacao: r.determinacao, ...defesaCom(x, r.ativos) }));
+      const { manutencao: _, ...resto } = mudar(c, eu.id, (x) => ({ ativos: r.ativos, determinacao: r.determinacao,
+        manutencaoPersistentesRodada: c.rodada, ...defesaCom(x, r.ativos) }));
       const partes = [r.mantidas.length && `mantidas: ${r.mantidas.join(", ")}`, r.encerradas.length && `encerradas: ${r.encerradas.join(", ")}`].filter(Boolean);
-      gravar(registrarHistorico(resto, `${eu.nome} — habilidades persistentes (${partes.join("; ")}).`));
+      gravar(registrarHistorico(combateSolo.limparAurasPersistentes(resto), `${eu.nome} — habilidades persistentes (${partes.join("; ")}).`));
     } catch (erro) { eventosVisuais.length = 0; aviso(erro.message); desenhar(); }
   }
 
@@ -1221,8 +1259,9 @@
       const destino = pendente;
       pendente = null;
       escolhaManual = null;
-      const proximo = combateSolo.mover(c, destino.x, destino.y);
-      eventosVisuais.push({ tipo: "movimento", estado: c, destino });
+      const proximo = resolverGatilhos(combateSolo.mover(c, destino.x, destino.y, resistirAlvo, testarConcentracao, resolverEfeitosArmadura));
+      const posicao = proximo.combatentes.find((x) => x.id === ator(c).id);
+      eventosVisuais.push({ tipo: "movimento", estado: c, destino: { x: posicao.x, y: posicao.y } });
       gravar(proximo);
     } catch (erro) { eventosVisuais.length = 0; aviso(erro.message); desenhar(); }
   }
@@ -2064,26 +2103,7 @@
   }
 
   function caminhoVisual(c, eu, destino) {
-    const custos = combateSolo.custosDe(c, eu);
-    const caminho = [destino];
-    let casa = destino;
-    while (casa.x !== eu.x || casa.y !== eu.y) {
-      const custo = custos.get(`${casa.x},${casa.y}`);
-      const anterior = custo - (combateSolo.obstaculoEm(c, casa.x, casa.y) === "dificil" ? 2 : 1);
-      let encontrada;
-      for (let y = Math.max(0, casa.y - 1); y <= Math.min(combateSolo.altura - 1, casa.y + 1) && !encontrada; y++) {
-        for (let x = Math.max(0, casa.x - 1); x <= Math.min(combateSolo.largura - 1, casa.x + 1); x++) {
-          if (combateSolo.distancia(casa, { x, y }) === 1 && custos.get(`${x},${y}`) === anterior) {
-            encontrada = { x, y };
-            break;
-          }
-        }
-      }
-      if (!encontrada) throw new Error("Não foi possível visualizar o caminho de movimento.");
-      caminho.unshift(encontrada);
-      casa = encontrada;
-    }
-    return caminho;
+    return combateSolo.caminhoDe(c, eu, destino);
   }
 
   function retanguloVisual(posicao) {
