@@ -131,6 +131,65 @@ test("aura acompanha conjurador, afeta todos no raio por turno e expira após sa
   assert.equal(estado.auras.length, 0);
 });
 
+test("aura restrita a inimigos mantém o filtro nos turnos seguintes e permite resistência", () => {
+  const c = combate.iniciar({ jogador: { ...jogador, defesa: 0 }, aliados: [{ ...goblin, nome: "Aliado" }],
+    inimigos: [{ ...goblin, vida: 20, vidaMaxima: 20 }] });
+  const posicoes = { jogador: [4, 4], "aliado-1": [5, 4], "inimigo-1": [4, 5] };
+  let estado = { ...c, combatentes: c.combatentes.map((x) => ({ ...x, x: posicoes[x.id][0], y: posicoes[x.id][1] })) };
+  const acao = { nome: "Aura", tipo: "Habilidade", alcanceTexto: "0", area: 2, aura: true,
+    areaIndiscriminada: true, alvosArea: "inimigos", duracao: 2, resistencia: {} };
+  const resistir = () => ({ total: 15, dificuldade: 10, sucesso: true });
+  estado = combate.usarAcao(estado, "jogador", acao, dano(4), resistir);
+  assert.equal(estado.combatentes.find((x) => x.id === "jogador").vida, 20);
+  assert.equal(estado.combatentes.find((x) => x.id === "aliado-1").vida, 6);
+  assert.equal(estado.combatentes.find((x) => x.id === "inimigo-1").vida, 18);
+  estado = combate.finalizarTurno(estado, resistir);
+  assert.equal(estado.combatentes.find((x) => x.id === "aliado-1").vida, 6);
+  estado = combate.finalizarTurno(estado, resistir);
+  assert.equal(estado.combatentes.find((x) => x.id === "inimigo-1").vida, 16);
+});
+
+test("IA aproxima-se para usar aura pessoal, que não é conjurada de novo enquanto ativa", () => {
+  const c = combate.iniciar({ jogador: { ...jogador, iniciativa: 5, defesa: 0 },
+    inimigos: [{ ...goblin, iniciativa: 20, vida: 20, vidaMaxima: 20 }] });
+  const posicoes = { jogador: [4, 4], "inimigo-1": [7, 4] };
+  let estado = { ...c, combatentes: c.combatentes.map((x) => ({ ...x, x: posicoes[x.id][0], y: posicoes[x.id][1] })) };
+  const acao = { nome: "Aura", tipo: "Habilidade", alcanceTexto: "0", area: 2, aura: true,
+    areaIndiscriminada: true, alvosArea: "inimigos", duracao: 2, dano: "1d4" };
+  const opcoes = { acoesDe: () => [acao], resolver: () => dano(2), rng: () => 0.5 };
+  estado = combate.turnoAutomatico(estado, opcoes);
+  assert.equal(estado.combatentes.find((x) => x.id === "jogador").vida, 18);
+  assert.equal(estado.auras.length, 1);
+  assert.equal(estado.agiu, true);
+  estado = combate.turnoAutomatico({ ...estado, agiu: false }, opcoes);
+  assert.equal(estado.combatentes.find((x) => x.id === "jogador").vida, 18);
+  assert.equal(estado.auras.length, 1);
+});
+
+test("dano recorrente da aura exige concentração e deixa de agir após derrota do conjurador", () => {
+  const c = combate.iniciar({ jogador: { ...jogador, iniciativa: 5, defesa: 0 },
+    inimigos: [{ ...goblin, iniciativa: 10, vida: 20, vidaMaxima: 20 }] });
+  const posicoes = { jogador: [4, 4], "inimigo-1": [5, 4] };
+  let estado = { ...c, combatentes: c.combatentes.map((x) => ({ ...x, x: posicoes[x.id][0], y: posicoes[x.id][1] })) };
+  const aura = { nome: "Aura", tipo: "Habilidade", alcanceTexto: "0", area: 2, aura: true,
+    alvosArea: "inimigos", areaIndiscriminada: true, duracao: 2 };
+  let testes = 0;
+  const concentracao = () => { testes++; return { sucesso: false, total: 1 }; };
+  estado = combate.usarAcao(estado, "inimigo-1", aura, dano(2), undefined, concentracao);
+  estado = combate.finalizarTurno(estado, undefined, concentracao);
+  const conjuracao = { ...tiro, nome: "Conjuração", tempoAtivacao: 2 };
+  estado = combate.usarAcao(estado, "inimigo-1", conjuracao, dano(1));
+  estado = combate.finalizarTurno(estado, undefined, concentracao);
+  estado = combate.finalizarTurno(estado, undefined, concentracao);
+  assert.equal(testes, 1);
+  assert.equal(estado.combatentes.find((x) => x.id === "jogador").concentracao, undefined);
+  assert.equal(estado.combatentes.find((x) => x.id === "jogador").vida, 14);
+  estado = combate.usarAcao(estado, "inimigo-1", tiro, dano(20));
+  estado = combate.finalizarTurno(estado);
+  assert.equal(estado.auras.length, 0);
+  assert.equal(estado.combatentes.find((x) => x.id === "jogador").vida, 14);
+});
+
 test("primeiro dano efetivo registra gatilho apenas uma vez, inclusive em golpe fatal", () => {
   let c = combate.iniciar({ jogador, inimigos: [{ ...goblin, vida: 10, vidaMaxima: 10, defesa: 2 }] });
   c = combate.usarAcao(c, "inimigo-1", tiro, dano(2));
@@ -278,6 +337,57 @@ test("a IA avisa antes de rolar o ataque e só resolve depois da confirmação",
     () => ({ teste: { total: 10 }, efeitos: [{ tipo: "dano", valor: 4 }] }));
   assert.ok(pendente.reacaoPendente);
   assert.equal(pendente.combatentes.find((x) => x.lado === "jogador").vida, jogador.vida);
+});
+
+test("reação a ataque em área protege só o jogador, sem anular o efeito nos demais", () => {
+  const c = combate.iniciar({ jogador: { ...jogador, defesa: 0, iniciativa: 5 },
+    aliados: [{ ...goblin, nome: "Aliado" }], inimigos: [{ ...goblin, iniciativa: 20 }] });
+  const posicoes = { jogador: [4, 4], "aliado-1": [4, 5], "inimigo-1": [5, 4] };
+  const base = { ...c, combatentes: c.combatentes.map((x) => ({ ...x, x: posicoes[x.id][0], y: posicoes[x.id][1] })) };
+  const acao = { ...tiro, area: 2, areaIndiscriminada: true, alvosArea: "inimigos" };
+  const pendente = { ...base, reacaoPendente: { atacanteId: "inimigo-1", acao,
+    resolucao: { teste: { total: 10 }, efeitos: [{ tipo: "dano", valor: 4 }] } } };
+  const esquiva = combate.resolverReacao(pendente, "esquivar", 12);
+  assert.equal(esquiva.combatentes.find((x) => x.id === "jogador").vida, 20);
+  assert.equal(esquiva.combatentes.find((x) => x.id === "aliado-1").vida, 2);
+  const defesa = combate.resolverReacao(pendente, "defender", 12);
+  assert.equal(defesa.combatentes.find((x) => x.id === "jogador").vida, 18);
+  assert.equal(defesa.combatentes.find((x) => x.id === "aliado-1").vida, 2);
+});
+
+test("IA avisa antes de lançar aura contra jogador e reação preserva efeitos nos outros alvos", () => {
+  const c = combate.iniciar({ jogador: { ...jogador, defesa: 0, iniciativa: 5 },
+    aliados: [{ ...goblin, nome: "Aliado" }], inimigos: [{ ...goblin, iniciativa: 20 }] });
+  const posicoes = { jogador: [4, 4], "aliado-1": [5, 5], "inimigo-1": [5, 4] };
+  const base = { ...c, combatentes: c.combatentes.map((x) => ({ ...x, x: posicoes[x.id][0], y: posicoes[x.id][1] })) };
+  const acao = { nome: "Aura", tipo: "Habilidade", alcanceTexto: "0", area: 2, aura: true,
+    areaIndiscriminada: true, alvosArea: "inimigos", duracao: 2, dano: "1d4" };
+  const aviso = combate.turnoAutomatico(base, { acoesDe: () => [acao], reagir: true,
+    resolver: () => { throw new Error("Não deve rolar antes do aviso"); }, rng: () => 0.5 });
+  assert.ok(aviso.avisoAtaquePendente);
+  const pendente = combate.resolverAtaqueAvisado(aviso,
+    () => ({ teste: { total: 10 }, efeitos: [{ tipo: "dano", valor: 4 }] }));
+  const depois = combate.resolverReacao(pendente, "esquivar", 12);
+  assert.equal(depois.combatentes.find((x) => x.id === "jogador").vida, 20);
+  assert.equal(depois.combatentes.find((x) => x.id === "aliado-1").vida, 2);
+  assert.equal(depois.auras.length, 1);
+});
+
+test("IA avisa jogador atingido pela área mesmo quando outro aliado é o centro", () => {
+  const c = combate.iniciar({ jogador: { ...jogador, defesa: 0, iniciativa: 5 },
+    aliados: [{ ...goblin, nome: "Aliado" }], inimigos: [{ ...goblin, iniciativa: 20 }] });
+  const posicoes = { jogador: [4, 4], "aliado-1": [5, 4], "inimigo-1": [6, 4] };
+  const base = { ...c, combatentes: c.combatentes.map((x) => ({ ...x, x: posicoes[x.id][0], y: posicoes[x.id][1] })) };
+  const acao = { ...golpe, area: 2, areaIndiscriminada: true, alvosArea: "inimigos" };
+  const aviso = combate.turnoAutomatico(base, { acoesDe: () => [acao], reagir: true,
+    resolver: () => { throw new Error("Não deve rolar antes do aviso"); }, rng: () => 0.5 });
+  assert.equal(aviso.avisoAtaquePendente.alvoId, "aliado-1");
+  assert.equal(aviso.avisoAtaquePendente.reacaoAlvoId, "jogador");
+  const pendente = combate.resolverAtaqueAvisado(aviso,
+    () => ({ teste: { total: 10 }, efeitos: [{ tipo: "dano", valor: 4 }] }));
+  const depois = combate.resolverReacao(pendente, "esquivar", 12);
+  assert.equal(depois.combatentes.find((x) => x.id === "jogador").vida, 20);
+  assert.equal(depois.combatentes.find((x) => x.id === "aliado-1").vida, 2);
 });
 
 test("entrar na zona de ameaça pausa a IA e permite atacar como reação sem gastar a ação do turno", () => {

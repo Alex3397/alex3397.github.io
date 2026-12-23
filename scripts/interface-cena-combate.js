@@ -801,7 +801,7 @@
     posicionarBalao(janela, eu.x, eu.y);
   }
 
-  // Os balões (ativação e escolha de ação) nascem logo abaixo do hexágono no mapa e acompanham a câmera.
+  // Os balões acompanham a câmera e escolhem o lado com mais espaço na área do mapa.
   function posicionarBalao(balao, x, y) {
     const area = document.querySelector(".equipes");
     const hex = balao && document.querySelector(`#combate-grade .combate-hex[data-x="${x}"][data-y="${y}"]`);
@@ -814,7 +814,15 @@
     const meio = r.left - a.left + r.width / 2;
     const metade = balao.offsetWidth / 2;
     balao.style.left = `${Math.max(metade, Math.min(a.width - metade, meio))}px`;
-    balao.style.top = `${r.bottom - a.top + 6}px`;
+    if (balao.id !== "combate-menu-eu") {
+      balao.style.maxHeight = `${a.height}px`;
+      balao.style.overflowY = "auto";
+      const altura = Math.min(balao.offsetHeight, a.height);
+      const abaixo = r.top + r.height - a.top + 6;
+      const acima = r.top - a.top - altura - 6;
+      const topo = abaixo + altura <= a.height || acima < 0 ? abaixo : acima;
+      balao.style.top = `${Math.max(0, Math.min(a.height - altura, topo))}px`;
+    }
     if (balao.id === "combate-menu-eu") {
       balao.style.width = `${r.width}px`;
       balao.style.height = `${r.height}px`;
@@ -1107,7 +1115,7 @@
     const pendencia = c?.avisoAtaquePendente;
     if (!pendencia) return;
     const atacante = c.combatentes.find((x) => x.id === pendencia.atacanteId);
-    const alvo = c.combatentes.find((x) => x.id === pendencia.alvoId);
+    const alvo = c.combatentes.find((x) => x.id === (pendencia.reacaoAlvoId || pendencia.alvoId));
     if (!atacante || !alvo) return;
     const balao = elemento("div", "balao-ativacao balao-aviso-ataque");
     if (!aberta) balao.classList.add("anima-entrada");
@@ -1168,8 +1176,9 @@
       if (proximo.reacaoPendente) {
         const { total, danoContra, naturezaContra } = rolarReacao(proximo, escolha);
         proximo = combateSolo.resolverReacao(proximo, escolha, total, resistirAlvo, danoContra, testarConcentracao, resolverEfeitosArmadura, naturezaContra);
-        if (escolha !== "nenhuma") eventosVisuais.push({ tipo: "acao", estado: c, atorId: c.avisoAtaquePendente.alvoId,
-          alvoId: escolha === "contra-atacar" ? c.avisoAtaquePendente.atacanteId : c.avisoAtaquePendente.alvoId, acao: { tipo: "Reação" } });
+        const reagenteId = c.avisoAtaquePendente.reacaoAlvoId || c.avisoAtaquePendente.alvoId;
+        if (escolha !== "nenhuma") eventosVisuais.push({ tipo: "acao", estado: c, atorId: reagenteId,
+          alvoId: escolha === "contra-atacar" ? c.avisoAtaquePendente.atacanteId : reagenteId, acao: { tipo: "Reação" } });
       }
       proximo = resolverGatilhos(proximo);
       if (!proximo.reacaoPendente && !combateSolo.resultado(proximo)) proximo = avancar(proximo);
@@ -1399,19 +1408,35 @@
   };
   const numeroNoMapa = (o) => (o.lado === "jogador" ? "★" : o.id.split("-")[1]);
 
-  function hexagono(c, x, y, jogador, minhaVez, copias, dadosMapa) {
+  function hexagono(c, x, y, jogador, minhaVez, copias, dadosMapa, anterior) {
+    const chave = `${x},${y}`;
+    const terreno = cenaCombate.terrenoEm(c, x, y, dadosMapa.terrenos);
+    const o = dadosMapa.ocupantes.get(chave);
+    const obstaculo = dadosMapa.obstaculos.get(chave)?.tipo;
+    const restos = dadosMapa.restos.get(chave) || 0;
+    const auras = dadosMapa.auras.filter(({ origem, raio }) => combateSolo.distancia(origem, { x, y }) <= raio)
+      .map(({ nome }) => nome);
+    const custo = !o && (minhaVez || previaObservador?.tipo === "movimento") && obstaculo !== "parede"
+      ? custosDoJogador(c, jogador).get(chave) : undefined;
+    const alcancavel = custo !== undefined && custo > 0 && custo <= combateSolo.movimentoDe(jogador) - c.movido;
+    const ameaca = !o && !alcancavel && alcanceAmeaca > 0 && !obstaculo && minhaVez
+      && combateSolo.distancia(jogadorDe(c), { x, y }) <= alcanceAmeaca;
+    const selecionado = Boolean((pendente && pendente.x === x && pendente.y === y)
+      || (previaObservador?.tipo === "movimento" && previaObservador.destino.x === x && previaObservador.destino.y === y));
+    const desabilitado = (!minhaVez && !pincelAtivo) || ocupado;
+    const assinatura = JSON.stringify([terreno, obstaculo, restos, o && [o.id, o.nome, o.lado, o.independente, o.vida,
+      o.vidaMaxima, o.imagem, o.efeitos, o.condicoes, o.passivas, copias.get(o.id), o.id === jogador.id],
+    alcancavel, alcancavel ? custo : null, ameaca, selecionado, desabilitado, auras]);
+    if (anterior?.assinaturaHex === assinatura) return anterior;
     const b = document.createElement("button");
+    b.assinaturaHex = assinatura;
     b.type = "button";
     b.className = "combate-hex";
     b.dataset.x = String(x);
     b.dataset.y = String(y);
-    const chave = `${x},${y}`;
-    const terreno = cenaCombate.terrenoEm(c, x, y, dadosMapa.terrenos);
     b.dataset.terreno = terreno;
-    const o = dadosMapa.ocupantes.get(chave);
-    const obstaculo = dadosMapa.obstaculos.get(chave)?.tipo;
+    if (auras.length) b.classList.add("combate-aura");
     if (obstaculo) b.classList.add(`combate-${obstaculo}`);
-    const restos = dadosMapa.restos.get(chave) || 0;
     if (o) {
       b.dataset.combatenteId = o.id;
       b.classList.add(o.lado === "jogador" ? "combate-jogador" : o.lado === "aliado" && !o.independente ? "combate-aliado" : "combate-inimigo");
@@ -1434,19 +1459,20 @@
       b.title = ativos ? `${o.nome} · ${ativos}` : o.nome;
       if (restos) b.title += ` · ${restos} cadáver(es) ou resto(s)`;
     } else {
-      const custo = (minhaVez || previaObservador?.tipo === "movimento") && obstaculo !== "parede"
-        ? custosDoJogador(c, jogador).get(`${x},${y}`) : undefined;
-      const alcancavel = custo !== undefined && custo > 0 && custo <= combateSolo.movimentoDe(jogador) - c.movido;
       if (alcancavel) b.classList.add("combate-alcance");
-      else if (alcanceAmeaca > 0 && !obstaculo && minhaVez && combateSolo.distancia(jogadorDe(c), { x, y }) <= alcanceAmeaca) b.classList.add("combate-ameaca");
+      else if (ameaca) b.classList.add("combate-ameaca");
       if (restos) b.classList.add("combate-restos");
       b.textContent = restos ? "☠" : "";
       b.setAttribute("aria-label", `Hexágono ${x + 1},${y + 1}, ${cenaCombate.terrenos[terreno]}${restos ? `, ${restos} cadáver(es) ou resto(s)` : ""}${obstaculo === "parede" ? ", parede" : obstaculo === "dificil" ? ", terreno difícil (custa 2)" : obstaculo === "cobertura" ? ", cobertura (+2 de armadura)" : ""}${alcancavel ? `, ao alcance do movimento, custo ${custo}` : ""}`);
       if (alcancavel) b.title = `Ao alcance do movimento · custo ${custo}`;
     }
-    if (pendente && pendente.x === x && pendente.y === y) b.classList.add("combate-pendente");
-    if (previaObservador?.tipo === "movimento" && previaObservador.destino.x === x && previaObservador.destino.y === y) b.classList.add("combate-pendente");
-    b.disabled = (!minhaVez && !pincelAtivo) || ocupado;
+    if (selecionado) b.classList.add("combate-pendente");
+    if (auras.length) {
+      const texto = `Aura: ${auras.join(", ")}`;
+      b.title = b.title ? `${b.title} · ${texto}` : texto;
+      b.setAttribute("aria-label", `${b.getAttribute("aria-label")}, ${texto}`);
+    }
+    b.disabled = desabilitado;
     b.addEventListener("click", () => selecionar(x, y));
     return b;
   }
@@ -1874,9 +1900,6 @@
     $("editar-terreno").setAttribute("aria-expanded", String(pincelAtivo));
     $("pincel-terreno").hidden = !pincelAtivo;
     $("combate-grade").classList.toggle("pintando", pincelAtivo);
-    document.querySelectorAll(".sigilos-arena span").forEach((el, i) => {
-      if (cena.rituais) el.style.setProperty("--ritual-imagem", `url("../rpg/imagens/rituais/otimizados/ritual-${String(cena.rituais[i]).padStart(2, "0")}.webp")`);
-    });
     const reforco = combateSolo.resultado(c) === "vitoria";
     $("preparacao").hidden = !reforco;
     $("titulo-preparacao").textContent = reforco ? "Chamar reforços" : "Preparar batalha";
@@ -1966,21 +1989,35 @@
       ocupantes: primeirosPorCasa(c.combatentes.filter((p) => p.vida > 0)),
       obstaculos: primeirosPorCasa(c.obstaculos || []),
       terrenos: primeirosPorCasa(c.terrenos || []),
+      auras: (c.auras || []).map((a) => ({ origem: c.combatentes.find((p) => p.id === a.origemId && p.vida > 0),
+        raio: a.acao.area - 1, nome: a.acao.nome })).filter((a) => a.origem),
       restos: new Map()
     };
     for (const resto of combateSolo.restosDisponiveis(c)) {
       const chave = chaveCasa(resto);
       dadosMapa.restos.set(chave, (dadosMapa.restos.get(chave) || 0) + 1);
     }
-    const linhas = [];
-    for (let y = 0; y < combateSolo.altura; y++) {
-      const linha = document.createElement("div");
-      linha.className = `combate-linha${y % 2 ? " combate-impar" : ""}`;
-      for (let x = 0; x < combateSolo.largura; x++) linha.append(hexagono(c, x, y, eu, minhaVez, copias, dadosMapa));
-      linhas.push(linha);
+    if (mundo.dataset.largura !== String(combateSolo.largura) || mundo.dataset.altura !== String(combateSolo.altura)) {
+      const linhas = [];
+      for (let y = 0; y < combateSolo.altura; y++) {
+        const linha = document.createElement("div");
+        linha.className = `combate-linha${y % 2 ? " combate-impar" : ""}`;
+        linhas.push(linha);
+      }
+      mundo.replaceChildren(...linhas);
+      if (typeof criarEnfeitesHex === "function") mundo.append(criarEnfeitesHex(combateSolo));
+      mundo.dataset.largura = String(combateSolo.largura);
+      mundo.dataset.altura = String(combateSolo.altura);
     }
-    mundo.replaceChildren(...linhas);
-    if (typeof criarEnfeitesHex === "function") mundo.append(criarEnfeitesHex(combateSolo));
+    for (let y = 0; y < combateSolo.altura; y++) {
+      const linha = mundo.children[y];
+      for (let x = 0; x < combateSolo.largura; x++) {
+        const anterior = linha.children[x];
+        const proximo = hexagono(c, x, y, eu, minhaVez, copias, dadosMapa, anterior);
+        if (!anterior) linha.append(proximo);
+        else if (anterior !== proximo) anterior.replaceWith(proximo);
+      }
+    }
     if (!camera.iniciada && $("combate-grade").clientWidth > 0) { camera.iniciada = true; centralizarCamera(eu.x, eu.y); } else aplicarCamera();
     desenharPendente(c, eu, minhaVez && !ocupado);
     desenharMenuEu(c, eu, minhaVez);

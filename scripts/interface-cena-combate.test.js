@@ -179,6 +179,70 @@ test("destaca apenas destinos alcançáveis, inclusive terreno difícil e cobert
   } finally { outra.window.close(); }
 });
 
+test("reutiliza hexágonos inalterados e atualiza os selecionados", async () => {
+  const motor = require("./combate-solo.js");
+  motor.definirGrade(36, 18);
+  const combate = motor.iniciar({
+    jogador: { nome: "Luna", tipo: "npc", fonteId: "local:luna", vida: 30, vidaMaxima: 30, defesa: 0, nivel: 1, iniciativa: 10 },
+    inimigos: [{ nome: "Vigia", tipo: "criatura", vida: 8, vidaMaxima: 8, defesa: 0, nivel: 1, iniciativa: 5 }]
+  });
+  const aberta = await abrir(undefined, { versao: 3, cenario: "", ia: false, combate });
+  try {
+    const hex = (x, y) => aberta.document.querySelector(`#combate-grade [data-x="${x}"][data-y="${y}"]`);
+    const destino = hex(5, 4);
+    const distante = hex(30, 15);
+    destino.click();
+    assert.equal(hex(30, 15), distante);
+    assert.ok(hex(5, 4).classList.contains("combate-pendente"));
+    aberta.document.querySelector("#combate-balao-movimento .secundario").click();
+    assert.equal(hex(30, 15), distante);
+    assert.ok(!hex(5, 4).classList.contains("combate-pendente"));
+    assert.equal(aberta.document.querySelector(".sigilos-arena"), null);
+  } finally { aberta.window.close(); }
+});
+
+test("mostra a área de uma aura ativa usando o centro e o raio do combate", async () => {
+  const motor = require("./combate-solo.js");
+  motor.definirGrade(36, 18);
+  const combate = motor.iniciar({
+    jogador: { nome: "Luna", tipo: "npc", fonteId: "local:luna", vida: 30, vidaMaxima: 30, defesa: 0, nivel: 1, iniciativa: 10 },
+    inimigos: [{ nome: "Vigia", tipo: "criatura", vida: 8, vidaMaxima: 8, defesa: 0, nivel: 1, iniciativa: 5 }]
+  });
+  combate.combatentes[0].x = 4;
+  combate.combatentes[0].y = 4;
+  combate.auras = [{ origemId: combate.combatentes[0].id, rodadas: 2, recemCriada: true,
+    acao: { nome: "Aura de teste", area: 2 }, resolucao: { efeitos: [] } }];
+  const aberta = await abrir(undefined, { versao: 3, cenario: "", ia: false, combate });
+  try {
+    const hex = (x, y) => aberta.document.querySelector(`#combate-grade [data-x="${x}"][data-y="${y}"]`);
+    assert.ok(hex(4, 4).classList.contains("combate-aura"));
+    assert.ok(hex(5, 4).classList.contains("combate-aura"));
+    assert.match(hex(5, 4).getAttribute("aria-label"), /Aura de teste/);
+    assert.ok(!hex(6, 4).classList.contains("combate-aura"));
+  } finally { aberta.window.close(); }
+});
+
+test("posiciona o balão acima do hexágono quando falta espaço abaixo", async () => {
+  const motor = require("./combate-solo.js");
+  motor.definirGrade(36, 18);
+  const combate = motor.iniciar({
+    jogador: { nome: "Luna", tipo: "npc", fonteId: "local:luna", vida: 30, vidaMaxima: 30, defesa: 0, nivel: 1, iniciativa: 10 },
+    inimigos: [{ nome: "Vigia", tipo: "criatura", vida: 8, vidaMaxima: 8, defesa: 0, nivel: 1, iniciativa: 5 }]
+  });
+  const aberta = await abrir(undefined, { versao: 3, cenario: "", ia: false, combate });
+  try {
+    const { window, document } = aberta;
+    window.Element.prototype.getBoundingClientRect = function () {
+      if (this.classList.contains("combate-hex")) return { left: 140, top: 160, right: 160, bottom: 180, width: 20, height: 20 };
+      return { left: 0, top: 0, right: 300, bottom: 200, width: 300, height: 200 };
+    };
+    Object.defineProperty(window.HTMLElement.prototype, "offsetWidth", { configurable: true, get() { return this.classList.contains("balao-ativacao") ? 100 : 0; } });
+    Object.defineProperty(window.HTMLElement.prototype, "offsetHeight", { configurable: true, get() { return this.classList.contains("balao-ativacao") ? 100 : 0; } });
+    document.querySelector('#combate-grade [data-x="5"][data-y="4"]').click();
+    assert.equal(document.getElementById("combate-balao-movimento").style.top, "54px");
+  } finally { aberta.window.close(); }
+});
+
 test("anima movimento pelo caminho disponível e aguarda antes de liberar os controles", async () => {
   const motor = require("./combate-solo.js");
   motor.definirGrade(16, 12);
@@ -461,7 +525,7 @@ test("pincel de terreno modifica o mapa e mantém os rituais ao reabrir", async 
   try {
     const rituais = aberta.salva().rituais;
     assert.equal(rituais.length, 5);
-    assert.equal(aberta.document.querySelectorAll(".sigilos-arena span[style]").length, 5);
+    assert.equal(aberta.document.querySelector(".sigilos-arena"), null);
     aberta.document.getElementById("editar-terreno").click();
     assert.ok([...aberta.document.querySelectorAll("#combate-grade .combate-hex")].every((hex) => hex.dataset.terreno));
     aberta.document.getElementById("tipo-terreno").value = "neon";
@@ -1480,6 +1544,24 @@ test("contra-atacar um ataque avisado resolve o revide e avança o combate", asy
     assert.doesNotMatch(aberta.document.getElementById("status-cena").textContent, /undefined|erro/i);
     assert.equal(aberta.salva().combate.avisoAtaquePendente, undefined);
     assert.ok(aberta.salva().combate.combatentes.find((c) => c.id === "inimigo-1").vida < 80);
+  } finally { aberta.window.close(); }
+});
+
+test("aviso de área centrada em aliado oferece a reação do jogador", async () => {
+  const motor = require("./combate-solo.js");
+  motor.definirGrade(16, 12);
+  const criatura = { nome: "Vigia", nivel: 1, vida: 80, armadura: 0 };
+  const combate = motor.iniciar({ jogador: { nome: "Luna", tipo: "npc", fonteId: "local:luna", vida: 30, vidaMaxima: 30, defesa: 0, nivel: 1, iniciativa: 5 },
+    aliados: [{ nome: "Aliado", vida: 10, vidaMaxima: 10, defesa: 0, nivel: 1, iniciativa: 4 }],
+    inimigos: [{ ...criatura, tipo: "criatura", dados: criatura, vidaMaxima: 80, defesa: 0, iniciativa: 10 }] });
+  const posicoes = { jogador: [4, 4], "aliado-1": [5, 4], "inimigo-1": [6, 4] };
+  for (const x of combate.combatentes) [x.x, x.y] = posicoes[x.id];
+  combate.avisoAtaquePendente = { atacanteId: "inimigo-1", alvoId: "aliado-1", reacaoAlvoId: "jogador",
+    acao: { nome: "Explosão", tipo: "Ataque", pericia: "luta", ataque: true, alcanceTexto: "1", area: 2 } };
+  const aberta = await abrir(undefined, { versao: 3, cenario: "", ia: false, combate });
+  try {
+    assert.match(aberta.document.getElementById("combate-aviso-ataque").textContent, /vai atacar Luna/);
+    assert.ok([...aberta.document.querySelectorAll("#combate-aviso-ataque button")].some((b) => b.textContent === "Não reagir"));
   } finally { aberta.window.close(); }
 });
 

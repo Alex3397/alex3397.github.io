@@ -3,10 +3,10 @@
 ## Fichas e combate
 
 - Implementar componentes ritualísticos das invocações, seu consumo persistente e os descontos de custo conforme a disponibilidade.
-- Concluir e validar a integração das auras com a IA, efeitos persistentes, resistência, concentração e morte do conjurador.
-- Validar a invocação do Arauto dos Sussurros na batalha relatada: o bloqueio por participantes já derrotados foi corrigido e a ficha real passou em teste automatizado, mas outras causas na cena original ainda são possíveis.
-- Ajustar a distribuição dos textos para evitar sobreposição com retratos grandes sem reduzir o tamanho original da imagem, e verificar as fichas em telas de diferentes tamanhos.
-- Validar presencialmente no celular e no tablet a abertura do bestiário e o botão manual de tela cheia; os testes automatizados simulam essas situações.
+- Integrar auras a habilidades persistentes de personagens e criaturas: a aura deve permanecer enquanto a habilidade estiver ativa e sua manutenção for paga. Exibir as persistentes das criaturas e fazer habilidades que também invocam executar todos os efeitos, inclusive após concentração. Testar a Consagração sepulcral com os valores efetivamente configurados, sem inventar danos.
+- Substituir o campo livre de efeito das habilidades por opções predefinidas e migrar os textos existentes sem perder informações.
+- Migrar as resistências legadas das fichas e do catálogo para atributo + perícia. Os seletores de habilidade já oferecem combinações predefinidas e preservam valores anteriores para revisão; valores ambíguos ainda precisam ser resolvidos. Revisar também campos equivalentes em outros editores.
+- Verificar em celular e tablet a renderização e a fluidez do mapa e dos dados. O mapa reaproveita hexágonos inalterados e não usa mais as imagens de ritual no fundo, mas a causa das faixas ausentes e o desempenho nos aparelhos ainda não foram confirmados.
 
 ## Tamanho, engajamento e consequências
 
@@ -19,7 +19,7 @@ As regras abaixo ainda não estão implementadas.
 - Após falha normal, rolar 1d20 na tabela de vida abaixo. A cura usa seu alcance normal; estabilizar exige um aliado adjacente, teste de Mente + Medicina contra dificuldade 18 e, em caso de sucesso, recupera 1 PV.
 - Aplicar as regras tanto à cena quanto à ficha e registrar as consequências permanentes na ficha original.
 - Rolar a tabela de sanidade sempre que PD/sanidade chegar a zero, inclusive por gasto de habilidades. A tabela não causa morte.
-- Definir como representar escuridão e ameaças semelhantes ao trauma para aplicar as penalidades condicionais dos resultados 2 e 3 da tabela de sanidade.
+- Implementar controles manuais na ficha e na cena para aplicar as penalidades condicionais de escuridão e ameaças semelhantes ao trauma dos resultados 2 e 3 da tabela de sanidade.
 
 ### Consequências de vida: 1d20
 

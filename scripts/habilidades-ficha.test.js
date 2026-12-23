@@ -420,6 +420,17 @@ test("editor agrupa opções, restringe dados e duração e configura aura", () 
   const dado = dialogo.querySelector('[data-campo="danoSanidade"]');
   assert.ok([...dado.options].some((e) => e.value === "20d18"));
   assert.ok(![...dado.options].some((e) => e.value === "21d20" || e.value === "1d3"));
+  const teste = dialogo.querySelector('[data-campo="resistencia.teste"]');
+  const pericia = dialogo.querySelector('[data-campo="bonusPericia.nome"]');
+  const atributo = dialogo.querySelector('[data-campo="bonusAtributo.nome"]');
+  assert.equal(teste.tagName, "SELECT");
+  assert.ok([...teste.options].some((e) => e.value === "mente + disciplina"));
+  assert.ok([...teste.options].some((e) => e.value === "fisico + vigor"));
+  assert.equal(pericia.tagName, "SELECT");
+  assert.equal(atributo.tagName, "SELECT");
+  teste.value = "mente + disciplina";
+  teste.dispatchEvent(new window.Event("change"));
+  assert.equal(editor.coletar(item).detalhes.resistencia.teste, "mente + disciplina");
   const duracao = dialogo.querySelector('[data-campo="duracaoRodadas"]');
   assert.equal(duracao.parentElement.nextElementSibling.querySelector('[data-campo="tempoAtivacao"]').dataset.campo, "tempoAtivacao");
   duracao.value = "1.5";
@@ -437,6 +448,31 @@ test("editor agrupa opções, restringe dados e duração e configura aura", () 
   assert.equal(alcance.disabled, true);
   assert.equal(editor.coletar(item).detalhes.efeitos.area, 3);
   assert.equal(editor.coletar(item).detalhes.duracaoRodadas, 3);
+  dom.window.close();
+});
+
+test("valores anteriores desconhecidos permanecem visíveis sem permitir novas entradas livres", () => {
+  const dom = new JSDOM(`<body><div id="lista"><div class="poder">
+    <div class="nome-habilidade"><input value="Legada"></div><div class="descricao-poder"><textarea></textarea></div>
+    <div class="acoes-habilidade"></div></div></div></body>`, { runScripts: "outside-only" });
+  const { window } = dom;
+  window.equipamentosFicha = require("./equipamentos-ficha.js");
+  window.simbolosPopups = { sortear() {} };
+  window.HTMLDialogElement.prototype.close = function () { this.open = false; };
+  window.eval(fs.readFileSync(path.join(__dirname, "habilidades-ficha.js"), "utf8"));
+  const item = window.document.querySelector(".poder");
+  const editor = window.criarInterfaceHabilidades(window.document.getElementById("lista"), false, { semCusto: true });
+  editor.preparar(item);
+  editor.carregar(item, { detalhes: { nome: "Legada", resistencia: { teste: "Vigor ou Disciplina", dificuldade: 12 } } });
+  const dialogo = item.querySelector(".detalhes-editaveis");
+  const teste = dialogo.querySelector('[data-campo="resistencia.teste"]');
+  assert.equal(teste.value, "Vigor ou Disciplina");
+  assert.equal(teste.selectedOptions[0].disabled, true);
+  dialogo.querySelector(".menu-ficha-dialog-fechar").click();
+  assert.equal(editor.coletar(item).detalhes.resistencia.teste, "Vigor ou Disciplina");
+  teste.value = "fisico + vigor";
+  teste.dispatchEvent(new window.Event("change"));
+  assert.equal(editor.coletar(item).detalhes.resistencia.teste, "fisico + vigor");
   dom.window.close();
 });
 

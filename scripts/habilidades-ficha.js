@@ -520,9 +520,9 @@ function criarInterfaceHabilidades(lista, jogavel, { semCusto = false } = {}) {
     ["bonusArmadura", "Bônus de armadura", "number"], ["bonusDano", "Bônus de dano", "number"],
     ["bonusCura", "Bônus de cura", "number"], ["danoSanidade", "Dano de sanidade", "dados"], ["bonusDanoSanidade", "Bônus do dano de sanidade", "number"], ["efeito", "Efeito", "text"], ["duracaoRodadas", "Duração (turnos)", "number"], ["tempoAtivacao", "Tempo de ativação (turnos)", "number"], ["alcance", "Alcance (casas)", "number"],
     ["efeitos.area", "Raio da área (casas)", "raio"], ["aura", "Aura", "checkbox"],
-    ["resistencia.teste", "Teste de resistência", "text"], ["resistencia.dificuldade", "Dificuldade", "number"],
-    ["bonusPericia.nome", "Perícia", "text"], ["bonusPericia.bonus", "Bônus da perícia", "number"],
-    ["bonusAtributo.nome", "Atributo", "text"], ["bonusAtributo.bonus", "Bônus do atributo", "number"]
+    ["resistencia.teste", "Teste de resistência", "teste"], ["resistencia.dificuldade", "Dificuldade", "number"],
+    ["bonusPericia.nome", "Perícia", "pericia"], ["bonusPericia.bonus", "Bônus da perícia", "number"],
+    ["bonusAtributo.nome", "Atributo", "atributo"], ["bonusAtributo.bonus", "Bônus do atributo", "number"]
   ];
 
   function preencherEditor(elemento, dados) {
@@ -536,6 +536,7 @@ function criarInterfaceHabilidades(lista, jogavel, { semCusto = false } = {}) {
           const opcao = document.createElement("option");
           opcao.value = String(valor);
           opcao.textContent = `Valor anterior: ${valor}`;
+          if (entrada.dataset.opcoesDefinidas) opcao.disabled = true;
           entrada.append(opcao);
         }
         entrada.value = valor ?? "";
@@ -649,7 +650,7 @@ function criarInterfaceHabilidades(lista, jogavel, { semCusto = false } = {}) {
       camposDetalhes.forEach(([chave, rotulo, tipo]) => {
         const label = document.createElement("label");
         label.textContent = rotulo;
-        const entrada = document.createElement(tipo === "dado" || tipo === "dados" ? "select" : "input");
+        const entrada = document.createElement(["dado", "dados", "teste", "pericia", "atributo"].includes(tipo) ? "select" : "input");
         if (tipo === "dado" || tipo === "dados") {
           const vazio = document.createElement("option");
           vazio.value = "";
@@ -662,6 +663,19 @@ function criarInterfaceHabilidades(lista, jogavel, { semCusto = false } = {}) {
               opcao.textContent = opcao.value;
               entrada.append(opcao);
             }
+          }
+        } else if (["teste", "pericia", "atributo"].includes(tipo)) {
+          entrada.dataset.opcoesDefinidas = "true";
+          const opcoes = tipo === "teste"
+            ? equipamentosFicha.atributosResistencia.flatMap(([atributo, rotuloAtributo]) =>
+              equipamentosFicha.periciasResistencia.map(([pericia, rotuloPericia]) =>
+                [`${atributo} + ${pericia}`, `${rotuloAtributo} + ${rotuloPericia}`]))
+            : tipo === "pericia" ? equipamentosFicha.periciasResistencia : equipamentosFicha.atributosResistencia;
+          for (const [valor, texto] of [["", "Nenhum"], ...opcoes]) {
+            const opcao = document.createElement("option");
+            opcao.value = valor;
+            opcao.textContent = texto;
+            entrada.append(opcao);
           }
         } else entrada.type = tipo === "raio" ? "number" : tipo;
         entrada.dataset.campo = chave;
@@ -694,7 +708,7 @@ function criarInterfaceHabilidades(lista, jogavel, { semCusto = false } = {}) {
           if (dados.descricao === undefined) dados.descricao = entradas.descricao.value;
           detalhesPorElemento.set(elemento, dados);
         });
-        if (tipo === "dado" || tipo === "dados") entrada.addEventListener("change", () => entrada.dispatchEvent(new Event("input", { bubbles: true })));
+        if (["dado", "dados", "teste", "pericia", "atributo"].includes(tipo)) entrada.addEventListener("change", () => entrada.dispatchEvent(new Event("input", { bubbles: true })));
         label.append(entrada);
         if (tipo === "checkbox") marcadores.append(label);
         else if (chave === "duracaoRodadas" || chave === "tempoAtivacao") {

@@ -49,8 +49,11 @@ const simulacaoCombate = (() => {
   function resistenciaDe(r) {
     if (!r || typeof r !== "object") return null;
     const dificuldade = inteiro(r.dificuldade);
-    const atributo = nomeAtributo(r.atributo || r.teste);
-    const pericia = normalizar(r.pericia || (nomeAtributo(r.teste) ? "" : r.teste));
+    const partes = normalizar(r.teste).split(/\s*\+\s*/);
+    const combinado = partes.length === 2 && nomeAtributo(partes[0])
+      && dependencias.equipamentos.periciasResistencia.some(([nome]) => nome === partes[1]);
+    const atributo = nomeAtributo(r.atributo || (combinado ? partes[0] : r.teste));
+    const pericia = normalizar(r.pericia || (combinado ? partes[1] : nomeAtributo(r.teste) ? "" : r.teste));
     return dificuldade && (atributo || pericia) ? { atributo, pericia, dificuldade } : null;
   }
 

@@ -113,6 +113,13 @@ test("armas e habilidades expõem duração, resistência separada em atributo e
   assert.equal(teste.sucesso, teste.total >= 1);
 });
 
+test("interpreta resistências antigas com atributo e perícia explícitos", () => {
+  const dados = structuredClone(ficha.dados);
+  dados.equipamentos.armas[0].resistencia = { teste: "Emoção + Disciplina", dificuldade: 12 };
+  const espada = simulacao.listarAcoes({ ...ficha, dados }).find((acao) => acao.nome === "Espada");
+  assert.deepEqual(espada.resistencia, { atributo: "emocao", pericia: "disciplina", dificuldade: 12 });
+});
+
 test("efeitos estruturados de armas, rituais e habilidades viram ações de combate", () => {
   const dados = JSON.parse(JSON.stringify(ficha.dados));
   dados.equipamentos.armas[0].efeitos = {
