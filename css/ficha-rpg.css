@@ -824,7 +824,7 @@
   max-width: 100%;
 }
 
-@media (max-width: 700px) {
+@media (max-width: 700px), (max-height: 500px) and (pointer: coarse) {
   .painel-progressao {
     display: block;
   }
@@ -1560,6 +1560,10 @@
   text-transform: uppercase;
 }
 
+.metadado-tamanho { display: flex; align-items: center; gap: 5px; }
+.metadado-tamanho select { color: #e4e0d8; background: #22202c; border: 1px solid #86764e; border-radius: 4px; font: inherit; }
+.metadado-tamanho small { font: 10px sans-serif; text-transform: none; }
+
 .metadado-nivel {
   display: flex;
   flex: 0 0 auto;
@@ -1637,11 +1641,11 @@
 }
 
 .ficha-pagina:not(.ficha-jogavel) .metadado-nivel input {
-  flex: 0 0 4ch;
+  flex: 0 0 auto;
   width: 4ch;
   min-width: 4ch;
   max-width: none;
-  padding-inline: 0;
+  padding-inline: 0 12px;
   margin-left: 0;
 }
 
@@ -3563,6 +3567,27 @@
   width: 82px;
   height: 82px;
   flex: 0 0 82px;
+}
+
+@media (max-width: 700px) {
+  .painel-rolagem {
+    top: 8px;
+    left: 8px;
+    width: min(240px, 52vw);
+    max-height: calc(60dvh - 8px);
+    padding: 8px;
+    font-size: 12px;
+  }
+  .cabecalho-rolagem { gap: 4px; }
+  .fechar-rolagem { font-size: 28px; }
+  .totais-rolagem { gap: 4px; margin-top: 4px; }
+  .caixa-total { padding: 4px 6px; }
+  .rotulo-total, .operacao-total { font-size: 11px; }
+  .caixa-total strong { font-size: 21px; }
+  .resultado-rolagem ul { gap: 2px; margin: 4px 0; }
+  .resultado-rolagem li { gap: 4px; }
+  .resultado-rolagem canvas { width: 42px; height: 42px; flex-basis: 42px; }
+  .resultado-rolagem .resultado-dano { margin-top: 6px; padding-top: 5px; }
 }
 
 .resultado-dano {

@@ -49,6 +49,23 @@ test("carregar mostra a IA salva na ficha", () => {
   assert.equal(painel.querySelector('input[type="number"]').value, "2");
 });
 
+test("tamanho do personagem é editado na gaveta e preservado ao reabrir", () => {
+  const window = abrir();
+  let tamanho = "2";
+  const gaveta = gavetaIa.criar({ raiz: window.document.body, acoes: () => acoes, alcance, aoAlterar: () => {},
+    tamanho: { obter: () => tamanho, aoAlterar: (valor) => { tamanho = valor; } } });
+  gaveta.abrir();
+  const seletor = window.document.querySelector('#gaveta-ia select[name="tamanho-personagem"]');
+  assert.equal(seletor.value, "2");
+  assert.deepEqual([...seletor.options].map((o) => o.value), ["0.5", "1", "2", "3", "4"]);
+  seletor.value = "4";
+  seletor.dispatchEvent(new window.Event("change"));
+  gaveta.fechar();
+  gaveta.abrir();
+  assert.equal(window.document.querySelector('#gaveta-ia select[name="tamanho-personagem"]').value, "4");
+  window.close();
+});
+
 test("configura cada invocação na gaveta e preserva as opções ao alterar a distância", () => {
   const window = abrir();
   const invocacoes = [{ nome: "Sussurro", invocacao: { modelo: "bestiario", gatilho: "primeiroDano" } },

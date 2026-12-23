@@ -76,6 +76,17 @@ test("dados ricocheteiam nas bordas da tela", () => {
   parar();
 });
 
+test("limite responsivo reduz o tamanho usado na animação e nas colisões", () => {
+  const a = ambiente();
+  const parar = a.janela.animarDados3D(a.dados.slice(0, 1), true, { ...a, tamanhoMaximo: () => 76 });
+  assert.equal(a.posicoes()[0][2], 76 * 0.76);
+  a.quadro(1000);
+  a.quadro(2800);
+  const [x, y, tamanho] = a.posicoes()[0];
+  assert.ok(x >= 0 && y >= 0 && x + tamanho <= 800 && y + tamanho <= 600);
+  parar();
+});
+
 test("evita que os dados fiquem atrás do painel de resultados", () => {
   let chamada = 0;
   const a = ambiente(() => chamada++ === 0 ? 0.8 : 0.5);

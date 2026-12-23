@@ -734,6 +734,8 @@
     botaoEspelhar?.setAttribute("aria-pressed", formulario.dataset.retratoEspelhado);
     nome.value = criatura.nome;
     formulario.elements.nivel.value = criatura.nivel;
+    formulario.elements.tamanho.value = String(criatura.tamanho ?? 1);
+    if (!editor) formulario.elements.tamanho.textContent = criatura.tamanho === 0.5 ? "½" : String(criatura.tamanho ?? 1);
     formulario.elements.vida.value = criatura.vida;
     vidaAtual.value = criatura.vida;
     // A leitura mostra a armadura com o bônus de nível; a edição guarda apenas a base.
@@ -782,6 +784,7 @@
       retratoEspelhado: formulario.dataset.retratoEspelhado === "true",
       nome: nome.value.trim(),
       nivel: inteiro("nivel"),
+      tamanho: Number(valor("tamanho")),
       descricao: descricao.value.trim(),
       ...(fraqueza.value.trim() ? { fraqueza: fraqueza.value.trim() } : {}),
       ...(paranormal.checked ? { paranormal: true } : {}),

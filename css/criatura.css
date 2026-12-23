@@ -117,6 +117,16 @@
   text-align: center;
 }
 
+.ficha-criatura .metadados-personagem { justify-content: flex-start; }
+.ficha-criatura .metadado-tamanho { display: flex; flex: 0 0 auto; align-items: center; gap: 4px; }
+.ficha-criatura .metadado-tamanho select {
+  color: #e4e0d8;
+  background: #22202c;
+  border: 1px solid #86764e;
+  border-radius: 4px;
+  font: inherit;
+}
+
 /* Valores borrados até serem revelados; a aura da criatura fica sempre ligada. */
 .ficha-npc-valores-ocultos .ficha-criatura :is(
   .metadado-nivel input,

@@ -626,21 +626,9 @@
 }
 
 /* Habilidades persistentes ativas */
-.ficha-jogavel .poder.habilidade-ativa {
-  position: relative;
-  isolation: isolate;
-}
-
-.ficha-jogavel .poder.habilidade-ativa::before {
-  position: absolute;
-  z-index: -1;
-  inset: -3px;
-  border: 1px solid rgba(255, 241, 199, 0.85);
-  border-radius: 4px;
-  background: linear-gradient(135deg, rgba(223, 192, 108, 0.5), rgba(255, 150, 60, 0.4));
-  box-shadow: 0 0 14px rgba(223, 192, 108, 0.7);
-  content: "";
-  pointer-events: none;
+.ficha-jogavel .poder.habilidade-ativa .titulo-poder {
+  background: linear-gradient(90deg, #f8de93, #d9b866 75%, #f7e4a9);
+  box-shadow: inset 0 0 0 3px #a36715, inset 0 0 20px #ffd86c;
 }
 
 .acoes-persistente {

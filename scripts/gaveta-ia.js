@@ -21,7 +21,7 @@ const gavetaIa = (() => {
 
   // `acoes()` devolve as ações atuais da ficha; `alcance(acao)` o alcance em casas; `aoAlterar(ia | undefined)` recebe o ajuste.
   // `criatura` (opcional, só no editor de criaturas) edita o tipo: `obter()` devolve { chefe, paranormal, podeSerChefe } e `aoAlterar({ chefe, paranormal })` recebe o ajuste.
-  function criar({ raiz, acoes, alcance, aoAlterar, criatura }) {
+  function criar({ raiz, acoes, alcance, aoAlterar, criatura, tamanho }) {
     let ia;
     let aberta = false;
     let origemFoco = null;
@@ -101,6 +101,22 @@ const gavetaIa = (() => {
       secaoDistancia.append(criarElemento("h3", "", "Posicionamento"), rotuloCampo, campo,
         criarElemento("p", "gaveta-ia-dica", "Na cena de combate e no RPG solo ela tenta terminar o movimento a essa distância e escolhe uma ação que alcance daí. Vazio = a maior distância entre as ações liberadas."));
       const secaoInvocacoes = criarElemento("section", "gaveta-ia-secao");
+      const secaoTamanho = criarElemento("section", "gaveta-ia-secao");
+      if (tamanho) {
+        const rotulo = criarElemento("label", "", "Tamanho do personagem");
+        const seletor = document.createElement("select");
+        seletor.name = "tamanho-personagem";
+        for (const [valor, texto] of [["0.5", "½"], ["1", "1"], ["2", "2"], ["3", "3"], ["4", "4"]]) {
+          const opcao = document.createElement("option");
+          opcao.value = valor;
+          opcao.textContent = texto;
+          seletor.append(opcao);
+        }
+        seletor.value = tamanho.obter();
+        seletor.addEventListener("change", () => tamanho.aoAlterar(seletor.value));
+        rotulo.append(seletor);
+        secaoTamanho.append(rotulo);
+      }
       const invocacoes = lista.filter((acao, indice) => acao.invocacao && lista.findIndex((a) => a.invocacao && a.nome === acao.nome) === indice);
       if (invocacoes.length) secaoInvocacoes.append(criarElemento("h3", "", "Invocações"));
       for (const acao of invocacoes) {
@@ -145,7 +161,8 @@ const gavetaIa = (() => {
         morte.addEventListener("change", salvarInvocacao);
         secaoInvocacoes.append(grupo);
       }
-      corpo.replaceChildren(...(criatura ? [secaoTipo(criatura)] : []), secaoAcoes, secaoDistancia, ...(invocacoes.length ? [secaoInvocacoes] : []));
+      corpo.replaceChildren(...(criatura ? [secaoTipo(criatura)] : []), ...(tamanho ? [secaoTamanho] : []),
+        secaoAcoes, secaoDistancia, ...(invocacoes.length ? [secaoInvocacoes] : []));
     }
 
     function abrir() {

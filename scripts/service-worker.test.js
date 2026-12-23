@@ -130,6 +130,9 @@ test("instala mesmo quando o CSS repete URLs de fontes", async () => {
   assert.ok(ambienteTeste.arquivosPrecache.includes("https://site.test/rpg/imagens/rituais/fundo-moldura.webp"));
   assert.ok(ambienteTeste.arquivosPrecache.includes("https://site.test/rpg/imagens/rituais/aura-chamas.svg"));
   assert.ok(ambienteTeste.arquivosPrecache.includes("https://site.test/rpg/imagens/rituais/aura-raios.svg"));
+  for (const terreno of ["floresta", "rocha"]) {
+    assert.ok(ambienteTeste.arquivosPrecache.includes(`https://site.test/rpg/imagens/terrenos/${terreno}.svg`));
+  }
   for (let i = 1; i <= 33; i++) {
     assert.ok(ambienteTeste.arquivosPrecache.includes(`https://site.test/rpg/imagens/rituais/otimizados/ritual-${String(i).padStart(2, "0")}.webp`));
   }

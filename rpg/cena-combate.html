@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Batalha Offline</title>
   <link rel="icon" type="image/svg+xml" href="../favicons/rpg/favicon.svg">
-  <link rel="stylesheet" href="../css/cena-combate.css?v=17">
+  <link href="https://fonts.googleapis.com/css2?family=New+Rocker&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/cena-combate.css?v=23">
   <link rel="stylesheet" href="../css/rpg-viewport.css?v=1">
 </head>
 <body class="pagina-cena rpg-pagina">
@@ -25,23 +26,54 @@
     <p id="status-cena" role="status" aria-live="polite"></p>
     <section id="batalha" hidden aria-label="Batalha">
       <div class="arena" id="arena">
+        <div class="moldura-arena" aria-hidden="true"></div>
         <div class="arena-cabecalho">
           <ol id="ordem" aria-label="Ordem dos turnos a partir do participante atual"></ol>
           <div class="arena-vez"><span id="rodada"></span><strong id="turno"></strong></div>
         </div>
         <div class="equipes">
           <div id="combate-grade" class="combate-grade" role="group" aria-label="Grade hexagonal do combate. Arraste para mover a câmera.">
+            <div class="sigilos-arena" aria-hidden="true">
+              <span></span><span></span><span></span><span></span><span></span>
+            </div>
             <div id="combate-mundo" class="combate-mundo"></div>
             <div class="combate-camera" role="group" aria-label="Câmera do mapa">
               <button id="camera-mais" type="button" aria-label="Aproximar">+</button>
-              <button id="camera-menos" type="button" aria-label="Afastar">−</button>
               <button id="camera-centro" type="button" aria-label="Centralizar no turno atual">◎</button>
+              <button id="camera-menos" type="button" aria-label="Afastar">−</button>
             </div>
           </div>
           <div id="feed-combate" class="feed-combate" aria-hidden="true"></div>
         </div>
         <div class="acoes-batalha" aria-label="Controles do turno">
-          <button id="combate-restos" type="button" aria-pressed="false">Adicionar/remover restos</button>
+          <div class="editor-terreno">
+            <button id="editar-terreno" type="button" aria-expanded="false" aria-controls="pincel-terreno">Terreno</button>
+            <label id="pincel-terreno" hidden> Pincel
+              <select id="tipo-terreno">
+                <optgroup label="Pintura do chão (visual)">
+                  <option value="grama">Planície</option>
+                  <option value="floresta">Floresta</option>
+                  <option value="terra">Terra</option>
+                  <option value="areia">Deserto</option>
+                  <option value="rocha">Montanha</option>
+                  <option value="agua">Água</option>
+                  <option value="neve">Neve</option>
+                  <option value="pantano">Pântano</option>
+                  <option value="ruinas">Ruínas</option>
+                  <option value="asfalto">Asfalto futurista</option>
+                  <option value="metal">Piso metálico</option>
+                  <option value="neon">Cidade neon</option>
+                  <option value="laboratorio">Piso de laboratório</option>
+                </optgroup>
+                <optgroup label="Obstáculos (regras de combate)">
+                  <option value="livre">Remover obstáculo</option>
+                  <option value="parede">Parede</option>
+                  <option value="dificil">Terreno difícil</option>
+                  <option value="cobertura">Cobertura</option>
+                </optgroup>
+              </select>
+            </label>
+          </div>
           <button id="combate-turno" class="encerrar-turno" type="button">Encerrar turno</button>
           <button id="encerrar" class="perigo" type="button">Encerrar batalha</button>
         </div>
@@ -107,9 +139,9 @@
     <div id="resultado-dados" class="resultado-rolagem" role="status" aria-live="polite"></div>
   </aside>
   <script src="../scripts/armazenamento-fichas.js?v=12" defer></script>
-  <script src="../scripts/combate-solo.js?v=36" defer></script>
-  <script src="../scripts/cena-combate.js?v=8" defer></script>
-  <script src="../scripts/dado-3d.js?v=21" defer></script>
+  <script src="../scripts/combate-solo.js?v=38" defer></script>
+  <script src="../scripts/cena-combate.js?v=13" defer></script>
+  <script src="../scripts/dado-3d.js?v=22" defer></script>
   <script src="../scripts/progressao-ficha.js?v=33" defer></script>
   <script src="../scripts/equipamentos-ficha.js?v=56" defer></script>
   <script src="../scripts/inventario-ficha.js?v=24" defer></script>
@@ -121,6 +153,6 @@
   <script src="../scripts/interface-mapa-solo.js?v=4" defer></script>
   <script src="../scripts/itens-combate.js?v=6" defer></script>
   <script src="../scripts/persistentes-combate.js?v=1" defer></script>
-  <script src="../scripts/interface-cena-combate.js?v=29" defer></script>
+  <script src="../scripts/interface-cena-combate.js?v=36" defer></script>
 </body>
 </html>

@@ -7,7 +7,7 @@
   <link rel="icon" type="image/svg+xml" href="../favicons/rpg/favicon.svg">
   <title>Ficha de Personagem Editável | RPG</title>
   <link rel="stylesheet" href="../css/styles.css?v=23">
-  <link rel="stylesheet" href="../css/ficha-rpg.css?v=145">
+  <link rel="stylesheet" href="../css/ficha-rpg.css?v=148">
   <link rel="stylesheet" href="../css/assistente-ficha.css?v=9">
   <link rel="stylesheet" href="../css/inventario-ficha.css?v=27">
   <link rel="stylesheet" href="../css/gaveta-ia.css?v=2">
@@ -78,6 +78,8 @@
               <input type="text" name="subclasse" placeholder="Subclasse" aria-label="Subclasse do personagem">
             </label>
           </div>
+
+          <input type="hidden" name="tamanho" value="0.5">
 
           <div class="grade-pericias">
             <div class="lista-pericias" data-lado="esquerdo"></div>
@@ -253,8 +255,8 @@
   <script src="../scripts/rolagem-pura.js?v=2"></script>
   <script src="../scripts/simulacao-combate.js?v=28"></script>
   <script src="../scripts/equipamento-solo.js?v=11"></script>
-  <script src="../scripts/combate-solo.js?v=36"></script>
-  <script src="../scripts/gaveta-ia.js?v=3"></script>
+  <script src="../scripts/combate-solo.js?v=38"></script>
+  <script src="../scripts/gaveta-ia.js?v=4"></script>
   <script>
     window.addEventListener("pageshow", () => simbolosPopups.sortearFundo(document.querySelector(".ficha-cv")));
     // Os nomes também definem as chaves persistidas; mudanças exigem compatibilidade com fichas antigas e a ficha jogável.
@@ -457,12 +459,27 @@
 
     const classePersonagem = document.querySelector(".metadado-classe input");
     const subclassePersonagem = document.querySelector(".metadado-subclasse input");
+    const nivelPersonagem = document.querySelector(".metadado-nivel input");
+
+    function ajustarLarguraValor(input) {
+      const estilo = getComputedStyle(input);
+      const texto = input.value || input.textContent || "0";
+      const espacamento = parseFloat(estilo.letterSpacing) || 0;
+      const preenchimento = (parseFloat(estilo.paddingLeft) || 0) + (parseFloat(estilo.paddingRight) || 0);
+      const bordas = (parseFloat(estilo.borderLeftWidth) || 0) + (parseFloat(estilo.borderRightWidth) || 0);
+      medidorTexto.font = estilo.font;
+      input.style.width = `${Math.ceil(medidorTexto.measureText(texto).width
+        + Math.max(0, texto.length - 1) * espacamento + preenchimento + bordas + 4)}px`;
+    }
 
     function ajustarLargurasMetadados() {
+      ajustarLarguraValor(nivelPersonagem);
       ajustarMetadadosFicha(classePersonagem, subclassePersonagem, medidorTexto, 12);
     }
 
     nomePersonagem.addEventListener("input", () => agendarAjuste(ajustarNomePersonagem));
+    nivelPersonagem.addEventListener("input", () => agendarAjuste(ajustarLargurasMetadados));
+    nivelPersonagem.addEventListener("change", () => agendarAjuste(ajustarLargurasMetadados));
     classePersonagem.addEventListener("input", () => agendarAjuste(ajustarLargurasMetadados));
     subclassePersonagem.addEventListener("input", () => agendarAjuste(ajustarLargurasMetadados));
     window.addEventListener("resize", () => {
@@ -484,17 +501,7 @@
     const formFicha = document.querySelector(".cartao-ficha");
     const indicadoresEstado = criarIndicadoresEstado(formFicha);
     function ajustarLargurasValoresRecursos() {
-      formFicha.querySelectorAll(".valores-recurso .valor-recurso").forEach((input) => {
-        const estilo = getComputedStyle(input);
-        const texto = input.value || input.textContent || "0";
-        const espacamento = parseFloat(estilo.letterSpacing) || 0;
-        const preenchimento = (parseFloat(estilo.paddingLeft) || 0) + (parseFloat(estilo.paddingRight) || 0);
-        const bordas = (parseFloat(estilo.borderLeftWidth) || 0) + (parseFloat(estilo.borderRightWidth) || 0);
-        medidorTexto.font = estilo.font;
-        const largura = medidorTexto.measureText(texto).width
-          + Math.max(0, texto.length - 1) * espacamento + preenchimento + bordas + 4;
-        input.style.width = `${Math.ceil(largura)}px`;
-      });
+      formFicha.querySelectorAll(".valores-recurso .valor-recurso").forEach(ajustarLarguraValor);
     }
     const agendarAjusteLargurasRecursos = () => {
       ajustarLargurasValoresRecursos();
@@ -516,7 +523,6 @@
     const notificacaoFicha = document.querySelector(".notificacao-ficha");
     const statusErroFicha = document.querySelector(".status-erro-ficha");
     document.querySelector(".fechar-notificacao-ficha").addEventListener("click", () => { notificacaoFicha.hidden = true; });
-    const nivelPersonagem = document.querySelector(".metadado-nivel input");
     const parametrosFicha = new URLSearchParams(window.location.search);
     const idLocal = parametrosFicha.get("local");
     const arquivoPersonagem = parametrosFicha.get("personagem");
@@ -569,7 +575,8 @@
           nome: nomePersonagem.value,
           nivel: nivelPersonagem.value,
           classe: classePersonagem.value,
-          subclasse: subclassePersonagem.value
+          subclasse: subclassePersonagem.value,
+          tamanho: formFicha.elements.tamanho.value
         },
         atributos: coletarCampos(".grade-atributos"),
         pericias: coletarCampos(".grade-pericias"),
@@ -625,6 +632,7 @@
         return typeof dados.identificacao[campo] === "string";
       });
       if (!identificacaoValida) return false;
+      if (dados.identificacao.tamanho !== undefined && !["0.5", "1", "2", "3", "4"].includes(dados.identificacao.tamanho)) return false;
       if (!validarGrupoCampos(dados.atributos, ".grade-atributos")) return false;
       if (!validarGrupoCampos(dados.pericias, ".grade-pericias")) return false;
       if (!validarGrupoCampos(dados.recursos, ".grade-recursos")) return false;
@@ -688,6 +696,7 @@
       nivelPersonagem.value = dados.identificacao.nivel;
       classePersonagem.value = dados.identificacao.classe;
       subclassePersonagem.value = dados.identificacao.subclasse;
+      formFicha.elements.tamanho.value = dados.identificacao.tamanho ?? "0.5";
 
       [
         [".grade-atributos", dados.atributos, true],
@@ -753,6 +762,10 @@
       raiz: document.body,
       acoes: () => equipamentoSolo.acoes({ tipo: fichaNPC ? "NPC" : "Personagem", nome: nomePersonagem.value, dados: coletarDadosFicha(), ativos: [] }),
       alcance: (acao) => combateSolo.alcance(acao),
+      tamanho: {
+        obter: () => formFicha.elements.tamanho.value,
+        aoAlterar: (valor) => { formFicha.elements.tamanho.value = valor; agendarSalvamentoFicha(); }
+      },
       aoAlterar: (ia) => {
         if (ia) dadosJogaveis = { ...dadosJogaveis, ia };
         else { const { ia: _, ...resto } = dadosJogaveis; dadosJogaveis = resto; }
@@ -1071,7 +1084,10 @@
       chave: modoEdicao ? chaveEdicao : chaveRascunho,
       atualizarDado: atualizarValorDado,
       coletarDados: coletarDadosFicha,
-      agendarSalvamento: agendarSalvamentoFicha,
+      agendarSalvamento: () => {
+        agendarAjuste(ajustarLargurasMetadados);
+        agendarSalvamentoFicha();
+      },
       mostrarStatus: mostrarStatusFicha,
       bonusVida: () => assimilacoesFicha.efeitos(dadosJogaveis.assimilacoes).vida,
       atualizarRecursos: indicadoresEstado.atualizar

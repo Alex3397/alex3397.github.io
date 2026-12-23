@@ -236,7 +236,7 @@
     }
   }
 
-  function posicionarDados(cenas, area, ficha, painel, confinar) {
+  function posicionarDados(cenas, area, ficha, painel, confinar, tamanhoMaximo) {
     // Distribui os dados na parte visível da ficha, evitando sobrepor o painel de resultados quando possível.
     const cartao = ficha.getBoundingClientRect();
     const esquerda = Math.max(0, cartao.left);
@@ -257,7 +257,7 @@
     let tamanho = 0;
     for (let quantidade = 1; quantidade <= cenas.length; quantidade += 1) {
       const linhas = Math.ceil(cenas.length / quantidade);
-      const disponivel = Math.min(120, largura / quantidade, altura / linhas);
+      const disponivel = Math.min(tamanhoMaximo(), largura / quantidade, altura / linhas);
       if (disponivel > tamanho) {
         tamanho = disponivel;
         colunas = quantidade;
@@ -623,7 +623,7 @@
     })), ficha);
   };
 
-  window.animarDados3D = (dados, comAnimacao, { area, ficha, painel, somenteDano = false, confinar = false, duracao: duracaoSolicitada = 1800 }) => {
+  window.animarDados3D = (dados, comAnimacao, { area, ficha, painel, somenteDano = false, confinar = false, duracao: duracaoSolicitada = 1800, tamanhoMaximo = () => 120 }) => {
     const ladoInicial = Math.floor(Math.random() * 3);
     const cenas = dados.map((dado, indice) => ({
       ...dado,
@@ -662,7 +662,7 @@
     let efeitoExibido = false;
     let pararEfeito = () => {};
     let progressoAtual = duracao ? 0 : 1;
-    const reposicionar = () => posicionarDados(cenas, area, ficha, painel, confinar);
+    const reposicionar = () => posicionarDados(cenas, area, ficha, painel, confinar, tamanhoMaximo);
     const observadorTamanho = new ResizeObserver(reposicionar);
     observadorTamanho.observe(ficha);
     observadorTamanho.observe(ficha.parentElement);

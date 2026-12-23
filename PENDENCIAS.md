@@ -4,7 +4,7 @@
 
 - Implementar componentes ritualísticos das invocações, seu consumo persistente e os descontos de custo conforme a disponibilidade.
 - Concluir e validar a integração das auras com a IA, efeitos persistentes, resistência, concentração e morte do conjurador.
-- Investigar o bloqueio das invocações na cena específica do Arauto dos Sussurros. A configuração simplificada funciona nos testes, mas a situação relatada ainda não foi reproduzida; o menu agora informa o motivo do bloqueio.
+- Validar a invocação do Arauto dos Sussurros na batalha relatada: o bloqueio por participantes já derrotados foi corrigido e a ficha real passou em teste automatizado, mas outras causas na cena original ainda são possíveis.
 - Ajustar a distribuição dos textos para evitar sobreposição com retratos grandes sem reduzir o tamanho original da imagem, e verificar as fichas em telas de diferentes tamanhos.
 - Validar presencialmente no celular e no tablet a abertura do bestiário e o botão manual de tela cheia; os testes automatizados simulam essas situações.
 

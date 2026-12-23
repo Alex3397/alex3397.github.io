@@ -295,6 +295,24 @@ test("entrar na zona de ameaça pausa a IA e permite atacar como reação sem ga
   assert.equal(reacao.reacoes, 1);
 });
 
+test("criatura derrotada na reação de movimento não pode retomar seu turno", () => {
+  const inicial = combate.iniciar({ jogador, inimigos: [{ ...goblin, iniciativa: 99 }, { ...goblin, iniciativa: 1 }] });
+  const c = { ...inicial, combatentes: inicial.combatentes.map((x) => x.id === "inimigo-1" ? { ...x, x: 8, y: 4 }
+    : x.id === "inimigo-2" ? { ...x, x: 9, y: 0 } : x) };
+  const aviso = combate.turnoAutomatico(c, {
+    acoesDe: () => [golpe], reagir: true, zonaAmeaca: 1, resolver: () => dano(4), rng: () => 0.5
+  });
+  const reacao = combate.resolverReacaoMovimento(aviso, "atacar", golpe, () => dano(20));
+  assert.equal(combate.atual(reacao).vida, 0);
+  const depois = combate.turnoAutomatico(reacao, {
+    acoesDe: () => [golpe], reagir: true, zonaAmeaca: 1, resolver: () => { throw new Error("Não deve rolar ataque"); }, rng: () => 0.5
+  });
+  assert.equal(depois.avisoAtaquePendente, undefined);
+  assert.throws(() => combate.usarAcao(reacao, "jogador", golpe, dano(4)), /derrotado/i);
+  assert.throws(() => combate.mover(reacao, 0, 0), /derrotado/i);
+  assert.notEqual(combate.atual(combate.finalizarTurno(reacao)).id, combate.atual(reacao).id);
+});
+
 test("NPCs hesitam e podem ser convencidos a lutar contra os seus", () => {
   const npc = { ...goblin, nome: "Rex", tipo: "npc", iniciativa: 99, ia: { distancia: 1 }, nivel: 2 };
   let c = combate.iniciar({ jogador, inimigos: [npc, { ...goblin, iniciativa: 1 }] });

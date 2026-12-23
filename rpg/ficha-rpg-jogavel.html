@@ -7,8 +7,8 @@
   <link rel="icon" type="image/svg+xml" href="../favicons/rpg/favicon.svg">
   <title>Ficha de Personagem Jogável | RPG</title>
   <link rel="stylesheet" href="../css/styles.css?v=23">
-  <link rel="stylesheet" href="../css/ficha-rpg.css?v=145">
-  <link rel="stylesheet" href="../css/assimilacoes.css?v=13">
+  <link rel="stylesheet" href="../css/ficha-rpg.css?v=148">
+  <link rel="stylesheet" href="../css/assimilacoes.css?v=14">
   <link rel="stylesheet" href="../css/inventario-ficha.css?v=27">
   <link rel="stylesheet" href="../css/rpg-viewport.css?v=1">
   <link rel="manifest" href="../manifest.webmanifest">
@@ -78,6 +78,8 @@
               <output name="subclasse" data-placeholder="Subclasse" aria-label="Subclasse do personagem"></output>
             </div>
           </div>
+
+          <div class="metadado metadado-tamanho">Tamanho <output name="tamanho" aria-label="Tamanho do personagem">½</output></div>
 
           <div class="grade-pericias">
             <div class="lista-pericias" data-lado="esquerdo"></div>
@@ -817,7 +819,8 @@
           nome: nomePersonagem.textContent,
           nivel: nivelPersonagem.value,
           classe: classePersonagem.value,
-          subclasse: subclassePersonagem.value
+          subclasse: subclassePersonagem.value,
+          tamanho: formFicha.elements.tamanho.dataset.valor || "0.5"
         },
         atributos: coletarCampos(".grade-atributos"),
         pericias: coletarCampos(".grade-pericias"),
@@ -875,6 +878,7 @@
         return typeof dados.identificacao[campo] === "string";
       });
       if (!identificacaoValida) return false;
+      if (dados.identificacao.tamanho !== undefined && !["0.5", "1", "2", "3", "4"].includes(dados.identificacao.tamanho)) return false;
       if (!validarGrupoCampos(dados.atributos, ".grade-atributos")) return false;
       if (!validarGrupoCampos(dados.pericias, ".grade-pericias")) return false;
       if (!validarGrupoCampos(dados.recursos, ".grade-recursos")) return false;
@@ -940,6 +944,8 @@
       nivelPersonagem.value = dados.identificacao.nivel;
       classePersonagem.value = dados.identificacao.classe;
       subclassePersonagem.value = dados.identificacao.subclasse;
+      formFicha.elements.tamanho.dataset.valor = dados.identificacao.tamanho ?? "0.5";
+      formFicha.elements.tamanho.textContent = formFicha.elements.tamanho.dataset.valor === "0.5" ? "½" : formFicha.elements.tamanho.dataset.valor;
 
       [
         [".grade-atributos", dados.atributos, true],
@@ -1443,7 +1449,7 @@
     botaoTentarPersonagem.addEventListener("click", carregarPersonagemSelecionado);
     document.addEventListener("DOMContentLoaded", carregarPersonagemSelecionado);
   </script>
-  <script src="../scripts/dado-3d.js?v=20"></script>
+  <script src="../scripts/dado-3d.js?v=22"></script>
   <script src="../scripts/visualizacao-progressao.js?v=14"></script>
   <script src="../scripts/descricoes-caracteristicas.js?v=1"></script>
   <script src="../scripts/ajuda-caracteristicas.js?v=7"></script>

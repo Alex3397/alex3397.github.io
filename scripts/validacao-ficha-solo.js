@@ -21,6 +21,7 @@ const validacaoFichaSolo = (() => {
     if (dados.origemRepositorio != null && !repositorio.origemValida(dados.origemRepositorio)) return false;
     if (dados.origemSolo != null && !(ehObjeto(dados.origemSolo) && typeof dados.origemSolo.id === "string")) return false;
     if (!["nome", "nivel", "classe", "subclasse"].every((campo) => typeof dados.identificacao[campo] === "string")) return false;
+    if (dados.identificacao.tamanho !== undefined && !["0.5", "1", "2", "3", "4"].includes(dados.identificacao.tamanho)) return false;
     if (!ehObjeto(dados.atributos) || !ehObjeto(dados.pericias) || !ehObjeto(dados.recursos)) return false;
     if (!ehObjeto(dados.dataLados) || !Object.values(dados.dataLados).every((v) => lados.includes(v))) return false;
     if (!Array.isArray(dados.habilidades) || dados.habilidades.length === 0) return false;

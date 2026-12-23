@@ -5,6 +5,17 @@ const path = require("node:path");
 const vm = require("node:vm");
 const { JSDOM } = require("jsdom");
 
+test("tamanho da criatura fica ao lado do nível na edição e na leitura", () => {
+  for (const arquivo of ["criatura-editar.html", "criatura.html"]) {
+    const html = fs.readFileSync(path.join(__dirname, "..", "rpg", arquivo), "utf8");
+    const dom = new JSDOM(html);
+    const metadados = dom.window.document.querySelector(".metadados-personagem");
+    assert.ok(metadados.querySelector('[name="nivel"]'));
+    assert.ok(metadados.querySelector('[name="tamanho"]'));
+    dom.window.close();
+  }
+});
+
 test("editor da criatura cria e carrega habilidades sem campo de custo", async () => {
   const html = fs.readFileSync(path.join(__dirname, "..", "rpg", "criatura-editar.html"), "utf8");
   const dom = new JSDOM(html, { runScripts: "outside-only", pretendToBeVisual: true,
@@ -36,6 +47,8 @@ test("editor da criatura cria e carrega habilidades sem campo de custo", async (
     window.document.querySelector(".status-ficha").textContent);
   assert.equal(window.document.querySelector(".nome-habilidade input").value, "Garras");
   assert.equal(window.document.querySelector(".custo-habilidade"), null);
+  assert.equal(window.document.querySelector('[name="tamanho"]').value, "1");
+  window.document.querySelector('[name="tamanho"]').value = "4";
   window.document.querySelector(".botao-adicionar-habilidade").click();
   assert.equal(window.document.querySelectorAll(".poder").length, 2);
   assert.equal(window.document.querySelector(".custo-habilidade"), null);
@@ -46,6 +59,7 @@ test("editor da criatura cria e carrega habilidades sem campo de custo", async (
   assert.equal(publicado[0].habilidades[0].custo, "5 PD");
   assert.equal(publicado[0].habilidades[0].detalhes.custo, 5);
   assert.equal(publicado[0].retratoEspelhado, true);
+  assert.equal(publicado[0].tamanho, 4);
   dom.window.close();
 });
 

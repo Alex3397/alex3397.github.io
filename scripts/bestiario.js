@@ -62,6 +62,7 @@ const bestiarioRepositorio = (() => {
       && (criatura.retratoEspelhado === undefined || typeof criatura.retratoEspelhado === "boolean")
       && (criatura.fraqueza === undefined || typeof criatura.fraqueza === "string")
       && (criatura.paranormal === undefined || typeof criatura.paranormal === "boolean")
+      && (criatura.tamanho === undefined || [0.5, 1, 2, 3, 4].includes(criatura.tamanho))
       && (criatura.chefe === undefined || typeof criatura.chefe === "boolean")
       && (criatura.ia === undefined || iaValida(criatura.ia))
       && (criatura.fases === undefined || (criatura.chefe === true && fasesValidas(criatura.fases)))

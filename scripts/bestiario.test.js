@@ -70,6 +70,8 @@ test("valida a ficha da criatura: nível, PV e armadura manuais, perícias reduz
   assert.doesNotThrow(() => bestiario.validar([{ ...base, pericias: {} }]));
   const invalidar = (alteracao) => assert.throws(() => bestiario.validar([{ ...base, ...alteracao }]), /inválida/);
   invalidar({ nivel: 0 });
+  for (const tamanho of [0.5, 1, 2, 3, 4]) assert.doesNotThrow(() => bestiario.validar([{ ...base, tamanho }]));
+  for (const tamanho of [0, 1.5, 5, "2"]) invalidar({ tamanho });
   invalidar({ vida: -1 });
   invalidar({ armadura: 1.5 });
   invalidar({ pericias: { ...base.pericias, nadar: 4 } });
