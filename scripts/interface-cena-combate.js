@@ -15,6 +15,7 @@
   let pincelAtivo = false;
   let heroi = null;
   let cancelarAnimacao = null;
+  let exibirDados = true;
   const eventosVisuais = [];
 
   function aviso(texto) { $("status-cena").textContent = texto; }
@@ -234,7 +235,7 @@
     }
     const secao = elemento("details", "resultado-dano");
     secao.open = true;
-    secao.append(elemento("summary", "", r.critico ? "Ataque crítico!" : r.acao.nome));
+    secao.append(elemento("summary", "", r.critico ? (r.ataque ? "Ataque crítico!" : "Teste crítico!") : r.acao.nome));
     const detalhes = detalhesDaAcao(r.acao);
     if (detalhes) secao.append(detalhes);
     if (r.medo) secao.append(item(`Dado de medo: ${r.medo.valor}`));
@@ -254,9 +255,9 @@
     conteudo.push(item(r.efeitos.length ? `Resultado: ${r.efeitos.map((e) => `${e.tipo === "dano" ? "dano" : e.tipo === "sanidade" ? "sanidade" : e.tipo === "curaSanidade" ? "cura de sanidade" : "cura"} ${e.valor}`).join(" · ")}` : "Sem dano ou cura."));
     for (const linha of aplicado) conteudo.push(item(linha, "total aplicado"));
     $("resultado-dados").replaceChildren(...conteudo);
-    $("painel-dados").hidden = false;
+    $("painel-dados").hidden = !exibirDados;
     $("painel-dados").scrollTop = 0;
-    if (typeof window.animarDados3D === "function" && cenas.length) {
+    if (exibirDados && typeof window.animarDados3D === "function" && cenas.length) {
       const reduzido = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
       cancelarAnimacao = window.animarDados3D(cenas, !reduzido, {
         ficha: $("batalha"), painel: $("painel-dados"), area: $("area-dados"), observarConteudo: false, duracao: atual?.observador ? 3000 : 1800,
@@ -1299,7 +1300,7 @@
     if (escolhaReacao !== "nenhuma") {
       const heroiC = jogadorDe(c);
       if (escolhaReacao === "contra-atacar") {
-        const atacante = c.combatantes.find((x) => x.id === c.reacaoPendente.atacanteId);
+        const atacante = c.combatentes.find((x) => x.id === c.reacaoPendente.atacanteId);
         const arma = equipamentoSolo.armaPrincipal(acoesDe(heroiC));
         if (!arma || !atacante || combateSolo.distancia(heroiC, atacante) > (combateSolo.alcanceEfetivo(heroiC, arma) || 0)
           || !combateSolo.linhaLivre(c, heroiC, atacante)) throw new Error("O atacante está fora da zona de ameaça.");
@@ -2317,6 +2318,13 @@
     cancelarAnimacao = null;
     $("painel-dados").hidden = true;
   }
+  $("alternar-dados").addEventListener("click", () => {
+    exibirDados = !exibirDados;
+    $("alternar-dados").setAttribute("aria-pressed", String(exibirDados));
+    $("alternar-dados").textContent = exibirDados ? "Esconder dados" : "Mostrar dados";
+    if (!exibirDados) fecharDados();
+    else if ($("resultado-dados").hasChildNodes()) $("painel-dados").hidden = false;
+  });
   $("fechar-dados").addEventListener("click", fecharDados);
   document.addEventListener("keydown", (evento) => { if (evento.key === "Escape" && !$("painel-dados").hidden) fecharDados(); });
   document.addEventListener("pointerdown", (evento) => {

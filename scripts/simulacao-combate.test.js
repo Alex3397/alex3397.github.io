@@ -73,6 +73,15 @@ test("resultados iguais na margem críticos dobram o dano base", () => {
   assert.equal(r.ataque.total, (8 + 8 + 8 + 8 + 1 + 4) * 2);
 });
 
+test("testes sem ataque também identificam e aplicam críticos", () => {
+  const acao = { nome: "Teste de vigor", tipo: "Teste", atributo: "fisico", pericia: "luta" };
+  const resultado = simulacao.resolver(ficha, acao, sempre(0.99));
+  assert.equal(resultado.ataque, null);
+  assert.equal(resultado.critico, true);
+  assert.equal(resultado.teste.total, (resultado.teste.soma + resultado.teste.bonusPasso) * 2);
+  assert.ok(resultado.dados.filter((d) => d.tipo === "teste").every((d) => d.critico));
+});
+
 test("cura soma os dados, o bônus e o resultado do teste sem causar dano", () => {
   const cura = simulacao.listarAcoes(ficha).find((a) => a.nome === "Cura");
   const r = simulacao.resolver(ficha, cura, sempre(0));

@@ -233,7 +233,8 @@ const criaturaRolagem = (() => {
 
       const grupos = dados.map((dado, indice) => cenas.filter((cena) => cena.grupo === indice));
       const calculoAtaque = dados.some((dado) => dado.ataque) ? progressaoFicha.calcularDano(nivelRolagem, grupos, 0) : null;
-      const critico = Boolean(calculoAtaque && calculoAtaque.criticos.length);
+      const criticosTeste = progressaoFicha.identificarCriticos(nivelRolagem, grupos);
+      const critico = criticosTeste.length > 0;
       const dadosFurtivos = furtividade && calculoAtaque ? furtividade.consumirTodos() : [];
       const bonusFurtivo = dadosFurtivos.reduce((soma, dado) => soma + dado.valor, 0);
       const textoFurtivo = dadosFurtivos.length ? ` + ${bonusFurtivo} (Furtividade guardada: ${dadosFurtivos.map((dado) => dado.valor).join(" + ")})` : "";
@@ -317,16 +318,16 @@ const criaturaRolagem = (() => {
         conteudo.append(secao);
       });
 
-      if (calculoAtaque) {
-        calculoAtaque.criticos.forEach(({ grupo, indices }) => {
-          indices.forEach((indice) => {
-            const cena = grupos[grupo][indice];
-            cena.critico = true;
-            const item = lista.children[cenas.indexOf(cena)];
-            item.classList.add("dado-critico");
-            item.querySelector("span").textContent += " (crítico)";
-          });
+      criticosTeste.forEach(({ grupo, indices }) => {
+        indices.forEach((indice) => {
+          const cena = grupos[grupo][indice];
+          cena.critico = true;
+          const item = lista.children[cenas.indexOf(cena)];
+          item.classList.add("dado-critico");
+          item.querySelector("span").textContent += " (crítico)";
         });
+      });
+      if (calculoAtaque) {
         const secaoDano = document.createElement("section");
         secaoDano.className = "resultado-dano";
         const titulo = document.createElement("h3");

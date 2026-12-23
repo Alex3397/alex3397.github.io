@@ -281,7 +281,8 @@ const simulacaoCombate = (() => {
     grupos.forEach((grupo) => invalidarPeloMedo(grupo.dados, medo));
     const planos = grupos.map((grupo) => grupo.dados);
     const ataque = acao.ataque && planos.length ? dependencias.ficha.calcularDano(nivel, planos, acao.tipo === "Arma" ? acao.bonusDano : 0) : null;
-    const critico = Boolean(ataque && ataque.criticos.length);
+    const criticosTeste = dependencias.ficha.identificarCriticos(nivel, planos);
+    const critico = criticosTeste.length > 0;
     const furtivos = dependencias.pura.ehAtaque(acao) && Array.isArray(acao.furtivos) ? acao.furtivos : [];
     const bonusFurtivo = dependencias.pura.bonusFurtivo(furtivos);
     let teste = null;
@@ -317,7 +318,7 @@ const simulacaoCombate = (() => {
 
     const dados = [];
     grupos.forEach((grupo, g) => {
-      const criticos = new Set(ataque?.criticos.find((c) => c.grupo === g)?.indices || []);
+      const criticos = new Set(criticosTeste.find((c) => c.grupo === g)?.indices || []);
       grupo.dados.forEach((dado, i) => dados.push({ ...dado, rotulo: `${grupo.rotulo} (d${dado.lados})`, tipo: "teste", critico: criticos.has(i) }));
     });
     for (const parte of partes) {

@@ -1404,6 +1404,8 @@ test("tocar num inimigo abre o balão de ações e a rolagem mostra os totais de
   combate.combatentes[1].y = 4;
   const { window, document } = await abrir(undefined, { versao: 3, cenario: "", ia: false, combate });
   const esperar = () => new Promise((resolver) => setTimeout(resolver, 20));
+  let cancelada = false;
+  window.animarDados3D = () => () => { cancelada = true; };
   assert.equal(document.getElementById("combate-balao-alvo"), null);
   document.querySelector("#combate-grade .combate-inimigo").click();
   const balao = document.getElementById("combate-balao-alvo");
@@ -1416,9 +1418,69 @@ test("tocar num inimigo abre o balão de ações e a rolagem mostra os totais de
   await esperar();
   assert.ok(document.querySelector("#resultado-dados .caixa-total"));
   assert.ok(document.querySelector("#resultado-dados .resultado-dano summary"));
+  document.getElementById("alternar-dados").click();
+  assert.equal(cancelada, true);
+  assert.equal(document.getElementById("painel-dados").hidden, true);
   assert.equal(document.getElementById("combate-balao-alvo"), null);
   assert.equal(document.getElementById("status-cena").textContent.includes("salva"), false);
   window.close();
+});
+
+test("alternador esconde os dados e preserva o último resultado para reabrir", async () => {
+  const motor = require("./combate-solo.js");
+  motor.definirGrade(16, 12);
+  const criatura = { nome: "Vigia", nivel: 1, vida: 80, armadura: 0 };
+  const combate = motor.iniciar({ jogador: { nome: "Luna", tipo: "npc", fonteId: "local:luna", vida: 30, vidaMaxima: 30, defesa: 0, nivel: 1, iniciativa: 10 },
+    inimigos: [{ ...criatura, tipo: "criatura", dados: criatura, vidaMaxima: 80, defesa: 0, iniciativa: 5 }] });
+  Object.assign(combate.combatentes[0], { x: 4, y: 4 });
+  Object.assign(combate.combatentes[1], { x: 5, y: 4 });
+  const { window, document } = await abrir(undefined, { versao: 3, cenario: "", ia: false, combate });
+  try {
+    let animacoes = 0;
+    window.animarDados3D = () => { animacoes++; return () => {}; };
+    const alternar = document.getElementById("alternar-dados");
+    alternar.click();
+    assert.equal(alternar.getAttribute("aria-pressed"), "false");
+    document.querySelector("#combate-grade .combate-inimigo").click();
+    [...document.querySelectorAll("#combate-balao-alvo .balao-acoes button")].find((b) => !b.disabled).click();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    assert.equal(document.getElementById("painel-dados").hidden, true);
+    assert.equal(animacoes, 0);
+    assert.ok(document.querySelector("#resultado-dados .caixa-total"));
+    alternar.click();
+    assert.equal(alternar.getAttribute("aria-pressed"), "true");
+    assert.equal(document.getElementById("painel-dados").hidden, false);
+  } finally { window.close(); }
+});
+
+test("contra-atacar um ataque avisado resolve o revide e avança o combate", async () => {
+  const motor = require("./combate-solo.js");
+  motor.definirGrade(16, 12);
+  const criatura = { nome: "Vigia", nivel: 1, vida: 80, armadura: 0 };
+  const combate = motor.iniciar({ jogador: { nome: "Luna", tipo: "npc", fonteId: "local:luna", vida: 30, vidaMaxima: 30, defesa: 0, nivel: 1, iniciativa: 5 },
+    inimigos: [{ ...criatura, tipo: "criatura", dados: criatura, vidaMaxima: 80, defesa: 0, iniciativa: 10 }] });
+  Object.assign(combate.combatentes[0], { x: 4, y: 4 });
+  Object.assign(combate.combatentes[1], { x: 5, y: 4 });
+  combate.avisoAtaquePendente = { atacanteId: "inimigo-1", alvoId: "jogador",
+    acao: { nome: "Golpe", tipo: "Ataque", atributo: "fisico", pericia: "luta", ataque: true, alcanceTexto: "Corpo a corpo" } };
+  const aberta = await abrir(undefined, { versao: 3, cenario: "", ia: false, combate });
+  try {
+    aberta.window.Math.random = () => 0.9;
+    vm.runInContext(`{
+      const original = equipamentoSolo.resolver;
+      equipamentoSolo.resolver = (fonte, acao, ...resto) => {
+        const resultado = original(fonte, acao, ...resto);
+        return acao.tipo ? resultado : { ...resultado, teste: { ...resultado.teste, total: 9999 } };
+      };
+    }`, aberta.contexto);
+    const botao = [...aberta.document.querySelectorAll("#combate-aviso-ataque button")].find((b) => b.textContent === "Contra-atacar");
+    assert.ok(botao);
+    botao.click();
+    await new Promise((resolve) => setTimeout(resolve, 40));
+    assert.doesNotMatch(aberta.document.getElementById("status-cena").textContent, /undefined|erro/i);
+    assert.equal(aberta.salva().combate.avisoAtaquePendente, undefined);
+    assert.ok(aberta.salva().combate.combatentes.find((c) => c.id === "inimigo-1").vida < 80);
+  } finally { aberta.window.close(); }
 });
 
 test("o aviso de ataque oferece as reações antes da rolagem, sem abrir modal", async () => {

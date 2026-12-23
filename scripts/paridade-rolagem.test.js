@@ -28,10 +28,11 @@ test("a mesma semente dá o mesmo teste na ficha (rolagem-pura) e no solo (simul
       const sorteados = pura.rolarGrupos(grupos, 0, aleatorio);
       const planos = sorteados.map((g) => g.valores.map((valor) => ({ lados: g.lados, valor })));
       assert.deepEqual(planos.map((g) => g.map((d) => d.valor)), a.grupos.map((g) => g.dados.map((d) => d.valor)), `${nome}: dados de ${acao.nome}`);
-      const calculo = progressao.calcularRolagem(a.nivel, planos.flat(), false);
+      const critico = progressao.identificarCriticos(a.nivel, planos).length > 0;
+      const calculo = progressao.calcularRolagem(a.nivel, planos.flat(), critico);
       const bonus = (Number(acao.bonusTestePericia) || 0) + (Number(acao.bonusTesteAtributo) || 0);
-      const total = pura.totalTeste({ calculo, maiorPasso: Math.max(...planos.flat().map((d) => d.lados)), parcelas: bonus ? [{ nome: "bônus", valor: bonus }] : [], minimo: 0 }).total;
-      if (!a.critico && !fonte.dados.penalidades) assert.equal(a.teste.total, total, `${nome}: total de ${acao.nome}`);
+      const total = pura.totalTeste({ calculo, critico, maiorPasso: Math.max(...planos.flat().map((d) => d.lados)), parcelas: bonus ? [{ nome: "bônus", valor: bonus }] : [], minimo: 0 }).total;
+      if (!fonte.dados.penalidades) assert.equal(a.teste.total, total, `${nome}: total de ${acao.nome}`);
       comparados += 1;
     }
   }
