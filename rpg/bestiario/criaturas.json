@@ -2134,6 +2134,47 @@
           "efeito": "",
           "duracaoRodadas": 0
         }
+      },
+      {
+        "nome": "Gestação maldita",
+        "custo": "",
+        "descricao": "O Arauto dos Sussuros começa a arder em chamas gélidas.",
+        "detalhes": {
+          "isDano": true,
+          "nome": "Gestação maldita",
+          "descricao": "O Arauto dos Sussuros começa a arder em chamas gélidas.",
+          "alcance": 0,
+          "aura": true,
+          "persistente": true,
+          "quantidadeDadosDano": 3,
+          "tipoDados": "d12",
+          "bonusArmadura": 15,
+          "bonusDano": 6,
+          "danoSanidade": "3d12",
+          "bonusDanoSanidade": 6,
+          "duracaoRodadas": 0,
+          "tempoAtivacao": 0,
+          "efeitos": {
+            "area": 6
+          },
+          "resistencia": {
+            "teste": "fisico + vigor",
+            "dificuldade": 16
+          },
+          "bonusPericia": {
+            "nome": "bruxaria",
+            "bonus": 8
+          },
+          "bonusAtributo": {
+            "nome": "mente",
+            "bonus": 8
+          },
+          "isCura": false,
+          "quantidadeDadosCura": 0,
+          "tipoDadosCura": "",
+          "bonusCura": 0,
+          "efeito": ""
+        }
       }
     ],
     "imagem": "imagens/bestiario/arauto-dos-susurros.webp"
