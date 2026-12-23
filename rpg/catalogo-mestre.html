@@ -6,7 +6,7 @@
   <title>Catálogo do mestre</title>
   <link rel="icon" type="image/svg+xml" href="../favicons/rpg/favicon.svg">
   <link rel="stylesheet" href="../css/ficha-rpg.css?v=148">
-  <link rel="stylesheet" href="../css/catalogo-mestre.css?v=20">
+  <link rel="stylesheet" href="../css/catalogo-mestre.css?v=22">
   <link rel="stylesheet" href="../css/rpg-viewport.css?v=1">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -60,6 +60,7 @@
               <option value="Mochilas">Mochilas</option>
               <option value="Rigs">Coletes táticos</option>
               <option value="Itens">Itens</option>
+              <option value="Regras">Efeitos, características e condições</option>
             </select>
           </label>
           <label id="filtro-categoria-catalogo-label" for="filtro-categoria-catalogo" hidden>Categoria do item
@@ -86,6 +87,18 @@
             </div>
           </div>
           <p id="status-catalogo" role="status" aria-live="polite"></p>
+          <section id="secao-regras-catalogo" class="secao-equipamentos secao-catalogo">
+            <h3><button type="button" class="alternar-secao-catalogo" aria-controls="lista-regras-catalogo" aria-expanded="false">
+              <span>Efeitos, características e condições</span><span aria-hidden="true">+</span>
+            </button></h3>
+            <div id="lista-regras-catalogo" class="lista-catalogo" hidden>
+              <p>As alterações são salvas neste navegador e aplicadas às regras em uso. Publique-as para compartilhá-las pelo repositório.</p>
+              <button id="criar-regra-catalogo" type="button">Criar regra</button>
+              <button id="publicar-regras-catalogo" type="button">Publicar regras salvas no GitHub</button>
+              <p id="status-publicar-regras" role="status" aria-live="polite"></p>
+              <div id="cartoes-regras-catalogo"></div>
+            </div>
+          </section>
           <div id="cartoes-catalogo" class="cartoes-catalogo"></div>
         </div>
       </div>
@@ -132,16 +145,40 @@
       <button id="selecionar-detalhes-chao" type="button">Selecionar para o chão</button>
     </div>
   </dialog>
+  <dialog id="editar-regra-catalogo" class="menu-ficha-dialog dialogo-detalhes-catalogo" aria-labelledby="titulo-editar-regra">
+    <div class="menu-ficha-dialog-conteudo">
+      <button type="button" class="menu-ficha-dialog-fechar" aria-label="Fechar" id="fechar-regra-catalogo">×</button>
+      <h2 id="titulo-editar-regra">Editar regra</h2>
+      <form id="form-regra-catalogo">
+        <label>Tipo
+          <select name="tipo">
+            <option value="condicao">Efeito ou condição</option>
+            <option value="arma">Propriedade de arma</option>
+            <option value="armadura">Característica de armadura</option>
+          </select>
+        </label>
+        <label>Nome <input name="nome" required maxlength="100"></label>
+        <label>Descrição <textarea name="descricao" maxlength="2000"></textarea></label>
+        <fieldset><legend>Parâmetros mecânicos</legend><div id="parametros-regra-catalogo"></div></fieldset>
+        <button type="submit">Salvar regra neste dispositivo</button>
+        <p id="status-regra-catalogo" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </dialog>
+  <script src="../scripts/configuracoes-mestre.js?v=1"></script>
+  <script src="../scripts/regras-catalogo.js?v=3"></script>
   <script src="../scripts/moldura-simbolos.js" defer></script>
   <script src="../scripts/armazenamento-fichas.js?v=12" defer></script>
   <script src="../scripts/simbolos-popups.js?v=18" defer></script>
-  <script src="../scripts/propriedades-equipamento.js?v=5" defer></script>
-  <script src="../scripts/progressao-classes.js?v=25" defer></script>
-  <script src="../scripts/equipamentos-ficha.js?v=56" defer></script>
+  <script src="../scripts/propriedades-equipamento.js?v=7" defer></script>
+  <script src="../scripts/progressao-classes.js?v=29" defer></script>
+  <script src="../scripts/equipamentos-ficha.js?v=58" defer></script>
+  <script src="../scripts/combate-solo.js?v=52" defer></script>
   <script src="../scripts/inventario-ficha.js?v=24" defer></script>
   <script src="../scripts/sincronizacao-fichas.js?v=33" defer></script>
   <script src="../scripts/chao-ficha.js?v=12" defer></script>
-  <script src="../scripts/catalogo-mestre.js?v=46" defer></script>
+  <script src="../scripts/catalogo-mestre.js?v=47" defer></script>
+  <script src="../scripts/interface-regras-catalogo.js?v=4" defer></script>
   <script src="../scripts/voltar.js?v=7"></script>
   <script src="../scripts/offline.js?v=10" defer></script>
   <script src="../scripts/tela-cheia.js?v=10" defer></script>

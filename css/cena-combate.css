@@ -217,6 +217,8 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 .fonte-info { color: #b9bccc; font-size: .78rem; }
 .fonte-acoes { display: flex; gap: 6px; grid-column: 1 / -1; }
 .fonte-acoes button { flex: 1; padding: 4px 6px; font-size: .8rem; }
+.nova-equipe { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; margin-top: 12px; }
+.nova-equipe input { flex: 1 1 180px; }
 .fonte-tipo-NPC .fonte-info { color: #9fd5e6; }
 .fonte-tipo-Criatura .fonte-info { color: #e6a1a8; }
 #preparados { list-style: decimal; }
@@ -410,6 +412,7 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 .pagina-cena .combate-hex.combate-ameaca { --realce-terreno: #721f3277; }
 .pagina-cena .combate-hex:is(.combate-jogador, .combate-aliado) { --realce-terreno: #1c526999; }
 .pagina-cena .combate-hex.combate-inimigo { --realce-terreno: #6b1c2899; }
+.pagina-cena .combate-hex.combate-outra-equipe { background: var(--cor-equipe); --realce-terreno: var(--cor-equipe); }
 .pagina-cena .combate-hex.combate-parede { --realce-terreno: #0b0c1877; }
 .tu-mini { inset: 10%; width: 80%; height: 80%; }
 .pagina-cena .combate-hex[data-tamanho="2"] .tu-mini,

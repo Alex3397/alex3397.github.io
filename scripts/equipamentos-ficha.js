@@ -48,6 +48,18 @@ const equipamentosFicha = (() => {
     ["acelerado", "Acelerado (+2 de movimento)"],
     ["fortalecido", "Fortalecido (+2 no dano)"]];
   const atributosResistencia = [["fisico", "Físico"], ["mente", "Mente"], ["emocao", "Emoção"]];
+  if (typeof regrasCatalogo !== "undefined") {
+    const padroes = structuredClone(condicoes);
+    regrasCatalogo.assinar((regras) => {
+      const opcoes = structuredClone(padroes);
+      for (const regra of regras.filter((r) => r.tipo === "condicao")) {
+        const indice = opcoes.findIndex(([valor]) => valor === regra.chave);
+        const opcao = [regra.chave, regra.nome];
+        if (indice < 0) opcoes.push(opcao); else opcoes[indice] = opcao;
+      }
+      condicoes.splice(0, condicoes.length, ...opcoes);
+    });
+  }
   const periciasResistencia = [["acrobacia", "Acrobacia"], ["animais", "Animais"], ["aptidao", "Aptidão"], ["atletismo", "Atletismo"],
     ["bruxaria", "Bruxaria"], ["carisma", "Carisma"], ["crime", "Crime"], ["disciplina", "Disciplina"], ["enganacao", "Enganação"],
     ["furtividade", "Furtividade"], ["inspecionar", "Inspecionar"], ["intimidar", "Intimidar"], ["intuicao", "Intuição"], ["luta", "Luta"],

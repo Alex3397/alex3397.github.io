@@ -7,7 +7,7 @@
   <link rel="icon" type="image/svg+xml" href="../favicons/rpg/favicon.svg">
   <title>Ficha de Personagem Jogável | RPG</title>
   <link rel="stylesheet" href="../css/styles.css?v=23">
-  <link rel="stylesheet" href="../css/ficha-rpg.css?v=150">
+  <link rel="stylesheet" href="../css/ficha-rpg.css?v=153">
   <link rel="stylesheet" href="../css/assimilacoes.css?v=14">
   <link rel="stylesheet" href="../css/inventario-ficha.css?v=27">
   <link rel="stylesheet" href="../css/rpg-viewport.css?v=1">
@@ -252,6 +252,14 @@
       <label class="menu-ficha-select-label" for="valor-efeito-continuo">Valor de dano ou cura</label>
       <input class="entrada-dado-continuo" id="valor-efeito-continuo" type="number" min="0" step="1" inputmode="numeric" placeholder="Informe um valor">
       <div class="seletor-dados-continuo"></div>
+      <button class="menu-ficha-dialog-confirmar abrir-condicoes-recurso" type="button" aria-expanded="false" aria-controls="condicoes-recurso">Aplicar condições e efeitos</button>
+      <div id="condicoes-recurso" hidden>
+        <label class="menu-ficha-select-label" for="condicao-recurso">Condição ou efeito</label>
+        <select id="condicao-recurso"></select>
+        <label class="menu-ficha-select-label" for="duracao-condicao-recurso">Duração em turnos</label>
+        <select id="duracao-condicao-recurso"></select>
+        <button class="menu-ficha-dialog-confirmar confirmar-condicao-recurso" type="button">Aplicar condição</button>
+      </div>
       <p id="status-dano-continuo" class="menu-ficha-dialog-status" role="status" aria-live="polite" tabindex="0"></p>
       <div class="menu-ficha-dialog-acoes">
         <button class="menu-ficha-dialog-confirmar rolar-consequencia" type="button">Rolar teste de morte</button>
@@ -283,6 +291,8 @@
   </aside>
 
   <!-- Dependências compartilhadas devem carregar antes do script da página e manter a mesma ordem na ficha editável. -->
+  <script src="../scripts/configuracoes-mestre.js?v=1"></script>
+  <script src="../scripts/regras-catalogo.js?v=3"></script>
   <script src="../scripts/moldura-simbolos.js?v=10"></script>
   <script src="../scripts/tela-cheia.js?v=10"></script>
   <script src="../scripts/armazenamento-fichas.js?v=12"></script>
@@ -290,20 +300,21 @@
   <script src="../scripts/fundo-ficha.js?v=6"></script>
   <script src="../scripts/metadados-ficha.js?v=8"></script>
   <script src="../scripts/simbolos-popups.js?v=18"></script>
-  <script src="../scripts/habilidades-ficha.js?v=39"></script>
+  <script src="../scripts/habilidades-ficha.js?v=41"></script>
   <script src="../scripts/furtividade-guardados.js?v=7"></script>
   <script src="../scripts/assimilacoes-catalogo.js?v=9"></script>
   <script src="../scripts/assimilacoes-arte.js?v=6"></script>
   <script src="../scripts/assimilacoes-ficha.js?v=18"></script>
-  <script src="../scripts/equipamentos-ficha.js?v=56"></script>
+  <script src="../scripts/equipamentos-ficha.js?v=58"></script>
   <script src="../scripts/inventario-ficha.js?v=24"></script>
   <script src="../scripts/interface-inventario.js?v=35"></script>
   <script src="../scripts/progressao-ficha.js?v=33"></script>
-  <script src="../scripts/progressao-classes.js?v=25"></script>
+  <script src="../scripts/progressao-classes.js?v=29"></script>
   <script src="../scripts/rolagem-pura.js?v=2"></script>
-  <script src="../scripts/consequencias-rpg.js?v=3"></script>
-  <script src="../scripts/propriedades-equipamento.js?v=5"></script>
-  <script src="../scripts/simulacao-combate.js?v=32"></script>
+  <script src="../scripts/consequencias-rpg.js?v=6"></script>
+  <script src="../scripts/propriedades-equipamento.js?v=7"></script>
+  <script src="../scripts/combate-solo.js?v=52"></script>
+  <script src="../scripts/simulacao-combate.js?v=35"></script>
   <script src="../scripts/repositorio-fichas.js?v=12"></script>
   <script src="../scripts/marcador-github.js?v=5"></script>
   <script src="../scripts/sincronizacao-fichas.js?v=33"></script>
@@ -771,7 +782,9 @@
     let consequenciasFicha;
     function atualizarBonusDefesaHabilidades() {
       const penalidade = consequenciasFicha ? consequenciasRpg.efeitos(consequenciasFicha.coletar().condicoes).defesa : 0;
-      const total = Math.max(0, (Number(defesaBase) || 0) + interfaceHabilidades.bonusArmaduraAtivas() + bonusArmaduraRituais() + penalidade);
+      const base = (Number(defesaBase) || 0) + interfaceHabilidades.bonusArmaduraAtivas() + bonusArmaduraRituais() + penalidade;
+      const condicoes = consequenciasFicha?.coletar().efeitosAplicados || [];
+      const total = combateSolo.defesaDe({ defesa: base, condicoes });
       campoDefesa.textContent = defesaBase === "" ? "" : String(total);
     }
     Object.defineProperty(campoDefesa, "value", {
@@ -821,6 +834,7 @@
         campo.dispatchEvent(new Event("input", { bubbles: true }));
       }
     });
+    regrasCatalogo.assinar(atualizarBonusDefesaHabilidades);
     formFicha.elements["vida-atual"].addEventListener("input", () => {
       if (Number(formFicha.elements["vida-atual"].value) > 0) consequenciasFicha.recuperar();
     });
@@ -1478,11 +1492,11 @@
     document.addEventListener("DOMContentLoaded", carregarPersonagemSelecionado);
   </script>
   <script src="../scripts/dado-3d.js?v=23"></script>
-  <script src="../scripts/visualizacao-progressao.js?v=14"></script>
+  <script src="../scripts/visualizacao-progressao.js?v=18"></script>
   <script src="../scripts/descricoes-caracteristicas.js?v=1"></script>
   <script src="../scripts/ajuda-caracteristicas.js?v=7"></script>
   <script src="../scripts/ajuste-dados.js?v=6"></script>
-  <script src="../scripts/rolagem-dados.js?v=49"></script>
+  <script src="../scripts/rolagem-dados.js?v=51"></script>
   <script src="../scripts/voltar.js?v=7"></script>
   <script src="../scripts/offline.js?v=10"></script>
 </body>

@@ -476,6 +476,36 @@ test("valores anteriores desconhecidos permanecem visíveis sem permitir novas e
   dom.window.close();
 });
 
+test("efeito seleciona uma condição e preserva o texto legado na descrição", () => {
+  const dom = new JSDOM(`<body><div id="lista"><div class="poder">
+    <div class="nome-habilidade"><input value="Legada"></div><div class="descricao-poder"><textarea>Descrição inicial</textarea></div>
+    <div class="acoes-habilidade"></div></div></div></body>`, { runScripts: "outside-only" });
+  const { window } = dom;
+  window.equipamentosFicha = require("./equipamentos-ficha.js");
+  window.simbolosPopups = { sortear() {} };
+  window.HTMLDialogElement.prototype.close = function () { this.open = false; };
+  window.eval(fs.readFileSync(path.join(__dirname, "habilidades-ficha.js"), "utf8"));
+  const item = window.document.querySelector(".poder");
+  const editor = window.criarInterfaceHabilidades(window.document.getElementById("lista"), false, { semCusto: true });
+  editor.preparar(item);
+  editor.carregar(item, { detalhes: { nome: "Legada", efeito: "Texto antigo", efeitos: { condicao: "cego" } } });
+  const dialogo = item.querySelector(".detalhes-editaveis");
+  const efeito = dialogo.querySelector('[data-campo="condicao"]');
+  assert.equal(efeito.tagName, "SELECT");
+  assert.equal(efeito.value, "cego");
+  assert.equal([...efeito.options].some((opcao) => opcao.value === "Texto antigo"), false);
+  efeito.value = "atordoado";
+  efeito.dispatchEvent(new window.Event("change"));
+  dialogo.querySelector(".menu-ficha-dialog-confirmar").click();
+  const detalhes = editor.coletar(item).detalhes;
+  assert.equal(detalhes.condicao, "atordoado");
+  assert.equal(detalhes.efeitos.condicao, "atordoado");
+  assert.equal(detalhes.efeito, undefined);
+  assert.equal(detalhes.descricao, "Descrição inicial\n\nTexto antigo");
+  assert.equal(item.querySelector(".descricao-poder textarea").value, detalhes.descricao);
+  dom.window.close();
+});
+
 test("habilidades de criaturas funcionam sem campo de custo no editor e na ficha jogável", async () => {
   for (const jogavel of [false, true]) {
     const dom = new JSDOM(`<body><form class="cartao-ficha"><input name="nivel" value="1">

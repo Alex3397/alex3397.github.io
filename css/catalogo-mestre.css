@@ -196,6 +196,44 @@ main > section, .editor-catalogo, .configuracao-catalogo {
   display: none;
 }
 
+#lista-regras-catalogo {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+#criar-regra-catalogo {
+  width: auto;
+  justify-self: start;
+}
+
+#cartoes-regras-catalogo {
+  display: grid;
+  gap: 20px;
+  width: 100%;
+}
+
+.grupo-regras-catalogo {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 140px), 1fr));
+  align-items: start;
+  gap: 8px;
+}
+
+.grupo-regras-catalogo h4 {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: #dfc06c;
+}
+
+.grupo-regras-catalogo .cartao-catalogo {
+  gap: 4px;
+  padding: 8px;
+}
+
+.grupo-regras-catalogo .cartao-catalogo::before,
+.grupo-regras-catalogo .cartao-catalogo::after {
+  content: none;
+}
+
 .cartao-catalogo {
   padding: 10px;
   border-color: transparent;

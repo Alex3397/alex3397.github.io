@@ -48,10 +48,25 @@ const consequenciasRpg = (() => {
     })[1];
   }
 
+  function criarCondicao(tipo, valor, olho) {
+    resultado(tipo, valor);
+    if (olho !== undefined && !["direito", "esquerdo"].includes(olho)) throw new Error("Olho inválido.");
+    if (tipo === "vida" && valor === 7 && !olho) throw new Error("É necessário sortear o olho afetado.");
+    const turnosVida = { 12: 3, 13: 2, 14: 1, 15: 2, 16: 1 };
+    const turnosSanidade = { 5: 4, 6: 3, 7: 3, 8: 2, 9: 3, 10: 2, 11: 2, 12: 1, 13: 2, 14: 2, 15: 1, 16: 1 };
+    const turnos = tipo === "vida" ? turnosVida[valor] : turnosSanidade[valor];
+    return { tipo, valor, ...(tipo === "vida" && valor === 7 ? { olho } : {}), ...(turnos ? { turnos } : {}) };
+  }
+
   function valido(dados) {
     return dados === undefined || Boolean(dados && typeof dados === "object" && Array.isArray(dados.condicoes)
       && Number.isSafeInteger(dados.dificuldadeMorte) && dados.dificuldadeMorte >= 10
       && (dados.estabilizado === undefined || typeof dados.estabilizado === "boolean")
+      && (dados.efeitosAplicados === undefined || (Array.isArray(dados.efeitosAplicados)
+        && dados.efeitosAplicados.length <= 10
+        && new Set(dados.efeitosAplicados.map((e) => e?.tipo)).size === dados.efeitosAplicados.length
+        && dados.efeitosAplicados.every((e) => e && typeof e.tipo === "string" && e.tipo.length > 0
+          && Number.isSafeInteger(e.rodadas) && e.rodadas >= 1 && e.rodadas <= 100)))
       && dados.condicoes.every((c) => c && ["vida", "sanidade"].includes(c.tipo)
         && Number.isInteger(c.valor) && c.valor >= 1 && c.valor <= 20
         && (c.condicional === undefined || typeof c.condicional === "boolean")
@@ -153,6 +168,11 @@ const consequenciasRpg = (() => {
     raiz.prepend(lista, status);
     const aviso = raiz.querySelector("[data-aviso-consequencias]");
     if (aviso) aviso.textContent = "As condições são guardadas na ficha. Avance os turnos e remova condições quando terminarem.";
+    const regrasCondicoes = () => {
+      if (typeof combateSolo !== "undefined") return combateSolo.efeitosCondicao;
+      if (typeof module !== "undefined" && module.exports) return require("./combate-solo.js").efeitosCondicao;
+      throw new Error("As regras de condições não estão disponíveis.");
+    };
     function atualizar() {
       lista.replaceChildren();
       const titulo = documento.createElement("strong");
@@ -188,19 +208,45 @@ const consequenciasRpg = (() => {
         linha.append(remover);
         lista.append(linha);
       });
-      if (dados.condicoes.some((c) => c.turnos || (c.tipo === "vida" && c.valor === 8))) {
+      (dados.efeitosAplicados || []).forEach((efeito, indice) => {
+        const linha = documento.createElement("p");
+        const nome = typeof propriedadesEquipamento !== "undefined"
+          ? propriedadesEquipamento.condicoes[efeito.tipo]?.rotulo : efeito.tipo;
+        const indisponivel = !Object.hasOwn(regrasCondicoes(), efeito.tipo);
+        linha.textContent = `${nome || efeito.tipo}: ${efeito.rodadas} turno(s).${indisponivel ? " Regra indisponível neste dispositivo." : ""} `;
+        const remover = documento.createElement("button");
+        remover.type = "button";
+        remover.textContent = "Remover condição";
+        remover.addEventListener("click", () => { dados.efeitosAplicados.splice(indice, 1); atualizar(); aoAlterar(); });
+        linha.append(remover);
+        lista.append(linha);
+      });
+      if (dados.condicoes.some((c) => c.turnos || (c.tipo === "vida" && c.valor === 8)) || dados.efeitosAplicados?.length) {
         const avancar = documento.createElement("button");
         avancar.type = "button";
         avancar.textContent = "Avançar turno das condições";
         avancar.addEventListener("click", () => {
+          const regras = regrasCondicoes();
+          const desconhecida = (dados.efeitosAplicados || []).find((c) => !Object.hasOwn(regras, c.tipo));
+          if (desconhecida) {
+            status.textContent = `Não foi possível avançar: condição "${desconhecida.tipo}" indisponível no catálogo.`;
+            return;
+          }
           const hemorragias = dados.condicoes.filter((c) => c.tipo === "vida" && c.valor === 8);
           if (hemorragias.length) {
             const dano = hemorragias.reduce((total) => total + Math.floor(Math.random() * 4) + 1, 0);
             aoMudarRecurso("vida", -dano);
             status.textContent = `Hemorragia interna: ${dano} PV de dano.`;
           }
+          for (const efeito of dados.efeitosAplicados || []) {
+            const regra = regras[efeito.tipo];
+            if (regra.pv) aoMudarRecurso("vida", regra.pv);
+            if (regra.pd) aoMudarRecurso("determinacao", regra.pd);
+          }
           dados.condicoes = dados.condicoes.map((c) => c.turnos ? { ...c, turnos: c.turnos - 1 } : c)
             .filter((c) => c.turnos !== 0);
+          if (dados.efeitosAplicados) dados.efeitosAplicados = dados.efeitosAplicados
+            .map((c) => ({ ...c, rodadas: c.rodadas - 1 })).filter((c) => c.rodadas > 0);
           atualizar();
           aoAlterar();
         });
@@ -208,12 +254,7 @@ const consequenciasRpg = (() => {
       }
     }
     function registrar(tipo, valor, olho) {
-      const c = { tipo, valor };
-      if (tipo === "vida" && valor === 7) c.olho = olho || (Math.random() < 0.5 ? "direito" : "esquerdo");
-      const turnosVida = { 12: 3, 13: 2, 14: 1, 15: 2, 16: 1 };
-      const turnosSanidade = { 5: 4, 6: 3, 7: 3, 8: 2, 9: 3, 10: 2, 11: 2, 12: 1, 13: 2, 14: 2, 15: 1, 16: 1 };
-      c.turnos = tipo === "vida" ? turnosVida[valor] : turnosSanidade[valor];
-      if (!c.turnos) delete c.turnos;
+      const c = criarCondicao(tipo, valor, tipo === "vida" && valor === 7 ? olho || (Math.random() < 0.5 ? "direito" : "esquerdo") : olho);
       if ((tipo === "vida" && valor <= 16) || (tipo === "sanidade" && valor <= 16)) dados.condicoes.push(c);
       if (tipo === "vida" && valor === 20 && Number(dadosFicha().recursos["vida-atual"]) === 0) dados.estabilizado = true;
       if (tipo === "sanidade" && valor === 20) aoMudarRecurso("determinacao", 1);
@@ -253,8 +294,20 @@ const consequenciasRpg = (() => {
       raiz.scrollIntoView?.({ block: "nearest" });
     }
     atualizar();
+    if (typeof regrasCatalogo !== "undefined") regrasCatalogo.assinar(atualizar);
     return {
       rolar,
+      aplicarCondicao(tipo, rodadas) {
+        if (!Object.hasOwn(regrasCondicoes(), tipo) || !Number.isSafeInteger(rodadas) || rodadas < 1 || rodadas > 100) {
+          throw new Error("Escolha uma condição válida e uma duração de 1 a 100 turnos.");
+        }
+        if ((dados.efeitosAplicados || []).length >= 10 && !dados.efeitosAplicados.some((c) => c.tipo === tipo)) {
+          throw new Error("A ficha aceita até 10 condições aplicadas.");
+        }
+        dados.efeitosAplicados = [...(dados.efeitosAplicados || []).filter((c) => c.tipo !== tipo), { tipo, rodadas }];
+        atualizar();
+        aoAlterar();
+      },
       carregar(valor) { if (!valido(valor)) throw new Error("Consequências da ficha inválidas."); dados = structuredClone(valor || { condicoes: [], dificuldadeMorte: 10 }); atualizar(); },
       recuperar() {
         if (dados.dificuldadeMorte !== 10 || dados.estabilizado) {
@@ -317,7 +370,7 @@ const consequenciasRpg = (() => {
     }
   }
 
-  return { resultado, montar, valido, passos, efeitos, criarControle };
+  return { resultado, criarCondicao, montar, valido, passos, efeitos, criarControle };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = consequenciasRpg;

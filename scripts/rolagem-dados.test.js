@@ -28,6 +28,8 @@ function ambiente({ capturarPreparacao = false } = {}) {
     }
     dispatchEvent(evento) { this.disparar(evento.type); }
     append(...filhos) { this.children.push(...filhos); }
+    add(filho) { this.children.push(filho); if (this.children.length === 1) this.value = filho.value; }
+    get options() { return this.children; }
     replaceChildren(...filhos) { this.children = filhos; }
     setAttribute() {}
     focus() {}
@@ -69,6 +71,9 @@ function ambiente({ capturarPreparacao = false } = {}) {
     progressaoClasses,
     equipamentosFicha,
     habilidadesFicha,
+    combateSolo: require("./combate-solo.js"),
+    regrasCatalogo: { assinar() {} },
+    Option: class { constructor(texto, valor) { this.textContent = texto; this.value = valor; } },
     simbolosPopups: { sortear() {} },
     criarCampoDadosDano: (configuracao) => {
       configuracao.dano = "1d4";
@@ -140,6 +145,24 @@ test("aplica valores diretos à vida e à sanidade, respeitando os limites e not
   a.enviar("manual");
   assert.equal(sanidade.value, "4");
   assert.equal(entradas, 4);
+});
+
+test("popups apresentam condições compatíveis e aplicam a duração escolhida", () => {
+  const a = ambiente();
+  const aplicadas = [];
+  a.contexto.consequenciasFicha = { aplicarCondicao: (tipo, rodadas) => aplicadas.push({ tipo, rodadas }) };
+  a.abrir("vida");
+  let opcoes = a.obter("#condicao-recurso").options.map((o) => o.value);
+  assert.ok(opcoes.includes("sangrando"));
+  assert.ok(!opcoes.includes("confuso"));
+  a.obter("#condicao-recurso").value = "sangrando";
+  a.obter("#duracao-condicao-recurso").value = "3";
+  a.obter(".confirmar-condicao-recurso").disparar("click");
+  assert.deepEqual(aplicadas, [{ tipo: "sangrando", rodadas: 3 }]);
+  a.abrir("determinacao");
+  opcoes = a.obter("#condicao-recurso").options.map((o) => o.value);
+  assert.ok(opcoes.includes("confuso"));
+  assert.ok(!opcoes.includes("sangrando"));
 });
 
 test("rejeita valores diretos inválidos sem alterar o recurso e preserva a rolagem", () => {

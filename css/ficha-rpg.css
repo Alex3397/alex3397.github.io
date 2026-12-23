@@ -1903,6 +1903,9 @@
   font: 16px "New Rocker", Georgia, serif;
   cursor: pointer;
 }
+@media (hover: none), (pointer: coarse), (max-width: 860px) {
+  .abrir-consequencias { display: none; }
+}
 .consequencias-fundo {
   position: fixed;
   inset: 0;
@@ -2735,6 +2738,128 @@
 .dialogo-habilidade .grupo-progressao-habilidade > summary {
   cursor: pointer;
   font-weight: bold;
+}
+
+.dialogo-progressao h2 {
+  padding-right: 58px;
+}
+
+.dialogo-progressao .editar-progressao {
+  position: absolute;
+  top: 5px;
+  right: 38px;
+  padding: 2px 6px;
+  font-size: 19px;
+}
+
+.formulario-progressao {
+  grid-column: 1 / -1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  align-items: start;
+  gap: 8px;
+}
+
+.formulario-progressao :is(.aviso-progressao, .arquetipo-progressao, .status-progressao) {
+  grid-column: 1 / -1;
+}
+
+.formulario-progressao .aviso-progressao {
+  margin: 0;
+  color: #e4d7b4;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.formulario-progressao .arquetipo-progressao {
+  display: grid;
+  gap: 4px;
+  color: #f3d37e;
+  font-weight: bold;
+}
+
+.formulario-progressao fieldset {
+  min-width: 0;
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 10px 8px 8px;
+  border: 1px solid #876d35;
+  border-radius: 4px;
+  background: rgb(16 14 21 / 78%);
+}
+
+.formulario-progressao legend {
+  max-width: 100%;
+  padding: 0 5px;
+  color: #f5e9d1;
+  font-weight: bold;
+  overflow-wrap: anywhere;
+}
+
+.linha-progressao {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 34px;
+  gap: 4px;
+  padding: 6px;
+  border: 1px solid rgb(184 151 75 / 48%);
+  border-radius: 4px;
+  background: rgb(9 9 14 / 62%);
+}
+
+.linha-progressao select {
+  grid-column: 1 / -1;
+  grid-row: 1;
+}
+
+.formulario-progressao :is(input, select) {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 34px;
+  padding: 5px 7px;
+  border: 1px solid #806c3b;
+  border-radius: 3px;
+  background: #1d272a;
+  color: #f5eee0;
+  font: inherit;
+}
+
+.formulario-progressao button {
+  min-height: 34px;
+  padding: 5px 9px;
+  border: 1px solid #a68a48;
+  border-radius: 4px;
+  background: #211e20;
+  color: #f5e9d1;
+  font: inherit;
+  cursor: pointer;
+}
+
+.formulario-progressao button:hover {
+  background: #403522;
+}
+
+.formulario-progressao :is(button, input, select):focus-visible {
+  outline: 2px solid #f3d37e;
+  outline-offset: 2px;
+}
+
+.formulario-progressao .remover-modificador-progressao {
+  padding: 0;
+  font-size: 20px;
+  line-height: 1;
+}
+
+.formulario-progressao .adicionar-modificador-progressao {
+  border-style: dashed;
+  color: #f3d37e;
+}
+
+.formulario-progressao .status-progressao {
+  margin: 0;
+  color: #ffcc9b;
 }
 
 .dialogo-habilidade .detalhe-habilidade {

@@ -66,6 +66,46 @@ test("avançar turno aplica hemorragia até a condição ser removida", () => {
   dom.window.close();
 });
 
+test("efeitos aplicados são persistidos, substituídos, removidos e avançam por turno", () => {
+  const dom = new JSDOM('<details><div id="tabelas"></div></details>');
+  const raiz = dom.window.document.getElementById("tabelas");
+  consequencias.montar(raiz);
+  const recursos = [];
+  const controle = consequencias.criarControle(raiz, { dadosFicha: () => ({}), aoAlterar: () => {},
+    aoMudarRecurso: (nome, valor) => recursos.push([nome, valor]) });
+  assert.throws(() => controle.aplicarCondicao("inexistente", 1), /válida/);
+  assert.throws(() => controle.aplicarCondicao("sangrando", 0), /duração/);
+  controle.aplicarCondicao("sangrando", 1);
+  controle.aplicarCondicao("sangrando", 2);
+  controle.carregar(JSON.parse(JSON.stringify(controle.coletar())));
+  assert.equal(controle.coletar().efeitosAplicados.length, 1);
+  [...raiz.querySelectorAll("button")].find((b) => b.textContent === "Avançar turno das condições").click();
+  assert.deepEqual(recursos, [["vida", -2]]);
+  assert.equal(controle.coletar().efeitosAplicados[0].rodadas, 1);
+  [...raiz.querySelectorAll("button")].find((b) => b.textContent === "Remover condição").click();
+  assert.equal(controle.coletar().efeitosAplicados.length, 0);
+  dom.window.close();
+});
+
+test("gaveta acompanha alterações do catálogo sem acumular assinaturas por turno", () => {
+  const dom = new JSDOM('<details><div id="tabelas"></div></details>');
+  const raiz = dom.window.document.getElementById("tabelas");
+  consequencias.montar(raiz);
+  const assinantes = [];
+  global.regrasCatalogo = { assinar: (funcao) => assinantes.push(funcao) };
+  try {
+    const controle = consequencias.criarControle(raiz, { dadosFicha: () => ({}), aoAlterar: () => {}, aoMudarRecurso: () => {} });
+    controle.aplicarCondicao("sangrando", 3);
+    assert.equal(assinantes.length, 1);
+    [...raiz.querySelectorAll("button")].find((b) => b.textContent === "Avançar turno das condições").click();
+    [...raiz.querySelectorAll("button")].find((b) => b.textContent === "Avançar turno das condições").click();
+    assert.equal(assinantes.length, 1);
+  } finally {
+    delete global.regrasCatalogo;
+    dom.window.close();
+  }
+});
+
 test("resultado 20 estabiliza e recuperação limpa o estado de morte", () => {
   const dom = new JSDOM('<details><div id="tabelas"></div></details>');
   const raiz = dom.window.document.getElementById("tabelas");

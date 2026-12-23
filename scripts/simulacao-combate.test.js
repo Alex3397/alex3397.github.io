@@ -27,6 +27,30 @@ test("lista ações de armas, rituais, perícias de ataque e habilidades de cria
   assert.equal(acoes[1].bonusCura, 10);
 });
 
+test("condição selecionada substitui a inferência do texto, inclusive ao escolher nenhuma", () => {
+  const comCondicao = (condicao) => ({ tipo: "Criatura", dados: { nivel: 1, atributos: {}, pericias: {},
+    habilidades: [{ nome: "Olhar", descricao: "Deixa o alvo cego", detalhes: { nome: "Olhar", condicao, isDano: true, quantidadeDadosDano: 1, tipoDados: "d4" } }] } });
+  assert.equal(simulacao.listarAcoes(comCondicao("atordoado"))[0].condicao, "atordoado");
+  assert.equal(simulacao.listarAcoes(comCondicao(""))[0].condicao, "");
+  const legada = comCondicao(undefined);
+  delete legada.dados.habilidades[0].detalhes.condicao;
+  assert.equal(simulacao.listarAcoes(legada)[0].condicao, "cego");
+});
+
+test("condição cadastrada é reconhecida pela simulação sem uma segunda lista fixa", () => {
+  const equipamentos = require("./equipamentos-ficha.js");
+  equipamentos.condicoes.push(["restrito", "Restrito"]);
+  try {
+    const fonte = { tipo: "Criatura", dados: { nivel: 1, atributos: {}, pericias: {}, habilidades: [{
+      nome: "Olhar", descricao: "Deixa o alvo cego",
+      detalhes: { nome: "Olhar", condicao: "restrito", isDano: true, quantidadeDadosDano: 1, tipoDados: "d4" }
+    }] } };
+    assert.equal(simulacao.listarAcoes(fonte)[0].condicao, "restrito");
+  } finally {
+    equipamentos.condicoes.pop();
+  }
+});
+
 test("configurações da IA sobrescrevem os valores antigos de cada invocação", () => {
   const fonte = { tipo: "Criatura", nome: "Arauto", dados: { nivel: 1, atributos: {}, pericias: {},
     habilidades: [
@@ -64,6 +88,24 @@ test("ataque com arma soma dados, nível e bônus da arma e rola os dados de dan
   assert.deepEqual(r.efeitos, [{ tipo: "dano", valor: r.ataque.total + 4 }]);
   assert.equal(r.dados.filter((d) => d.tipo === "teste").length, 6);
   assert.equal(r.dados.filter((d) => d.tipo === "dano").length, 1);
+});
+
+test("condições da ficha afetam testes e dano sem duplicar penalidades do combate", () => {
+  const espada = simulacao.listarAcoes(ficha).find((a) => a.nome === "Espada");
+  const comCondicoes = { ...ficha, dados: { ...ficha.dados, consequencias: {
+    efeitosAplicados: [{ tipo: "abalado", rodadas: 2 }, { tipo: "enfraquecido", rodadas: 2 }]
+  } } };
+  const base = simulacao.resolver(ficha, espada, sempre(0.5));
+  const foraCombate = simulacao.resolver(comCondicoes, espada, sempre(0.5));
+  const emCombate = simulacao.resolver({ ...comCondicoes, penalidades: { teste: 1, dano: 2 } }, espada, sempre(0.5));
+  assert.equal(foraCombate.teste.total, base.teste.total - 1);
+  assert.equal(foraCombate.efeitos[0].valor, base.efeitos[0].valor - 2);
+  assert.equal(emCombate.teste.total, foraCombate.teste.total);
+  assert.equal(emCombate.efeitos[0].valor, foraCombate.efeitos[0].valor);
+  const desconhecida = { ...ficha, dados: { ...ficha.dados, consequencias: {
+    efeitosAplicados: [{ tipo: "ausente", rodadas: 1 }]
+  } } };
+  assert.throws(() => simulacao.resolver(desconhecida, espada, sempre(0.5)), /indisponível/);
 });
 
 test("resultados iguais na margem críticos dobram o dano base", () => {

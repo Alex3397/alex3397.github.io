@@ -201,7 +201,7 @@ test("aura acompanha conjurador, afeta todos no raio por turno e expira após sa
   assert.equal(estado.auras.length, 0);
 });
 
-test("entrar e atravessar aura hostil causa dano por entrada e respeita resistência", () => {
+test("entrar em aura hostil causa dano e respeita resistência", () => {
   const c = combate.iniciar({ jogador: { ...jogador, defesa: 0, iniciativa: 5 },
     inimigos: [{ ...goblin, iniciativa: 20, vida: 20, vidaMaxima: 20 }] });
   let estado = { ...c, combatentes: c.combatentes.map((x) => ({ ...x, x: x.id === "jogador" ? 1 : 4, y: 4 })) };
@@ -210,9 +210,9 @@ test("entrar e atravessar aura hostil causa dano por entrada e respeita resistê
   const resistir = () => ({ total: 15, dificuldade: 10, sucesso: true });
   estado = combate.usarAcao(estado, "inimigo-1", acao, dano(4), resistir);
   estado = combate.finalizarTurno(estado, resistir);
-  estado = combate.mover(estado, 6, 4, resistir);
+  estado = combate.mover(estado, 3, 4, resistir);
   assert.equal(estado.combatentes.find((x) => x.id === "jogador").vida, 18);
-  assert.equal(estado.combatentes.find((x) => x.id === "jogador").x, 6);
+  assert.equal(estado.combatentes.find((x) => x.id === "jogador").x, 3);
 });
 
 test("mover a origem faz inimigo entrar na aura; uma entrada fatal interrompe o deslocamento", () => {
@@ -230,10 +230,10 @@ test("mover a origem faz inimigo entrar na aura; uma entrada fatal interrompe o 
   estado = { ...estado, combatentes: estado.combatentes.map((x) => ({ ...x, x: x.id === "jogador" ? 1 : 4, y: 4 })) };
   estado = combate.usarAcao(estado, "inimigo-1", acao, dano(3));
   estado = combate.finalizarTurno(estado);
-  estado = combate.mover(estado, 6, 4);
+  estado = combate.mover(estado, 3, 4);
   const alvo = estado.combatentes.find((x) => x.id === "jogador");
   assert.equal(alvo.vida, 0);
-  assert.notEqual(alvo.x, 6);
+  assert.equal(alvo.x, 3);
 });
 
 test("aura restrita a inimigos mantém o filtro nos turnos seguintes e permite resistência", () => {
@@ -443,6 +443,294 @@ test("chefe troca de fase ao zerar a vida", () => {
   assert.match(combate.resumo(c), /Chefe → Chefe Furioso/);
 });
 
+test("obstáculos menores podem ser atravessados, mas não ocupados; paredes antigas continuam bloqueando", () => {
+  const inicial = combate.iniciar({ jogador: { ...jogador, tamanho: 2 }, inimigos: [goblin] });
+  const grande = { ...inicial.combatentes[0], x: 1, y: 3 };
+  const c = { ...inicial, combatentes: inicial.combatentes.map((x) => x.id === "jogador" ? grande : { ...x, x: 9, y: 6 }),
+    obstaculos: [{ x: 4, y: 3, tipo: "parede", tamanho: 1 }] };
+  assert.equal(combate.posicaoPermitida(c, grande, 3, 3, true), true);
+  assert.equal(combate.posicaoPermitida(c, grande, 3, 3), false);
+  assert.equal(combate.custosDe(c, grande, 6).get("5,3"), 4);
+  assert.equal(combate.mover(c, 5, 3).combatentes[0].x, 5);
+  const alta = { ...c, obstaculos: [{ x: 4, y: 3, tipo: "parede", tamanho: 2 }] };
+  assert.equal(combate.posicaoPermitida(alta, grande, 3, 3, true), false);
+  const antiga = { ...c, obstaculos: [{ x: 4, y: 3, tipo: "parede" }] };
+  assert.equal(combate.posicaoPermitida(antiga, grande, 3, 3, true), false);
+});
+
+test("visão passa sobre obstáculos do tamanho do observador ou menores", () => {
+  const inicial = combate.iniciar({ jogador, inimigos: [goblin] });
+  const c = { ...inicial, obstaculos: [{ x: 3, y: 4, tipo: "parede", tamanho: 1 }] };
+  const a = { x: 1, y: 4, tamanho: 1 };
+  const b = { x: 5, y: 4 };
+  assert.equal(combate.linhaLivre(c, a, b), true);
+  assert.equal(combate.linhaLivre({ ...c, obstaculos: [{ x: 3, y: 4, tipo: "parede", tamanho: 2 }] }, a, b), false);
+});
+
+test("cobertura dimensionada protege apenas unidades de tamanho igual ou menor, inclusive em outra casa ocupada", () => {
+  const inicial = combate.iniciar({ jogador, inimigos: [{ ...goblin, vida: 20, vidaMaxima: 20, tamanho: 2 }] });
+  const alvo = inicial.combatentes[1];
+  const casa = combate.casasOcupadas(alvo)[1];
+  const comCobertura = (tamanho) => ({ ...inicial, obstaculos: [{ ...casa, tipo: "cobertura", tamanho }] });
+  assert.equal(combate.usarAcao(comCobertura(1), alvo.id, tiro, dano(4)).combatentes[1].vida, 16);
+  assert.equal(combate.usarAcao(comCobertura(2), alvo.id, tiro, dano(4)).combatentes[1].vida, 18);
+  const legado = { ...inicial, obstaculos: [{ ...casa, tipo: "cobertura" }] };
+  assert.equal(combate.usarAcao(legado, alvo.id, tiro, dano(4)).combatentes[1].vida, 18);
+});
+
+test("personagens e NPCs que chegam a zero ficam morrendo, sem virar restos; criaturas não", () => {
+  const inicial = combate.iniciar({ jogador, inimigos: [
+    { ...goblin, nome: "NPC", tipo: "npc" }, { ...goblin, nome: "Criatura", tipo: "criatura" }
+  ] });
+  const estado = combate.usarAcao(inicial, "inimigo-1", tiro, dano(6));
+  const npc = estado.combatentes.find((x) => x.id === "inimigo-1");
+  assert.equal(npc.morrendo, true);
+  assert.equal(combate.motivoBloqueio(npc, tiro).includes("não pode agir"), true);
+  assert.ok(!combate.restosDisponiveis(estado).some((r) => r.id === npc.id));
+  assert.equal(combate.validar(JSON.parse(JSON.stringify(estado))).combatentes[1].morrendo, true);
+  const seguinte = combate.usarAcao({ ...estado, agiu: false }, "inimigo-2", tiro, dano(6));
+  assert.equal(seguinte.combatentes.find((x) => x.id === "inimigo-2").morrendo, undefined);
+  assert.ok(combate.restosDisponiveis(seguinte).some((r) => r.id === "inimigo-2"));
+  const ataque = combate.iniciar({ jogador: { ...jogador, tipo: "npc", defesa: 0, vida: 5, iniciativa: 1 },
+    inimigos: [{ ...goblin, iniciativa: 10 }] });
+  const caido = combate.usarAcao(ataque, "jogador", tiro, dano(5));
+  assert.equal(caido.combatentes.find((x) => x.id === "jogador").morrendo, true);
+  const criaturaControlada = combate.iniciar({ jogador: { ...jogador, tipo: "criatura", defesa: 0, vida: 5, iniciativa: 1 },
+    inimigos: [{ ...goblin, iniciativa: 10 }] });
+  const criatura = combate.usarAcao(criaturaControlada, "jogador", tiro, dano(5));
+  assert.equal(criatura.combatentes.find((x) => x.id === "jogador").morrendo, undefined);
+});
+
+test("morrendo permanece ocupando o mapa, pode ser atacado ou curado e mantém combate aberto", () => {
+  const inicial = combate.iniciar({ jogador, inimigos: [{ ...goblin, tipo: "npc" }] });
+  let c = combate.usarAcao(inicial, "inimigo-1", tiro, dano(6));
+  const alvo = c.combatentes[1];
+  assert.equal(combate.resultado(c), null);
+  assert.equal(combate.ocupanteEm(c, alvo.x, alvo.y).id, alvo.id);
+  assert.equal(combate.posicaoPermitida(c, c.combatentes[0], alvo.x, alvo.y), false);
+  c = combate.usarAcao({ ...c, agiu: false }, alvo.id, tiro, dano(3));
+  assert.equal(c.combatentes[1].morrendo, true);
+  assert.match(c.historico.join(" "), /atacado enquanto morria.*Físico \+ Vigor/);
+  const turno = combate.finalizarTurno(c);
+  assert.equal(combate.atual(turno).id, alvo.id);
+  assert.match(turno.historico.at(-1), /Físico \+ Vigor manualmente no início do turno/);
+  c = combate.usarAcao({ ...c, agiu: false }, alvo.id,
+    { nome: "Cura", tipo: "Habilidade", alcanceTexto: "Longo" }, { efeitos: [{ tipo: "cura", valor: 3 }] });
+  assert.equal(c.combatentes[1].vida, 3);
+  assert.equal(c.combatentes[1].morrendo, undefined);
+  assert.equal(combate.ocupanteEm(c, alvo.x, alvo.y).id, alvo.id);
+});
+
+test("teste de morte registra dificuldade crescente, consequências e acerto crítico", () => {
+  const inicial = combate.iniciar({ jogador, inimigos: [{ ...goblin, tipo: "npc" }] });
+  let c = combate.usarAcao(inicial, "inimigo-1", tiro, dano(6));
+  const teste = (total, critico = false, dados = [3, 4]) => ({
+    teste: { total, critico }, dados: dados.map((valor) => ({ tipo: "teste", valor }))
+  });
+  c = combate.resolverTesteMorte(c, "inimigo-1", teste(10));
+  assert.equal(c.combatentes[1].consequencias.dificuldadeMorte, 12);
+  c = combate.resolverTesteMorte(c, "inimigo-1", teste(11), 8);
+  assert.equal(c.combatentes[1].consequencias.dificuldadeMorte, 14);
+  assert.deepEqual(c.combatentes[1].consequencias.condicoes, [{ tipo: "vida", valor: 8 }]);
+  c = combate.validar(JSON.parse(JSON.stringify(c)));
+  c = combate.resolverTesteMorte(c, "inimigo-1", teste(14, true));
+  assert.equal(c.combatentes[1].vida, 1);
+  assert.equal(c.combatentes[1].morrendo, undefined);
+  assert.equal(c.combatentes[1].consequencias.dificuldadeMorte, 10);
+});
+
+test("falha crítica causa morte e resultado 20 estabiliza sem remover do mapa", () => {
+  const inicial = combate.iniciar({ jogador, inimigos: [{ ...goblin, tipo: "npc" }] });
+  const caido = combate.usarAcao(inicial, "inimigo-1", tiro, dano(6));
+  const teste = { teste: { total: 2, critico: false }, dados: [{ tipo: "teste", valor: 1 }, { tipo: "teste", valor: 1 }] };
+  const morto = combate.resolverTesteMorte(caido, "inimigo-1", teste);
+  assert.equal(morto.combatentes[1].morrendo, undefined);
+  assert.equal(combate.resultado(morto), "vitoria");
+  assert.ok(combate.restosDisponiveis(morto).some((r) => r.id === "inimigo-1"));
+  const estavel = combate.resolverTesteMorte(caido, "inimigo-1",
+    { teste: { total: 2, critico: false }, dados: [{ tipo: "teste", valor: 2 }] }, 20);
+  const alvo = estavel.combatentes[1];
+  assert.equal(alvo.estabilizado, true);
+  assert.equal(alvo.morrendo, undefined);
+  assert.equal(combate.ocupanteEm(estavel, alvo.x, alvo.y).id, alvo.id);
+  assert.equal(combate.resultado(estavel), null);
+  assert.ok(!combate.restosDisponiveis(estavel).some((r) => r.id === alvo.id));
+  const curado = combate.usarAcao({ ...estavel, agiu: false }, alvo.id,
+    { nome: "Cura", tipo: "Habilidade", alcanceTexto: "Longo" }, { efeitos: [{ tipo: "cura", valor: 3 }] });
+  assert.equal(curado.combatentes[1].vida, 3);
+  assert.equal(curado.combatentes[1].estabilizado, undefined);
+  assert.equal(curado.combatentes[1].consequencias.estabilizado, undefined);
+});
+
+test("sorteio do teste de morte registra a consequência e o olho sorteado", () => {
+  const inicial = combate.iniciar({ jogador, inimigos: [{ ...goblin, tipo: "npc" }] });
+  const caido = combate.usarAcao(inicial, "inimigo-1", tiro, dano(6));
+  const rolagem = { teste: { total: 3, critico: false }, dados: [{ tipo: "teste", valor: 3 }] };
+  const valores = [0.31, 0.8];
+  const proximo = combate.sortearTesteMorte(caido, "inimigo-1", rolagem, () => valores.shift());
+  assert.deepEqual(proximo.combatentes[1].consequencias.condicoes, [{ tipo: "vida", valor: 7, olho: "esquerdo" }]);
+  assert.equal(proximo.combatentes[1].consequencias.dificuldadeMorte, 12);
+});
+
+test("cura no chão e conjuração podem alcançar personagens morrendo", () => {
+  const inicial = combate.iniciar({ jogador, inimigos: [{ ...goblin, tipo: "npc" }, goblin] });
+  let c = combate.usarAcao(inicial, "inimigo-1", tiro, dano(6));
+  const alvo = c.combatentes[1];
+  const cura = { nome: "Cura", tipo: "Habilidade", alcanceTexto: "Longo", area: 2 };
+  const resultado = { efeitos: [{ tipo: "cura", valor: 3 }] };
+  const area = combate.usarAcaoNoChao({ ...c, agiu: false }, alvo.x, alvo.y, cura, resultado);
+  assert.equal(area.combatentes[1].vida, 3);
+  assert.equal(area.combatentes[1].morrendo, undefined);
+  c = combate.usarAcao({ ...c, agiu: false }, alvo.id, { ...cura, area: 0, tempoAtivacao: 1 }, resultado);
+  c = combate.finalizarTurno(c);
+  assert.equal(c.combatentes[1].vida, 3);
+  assert.equal(c.combatentes[1].morrendo, undefined);
+});
+
+test("item de cura aplicado em aliado morrendo recupera PV e remove a condição", () => {
+  const itens = require("./itens-combate.js");
+  const [kit] = itens.acoes([{ equipado: true, itens: [{ tipo: "item", nome: "Ataduras", quantidade: 1, total: 1, chave: "bolsos:Ataduras" }] }]);
+  const inicial = combate.iniciar({ jogador, aliados: [{ ...goblin, nome: "Caído", tipo: "npc" }], inimigos: [goblin] });
+  const c = { ...inicial, combatentes: inicial.combatentes.map((x) => x.id === "jogador" ? { ...x, x: 4, y: 4 }
+    : x.id === "aliado-1" ? { ...x, x: 5, y: 4, vida: 0, morrendo: true, consequencias: { condicoes: [], dificuldadeMorte: 16 } } : x) };
+  const proximo = combate.usarAcao(c, "aliado-1", kit, { efeitos: [{ tipo: "cura", valor: 3 }] });
+  assert.equal(proximo.combatentes[1].vida, 3);
+  assert.equal(proximo.combatentes[1].morrendo, undefined);
+  assert.equal(proximo.combatentes[1].consequencias.dificuldadeMorte, 10);
+  const semCura = combate.usarAcao(c, "aliado-1", kit, { efeitos: [{ tipo: "cura", valor: 0 }] });
+  assert.equal(semCura.combatentes[1].morrendo, true);
+});
+
+test("item misto de área aplica cura aos alvos caídos, não ao usuário", () => {
+  const inicial = combate.iniciar({ jogador: { ...jogador, vida: 15 }, aliados: [{ ...goblin, nome: "Caído", tipo: "npc" }], inimigos: [goblin] });
+  const c = { ...inicial, combatentes: inicial.combatentes.map((x) => x.id === "jogador" ? { ...x, x: 4, y: 4 }
+    : x.id === "aliado-1" ? { ...x, x: 5, y: 4, vida: 0, morrendo: true } : x) };
+  const kit = { nome: "Item misto", tipo: "Item", alcanceTexto: "1", area: 2 };
+  const proximo = combate.usarAcao(c, "aliado-1", kit, { efeitos: [{ tipo: "dano", valor: 0 }, { tipo: "cura", valor: 3 }] });
+  assert.equal(proximo.combatentes[1].vida, 3);
+  assert.equal(proximo.combatentes[1].morrendo, undefined);
+  assert.equal(proximo.combatentes[0].vida, 18);
+});
+
+test("IA socorre aliado morrendo com item acessível, desloca-se e consome a unidade", () => {
+  const itens = require("./itens-combate.js");
+  const [kit] = itens.acoes([{ equipado: true, itens: [{ tipo: "item", nome: "Ataduras", quantidade: 1, total: 1, chave: "bolsos:Ataduras" }] }]);
+  const inicial = combate.iniciar({ jogador: { ...jogador, iniciativa: 1 }, aliados: [{ ...goblin, nome: "Socorrista", tipo: "npc", iniciativa: 20 }], inimigos: [goblin] });
+  const c = { ...inicial, combatentes: inicial.combatentes.map((x) => x.id === "jogador" ? { ...x, x: 5, y: 4, vida: 0, morrendo: true }
+    : x.id === "aliado-1" ? { ...x, x: 2, y: 4 } : { ...x, x: 9, y: 4 }) };
+  const proximo = combate.turnoAutomatico(c, { acoesDe: () => [], itensDe: () => [kit],
+    resolver: () => ({ efeitos: [{ tipo: "cura", valor: 4 }] }), rng: () => 0.5 });
+  assert.equal(proximo.combatentes[0].vida, 4);
+  assert.equal(proximo.combatentes[0].morrendo, undefined);
+  assert.equal(proximo.combatentes[1].usados["bolsos:Ataduras"], 1);
+  assert.ok(combate.distancia(proximo.combatentes[0], proximo.combatentes[1]) <= 1);
+});
+
+test("IA não gasta item para socorrer inimigo morrendo nem alvo fora de alcance imediato", () => {
+  const kit = { tipo: "Item", nome: "Kit", alcanceTexto: "1", cura: "1d6", chaveItem: "kit", totalItem: 1 };
+  const inicial = combate.iniciar({ jogador: { ...jogador, iniciativa: 1 }, aliados: [{ ...goblin, nome: "Socorrista", tipo: "npc", iniciativa: 20, movimento: 1 }],
+    inimigos: [{ ...goblin, tipo: "npc" }, goblin] });
+  const c = { ...inicial, combatentes: inicial.combatentes.map((x) => x.id === "jogador" ? { ...x, x: 8, y: 4, vida: 0, morrendo: true }
+    : x.id === "aliado-1" ? { ...x, x: 2, y: 4 } : x.id === "inimigo-1" ? { ...x, x: 3, y: 4, vida: 0, morrendo: true }
+    : { ...x, x: 9, y: 4 }) };
+  const proximo = combate.turnoAutomatico(c, { acoesDe: () => [], itensDe: () => [kit],
+    resolver: () => { throw new Error("Não deveria consumir o item."); }, rng: () => 0.5 });
+  assert.equal(proximo.combatentes[0].morrendo, true);
+  assert.equal(proximo.combatentes[2].morrendo, true);
+  assert.equal(proximo.combatentes[1].usados, undefined);
+});
+
+test("reforços e invocações respeitam as casas de quem está morrendo", () => {
+  const inicial = combate.iniciar({ jogador, inimigos: [{ ...goblin, tipo: "npc" }] });
+  let c = combate.usarAcao(inicial, "inimigo-1", tiro, dano(6));
+  const caido = c.combatentes[1];
+  const casas = combate.casasInvocacao(c, c.combatentes[0], caido, 100);
+  assert.ok(!casas.some((casa) => casa.x === caido.x && casa.y === caido.y));
+  c = combate.adicionarCombatentes(c, { inimigos: [goblin] });
+  const reforco = c.combatentes.at(-1);
+  assert.notDeepEqual([reforco.x, reforco.y], [caido.x, caido.y]);
+});
+
+test("dano contínuo no início do turno não pula quem acabou de ficar morrendo", () => {
+  const c = combate.iniciar({ jogador, inimigos: [{ ...goblin, tipo: "npc", vida: 2,
+    efeitos: [{ nome: "Ferida", tipo: "dano", valor: 3, rodadas: 1, origem: "Ana" }] }] });
+  const proximo = combate.finalizarTurno(c);
+  assert.equal(combate.atual(proximo).id, "inimigo-1");
+  assert.equal(combate.atual(proximo).morrendo, true);
+  assert.match(proximo.historico.join(" "), /Físico \+ Vigor manualmente no início do turno/);
+});
+
+test("aura continua atingindo combatente que começou o turno morrendo", () => {
+  const inicial = combate.iniciar({ jogador, inimigos: [{ ...goblin, tipo: "npc" }] });
+  let c = combate.usarAcao(inicial, "inimigo-1", tiro, dano(6));
+  c = { ...c, auras: [{ origemId: "jogador", rodadas: 2, recemCriada: true,
+    acao: { nome: "Aura", tipo: "Habilidade", area: 20, alvosArea: "inimigos" }, resolucao: dano(2) }] };
+  c = combate.finalizarTurno(c);
+  assert.equal(combate.atual(c).morrendo, true);
+  assert.match(c.historico.join(" "), /atacado enquanto morria/);
+});
+
+test("migração preserva derrotados antigos e reposiciona morrendo sobrepostos", () => {
+  const inicial = combate.iniciar({ jogador, inimigos: [{ ...goblin, tipo: "npc" }, goblin] });
+  const { morrendoVersao: _, ...base } = inicial;
+  const legado = { ...base, combatentes: inicial.combatentes.map((x, i) => i === 1
+    ? { ...x, vida: 0, morrendo: true, x: inicial.combatentes[0].x, y: inicial.combatentes[0].y }
+    : i === 2 ? { ...x, tipo: "npc", vida: 0 } : x) };
+  const migrado = combate.migrarMorrendo(legado);
+  assert.equal(migrado.combatentes[1].morrendo, true);
+  assert.notDeepEqual([migrado.combatentes[1].x, migrado.combatentes[1].y], [inicial.combatentes[0].x, inicial.combatentes[0].y]);
+  assert.equal(migrado.combatentes[2].morrendo, undefined);
+  assert.equal(combate.migrarMorrendo(migrado), migrado);
+});
+
+test("nova fase respeita seu tamanho e é reposicionada se não couber", () => {
+  const chefe = { ...goblin, proximasFases: [{ nome: "Gigante", vidaMaxima: 10, defesa: 0, nivel: 2, dados: { tamanho: 2 } }] };
+  const inicial = combate.iniciar({ jogador, inimigos: [chefe] });
+  const c = { ...inicial, combatentes: inicial.combatentes.map((x) => x.id === "inimigo-1" ? { ...x, x: 9, y: 4 } : x) };
+  const resultado = combate.usarAcao(c, "inimigo-1", tiro, dano(6));
+  const gigante = resultado.combatentes.find((x) => x.id === "inimigo-1");
+  assert.equal(gigante.tamanho, 2);
+  assert.equal(combate.casasOcupadas(gigante).length, 3);
+  assert.ok(combate.casasOcupadas(gigante).every((p) => p.x >= 0 && p.x < 10 && p.y >= 0 && p.y < 8));
+  assert.match(resultado.historico.join(" "), /reposicionado/);
+});
+
+test("crescimento de fase aplica aura ao chefe que entrou nela", () => {
+  const chefe = { ...goblin, proximasFases: [{ nome: "Gigante", vidaMaxima: 10, defesa: 0, nivel: 2, dados: { tamanho: 3 } }] };
+  const inicial = combate.iniciar({ jogador, inimigos: [chefe] });
+  const combatentes = inicial.combatentes.map((x) => ({ ...x, x: x.id === "jogador" ? 1 : 4, y: 4 }));
+  const aura = { origemId: "jogador", rodadas: 2, recemCriada: false,
+    acao: { nome: "Aura", tipo: "Habilidade", area: 3, alvosArea: "inimigos", areaIndiscriminada: true },
+    resolucao: dano(2) };
+  const resultado = combate.usarAcao({ ...inicial, combatentes, auras: [aura] }, "inimigo-1", tiro, dano(6));
+  assert.equal(resultado.combatentes.find((x) => x.id === "inimigo-1").vida, 8);
+});
+
+test("crescimento de fase expande a aura do chefe sobre inimigos", () => {
+  const chefe = { ...goblin, proximasFases: [{ nome: "Gigante", vidaMaxima: 10, defesa: 0, nivel: 2, dados: { tamanho: 3 } }] };
+  const inicial = combate.iniciar({ jogador, inimigos: [chefe] });
+  const combatentes = inicial.combatentes.map((x) => ({ ...x, x: x.id === "jogador" ? 1 : 4, y: 4 }));
+  const aura = { origemId: "inimigo-1", rodadas: 2, recemCriada: false,
+    acao: { nome: "Aura", tipo: "Habilidade", area: 3, alvosArea: "inimigos", areaIndiscriminada: true },
+    resolucao: dano(2) };
+  const resultado = combate.usarAcao({ ...inicial, combatentes, auras: [aura] }, "inimigo-1", tiro, dano(6));
+  assert.equal(resultado.combatentes.find((x) => x.id === "jogador").vida, 19);
+});
+
+test("não altera a batalha se a nova fase não tiver espaço", () => {
+  const chefe = { ...goblin, proximasFases: [{ nome: "Gigante", vidaMaxima: 10, defesa: 0, nivel: 2, dados: { tamanho: 4 } }] };
+  const inicial = combate.iniciar({ jogador, inimigos: [chefe] });
+  const combatentes = inicial.combatentes.map((x) => ({ ...x, x: x.id === "jogador" ? 0 : 1, y: 0 }));
+  const obstaculos = [];
+  for (let y = 0; y < 8; y++) for (let x = 0; x < 10; x++) {
+    if (!(y === 0 && x < 2)) obstaculos.push({ x, y, tipo: "parede" });
+  }
+  const c = { ...inicial, combatentes, obstaculos };
+  const antes = JSON.stringify(c);
+  assert.throws(() => combate.usarAcao(c, "inimigo-1", golpe, dano(6)), /Não há espaço/);
+  assert.equal(JSON.stringify(c), antes);
+});
+
 test("finalizarTurno avança a ordem e a rodada, pulando caídos", () => {
   let c = combate.iniciar({ jogador, inimigos: [goblin] });
   c = combate.finalizarTurno(c);
@@ -586,10 +874,74 @@ test("a distância usa hexágonos", () => {
   assert.equal(combate.distancia({ x: 0, y: 0 }, { x: 2, y: 2 }), 3);
 });
 
-test("derrota quando o personagem cai", () => {
+test("tamanhos ocupam a forma de Lancer e o alcance parte da borda", () => {
+  for (const [tamanho, quantidade] of [[0.5, 1], [1, 1], [2, 3], [3, 7], [4, 12]]) {
+    const casas = combate.casasOcupadas({ x: 5, y: 4, tamanho });
+    assert.equal(casas.length, quantidade);
+    assert.equal(new Set(casas.map(({ x, y }) => `${x},${y}`)).size, quantidade);
+  }
+  const grande = { x: 5, y: 4, tamanho: 2 };
+  assert.equal(combate.distancia(grande, { x: 7, y: 4 }), 1);
+  assert.equal(combate.distancia({ x: 5, y: 4 }, { x: 7, y: 4 }), 2);
+  assert.throws(() => combate.casasOcupadas({ x: 0, y: 0, tamanho: 5 }), /Tamanho/);
+});
+
+test("linha de visão alcançável usa o mesmo par de casas que está dentro do alcance", () => {
+  const c = { obstaculos: [{ x: 4, y: 3, tipo: "parede" }] };
+  const a = { x: 2, y: 3, tamanho: 2 };
+  const b = { x: 6, y: 3, tamanho: 2 };
+  assert.equal(combate.distancia(a, b), 3);
+  assert.equal(combate.linhaLivre(c, a, b), true);
+  assert.equal(combate.linhaLivre(c, a, b, 3), false);
+});
+
+test("posiciona unidades grandes sem sobreposição ou ultrapassar os limites", () => {
+  const c = combate.iniciar({ jogador: { ...jogador, tamanho: 2 },
+    inimigos: [{ ...goblin, tamanho: 3 }] });
+  const [a, b] = c.combatentes;
+  const casasA = combate.casasOcupadas(a);
+  const casasB = combate.casasOcupadas(b);
+  assert.ok([...casasA, ...casasB].every((p) => p.x >= 0 && p.y >= 0 && p.x < combate.largura && p.y < combate.altura));
+  assert.ok(casasA.every((p) => !casasB.some((o) => o.x === p.x && o.y === p.y)));
+  assert.equal(combate.ocupanteEm(c, casasA[1].x, casasA[1].y).id, a.id);
+  assert.equal(combate.posicaoPermitida(c, a, combate.largura - 1, 0), false);
+});
+
+test("bloqueia posição ocupada, permite atravessar menor e encerra movimento ao engajar igual", () => {
+  const base = combate.iniciar({ jogador: { ...jogador, tamanho: 2, movimento: 12, iniciativa: 99 },
+    inimigos: [{ ...goblin, tamanho: 1, iniciativa: 1 }] });
+  const c = { ...base, combatentes: base.combatentes.map((x) => ({ ...x, x: x.id === "jogador" ? 1 : 4, y: 3 })) };
+  const eu = combate.atual(c);
+  assert.equal(combate.posicaoPermitida(c, eu, 3, 3), false);
+  assert.equal(combate.posicaoPermitida(c, eu, 3, 3, true), true);
+  assert.ok(combate.custosDe(c, eu).has("6,3"));
+  const igual = { ...c, combatentes: c.combatentes.map((x) => x.id === "inimigo-1" ? { ...x, tamanho: 2 } : x) };
+  assert.equal(combate.posicaoPermitida(igual, eu, 3, 3, true), false);
+  assert.equal(combate.custosDe(igual, eu, 3).has("6,3"), false);
+  const engajado = combate.mover(igual, 2, 3);
+  assert.equal(engajado.movido, combate.movimentoDe(combate.atual(engajado)));
+  assert.throws(() => combate.mover(engajado, 1, 3), /Movimento insuficiente/);
+});
+
+test("migração de batalha antiga reposiciona sobreposições e preserva o original", () => {
+  const base = combate.iniciar({ jogador: { ...jogador, iniciativa: 99 }, inimigos: [goblin] });
+  const antigo = { ...base, tamanhos: undefined, combatentes: base.combatentes.map((x) =>
+    ({ ...x, x: x.id === "jogador" ? 3 : 4, y: 4 })) };
+  const antes = JSON.stringify(antigo);
+  const migrado = combate.migrarTamanhos(antigo, (x) => x.id === "jogador" ? 2 : 1);
+  assert.equal(JSON.stringify(antigo), antes);
+  assert.equal(migrado.tamanhos, 1);
+  assert.match(migrado.historico.at(-1), /reposicionados/);
+  const casas = migrado.combatentes.flatMap(combate.casasOcupadas).map((p) => `${p.x},${p.y}`);
+  assert.equal(new Set(casas).size, casas.length);
+  assert.equal(combate.migrarTamanhos(migrado, () => 1), migrado);
+});
+
+test("personagem que cai fica morrendo em vez de encerrar o combate", () => {
   let c = combate.iniciar({ jogador: { ...jogador, vida: 2 }, inimigos: [{ ...goblin, iniciativa: 99 }] });
   c = combate.turnoAutomatico(c, { acoesDe: () => [tiro], resolver: () => dano(9), rng: () => 0.5 });
-  assert.equal(combate.resultado(c), "derrota");
+  assert.equal(combate.resultado(c), null);
+  assert.equal(c.combatentes[0].morrendo, true);
 });
 
 test("o combate continua após a queda do personagem controlado enquanto houver aliados vivos", () => {
@@ -707,6 +1059,22 @@ test("cego limita o alcance a 1; silenciado e desarmado bloqueiam tipos de açã
   assert.throws(() => combate.usarAcao(com("desarmado"), "inimigo-1", tiro, dano(3)), /desarmado/);
 });
 
+test("restrições de uma condição ativa seguem os parâmetros atuais da regra", () => {
+  const anterior = combate.efeitosCondicao.silenciado;
+  const eu = { vida: 10, condicoes: [{ tipo: "silenciado", rodadas: 2, origem: "Teste" }] };
+  try {
+    assert.match(combate.motivoBloqueio(eu, { tipo: "Habilidade" }), /silenciado/);
+    combate.efeitosCondicao.silenciado = { bloqueia: "Arma" };
+    assert.equal(combate.motivoBloqueio(eu, { tipo: "Habilidade" }), "");
+    assert.match(combate.motivoBloqueio(eu, { tipo: "Arma" }), /silenciado/);
+    combate.efeitosCondicao.silenciado = { bloqueia: "Ofensiva" };
+    assert.match(combate.motivoBloqueio(eu, { tipo: "Habilidade", dano: "1d4" }), /silenciado/);
+    assert.equal(combate.motivoBloqueio(eu, { tipo: "Item", dano: "1d4" }), "");
+  } finally {
+    combate.efeitosCondicao.silenciado = anterior;
+  }
+});
+
 test("penalidadesDe indica medo e enfraquecimento", () => {
   const eu = { condicoes: [{ tipo: "amedrontado", rodadas: 1, origem: "x" }, { tipo: "enfraquecido", rodadas: 1, origem: "x" }] };
   assert.deepEqual(combate.penalidadesDe(eu), { medo: true, dano: 2, teste: 0 });
@@ -773,7 +1141,7 @@ test("gerarObstaculos não ocupa as colunas iniciais e mantém a grade atravess�
     const base = combate.iniciar({ jogador, inimigos: [goblin], obstaculos });
     const jog = base.combatentes.find((x) => x.lado === "jogador");
     const inimigo = base.combatentes.find((x) => x.lado === "inimigo");
-    assert.ok(combate.custosDe(base, jog).has(`${inimigo.x},${inimigo.y}`));
+    assert.ok(combate.custosDe({ ...base, combatentes: [jog] }, jog).has(`${inimigo.x},${inimigo.y}`));
   }
 });
 
@@ -1003,6 +1371,82 @@ test("invocado independente pode atacar antigos aliados e impede vitória anteci
   assert.equal(combate.resultado(semInimigos), null);
 });
 
+test("equipes adicionais e independentes combatem todos os grupos rivais", () => {
+  const c = combate.iniciar({ jogador, aliados: [{ ...goblin, nome: "Parceiro" }], inimigos: [
+    { ...goblin, nome: "Equipe vermelha" },
+    { ...goblin, nome: "Equipe verde", equipe: "equipe-3" },
+    { ...goblin, nome: "Isolado", independente: true },
+    { ...goblin, nome: "Outro isolado", independente: true }
+  ] });
+  const [eu, parceiro, vermelho, verde, isolado, outro] = c.combatentes;
+  assert.equal(combate.hostis(eu, parceiro), false);
+  assert.equal(combate.hostis(vermelho, verde), true);
+  assert.equal(combate.hostis(isolado, outro), true);
+  assert.equal(combate.hostis(eu, isolado), true);
+  const semJogador = { ...c, combatentes: c.combatentes.map((x) =>
+    x.lado === "jogador" || x.lado === "aliado" ? { ...x, vida: 0 } : x) };
+  assert.equal(combate.resultado(semJogador), null);
+  const vencedor = { ...semJogador, combatentes: semJogador.combatentes.map((x) =>
+    x.id !== verde.id ? { ...x, vida: 0 } : x) };
+  assert.equal(combate.resultado(vencedor), "derrota");
+});
+
+test("invocações e conversão mantêm a equipe correspondente", () => {
+  let c = combate.iniciar({ jogador, inimigos: [{ ...goblin, tipo: "npc", equipe: "equipe-3" }] });
+  const alvo = c.combatentes[1];
+  c = combate.invocar(c, { invocadorId: alvo.id, fichas: [{ ...goblin, dadosInvocado: {} }] });
+  assert.equal(c.combatentes.at(-1).equipe, "equipe-3");
+  assert.equal(combate.hostis(c.combatentes[1], c.combatentes.at(-1)), false);
+  c = { ...c, combatentes: c.combatentes.map((x) => x.id === alvo.id ? { ...x, x: 2, y: 4 } : x) };
+  c = combate.convencer(c, alvo.id, 100);
+  assert.equal(c.combatentes.find((x) => x.id === alvo.id).equipe, undefined);
+  assert.equal(combate.hostis(c.combatentes[0], c.combatentes.find((x) => x.id === alvo.id)), false);
+});
+
+test("IA de uma equipe escolhe e ataca outra equipe, não apenas o jogador", () => {
+  const inicial = combate.iniciar({ jogador: { ...jogador, iniciativa: 1 }, inimigos: [
+    { ...goblin, iniciativa: 20 }, { ...goblin, nome: "Rival", equipe: "equipe-3", vida: 20, vidaMaxima: 20, iniciativa: 5 }
+  ] });
+  const c = { ...inicial, combatentes: inicial.combatentes.map((x) => ({ ...x,
+    x: x.id === "jogador" ? 0 : x.id === "inimigo-1" ? 4 : 5, y: 4 })) };
+  const proximo = combate.turnoAutomatico(c, { acoesDe: () => [tiro], resolver: () => dano(3), rng: () => 0.5 });
+  assert.equal(proximo.combatentes[2].vida, 17);
+  assert.equal(proximo.combatentes[0].vida, jogador.vida);
+  assert.equal(proximo.estatisticas.danoCausado, 0);
+  assert.equal(proximo.estatisticas.danoSofrido, 0);
+});
+
+test("dano de uma equipe rival interrompe concentração de outra sem contar para o jogador", () => {
+  const inicial = combate.iniciar({ jogador: { ...jogador, iniciativa: 1 }, inimigos: [
+    { ...goblin, iniciativa: 20 }, { ...goblin, nome: "Rival", equipe: "equipe-3", vida: 20, vidaMaxima: 20, iniciativa: 5 }
+  ] });
+  const c = { ...inicial, combatentes: inicial.combatentes.map((x) => ({ ...x,
+    x: x.id === "jogador" ? 0 : x.id === "inimigo-1" ? 4 : 5, y: 4,
+    ...(x.id === "inimigo-2" ? { concentracao: { turnosRestantes: 1, acao: { nome: "Conjuração" }, resolucao: {}, alvoId: x.id } } : {})
+  })) };
+  let dificuldade;
+  const proximo = combate.usarAcao(c, "inimigo-2", tiro, dano(3), undefined, (_, valor) => {
+    dificuldade = valor;
+    return { sucesso: false, total: 0 };
+  });
+  assert.equal(dificuldade, 3);
+  assert.equal(proximo.combatentes[2].concentracao, undefined);
+  assert.equal(proximo.estatisticas.danoCausado, 0);
+});
+
+test("dano contínuo entre equipes rivais não entra no resumo aliado", () => {
+  const inicial = combate.iniciar({ jogador: { ...jogador, iniciativa: 1 }, inimigos: [
+    { ...goblin, iniciativa: 20 }, { ...goblin, nome: "Rival", equipe: "equipe-3", vida: 20, vidaMaxima: 20, iniciativa: 5 }
+  ] });
+  let c = { ...inicial, combatentes: inicial.combatentes.map((x) => ({ ...x,
+    x: x.id === "jogador" ? 0 : x.id === "inimigo-1" ? 4 : 5, y: 4 })) };
+  c = combate.usarAcao(c, "inimigo-2", { ...tiro, duracao: 2 }, dano(3));
+  c = combate.finalizarTurno(JSON.parse(JSON.stringify(c)));
+  assert.equal(c.combatentes[2].vida, 14);
+  assert.equal(c.estatisticas.danoCausado, 0);
+  assert.equal(c.estatisticas.danoSofrido, 0);
+});
+
 test("turno perdido não dispensa manutenção e a falha pode encerrar invocados vinculados", () => {
   const ficha = { nome: "Servo", nivel: 1, vida: 5, vidaMaxima: 5, defesa: 0, iniciativa: 8, dadosInvocado: {} };
   const manutencao = { testes: [{ atributo: "", pericia: "disciplina", dificuldade: 10 }], aoFalhar: "desaparece" };
@@ -1148,6 +1592,7 @@ test("morre somente após invocar com sucesso, nos modos manual e automático", 
     fichas: [{ nome: "Servo", nivel: 1, vida: 5, vidaMaxima: 5, defesa: 0, iniciativa: 2, dadosInvocado: {} }] });
   const resultado = combate.usarInvocacao(c, acao, { efeitos: [] }, executar);
   assert.equal(resultado.combatentes.find((x) => x.id === "jogador").vida, 0);
+  assert.equal(resultado.combatentes.find((x) => x.id === "jogador").morrendo, undefined);
   assert.equal(resultado.combatentes.find((x) => x.nome === "Servo").vida, 5);
   assert.equal(resultado.combatentes.find((x) => x.id === "jogador").eventoPrimeiroDano, undefined);
   assert.equal(combate.resultado(resultado), null);

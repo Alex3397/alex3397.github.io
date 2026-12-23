@@ -8,7 +8,7 @@ const { JSDOM } = require("jsdom");
 
 const raiz = path.join(__dirname, "..");
 const scripts = ["combate-solo", "cena-combate", "progressao-ficha", "equipamentos-ficha", "inventario-ficha", "progressao-classes", "rolagem-pura",
-  "propriedades-equipamento", "simulacao-combate", "equipamento-solo", "interface-mapa-solo", "itens-combate", "persistentes-combate", "interface-cena-combate"];
+  "propriedades-equipamento", "consequencias-rpg", "simulacao-combate", "equipamento-solo", "interface-mapa-solo", "itens-combate", "persistentes-combate", "interface-cena-combate"];
 
 async function abrir(criaturas = [{ id: "vigia", nome: "Vigia", vida: 8, nivel: 1, armadura: 0 }], cenaSalva, telaLarga = false) {
   const html = fs.readFileSync(path.join(raiz, "rpg", "cena-combate.html"), "utf8").replace(/<script[^>]*><\/script>/g, "");
@@ -79,7 +79,7 @@ function simularLayoutCamera({ window, document }) {
 }
 
 async function esperarCondicao(condicao) {
-  for (let i = 0; i < 100; i++) {
+  for (let i = 0; i < 500; i++) {
     if (condicao()) return;
     await new Promise((resolver) => setTimeout(resolver, 10));
   }
@@ -225,17 +225,37 @@ test("mostra a área de uma aura ativa usando o centro e o raio do combate", asy
 test("miniatura da criatura usa o tamanho da fase atual sem bloquear cliques no mapa", async () => {
   const motor = require("./combate-solo.js");
   motor.definirGrade(36, 18);
-  const combate = motor.iniciar({ jogador: { nome: "Sarkoth", tipo: "criatura", dados: { tamanho: 2 },
+  const combate = motor.iniciar({ jogador: { nome: "Sarkoth", tipo: "criatura", tamanho: 2, dados: { tamanho: 2 },
     imagem: "imagens/bestiario/sarkoth.webp", vida: 30, vidaMaxima: 30, defesa: 0, nivel: 1, iniciativa: 10 },
   inimigos: [{ nome: "Alvo", tipo: "criatura", vida: 8, vidaMaxima: 8, defesa: 0, nivel: 1, iniciativa: 5 }] });
   const aberta = await abrir(undefined, { versao: 3, cenario: "", ia: false, grade: { largura: 36, altura: 18 }, combate });
   try {
     const hex = aberta.document.querySelector('[data-combatente-id="jogador"]');
+    assert.equal(aberta.document.querySelectorAll('[data-combatente-id="jogador"]').length, 3);
     assert.equal(hex.dataset.tamanho, "2");
     assert.match(hex.getAttribute("aria-label"), /tamanho 2/);
     const mini = aberta.document.querySelector(".combate-miniatura-grande");
     assert.equal(mini.style.getPropertyValue("--tamanho"), "2");
     assert.match(mini.textContent, /T2/);
+  } finally { aberta.window.close(); }
+});
+
+test("restaura batalha antiga, reposiciona sobreposição e avisa", async () => {
+  const motor = require("./combate-solo.js");
+  motor.definirGrade(36, 18);
+  const combate = motor.iniciar({ jogador: { nome: "Sarkoth", tipo: "criatura", dados: { tamanho: 2 },
+    vida: 30, vidaMaxima: 30, defesa: 0, nivel: 1, iniciativa: 10 },
+  inimigos: [{ nome: "Alvo", tipo: "criatura", vida: 8, vidaMaxima: 8, defesa: 0, nivel: 1, iniciativa: 5 }] });
+  delete combate.tamanhos;
+  combate.combatentes[0].x = 5;
+  combate.combatentes[0].y = 4;
+  combate.combatentes[1].x = 6;
+  combate.combatentes[1].y = 4;
+  const aberta = await abrir(undefined, { versao: 3, cenario: "", ia: false, grade: { largura: 36, altura: 18 }, combate });
+  try {
+    assert.equal(aberta.salva().combate.tamanhos, 1);
+    assert.equal(aberta.document.querySelectorAll('[data-combatente-id="jogador"]').length, 3);
+    assert.match(aberta.document.getElementById("status-cena").textContent, /reposicionados/);
   } finally { aberta.window.close(); }
 });
 
@@ -552,12 +572,183 @@ test("pincel de terreno modifica o mapa e mantém os rituais ao reabrir", async 
     aberta.document.querySelector('#combate-grade [data-x="4"][data-y="4"]').click();
     await new Promise((resolve) => setTimeout(resolve, 20));
     assert.equal(aberta.salva().combate.obstaculos.find((o) => o.x === 4 && o.y === 4)?.tipo, "parede");
+    const tipo = aberta.document.getElementById("tipo-terreno");
+    tipo.value = "cobertura";
+    tipo.dispatchEvent(new aberta.window.Event("change"));
+    assert.equal(aberta.document.getElementById("campo-tamanho-parede").hidden, false);
+    aberta.document.getElementById("tamanho-parede").value = "2";
+    aberta.document.querySelector('#combate-grade [data-x="5"][data-y="4"]').click();
+    await esperarCondicao(() => aberta.salva().combate.obstaculos.some((o) => o.x === 5 && o.y === 4 && o.tipo === "cobertura" && o.tamanho === 2));
     const reaberta = await abrir(undefined, aberta.salva());
     try {
       assert.deepEqual(reaberta.salva().rituais, rituais);
       assert.ok(reaberta.document.querySelector('#combate-grade [data-x="4"][data-y="4"]').classList.contains("combate-parede"));
       assert.equal(reaberta.document.querySelector('#combate-grade [data-x="4"][data-y="4"]').dataset.terreno, "neon");
+      assert.match(reaberta.document.querySelector('#combate-grade [data-x="5"][data-y="4"]').getAttribute("aria-label"), /cobertura.*tamanho 2/);
     } finally { reaberta.window.close(); }
+  } finally { aberta.window.close(); }
+});
+
+test("morrendo restaurado aparece e pode ser selecionado como alvo", async () => {
+  const motor = require("./combate-solo.js");
+  motor.definirGrade(36, 18);
+  const base = motor.iniciar({
+    jogador: { nome: "Luna", tipo: "npc", fonteId: "local:luna", vida: 30, vidaMaxima: 30, defesa: 0, nivel: 1, iniciativa: 10 },
+    inimigos: [{ nome: "Caído", tipo: "npc", fonteId: "local:luna", vida: 5, vidaMaxima: 5, defesa: 0, nivel: 1, iniciativa: 5 }]
+  });
+  const combate = motor.usarAcao(base, "inimigo-1",
+    { nome: "Tiro", tipo: "Arma", alcanceTexto: "100" }, { efeitos: [{ tipo: "dano", valor: 5 }] });
+  const alvo = combate.combatentes[1];
+  const aberta = await abrir(undefined, { versao: 3, cenario: "", ia: false, combate: { ...combate, agiu: false } });
+  try {
+    const hex = aberta.document.querySelector(`#combate-grade [data-x="${alvo.x}"][data-y="${alvo.y}"]`);
+    assert.match(hex.getAttribute("aria-label"), /Caído.*morrendo/);
+    hex.click();
+    assert.match(aberta.document.getElementById("combate-balao-alvo").textContent, /Caído/);
+    assert.equal(aberta.salva().combate.combatentes[1].morrendo, true);
+  } finally { aberta.window.close(); }
+});
+
+test("item selecionado no alvo cura aliado morrendo após confirmação", async () => {
+  const motor = require("./combate-solo.js");
+  motor.definirGrade(36, 18);
+  const inicial = motor.iniciar({
+    jogador: { nome: "Luna", tipo: "npc", fonteId: "local:luna", vida: 30, vidaMaxima: 30, defesa: 0, iniciativa: 10 },
+    aliados: [{ nome: "Caído", tipo: "npc", fonteId: "local:luna", vida: 5, vidaMaxima: 5, defesa: 0, iniciativa: 5 }],
+    inimigos: [{ nome: "Vigia", tipo: "criatura", vida: 8, vidaMaxima: 8, defesa: 0, iniciativa: 1 }]
+  });
+  const combate = { ...inicial, combatentes: inicial.combatentes.map((x) => x.id === "jogador" ? { ...x, x: 4, y: 4 }
+    : x.id === "aliado-1" ? { ...x, x: 5, y: 4, vida: 0, morrendo: true } : x) };
+  const aberta = await abrir(undefined, { versao: 3, cenario: "", ia: false,
+    rituais: [1, 2, 3, 4, 5], grade: { largura: 36, altura: 18 }, combate });
+  try {
+    const { document, salva } = aberta;
+    document.querySelector('#combate-grade [data-x="5"][data-y="4"]').click();
+    const item = [...document.querySelectorAll("#combate-balao-alvo button")].find((b) => /Ataduras/.test(b.textContent));
+    assert.ok(item);
+    assert.equal(item.disabled, false);
+    item.click();
+    assert.equal(salva().combate.combatentes[1].vida, 0);
+    [...document.querySelectorAll("#combate-balao-alvo button")].find((b) => b.textContent === "Confirmar uso").click();
+    await esperarCondicao(() => salva().combate.combatentes[1].vida > 0);
+    assert.equal(salva().combate.combatentes[1].morrendo, undefined);
+    assert.equal(salva().combate.combatentes[0].usados["mochila:Ataduras"], 1);
+  } finally { aberta.window.close(); }
+});
+
+test("IA de aliado usa item da ficha para socorrer personagem morrendo", async () => {
+  const motor = require("./combate-solo.js");
+  motor.definirGrade(36, 18);
+  const inicial = motor.iniciar({
+    jogador: { nome: "Luna", tipo: "npc", fonteId: "local:luna", vida: 30, vidaMaxima: 30, defesa: 0, iniciativa: 20 },
+    aliados: [{ nome: "Socorrista", tipo: "npc", fonteId: "local:luna", vida: 30, vidaMaxima: 30, defesa: 0, iniciativa: 10 }],
+    inimigos: [{ nome: "Vigia", tipo: "criatura", dados: { nome: "Vigia" }, vida: 8, vidaMaxima: 8, defesa: 0, iniciativa: 5 }]
+  });
+  const combate = { ...inicial, combatentes: inicial.combatentes.map((x) => x.id === "jogador" ? { ...x, x: 5, y: 4, vida: 0, morrendo: true }
+    : x.id === "aliado-1" ? { ...x, x: 3, y: 4 } : { ...x, x: 12, y: 4 }) };
+  const aberta = await abrir(undefined, { versao: 3, cenario: "", ia: true,
+    rituais: [1, 2, 3, 4, 5], grade: { largura: 36, altura: 18 }, combate });
+  try {
+    aberta.window.Math.random = () => 0.5;
+    aberta.document.getElementById("combate-turno").click();
+    await esperarCondicao(() => aberta.salva().combate.combatentes[0].vida > 0);
+    const [jogador, socorrista] = aberta.salva().combate.combatentes;
+    assert.equal(jogador.morrendo, undefined);
+    assert.equal(socorrista.usados["mochila:Ataduras"], 1);
+  } finally { aberta.window.close(); }
+});
+
+test("turno e ordem de participante estabilizado são preservados ao reabrir", async () => {
+  const motor = require("./combate-solo.js");
+  motor.definirGrade(36, 18);
+  const base = motor.iniciar({
+    jogador: { nome: "Luna", tipo: "npc", fonteId: "local:luna", vida: 30, vidaMaxima: 30, defesa: 0, iniciativa: 10 },
+    inimigos: [{ nome: "Caído", tipo: "npc", fonteId: "local:luna", vida: 5, vidaMaxima: 5, defesa: 0, iniciativa: 5 }]
+  });
+  let combate = motor.usarAcao(base, "inimigo-1",
+    { nome: "Tiro", tipo: "Arma", alcanceTexto: "100" }, { efeitos: [{ tipo: "dano", valor: 5 }] });
+  combate = motor.finalizarTurno(combate);
+  combate = motor.resolverTesteMorte(combate, "inimigo-1", { teste: { total: 2, critico: false }, dados: [{ tipo: "teste", valor: 2 }] }, 20);
+  const aberta = await abrir(undefined, { versao: 3, cenario: "", ia: false,
+    rituais: [1, 2, 3, 4, 5], grade: { largura: 36, altura: 18 }, combate });
+  try {
+    assert.equal(aberta.salva().combate.turno, combate.turno);
+    assert.match(aberta.document.getElementById("ordem").textContent, /Caído/);
+    assert.match(aberta.document.getElementById("status-combatentes").textContent, /Caído.*estabilizado/);
+  } finally { aberta.window.close(); }
+});
+
+test("IA e observador aguardam teste manual no turno de NPC morrendo", async () => {
+  const motor = require("./combate-solo.js");
+  motor.definirGrade(36, 18);
+  const base = motor.iniciar({ jogador: { nome: "Luna", tipo: "npc", fonteId: "local:luna", vida: 30, vidaMaxima: 30, defesa: 0, iniciativa: 10 },
+    inimigos: [{ nome: "Caído", tipo: "npc", fonteId: "local:luna", vida: 5, vidaMaxima: 5, defesa: 0, iniciativa: 5 }] });
+  let combate = motor.usarAcao(base, "inimigo-1",
+    { nome: "Tiro", tipo: "Arma", alcanceTexto: "100" }, { efeitos: [{ tipo: "dano", valor: 5 }] });
+  combate = motor.finalizarTurno(combate);
+  const aberta = await abrir(undefined, { versao: 3, cenario: "", ia: true, observador: true,
+    rituais: [1, 2, 3, 4, 5], grade: { largura: 36, altura: 18 }, combate });
+  try {
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    assert.equal(aberta.salva().combate.turno, combate.turno);
+    assert.match(aberta.document.getElementById("status-cena").textContent, /Físico \+ Vigor/);
+    aberta.document.getElementById("combate-observador").click();
+    await esperarCondicao(() => !aberta.salva().observador && !aberta.document.getElementById("combate-turno").disabled);
+    assert.equal(aberta.document.getElementById("combate-turno").disabled, false);
+    aberta.document.getElementById("combate-turno").click();
+    await esperarCondicao(() => aberta.salva().combate.turno !== combate.turno);
+  } finally { aberta.window.close(); }
+});
+
+test("botão da cena rola e salva teste de morte com dificuldade progressiva", async () => {
+  const motor = require("./combate-solo.js");
+  motor.definirGrade(36, 18);
+  const base = motor.iniciar({ jogador: { nome: "Luna", tipo: "npc", fonteId: "local:luna", vida: 30, vidaMaxima: 30, defesa: 0, iniciativa: 10 },
+    inimigos: [{ nome: "Caído", tipo: "npc", fonteId: "local:luna", vida: 5, vidaMaxima: 5, defesa: 0, iniciativa: 5 }] });
+  let combate = motor.usarAcao(base, "inimigo-1",
+    { nome: "Tiro", tipo: "Arma", alcanceTexto: "100" }, { efeitos: [{ tipo: "dano", valor: 5 }] });
+  combate = motor.finalizarTurno(combate);
+  const aberta = await abrir(undefined, { versao: 3, cenario: "", ia: false,
+    rituais: [1, 2, 3, 4, 5], grade: { largura: 36, altura: 18 }, combate });
+  try {
+    vm.runInContext(`equipamentoSolo.resolver = (fonte, acao) => ({ autor: fonte.nome, acao,
+      teste: { total: 15, soma: 15, bonusPasso: 0, critico: false, indices: [0] },
+      dados: [{ tipo: "teste", valor: 15, lados: 20, rotulo: "Físico", critico: false }], partes: [], efeitos: [] });`, aberta.contexto);
+    assert.equal(aberta.document.getElementById("teste-morte").hidden, false);
+    aberta.document.getElementById("teste-morte").click();
+    await esperarCondicao(() => aberta.salva().combate.combatentes[1].consequencias?.dificuldadeMorte === 12);
+    assert.match(aberta.document.getElementById("resultado-dados").textContent, /15 contra 10, sucesso/);
+    await esperarCondicao(() => !aberta.document.getElementById("teste-morte").disabled);
+    aberta.document.getElementById("teste-morte").click();
+    await esperarCondicao(() => aberta.salva().combate.combatentes[1].consequencias?.dificuldadeMorte === 14);
+    assert.match(aberta.salva().combate.historico.at(-1), /15 contra 12, sucesso/);
+  } finally { aberta.window.close(); }
+});
+
+test("após a morte do controlado, outras equipes continuam e podem ser controladas", async () => {
+  const motor = require("./combate-solo.js");
+  motor.definirGrade(36, 18);
+  const base = motor.iniciar({ jogador: { nome: "Luna", tipo: "npc", fonteId: "local:luna", vida: 5, vidaMaxima: 5, defesa: 0, iniciativa: 10 },
+    inimigos: [{ nome: "Vigia", tipo: "criatura", dados: { nome: "Vigia" }, vida: 20, vidaMaxima: 20, defesa: 0, iniciativa: 20 },
+      { nome: "Terceiro", tipo: "criatura", dados: { nome: "Terceiro" }, equipe: "equipe-3", vida: 20, vidaMaxima: 20, defesa: 0, iniciativa: 5 }] });
+  let combate = motor.usarAcao(base, "jogador",
+    { nome: "Tiro", tipo: "Arma", alcanceTexto: "100" }, { efeitos: [{ tipo: "dano", valor: 5 }] });
+  combate = motor.finalizarTurno(combate);
+  const aberta = await abrir(undefined, { versao: 3, cenario: "", ia: true, equipes: ["Aliados", "Inimigos", "Outra"],
+    rituais: [1, 2, 3, 4, 5], grade: { largura: 36, altura: 18 }, combate });
+  try {
+    vm.runInContext(`equipamentoSolo.resolver = (fonte, acao) => ({ autor: fonte.nome, acao,
+      teste: { total: 2, soma: 2, bonusPasso: 0, critico: false, indices: [0, 1] },
+      dados: [{ tipo: "teste", valor: 1, lados: 4, rotulo: "Físico", critico: false },
+        { tipo: "teste", valor: 1, lados: 4, rotulo: "Vigor", critico: false }], partes: [], efeitos: [] });`, aberta.contexto);
+    aberta.document.getElementById("teste-morte").click();
+    await esperarCondicao(() => aberta.salva().observador === true
+      && aberta.document.getElementById("combate-observador").textContent === "Encerrar observação"
+      && !aberta.document.getElementById("combate-observador").disabled);
+    assert.equal(aberta.salva().combate.combatentes[0].morrendo, undefined);
+    assert.equal(motor.resultado(aberta.salva().combate), null);
+    aberta.document.getElementById("combate-observador").click();
+    await esperarCondicao(() => !aberta.salva().observador && aberta.salva().ia === false);
   } finally { aberta.window.close(); }
 });
 
@@ -850,6 +1041,33 @@ test("reforços ampliam o mapa sem alterar os obstáculos existentes", async () 
     assert.ok(salva().combate.obstaculos.some((o) => o.x === 5 && o.y === 5 && o.tipo === "parede"));
     assert.equal(document.querySelectorAll("#combate-grade .combate-hex").length, salva().grade.largura * salva().grade.altura);
   } finally { aberta.window.close(); }
+});
+
+test("cria equipe durante batalha e preserva reforços independentes e de equipe", async () => {
+  const motor = require("./combate-solo.js");
+  motor.definirGrade(36, 18);
+  const combate = motor.iniciar({
+    jogador: { nome: "Luna", tipo: "npc", fonteId: "local:luna", vida: 30, vidaMaxima: 30, defesa: 0, nivel: 1, iniciativa: 10 },
+    inimigos: [{ nome: "Vigia", vida: 8, vidaMaxima: 8, defesa: 0, nivel: 1, iniciativa: 5 }]
+  });
+  const aberta = await abrir(undefined, { versao: 3, cenario: "", ia: false, combate });
+  let reaberta;
+  try {
+    const { document, salva } = aberta;
+    document.getElementById("nome-equipe").value = "Guardiões";
+    document.getElementById("criar-equipe").click();
+    await esperarCondicao(() => document.getElementById("lado").value === "equipe-3");
+    document.getElementById("origem").value = "criatura:vigia";
+    document.getElementById("adicionar").click();
+    document.getElementById("lado").value = "independente";
+    document.getElementById("adicionar").click();
+    document.getElementById("reforcos").click();
+    await esperarCondicao(() => salva().combate.combatentes.length === 4);
+    reaberta = await abrir(undefined, structuredClone(salva()));
+    assert.deepEqual(reaberta.salva().equipes, ["Aliados", "Inimigos", "Guardiões"]);
+    assert.equal(reaberta.salva().combate.combatentes.filter((p) => p.equipe === "equipe-3").length, 1);
+    assert.equal(reaberta.salva().combate.combatentes.filter((p) => p.independente).length, 1);
+  } finally { aberta.window.close(); reaberta?.window.close(); }
 });
 
 test("prepara e inicia uma batalha na grade hexagonal com turnos automáticos", async () => {
@@ -1250,6 +1468,37 @@ test("exige um aliado e um inimigo para iniciar", async () => {
   window.close();
 });
 
+test("adiciona independentes e equipes extras, preservando-as ao reabrir", async () => {
+  const aberta = await abrir();
+  let reaberta;
+  try {
+    const { document, window, salva } = aberta;
+    window.Math.random = () => 0.5;
+    document.getElementById("nome-equipe").value = "Guardiões";
+    document.getElementById("criar-equipe").click();
+    assert.equal(document.getElementById("lado").value, "equipe-3");
+    const adicionar = (id, lado) => {
+      document.getElementById("origem").value = id;
+      document.getElementById("lado").value = lado;
+      document.getElementById("adicionar").click();
+    };
+    adicionar("local:luna", "aliado");
+    adicionar("criatura:vigia", "equipe-3");
+    document.querySelector('[data-id="criatura:vigia"] .fonte-acoes button:last-child').click();
+    assert.match(document.getElementById("preparados").textContent, /Guardiões/);
+    assert.match(document.getElementById("preparados").textContent, /Independente/);
+    document.getElementById("iniciar").click();
+    await esperarCondicao(() => Boolean(salva()?.combate));
+    assert.deepEqual(salva().equipes, ["Aliados", "Inimigos", "Guardiões"]);
+    assert.equal(salva().combate.combatentes.filter((p) => p.equipe === "equipe-3").length, 1);
+    assert.equal(salva().combate.combatentes.filter((p) => p.independente).length, 1);
+    reaberta = await abrir(undefined, structuredClone(salva()));
+    assert.equal(reaberta.document.querySelector('#lado option[value="equipe-3"]').textContent, "Guardiões");
+    assert.match(reaberta.document.getElementById("status-combatentes").textContent, /Guardiões/);
+    assert.match(reaberta.document.getElementById("status-combatentes").textContent, /Independente/);
+  } finally { aberta.window.close(); reaberta?.window.close(); }
+});
+
 test("com a IA desligada o mestre controla cada turno; itens e PD ficam só na batalha", async () => {
   const { window, document, salva, ficha } = await abrir();
   const esperar = () => new Promise((resolver) => setTimeout(resolver, 20));
@@ -1489,7 +1738,9 @@ test("criatura ativa e desativa aura persistente pela gaveta", async () => {
       caixa.dispatchEvent(new aberta.window.Event("change"));
       [...aberta.document.querySelectorAll("#combate-menu-eu button")].find((b) => b.textContent === "Revisar ativação").click();
       [...aberta.document.querySelectorAll("#combate-confirmar-ativacao button")].find((b) => b.textContent === "Confirmar").click();
-      await new Promise((resolve) => setTimeout(resolve, 20));
+      await esperarCondicao(() => aberta.salva().combate.auras?.length === (marcar ? 1 : 0)
+        && !aberta.document.querySelector("#combate-confirmar-ativacao")
+        && !aberta.document.getElementById("combate-turno").disabled);
     };
     await alterar(true);
     assert.equal(aberta.salva().combate.auras.length, 1);

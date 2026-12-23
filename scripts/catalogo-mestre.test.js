@@ -120,6 +120,16 @@ test("catálogo preserva passivas legadas e o risco configurado das habilidades"
   assert.equal(ativa.riscoCusto, "alto");
 });
 
+test("preserva textos legados de efeito junto à descrição existente", () => {
+  const habilidade = catalogo.comPadroes("Habilidades", {
+    nome: "Legada", descricao: "Descrição original", efeito: "Efeito anterior", efeitoTexto: "Detalhe anterior"
+  });
+  assert.equal(habilidade.descricao, "Descrição original\n\nEfeito anterior\n\nDetalhe anterior");
+  assert.equal(habilidade.efeitoTexto, undefined);
+  const repetida = catalogo.comPadroes("Habilidades", habilidade);
+  assert.equal(repetida.descricao, habilidade.descricao);
+});
+
 test("remove metadados de sugestão de armas e conteúdo pessoal de mochilas", () => {
   const arma = catalogo.normalizar("Armas", { ...catalogo.modelos.Armas, nome: "Espada", propriedadesPossiveis: ["Duas mãos"] });
   const mochila = catalogo.comPadroes("Mochilas", { ...catalogo.modelos.Mochilas, nome: "Mochila", itens: [{ nome: "Atadura" }] });

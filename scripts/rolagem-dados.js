@@ -19,7 +19,13 @@
   const tipoEfeitoContinuo = document.querySelector("#tipo-efeito-continuo");
   const valorEfeitoContinuo = document.querySelector("#valor-efeito-continuo");
   const statusDanoContinuo = document.querySelector("#status-dano-continuo");
+  const textoPenalidade = (valor) => valor ? ` ${valor > 0 ? "−" : "+"} ${Math.abs(valor)} (condições)` : "";
   const botaoConsequencia = document.querySelector(".rolar-consequencia");
+  const botaoCondicoes = document.querySelector(".abrir-condicoes-recurso");
+  const painelCondicoes = document.querySelector("#condicoes-recurso");
+  const condicaoRecurso = document.querySelector("#condicao-recurso");
+  const duracaoCondicao = document.querySelector("#duracao-condicao-recurso");
+  for (let turnos = 1; turnos <= 100; turnos++) duracaoCondicao.add(new Option(String(turnos), String(turnos)));
   const chaveAnimacao = "ficha-rpg-animacao-dados";
   const selecionados = new Set();
   const habilidadesSelecionadas = new Set();
@@ -224,10 +230,44 @@
       statusDanoContinuo.textContent = "";
     }));
     statusDanoContinuo.textContent = "";
+    painelCondicoes.hidden = true;
+    botaoCondicoes.setAttribute("aria-expanded", "false");
+    atualizarCondicoesRecurso();
     simbolosPopups.sortear(dialogoDanoContinuo);
     dialogoDanoContinuo.showModal();
     tipoEfeitoContinuo.focus();
   }
+
+  function atualizarCondicoesRecurso() {
+    const selecionada = condicaoRecurso.value;
+    condicaoRecurso.replaceChildren(new Option("Selecione uma condição", ""));
+    const dominio = recursoContinuo === "vida" ? "fisico" : "mental";
+    for (const [valor, rotulo] of equipamentosFicha.condicoes.slice(1)) {
+      const regra = combateSolo.efeitosCondicao[valor];
+      if (regra && (regra.dominio === dominio || regra.dominio === "ambos" || !regra.dominio)) {
+        condicaoRecurso.add(new Option(rotulo, valor));
+      }
+    }
+    if ([...condicaoRecurso.options].some((opcao) => opcao.value === selecionada)) condicaoRecurso.value = selecionada;
+  }
+  botaoCondicoes.addEventListener("click", () => {
+    painelCondicoes.hidden = !painelCondicoes.hidden;
+    botaoCondicoes.setAttribute("aria-expanded", String(!painelCondicoes.hidden));
+    if (!painelCondicoes.hidden) condicaoRecurso.focus();
+  });
+  document.querySelector(".confirmar-condicao-recurso").addEventListener("click", () => {
+    try {
+      consequenciasFicha.aplicarCondicao(condicaoRecurso.value, Number(duracaoCondicao.value));
+      const regra = combateSolo.efeitosCondicao[condicaoRecurso.value];
+      const acompanhamento = ["mov", "bloqueia", "perdeTurno", "alcance1", "medo", "aleatorio", "surdo"]
+        .some((campo) => regra[campo]);
+      statusDanoContinuo.textContent = "Condição aplicada. Você pode removê-la ou avançar seus turnos na gaveta de consequências."
+        + (acompanhamento ? " Fora da cena de combate, acompanhe manualmente as restrições de movimento, ação e dados especiais." : "");
+    } catch (erro) {
+      statusDanoContinuo.textContent = erro.message;
+    }
+  });
+  regrasCatalogo.assinar(() => { if (dialogoDanoContinuo.open) atualizarCondicoesRecurso(); });
 
   tipoEfeitoContinuo.addEventListener("change", () => {
     dadosContinuos.get(recursoContinuo).tipoEfeito = tipoEfeitoContinuo.value;
@@ -497,6 +537,12 @@
   }
 
   function jogar(botoes, habilidades = [], ativas = null, aoJogar = () => {}) {
+    const condicaoIndisponivel = (consequenciasFicha.coletar().efeitosAplicados || [])
+      .find((condicao) => !Object.hasOwn(combateSolo.efeitosCondicao, condicao.tipo));
+    if (condicaoIndisponivel) {
+      mostrarErro(`A condição "${condicaoIndisponivel.tipo}" está indisponível no catálogo deste dispositivo.`);
+      return false;
+    }
     if (ativas === null && !botoes.some(valorNpcOculto) && !habilidades.some(habilidadeNpcOculta)) {
       const candidatas = assimilacoesFicha.condicionais(assimilacoes.coletar(), botoes.map((botao) => normalizarNome(botao.dataset.nome)));
       if (candidatas.length) {
@@ -578,7 +624,11 @@
     const cenas = [];
     const nivelRolagem = Number(nivelPersonagem.value);
 
-    const efeitosConsequencias = typeof consequenciasFicha !== "undefined" ? consequenciasRpg.efeitos(consequenciasFicha.coletar().condicoes) : null;
+    const consequencias = consequenciasFicha.coletar();
+    const efeitosConsequencias = consequenciasRpg.efeitos(consequencias.condicoes);
+    const penalidadesCondicoes = combateSolo.penalidadesDe({ condicoes: consequencias.efeitosAplicados || [] });
+    efeitosConsequencias.teste += penalidadesCondicoes.teste;
+    efeitosConsequencias.dano += penalidadesCondicoes.dano;
     const basesDados = dados.map((dado) => Math.max(1, progressaoFicha.quantidadeDados(dado.ladosBase) + dado.dadosAssimilacao));
     const desvantagem = efeitosConsequencias?.desvantagemPercepcao && botoes.some((botao) => botao.name === "percepcao") ? 1 : 0;
     const sorteados = rolagemPura.rolarGrupos(dados.map((dado, grupo) => ({ lados: dado.lados, base: basesDados[grupo] })), window.ajusteDados.valor() - desvantagem);
@@ -650,7 +700,7 @@
         const penalidade = efeitosConsequencias?.teste || 0;
         const r = rolagemPura.totalTeste({ calculo, maiorPasso, parcelas: todosBonus, critico, bonusFurtivo, textoFurtivo, penalidade, minimo: 0 });
         resultadoTeste = r.total;
-        total.operacao.textContent = penalidade ? `${r.texto.replace(/ =$/, "")} − ${penalidade} (condições) =` : r.texto;
+        total.operacao.textContent = penalidade ? `${r.texto.replace(/ =$/, "")}${textoPenalidade(penalidade)} =` : r.texto;
         total.valor.textContent = resultadoTeste;
         atualizadoresPoderes.forEach((atualizar) => atualizar());
       };
@@ -664,7 +714,7 @@
     const atualizarTotalHabilidades = () => {
       if (calculoAtaque || !resultadoDano) return;
       const penalidade = efeitosConsequencias?.dano || 0;
-      resultadoDano.operacao.textContent = `${parcelasDanoHabilidades.join(" + ")}${penalidade ? ` − ${penalidade} (condições)` : ""} =`;
+      resultadoDano.operacao.textContent = `${parcelasDanoHabilidades.join(" + ")}${textoPenalidade(penalidade)} =`;
       resultadoDano.valor.textContent = Math.max(0, danoHabilidades - penalidade);
     };
     if (resultadoDano) totais.append(resultadoDano.caixa);
@@ -875,7 +925,7 @@
           + (configuracao.temCura ? descreverDados("Cura do ritual", rolagens.cura, calculoCura, configuracao.bonusCura) : "");
         const ataqueTexto = `${dano.somaDados} (dados) + ${configuracao.bonusAtaque} (ataque) + ${dano.bonusNivel} (nível)`;
         const penalidade = efeitosConsequencias?.dano || 0;
-        resultadoDano.operacao.textContent = `${dano.criticos.length ? `(${ataqueTexto}) × 2 (crítico)` : ataqueTexto} + ${calculoDados.total} (dados do equipamento) + ${configuracao.bonusDano} (bônus do equipamento)${textoFurtivo}${parcelasDanoHabilidades.map((parcela) => ` + ${parcela}`).join("")}${penalidade ? ` − ${penalidade} (condições)` : ""} =`;
+        resultadoDano.operacao.textContent = `${dano.criticos.length ? `(${ataqueTexto}) × 2 (crítico)` : ataqueTexto} + ${calculoDados.total} (dados do equipamento) + ${configuracao.bonusDano} (bônus do equipamento)${textoFurtivo}${parcelasDanoHabilidades.map((parcela) => ` + ${parcela}`).join("")}${textoPenalidade(penalidade)} =`;
         resultadoDano.valor.textContent = Math.max(0, dano.total + calculoDados.total + configuracao.bonusDano + bonusFurtivo + danoHabilidades - penalidade);
         const dadosCuraTexto = rolagens.cura.dados.map((dado) => dado.valor).join(" + ") || "0";
         resultadoCura.operacao.textContent = `${calculoCura.criticos.length ? `(${dadosCuraTexto}) × 2 (crítico)` : `(${dadosCuraTexto})`} + ${configuracao.bonusCura} (bônus fixo) =`;

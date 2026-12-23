@@ -32,6 +32,17 @@ test("pincel altera obstáculos e impede parede sobre unidade viva", () => {
   } finally { combateSolo.definirGrade(10, 8); }
 });
 
+test("pincel preserva e valida tamanho de paredes", () => {
+  const pintada = cena.pintarTerreno(combate, 4, 4, "parede", 1);
+  assert.equal(pintada.obstaculos.find((o) => o.x === 4 && o.y === 4).tamanho, 1);
+  assert.equal(cena.validar({ versao: 3, cenario: "", combate: JSON.parse(JSON.stringify(pintada)) }).combate.obstaculos[0].tamanho, 1);
+  assert.throws(() => cena.pintarTerreno(combate, 4, 4, "parede", 1.5), /inválido/);
+  const cobertura = cena.pintarTerreno(combate, 4, 4, "cobertura", 2);
+  assert.equal(cobertura.obstaculos[0].tamanho, 2);
+  assert.doesNotThrow(() => cena.validar({ versao: 3, cenario: "", combate: JSON.parse(JSON.stringify(cobertura)) }));
+  assert.throws(() => cena.pintarTerreno(combate, 4, 4, "cobertura", 1.5), /inválido/);
+});
+
 test("cada hexágono tem chão e a pintura futurista persiste sem alterar obstáculos", () => {
   combateSolo.definirGrade(16, 12);
   try {

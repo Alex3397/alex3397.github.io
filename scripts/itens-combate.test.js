@@ -11,7 +11,7 @@ test("só itens equipados, com efeito e quantidade viram ações", () => {
     { equipado: false, itens: [entrada("Ataduras", 1)] }
   ]);
   assert.deepEqual(acoes.map((a) => a.nome), ["Usar Ataduras", "Usar Item raro"]);
-  assert.equal(acoes[0].alcanceTexto, "0");
+  assert.equal(acoes[0].alcanceTexto, "1");
   assert.equal(acoes[0].cura, "1d6");
   assert.equal(acoes[1].cura, "1d4");
 });

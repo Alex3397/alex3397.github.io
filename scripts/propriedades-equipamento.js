@@ -126,6 +126,25 @@ const propriedadesEquipamento = (() => {
     "fortalecido": { rotulo: "Fortalecido", descricao: "+2 no dano." }
   };
 
+  if (typeof regrasCatalogo !== "undefined") {
+    const padroes = { arma: structuredClone(arma), armadura: structuredClone(armadura), condicao: structuredClone(condicoes) };
+    regrasCatalogo.assinar((regras) => {
+      for (const [tipo, tabela] of [["arma", arma], ["armadura", armadura], ["condicao", condicoes]]) {
+        for (const chave of Object.keys(tabela)) delete tabela[chave];
+        Object.assign(tabela, structuredClone(padroes[tipo]));
+        for (const regra of regras.filter((r) => r.tipo === tipo)) {
+          tabela[regra.chave] = tipo === "condicao"
+            ? { rotulo: regra.nome, descricao: regra.descricao }
+            : { ...tabela[regra.chave], ...regra.parametros, rotulo: regra.nome, descricao: regra.descricao };
+        }
+      }
+      indiceArma.clear();
+      indiceArmadura.clear();
+      for (const [chave, valor] of indice(arma)) indiceArma.set(chave, valor);
+      for (const [chave, valor] of indice(armadura, apelidosArmadura)) indiceArmadura.set(chave, valor);
+    });
+  }
+
   // Lista de caixas com todas as opções e a regra de cada uma (só no navegador). Valores fora da tabela
   // (fichas antigas) continuam marcáveis. `aoAlterar` recebe a lista marcada.
   function criarSeletor({ titulo, tabela, atuais, aoAlterar }) {

@@ -126,7 +126,11 @@ const catalogoMestre = (() => {
     const modelo = modelos[tipo];
     if (!modelo) return item;
     const origem = { ...item };
-    if (typeof origem.efeito === "string" && !origem.descricao) origem.descricao = origem.efeito;
+    for (const texto of [origem.efeito, origem.efeitoTexto]) {
+      if (typeof texto !== "string" || !texto.trim()) continue;
+      const descricao = typeof origem.descricao === "string" ? origem.descricao : "";
+      if (!descricao.includes(texto.trim())) origem.descricao = [descricao.trim(), texto.trim()].filter(Boolean).join("\n\n");
+    }
     delete origem.propriedadesPossiveis;
     delete origem.efeitoTexto;
     if (typeof origem.duracao === "string") {
@@ -417,7 +421,7 @@ if (typeof document !== "undefined") {
   const opcoesPericia = ["acrobacia", "animais", "aptidao", "atletismo", "bruxaria", "carisma", "crime", "disciplina", "enganacao",
     "furtividade", "inspecionar", "intimidar", "intuicao", "luta", "medicina", "oficio", "percepcao", "pontaria", "sobrevivencia", "vigor"]
     .map((pericia) => [pericia, pericia.charAt(0).toUpperCase() + pericia.slice(1)]);
-  const opcoesCondicao = equipamentosFicha.condicoes.slice(1);
+  const opcoesCondicao = () => equipamentosFicha.condicoes.slice(1);
   const opcoesDados = [["", "Nenhum"], ...[4, 6, 8, 10, 12, 20].flatMap((lados) => faixa(1, 10, (n) => `${n}d${lados}`, (n) => `${n}d${lados}`))];
   const opcoesPropriedadeArma = typeof propriedadesEquipamento !== "undefined" ? propriedadesEquipamento.arma : [];
   const categoriasArma = [["", "Nenhuma"], ["Arma corpo a corpo", "Arma corpo a corpo"], ["Arma de projétil", "Arma de projétil"],
@@ -483,7 +487,7 @@ if (typeof document !== "undefined") {
         : emInvocacao && numerosInvocacao.includes(chave) ? null
         : chave === "tipoCusto" ? [["ativo", "Ativa (custo automático)"], ["passivo", "Passiva (0 PD)"]]
         : chave === "riscoCusto" ? [["nenhum", "Nenhum"], ["moderado", "Moderado (−25%)"], ["alto", "Alto (−50%)"]]
-        : chave === "condicao" ? [["", "Nenhuma"], ...opcoesCondicao]
+        : chave === "condicao" ? [["", "Nenhuma"], ...opcoesCondicao()]
         : emBlocoEfeitos && ["danoVida", "danoSanidade", "cura", "curaSanidade"].includes(chave) ? opcoesDados
         : emBlocoEfeitos && chave === "area" ? faixa(1, 20, (n) => `${n} casa(s)`)
         : emBlocoEfeitos && chave === "natureza" ? [["", "Nenhuma"], ["calor", "Calor"], ["luz", "Luz"], ["calorELuz", "Calor e luz"]]
@@ -583,7 +587,7 @@ if (typeof document !== "undefined") {
       } else if (listaTexto) {
         const escolhas = chave === "penalidades" ? opcoesPericia
           : chave === "itens" ? recursos.filter((recurso) => recurso.tipo === "Itens").map((recurso) => [recurso.item.nome, recurso.item.nome])
-            : chave === "remove" ? opcoesCondicao : [];
+            : chave === "remove" ? opcoesCondicao() : [];
         for (const valorAtual of valor) {
           if (!escolhas.some(([opcao]) => opcao === valorAtual)) escolhas.push([valorAtual, valorAtual]);
         }

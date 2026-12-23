@@ -1,7 +1,7 @@
 (() => {
   const ficha = document.querySelector(".cartao-ficha");
   const dialogo = document.createElement("dialog");
-  dialogo.className = "menu-ficha-dialog dialogo-habilidade";
+  dialogo.className = "menu-ficha-dialog dialogo-habilidade dialogo-progressao";
   dialogo.setAttribute("aria-label", "Progressão de classe");
   const conteudo = document.createElement("div");
   conteudo.className = "menu-ficha-dialog-conteudo";
@@ -15,11 +15,17 @@
   titulo.title = "Mantenha pressionado para mostrar ou ocultar todos os marcos";
   const lista = document.createElement("div");
   lista.className = "conteudo-habilidade";
-  conteudo.append(fechar, titulo, lista);
+  const editar = document.createElement("button");
+  editar.type = "button";
+  editar.className = "editar-progressao";
+  editar.setAttribute("aria-label", "Editar progressão");
+  editar.textContent = "✎";
+  conteudo.append(fechar, titulo, lista, editar);
   dialogo.append(conteudo);
   document.body.append(dialogo);
   let nome = "";
   let completa = false;
+  let editando = false;
   let temporizador;
   let pressao;
 
@@ -30,7 +36,149 @@
 
   const descreverMarco = (modificadores) => progressaoClasses.descrever(modificadores);
 
+  function editarProgressao() {
+    const configuracao = progressaoClasses.configuracao(nome);
+    if (!configuracao) {
+      lista.textContent = "Não há habilidades cadastradas para editar nesta classe.";
+      return;
+    }
+    editando = true;
+    editar.disabled = true;
+    lista.replaceChildren();
+    const form = document.createElement("form");
+    form.className = "formulario-progressao";
+    const aviso = document.createElement("p");
+    aviso.className = "aviso-progressao";
+    aviso.textContent = "Salve neste navegador e publique a edição salva no GitHub quando desejar compartilhá-la. Os modificadores do arquétipo são somados aos da habilidade. Dano, cura, armadura, bônus e resistência só mudam quando seus campos estiverem configurados.";
+    const label = document.createElement("label");
+    label.className = "arquetipo-progressao";
+    label.textContent = "Arquétipo ";
+    const arquetipo = document.createElement("select");
+    for (const [valor, texto] of [["marcial", "Marcial"], ["mistico", "Místico"], ["suporte", "Suporte"]]) {
+      const opcao = document.createElement("option");
+      opcao.value = valor;
+      opcao.textContent = texto;
+      arquetipo.append(opcao);
+    }
+    arquetipo.value = configuracao.arquetipo || "marcial";
+    label.append(arquetipo);
+    const status = document.createElement("p");
+    status.setAttribute("role", "status");
+    status.className = "status-progressao";
+    const linhas = [];
+    form.append(aviso, label);
+    const rotulos = {
+      custo: "PD de custo", bonusDano: "Bônus de dano", bonusCura: "Bônus de cura", bonusArmadura: "Armadura",
+      quantidadeDadosDano: "Dados de dano", quantidadeDadosCura: "Dados de cura", passosTipoDados: "Passos do dado de dano",
+      passosTipoDadosCura: "Passos do dado de cura", bonusPericia: "Bônus de perícia", bonusAtributo: "Bônus de atributo",
+      dificuldade: "Dificuldade de resistência"
+    };
+    configuracao.habilidades.forEach((habilidade, indice) => {
+      const secao = document.createElement("fieldset");
+      const legenda = document.createElement("legend");
+      legenda.textContent = habilidade.nome;
+      secao.append(legenda);
+      function adicionar(nivel = "", campo = "bonusDano", valor = 0) {
+        const linha = document.createElement("div");
+        linha.className = "linha-progressao";
+        const nivelInput = document.createElement("input");
+        nivelInput.type = "number";
+        nivelInput.min = "1";
+        nivelInput.step = "1";
+        nivelInput.required = true;
+        nivelInput.value = String(nivel);
+        nivelInput.setAttribute("aria-label", `Nível: ${habilidade.nome}`);
+        nivelInput.title = "Nível do marco";
+        const tipo = document.createElement("select");
+        tipo.setAttribute("aria-label", `Modificador: ${habilidade.nome}`);
+        for (const chave of progressaoClasses.camposEditaveis) {
+          const opcao = document.createElement("option");
+          opcao.value = chave;
+          opcao.textContent = rotulos[chave];
+          tipo.append(opcao);
+        }
+        tipo.value = campo;
+        const numero = document.createElement("input");
+        numero.type = "number";
+        numero.min = "-1000";
+        numero.max = "1000";
+        numero.step = "1";
+        numero.required = true;
+        numero.value = String(valor);
+        numero.setAttribute("aria-label", `Valor: ${habilidade.nome}`);
+        numero.title = "Valor do modificador";
+        const remover = document.createElement("button");
+        remover.type = "button";
+        remover.className = "remover-modificador-progressao";
+        remover.textContent = "×";
+        remover.setAttribute("aria-label", `Remover modificador: ${habilidade.nome}`);
+        const registro = { indice, linha, nivelInput, tipo, numero };
+        remover.addEventListener("click", () => { linhas.splice(linhas.indexOf(registro), 1); linha.remove(); });
+        linha.append(nivelInput, tipo, numero, remover);
+        secao.insertBefore(linha, incluir);
+        linhas.push(registro);
+      }
+      const incluir = document.createElement("button");
+      incluir.type = "button";
+      incluir.className = "adicionar-modificador-progressao";
+      incluir.textContent = "Adicionar modificador";
+      incluir.addEventListener("click", () => adicionar());
+      secao.append(incluir);
+      for (const [nivel, modificadores] of Object.entries(habilidade.marcos)) {
+        for (const [campo, valor] of Object.entries(modificadores)) adicionar(nivel, campo, valor);
+      }
+      form.append(secao);
+    });
+    const salvar = document.createElement("button");
+    salvar.type = "submit";
+    salvar.className = "salvar-progressao";
+    salvar.textContent = "Salvar progressão";
+    const cancelarEdicao = document.createElement("button");
+    cancelarEdicao.type = "button";
+    cancelarEdicao.className = "cancelar-progressao";
+    cancelarEdicao.textContent = "Cancelar";
+    cancelarEdicao.addEventListener("click", exibir);
+    const publicar = document.createElement("button");
+    publicar.type = "button";
+    publicar.textContent = "Publicar edição salva";
+    publicar.addEventListener("click", async () => {
+      publicar.disabled = true;
+      status.textContent = "Publicando no GitHub...";
+      try {
+        const token = localStorage.getItem("fichas-github-token-sessao");
+        await progressaoClasses.publicarEdicao(nome, token, (mensagem) => window.confirm(mensagem));
+        status.textContent = "Progressão publicada no GitHub.";
+      } catch (erro) {
+        status.textContent = erro.message;
+      } finally {
+        publicar.disabled = false;
+      }
+    });
+    form.append(status, salvar, cancelarEdicao, publicar);
+    form.addEventListener("submit", (evento) => {
+      evento.preventDefault();
+      try {
+        const habilidades = configuracao.habilidades.map(({ nome: nomeHabilidade }) => ({ nome: nomeHabilidade, marcos: {} }));
+        for (const { indice, nivelInput, tipo, numero } of linhas) {
+          const nivel = nivelInput.value;
+          if (!/^[1-9]\d*$/.test(nivel) || !Number.isSafeInteger(Number(nivel)) || numero.value.trim() === ""
+            || !Number.isSafeInteger(Number(numero.value))) throw new Error("Informe níveis e modificadores inteiros válidos.");
+          const marco = habilidades[indice].marcos[nivel] ||= {};
+          if (Object.hasOwn(marco, tipo.value)) throw new Error("Não repita o mesmo modificador no mesmo nível e habilidade.");
+          marco[tipo.value] = Number(numero.value);
+        }
+        progressaoClasses.salvarEdicao(nome, { arquetipo: arquetipo.value, habilidades });
+        exibir();
+      } catch (erro) {
+        status.textContent = erro.message;
+      }
+    });
+    lista.append(form);
+  }
+
   function exibir() {
+    editando = false;
+    editar.disabled = false;
     lista.replaceChildren();
     const nivelCampo = ficha.querySelector('[name="nivel"]');
     if (!completa && document.body.classList.contains("ficha-npc-valores-ocultos")
@@ -93,7 +241,7 @@
         const linha = document.createElement("p");
         linha.className = "detalhe-habilidade detalhe-habilidade-amplo";
         const rotulo = document.createElement("strong");
-        rotulo.textContent = `Nível ${marco}${marco === 100 ? "+" : ""}:`;
+        rotulo.textContent = `Nível ${marco}:`;
         const texto = document.createElement("span");
         texto.className = "progressao-marco-bonus";
         descreverMarco(modificadores).forEach((bonus) => {
@@ -137,9 +285,9 @@
     });
     campo.addEventListener("contextmenu", (evento) => evento.preventDefault());
   });
-  titulo.addEventListener("pointerdown", (evento) => iniciarPressao(evento, () => { completa = !completa; exibir(); }));
+  titulo.addEventListener("pointerdown", (evento) => { if (!editando) iniciarPressao(evento, () => { completa = !completa; exibir(); }); });
   titulo.addEventListener("keydown", (evento) => {
-    if (evento.key === "Enter" || evento.key === " ") { evento.preventDefault(); completa = !completa; exibir(); }
+    if (!editando && (evento.key === "Enter" || evento.key === " ")) { evento.preventDefault(); completa = !completa; exibir(); }
   });
   titulo.addEventListener("contextmenu", (evento) => evento.preventDefault());
   window.addEventListener("pointermove", (evento) => {
@@ -149,5 +297,6 @@
   window.addEventListener("pointercancel", cancelar);
   window.addEventListener("blur", cancelar);
   fechar.addEventListener("click", () => dialogo.close());
+  editar.addEventListener("click", editarProgressao);
   dialogo.addEventListener("click", (evento) => { if (evento.target === dialogo) dialogo.close(); });
 })();

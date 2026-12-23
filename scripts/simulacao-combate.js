@@ -146,7 +146,8 @@ const simulacaoCombate = (() => {
 
   // Condição explícita (`condicao`) ou deduzida das palavras do efeito/descrição.
   function condicaoDe(detalhes, texto) {
-    if (["lento", "imobilizado", "atordoado", "cego", "silenciado", "desarmado", "amedrontado", "enfraquecido", "derrubado", "vulneravel", "sangrando", "em chamas", "envenenado", "abalado", "alquebrado", "apavorado", "debilitado", "fatigado", "exausto", "paralisado", "inconsciente", "indefeso", "petrificado", "confuso", "fascinado", "enjoado", "doente", "ofuscado", "surdo", "emaranhado", "agarrado", "desprevenido", "regenerando", "regeneracao de determinacao", "protegido", "inspirado", "acelerado", "fortalecido"].includes(detalhes?.condicao)) return detalhes.condicao;
+    if (detalhes?.condicao === "") return "";
+    if (dependencias.equipamentos.condicoes.some(([valor]) => valor === detalhes?.condicao && valor !== "")) return detalhes.condicao;
     const t = normalizar(`${detalhes?.efeito || ""} ${texto || ""}`);
     if (/paralis/.test(t)) return "paralisado";
     if (/atordo/.test(t)) return "atordoado";
@@ -272,8 +273,18 @@ const simulacaoCombate = (() => {
   function resolver(fonte, acao, aleatorio = aleatorioSeguro) {
     const p = perfil(fonte);
     const nivel = p.nivel;
+    const condicoesFicha = fonte.penalidades ? [] : fonte.dados?.consequencias?.efeitosAplicados || [];
+    const regrasCondicoes = condicoesFicha.length
+      ? (typeof combateSolo !== "undefined" ? combateSolo : typeof module !== "undefined" && module.exports ? require("./combate-solo.js") : null)
+      : null;
+    if (condicoesFicha.some((c) => !regrasCondicoes || !Object.hasOwn(regrasCondicoes.efeitosCondicao, c.tipo))) {
+      throw new Error("Uma condição da ficha está indisponível no catálogo deste dispositivo.");
+    }
+    const penalidadesFicha = regrasCondicoes?.penalidadesDe({ condicoes: condicoesFicha });
     const penalidade = { dano: Math.trunc(numero(fonte.penalidades?.dano)), teste: Math.trunc(numero(fonte.penalidades?.teste)) };
-    const medo = fonte.penalidades?.medo ? { lados: 20, valor: Math.floor(aleatorio() * 20) + 1, invalidados: 0 } : null;
+    penalidade.dano += penalidadesFicha?.dano || 0;
+    penalidade.teste += penalidadesFicha?.teste || 0;
+    const medo = fonte.penalidades?.medo || penalidadesFicha?.medo ? { lados: 20, valor: Math.floor(aleatorio() * 20) + 1, invalidados: 0 } : null;
     const pools = [acao.atributo && rotulos[acao.atributo] ? { rotulo: rotulos[acao.atributo], chave: acao.atributo } : null,
       acao.pericia ? { rotulo: acao.pericia.charAt(0).toUpperCase() + acao.pericia.slice(1), chave: acao.pericia } : null].filter(Boolean);
     // Vantagem/desvantagem (`acao.ajusteDados`) muda a quantidade de dados do teste, como o controle "Dados extras" da ficha.

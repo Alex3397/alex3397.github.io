@@ -310,6 +310,7 @@ function criarInterfaceHabilidades(lista, jogavel, { semCusto = false } = {}) {
     observador.observe(document.body, { attributes: true, attributeFilter: ["class"] });
     ficha.addEventListener("input", agendarProgressao);
     ficha.addEventListener("change", agendarProgressao);
+    window.addEventListener("progressao-classes-alterada", agendarProgressao);
     if (typeof progressaoClasses !== "undefined" && typeof progressaoClasses.carregar === "function") {
       Promise.resolve(progressaoClasses.carregar()).then(atualizarTodasProgressoes, () => {});
     }
@@ -518,7 +519,7 @@ function criarInterfaceHabilidades(lista, jogavel, { semCusto = false } = {}) {
     ["tipoDados", "Tipo de dado de dano", "dado"],
     ["tipoDadosCura", "Tipo de dado de cura", "dado"],
     ["bonusArmadura", "Bônus de armadura", "number"], ["bonusDano", "Bônus de dano", "number"],
-    ["bonusCura", "Bônus de cura", "number"], ["danoSanidade", "Dano de sanidade", "dados"], ["bonusDanoSanidade", "Bônus do dano de sanidade", "number"], ["efeito", "Efeito", "text"], ["duracaoRodadas", "Duração (turnos)", "number"], ["tempoAtivacao", "Tempo de ativação (turnos)", "number"], ["alcance", "Alcance (casas)", "number"],
+    ["bonusCura", "Bônus de cura", "number"], ["danoSanidade", "Dano de sanidade", "dados"], ["bonusDanoSanidade", "Bônus do dano de sanidade", "number"], ["condicao", "Efeito", "condicao"], ["duracaoRodadas", "Duração (turnos)", "number"], ["tempoAtivacao", "Tempo de ativação (turnos)", "number"], ["alcance", "Alcance (casas)", "number"],
     ["efeitos.area", "Raio da área (casas)", "raio"], ["aura", "Aura", "checkbox"],
     ["resistencia.teste", "Teste de resistência", "teste"], ["resistencia.dificuldade", "Dificuldade", "number"],
     ["bonusPericia.nome", "Perícia", "pericia"], ["bonusPericia.bonus", "Bônus da perícia", "number"],
@@ -528,7 +529,8 @@ function criarInterfaceHabilidades(lista, jogavel, { semCusto = false } = {}) {
   function preencherEditor(elemento, dados) {
     elemento.querySelectorAll(".detalhes-editaveis [data-campo]").forEach((entrada) => {
       const [chave, subchave] = entrada.dataset.campo.split(".");
-      const valor = subchave ? dados[chave]?.[subchave] : dados[chave];
+      const valor = chave === "condicao" ? (dados.efeitos?.condicao || dados.condicao)
+        : subchave ? dados[chave]?.[subchave] : dados[chave];
       if (entrada.type === "checkbox") entrada.checked = Boolean(valor);
       else if (entrada.dataset.raio) entrada.value = String(Math.max(0, (Number(valor) || 1) - 1));
       else {
@@ -615,14 +617,24 @@ function criarInterfaceHabilidades(lista, jogavel, { semCusto = false } = {}) {
         const dados = detalhesPorElemento.get(elemento) || {};
         dados.nome = entradas.nome.value;
         dados.descricao = entradas.descricao.value;
+        if (typeof dados.efeito === "string" && dados.efeito.trim()) {
+          const texto = dados.efeito.trim();
+          if (!dados.descricao.includes(texto)) dados.descricao = [dados.descricao.trim(), texto].filter(Boolean).join("\n\n");
+          entradas.descricao.value = dados.descricao;
+          delete dados.efeito;
+        }
         detalhes.querySelectorAll("[data-campo]").forEach((entrada) => {
           const [campo, subcampo] = entrada.dataset.campo.split(".");
           const valor = entrada.type === "checkbox" ? entrada.checked
             : entrada.dataset.raio ? Number(entrada.value) + 1
               : entrada.type === "number" ? Number(entrada.value) : entrada.value;
           if (campo === "alcance" && entrada.value === "") { delete dados.alcance; return; }
+          if (campo === "condicao" && valor === "" && !Object.hasOwn(dados, "condicao")) return;
           if (subcampo) dados[campo] = { ...dados[campo], [subcampo]: valor };
           else dados[campo] = valor;
+          if (campo === "condicao" && dados.efeitos && typeof dados.efeitos === "object") {
+            dados.efeitos.condicao = valor;
+          }
         });
         detalhesPorElemento.set(elemento, dados);
         if (dados.persistente !== true) definirAtiva(elemento, false);
@@ -650,7 +662,7 @@ function criarInterfaceHabilidades(lista, jogavel, { semCusto = false } = {}) {
       camposDetalhes.forEach(([chave, rotulo, tipo]) => {
         const label = document.createElement("label");
         label.textContent = rotulo;
-        const entrada = document.createElement(["dado", "dados", "teste", "pericia", "atributo"].includes(tipo) ? "select" : "input");
+        const entrada = document.createElement(["dado", "dados", "teste", "pericia", "atributo", "condicao"].includes(tipo) ? "select" : "input");
         if (tipo === "dado" || tipo === "dados") {
           const vazio = document.createElement("option");
           vazio.value = "";
@@ -664,13 +676,14 @@ function criarInterfaceHabilidades(lista, jogavel, { semCusto = false } = {}) {
               entrada.append(opcao);
             }
           }
-        } else if (["teste", "pericia", "atributo"].includes(tipo)) {
+        } else if (["teste", "pericia", "atributo", "condicao"].includes(tipo)) {
           entrada.dataset.opcoesDefinidas = "true";
           const opcoes = tipo === "teste"
             ? equipamentosFicha.atributosResistencia.flatMap(([atributo, rotuloAtributo]) =>
               equipamentosFicha.periciasResistencia.map(([pericia, rotuloPericia]) =>
                 [`${atributo} + ${pericia}`, `${rotuloAtributo} + ${rotuloPericia}`]))
-            : tipo === "pericia" ? equipamentosFicha.periciasResistencia : equipamentosFicha.atributosResistencia;
+            : tipo === "pericia" ? equipamentosFicha.periciasResistencia
+              : tipo === "condicao" ? equipamentosFicha.condicoes.slice(1) : equipamentosFicha.atributosResistencia;
           for (const [valor, texto] of [["", "Nenhum"], ...opcoes]) {
             const opcao = document.createElement("option");
             opcao.value = valor;
@@ -704,11 +717,14 @@ function criarInterfaceHabilidades(lista, jogavel, { semCusto = false } = {}) {
           if (chave === "alcance" && entrada.value === "") { delete dados.alcance; detalhesPorElemento.set(elemento, dados); return; }
           if (subcampo) dados[campo] = { ...dados[campo], [subcampo]: valor };
           else dados[campo] = valor;
+          if (chave === "condicao" && dados.efeitos && typeof dados.efeitos === "object") {
+            dados.efeitos.condicao = valor;
+          }
           if (dados.nome === undefined) dados.nome = entradas.nome.value;
           if (dados.descricao === undefined) dados.descricao = entradas.descricao.value;
           detalhesPorElemento.set(elemento, dados);
         });
-        if (["dado", "dados", "teste", "pericia", "atributo"].includes(tipo)) entrada.addEventListener("change", () => entrada.dispatchEvent(new Event("input", { bubbles: true })));
+        if (["dado", "dados", "teste", "pericia", "atributo", "condicao"].includes(tipo)) entrada.addEventListener("change", () => entrada.dispatchEvent(new Event("input", { bubbles: true })));
         label.append(entrada);
         if (tipo === "checkbox") marcadores.append(label);
         else if (chave === "duracaoRodadas" || chave === "tempoAtivacao") {

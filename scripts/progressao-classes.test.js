@@ -31,6 +31,15 @@ test("aplica a progressão padrão do arquetipos.json sem alterar a base", () =>
   assert.equal(base.resistencia.dificuldade, 12);
 });
 
+test("a dificuldade da progressão altera a resistência de efeitos usada no combate sem alterar a ficha", () => {
+  const base = { efeitos: { resistir: { atributo: "fisico", pericia: "vigor", dificuldade: 12 } },
+    resistencia: { teste: "Vigor", dificuldade: 8 } };
+  const resultado = progresso.habilidade("Personalizada", "", "", 10, base);
+  assert.equal(resultado.efeitos.resistir.dificuldade, 15);
+  assert.equal(resultado.resistencia.dificuldade, 8);
+  assert.equal(base.efeitos.resistir.dificuldade, 12);
+});
+
 test("soma os marcos da classe, o arquétipo e parte do arquivo base da habilidade", () => {
   const base = lerJson(path.join(habilidades, "despertar_carmesim.json"));
   const marcos = lerJson(path.join(pasta, "sayf.json")).habilidades.find((item) => item.nome === base.nome).marcos;

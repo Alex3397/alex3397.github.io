@@ -9,6 +9,9 @@ const progressaoClasses = (() => {
   // Ordem em que os modificadores numéricos são descritos.
   const chaves = ["custo", "bonusDano", "bonusCura", "bonusArmadura", "quantidadeDadosDano", "quantidadeDadosCura",
     "passosTipoDados", "passosTipoDadosCura", "bonusPericia", "bonusAtributo", "dificuldade"];
+  const chaveEdicoes = "progressao-classes-edicoes-v1";
+  let baseRegras;
+  let baseDados;
 
   const PESOS_PD = Object.freeze({
     armadura: 0.5, pericia: 2, atributo: 3, condicao: 3, alcance: 0.25, area: 1,
@@ -107,15 +110,96 @@ const progressaoClasses = (() => {
   }
 
   function definir(novasRegras, classes) {
-    regras = { arquetipos: {}, aliasesClasses: {}, progressao: {}, ...novasRegras };
+    baseRegras = structuredClone({ arquetipos: {}, aliasesClasses: {}, progressao: {}, ...novasRegras });
+    baseDados = Object.fromEntries(classes.map(({ classe, habilidades }) => [normalizar(classe), structuredClone(habilidades || [])]));
+    atualizarEdicoes();
+  }
+
+  function lerEdicoes() {
+    if (typeof localStorage === "undefined") return {};
+    const texto = localStorage.getItem(chaveEdicoes);
+    if (!texto) return {};
+    const conteudo = JSON.parse(texto);
+    if (!conteudo || Array.isArray(conteudo) || typeof conteudo !== "object") throw new Error("As progressões locais estão inválidas.");
+    return conteudo;
+  }
+
+  function validarEdicao(classe, edicao) {
+    const habilidades = Object.hasOwn(baseDados, classe) ? baseDados[classe] : null;
+    if (!habilidades || !edicao || !Object.hasOwn(baseRegras.arquetipos, edicao.arquetipo)
+      || !Array.isArray(edicao.habilidades) || edicao.habilidades.length !== habilidades.length
+      || edicao.habilidades.some((h, i) => h.nome !== habilidades[i].nome || !h.marcos
+        || typeof h.marcos !== "object" || Array.isArray(h.marcos)
+        || Object.entries(h.marcos).some(([nivel, mods]) => !/^[1-9]\d*$/.test(nivel) || !Number.isSafeInteger(Number(nivel))
+          || !mods || Array.isArray(mods) || typeof mods !== "object" || !Object.keys(mods).length
+          || Object.entries(mods).some(([campo, valor]) => !chaves.includes(campo) || !Number.isSafeInteger(valor)
+            || Math.abs(valor) > 1000 || (["quantidadeDadosDano", "quantidadeDadosCura", "passosTipoDados", "passosTipoDadosCura"].includes(campo) && valor < 0))))) {
+      throw new Error("Progressão inválida: revise o arquétipo, os níveis e os modificadores.");
+    }
+  }
+
+  function atualizarEdicoes() {
+    regras = structuredClone(baseRegras);
     Object.keys(dados).forEach((chave) => delete dados[chave]);
-    classes.forEach(({ classe, habilidades }) => { dados[normalizar(classe)] = habilidades || []; });
+    Object.assign(dados, structuredClone(baseDados));
+    const compartilhadas = typeof configuracoesMestre !== "undefined" ? configuracoesMestre.obter().progresso : {};
+    for (const [classe, edicao] of Object.entries({ ...compartilhadas, ...lerEdicoes() })) {
+      validarEdicao(classe, edicao);
+      for (const lista of Object.values(regras.arquetipos)) {
+        const indice = lista.indexOf(classe);
+        if (indice !== -1) lista.splice(indice, 1);
+      }
+      regras.arquetipos[edicao.arquetipo].push(classe);
+      edicao.habilidades.forEach((h, i) => { dados[classe][i].marcos = structuredClone(h.marcos); });
+    }
+  }
+
+  function configuracao(nome) {
+    const classe = normalizarClasse(nome);
+    if (!Object.hasOwn(dados, classe)) return null;
+    return { arquetipo: arquetipo(classe), habilidades: dados[classe].map(({ nome: nomeHabilidade, marcos }) =>
+      ({ nome: nomeHabilidade, marcos: structuredClone(marcos || {}) })) };
+  }
+
+  function salvarEdicao(nome, edicao) {
+    const classe = normalizarClasse(nome);
+    validarEdicao(classe, edicao);
+    if (typeof localStorage === "undefined") throw new Error("O armazenamento local não está disponível.");
+    const edicoes = lerEdicoes();
+    edicoes[classe] = structuredClone(edicao);
+    localStorage.setItem(chaveEdicoes, JSON.stringify(edicoes));
+    atualizarEdicoes();
+    if (typeof window !== "undefined") window.dispatchEvent(new Event("progressao-classes-alterada"));
+  }
+
+  async function publicarEdicao(nome, token, confirmar) {
+    const classe = normalizarClasse(nome);
+    const edicao = lerEdicoes()[classe];
+    if (!edicao) throw new Error("Não há edição local desta classe para publicar.");
+    validarEdicao(classe, edicao);
+    await configuracoesMestre.publicar({ token, confirmar, alterar: (remoto, decidir) => {
+      const anterior = remoto.progresso[classe];
+      if (anterior && JSON.stringify(anterior) !== JSON.stringify(edicao)
+        && !decidir(`A progressão de ${nome} já existe no GitHub com outros valores. Substituí-la?`)) {
+        throw new Error("Publicação cancelada; a edição local foi preservada.");
+      }
+      remoto.progresso[classe] = edicao;
+      return remoto;
+    } });
+    const locais = lerEdicoes();
+    if (JSON.stringify(locais[classe]) === JSON.stringify(edicao)) {
+      delete locais[classe];
+      localStorage.setItem(chaveEdicoes, JSON.stringify(locais));
+    }
+    atualizarEdicoes();
+    window.dispatchEvent(new Event("progressao-classes-alterada"));
   }
 
   async function carregar(base = "../rpg/progressao/", baseHabilidades = `${base}../equipamentos/Habilidades/`) {
     const chave = `${base}|${baseHabilidades}`;
     if (!carregamentos.has(chave)) {
       const tarefa = (async () => {
+        if (typeof configuracoesMestre !== "undefined") await configuracoesMestre.pronto();
         const ler = async (url, opcional) => {
           try {
             const resposta = await fetch(url);
@@ -220,8 +304,9 @@ const progressaoClasses = (() => {
     const valor = (chave) => total[chave] || 0;
     const dadosDano = Number(resultado.quantidadeDadosDano) > 0 && resultado.isDano;
     const dadosCura = Number(resultado.quantidadeDadosCura) > 0 && resultado.isCura;
-    const temResistencia = resultado.resistencia && (resultado.resistencia.teste || resultado.resistencia.atributo || resultado.resistencia.pericia)
-      && resultado.resistencia.dificuldade !== undefined && resultado.resistencia.dificuldade !== "";
+    const testeConfigurado = (teste) => teste && (teste.teste || teste.atributo || teste.pericia)
+      && Number(teste.dificuldade) > 0;
+    const resistenciaEfeito = testeConfigurado(resultado.efeitos?.resistir);
     for (const [campo, ativo] of [["bonusDano", resultado.isDano], ["bonusCura", resultado.isCura],
       ["bonusArmadura", Number(resultado.bonusArmadura) > 0]]) {
       if (ativo) resultado[campo] = Number(resultado[campo] || 0) + valor(campo);
@@ -238,7 +323,12 @@ const progressaoClasses = (() => {
     for (const campo of ["bonusPericia", "bonusAtributo"]) {
       if (resultado[campo] && resultado[campo].nome) resultado[campo].bonus = Number(resultado[campo].bonus || 0) + valor(campo);
     }
-    if (temResistencia) resultado.resistencia.dificuldade = Number(resultado.resistencia.dificuldade) + valor("dificuldade");
+    if (resistenciaEfeito) {
+      resultado.efeitos.resistir = { ...resultado.efeitos.resistir,
+        dificuldade: Number(resultado.efeitos.resistir.dificuldade) + valor("dificuldade") };
+    } else if (testeConfigurado(resultado.resistencia)) {
+      resultado.resistencia.dificuldade = Number(resultado.resistencia.dificuldade) + valor("dificuldade");
+    }
     if (custoAutomatico) resultado.custo = calcularCustoPD(resultado, valor("custo"));
     else if (valor("custo") && resultado.custo !== "" && Number.isFinite(Number(resultado.custo)) && Number(resultado.custo) > 0) {
       resultado.custo = Math.max(1, Number(resultado.custo) + valor("custo"));
@@ -306,7 +396,26 @@ const progressaoClasses = (() => {
     return linhas;
   }
 
+  if (typeof window !== "undefined") window.addEventListener("storage", (evento) => {
+    if (evento.key === chaveEdicoes && baseRegras) {
+      atualizarEdicoes();
+      window.dispatchEvent(new Event("progressao-classes-alterada"));
+    }
+  });
+  if (typeof configuracoesMestre !== "undefined") {
+    configuracoesMestre.registrarValidador((dados) => {
+      if (baseRegras) for (const [classe, edicao] of Object.entries(dados.progresso)) validarEdicao(classe, edicao);
+    });
+    configuracoesMestre.assinar(() => {
+      if (baseRegras) {
+        atualizarEdicoes();
+        if (typeof window !== "undefined") window.dispatchEvent(new Event("progressao-classes-alterada"));
+      }
+    });
+  }
+
   return { obter, marcosHabilidade, habilidade, arquetipo, definir, carregar, descrever, resumir, arquivoHabilidade, classesCanonicas,
+    configuracao, salvarEdicao, publicarEdicao, camposEditaveis: [...chaves],
     PESOS_PD, avaliarPoder, calcularCustoPD, possuiPoderEstruturado };
 })();
 

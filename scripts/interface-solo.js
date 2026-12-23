@@ -1,4 +1,5 @@
-(() => {
+(async () => {
+  if (typeof configuracoesMestre !== "undefined") await configuracoesMestre.pronto();
   const $ = (id) => document.getElementById(id);
   const idsTabelas = ["eventos", "locais", "npcs", "reviravoltas", "ganchos", "clima", "tesouros", "perigos", "rumores",
     "sonhos", "comportamento-criaturas", "nhps", "nomes", "assimilacao-gatilhos", "salas", "armadilhas", "enigmas", "chefes", "inimigos", "ruinas", "mundo-sonhos",
@@ -293,6 +294,22 @@
       }
     } catch (erro) {
       aviso(`Não foi possível ler todas as fichas: ${erro.message}`);
+    }
+    if (estado.combate && (estado.combate.tamanhos !== 1 || estado.combate.morrendoVersao !== 1)) {
+      try {
+        let migrado = combateSolo.migrarTamanhos(estado.combate, (p) => p.tamanho ?? p.dados?.tamanho
+          ?? fontes.get(p.lado === "jogador" ? estado.personagem?.fonte : p.fonteId)?.dados?.identificacao?.tamanho
+          ?? (p.tipo === "criatura" ? 1 : 0.5));
+        migrado = combateSolo.migrarMorrendo(migrado);
+        const atualizado = { ...estado, combate: migrado };
+        localStorage.setItem(solo.chave, JSON.stringify(atualizado));
+        estado = atualizado;
+        const mensagem = migrado.historico[migrado.historico.length - 1];
+        if (/^(Tamanhos atualizados;|Morrendo reposicionados:)/.test(mensagem)) aviso(mensagem);
+      } catch (erro) {
+        aviso(`Não foi possível atualizar a batalha salva: ${erro.message}`);
+        return;
+      }
     }
     desenharSeletorFichas();
     desenharPericias();

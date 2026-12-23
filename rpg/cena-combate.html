@@ -6,7 +6,7 @@
   <title>Batalha Offline</title>
   <link rel="icon" type="image/svg+xml" href="../favicons/rpg/favicon.svg">
   <link href="https://fonts.googleapis.com/css2?family=New+Rocker&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../css/cena-combate.css?v=27">
+  <link rel="stylesheet" href="../css/cena-combate.css?v=28">
   <link rel="stylesheet" href="../css/rpg-viewport.css?v=1">
 </head>
 <body class="pagina-cena rpg-pagina">
@@ -70,8 +70,19 @@
                 </optgroup>
               </select>
             </label>
+            <label id="campo-tamanho-parede" hidden>Tamanho do obstáculo
+              <select id="tamanho-parede">
+                <option value="">Sem limite</option>
+                <option value="0.5">½</option>
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+              </select>
+            </label>
           </div>
           <button id="alternar-dados" type="button" aria-pressed="true" aria-controls="painel-dados area-dados">Esconder dados</button>
+          <button id="teste-morte" type="button" hidden>Rolar teste de morte</button>
           <button id="combate-turno" class="encerrar-turno" type="button">Encerrar turno</button>
           <button id="encerrar" class="perigo" type="button">Encerrar batalha</button>
         </div>
@@ -122,10 +133,15 @@
       <p id="contagem-fontes" role="status" aria-live="polite">Carregando participantes...</p>
       <ul id="lista-fontes" class="lista-fontes" aria-label="Participantes disponíveis"></ul>
       <label for="lado">Equipe</label>
-      <select id="lado"><option value="aliado">Aliados</option><option value="inimigo">Inimigos</option></select>
+      <select id="lado"><option value="aliado">Aliados</option><option value="inimigo">Inimigos</option><option value="independente">Independente</option></select>
+      <div class="nova-equipe">
+        <label for="nome-equipe">Nova equipe</label>
+        <input id="nome-equipe" type="text" maxlength="60" placeholder="Nome da equipe">
+        <button id="criar-equipe" type="button">Criar equipe</button>
+      </div>
       <button id="adicionar" type="button">Adicionar participante selecionado</button>
       <h3>Participantes</h3>
-      <p>A iniciativa é rolada (Emoção e Aptidão). Você controla um aliado; os demais agem sozinhos, a menos que você desative a IA durante a batalha. As ações e a melhor distância de cada um vêm da IA definida na ficha dele (modo de edição).</p>
+      <p>Unidades independentes enfrentam todos. Cada equipe enfrenta as demais. Você controla um aliado; os outros agem sozinhos, a menos que desative a IA.</p>
       <ol id="preparados"></ol>
       <button id="iniciar" class="principal" type="button">Iniciar batalha</button>
       <button id="reforcos" class="principal" type="button" hidden>Chamar reforços para a batalha</button>
@@ -136,22 +152,24 @@
     <div class="cabecalho-rolagem"><strong>Rolagem de dados</strong><button id="fechar-dados" class="fechar-rolagem" type="button" aria-label="Fechar resultado da rolagem">×</button></div>
     <div id="resultado-dados" class="resultado-rolagem" role="status" aria-live="polite"></div>
   </aside>
+  <script src="../scripts/configuracoes-mestre.js?v=1"></script>
+  <script src="../scripts/regras-catalogo.js?v=3"></script>
   <script src="../scripts/armazenamento-fichas.js?v=13" defer></script>
-  <script src="../scripts/combate-solo.js?v=43" defer></script>
-  <script src="../scripts/cena-combate.js?v=16" defer></script>
+  <script src="../scripts/combate-solo.js?v=52" defer></script>
+  <script src="../scripts/cena-combate.js?v=20" defer></script>
   <script src="../scripts/dado-3d.js?v=24" defer></script>
   <script src="../scripts/progressao-ficha.js?v=34" defer></script>
-  <script src="../scripts/equipamentos-ficha.js?v=57" defer></script>
+  <script src="../scripts/equipamentos-ficha.js?v=58" defer></script>
   <script src="../scripts/inventario-ficha.js?v=25" defer></script>
-  <script src="../scripts/progressao-classes.js?v=26" defer></script>
+  <script src="../scripts/progressao-classes.js?v=29" defer></script>
   <script src="../scripts/rolagem-pura.js?v=3"></script>
-  <script src="../scripts/propriedades-equipamento.js?v=6"></script>
-  <script src="../scripts/consequencias-rpg.js?v=3" defer></script>
-  <script src="../scripts/simulacao-combate.js?v=32" defer></script>
+  <script src="../scripts/propriedades-equipamento.js?v=7"></script>
+  <script src="../scripts/consequencias-rpg.js?v=6" defer></script>
+  <script src="../scripts/simulacao-combate.js?v=35" defer></script>
   <script src="../scripts/equipamento-solo.js?v=12" defer></script>
   <script src="../scripts/interface-mapa-solo.js?v=5" defer></script>
-  <script src="../scripts/itens-combate.js?v=7" defer></script>
+  <script src="../scripts/itens-combate.js?v=9" defer></script>
   <script src="../scripts/persistentes-combate.js?v=2" defer></script>
-  <script src="../scripts/interface-cena-combate.js?v=45" defer></script>
+  <script src="../scripts/interface-cena-combate.js?v=52" defer></script>
 </body>
 </html>
