@@ -1918,11 +1918,24 @@
   },
   {
     "id": "arauto-dos-susurros",
+    "retratoEspelhado": false,
     "nome": "Arauto dos Susurros",
     "nivel": 3,
+    "tamanho": 1,
     "descricao": "Uma criatura de postura pesada que raramente avança para o combate direto. Sua carapaça branca rachada funciona como um relicário de chama azul, de onde ela desprende pequenos espectros tentaculares para cercar os alvos. Quando pressionada, usa o próprio núcleo como bateria de longo alcance, disparando rajadas frias por cima da linha de frente que ela mesma montou.",
     "fraqueza": "Choque térmico e luz concentrada: fogo intenso, calor extremo ou radiação/magia de purificação desregulam o equilíbrio entre a combustão da carapaça e a corrosão gélida.",
     "paranormal": true,
+    "ia": {
+      "invocacoes": [
+        {
+          "nome": "Consagração sepulcral",
+          "gatilho": "acao",
+          "equipamentosClone": "nenhum",
+          "habilidadesClone": "nenhuma",
+          "morreAoInvocar": true
+        }
+      ]
+    },
     "vida": 72,
     "armadura": 20,
     "atributos": {
@@ -1951,11 +1964,12 @@
           "invocacao": {
             "modelo": "bestiario",
             "criaturaId": "susurros",
-            "quantidade": 2,
-            "porResultado": 5,
-            "percentualVida": 100,
             "atributo": "mente",
-            "pericia": "bruxaria"
+            "pericia": "bruxaria",
+            "limiteUsos": 20,
+            "manutencaoAtributo1": "mente",
+            "manutencaoPericia1": "bruxaria",
+            "manutencaoDificuldade1": 14
           },
           "isDano": false,
           "isCura": false,
@@ -1980,7 +1994,13 @@
           },
           "persistente": false,
           "danoSanidade": "",
-          "bonusDanoSanidade": 0
+          "bonusDanoSanidade": 0,
+          "aura": false,
+          "duracaoRodadas": 0,
+          "tempoAtivacao": 0,
+          "efeitos": {
+            "area": 1
+          }
         }
       },
       {
@@ -2060,37 +2080,47 @@
         "custo": "",
         "descricao": "O Arauto dos Sussurros invoca Nekroklang em uma casa adjacente.",
         "detalhes": {
-          "persistente": false,
+          "persistente": true,
           "nome": "Consagração sepulcral",
           "invocacao": {
             "modelo": "bestiario",
             "criaturaId": "nekroklang",
+            "atributo": "mente",
+            "pericia": "bruxaria",
             "limiteUsos": 1
           },
           "descricao": "O Arauto dos Sussurros invoca Nekroklang em uma casa adjacente.",
           "isDano": false,
-          "quantidadeDadosCura": 3,
-          "tipoDados": "d4",
+          "quantidadeDadosCura": 0,
+          "tipoDados": "d12",
           "bonusArmadura": 15,
-          "bonusDano": 2,
+          "bonusDano": 6,
           "resistencia": {
             "teste": "Vigor ou Disciplina.",
-            "dificuldade": 14
+            "dificuldade": 16
           },
           "bonusPericia": {
             "nome": "Bruxaria",
-            "bonus": 2
+            "bonus": 8
           },
           "bonusAtributo": {
             "nome": "Mente",
-            "bonus": 2
+            "bonus": 8
           },
           "isCura": false,
-          "quantidadeDadosDano": 0,
+          "quantidadeDadosDano": 3,
           "tipoDadosCura": "",
           "bonusCura": 0,
           "danoSanidade": "",
-          "bonusDanoSanidade": 0
+          "bonusDanoSanidade": 0,
+          "alcance": 0,
+          "aura": true,
+          "efeitos": {
+            "area": 7
+          },
+          "tempoAtivacao": 5,
+          "efeito": "",
+          "duracaoRodadas": 0
         }
       }
     ],
