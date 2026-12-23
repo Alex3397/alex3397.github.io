@@ -91,10 +91,32 @@ test("amplia batalha salva para tela larga preservando posições e obstáculos"
   const aberta = await abrir(undefined, { versao: 3, cenario: "", grade: { largura: 16, altura: 12 }, combate }, true);
   try {
     assert.ok(aberta.salva().grade.largura > 16);
+    assert.ok(aberta.salva().grade.largura >= 36);
+    assert.equal(aberta.salva().grade.altura, 18);
     assert.deepEqual(aberta.salva().combate, original);
     assert.equal(aberta.document.querySelectorAll("#combate-grade .combate-hex").length,
       aberta.salva().grade.largura * aberta.salva().grade.altura, aberta.document.getElementById("status-cena").textContent);
   } finally { aberta.window.close(); }
+});
+
+test("amplia mapa antigo pequeno ao reabrir mesmo sem medidas da tela", async () => {
+  const motor = require("./combate-solo.js");
+  motor.definirGrade(16, 12);
+  const combate = motor.iniciar({ jogador: { nome: "Luna", tipo: "npc", fonteId: "local:luna", vida: 30, vidaMaxima: 30, defesa: 0, nivel: 1, iniciativa: 10 },
+    inimigos: [{ nome: "Vigia", tipo: "criatura", vida: 8, vidaMaxima: 8, defesa: 0, nivel: 1, iniciativa: 5 }],
+    obstaculos: [{ x: 5, y: 5, tipo: "parede" }] });
+  combate.terrenos = [{ x: 4, y: 4, tipo: "neon" }];
+  const original = structuredClone(combate);
+  for (const largura of [16, 40]) {
+    const aberta = await abrir(undefined, { versao: 3, cenario: "", ia: false,
+      rituais: [1, 2, 3, 4, 5], grade: { largura, altura: 12 }, combate });
+    try {
+      const novaLargura = Math.max(36, largura);
+      assert.deepEqual(aberta.salva().grade, { largura: novaLargura, altura: 18 });
+      assert.deepEqual(aberta.salva().combate, original);
+      assert.equal(aberta.document.querySelectorAll("#combate-grade .combate-hex").length, novaLargura * 18);
+    } finally { aberta.window.close(); }
+  }
 });
 
 test("reabre mapa antigo maior sem cortar combatentes, terreno ou obstáculos", async () => {
@@ -322,6 +344,7 @@ test("movimento reduzido dispensa animação sem alterar o resultado", async () 
   const aberta = await abrir(undefined, { versao: 3, cenario: "", ia: false, combate });
   try {
     simularLayoutCamera(aberta);
+    aberta.document.getElementById("camera-centro").click();
     let animacoes = 0;
     const zoomInicial = aberta.document.getElementById("combate-grade").style.getPropertyValue("--zoom");
     aberta.window.matchMedia = () => ({ matches: true });
@@ -684,7 +707,7 @@ test("prepara 100 criaturas, salva o mapa ampliado e reabre a batalha", async ()
     document.getElementById("iniciar").click();
     await new Promise((resolver) => setTimeout(resolver, 50));
     assert.equal(salva().combate.combatentes.length, 101);
-    assert.deepEqual(salva().grade, { largura: 36, altura: 18 });
+    assert.deepEqual(salva().grade, { largura: 59, altura: 31 });
     assert.ok(salva().combate.obstaculos.length > 40);
     assert.equal(document.querySelectorAll("#combate-grade .combate-hex").length, salva().grade.largura * salva().grade.altura);
     const reaberta = await abrir(undefined, JSON.parse(JSON.stringify(salva())));
@@ -1366,47 +1389,24 @@ test("a cena lê a IA salva na ficha de cada criatura e não oferece editor pró
 });
 
 test("tocar num inimigo abre o balão de ações e a rolagem mostra os totais detalhados", async () => {
-  const { window, document, salva } = await abrir();
+  const motor = require("./combate-solo.js");
+  motor.definirGrade(16, 12);
+  const criatura = { nome: "Vigia", nivel: 1, vida: 80, armadura: 0 };
+  const combate = motor.iniciar({ jogador: { nome: "Luna", tipo: "npc", fonteId: "local:luna", vida: 30, vidaMaxima: 30, defesa: 0, nivel: 1, iniciativa: 10 },
+    inimigos: [{ ...criatura, tipo: "criatura", dados: criatura, vidaMaxima: 80, defesa: 0, iniciativa: 5 }] });
+  combate.combatentes[0].x = 4;
+  combate.combatentes[0].y = 4;
+  combate.combatentes[1].x = 5;
+  combate.combatentes[1].y = 4;
+  const { window, document } = await abrir(undefined, { versao: 3, cenario: "", ia: false, combate });
   const esperar = () => new Promise((resolver) => setTimeout(resolver, 20));
-  const escolher = (id, valor) => { document.getElementById(id).value = valor; };
-  escolher("origem", "local:luna"); escolher("lado", "aliado"); document.getElementById("adicionar").click();
-  escolher("origem", "criatura:vigia"); escolher("lado", "inimigo"); document.getElementById("adicionar").click();
-  document.getElementById("iniciar").click();
-  await esperar();
-  await dispensarReacao(document, salva);
-  document.getElementById("combate-ia").click();
-  await esperar();
-  while (!/Turno de Luna/.test(document.getElementById("turno").textContent)) { document.getElementById("combate-turno").click(); await esperar(); }
-
   assert.equal(document.getElementById("combate-balao-alvo"), null);
   document.querySelector("#combate-grade .combate-inimigo").click();
   const balao = document.getElementById("combate-balao-alvo");
   assert.ok(balao);
   assert.match(balao.textContent, /Vigia/);
   assert.ok(balao.querySelectorAll(".balao-acoes button").length > 0);
-  // Aproxima o personagem do inimigo (a IA também se aproxima) até a ação ficar ao alcance.
-  const distancia = (h, alvo) => {
-    const cubo = ({ x, y }) => { const q = x - (y - (y & 1)) / 2; return [q, y, -q - y]; };
-    const [col, linha] = h.getAttribute("aria-label").match(/\d+/g).map((n) => Number(n) - 1);
-    const [a, b] = [cubo({ x: col, y: linha }), cubo(alvo)];
-    return Math.max(...a.map((v, i) => Math.abs(v - b[i])));
-  };
-  let disponivel;
-  for (let rodada = 0; rodada < 5 && !disponivel; rodada += 1) {
-    const alvo = salva().combate.combatentes.find((c) => c.lado !== "jogador");
-    const perto = [...document.querySelectorAll("#combate-grade .combate-alcance")].sort((a, b) => distancia(a, alvo) - distancia(b, alvo))[0];
-    if (perto) {
-      perto.click();
-      document.querySelector("#combate-balao-movimento button.principal").click();
-      await esperar();
-    }
-    document.querySelector("#combate-grade .combate-inimigo").click();
-    disponivel = [...document.querySelectorAll("#combate-balao-alvo .balao-acoes button")].find((b) => !b.disabled);
-    if (disponivel) break;
-    document.getElementById("combate-turno").click();
-    await esperar();
-    while (!/Turno de Luna/.test(document.getElementById("turno").textContent)) { document.getElementById("combate-turno").click(); await esperar(); }
-  }
+  const disponivel = [...balao.querySelectorAll(".balao-acoes button")].find((b) => !b.disabled);
   assert.ok(disponivel);
   disponivel.click();
   await esperar();

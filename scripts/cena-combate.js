@@ -9,8 +9,8 @@ const cenaCombate = (() => {
     neon: "Cidade neon", laboratorio: "Piso de laboratório"
   };
   const terrenosNaturais = ["grama", "floresta", "terra", "areia", "rocha", "agua", "neve", "pantano"];
-  const larguraMaxima = 36;
-  const alturaMaxima = 18;
+  const larguraMinima = 36;
+  const alturaMinima = 18;
 
   function terrenoEm(c, x, y) {
     const pintado = (c.terrenos || []).find((t) => t.x === x && t.y === y);
@@ -47,24 +47,26 @@ const cenaCombate = (() => {
   function ampliarGrade(grade, proporcao) {
     if (!gradeValida(grade)) throw new Error("As dimensões do mapa são inválidas.");
     if (!Number.isFinite(proporcao) || proporcao < 0) throw new Error("Proporção do mapa inválida.");
-    const largura = Math.max(grade.largura, Math.min(larguraMaxima, Math.ceil((grade.altura * 0.866 + 0.289) * proporcao - 0.5)));
-    return { largura, altura: grade.altura };
+    const altura = Math.max(alturaMinima, grade.altura);
+    const largura = Math.max(larguraMinima, grade.largura, Math.ceil((altura * 0.866 + 0.289) * proporcao - 0.5));
+    if (!Number.isSafeInteger(largura)) throw new Error("As dimensões do mapa são inválidas.");
+    return { largura, altura };
   }
 
   function gradeParaParticipantes(quantidade, proporcao = 0) {
     if (!Number.isSafeInteger(quantidade) || quantidade < 0 || quantidade > combate.maxCombatentes) throw new Error("Quantidade de participantes inválida.");
     const adicionais = Math.max(0, quantidade - 12);
     return ampliarGrade({
-      largura: Math.min(larguraMaxima, 16 + Math.ceil(adicionais / 4)),
-      altura: Math.min(alturaMaxima, 12 + Math.ceil(adicionais / 7))
+      largura: larguraMinima + Math.ceil(adicionais / 4),
+      altura: alturaMinima + Math.ceil(adicionais / 7)
     }, proporcao);
   }
 
-  // Batalhas salvas com os limites antigos continuam válidas e nunca são reduzidas.
-  const gradeValida = (grade) => Boolean(grade) && Number.isSafeInteger(grade.largura) && grade.largura >= 16 && grade.largura <= 64
-    && Number.isSafeInteger(grade.altura) && grade.altura >= 12 && grade.altura <= 25;
+  // Os mínimos antigos continuam válidos para permitir a abertura de batalhas salvas.
+  const gradeValida = (grade) => Boolean(grade) && Number.isSafeInteger(grade.largura) && grade.largura >= 16
+    && Number.isSafeInteger(grade.altura) && grade.altura >= 12;
 
-  function configurarGrade(grade = { largura: larguraMaxima, altura: alturaMaxima }) {
+  function configurarGrade(grade = { largura: larguraMinima, altura: alturaMinima }) {
     if (!gradeValida(grade)) throw new Error("As dimensões do mapa são inválidas.");
     combate.definirGrade(grade.largura, grade.altura);
   }

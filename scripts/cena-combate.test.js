@@ -62,7 +62,7 @@ test("mapa cresce para 100 criaturas e uma personagem, e suporta obstáculos e r
     cena.configurarGrade(pequena);
     const poucos = combateSolo.gerarObstaculos(rng);
     const grade = cena.gradeParaParticipantes(101);
-    assert.deepEqual(grade, { largura: 36, altura: 18 });
+    assert.deepEqual(grade, { largura: 59, altura: 31 });
     cena.configurarGrade(grade);
     const obstaculos = combateSolo.gerarObstaculos(rng);
     assert.ok(grade.largura > pequena.largura && grade.altura > pequena.altura);
@@ -76,34 +76,37 @@ test("mapa cresce para 100 criaturas e uma personagem, e suporta obstáculos e r
     const salva = JSON.parse(JSON.stringify({ versao: 3, cenario: "", grade, combate: combateGrande }));
     cena.configurarGrade(salva.grade);
     assert.doesNotThrow(() => cena.validar(salva));
-    assert.throws(() => cena.validar({ ...salva, grade: { largura: 1000000, altura: 12 } }), /inválidos/);
+    assert.throws(() => cena.validar({ ...salva, grade: { largura: Number.MAX_SAFE_INTEGER + 1, altura: 18 } }), /inválidos/);
   } finally { combateSolo.definirGrade(10, 8); }
 });
 
 test("mapa novo aumenta a largura para a proporção disponível sem reduzir a altura", () => {
   const normal = cena.gradeParaParticipantes(2);
-  const largo = cena.gradeParaParticipantes(2, 2);
+  const largo = cena.gradeParaParticipantes(2, 3);
   assert.equal(largo.altura, normal.altura);
   assert.ok(largo.largura > normal.largura);
-  assert.ok((largo.largura + 0.5) / (largo.altura * 0.866 + 0.289) >= 2);
-  assert.equal(cena.gradeParaParticipantes(101, 100).largura, 36);
+  assert.ok((largo.largura + 0.5) / (largo.altura * 0.866 + 0.289) >= 3);
+  assert.ok(cena.gradeParaParticipantes(101, 100).largura > 64);
   assert.throws(() => cena.gradeParaParticipantes(2, NaN), /Proporção/);
+  assert.throws(() => cena.gradeParaParticipantes(2, Number.MAX_VALUE), /dimensões/i);
   try {
     cena.configurarGrade(largo);
     assert.doesNotThrow(() => cena.validar({ versao: 3, cenario: "", grade: largo, combate }));
   } finally { combateSolo.definirGrade(10, 8); }
 });
 
-test("tamanhos gerados respeitam 36 por 18 para todos os participantes e proporções", () => {
+test("tamanhos gerados partem de 36 por 18 e crescem sem teto fixo", () => {
   try {
     for (let quantidade = 0; quantidade <= combateSolo.maxCombatentes; quantidade++) {
       for (const proporcao of [0, 1, 2, 100]) {
         const grade = cena.gradeParaParticipantes(quantidade, proporcao);
-        assert.ok(grade.largura >= 16 && grade.largura <= 36);
-        assert.ok(grade.altura >= 12 && grade.altura <= 18);
+        assert.ok(grade.largura >= 36);
+        assert.ok(grade.altura >= 18);
         assert.doesNotThrow(() => cena.configurarGrade(grade));
       }
     }
+    assert.deepEqual(cena.gradeParaParticipantes(2), { largura: 36, altura: 18 });
+    assert.doesNotThrow(() => cena.configurarGrade({ largura: 1000, altura: 1000 }));
   } finally { combateSolo.definirGrade(10, 8); }
 });
 
@@ -115,7 +118,7 @@ test("mapas salvos maiores que os novos limites continuam íntegros", () => {
       terrenos: [{ x: 63, y: 24, tipo: "neon" }] };
     const salva = { versao: 3, cenario: "", grade, combate: antiga };
     assert.doesNotThrow(() => cena.validar(salva));
-    assert.deepEqual(cena.ampliarGrade(grade, 100), grade);
+    assert.deepEqual(cena.ampliarGrade(grade, 2), grade);
     assert.equal(cena.terrenoEm(salva.combate, 63, 24), "neon");
   } finally { combateSolo.definirGrade(10, 8); }
 });

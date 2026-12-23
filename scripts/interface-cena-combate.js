@@ -2366,14 +2366,13 @@
               resolverEfeitosArmadura, executarInvocacao, testarManutencaoInvocacao, resolverGatilhos);
           }
           const anterior = salva.grade || { largura: 16, altura: 12 };
-          let grade = anterior;
-          if (document.documentElement.clientWidth > 0) {
-            grade = cenaCombate.ampliarGrade(anterior, window.innerWidth / Math.max(1, window.innerHeight * 0.84));
-          }
-          if (grade.largura > anterior.largura || !salva.rituais || combateRecuperado !== salva.combate) {
+          const proporcao = document.documentElement.clientWidth > 0 ? window.innerWidth / Math.max(1, window.innerHeight * 0.84) : 0;
+          const grade = cenaCombate.ampliarGrade(anterior, proporcao);
+          const gradeAmpliada = grade.largura > anterior.largura || grade.altura > anterior.altura;
+          if (gradeAmpliada || !salva.rituais || combateRecuperado !== salva.combate) {
             try {
               cenaCombate.configurarGrade(grade);
-              const atualizada = { ...salva, combate: combateRecuperado, ...(grade.largura > anterior.largura ? { grade } : {}),
+              const atualizada = { ...salva, combate: combateRecuperado, ...(gradeAmpliada ? { grade } : {}),
                 rituais: salva.rituais || cenaCombate.sortearRituais() };
               cenaCombate.validar(atualizada);
               await armazenamentoFichas.salvar(cenaCombate.chave, atualizada);
