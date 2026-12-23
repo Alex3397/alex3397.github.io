@@ -3330,14 +3330,15 @@
       {
         "retratoEspelhado": true,
         "nome": "Sarkoth 2",
-        "nivel": 1,
+        "nivel": 10,
+        "tamanho": 2,
         "descricao": "",
-        "vida": 84,
+        "vida": 600,
         "armadura": 0,
         "atributos": {
-          "fisico": 4,
-          "mente": 4,
-          "emocao": 4
+          "fisico": 20,
+          "mente": 8,
+          "emocao": 8
         },
         "pericias": {
           "acrobacia": 4,
@@ -3353,13 +3354,13 @@
           "inspecionar": 4,
           "intimidar": 4,
           "intuicao": 4,
-          "luta": 4,
+          "luta": 20,
           "medicina": 4,
           "oficio": 4,
           "percepcao": 4,
           "pontaria": 4,
-          "sobrevivencia": 4,
-          "vigor": 4
+          "sobrevivencia": 20,
+          "vigor": 20
         },
         "habilidades": [],
         "imagem": "imagens/bestiario/sarkoth-fase-2.webp"
