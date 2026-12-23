@@ -3429,7 +3429,43 @@
       {
         "nome": "Maré do Trono",
         "custo": "",
-        "descricao": "Eleva a base turquesa num domínio persistente que converte o solo em terreno difícil, corrói armaduras e causa desgaste contínuo (50% Físico / 50% Mental) a quem entra ou encerra o turno imerso."
+        "descricao": "Eleva a base turquesa num domínio persistente que converte o solo em terreno difícil, corrói armaduras e causa desgaste contínuo (50% Físico / 50% Mental) a quem entra ou encerra o turno imerso.",
+        "detalhes": {
+          "alcance": 0,
+          "aura": true,
+          "nome": "Maré do Trono",
+          "descricao": "Eleva a base turquesa num domínio persistente que converte o solo em terreno difícil, corrói armaduras e causa desgaste contínuo (50% Físico / 50% Mental) a quem entra ou encerra o turno imerso.",
+          "persistente": true,
+          "quantidadeDadosDano": 4,
+          "quantidadeDadosCura": 0,
+          "tipoDados": "d10",
+          "bonusArmadura": 20,
+          "bonusDano": 15,
+          "bonusCura": 0,
+          "danoSanidade": "4d10",
+          "bonusDanoSanidade": 15,
+          "duracaoRodadas": 5,
+          "tempoAtivacao": 0,
+          "efeitos": {
+            "area": 5
+          },
+          "resistencia": {
+            "teste": "Emoção + Disciplina",
+            "dificuldade": 16
+          },
+          "bonusPericia": {
+            "nome": "Bruxaria",
+            "bonus": 6
+          },
+          "bonusAtributo": {
+            "nome": "Mente",
+            "bonus": 6
+          },
+          "isDano": false,
+          "isCura": false,
+          "tipoDadosCura": "",
+          "efeito": ""
+        }
       },
       {
         "nome": "Sentença do Coroado",
