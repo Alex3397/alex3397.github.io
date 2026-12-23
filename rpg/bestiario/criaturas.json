@@ -2035,8 +2035,8 @@
           },
           "persistente": false,
           "alcance": 6,
-          "danoSanidade": "",
-          "bonusDanoSanidade": 0,
+          "danoSanidade": "3d6",
+          "bonusDanoSanidade": 6,
           "aura": false,
           "duracaoRodadas": 0,
           "tempoAtivacao": 0,
@@ -2054,7 +2054,7 @@
           "nome": "Descarga do Relicário",
           "descricao": "Sobrecarrega seu núcleo para realizar um disparo que atinge uma área maior de um alvo já conhecido.",
           "quantidadeDadosDano": 6,
-          "tipoDados": "d8",
+          "tipoDados": "d10",
           "bonusDano": 8,
           "duracao": "2 turnos",
           "resistencia": {
@@ -2077,8 +2077,14 @@
           "efeito": "Chama paradoxalmente gélida: divide o dano total em 50% Físico e 50% Mental (arredondando conforme a regra da mesa). Não causa ignição; em vez disso, corrói matéria, carapaças e equipamentos no impacto, reduzindo a proteção/armadura do alvo por 1 turno e aplicando choque térmico entorpecente em alvos marcados pelos Sussurros.",
           "persistente": false,
           "alcance": 16,
-          "danoSanidade": "",
-          "bonusDanoSanidade": 0
+          "danoSanidade": "6d10",
+          "bonusDanoSanidade": 8,
+          "efeitos": {
+            "area": 4
+          },
+          "tempoAtivacao": 2,
+          "aura": false,
+          "duracaoRodadas": 0
         }
       },
       {
