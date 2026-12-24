@@ -1,6 +1,76 @@
 {
   "versao": 1,
-  "revisao": 0,
+  "revisao": 1,
   "progresso": {},
-  "regras": []
+  "regras": [
+    {
+      "tipo": "condicao",
+      "chave": "derrubado",
+      "nome": "Derrubado",
+      "descricao": "Metade do movimento.",
+      "parametros": {
+        "mov": "metade",
+        "bloqueia": "",
+        "teste": 0,
+        "dano": 0,
+        "defesa": 0,
+        "pv": 0,
+        "pd": 0,
+        "perdeTurno": false,
+        "alcance1": false,
+        "ignoraDefesa": false,
+        "medo": false,
+        "aleatorio": false,
+        "surdo": false,
+        "benefico": false,
+        "dominio": "fisico"
+      }
+    },
+    {
+      "tipo": "condicao",
+      "chave": "fome",
+      "nome": "Fome",
+      "descricao": "Fica fraco a medida que o tempo passa.",
+      "parametros": {
+        "mov": "",
+        "bloqueia": "",
+        "teste": 10,
+        "dano": 20,
+        "defesa": -15,
+        "pv": 0,
+        "pd": 0,
+        "perdeTurno": false,
+        "alcance1": false,
+        "ignoraDefesa": false,
+        "medo": false,
+        "aleatorio": false,
+        "surdo": false,
+        "benefico": false,
+        "dominio": "fisico"
+      }
+    },
+    {
+      "tipo": "condicao",
+      "chave": "sede",
+      "nome": "Sede",
+      "descricao": "A falta de água enfraquece rapidamente o corpo e a mente. Enquanto estiver com sede, o personagem sofre penalidades progressivas em seus testes, tem sua movimentação reduzida e não recupera energia ao descansar. Se não beber água potável a tempo, o quadro evolui para tonturas, alucinações, desmaio e morte.",
+      "parametros": {
+        "mov": -1,
+        "bloqueia": "",
+        "teste": -2,
+        "dano": -2,
+        "defesa": -3,
+        "pv": -1,
+        "pd": -1,
+        "perdeTurno": false,
+        "alcance1": false,
+        "ignoraDefesa": false,
+        "medo": false,
+        "aleatorio": false,
+        "surdo": false,
+        "benefico": false,
+        "dominio": "ambos"
+      }
+    }
+  ]
 }
