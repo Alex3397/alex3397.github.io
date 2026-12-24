@@ -1493,7 +1493,8 @@ function criarInterfaceEquipamentos({ raiz, defesa, aoAlterar, aoAtualizarDefesa
       raiz.open = true;
       if (invalido) {
         const dialogo = invalido.closest("dialog");
-        if (dialogo && !dialogo.open) {
+        // Um modal aberto dentro de um painel oculto (modo jogável) deixaria a página inteira inerte e invisível.
+        if (dialogo && !dialogo.open && raiz.getClientRects().length > 0) {
           simbolosPopups.sortear(dialogo);
           dialogo.showModal();
         }
