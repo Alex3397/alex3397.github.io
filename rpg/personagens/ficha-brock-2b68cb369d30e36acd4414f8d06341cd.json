@@ -41,6 +41,10 @@
     "determinacao-maxima": "52",
     "defesa": "70"
   },
+  "consequencias": {
+    "condicoes": [],
+    "dificuldadeMorte": 10
+  },
   "dataLados": {
     "acrobacia": 4,
     "animais": 4,
@@ -285,10 +289,6 @@
         ]
       }
     ]
-  },
-  "consequencias": {
-    "condicoes": [],
-    "dificuldadeMorte": 10
   },
   "retrato": "imagens/personagens/o-pregador-da1d9682173c6c2db011a2347002d3195a971d9aff7633af8489d017be195f12.png",
   "retratoEspelhado": false,
