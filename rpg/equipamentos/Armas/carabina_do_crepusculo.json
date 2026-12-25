@@ -10,6 +10,7 @@
     "Recarga",
     "Precisa"
   ],
+  "propriedadesPossiveis": [],
   "porcentagemRouboVida": 0,
   "peso": 3.2,
   "dano": {
@@ -18,5 +19,28 @@
     "bonus": 2
   },
   "largura": 1,
-  "altura": 4
+  "altura": 4,
+  "efeitos": {
+    "danoVida": "",
+    "danoSanidade": "",
+    "cura": "",
+    "curaSanidade": "",
+    "area": 1,
+    "natureza": "",
+    "condicao": "",
+    "duracao": 0,
+    "remove": [],
+    "negar": {
+      "atributo": "",
+      "pericia": "",
+      "dificuldade": 0
+    },
+    "resistir": {
+      "atributo": "",
+      "pericia": "",
+      "dificuldade": 0
+    }
+  },
+  "duracaoRodadas": 0,
+  "tempoAtivacao": 0
 }
