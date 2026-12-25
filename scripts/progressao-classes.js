@@ -125,16 +125,20 @@ const progressaoClasses = (() => {
   }
 
   function validarEdicao(classe, edicao) {
-    const habilidades = Object.hasOwn(baseDados, classe) ? baseDados[classe] : null;
-    if (!habilidades || !edicao || !Object.hasOwn(baseRegras.arquetipos, edicao.arquetipo)
-      || !Array.isArray(edicao.habilidades) || edicao.habilidades.length !== habilidades.length
-      || edicao.habilidades.some((h, i) => h.nome !== habilidades[i].nome || !h.marcos
+    const fixas = Object.hasOwn(baseDados, classe) ? baseDados[classe] : [];
+    const nomes = edicao && Array.isArray(edicao.habilidades) ? edicao.habilidades.map((h) => normalizar(h && h.nome)) : [];
+    // As habilidades do arquivo da classe mantêm nome e ordem; as cadastradas pelo usuário vêm depois, com nomes únicos.
+    if (!classe || !edicao || !Object.hasOwn(baseRegras.arquetipos, edicao.arquetipo)
+      || !Array.isArray(edicao.habilidades) || edicao.habilidades.length < fixas.length
+      || nomes.some((nomeHabilidade) => !nomeHabilidade) || new Set(nomes).size !== nomes.length
+      || fixas.some((h, i) => edicao.habilidades[i].nome !== h.nome)
+      || edicao.habilidades.some((h) => typeof h.nome !== "string" || !h.marcos
         || typeof h.marcos !== "object" || Array.isArray(h.marcos)
         || Object.entries(h.marcos).some(([nivel, mods]) => !/^[1-9]\d*$/.test(nivel) || !Number.isSafeInteger(Number(nivel))
           || !mods || Array.isArray(mods) || typeof mods !== "object" || !Object.keys(mods).length
           || Object.entries(mods).some(([campo, valor]) => !chaves.includes(campo) || !Number.isSafeInteger(valor)
             || Math.abs(valor) > 1000 || (["quantidadeDadosDano", "quantidadeDadosCura", "passosTipoDados", "passosTipoDadosCura"].includes(campo) && valor < 0))))) {
-      throw new Error("Progressão inválida: revise o arquétipo, os níveis e os modificadores.");
+      throw new Error("Progressão inválida: revise o arquétipo, os nomes das habilidades, os níveis e os modificadores.");
     }
   }
 
@@ -150,14 +154,19 @@ const progressaoClasses = (() => {
         if (indice !== -1) lista.splice(indice, 1);
       }
       regras.arquetipos[edicao.arquetipo].push(classe);
-      edicao.habilidades.forEach((h, i) => { dados[classe][i].marcos = structuredClone(h.marcos); });
+      dados[classe] ||= [];
+      edicao.habilidades.forEach((h, i) => {
+        if (dados[classe][i]) dados[classe][i].marcos = structuredClone(h.marcos);
+        else dados[classe][i] = { nome: h.nome, marcos: structuredClone(h.marcos), base: {} };
+      });
     }
   }
 
   function configuracao(nome) {
     const classe = normalizarClasse(nome);
-    if (!Object.hasOwn(dados, classe)) return null;
-    return { arquetipo: arquetipo(classe), habilidades: dados[classe].map(({ nome: nomeHabilidade, marcos }) =>
+    if (!classe) return null;
+    const fixas = Object.hasOwn(baseDados, classe) ? baseDados[classe].length : 0;
+    return { arquetipo: arquetipo(classe), fixas, habilidades: (dados[classe] || []).map(({ nome: nomeHabilidade, marcos }) =>
       ({ nome: nomeHabilidade, marcos: structuredClone(marcos || {}) })) };
   }
 
@@ -172,25 +181,72 @@ const progressaoClasses = (() => {
     if (typeof window !== "undefined") window.dispatchEvent(new Event("progressao-classes-alterada"));
   }
 
-  async function publicarEdicao(nome, token, confirmar) {
+  const apiGithub = "https://api.github.com/repos/Alex3397/alex3397.github.io/contents/";
+
+  // Lê um JSON do repositório (null se não existir) e devolve uma função que o grava com o sha lido.
+  async function arquivoGithub(caminho, token, buscar) {
+    const headers = { Accept: "application/vnd.github+json", Authorization: `Bearer ${token}`, "X-GitHub-Api-Version": "2022-11-28" };
+    const url = apiGithub + caminho.split("/").map(encodeURIComponent).join("/");
+    const resposta = await buscar(`${url}?ref=master`, { headers, cache: "no-store", redirect: "error" });
+    let conteudo = null;
+    let sha;
+    if (resposta.status !== 404) {
+      if (!resposta.ok) throw new Error(`Não foi possível consultar o GitHub (HTTP ${resposta.status}).`);
+      const arquivo = await resposta.json();
+      if (arquivo.type !== "file" || !/^[a-f0-9]{40}$/i.test(arquivo.sha) || arquivo.encoding !== "base64"
+        || typeof arquivo.content !== "string") throw new Error(`O GitHub retornou um arquivo inválido (${caminho}).`);
+      const bytes = Uint8Array.from(atob(arquivo.content.replace(/\s/g, "")), (c) => c.charCodeAt(0));
+      conteudo = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
+      sha = arquivo.sha;
+    }
+    const gravar = async (novo, mensagem) => {
+      const bytes = new TextEncoder().encode(`${JSON.stringify(novo, null, 2)}\n`);
+      let binario = "";
+      for (let i = 0; i < bytes.length; i += 0x8000) binario += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+      const gravado = await buscar(url, { method: "PUT", cache: "no-store", redirect: "error",
+        headers: { ...headers, "Content-Type": "application/json" },
+        body: JSON.stringify({ message: mensagem, content: btoa(binario), branch: "master", ...(sha ? { sha } : {}) }) });
+      if (!gravado.ok) throw new Error(`Não foi possível publicar ${caminho} no GitHub (HTTP ${gravado.status}). As alterações locais foram preservadas.`);
+    };
+    return { conteudo, gravar };
+  }
+
+  // Grava a edição local em rpg/progressao/<classe>.json (criando o arquivo se for nova) e move a classe de arquétipo em arquetipos.json.
+  async function publicarEdicao(nome, token, confirmar, buscar = fetch) {
     const classe = normalizarClasse(nome);
     const edicao = lerEdicoes()[classe];
     if (!edicao) throw new Error("Não há edição local desta classe para publicar.");
     validarEdicao(classe, edicao);
-    await configuracoesMestre.publicar({ token, confirmar, alterar: (remoto, decidir) => {
-      const anterior = remoto.progresso[classe];
-      if (anterior && JSON.stringify(anterior) !== JSON.stringify(edicao)
-        && !decidir(`A progressão de ${nome} já existe no GitHub com outros valores. Substituí-la?`)) {
-        throw new Error("Publicação cancelada; a edição local foi preservada.");
-      }
-      remoto.progresso[classe] = edicao;
-      return remoto;
-    } });
-    const locais = lerEdicoes();
-    if (JSON.stringify(locais[classe]) === JSON.stringify(edicao)) {
-      delete locais[classe];
-      localStorage.setItem(chaveEdicoes, JSON.stringify(locais));
+    if (!token) throw new Error("Conecte um token do GitHub para publicar.");
+    const arquivoClasse = await arquivoGithub(`rpg/progressao/${classe}.json`, token, buscar);
+    const arquivoRegras = await arquivoGithub("rpg/progressao/arquetipos.json", token, buscar);
+    const remotas = arquivoClasse.conteudo?.habilidades || [];
+    const carregadas = Object.hasOwn(baseDados, classe) ? baseDados[classe] : [];
+    const divergente = remotas.some((h, i) => !carregadas[i] || h.nome !== carregadas[i].nome
+      || JSON.stringify(h.marcos || {}) !== JSON.stringify(carregadas[i].marcos || {}));
+    if (divergente && !confirmar(`A progressão de ${nome} já foi alterada no GitHub. Substituí-la?`)) {
+      throw new Error("Publicação cancelada; a edição local foi preservada.");
     }
+    const novaClasse = { ...(arquivoClasse.conteudo || {}), classe: arquivoClasse.conteudo?.classe || classe,
+      habilidades: edicao.habilidades.map((h) => ({ ...(remotas.find((r) => r.nome === h.nome) || {}), nome: h.nome, marcos: structuredClone(h.marcos) })) };
+    const novasRegras = structuredClone(arquivoRegras.conteudo || { arquetipos: {}, aliasesClasses: {}, progressao: {} });
+    novasRegras.arquetipos ||= {};
+    for (const lista of Object.values(novasRegras.arquetipos)) {
+      const indice = lista.map(normalizar).indexOf(classe);
+      if (indice !== -1) lista.splice(indice, 1);
+    }
+    (novasRegras.arquetipos[edicao.arquetipo] ||= []).push(classe);
+    await arquivoClasse.gravar(novaClasse, `Atualizar progressão de ${classe}`);
+    await arquivoRegras.gravar(novasRegras, `Atualizar arquétipo de ${classe}`);
+    // Uma edição compartilhada antiga da mesma classe sobrescreveria o arquivo recém-publicado.
+    if (typeof configuracoesMestre !== "undefined" && configuracoesMestre.obter().progresso[classe]) {
+      await configuracoesMestre.publicar({ token, confirmar, buscar, alterar: (remoto) => { delete remoto.progresso[classe]; return remoto; } });
+    }
+    baseRegras.arquetipos = structuredClone(novasRegras.arquetipos);
+    baseDados[classe] = edicao.habilidades.map((h, i) => ({ ...(carregadas[i] || { base: {} }), nome: h.nome, marcos: structuredClone(h.marcos) }));
+    const locais = lerEdicoes();
+    delete locais[classe];
+    localStorage.setItem(chaveEdicoes, JSON.stringify(locais));
     atualizarEdicoes();
     window.dispatchEvent(new Event("progressao-classes-alterada"));
   }

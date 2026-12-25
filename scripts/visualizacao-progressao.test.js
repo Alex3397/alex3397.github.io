@@ -110,47 +110,82 @@ test("edição salva níveis livres e arquétipo e atualiza os cálculos após r
   nova.window.close();
 });
 
-test("publicação da progressão preserva outras classes e carrega em outro navegador", async () => {
-  let remoto = { versao: 1, progresso: {}, regras: [] };
+test("cadastra habilidades e arquétipo em classe sem progressão e esconde o botão de edição", () => {
+  const dom = new JSDOM(`<div class="cartao-ficha"><input name="nivel" value="10">
+    <div class="metadado-classe"><output name="classe"></output></div><input name="subclasse"></div>`,
+  { runScripts: "outside-only", url: "https://site.test/" });
+  const { window } = dom;
+  window.structuredClone = structuredClone;
+  window.document.querySelector('[name="classe"]').value = "Oráculo";
+  window.simbolosPopups = { sortear() {} };
+  window.progressaoFicha = { nivelValido: () => true };
+  window.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+  window.HTMLDialogElement.prototype.close = function () { this.open = false; };
+  const classes = fs.readFileSync(path.join(__dirname, "progressao-classes.js"), "utf8");
+  const visualizacao = fs.readFileSync(path.join(__dirname, "visualizacao-progressao.js"), "utf8");
+  window.eval(`${classes}
+    progressaoClasses.definir({ arquetipos: { marcial: [], mistico: [], suporte: [] }, progressao: {} }, []);
+    window.progresso = progressaoClasses;
+    ${visualizacao}`);
+  const doc = window.document;
+  doc.querySelector(".metadado-classe output").dispatchEvent(new window.KeyboardEvent("keydown", { key: "Enter" }));
+  const editar = doc.querySelector(".editar-progressao");
+  assert.equal(editar.hidden, true);
+  doc.querySelector(".dialogo-progressao h2").dispatchEvent(new window.KeyboardEvent("keydown", { key: "Enter" }));
+  assert.equal(editar.hidden, false);
+  editar.click();
+  const form = doc.querySelector(".formulario-progressao");
+  form.querySelector("select").value = "mistico";
+  form.querySelector(".cadastro-habilidade-progressao input").value = "Trama dos Ramos";
+  form.querySelector(".adicionar-habilidade-progressao").click();
+  form.querySelector(".adicionar-modificador-progressao").click();
+  const linha = form.querySelector(".linha-progressao");
+  linha.querySelector('input[type="number"]').value = "5";
+  linha.querySelectorAll('input[type="number"]')[1].value = "2";
+  form.dispatchEvent(new window.Event("submit", { bubbles: true, cancelable: true }));
+  assert.equal(window.progresso.arquetipo("Oráculo"), "mistico");
+  assert.match(doc.querySelector(".conteudo-habilidade").textContent, /Trama dos Ramos/);
+  assert.equal(window.progresso.obter("Oráculo")[0].marcos[0][1].bonusDano, 2);
+  window.close();
+});
+
+test("publicar grava o arquivo da classe, cria classes novas e move o arquétipo no repositório", async () => {
+  const arquivos = {
+    "rpg/progressao/teste.json": { classe: "teste", habilidades: [{ nome: "Cura", marcos: {} }] },
+    "rpg/progressao/arquetipos.json": { arquetipos: { marcial: ["teste"], suporte: [] }, aliasesClasses: {}, progressao: {} }
+  };
   const buscar = async (url, opcoes) => {
-    if (!url.startsWith("https://api.github.com/")) return { ok: true, json: async () => structuredClone(remoto) };
+    const caminho = decodeURIComponent(new URL(url).pathname.replace(/^.*\/contents\//, ""));
     if (opcoes.method === "PUT") {
-      remoto = JSON.parse(Buffer.from(JSON.parse(opcoes.body).content, "base64").toString("utf8"));
+      arquivos[caminho] = JSON.parse(Buffer.from(JSON.parse(opcoes.body).content, "base64").toString("utf8"));
       return { ok: true };
     }
+    if (!arquivos[caminho]) return { ok: false, status: 404 };
     return { ok: true, status: 200, json: async () => ({ type: "file", sha: "a".repeat(40),
-      encoding: "base64", content: Buffer.from(JSON.stringify(remoto)).toString("base64") }) };
+      encoding: "base64", content: Buffer.from(JSON.stringify(arquivos[caminho])).toString("base64") }) };
   };
-  const criar = () => {
-    const dom = new JSDOM("", { runScripts: "outside-only", url: "https://site.test/rpg/ficha.html" });
-    const { window } = dom;
-    window.structuredClone = structuredClone;
-    window.TextEncoder = TextEncoder;
-    window.TextDecoder = TextDecoder;
-    window.fetch = buscar;
-    const compartilhado = fs.readFileSync(path.join(__dirname, "configuracoes-mestre.js"), "utf8");
-    const classes = fs.readFileSync(path.join(__dirname, "progressao-classes.js"), "utf8");
-    window.eval(`${compartilhado}\n${classes}
-      progressaoClasses.definir({ arquetipos: { marcial: ["teste"], suporte: [] }, progressao: {} },
-        [{ classe: "teste", habilidades: [{ nome: "Cura", base: { isCura: true }, marcos: {} }] }]);
-      window.progresso = progressaoClasses; window.compartilhado = configuracoesMestre;`);
-    return dom;
-  };
-  const primeira = criar();
-  primeira.window.progresso.salvarEdicao("Teste", { arquetipo: "suporte", habilidades: [
-    { nome: "Cura", marcos: { 10: { bonusCura: 7 } } }
+  const dom = new JSDOM("", { runScripts: "outside-only", url: "https://site.test/rpg/ficha.html" });
+  const { window } = dom;
+  window.structuredClone = structuredClone;
+  window.TextEncoder = TextEncoder;
+  window.TextDecoder = TextDecoder;
+  window.eval(`${fs.readFileSync(path.join(__dirname, "progressao-classes.js"), "utf8")}
+    progressaoClasses.definir({ arquetipos: { marcial: ["teste"], suporte: [] }, progressao: {} },
+      [{ classe: "teste", habilidades: [{ nome: "Cura", base: { isCura: true }, marcos: {} }] }]);
+    window.progresso = progressaoClasses;`);
+  const progresso = window.progresso;
+  progresso.salvarEdicao("Teste", { arquetipo: "suporte", habilidades: [
+    { nome: "Cura", marcos: { 10: { bonusCura: 7 } } }, { nome: "Nova", marcos: { 5: { bonusDano: 1 } } }
   ] });
-  await primeira.window.progresso.publicarEdicao("Teste", "token-teste", () => false);
-  assert.equal(remoto.progresso.teste.habilidades[0].marcos[10].bonusCura, 7);
-  assert.deepEqual(JSON.parse(primeira.window.localStorage.getItem("progressao-classes-edicoes-v1")), {});
-  const publicado = structuredClone(remoto);
-  remoto = { versao: 1, revisao: 0, progresso: {}, regras: [] };
-  await primeira.window.compartilhado.carregar();
-  assert.equal(primeira.window.progresso.habilidade("Cura", "Teste", "", 10).bonusCura, 7);
-  remoto = publicado;
-  const segunda = criar();
-  await segunda.window.compartilhado.carregar();
-  assert.equal(segunda.window.progresso.habilidade("Cura", "Teste", "", 10).bonusCura, 7);
-  primeira.window.close();
-  segunda.window.close();
+  await progresso.publicarEdicao("Teste", "token-teste", () => false, buscar);
+  assert.deepEqual(arquivos["rpg/progressao/teste.json"].habilidades.map((h) => h.nome), ["Cura", "Nova"]);
+  assert.equal(arquivos["rpg/progressao/teste.json"].habilidades[0].marcos[10].bonusCura, 7);
+  assert.deepEqual(arquivos["rpg/progressao/arquetipos.json"].arquetipos, { marcial: [], suporte: ["teste"] });
+  assert.deepEqual(JSON.parse(window.localStorage.getItem("progressao-classes-edicoes-v1")), {});
+  assert.equal(progresso.habilidade("Cura", "Teste", "", 10).bonusCura, 7);
+  progresso.salvarEdicao("Oráculo", { arquetipo: "suporte", habilidades: [{ nome: "Tecer", marcos: {} }] });
+  await progresso.publicarEdicao("Oráculo", "token-teste", () => false, buscar);
+  assert.deepEqual(arquivos["rpg/progressao/oraculo.json"], { classe: "oraculo", habilidades: [{ nome: "Tecer", marcos: {} }] });
+  assert.deepEqual(arquivos["rpg/progressao/arquetipos.json"].arquetipos.suporte, ["teste", "oraculo"]);
+  window.close();
 });
