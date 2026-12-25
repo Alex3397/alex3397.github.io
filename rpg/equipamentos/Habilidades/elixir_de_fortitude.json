@@ -14,7 +14,9 @@
   "duracao": "Um turno",
   "resistencia": {
     "teste": "",
-    "dificuldade": 0
+    "dificuldade": 0,
+    "atributo": "",
+    "pericia": ""
   },
   "bonusPericia": {
     "nome": "Medicina",
@@ -25,5 +27,7 @@
     "bonus": 1
   },
   "persistente": false,
-  "custo": 2
+  "custo": 2,
+  "alcance": 0,
+  "duracaoRodadas": 0
 }
