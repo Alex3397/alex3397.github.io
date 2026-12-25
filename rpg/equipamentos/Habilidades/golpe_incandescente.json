@@ -26,7 +26,7 @@
   "bonusArmadura": 0,
   "bonusCura": 0,
   "persistente": false,
-  "custo": 6,
+  "custo": 8,
   "alcance": 4,
   "duracaoRodadas": 3,
   "condicao": "em chamas"
