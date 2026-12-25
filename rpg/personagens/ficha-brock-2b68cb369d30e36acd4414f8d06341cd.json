@@ -4,7 +4,8 @@
     "nome": "Brock",
     "nivel": "1",
     "classe": "",
-    "subclasse": ""
+    "subclasse": "",
+    "tamanho": "0.5"
   },
   "atributos": {
     "fisico": "10",
@@ -19,26 +20,30 @@
     "bruxaria": "4",
     "carisma": "4",
     "crime": "4",
-    "disciplina": "6",
+    "disciplina": "8",
     "enganacao": "4",
     "furtividade": "4",
     "inspecionar": "4",
     "intimidar": "4",
     "intuicao": "4",
-    "luta": "6",
+    "luta": "10",
     "medicina": "4",
     "oficio": "4",
     "percepcao": "4",
     "pontaria": "4",
-    "sobrevivencia": "6",
-    "vigor": "6"
+    "sobrevivencia": "8",
+    "vigor": "8"
   },
   "recursos": {
-    "vida-atual": "81",
-    "vida-maxima": "94",
-    "determinacao-atual": "24",
-    "determinacao-maxima": "48",
+    "vida-atual": "89",
+    "vida-maxima": "102",
+    "determinacao-atual": "28",
+    "determinacao-maxima": "52",
     "defesa": "70"
+  },
+  "consequencias": {
+    "condicoes": [],
+    "dificuldadeMorte": 10
   },
   "dataLados": {
     "acrobacia": 4,
@@ -48,19 +53,19 @@
     "bruxaria": 4,
     "carisma": 4,
     "crime": 4,
-    "disciplina": 6,
+    "disciplina": 8,
     "enganacao": 4,
     "furtividade": 4,
     "inspecionar": 4,
     "intimidar": 4,
     "intuicao": 4,
-    "luta": 6,
+    "luta": 10,
     "medicina": 4,
     "oficio": 4,
     "percepcao": 4,
     "pontaria": 4,
-    "sobrevivencia": 6,
-    "vigor": 6,
+    "sobrevivencia": 8,
+    "vigor": 8,
     "fisico": 10,
     "mente": 6,
     "emocao": 6
@@ -239,7 +244,30 @@
           "bonus": 4
         },
         "largura": 1,
-        "altura": 4
+        "altura": 4,
+        "efeitos": {
+          "danoVida": "",
+          "danoSanidade": "",
+          "cura": "",
+          "curaSanidade": "",
+          "area": 1,
+          "natureza": "",
+          "condicao": "",
+          "duracao": 0,
+          "remove": [],
+          "negar": {
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          },
+          "resistir": {
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          }
+        },
+        "duracaoRodadas": 0,
+        "tempoAtivacao": 0
       }
     ],
     "rituais": [],
@@ -261,7 +289,28 @@
         "peso": 1.2,
         "largura": 2,
         "altura": 2,
-        "imagem": "imagens/armadura/capacetes/Capacete (5).png"
+        "imagem": "imagens/armadura/capacetes/Capacete (5).png",
+        "efeitos": {
+          "danoVida": "",
+          "danoSanidade": "",
+          "cura": "",
+          "curaSanidade": "",
+          "area": 1,
+          "natureza": "",
+          "condicao": "",
+          "duracao": 0,
+          "remove": [],
+          "negar": {
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          },
+          "resistir": {
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          }
+        }
       },
       {
         "nome": "Proteção de Pernas Normal",
@@ -277,7 +326,28 @@
         "peso": 3,
         "largura": 2,
         "altura": 3,
-        "imagem": "imagens/armadura/pernas/Normal.png"
+        "imagem": "imagens/armadura/pernas/Normal.png",
+        "efeitos": {
+          "danoVida": "",
+          "danoSanidade": "",
+          "cura": "",
+          "curaSanidade": "",
+          "area": 1,
+          "natureza": "",
+          "condicao": "",
+          "duracao": 0,
+          "remove": [],
+          "negar": {
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          },
+          "resistir": {
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          }
+        }
       }
     ],
     "armaduraEquipada": null,
@@ -350,6 +420,7 @@
     ]
   },
   "retrato": "imagens/personagens/brock-96fd2847e83fbe3651edef82c90573384ee29703fc1d4fe5c8e8f5390f7f1d33.png",
+  "retratoEspelhado": false,
   "fundo": null,
   "origemRepositorio": {
     "pasta": "Personagens",
