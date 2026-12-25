@@ -3525,6 +3525,8 @@
     "tamanho": 4,
     "descricao": "Uma entidade abstrata, outrora um complexo de dados sencientes de uma dimensão matemática, que se materializou em nossa realidade durante a Ruptura Estelar. Sua forma física é uma impossibilidade geométrica: um vórtice vivo de milhões de talismãs, scripts codificados, fuso de latão e relíquias arcaicas que flutuam em distorção de pixels, cinzas e energia verde-esmeralda. Não obedece à física: reescreve a matéria, a probabilidade e o tempo como se o mundo fosse apenas um software aberto.",
     "fraqueza": "O pelotão tentou forçar um paradoxo nela — o erro voltou pelo cano, dobrou os corpos dos soldados no avesso e os ergueu como matilha caçando a própria unidade. Cada golpe letal que ia me partir trocou de alvo no ar, fundindo carne, ferro e espaço-tempo em predadores famintos; o rádio virou uma garganta metálica serrilhada tentando estrangular minha traqueia. Não há falha nem saída: a contradição é o próprio código dela, devorando qualquer tentativa de lógica antes que o grito acabe.",
+    "paranormal": true,
+    "chefe": true,
     "vida": 18420,
     "armadura": 0,
     "atributos": {
