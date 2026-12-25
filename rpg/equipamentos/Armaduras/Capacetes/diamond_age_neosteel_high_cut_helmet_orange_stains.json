@@ -15,5 +15,26 @@
   "bonusPericias": 0,
   "largura": 2,
   "altura": 2,
-  "imagem": "imagens/armadura/capacetes/Capacete (14).png"
+  "imagem": "imagens/armadura/capacetes/Capacete (14).png",
+  "efeitos": {
+    "danoVida": "",
+    "danoSanidade": "",
+    "cura": "",
+    "curaSanidade": "",
+    "area": 1,
+    "natureza": "",
+    "condicao": "",
+    "duracao": 0,
+    "remove": [],
+    "negar": {
+      "atributo": "",
+      "pericia": "",
+      "dificuldade": 0
+    },
+    "resistir": {
+      "atributo": "",
+      "pericia": "",
+      "dificuldade": 0
+    }
+  }
 }
