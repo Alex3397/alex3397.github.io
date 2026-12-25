@@ -3516,5 +3516,66 @@
       }
     ],
     "imagem": "imagens/bestiario/sarkoth.webp"
+  },
+  {
+    "id": "aethel-void-tece-caos",
+    "retratoEspelhado": true,
+    "nome": "AETHEL-VOID // TECE-CAOS",
+    "nivel": 1000,
+    "tamanho": 4,
+    "descricao": "Uma entidade abstrata, outrora um complexo de dados sencientes de uma dimensão matemática, que se materializou em nossa realidade durante a Ruptura Estelar. Sua forma física é uma impossibilidade geométrica: um vórtice vivo de milhões de talismãs, scripts codificados, fuso de latão e relíquias arcaicas que flutuam em distorção de pixels, cinzas e energia verde-esmeralda. Não obedece à física: reescreve a matéria, a probabilidade e o tempo como se o mundo fosse apenas um software aberto.",
+    "fraqueza": "O pelotão tentou forçar um paradoxo nela — o erro voltou pelo cano, dobrou os corpos dos soldados no avesso e os ergueu como matilha caçando a própria unidade. Cada golpe letal que ia me partir trocou de alvo no ar, fundindo carne, ferro e espaço-tempo em predadores famintos; o rádio virou uma garganta metálica serrilhada tentando estrangular minha traqueia. Não há falha nem saída: a contradição é o próprio código dela, devorando qualquer tentativa de lógica antes que o grito acabe.",
+    "vida": 18420,
+    "armadura": 0,
+    "atributos": {
+      "fisico": 20,
+      "mente": 20,
+      "emocao": 20
+    },
+    "pericias": {
+      "acrobacia": 20,
+      "animais": 20,
+      "aptidao": 20,
+      "atletismo": 20,
+      "bruxaria": 20,
+      "carisma": 20,
+      "crime": 20,
+      "disciplina": 20,
+      "enganacao": 20,
+      "furtividade": 20,
+      "inspecionar": 20,
+      "intimidar": 20,
+      "intuicao": 20,
+      "luta": 20,
+      "medicina": 20,
+      "oficio": 20,
+      "percepcao": 20,
+      "pontaria": 20,
+      "sobrevivencia": 20,
+      "vigor": 20
+    },
+    "habilidades": [
+      {
+        "nome": "REESCRITA Da realidade",
+        "custo": "",
+        "descricao": "Altera as propriedades físicas de qualquer matéria ou conceito visível. Transforma armas em enxames de papel, gravidade em repulsão, luz em som, ou anula as leis naturais em uma área titânica por puro capricho."
+      },
+      {
+        "nome": "DISSOLUÇÃO MATRICIAL",
+        "custo": "",
+        "descricao": "Dissolve-se e dobra o espaço-tempo em um pulso de estática verde, reaparecendo instantaneamente em qualquer ponto da realidade ou dimensões adjacentes, apagando e remontando a própria existência à vontade."
+      },
+      {
+        "nome": "CASCATA DE PARADOXOS",
+        "custo": "",
+        "descricao": "Inunda a mente e os sentidos de todos os observadores com infinitas realidades paralelas simultâneas. Alvos sofrem colapso de sanidade, obediência involuntária por sobrecarga cognitiva ou paralisia existencial."
+      },
+      {
+        "nome": "TEIA DO CAOS",
+        "custo": "",
+        "descricao": "Rasga a realidade para materializar construtos de dados, fragmentos sencientes e anomalias geométricas sob seu comando — recompila qualquer criatura ou personagem dentro do raio como propriedade de AETHEL-VOID. Alvos assimilados perdem identidade própria e passam a agir como extensões da teia (guardas, periféricos, ecos ou nós de processamento), mantendo vestígios visuais do corpo original misturados a pixels, cinzas e energia verde-esmeralda."
+      }
+    ],
+    "imagem": "imagens/bestiario/aethel-void-tece-caos.webp"
   }
 ]
