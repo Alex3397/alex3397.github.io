@@ -12,5 +12,26 @@
   "bonusPericias": 0,
   "largura": 2,
   "altura": 3,
-  "imagem": "imagens/armadura/pernas/Normal.png"
+  "imagem": "imagens/armadura/pernas/Normal.png",
+  "efeitos": {
+    "danoVida": "",
+    "danoSanidade": "",
+    "cura": "",
+    "curaSanidade": "",
+    "area": 1,
+    "natureza": "",
+    "condicao": "",
+    "duracao": 0,
+    "remove": [],
+    "negar": {
+      "atributo": "",
+      "pericia": "",
+      "dificuldade": 0
+    },
+    "resistir": {
+      "atributo": "",
+      "pericia": "",
+      "dificuldade": 0
+    }
+  }
 }
