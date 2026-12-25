@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "identificacao": {
-    "nome": "Brock",
+    "nome": "O pregador",
     "nivel": "1",
     "classe": "",
     "subclasse": "",
@@ -419,7 +419,7 @@
     "condicoes": [],
     "dificuldadeMorte": 10
   },
-  "retrato": "imagens/personagens/brock-da1d9682173c6c2db011a2347002d3195a971d9aff7633af8489d017be195f12.png",
+  "retrato": "imagens/personagens/o-pregador-da1d9682173c6c2db011a2347002d3195a971d9aff7633af8489d017be195f12.png",
   "retratoEspelhado": false,
   "fundo": null,
   "origemRepositorio": {
