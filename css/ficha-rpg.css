@@ -2741,15 +2741,51 @@
 }
 
 .dialogo-progressao h2 {
-  padding-right: 58px;
+  padding-right: 120px;
 }
 
 .dialogo-progressao .editar-progressao {
   position: absolute;
-  top: 5px;
-  right: 38px;
-  padding: 2px 6px;
-  font-size: 19px;
+  top: 8px;
+  right: 44px;
+  padding: 5px 14px;
+  border: 1px solid #c9a84c;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #3a2f52, #1d1830);
+  color: #f3d37e;
+  font-size: 14px;
+  font-weight: bold;
+  letter-spacing: 0.04em;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 55%), inset 0 1px 0 rgb(255 255 255 / 15%);
+  cursor: pointer;
+  transition: filter 0.15s, transform 0.15s;
+}
+
+.dialogo-progressao .editar-progressao:hover:not(:disabled),
+.dialogo-progressao .editar-progressao:focus-visible {
+  filter: brightness(1.25);
+  transform: translateY(-1px);
+}
+
+.dialogo-progressao .editar-progressao[hidden] {
+  display: none;
+}
+
+.dialogo-progressao .editar-progressao:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.formulario-progressao .cadastro-habilidade-progressao {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.formulario-progressao .cadastro-habilidade-progressao input {
+  flex: 1 1 160px;
+  min-width: 0;
 }
 
 .formulario-progressao {
