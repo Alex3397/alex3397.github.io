@@ -1,14 +1,15 @@
 {
   "schemaVersion": 1,
   "identificacao": {
-    "nome": "Filipelson",
+    "nome": "Arthur Blacksad",
     "nivel": "1",
     "classe": "",
-    "subclasse": ""
+    "subclasse": "",
+    "tamanho": "0.5"
   },
   "atributos": {
     "fisico": "10",
-    "mente": "6",
+    "mente": "8",
     "emocao": "4"
   },
   "pericias": {
@@ -19,7 +20,7 @@
     "bruxaria": "4",
     "carisma": "4",
     "crime": "4",
-    "disciplina": "4",
+    "disciplina": "10",
     "enganacao": "4",
     "furtividade": "6",
     "inspecionar": "4",
@@ -29,15 +30,15 @@
     "medicina": "6",
     "oficio": "4",
     "percepcao": "4",
-    "pontaria": "6",
+    "pontaria": "10",
     "sobrevivencia": "4",
     "vigor": "4"
   },
   "recursos": {
     "vida-atual": "32",
     "vida-maxima": "32",
-    "determinacao-atual": "12",
-    "determinacao-maxima": "22",
+    "determinacao-atual": "46",
+    "determinacao-maxima": "56",
     "defesa": "20"
   },
   "dataLados": {
@@ -48,7 +49,7 @@
     "bruxaria": 4,
     "carisma": 4,
     "crime": 4,
-    "disciplina": 4,
+    "disciplina": 10,
     "enganacao": 4,
     "furtividade": 6,
     "inspecionar": 4,
@@ -58,16 +59,16 @@
     "medicina": 6,
     "oficio": 4,
     "percepcao": 4,
-    "pontaria": 6,
+    "pontaria": 10,
     "sobrevivencia": 4,
     "vigor": 4,
     "fisico": 10,
-    "mente": 6,
+    "mente": 8,
     "emocao": 4
   },
   "habilidades": [
     {
-      "custo": "2 PD",
+      "custo": "3 PD",
       "detalhes": {
         "isDano": true,
         "nome": "Disparo de Cobertura",
@@ -103,119 +104,6 @@
       },
       "nome": "Disparo de Cobertura",
       "descricao": "Disparo preciso que força o alvo a recuar e protege os aliados."
-    },
-    {
-      "custo": "2 PD",
-      "detalhes": {
-        "nome": "Tiro Marcado",
-        "descricao": "Disparo preciso em alvo à distância; marca o inimigo com um traço oculto, facilitando o próximo acerto contra ele.",
-        "isDano": true,
-        "isCura": false,
-        "quantidadeDadosDano": 2,
-        "quantidadeDadosCura": 0,
-        "tipoDados": "d8",
-        "bonusArmadura": 0,
-        "bonusDano": 2,
-        "bonusCura": 0,
-        "efeito": "Marcado",
-        "duracao": "Indefinido",
-        "resistencia": {
-          "teste": "",
-          "dificuldade": 0,
-          "atributo": "",
-          "pericia": ""
-        },
-        "bonusPericia": {
-          "nome": "Pontaria",
-          "bonus": 2
-        },
-        "bonusAtributo": {
-          "nome": "Emoção",
-          "bonus": 2
-        },
-        "persistente": false,
-        "custo": 2,
-        "alcance": 4,
-        "duracaoRodadas": 0
-      },
-      "nome": "Tiro Marcado",
-      "descricao": "Disparo preciso em alvo à distância; marca o inimigo com um traço oculto, facilitando o próximo acerto contra ele."
-    },
-    {
-      "custo": "5 PD",
-      "detalhes": {
-        "nome": "Som do trovão",
-        "custo": 5,
-        "resistencia": {
-          "teste": "Nenhum",
-          "dificuldade": 0,
-          "atributo": "",
-          "pericia": ""
-        },
-        "descricao": "As células da personagem são ativadas durante um momento de tensão e faz os músculos se moverem mais rápido.",
-        "isDano": false,
-        "isCura": false,
-        "quantidadeDadosDano": 0,
-        "quantidadeDadosCura": 0,
-        "tipoDados": "d8",
-        "tipoDadosCura": "",
-        "bonusArmadura": 15,
-        "bonusDano": 8,
-        "bonusCura": 0,
-        "efeito": "Potencialização",
-        "duracao": "Instantâneo",
-        "bonusPericia": {
-          "nome": "Atletismo",
-          "bonus": 10
-        },
-        "bonusAtributo": {
-          "nome": "Físico",
-          "bonus": 10
-        },
-        "persistente": true,
-        "alcance": 0,
-        "duracaoRodadas": 0
-      },
-      "nome": "Som do trovão",
-      "descricao": "As células da personagem são ativadas durante um momento de tensão e faz os músculos se moverem mais rápido."
-    },
-    {
-      "custo": "3 PD",
-      "detalhes": {
-        "nome": "Soro de Adrenalina",
-        "descricao": "Aplicação de composto estimulante que acelera os reflexos e a tolerância física à dor.",
-        "isDano": false,
-        "isCura": false,
-        "quantidadeDadosDano": 0,
-        "quantidadeDadosCura": 0,
-        "tipoDados": "d0",
-        "tipoDadosCura": "d0",
-        "bonusArmadura": 2,
-        "bonusDano": 0,
-        "bonusCura": 0,
-        "efeito": "Aumenta resistência física e proteção do aliado",
-        "duracao": "3 cenas",
-        "resistencia": {
-          "teste": "",
-          "dificuldade": 0,
-          "atributo": "",
-          "pericia": ""
-        },
-        "bonusPericia": {
-          "nome": "Vigor",
-          "bonus": 1
-        },
-        "bonusAtributo": {
-          "nome": "Físico",
-          "bonus": 1
-        },
-        "persistente": true,
-        "custo": 3,
-        "alcance": 0,
-        "duracaoRodadas": 0
-      },
-      "nome": "Soro de Adrenalina",
-      "descricao": "Aplicação de composto estimulante que acelera os reflexos e a tolerância física à dor."
     }
   ],
   "equipamentos": {
@@ -241,7 +129,30 @@
           "bonus": 2
         },
         "largura": 1,
-        "altura": 4
+        "altura": 4,
+        "efeitos": {
+          "danoVida": "",
+          "danoSanidade": "",
+          "cura": "",
+          "curaSanidade": "",
+          "area": 1,
+          "natureza": "",
+          "condicao": "",
+          "duracao": 0,
+          "remove": [],
+          "negar": {
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          },
+          "resistir": {
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          }
+        },
+        "duracaoRodadas": 0,
+        "tempoAtivacao": 0
       }
     ],
     "rituais": [],
@@ -263,7 +174,28 @@
         "peso": 1.2,
         "largura": 2,
         "altura": 2,
-        "imagem": "imagens/armadura/capacetes/Capacete (14).png"
+        "imagem": "imagens/armadura/capacetes/Capacete (14).png",
+        "efeitos": {
+          "danoVida": "",
+          "danoSanidade": "",
+          "cura": "",
+          "curaSanidade": "",
+          "area": 1,
+          "natureza": "",
+          "condicao": "",
+          "duracao": 0,
+          "remove": [],
+          "negar": {
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          },
+          "resistir": {
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          }
+        }
       }
     ],
     "armaduraEquipada": null,
@@ -307,7 +239,12 @@
       }
     ]
   },
-  "retrato": "imagens/personagens/filipelson-15917e72260daecbc56f244e5fa74578dc39e53f67a12110f58c18bf1c83ee6a.png",
+  "consequencias": {
+    "condicoes": [],
+    "dificuldadeMorte": 10
+  },
+  "retrato": "imagens/personagens/arthur-blacksad-ce508803e42458ead44d534805044533d9102b4c40db42dd8a35b05528725163.png",
+  "retratoEspelhado": false,
   "fundo": null,
   "origemRepositorio": {
     "pasta": "Personagens",
