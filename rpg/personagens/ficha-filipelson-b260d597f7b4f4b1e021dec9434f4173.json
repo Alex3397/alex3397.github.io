@@ -41,6 +41,10 @@
     "determinacao-maxima": "56",
     "defesa": "20"
   },
+  "consequencias": {
+    "condicoes": [],
+    "dificuldadeMorte": 10
+  },
   "dataLados": {
     "acrobacia": 4,
     "animais": 4,
@@ -220,10 +224,6 @@
         ]
       }
     ]
-  },
-  "consequencias": {
-    "condicoes": [],
-    "dificuldadeMorte": 10
   },
   "retrato": "imagens/personagens/arthur-blacksad-ce508803e42458ead44d534805044533d9102b4c40db42dd8a35b05528725163.png",
   "retratoEspelhado": false,
