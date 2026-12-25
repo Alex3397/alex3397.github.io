@@ -41,10 +41,6 @@
     "determinacao-maxima": "52",
     "defesa": "70"
   },
-  "consequencias": {
-    "condicoes": [],
-    "dificuldadeMorte": 10
-  },
   "dataLados": {
     "acrobacia": 4,
     "animais": 4,
@@ -109,7 +105,7 @@
       "descricao": "Ativa os símbolos arcanos gravados na pele dos braços e pernas, aumentando a velocidade e o poder físico."
     },
     {
-      "custo": "2 PD",
+      "custo": "3 PD",
       "detalhes": {
         "isCura": false,
         "nome": "Passo das Dunas",
@@ -183,7 +179,7 @@
       "descricao": "Prepara um elixir que endurece o corpo de quem o bebe."
     },
     {
-      "custo": "6 PD",
+      "custo": "8 PD",
       "detalhes": {
         "isDano": true,
         "nome": "Golpe Incandescente",
@@ -419,7 +415,11 @@
       }
     ]
   },
-  "retrato": "imagens/personagens/brock-96fd2847e83fbe3651edef82c90573384ee29703fc1d4fe5c8e8f5390f7f1d33.png",
+  "consequencias": {
+    "condicoes": [],
+    "dificuldadeMorte": 10
+  },
+  "retrato": "imagens/personagens/brock-da1d9682173c6c2db011a2347002d3195a971d9aff7633af8489d017be195f12.png",
   "retratoEspelhado": false,
   "fundo": null,
   "origemRepositorio": {
