@@ -111,8 +111,9 @@
 }
 
 .ficha-criatura .metadado-nivel input {
-  width: 5ch;
-  max-width: 5ch !important;
+  width: calc(var(--digitos-nivel, 1) * 1ch);
+  min-width: 5ch;
+  max-width: none !important;
   padding: 6px 0;
   text-align: center;
 }

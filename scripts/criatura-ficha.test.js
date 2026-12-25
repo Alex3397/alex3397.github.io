@@ -16,6 +16,43 @@ test("tamanho da criatura fica ao lado do nível na edição e na leitura", () =
   }
 });
 
+test("criatura no máximo não mostra pontos de aumento e o nível acompanha quatro dígitos", async () => {
+  const html = fs.readFileSync(path.join(__dirname, "..", "rpg", "criatura-editar.html"), "utf8");
+  const dom = new JSDOM(html, { runScripts: "outside-only", pretendToBeVisual: true,
+    url: "https://site.test/rpg/criatura-editar.html?id=teste" });
+  const { window } = dom;
+  window.structuredClone = structuredClone;
+  const pericias = Object.fromEntries(require("./bestiario.js").pericias.map((campo) => [campo, 20]));
+  const criatura = { id: "teste", nome: "Teste", nivel: 1001, vida: 18420, armadura: 0, descricao: "",
+    atributos: { fisico: 20, mente: 20, emocao: 20 }, pericias, habilidades: [] };
+  window.bestiarioRepositorio = { ...require("./bestiario.js"), criar: () => ({
+    carregar: async () => ({ criaturas: [criatura], sha: "teste" }),
+    salvar: async () => "novo-sha"
+  }) };
+  window.progressaoFicha = require("./progressao-ficha.js");
+  window.progressaoClasses = { habilidade: (_nome, _classe, _subclasse, _nivel, detalhes) => detalhes };
+  window.equipamentosFicha = require("./equipamentos-ficha.js");
+  window.gavetaIa = { criar: () => ({ carregar() {} }) };
+  window.simbolosPopups = { sortear() {}, sortearFundo() {} };
+  window.fetch = async () => ({ ok: true, json: async () => [] });
+  window.HTMLCanvasElement.prototype.getContext = () => ({ measureText: (texto) => ({ width: texto.length * 8 }) });
+  const contexto = dom.getInternalVMContext();
+  for (const nome of ["habilidades-ficha.js", "criatura-ficha.js"]) {
+    new vm.Script(fs.readFileSync(path.join(__dirname, nome), "utf8"), { filename: nome }).runInContext(contexto);
+  }
+  await new Promise((resolve) => setTimeout(resolve, 30));
+
+  const painel = window.document.querySelector(".painel-progressao");
+  assert.equal(painel.querySelector(".resumo-progressao").textContent,
+    "Atributos: 0 · Perícias: 0");
+  for (const controle of window.document.querySelectorAll(".controle-progressao")) {
+    assert.equal(controle.hidden, true);
+  }
+  const nivel = window.document.querySelector('[name="nivel"]');
+  assert.equal(nivel.style.getPropertyValue("--digitos-nivel"), "4");
+  dom.window.close();
+});
+
 test("editor da criatura cria e carrega habilidades sem campo de custo", async () => {
   const html = fs.readFileSync(path.join(__dirname, "..", "rpg", "criatura-editar.html"), "utf8");
   const dom = new JSDOM(html, { runScripts: "outside-only", pretendToBeVisual: true,

@@ -70,6 +70,16 @@
     input.closest(".dado-pericia").dataset.lados = valor;
   }
 
+  function ajustarLarguraNivel() {
+    const campoNivel = formulario.elements.nivel;
+    if (!campoNivel) return;
+    const texto = String(campoNivel.value || "").trim();
+    const digitos = Math.max(1, texto.replace(/\D/g, "").length);
+    campoNivel.style.setProperty("--digitos-nivel", String(digitos));
+  }
+  ajustarLarguraNivel();
+  formulario.elements.nivel?.addEventListener("input", ajustarLarguraNivel);
+
   function habilitarDado(input) {
     input.addEventListener("change", () => normalizarDado(input));
     input.closest(".dado-pericia").addEventListener("wheel", (evento) => {
@@ -225,10 +235,18 @@
     }
     function renderizar() {
       const excesso = pontos.atributos < 0 || pontos.pericias < 0;
-      resumo.textContent = `${mensagem("Atributos", pontos.atributos)} · ${mensagem("Perícias", pontos.pericias)}`;
+      const atributosDisponiveis = campos
+        .filter((campo) => campo.closest(".grade-atributos"))
+        .some((campo) => !campo.disabled && Number(campo.value) < 20);
+      const periciasDisponiveis = campos
+        .filter((campo) => campo.closest(".grade-pericias"))
+        .some((campo) => !campo.disabled && Number(campo.value) < 20);
+      const saldoAtributos = pontos.atributos > 0 && !atributosDisponiveis ? 0 : pontos.atributos;
+      const saldoPericias = pontos.pericias > 0 && !periciasDisponiveis ? 0 : pontos.pericias;
+      resumo.textContent = `${mensagem("Atributos", saldoAtributos)} · ${mensagem("Perícias", saldoPericias)}`;
       aviso.textContent = excesso ? "Reduza os valores destacados para ajustar ao nível."
         : modoReducao ? "Use − para devolver pontos; depois selecione Alocar pontos." : "";
-      painel.classList.toggle("tem-pontos", pontos.atributos > 0 || pontos.pericias > 0);
+      painel.classList.toggle("tem-pontos", saldoAtributos > 0 || saldoPericias > 0);
       painel.classList.toggle("tem-excesso", excesso);
       botaoDiminuir.disabled = nivelConfirmado <= 1;
       botaoRedistribuir.textContent = modoReducao ? "Alocar pontos" : "Redistribuir";
@@ -734,6 +752,7 @@
     botaoEspelhar?.setAttribute("aria-pressed", formulario.dataset.retratoEspelhado);
     nome.value = criatura.nome;
     formulario.elements.nivel.value = criatura.nivel;
+    ajustarLarguraNivel();
     formulario.elements.tamanho.value = String(criatura.tamanho ?? 1);
     if (!editor) formulario.elements.tamanho.textContent = criatura.tamanho === 0.5 ? "½" : String(criatura.tamanho ?? 1);
     formulario.elements.vida.value = criatura.vida;
