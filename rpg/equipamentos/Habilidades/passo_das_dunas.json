@@ -13,7 +13,9 @@
   "duracao": "Instantâneo",
   "resistencia": {
     "teste": "",
-    "dificuldade": 0
+    "dificuldade": 0,
+    "atributo": "",
+    "pericia": ""
   },
   "bonusPericia": {
     "nome": "Acrobacia, Atletismo, Bruxaria",
@@ -23,5 +25,7 @@
     "nome": "Físico, Mente",
     "bonus": 4
   },
-  "custo": 2
+  "custo": 2,
+  "alcance": 0,
+  "duracaoRodadas": 0
 }
