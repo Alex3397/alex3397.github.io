@@ -1,0 +1,27 @@
+{
+  "isDano": false,
+  "isCura": false,
+  "quantidadeDadosDano": 0,
+  "quantidadeDadosCura": 0,
+  "tipoDados": "",
+  "bonusArmadura": 0,
+  "bonusDano": 0,
+  "bonusCura": 0,
+  "efeito": "",
+  "duracao": "",
+  "resistencia": {
+    "teste": "",
+    "dificuldade": 0
+  },
+  "bonusPericia": {
+    "nome": "",
+    "bonus": 0
+  },
+  "bonusAtributo": {
+    "nome": "",
+    "bonus": 0
+  },
+  "nome": "Sina da Encruzilhada",
+  "custo": 0,
+  "descricao": "Canalizando o peso da sua maldição ancestral, você altera o destino imediato. Você pode forçar um aliado ou inimigo a rolar novamente um dado recém-jogado (escolhendo o melhor resultado para aliados ou o pior para inimigos). Se usada contra um inimigo, a defesa dele também é reduzida na próxima rodada."
+}
