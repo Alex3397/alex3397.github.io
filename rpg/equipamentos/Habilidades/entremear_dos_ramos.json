@@ -11,7 +11,7 @@
   "duracao": "",
   "tipoCusto": "passivo",
   "nome": "Entremear dos ramos",
-  "descricao": "Ao passo da ",
+  "descricao": "Ao passo da distância entre galho",
   "persistente": false,
   "aura": false,
   "tipoDadosCura": "",
