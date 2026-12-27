@@ -152,11 +152,51 @@
     },
     {
       "custo": "",
+      "detalhes": {
+        "tipoCusto": "passivo",
+        "nome": "",
+        "descricao": "",
+        "isDano": false,
+        "isCura": false,
+        "persistente": false,
+        "aura": false,
+        "quantidadeDadosDano": 0,
+        "quantidadeDadosCura": 0,
+        "tipoDados": "",
+        "tipoDadosCura": "",
+        "bonusArmadura": 0,
+        "bonusDano": 0,
+        "bonusCura": 0,
+        "danoSanidade": "",
+        "bonusDanoSanidade": 0,
+        "duracaoRodadas": 0,
+        "tempoAtivacao": 0,
+        "efeitos": {
+          "area": 1
+        },
+        "resistencia": {
+          "teste": "",
+          "dificuldade": 0
+        },
+        "bonusPericia": {
+          "nome": "",
+          "bonus": 0
+        },
+        "bonusAtributo": {
+          "nome": "",
+          "bonus": 0
+        }
+      },
       "nome": "",
       "descricao": ""
     },
     {
       "custo": "",
+      "detalhes": {
+        "tipoCusto": "passivo",
+        "nome": "",
+        "descricao": ""
+      },
       "nome": "",
       "descricao": ""
     }
