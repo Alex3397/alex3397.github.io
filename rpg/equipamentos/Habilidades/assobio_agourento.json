@@ -1,0 +1,27 @@
+{
+  "isDano": false,
+  "isCura": false,
+  "quantidadeDadosDano": 0,
+  "quantidadeDadosCura": 0,
+  "tipoDados": "",
+  "bonusArmadura": 0,
+  "bonusDano": 0,
+  "bonusCura": 0,
+  "efeito": "",
+  "duracao": "",
+  "resistencia": {
+    "teste": "",
+    "dificuldade": 0
+  },
+  "bonusPericia": {
+    "nome": "",
+    "bonus": 0
+  },
+  "bonusAtributo": {
+    "nome": "",
+    "bonus": 0
+  },
+  "nome": "Assobio Agourento",
+  "custo": 0,
+  "descricao": "Você emite um silvo estridente e fantasmagórico na escuridão. Inimigos em alcance médio fazem um teste de Disciplina contra sua Bruxaria (14). Quem falhar sofre dano psíquico e fica Amedrontado, sofrendo penalidade em seus ataques até o fim do próximo turno."
+}
