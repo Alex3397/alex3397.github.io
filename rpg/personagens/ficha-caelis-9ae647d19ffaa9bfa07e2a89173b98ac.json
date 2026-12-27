@@ -194,7 +194,7 @@
       "custo": "0 PD",
       "detalhes": {
         "tipoCusto": "passivo",
-        "nome": "Involucro",
+        "nome": "Invólucro das",
         "descricao": "",
         "isDano": false,
         "isCura": false,
@@ -227,7 +227,7 @@
           "bonus": 0
         }
       },
-      "nome": "Involucro",
+      "nome": "Invólucro das",
       "descricao": ""
     }
   ],
