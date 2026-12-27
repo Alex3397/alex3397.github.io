@@ -1,0 +1,27 @@
+{
+  "isDano": false,
+  "isCura": false,
+  "quantidadeDadosDano": 0,
+  "quantidadeDadosCura": 0,
+  "tipoDados": "",
+  "bonusArmadura": 0,
+  "bonusDano": 0,
+  "bonusCura": 0,
+  "efeito": "",
+  "duracao": "",
+  "resistencia": {
+    "teste": "",
+    "dificuldade": 0
+  },
+  "bonusPericia": {
+    "nome": "",
+    "bonus": 0
+  },
+  "bonusAtributo": {
+    "nome": "",
+    "bonus": 0
+  },
+  "nome": "Voo da Rasga-Mortalha",
+  "custo": 0,
+  "descricao": "Envolta em penas negras, você assume parcialmente sua forma de coruja noturna até o fim da cena. Você ganha deslocamento de voo, ignora terreno difícil e pode usar Mente (10) no lugar de Físico para esquivar de ataques."
+}
