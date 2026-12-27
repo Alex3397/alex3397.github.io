@@ -9,6 +9,19 @@
   "bonusCura": 0,
   "efeito": "",
   "duracao": "",
+  "tipoCusto": "passivo",
+  "nome": "Trama dos ramos",
+  "descricao": "O destino é como um tecido, emaranhado, costurado, sua morada, olhar para o mundo é enxergar seus fios e o que o puxa.",
+  "persistente": false,
+  "aura": false,
+  "tipoDadosCura": "",
+  "danoSanidade": "",
+  "bonusDanoSanidade": 0,
+  "duracaoRodadas": 0,
+  "tempoAtivacao": 0,
+  "efeitos": {
+    "area": 1
+  },
   "resistencia": {
     "teste": "",
     "dificuldade": 0
@@ -21,7 +34,5 @@
     "nome": "",
     "bonus": 0
   },
-  "nome": "Trama dos ramos",
-  "custo": 0,
-  "descricao": "O destino é como um tecido, emaranhado, costurado, sua morada, olhar para o mundo é enxergar seus fios e o que o puxa."
+  "custo": 0
 }
