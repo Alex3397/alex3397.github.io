@@ -191,10 +191,10 @@
       "descricao": "Ao passo da distância entre galhos o olhar dos confusos se distrai, se expandindo entre raízes a vontade do destino manifesta a si."
     },
     {
-      "custo": "",
+      "custo": "0 PD",
       "detalhes": {
         "tipoCusto": "passivo",
-        "nome": "",
+        "nome": "Involucro",
         "descricao": "",
         "isDano": false,
         "isCura": false,
@@ -227,7 +227,7 @@
           "bonus": 0
         }
       },
-      "nome": "",
+      "nome": "Involucro",
       "descricao": ""
     }
   ],
