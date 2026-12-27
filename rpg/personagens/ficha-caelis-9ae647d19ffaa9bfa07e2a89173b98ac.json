@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 1,
+  "identificacao": {
+    "nome": "Caelis",
+    "nivel": "1",
+    "classe": "Oráculo",
+    "subclasse": "Tecelã ",
+    "tamanho": "0.5"
+  },
+  "atributos": {
+    "fisico": "6",
+    "mente": "8",
+    "emocao": "8"
+  },
+  "pericias": {
+    "acrobacia": "4",
+    "animais": "6",
+    "aptidao": "4",
+    "atletismo": "4",
+    "bruxaria": "10",
+    "carisma": "4",
+    "crime": "4",
+    "disciplina": "10",
+    "enganacao": "4",
+    "furtividade": "4",
+    "inspecionar": "4",
+    "intimidar": "4",
+    "intuicao": "6",
+    "luta": "6",
+    "medicina": "4",
+    "oficio": "4",
+    "percepcao": "4",
+    "pontaria": "4",
+    "sobrevivencia": "6",
+    "vigor": "4"
+  },
+  "recursos": {
+    "vida-atual": "38",
+    "vida-maxima": "38",
+    "determinacao-atual": "68",
+    "determinacao-maxima": "68",
+    "defesa": "0"
+  },
+  "dataLados": {
+    "acrobacia": 4,
+    "animais": 6,
+    "aptidao": 4,
+    "atletismo": 4,
+    "bruxaria": 10,
+    "carisma": 4,
+    "crime": 4,
+    "disciplina": 10,
+    "enganacao": 4,
+    "furtividade": 4,
+    "inspecionar": 4,
+    "intimidar": 4,
+    "intuicao": 6,
+    "luta": 6,
+    "medicina": 4,
+    "oficio": 4,
+    "percepcao": 4,
+    "pontaria": 4,
+    "sobrevivencia": 6,
+    "vigor": 4,
+    "fisico": 6,
+    "mente": 8,
+    "emocao": 8
+  },
+  "habilidades": [
+    {
+      "custo": "",
+      "nome": "",
+      "descricao": ""
+    }
+  ],
+  "equipamentos": {
+    "armas": [],
+    "rituais": [],
+    "armaduras": [],
+    "armaduraEquipada": null,
+    "defesaSemArmadura": ""
+  },
+  "inventario": {
+    "mochila": null,
+    "rig": null,
+    "bolsos": {
+      "nome": "Bolsos",
+      "descricao": "Espaço das roupas.",
+      "peso": 0,
+      "colunas": 2,
+      "linhas": 2,
+      "equipado": true,
+      "itens": []
+    }
+  },
+  "furtividadeGuardados": [],
+  "assimilacoes": {
+    "cartas": []
+  },
+  "consequencias": {
+    "condicoes": [],
+    "dificuldadeMorte": 10
+  },
+  "retrato": "imagens/personagens/caelis-c1623b66688fef31755c4e1beec0b3734dc11aafff8a9842c8b62ccde02d64e6.png",
+  "retratoEspelhado": false,
+  "fundo": null,
+  "origemRepositorio": {
+    "pasta": "Personagens",
+    "arquivo": "ficha-caelis-9ae647d19ffaa9bfa07e2a89173b98ac.json"
+  }
+}
