@@ -155,7 +155,7 @@
       "detalhes": {
         "tipoCusto": "passivo",
         "nome": "Entremear dos ramos",
-        "descricao": "Ao passo da distância entre galhos o olhar dos confusos se distrai",
+        "descricao": "Ao passo da distância entre galhos o olhar dos confusos se distrai, se expandindo entre raízes ",
         "isDano": false,
         "isCura": false,
         "persistente": false,
@@ -188,7 +188,7 @@
         }
       },
       "nome": "Entremear dos ramos",
-      "descricao": "Ao passo da distância entre galhos o olhar dos confusos se distrai"
+      "descricao": "Ao passo da distância entre galhos o olhar dos confusos se distrai, se expandindo entre raízes "
     },
     {
       "custo": "",
