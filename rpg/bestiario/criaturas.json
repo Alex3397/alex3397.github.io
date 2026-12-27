@@ -3588,7 +3588,7 @@
     "tamanho": 0.5,
     "descricao": "Venefica, as Videiras Vorazes, é uma dríade corrompida nascida da Floresta das Bruxas (Witchwood) — uma árvore anciã e aberrante ligada a um Forasteiro que consumiu os Bosques Brancos em um miasma venenoso. Assumindo a forma sedutora e imponente de uma mulher élfica alta, esguia e de longos cabelos vermelhos, ela se infiltra na sociedade com postura de nobre, cortesia impecável e sutil condescendência para esconder jardins secretos onde cultiva mudas parasitárias. Temida no continente de Suryastra por dizimar vilarejos e transformar mortos em mortos-vivos infestados por plantas, hoje busca autonomia e obsessão experimental enquanto espalha a árvore e caça Rose, o receptáculo fugitivo.",
     "fraqueza": "A obsessão de Venefica em estudar, aperfeiçoar e testar o poder da Floresta das Bruxas — somada à sua dependência de mudas e de um receptáculo central ausente (Rose), já que ela mesma não se mostrou totalmente compatível para substituir o núcleo original — torna sua ambição um ponto explorável: ela tende a tratar aliados, alvos e até Rose como recursos ou cobaias, além de precisar manter vínculos constantes com jardins secretos para sustentar sua expansão.",
-    "vida": 102,
+    "vida": 78,
     "armadura": 25,
     "atributos": {
       "fisico": 6,
@@ -3596,26 +3596,14 @@
       "emocao": 12
     },
     "pericias": {
-      "acrobacia": 4,
-      "animais": 4,
-      "aptidao": 4,
-      "atletismo": 4,
       "bruxaria": 14,
-      "carisma": 4,
       "crime": 8,
       "disciplina": 6,
       "enganacao": 14,
-      "furtividade": 4,
-      "inspecionar": 4,
       "intimidar": 8,
       "intuicao": 10,
       "luta": 12,
-      "medicina": 4,
-      "oficio": 4,
-      "percepcao": 12,
-      "pontaria": 4,
-      "sobrevivencia": 4,
-      "vigor": 4
+      "percepcao": 12
     },
     "habilidades": [
       {
