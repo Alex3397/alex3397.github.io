@@ -1,0 +1,127 @@
+{
+  "schemaVersion": 1,
+  "tipoFicha": "npc",
+  "identificacao": {
+    "nome": "Matinta",
+    "nivel": "5",
+    "classe": "Oráculo",
+    "subclasse": "Agourento",
+    "tamanho": "0.5"
+  },
+  "atributos": {
+    "fisico": "6",
+    "mente": "10",
+    "emocao": "8"
+  },
+  "pericias": {
+    "acrobacia": "4",
+    "animais": "4",
+    "aptidao": "4",
+    "atletismo": "4",
+    "bruxaria": "14",
+    "carisma": "4",
+    "crime": "4",
+    "disciplina": "14",
+    "enganacao": "4",
+    "furtividade": "4",
+    "inspecionar": "6",
+    "intimidar": "4",
+    "intuicao": "4",
+    "luta": "4",
+    "medicina": "4",
+    "oficio": "10",
+    "percepcao": "4",
+    "pontaria": "4",
+    "sobrevivencia": "8",
+    "vigor": "8"
+  },
+  "recursos": {
+    "vida-atual": "50",
+    "vida-maxima": "50",
+    "determinacao-atual": "82",
+    "determinacao-maxima": "82",
+    "defesa": ""
+  },
+  "dataLados": {
+    "acrobacia": 4,
+    "animais": 4,
+    "aptidao": 4,
+    "atletismo": 4,
+    "bruxaria": 14,
+    "carisma": 4,
+    "crime": 4,
+    "disciplina": 14,
+    "enganacao": 4,
+    "furtividade": 4,
+    "inspecionar": 6,
+    "intimidar": 4,
+    "intuicao": 4,
+    "luta": 4,
+    "medicina": 4,
+    "oficio": 10,
+    "percepcao": 4,
+    "pontaria": 4,
+    "sobrevivencia": 8,
+    "vigor": 8,
+    "fisico": 6,
+    "mente": 10,
+    "emocao": 8
+  },
+  "habilidades": [
+    {
+      "custo": "",
+      "nome": "Assobio Agourento",
+      "descricao": "Você emite um silvo estridente e fantasmagórico na escuridão. Inimigos em alcance médio fazem um teste de Disciplina contra sua Bruxaria (14). Quem falhar sofre dano psíquico e fica Amedrontado, sofrendo penalidade em seus ataques até o fim do próximo turno."
+    },
+    {
+      "custo": "",
+      "nome": "Cobrança do Tabaco",
+      "descricao": "Você marca um alvo com uma dívida espiritual. No início de cada turno, o alvo sofre dano contínuo de maldição até gastar uma ação para lhe oferecer um item, curar você ou recuar do combate. Se o alvo morrer amaldiçoado, você recupera 15 pontos de energia."
+    },
+    {
+      "custo": "",
+      "nome": "Voo da Rasga-Mortalha",
+      "descricao": "Envolta em penas negras, você assume parcialmente sua forma de coruja noturna até o fim da cena. Você ganha deslocamento de voo, ignora terreno difícil e pode usar Mente (10) no lugar de Físico para esquivar de ataques."
+    },
+    {
+      "custo": "",
+      "nome": "Sina da Encruzilhada",
+      "descricao": "Canalizando o peso da sua maldição ancestral, você altera o destino imediato. Você pode forçar um aliado ou inimigo a rolar novamente um dado recém-jogado (escolhendo o melhor resultado para aliados ou o pior para inimigos). Se usada contra um inimigo, a defesa dele também é reduzida na próxima rodada."
+    }
+  ],
+  "equipamentos": {
+    "armas": [],
+    "rituais": [],
+    "armaduras": [],
+    "armaduraEquipada": null,
+    "defesaSemArmadura": ""
+  },
+  "inventario": {
+    "mochila": null,
+    "rig": null,
+    "bolsos": {
+      "nome": "Bolsos",
+      "descricao": "Espaço das roupas.",
+      "peso": 0,
+      "colunas": 2,
+      "linhas": 2,
+      "equipado": true,
+      "itens": []
+    }
+  },
+  "furtividadeGuardados": [],
+  "assimilacoes": {
+    "cartas": []
+  },
+  "consequencias": {
+    "condicoes": [],
+    "dificuldadeMorte": 10
+  },
+  "retrato": "imagens/npcs/matinta-afd249abc383aba100e2ef53a5d0f38445a85de069ae9854b16ee2fbe06eb17e.png",
+  "retratoEspelhado": false,
+  "fundo": null,
+  "origemRepositorio": {
+    "pasta": "NPCs",
+    "arquivo": "ficha-matinta-cc4d91c258a4c24e85c51cea78632258.json"
+  }
+}
