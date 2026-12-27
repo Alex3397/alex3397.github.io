@@ -1,0 +1,41 @@
+{
+  "isDano": true,
+  "isCura": false,
+  "quantidadeDadosDano": 1,
+  "quantidadeDadosCura": 0,
+  "tipoDados": "d2",
+  "bonusArmadura": 0,
+  "bonusDano": 0,
+  "bonusCura": 0,
+  "efeito": "",
+  "duracao": "",
+  "nome": "Domínio dos fios",
+  "descricao": "Impõe um comando mental ao um alvo, caso o alvo falhe na resistência, ele obedece até levar dano.",
+  "tipoDadosCura": "d2",
+  "bonusDanoSanidade": 0,
+  "duracaoRodadas": 3,
+  "tempoAtivacao": 0,
+  "alcance": 0,
+  "efeitos": {
+    "area": 1,
+    "condicao": "atordoado"
+  },
+  "resistencia": {
+    "teste": "mente + disciplina",
+    "dificuldade": 16
+  },
+  "bonusPericia": {
+    "nome": "bruxaria",
+    "bonus": 6
+  },
+  "bonusAtributo": {
+    "nome": "mente",
+    "bonus": 6
+  },
+  "tipoCusto": "",
+  "persistente": false,
+  "aura": false,
+  "danoSanidade": "2d8",
+  "condicao": "atordoado",
+  "custo": 7
+}
