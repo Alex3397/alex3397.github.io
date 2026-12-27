@@ -154,7 +154,7 @@
       "custo": "0 PD",
       "detalhes": {
         "tipoCusto": "passivo",
-        "nome": "Entremear ",
+        "nome": "Entremear dos ramos",
         "descricao": "",
         "isDano": false,
         "isCura": false,
@@ -187,7 +187,7 @@
           "bonus": 0
         }
       },
-      "nome": "Entremear ",
+      "nome": "Entremear dos ramos",
       "descricao": ""
     },
     {
