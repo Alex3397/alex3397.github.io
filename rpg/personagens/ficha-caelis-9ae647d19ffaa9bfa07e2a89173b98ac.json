@@ -109,6 +109,21 @@
       },
       "nome": "Domínio dos fios",
       "descricao": "Impõe um comando mental ao um alvo, caso o alvo falhe na resistência, ele obedece até levar dano."
+    },
+    {
+      "custo": "",
+      "nome": "Trama dos ramos",
+      "descricao": "O destino é como um tecido, criado"
+    },
+    {
+      "custo": "",
+      "nome": "",
+      "descricao": ""
+    },
+    {
+      "custo": "",
+      "nome": "",
+      "descricao": ""
     }
   ],
   "equipamentos": {
