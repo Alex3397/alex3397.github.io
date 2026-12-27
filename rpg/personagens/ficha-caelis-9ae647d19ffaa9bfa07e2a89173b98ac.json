@@ -195,7 +195,7 @@
       "detalhes": {
         "tipoCusto": "passivo",
         "nome": "Invólucro das ambições",
-        "descricao": "A saudade do tempo vacante permeia a vida dos escolhidos ",
+        "descricao": "A saudade do tempo vacante permeia a vida dos escolhidos",
         "isDano": false,
         "isCura": false,
         "persistente": false,
@@ -228,7 +228,7 @@
         }
       },
       "nome": "Invólucro das ambições",
-      "descricao": "A saudade do tempo vacante permeia a vida dos escolhidos "
+      "descricao": "A saudade do tempo vacante permeia a vida dos escolhidos"
     }
   ],
   "equipamentos": {
