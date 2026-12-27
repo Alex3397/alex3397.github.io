@@ -111,7 +111,42 @@
       "descricao": "Impõe um comando mental ao um alvo, caso o alvo falhe na resistência, ele obedece até levar dano."
     },
     {
-      "custo": "",
+      "custo": "0 PD",
+      "detalhes": {
+        "tipoCusto": "passivo",
+        "nome": "Trama dos ramos",
+        "descricao": "O destino é como um tecido, emaranhado, costurado, sua morada, olhar para o mundo é enxergar seus fios e o que o puxa.",
+        "isDano": false,
+        "isCura": false,
+        "persistente": false,
+        "aura": false,
+        "quantidadeDadosDano": 0,
+        "quantidadeDadosCura": 0,
+        "tipoDados": "",
+        "tipoDadosCura": "",
+        "bonusArmadura": 0,
+        "bonusDano": 0,
+        "bonusCura": 0,
+        "danoSanidade": "",
+        "bonusDanoSanidade": 0,
+        "duracaoRodadas": 0,
+        "tempoAtivacao": 0,
+        "efeitos": {
+          "area": 1
+        },
+        "resistencia": {
+          "teste": "",
+          "dificuldade": 0
+        },
+        "bonusPericia": {
+          "nome": "",
+          "bonus": 0
+        },
+        "bonusAtributo": {
+          "nome": "",
+          "bonus": 0
+        }
+      },
       "nome": "Trama dos ramos",
       "descricao": "O destino é como um tecido, emaranhado, costurado, sua morada, olhar para o mundo é enxergar seus fios e o que o puxa."
     },
