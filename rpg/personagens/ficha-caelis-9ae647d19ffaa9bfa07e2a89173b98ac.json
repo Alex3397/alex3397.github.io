@@ -41,10 +41,6 @@
     "determinacao-maxima": "68",
     "defesa": "0"
   },
-  "consequencias": {
-    "condicoes": [],
-    "dificuldadeMorte": 10
-  },
   "dataLados": {
     "acrobacia": 4,
     "animais": 6,
@@ -72,11 +68,11 @@
   },
   "habilidades": [
     {
-      "custo": "",
+      "custo": "7 PD",
       "detalhes": {
-        "quantidadeDadosDano": 0,
-        "nome": "",
-        "descricao": "",
+        "quantidadeDadosDano": 1,
+        "nome": "Domínio dos fios",
+        "descricao": "Impõe um comando mental ao um alvo, caso o alvo falhe na resistência, ele obedece até levar dano.",
         "quantidadeDadosCura": 0,
         "tipoDados": "d2",
         "tipoDadosCura": "d2",
@@ -84,33 +80,35 @@
         "bonusDano": 0,
         "bonusCura": 0,
         "bonusDanoSanidade": 0,
-        "duracaoRodadas": 0,
+        "duracaoRodadas": 3,
         "tempoAtivacao": 0,
         "alcance": 0,
         "efeitos": {
-          "area": 1
+          "area": 1,
+          "condicao": "atordoado"
         },
         "resistencia": {
-          "dificuldade": 0,
-          "teste": ""
+          "dificuldade": 16,
+          "teste": "mente + disciplina"
         },
         "bonusPericia": {
-          "bonus": 0,
-          "nome": ""
+          "bonus": 6,
+          "nome": "bruxaria"
         },
         "bonusAtributo": {
-          "bonus": 0,
-          "nome": ""
+          "bonus": 6,
+          "nome": "mente"
         },
         "tipoCusto": "",
-        "isDano": false,
+        "isDano": true,
         "isCura": false,
         "persistente": false,
         "aura": false,
-        "danoSanidade": ""
+        "danoSanidade": "2d8",
+        "condicao": "atordoado"
       },
-      "nome": "",
-      "descricao": ""
+      "nome": "Domínio dos fios",
+      "descricao": "Impõe um comando mental ao um alvo, caso o alvo falhe na resistência, ele obedece até levar dano."
     }
   ],
   "equipamentos": {
@@ -136,6 +134,10 @@
   "furtividadeGuardados": [],
   "assimilacoes": {
     "cartas": []
+  },
+  "consequencias": {
+    "condicoes": [],
+    "dificuldadeMorte": 10
   },
   "retrato": "imagens/personagens/caelis-c1623b66688fef31755c4e1beec0b3734dc11aafff8a9842c8b62ccde02d64e6.png",
   "retratoEspelhado": false,
