@@ -195,7 +195,7 @@
       "detalhes": {
         "tipoCusto": "passivo",
         "nome": "Invólucro das ambições",
-        "descricao": "",
+        "descricao": "Saudade permeia a vida",
         "isDano": false,
         "isCura": false,
         "persistente": false,
@@ -228,7 +228,7 @@
         }
       },
       "nome": "Invólucro das ambições",
-      "descricao": ""
+      "descricao": "Saudade permeia a vida"
     }
   ],
   "equipamentos": {
