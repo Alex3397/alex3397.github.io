@@ -3787,11 +3787,11 @@
       {
         "nome": "Postura do musgo",
         "custo": "",
-        "descricao": "A preguiça gigante funde a carapaça de folhas, o musgo e a cauda ao tronco ou à copa, tornando-se praticamente indetetável enquanto permanece imóvel.",
+        "descricao": "A preguiça gigante funde a carapaça de folhas, o musgo e a cauda ao tronco ou à copa, tornando-se praticamente indetectável enquanto permanece imóvel.",
         "detalhes": {
           "persistente": true,
           "nome": "Postura do musgo",
-          "descricao": "A preguiça gigante funde a carapaça de folhas, o musgo e a cauda ao tronco ou à copa, tornando-se praticamente indetetável enquanto permanece imóvel. ",
+          "descricao": "A preguiça gigante funde a carapaça de folhas, o musgo e a cauda ao tronco ou à copa, tornando-se praticamente indetectável enquanto permanece imóvel. ",
           "bonusPericia": {
             "nome": "furtividade",
             "bonus": 6
