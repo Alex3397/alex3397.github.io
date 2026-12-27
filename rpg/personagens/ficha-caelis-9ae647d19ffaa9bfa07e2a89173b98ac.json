@@ -151,10 +151,10 @@
       "descricao": "O destino é como um tecido, emaranhado, costurado, sua morada, olhar para o mundo é enxergar seus fios e o que o puxa."
     },
     {
-      "custo": "",
+      "custo": "0 PD",
       "detalhes": {
         "tipoCusto": "passivo",
-        "nome": "",
+        "nome": "Entre meios ",
         "descricao": "",
         "isDano": false,
         "isCura": false,
@@ -187,7 +187,7 @@
           "bonus": 0
         }
       },
-      "nome": "",
+      "nome": "Entre meios ",
       "descricao": ""
     },
     {
