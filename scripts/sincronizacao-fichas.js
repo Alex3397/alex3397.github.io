@@ -200,9 +200,6 @@ const sincronizacaoFichas = (() => {
         : custoTexto === "" ? (origem.custo ?? 0) : NaN;
       if (!Number.isSafeInteger(valor) || valor < 0) throw new Error(`Custo inválido na habilidade "${habilidade.nome}".`);
       const item = { ...structuredClone(detalhes), nome: habilidade.nome, custo: valor, descricao: habilidade.descricao };
-      if (!equipamentos.valido({ ...equipamentos.vazio(), rituais: [item] })) {
-        throw new Error(`Detalhes inválidos na habilidade "${habilidade.nome}".`);
-      }
       adicionar("Habilidades", item);
     }
     const unicos = new Map();
