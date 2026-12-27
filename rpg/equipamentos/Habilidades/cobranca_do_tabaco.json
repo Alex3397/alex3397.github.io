@@ -1,0 +1,27 @@
+{
+  "isDano": false,
+  "isCura": false,
+  "quantidadeDadosDano": 0,
+  "quantidadeDadosCura": 0,
+  "tipoDados": "",
+  "bonusArmadura": 0,
+  "bonusDano": 0,
+  "bonusCura": 0,
+  "efeito": "",
+  "duracao": "",
+  "resistencia": {
+    "teste": "",
+    "dificuldade": 0
+  },
+  "bonusPericia": {
+    "nome": "",
+    "bonus": 0
+  },
+  "bonusAtributo": {
+    "nome": "",
+    "bonus": 0
+  },
+  "nome": "Cobrança do Tabaco",
+  "custo": 0,
+  "descricao": "Você marca um alvo com uma dívida espiritual. No início de cada turno, o alvo sofre dano contínuo de maldição até gastar uma ação para lhe oferecer um item, curar você ou recuar do combate. Se o alvo morrer amaldiçoado, você recupera 15 pontos de energia."
+}
