@@ -69,6 +69,42 @@
   "habilidades": [
     {
       "custo": "",
+      "detalhes": {
+        "quantidadeDadosDano": 0,
+        "nome": "",
+        "descricao": "",
+        "quantidadeDadosCura": 0,
+        "tipoDados": "d2",
+        "tipoDadosCura": "d2",
+        "bonusArmadura": 0,
+        "bonusDano": 0,
+        "bonusCura": 0,
+        "bonusDanoSanidade": 0,
+        "duracaoRodadas": 0,
+        "tempoAtivacao": 0,
+        "alcance": 0,
+        "efeitos": {
+          "area": 1
+        },
+        "resistencia": {
+          "dificuldade": 0,
+          "teste": ""
+        },
+        "bonusPericia": {
+          "bonus": 0,
+          "nome": ""
+        },
+        "bonusAtributo": {
+          "bonus": 0,
+          "nome": ""
+        },
+        "tipoCusto": "",
+        "isDano": false,
+        "isCura": false,
+        "persistente": false,
+        "aura": false,
+        "danoSanidade": ""
+      },
       "nome": "",
       "descricao": ""
     }
