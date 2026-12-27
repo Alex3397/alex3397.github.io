@@ -1,0 +1,38 @@
+{
+  "isDano": false,
+  "isCura": false,
+  "quantidadeDadosDano": 0,
+  "quantidadeDadosCura": 0,
+  "tipoDados": "",
+  "bonusArmadura": 0,
+  "bonusDano": 0,
+  "bonusCura": 0,
+  "efeito": "",
+  "duracao": "",
+  "tipoCusto": "passivo",
+  "nome": "Entre meios ",
+  "descricao": "",
+  "persistente": false,
+  "aura": false,
+  "tipoDadosCura": "",
+  "danoSanidade": "",
+  "bonusDanoSanidade": 0,
+  "duracaoRodadas": 0,
+  "tempoAtivacao": 0,
+  "efeitos": {
+    "area": 1
+  },
+  "resistencia": {
+    "teste": "",
+    "dificuldade": 0
+  },
+  "bonusPericia": {
+    "nome": "",
+    "bonus": 0
+  },
+  "bonusAtributo": {
+    "nome": "",
+    "bonus": 0
+  },
+  "custo": 0
+}
