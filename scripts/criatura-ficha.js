@@ -1192,10 +1192,9 @@
           const nova = pedidoFase === "nova";
           indiceFase = nova ? (paiFase.fases || []).length : Number(pedidoFase) - 2;
           if (!paiFase.chefe || (nova && (!editor || indiceFase >= 10)) || (!nova && !paiFase.fases?.[indiceFase])) throw new Error("Fase não encontrada neste chefe.");
-          const base = nova ? { nome: "", nivel: 1, descricao: "", vida: 1, armadura: 0,
-            atributos: { fisico: 2, mente: 2, emocao: 2 },
-            pericias: Object.fromEntries(bestiarioRepositorio.pericias.map((campo) => [campo, 2])),
-            habilidades: [{ nome: "", custo: "", descricao: "" }] } : paiFase.fases[indiceFase];
+          // A nova fase começa com tudo o que foi preenchido no chefe, exceto o que é próprio de cada fase.
+          const base = nova ? (({ id: _id, nome: _nome, imagem: _imagem, fases: _fases, recompensas: _recompensas, chefe: _chefe, ...herdado }) =>
+            ({ ...structuredClone(herdado), nome: "" }))(paiFase) : paiFase.fases[indiceFase];
           criaturaAtual = { ...base, id: `${paiFase.id}-fase-${indiceFase + 2}` };
           corpo.classList.add("modo-fase-chefe");
         }

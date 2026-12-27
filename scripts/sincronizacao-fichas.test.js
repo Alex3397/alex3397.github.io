@@ -467,19 +467,17 @@ test("publica e atualiza os quatro catálogos, preservando itens removidos e ren
   assert.ok(a.arquivos.has("rpg/equipamentos/Armaduras/couro.json"));
 });
 
-test("bloqueia habilidades sem detalhes e não publica nem substitui o catálogo", async () => {
+test("completa habilidades sem detalhes ou com detalhes parciais ao publicar", async () => {
   const a = ambiente();
-  await a.armazenamento.salvar(id, { ...ficha(), retrato: null,
-    habilidades: [{ nome: "Ataque", custo: "1", descricao: "Ataque" }] });
-  a.definirArquivo("rpg/equipamentos/Habilidades/ataque.json", '{"nome":"Ataque","custo":5}');
-  await assert.rejects(a.motor.executar(id, true), /Preencha e conclua os detalhes.*Ataque/);
-  assert.equal(a.requisicoes.filter((r) => r.opcoes.method === "PUT").length, 0);
-  assert.equal(JSON.parse(a.arquivos.get("rpg/equipamentos/Habilidades/ataque.json").bytes).custo, 5);
-  const parcial = await a.armazenamento.ler(id);
-  parcial.habilidades[0].detalhes = { nome: "Ataque", isDano: true };
-  await a.armazenamento.salvar(id, parcial);
-  await assert.rejects(a.motor.executar(id, true), /Preencha e conclua os detalhes.*Ataque/);
-  assert.equal(JSON.parse(a.arquivos.get("rpg/equipamentos/Habilidades/ataque.json").bytes).custo, 5);
+  await a.armazenamento.salvar(id, { ...ficha(), retrato: null, habilidades: [
+    { nome: "Ataque", custo: "1", descricao: "Ataque" },
+    { nome: "Parcial", custo: "", descricao: "x", detalhes: { nome: "Parcial", isDano: true, custo: 3 } }] });
+  await a.motor.executar(id, true);
+  const ataque = JSON.parse(a.arquivos.get("rpg/equipamentos/Habilidades/ataque.json").bytes);
+  assert.equal(ataque.custo, 1);
+  const parcial = JSON.parse(a.arquivos.get("rpg/equipamentos/Habilidades/parcial.json").bytes);
+  assert.equal(parcial.custo, 3);
+  assert.equal(parcial.isDano, true);
 });
 
 test("publica catálogo de ficha sincronizada antes desta atualização sem regravar a ficha", async () => {

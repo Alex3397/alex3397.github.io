@@ -4756,13 +4756,25 @@
     justify-content: flex-start;
   }
 
-  .ficha-pagina .envoltoria-retrato {
+  /* O retrato acompanha a altura da tela em vez da altura da lista, mantendo a proporção ao rolar. */
+  .ficha-pagina .moldura-retrato.com-retrato {
+    align-items: flex-start;
+  }
+
+  .ficha-pagina .moldura-retrato.com-retrato .envoltoria-retrato {
+    position: sticky;
+    top: 0;
+    bottom: auto;
     width: auto;
+    height: calc(100vh - 16px);
+    height: calc(100dvh - 16px);
   }
 
   .ficha-pagina .preview-retrato {
     width: auto;
-    object-position: left center;
+    max-width: 100%;
+    object-fit: contain;
+    object-position: left top;
   }
 
   .ficha-pagina .coluna-poderes,
