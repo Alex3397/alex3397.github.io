@@ -183,21 +183,21 @@ const sincronizacaoFichas = (() => {
     }
     for (const habilidade of dados.habilidades || []) {
       if (!habilidade.nome.trim()) continue;
-      const detalhes = habilidade.detalhes;
-      const campos = ["isDano", "isCura", "quantidadeDadosDano", "quantidadeDadosCura", "tipoDados",
-        "bonusArmadura", "bonusDano", "bonusCura", "efeito", "duracao", "resistencia", "bonusPericia", "bonusAtributo"];
-      const completo = detalhes && typeof detalhes === "object" && !Array.isArray(detalhes)
-        && campos.every((campo) => Object.hasOwn(detalhes, campo))
-        && [["resistencia", "teste", "dificuldade"], ["bonusPericia", "nome", "bonus"], ["bonusAtributo", "nome", "bonus"]]
-          .every(([campo, primeiro, segundo]) => detalhes[campo] && typeof detalhes[campo] === "object"
-            && Object.hasOwn(detalhes[campo], primeiro) && Object.hasOwn(detalhes[campo], segundo));
-      if (!completo) {
-        throw new Error(`Preencha e conclua os detalhes da habilidade "${habilidade.nome}" antes de sincronizar.`);
-      }
+      const origem = habilidade.detalhes && typeof habilidade.detalhes === "object" && !Array.isArray(habilidade.detalhes)
+        ? habilidade.detalhes : {};
+      const subobjeto = (valor, padrao) => ({ ...padrao, ...(valor && typeof valor === "object" && !Array.isArray(valor) ? valor : {}) });
+      // Habilidades novas ou editadas só em parte são completadas com valores neutros para não bloquear a sincronização.
+      const detalhes = {
+        isDano: false, isCura: false, quantidadeDadosDano: 0, quantidadeDadosCura: 0, tipoDados: "",
+        bonusArmadura: 0, bonusDano: 0, bonusCura: 0, efeito: "", duracao: "", ...origem,
+        resistencia: subobjeto(origem.resistencia, { teste: "", dificuldade: 0 }),
+        bonusPericia: subobjeto(origem.bonusPericia, { nome: "", bonus: 0 }),
+        bonusAtributo: subobjeto(origem.bonusAtributo, { nome: "", bonus: 0 })
+      };
       const custoTexto = habilidade.custo.trim();
       const custo = /^(\d+)\s*(?:pd)?$/i.exec(custoTexto);
       const valor = custo ? Number(custo[1]) : /^passiv[ao]$/i.test(custoTexto) ? 0
-        : custoTexto === "" ? habilidade.detalhes.custo : NaN;
+        : custoTexto === "" ? (origem.custo ?? 0) : NaN;
       if (!Number.isSafeInteger(valor) || valor < 0) throw new Error(`Custo inválido na habilidade "${habilidade.nome}".`);
       const item = { ...structuredClone(detalhes), nome: habilidade.nome, custo: valor, descricao: habilidade.descricao };
       if (!equipamentos.valido({ ...equipamentos.vazio(), rituais: [item] })) {
