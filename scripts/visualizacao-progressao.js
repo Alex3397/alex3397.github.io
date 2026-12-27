@@ -63,6 +63,14 @@
     }
     arquetipo.value = configuracao.arquetipo || "marcial";
     label.append(arquetipo);
+    const labelAliases = document.createElement("label");
+    labelAliases.className = "aliases-progressao";
+    labelAliases.textContent = "Aliases (separados por vírgula) ";
+    const aliases = document.createElement("input");
+    aliases.type = "text";
+    aliases.value = configuracao.aliases.join(", ");
+    aliases.placeholder = "Ex.: guerreira";
+    labelAliases.append(aliases);
     const status = document.createElement("p");
     status.setAttribute("role", "status");
     status.className = "status-progressao";
@@ -79,7 +87,7 @@
     incluirHabilidade.className = "adicionar-habilidade-progressao";
     incluirHabilidade.textContent = "Cadastrar habilidade";
     cadastro.append(novoNome, incluirHabilidade);
-    form.append(aviso, label);
+    form.append(aviso, label, labelAliases);
     const rotulos = {
       custo: "PD de custo", bonusDano: "Bônus de dano", bonusCura: "Bônus de cura", bonusArmadura: "Armadura",
       quantidadeDadosDano: "Dados de dano", quantidadeDadosCura: "Dados de cura", passosTipoDados: "Passos do dado de dano",
@@ -210,7 +218,7 @@
           if (Object.hasOwn(marco, tipo.value)) throw new Error("Não repita o mesmo modificador no mesmo nível e habilidade.");
           marco[tipo.value] = Number(numero.value);
         }
-        progressaoClasses.salvarEdicao(nome, { arquetipo: arquetipo.value, habilidades });
+        progressaoClasses.salvarEdicao(nome, { arquetipo: arquetipo.value, aliases: aliases.value.split(",").map((a) => a.trim()).filter(Boolean), habilidades });
         exibir();
       } catch (erro) {
         status.textContent = erro.message;

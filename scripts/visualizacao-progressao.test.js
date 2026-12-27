@@ -174,13 +174,17 @@ test("publicar grava o arquivo da classe, cria classes novas e move o arquétipo
       [{ classe: "teste", habilidades: [{ nome: "Cura", base: { isCura: true }, marcos: {} }] }]);
     window.progresso = progressaoClasses;`);
   const progresso = window.progresso;
-  progresso.salvarEdicao("Teste", { arquetipo: "suporte", habilidades: [
+  assert.throws(() => progresso.salvarEdicao("Teste", { arquetipo: "suporte", aliases: ["Teste"], habilidades: [
+    { nome: "Cura", marcos: {} }] }), /Aliases inválidos/);
+  progresso.salvarEdicao("Teste", { arquetipo: "suporte", aliases: ["Testa"], habilidades: [
     { nome: "Cura", marcos: { 10: { bonusCura: 7 } } }, { nome: "Nova", marcos: { 5: { bonusDano: 1 } } }
   ] });
   await progresso.publicarEdicao("Teste", "token-teste", () => false, buscar);
   assert.deepEqual(arquivos["rpg/progressao/teste.json"].habilidades.map((h) => h.nome), ["Cura", "Nova"]);
   assert.equal(arquivos["rpg/progressao/teste.json"].habilidades[0].marcos[10].bonusCura, 7);
   assert.deepEqual(arquivos["rpg/progressao/arquetipos.json"].arquetipos, { marcial: [], suporte: ["teste"] });
+  assert.deepEqual(arquivos["rpg/progressao/arquetipos.json"].aliasesClasses, { teste: ["testa"] });
+  assert.equal(progresso.arquetipo("Testa"), "suporte");
   assert.deepEqual(JSON.parse(window.localStorage.getItem("progressao-classes-edicoes-v1")), {});
   assert.equal(progresso.habilidade("Cura", "Teste", "", 10).bonusCura, 7);
   progresso.salvarEdicao("Oráculo", { arquetipo: "suporte", habilidades: [{ nome: "Tecer", marcos: {} }] });

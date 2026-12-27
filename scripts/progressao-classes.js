@@ -128,6 +128,15 @@ const progressaoClasses = (() => {
     const fixas = Object.hasOwn(baseDados, classe) ? baseDados[classe] : [];
     const nomes = edicao && Array.isArray(edicao.habilidades) ? edicao.habilidades.map((h) => normalizar(h && h.nome)) : [];
     // As habilidades do arquivo da classe mantêm nome e ordem; as cadastradas pelo usuário vêm depois, com nomes únicos.
+    if (edicao && edicao.aliases !== undefined) {
+      const aliases = Array.isArray(edicao.aliases) ? edicao.aliases.map(normalizar) : [];
+      const ocupados = new Set([...classesCanonicas(baseRegras), ...Object.entries(baseRegras.aliasesClasses || {})
+        .filter(([dona]) => dona !== classe).flatMap(([, nomes]) => nomes)]);
+      if (!Array.isArray(edicao.aliases) || aliases.some((alias) => !alias || alias === classe || ocupados.has(alias))
+        || new Set(aliases).size !== aliases.length) {
+        throw new Error("Aliases inválidos: use nomes únicos que não pertençam a outra classe.");
+      }
+    }
     if (!classe || !edicao || !Object.hasOwn(baseRegras.arquetipos, edicao.arquetipo)
       || !Array.isArray(edicao.habilidades) || edicao.habilidades.length < fixas.length
       || nomes.some((nomeHabilidade) => !nomeHabilidade) || new Set(nomes).size !== nomes.length
@@ -154,6 +163,11 @@ const progressaoClasses = (() => {
         if (indice !== -1) lista.splice(indice, 1);
       }
       regras.arquetipos[edicao.arquetipo].push(classe);
+      if (edicao.aliases) {
+        regras.aliasesClasses ||= {};
+        if (edicao.aliases.length) regras.aliasesClasses[classe] = edicao.aliases.map(normalizar);
+        else delete regras.aliasesClasses[classe];
+      }
       dados[classe] ||= [];
       edicao.habilidades.forEach((h, i) => {
         if (dados[classe][i]) dados[classe][i].marcos = structuredClone(h.marcos);
@@ -166,7 +180,7 @@ const progressaoClasses = (() => {
     const classe = normalizarClasse(nome);
     if (!classe) return null;
     const fixas = Object.hasOwn(baseDados, classe) ? baseDados[classe].length : 0;
-    return { arquetipo: arquetipo(classe), fixas, habilidades: (dados[classe] || []).map(({ nome: nomeHabilidade, marcos }) =>
+    return { arquetipo: arquetipo(classe), fixas, aliases: [...((regras.aliasesClasses || {})[classe] || [])], habilidades: (dados[classe] || []).map(({ nome: nomeHabilidade, marcos }) =>
       ({ nome: nomeHabilidade, marcos: structuredClone(marcos || {}) })) };
   }
 
@@ -236,6 +250,11 @@ const progressaoClasses = (() => {
       if (indice !== -1) lista.splice(indice, 1);
     }
     (novasRegras.arquetipos[edicao.arquetipo] ||= []).push(classe);
+    if (edicao.aliases) {
+      novasRegras.aliasesClasses ||= {};
+      if (edicao.aliases.length) novasRegras.aliasesClasses[classe] = edicao.aliases.map(normalizar);
+      else delete novasRegras.aliasesClasses[classe];
+    }
     await arquivoClasse.gravar(novaClasse, `Atualizar progressão de ${classe}`);
     await arquivoRegras.gravar(novasRegras, `Atualizar arquétipo de ${classe}`);
     // Uma edição compartilhada antiga da mesma classe sobrescreveria o arquivo recém-publicado.
@@ -243,6 +262,7 @@ const progressaoClasses = (() => {
       await configuracoesMestre.publicar({ token, confirmar, buscar, alterar: (remoto) => { delete remoto.progresso[classe]; return remoto; } });
     }
     baseRegras.arquetipos = structuredClone(novasRegras.arquetipos);
+    baseRegras.aliasesClasses = structuredClone(novasRegras.aliasesClasses || {});
     baseDados[classe] = edicao.habilidades.map((h, i) => ({ ...(carregadas[i] || { base: {} }), nome: h.nome, marcos: structuredClone(h.marcos) }));
     const locais = lerEdicoes();
     delete locais[classe];
