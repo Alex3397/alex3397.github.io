@@ -3665,22 +3665,163 @@
       {
         "nome": "Garras de Foice",
         "custo": "",
-        "descricao": "Golpe amplo com os membros alongados (2d6 + Físico, cortante); se atacar de cima ou pendurado, ignora bônus de cobertura leve."
+        "descricao": "Golpe amplo com os membros alongados (2d6 + Físico, cortante); se atacar de cima ou pendurado, ignora bônus de cobertura leve.",
+        "detalhes": {
+          "isDano": true,
+          "nome": "Garras de Foice",
+          "descricao": "Golpe amplo com os membros alongados (2d6 + Físico, cortante); se atacar de cima ou pendurado, ignora bônus de cobertura leve.",
+          "quantidadeDadosDano": 2,
+          "tipoDados": "d6",
+          "bonusDano": 6,
+          "alcance": 1,
+          "resistencia": {
+            "teste": "fisico + vigor",
+            "dificuldade": 16
+          },
+          "bonusPericia": {
+            "nome": "luta",
+            "bonus": 6
+          },
+          "bonusAtributo": {
+            "nome": "fisico",
+            "bonus": 6
+          },
+          "isCura": false,
+          "persistente": false,
+          "aura": false,
+          "quantidadeDadosCura": 0,
+          "tipoDadosCura": "",
+          "bonusArmadura": 0,
+          "bonusCura": 0,
+          "danoSanidade": "",
+          "bonusDanoSanidade": 0,
+          "duracaoRodadas": 0,
+          "tempoAtivacao": 0,
+          "efeitos": {
+            "area": 1
+          }
+        }
       },
       {
         "nome": "Pêndulo da Cauda",
         "custo": "",
-        "descricao": "Usa a cauda longa e tronco como alavanca para avançar até 6 m entre árvores, derrubando ou empurrando um alvo (teste de Atletismo ou Vigor)."
+        "descricao": "Usa a cauda longa e tronco como alavanca para avançar até 6 m entre árvores, derrubando ou empurrando um alvo (teste de Atletismo ou Vigor).",
+        "detalhes": {
+          "isDano": true,
+          "nome": "Pêndulo da Cauda",
+          "descricao": "Usa a cauda longa e tronco como alavanca para avançar até 6 m entre árvores, derrubando ou empurrando um alvo (teste de Atletismo ou Vigor).",
+          "quantidadeDadosDano": 1,
+          "tipoDados": "d6",
+          "bonusDano": 4,
+          "condicao": "vulneravel",
+          "bonusPericia": {
+            "nome": "luta",
+            "bonus": 4
+          },
+          "bonusAtributo": {
+            "nome": "fisico",
+            "bonus": 4
+          },
+          "isCura": false,
+          "persistente": false,
+          "aura": false,
+          "quantidadeDadosCura": 0,
+          "tipoDadosCura": "",
+          "bonusArmadura": 0,
+          "bonusCura": 0,
+          "danoSanidade": "",
+          "bonusDanoSanidade": 0,
+          "duracaoRodadas": 0,
+          "tempoAtivacao": 0,
+          "efeitos": {
+            "area": 1
+          },
+          "resistencia": {
+            "teste": "",
+            "dificuldade": 0
+          }
+        }
       },
       {
         "nome": "Artilharia frutífera",
         "custo": "",
-        "descricao": "Derruba frutos colhidos do alto, criando uma área de 3 m com terreno difícil e seiva ácida/alucinógena (2d8 + Mente)."
+        "descricao": "Derruba frutos colhidos do alto, criando uma área de 3 m com terreno difícil e seiva ácida/alucinógena (2d8 + Mente).",
+        "detalhes": {
+          "quantidadeDadosDano": 0,
+          "nome": "Artilharia frutífera",
+          "descricao": "Derruba frutos colhidos do alto, criando uma área de 3 m com terreno difícil e seiva ácida/alucinógena (2d8 + Mente).",
+          "tipoDados": "",
+          "isDano": true,
+          "duracaoRodadas": 3,
+          "alcance": 5,
+          "efeitos": {
+            "area": 4,
+            "condicao": "apavorado"
+          },
+          "resistencia": {
+            "teste": "mente + disciplina",
+            "dificuldade": 16
+          },
+          "danoSanidade": "3d8",
+          "bonusDanoSanidade": 6,
+          "condicao": "apavorado",
+          "bonusAtributo": {
+            "nome": "mente",
+            "bonus": 6
+          },
+          "isCura": false,
+          "persistente": false,
+          "aura": false,
+          "quantidadeDadosCura": 0,
+          "tipoDadosCura": "",
+          "bonusArmadura": 0,
+          "bonusDano": 0,
+          "bonusCura": 0,
+          "tempoAtivacao": 0,
+          "bonusPericia": {
+            "nome": "disciplina",
+            "bonus": 6
+          }
+        }
       },
       {
         "nome": "Postura do musgo",
         "custo": "",
-        "descricao": "A preguiça gigante funde a carapaça de folhas, o musgo e a cauda ao tronco ou à copa, tornando-se praticamente indetetável enquanto permanece imóvel."
+        "descricao": "A preguiça gigante funde a carapaça de folhas, o musgo e a cauda ao tronco ou à copa, tornando-se praticamente indetetável enquanto permanece imóvel.",
+        "detalhes": {
+          "persistente": true,
+          "nome": "Postura do musgo",
+          "descricao": "A preguiça gigante funde a carapaça de folhas, o musgo e a cauda ao tronco ou à copa, tornando-se praticamente indetetável enquanto permanece imóvel. ",
+          "bonusPericia": {
+            "nome": "furtividade",
+            "bonus": 6
+          },
+          "bonusAtributo": {
+            "nome": "mente",
+            "bonus": 6
+          },
+          "bonusArmadura": 25,
+          "isDano": false,
+          "isCura": false,
+          "aura": false,
+          "quantidadeDadosDano": 0,
+          "quantidadeDadosCura": 0,
+          "tipoDados": "",
+          "tipoDadosCura": "",
+          "bonusDano": 0,
+          "bonusCura": 0,
+          "danoSanidade": "",
+          "bonusDanoSanidade": 0,
+          "duracaoRodadas": 0,
+          "tempoAtivacao": 0,
+          "efeitos": {
+            "area": 1
+          },
+          "resistencia": {
+            "teste": "",
+            "dificuldade": 0
+          }
+        }
       }
     ],
     "imagem": "imagens/bestiario/preguica-matriarca.webp"
