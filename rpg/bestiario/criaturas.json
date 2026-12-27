@@ -3633,5 +3633,56 @@
       }
     ],
     "imagem": "imagens/bestiario/venefica.webp"
+  },
+  {
+    "id": "preguica-matriarca",
+    "retratoEspelhado": false,
+    "nome": "Preguiça matriarca",
+    "nivel": 1,
+    "tamanho": 1,
+    "descricao": "Preguiça gigante com carapaça semelhante a folhas sobrepostas e musgo amarelado, com múltiplos braços longos terminados em garras curvas como foices. Herbívora, costuma colher frutas nas alturas, mas quando sente cheiro de comida de viajantes pode ser encontrada na árvore mais próxima tentando pegar um pouco, geralmente carrega um filhote preso ao corpo e usa a cauda como âncora em troncos.",
+    "fraqueza": "Por ser uma preguiça gigante, é naturalmente lento — demora para mudar de alvo, reagir a ataques rápidos ou se reposicionar fora das copas — e fica ainda mais vulnerável quando é arrancado dos troncos, exposto a fogo na folhagem ou pressionado por inimigos ágeis que mantêm distância.",
+    "vida": 210,
+    "armadura": 15,
+    "atributos": {
+      "fisico": 10,
+      "mente": 8,
+      "emocao": 6
+    },
+    "pericias": {
+      "acrobacia": 6,
+      "aptidao": 4,
+      "atletismo": 6,
+      "disciplina": 10,
+      "furtividade": 16,
+      "intuicao": 8,
+      "luta": 6,
+      "percepcao": 6,
+      "sobrevivencia": 8,
+      "vigor": 12
+    },
+    "habilidades": [
+      {
+        "nome": "Garras de Foice",
+        "custo": "",
+        "descricao": "Golpe amplo com os membros alongados (2d6 + Físico, cortante); se atacar de cima ou pendurado, ignora bônus de cobertura leve."
+      },
+      {
+        "nome": "Pêndulo da Cauda",
+        "custo": "",
+        "descricao": "Usa a cauda longa e tronco como alavanca para avançar até 6 m entre árvores, derrubando ou empurrando um alvo (teste de Atletismo ou Vigor)."
+      },
+      {
+        "nome": "Artilharia frutífera",
+        "custo": "",
+        "descricao": "Derruba frutos colhidos do alto, criando uma área de 3 m com terreno difícil e seiva ácida/alucinógena (2d8 + Mente)."
+      },
+      {
+        "nome": "Postura do musgo",
+        "custo": "",
+        "descricao": "A preguiça gigante funde a carapaça de folhas, o musgo e a cauda ao tronco ou à copa, tornando-se praticamente indetetável enquanto permanece imóvel."
+      }
+    ],
+    "imagem": "imagens/bestiario/preguica-matriarca.webp"
   }
 ]
