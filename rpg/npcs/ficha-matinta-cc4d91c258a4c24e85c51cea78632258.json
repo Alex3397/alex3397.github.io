@@ -9,7 +9,7 @@
     "tamanho": "0.5"
   },
   "atributos": {
-    "fisico": "6",
+    "fisico": "8",
     "mente": "14",
     "emocao": "10"
   },
@@ -36,8 +36,8 @@
     "vigor": "8"
   },
   "recursos": {
-    "vida-atual": "72",
-    "vida-maxima": "72",
+    "vida-atual": "80",
+    "vida-maxima": "80",
     "determinacao-atual": "138",
     "determinacao-maxima": "138",
     "defesa": ""
@@ -67,7 +67,7 @@
     "pontaria": 4,
     "sobrevivencia": 8,
     "vigor": 8,
-    "fisico": 6,
+    "fisico": 8,
     "mente": 14,
     "emocao": 10
   },
