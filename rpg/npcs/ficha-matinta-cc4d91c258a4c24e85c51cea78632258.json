@@ -3,7 +3,7 @@
   "tipoFicha": "npc",
   "identificacao": {
     "nome": "Matinta",
-    "nivel": "9",
+    "nivel": "13",
     "classe": "Oráculo",
     "subclasse": "Agourento",
     "tamanho": "0.5"
@@ -36,10 +36,10 @@
     "vigor": "8"
   },
   "recursos": {
-    "vida-atual": "50",
-    "vida-maxima": "50",
-    "determinacao-atual": "82",
-    "determinacao-maxima": "82",
+    "vida-atual": "72",
+    "vida-maxima": "72",
+    "determinacao-atual": "114",
+    "determinacao-maxima": "114",
     "defesa": ""
   },
   "consequencias": {
