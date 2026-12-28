@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "identificacao": {
+    "nome": "Megacass",
+    "nivel": "1",
+    "classe": "Lancer",
+    "subclasse": "Guarda",
+    "tamanho": "0.5"
+  },
+  "atributos": {
+    "fisico": "10",
+    "mente": "8",
+    "emocao": "4"
+  },
+  "pericias": {
+    "acrobacia": "4",
+    "animais": "4",
+    "aptidao": "4",
+    "atletismo": "4",
+    "bruxaria": "8",
+    "carisma": "4",
+    "crime": "8",
+    "disciplina": "4",
+    "enganacao": "4",
+    "furtividade": "4",
+    "inspecionar": "4",
+    "intimidar": "10",
+    "intuicao": "4",
+    "luta": "6",
+    "medicina": "6",
+    "oficio": "4",
+    "percepcao": "4",
+    "pontaria": "4",
+    "sobrevivencia": "6",
+    "vigor": "4"
+  },
+  "recursos": {
+    "vida-atual": "50",
+    "vida-maxima": "50",
+    "determinacao-atual": "44",
+    "determinacao-maxima": "44",
+    "defesa": "0"
+  },
+  "consequencias": {
+    "condicoes": [],
+    "dificuldadeMorte": 10
+  },
+  "dataLados": {
+    "acrobacia": 4,
+    "animais": 4,
+    "aptidao": 4,
+    "atletismo": 4,
+    "bruxaria": 8,
+    "carisma": 4,
+    "crime": 8,
+    "disciplina": 4,
+    "enganacao": 4,
+    "furtividade": 4,
+    "inspecionar": 4,
+    "intimidar": 10,
+    "intuicao": 4,
+    "luta": 6,
+    "medicina": 6,
+    "oficio": 4,
+    "percepcao": 4,
+    "pontaria": 4,
+    "sobrevivencia": 6,
+    "vigor": 4,
+    "fisico": 10,
+    "mente": 8,
+    "emocao": 4
+  },
+  "habilidades": [
+    {
+      "custo": "",
+      "nome": "Lança de Plasma",
+      "descricao": "Avança com a lança energizada, causando 2d8 dano elétrico e perfurante em linha reta, com chance de paralisar."
+    },
+    {
+      "custo": "",
+      "nome": "Visor Cibernético",
+      "descricao": "Ativa os sensores térmicos e de rastreio, revelando inimigos ocultos, pontos fracos (+2 em Pontaria/Luta) e armadilhas por 3 rodadas."
+    },
+    {
+      "custo": "",
+      "nome": "Salto Impulsionado",
+      "descricao": "Usa propulsores das botas para saltar até 6 m, esquivando de ataques de oportunidade e caindo com impacto que repele alvos próximos."
+    },
+    {
+      "custo": "",
+      "nome": "Sobrecarga Tática",
+      "descricao": "Canaliza energia na armadura e visor, concedendo +1 rodada de ataque extra e barreira de energia de 15 pontos de vida temporários."
+    }
+  ],
+  "equipamentos": {
+    "armas": [],
+    "rituais": [],
+    "armaduras": [],
+    "armaduraEquipada": null,
+    "defesaSemArmadura": ""
+  },
+  "inventario": {
+    "mochila": null,
+    "rig": null,
+    "bolsos": {
+      "nome": "Bolsos",
+      "descricao": "Espaço das roupas.",
+      "peso": 0,
+      "colunas": 2,
+      "linhas": 2,
+      "equipado": true,
+      "itens": []
+    }
+  },
+  "furtividadeGuardados": [],
+  "assimilacoes": {
+    "cartas": []
+  },
+  "retrato": "imagens/personagens/megacass-5afc3be3100283de743524564bb65d42d11d5fef8638953d87f0465e03cddaca.png",
+  "retratoEspelhado": false,
+  "fundo": null,
+  "origemRepositorio": {
+    "pasta": "Personagens",
+    "arquivo": "ficha-megacass-ba1fbf67cfe83ae5ca0e85f3ea56ca30.json"
+  }
+}
