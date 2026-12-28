@@ -4766,8 +4766,8 @@
     top: 0;
     bottom: auto;
     width: auto;
-    height: 95vh;
-    height: 95dvh;
+    height: 85vh;
+    height: 85dvh;
   }
 
   .ficha-pagina .preview-retrato {
