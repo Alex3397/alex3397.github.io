@@ -5576,13 +5576,11 @@
 .ficha-pagina .lista-habilidades {
   grid-auto-rows: auto;
   align-content: start;
-  gap: 0;
 }
 
 .ficha-pagina .lista-habilidades > .poder {
   min-height: 0;
   margin: 0;
-  gap: 0;
   grid-template-rows: auto auto;
 }
 
@@ -5601,12 +5599,6 @@
   min-height: 0;
   max-height: none;
   field-sizing: content;
-}
-
-.ficha-pagina .lista-pericias {
-  grid-auto-rows: auto;
-  align-content: start;
-  gap: auto;
 }
 
 /*.ficha-pagina .lista-pericias {
