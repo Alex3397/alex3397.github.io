@@ -1,0 +1,27 @@
+{
+  "isDano": false,
+  "isCura": false,
+  "quantidadeDadosDano": 0,
+  "quantidadeDadosCura": 0,
+  "tipoDados": "",
+  "bonusArmadura": 0,
+  "bonusDano": 0,
+  "bonusCura": 0,
+  "efeito": "",
+  "duracao": "",
+  "resistencia": {
+    "teste": "",
+    "dificuldade": 0
+  },
+  "bonusPericia": {
+    "nome": "",
+    "bonus": 0
+  },
+  "bonusAtributo": {
+    "nome": "",
+    "bonus": 0
+  },
+  "nome": "Salto Impulsionado",
+  "custo": 0,
+  "descricao": "Usa propulsores das botas para saltar até 6 m, esquivando de ataques de oportunidade e caindo com impacto que repele alvos próximos."
+}
