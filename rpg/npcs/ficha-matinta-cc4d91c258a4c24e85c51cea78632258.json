@@ -42,6 +42,10 @@
     "determinacao-maxima": "82",
     "defesa": ""
   },
+  "consequencias": {
+    "condicoes": [],
+    "dificuldadeMorte": 10
+  },
   "dataLados": {
     "acrobacia": 4,
     "animais": 4,
@@ -112,10 +116,6 @@
   "furtividadeGuardados": [],
   "assimilacoes": {
     "cartas": []
-  },
-  "consequencias": {
-    "condicoes": [],
-    "dificuldadeMorte": 10
   },
   "retrato": "imagens/npcs/matinta-afd249abc383aba100e2ef53a5d0f38445a85de069ae9854b16ee2fbe06eb17e.png",
   "retratoEspelhado": false,
