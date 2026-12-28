@@ -4766,8 +4766,6 @@
     top: 0;
     bottom: auto;
     width: auto;
-    height: calc(100vh - 16px);
-    height: calc(100dvh - 16px);
   }
 
   .ficha-pagina .preview-retrato {
