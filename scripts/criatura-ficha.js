@@ -651,7 +651,8 @@
       atualizarSecaoChefe();
       return;
     }
-    listaFases.replaceChildren(...fasesChefe.map((fase, indice) => {
+    const fasesExibidas = paiFase ? (paiFase.fases || []) : fasesChefe;
+    listaFases.replaceChildren(...fasesExibidas.map((fase, indice) => {
       const item = document.createElement("li");
       const texto = `Fase ${indice + 2}: ${fase.nome} (nível ${fase.nivel})`;
       if (criaturaAtual && !paiFase) {
@@ -660,7 +661,7 @@
         link.textContent = texto;
         item.append(link);
       } else item.textContent = texto;
-      if (editor) {
+      if (editor && !paiFase) {
         const remover = document.createElement("button");
         remover.type = "button";
         remover.textContent = "Remover";
@@ -670,7 +671,7 @@
       }
       return item;
     }));
-    botaoFase.disabled = fasesChefe.length >= 10;
+    botaoFase.disabled = fasesExibidas.length >= 10;
     atualizarSecaoChefe();
   }
 
@@ -723,8 +724,14 @@
   }
 
   function atualizarSecaoChefe() {
-    secaoChefe.hidden = paiFase || !chefe.checked || (!editor && !listaRecompensas.children.length);
-    botaoFase.hidden = botaoRecompensa.hidden = !editor;
+    const tituloRecompensas = secaoChefe.querySelector("h3");
+    const faseAtual = !!paiFase;
+    secaoChefe.hidden = faseAtual ? !editor : (!chefe.checked || (!editor && !listaRecompensas.children.length));
+    listaFases.hidden = faseAtual;
+    if (tituloRecompensas) tituloRecompensas.hidden = faseAtual;
+    listaRecompensas.hidden = faseAtual;
+    botaoFase.hidden = !editor;
+    botaoRecompensa.hidden = !editor || faseAtual;
   }
 
   function preencherChefe(criatura) {
@@ -737,6 +744,10 @@
   // A ficha da fase fica dentro do chefe; um chefe ainda não publicado é salvo antes de abrir a nova fase.
   let abrirFaseAoSalvar = false;
   botaoFase.addEventListener("click", () => {
+    if (paiFase) {
+      location.href = `criatura-editar.html?id=${encodeURIComponent(paiFase.id)}&fase=nova`;
+      return;
+    }
     if (criaturaAtual) {
       location.href = `criatura-editar.html?id=${encodeURIComponent(criaturaAtual.id)}&fase=nova`;
       return;

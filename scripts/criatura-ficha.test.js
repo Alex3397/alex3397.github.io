@@ -53,6 +53,41 @@ test("criatura no máximo não mostra pontos de aumento e o nível acompanha qua
   dom.window.close();
 });
 
+test("editor da fase de chefe mantém visível o botão para adicionar outra fase", async () => {
+  const html = fs.readFileSync(path.join(__dirname, "..", "rpg", "criatura-editar.html"), "utf8");
+  const dom = new JSDOM(html, { runScripts: "outside-only", pretendToBeVisual: true,
+    url: "https://site.test/rpg/criatura-editar.html?id=chefe&fase=2" });
+  const { window } = dom;
+  window.structuredClone = structuredClone;
+  const repositorio = require("./bestiario.js");
+  const base = { nome: "Chefe", nivel: 1, vida: 10, armadura: 0, descricao: "",
+    atributos: { fisico: 4, mente: 4, emocao: 4 }, pericias: { luta: 4, vigor: 4, sobrevivencia: 4 }, habilidades: [] };
+  const chefe = { ...base, id: "chefe", chefe: true, fases: [
+    { ...base, nome: "Segunda fase", descricao: "Segunda" }
+  ] };
+  window.bestiarioRepositorio = { ...repositorio, criar: () => ({
+    carregar: async () => ({ criaturas: [chefe], sha: "teste" }),
+    salvar: async () => "novo-sha"
+  }) };
+  window.progressaoFicha = require("./progressao-ficha.js");
+  window.progressaoClasses = { habilidade: (_nome, _classe, _subclasse, _nivel, detalhes) => detalhes };
+  window.equipamentosFicha = require("./equipamentos-ficha.js");
+  window.gavetaIa = { criar: () => ({ carregar() {} }) };
+  window.simbolosPopups = { sortear() {}, sortearFundo() {} };
+  window.fetch = async () => ({ ok: true, json: async () => [] });
+  window.HTMLCanvasElement.prototype.getContext = () => ({ measureText: (texto) => ({ width: texto.length * 8 }) });
+  const contexto = dom.getInternalVMContext();
+  for (const nome of ["habilidades-ficha.js", "criatura-ficha.js"]) {
+    new vm.Script(fs.readFileSync(path.join(__dirname, nome), "utf8"), { filename: nome }).runInContext(contexto);
+  }
+  await new Promise((resolve) => setTimeout(resolve, 30));
+
+  assert.equal(window.document.querySelector(".chefe-detalhes").hidden, false);
+  assert.equal(window.document.querySelector(".adicionar-fase").hidden, false);
+  assert.equal(window.document.querySelector(".adicionar-recompensa").hidden, true);
+  dom.window.close();
+});
+
 test("editor da criatura cria e carrega habilidades sem campo de custo", async () => {
   const html = fs.readFileSync(path.join(__dirname, "..", "rpg", "criatura-editar.html"), "utf8");
   const dom = new JSDOM(html, { runScripts: "outside-only", pretendToBeVisual: true,
