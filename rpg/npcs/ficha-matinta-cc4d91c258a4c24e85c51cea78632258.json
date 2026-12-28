@@ -32,12 +32,12 @@
     "oficio": "20",
     "percepcao": "4",
     "pontaria": "4",
-    "sobrevivencia": "10",
-    "vigor": "8"
+    "sobrevivencia": "18",
+    "vigor": "12"
   },
   "recursos": {
-    "vida-atual": "86",
-    "vida-maxima": "86",
+    "vida-atual": "122",
+    "vida-maxima": "122",
     "determinacao-atual": "156",
     "determinacao-maxima": "156",
     "defesa": ""
@@ -65,8 +65,8 @@
     "oficio": 20,
     "percepcao": 4,
     "pontaria": 4,
-    "sobrevivencia": 10,
-    "vigor": 8,
+    "sobrevivencia": 18,
+    "vigor": 12,
     "fisico": 8,
     "mente": 14,
     "emocao": 10
