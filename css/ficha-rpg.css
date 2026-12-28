@@ -5603,6 +5603,12 @@
   field-sizing: content;
 }
 
+.ficha-pagina .lista-pericias {
+  grid-auto-rows: auto;
+  align-content: start;
+  gap: auto;
+}
+
 /*.ficha-pagina .lista-pericias {
   grid-auto-rows: auto;
   align-content: start;
