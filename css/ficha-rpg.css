@@ -2667,7 +2667,7 @@
   color: #f1eee8;
   background: linear-gradient(180deg, rgba(0, 0, 0, 0.46), rgba(0, 0, 0, 0.12));
   font-family: "New Rocker", Georgia, "Times New Roman", serif;
-  font-size: calc(17px * var(--escala-habilidade, 1));
+  font-size: calc(15px * var(--escala-habilidade, 1));
   line-height: 1.45;
   resize: vertical;
 }
@@ -4624,7 +4624,7 @@
   .ficha-pagina:not(.ficha-jogavel) .lista-habilidades .descricao-poder textarea {
     min-height: 40px;
     padding: 3px 8px;
-    font-size: calc(14px * var(--escala-habilidade, 1));
+    font-size: calc(12px * var(--escala-habilidade, 1));
     line-height: 1.2;
     overflow-y: auto;
   }
@@ -4959,7 +4959,7 @@
   .ficha-pagina .lista-habilidades .descricao-poder :is(textarea, output) {
     min-height: 0;
     padding: 2px 5px;
-    font-size: 11px;
+    font-size: 9px;
     line-height: 1.1;
   }
 }
@@ -5055,7 +5055,7 @@
 
   .ficha-pagina .lista-habilidades .descricao-poder :is(textarea, output) {
     padding: 5px 8px;
-    font-size: 15px;
+    font-size: 13px;
     line-height: 1.2;
   }
 
@@ -5238,7 +5238,7 @@
     height: 26px;
     min-height: 26px;
     padding: 2px 5px;
-    font-size: 13px;
+    font-size: 11px;
     line-height: 1.15;
     resize: none;
   }
@@ -5571,3 +5571,47 @@
 .campo-marcas .opcao-marca small { grid-column: 2; opacity: .75; }
 
 .cartao-ficha[data-retrato-espelhado="true"] .preview-retrato { transform: scaleX(-1); }
+
+/* Habilidades e perícias coladas, com a descrição ajustada ao texto; as inclinações são preservadas. */
+.ficha-pagina .lista-habilidades {
+  grid-auto-rows: auto;
+  align-content: start;
+  gap: 0;
+}
+
+.ficha-pagina .lista-habilidades > .poder {
+  min-height: 0;
+  margin: 0;
+  gap: 0;
+  grid-template-rows: auto auto;
+}
+
+.ficha-pagina .lista-habilidades > .poder:nth-child(n) {
+  margin-top: 0;
+}
+
+.ficha-pagina .lista-habilidades .descricao-poder {
+  display: block;
+  min-height: 0;
+}
+
+.ficha-pagina .lista-habilidades .descricao-poder :is(textarea, output) {
+  box-sizing: border-box;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  field-sizing: content;
+}
+
+/*.ficha-pagina .lista-pericias {
+  grid-auto-rows: auto;
+  align-content: start;
+  gap: 0;
+}
+
+.ficha-pagina .lista-pericias > .pericia {
+  gap: 0 4px;
+  padding: 0;
+  margin: 0;
+}
+*/
