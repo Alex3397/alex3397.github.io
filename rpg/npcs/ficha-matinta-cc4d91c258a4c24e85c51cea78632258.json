@@ -15,7 +15,7 @@
   },
   "pericias": {
     "acrobacia": "4",
-    "animais": "4",
+    "animais": "6",
     "aptidao": "4",
     "atletismo": "4",
     "bruxaria": "20",
@@ -33,11 +33,11 @@
     "percepcao": "4",
     "pontaria": "4",
     "sobrevivencia": "18",
-    "vigor": "12"
+    "vigor": "14"
   },
   "recursos": {
-    "vida-atual": "122",
-    "vida-maxima": "122",
+    "vida-atual": "128",
+    "vida-maxima": "128",
     "determinacao-atual": "156",
     "determinacao-maxima": "156",
     "defesa": ""
@@ -48,7 +48,7 @@
   },
   "dataLados": {
     "acrobacia": 4,
-    "animais": 4,
+    "animais": 6,
     "aptidao": 4,
     "atletismo": 4,
     "bruxaria": 20,
@@ -66,7 +66,7 @@
     "percepcao": 4,
     "pontaria": 4,
     "sobrevivencia": 18,
-    "vigor": 12,
+    "vigor": 14,
     "fisico": 8,
     "mente": 14,
     "emocao": 10
