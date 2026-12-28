@@ -2667,7 +2667,7 @@
   color: #f1eee8;
   background: linear-gradient(180deg, rgba(0, 0, 0, 0.46), rgba(0, 0, 0, 0.12));
   font-family: "New Rocker", Georgia, "Times New Roman", serif;
-  font-size: calc(15px * var(--escala-habilidade, 1));
+  font-size: calc(17px * var(--escala-habilidade, 1));
   line-height: 1.45;
   resize: vertical;
 }
@@ -4624,7 +4624,7 @@
   .ficha-pagina:not(.ficha-jogavel) .lista-habilidades .descricao-poder textarea {
     min-height: 40px;
     padding: 3px 8px;
-    font-size: calc(12px * var(--escala-habilidade, 1));
+    font-size: calc(14px * var(--escala-habilidade, 1));
     line-height: 1.2;
     overflow-y: auto;
   }
@@ -4959,7 +4959,7 @@
   .ficha-pagina .lista-habilidades .descricao-poder :is(textarea, output) {
     min-height: 0;
     padding: 2px 5px;
-    font-size: 9px;
+    font-size: 11px;
     line-height: 1.1;
   }
 }
@@ -5055,7 +5055,7 @@
 
   .ficha-pagina .lista-habilidades .descricao-poder :is(textarea, output) {
     padding: 5px 8px;
-    font-size: 13px;
+    font-size: 15px;
     line-height: 1.2;
   }
 
@@ -5238,7 +5238,7 @@
     height: 26px;
     min-height: 26px;
     padding: 2px 5px;
-    font-size: 11px;
+    font-size: 13px;
     line-height: 1.15;
     resize: none;
   }
