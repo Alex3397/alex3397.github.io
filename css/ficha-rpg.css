@@ -5603,7 +5603,7 @@
   field-sizing: content;
 }
 
-.ficha-pagina .lista-pericias {
+/*.ficha-pagina .lista-pericias {
   grid-auto-rows: auto;
   align-content: start;
   gap: 0;
@@ -5614,3 +5614,4 @@
   padding: 0;
   margin: 0;
 }
+*/
