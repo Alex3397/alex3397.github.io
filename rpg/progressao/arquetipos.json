@@ -20,7 +20,8 @@
       "oya",
       "ojubo",
       "oraculo",
-      "agourento"
+      "agourento",
+      "pestilento"
     ],
     "suporte": [
       "boticaria",
@@ -66,6 +67,10 @@
     ],
     "engenheiro": [
       "engenheira"
+    ],
+    "pestilento": [
+      "pestilenta",
+      "pestilente"
     ]
   },
   "progressao": {
