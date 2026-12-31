@@ -30,7 +30,7 @@
     "luta": "4",
     "medicina": "4",
     "oficio": "20",
-    "percepcao": "4",
+    "percepcao": "12",
     "pontaria": "4",
     "sobrevivencia": "20",
     "vigor": "20"
@@ -63,7 +63,7 @@
     "luta": 4,
     "medicina": 4,
     "oficio": 20,
-    "percepcao": 4,
+    "percepcao": 12,
     "pontaria": 4,
     "sobrevivencia": 20,
     "vigor": 20,
