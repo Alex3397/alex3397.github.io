@@ -37,9 +37,13 @@
   "recursos": {
     "vida-atual": "38",
     "vida-maxima": "38",
-    "determinacao-atual": "68",
+    "determinacao-atual": "0",
     "determinacao-maxima": "68",
     "defesa": "0"
+  },
+  "consequencias": {
+    "condicoes": [],
+    "dificuldadeMorte": 10
   },
   "dataLados": {
     "acrobacia": 4,
@@ -254,10 +258,6 @@
   "furtividadeGuardados": [],
   "assimilacoes": {
     "cartas": []
-  },
-  "consequencias": {
-    "condicoes": [],
-    "dificuldadeMorte": 10
   },
   "retrato": "imagens/personagens/caelis-c1623b66688fef31755c4e1beec0b3734dc11aafff8a9842c8b62ccde02d64e6.png",
   "retratoEspelhado": false,
