@@ -1,0 +1,239 @@
+{
+  "schemaVersion": 1,
+  "identificacao": {
+    "nome": "Verde neon",
+    "nivel": "1",
+    "classe": "",
+    "subclasse": "",
+    "tamanho": "0.5"
+  },
+  "atributos": {
+    "fisico": "6",
+    "mente": "8",
+    "emocao": "8"
+  },
+  "pericias": {
+    "acrobacia": "8",
+    "animais": "4",
+    "aptidao": "4",
+    "atletismo": "4",
+    "bruxaria": "6",
+    "carisma": "4",
+    "crime": "8",
+    "disciplina": "6",
+    "enganacao": "4",
+    "furtividade": "4",
+    "inspecionar": "4",
+    "intimidar": "4",
+    "intuicao": "4",
+    "luta": "6",
+    "medicina": "8",
+    "oficio": "4",
+    "percepcao": "4",
+    "pontaria": "4",
+    "sobrevivencia": "6",
+    "vigor": "4"
+  },
+  "recursos": {
+    "vida-atual": "38",
+    "vida-maxima": "38",
+    "determinacao-atual": "60",
+    "determinacao-maxima": "60",
+    "defesa": ""
+  },
+  "consequencias": {
+    "condicoes": [],
+    "dificuldadeMorte": 10
+  },
+  "dataLados": {
+    "acrobacia": 8,
+    "animais": 4,
+    "aptidao": 4,
+    "atletismo": 4,
+    "bruxaria": 6,
+    "carisma": 4,
+    "crime": 8,
+    "disciplina": 6,
+    "enganacao": 4,
+    "furtividade": 4,
+    "inspecionar": 4,
+    "intimidar": 4,
+    "intuicao": 4,
+    "luta": 6,
+    "medicina": 8,
+    "oficio": 4,
+    "percepcao": 4,
+    "pontaria": 4,
+    "sobrevivencia": 6,
+    "vigor": 4,
+    "fisico": 6,
+    "mente": 8,
+    "emocao": 8
+  },
+  "habilidades": [
+    {
+      "custo": "6 PD",
+      "detalhes": {
+        "nome": "domínio Tempestuoso",
+        "custo": 5,
+        "resistencia": {
+          "teste": "Nenhum",
+          "dificuldade": 0
+        },
+        "descricao": "Em um instante, a tempestade responde ao seu comando, cercando seu corpo de estática e transformando toda a área ao redor em território de caça.",
+        "isDano": false,
+        "isCura": false,
+        "quantidadeDadosDano": 0,
+        "quantidadeDadosCura": 0,
+        "tipoDados": "",
+        "tipoDadosCura": "",
+        "bonusArmadura": 8,
+        "bonusDano": 12,
+        "bonusCura": 0,
+        "efeito": "Expande o campo elétrico do personagem por um raio de até 2 km, funcionando como um radar eletrostático para detectar criaturas vivas, fontes de energia e massas metálicas, além de indicar posição e movimento na área. Enquanto ativo, envolve o usuário em uma película elétrica que concede Bônus de armadura e amplifica o impacto das descargas (Bônus de dano). Além disso, o ambiente carregado facilita a canalização das técnicas do personagem, reduzindo o esforço ou concedendo vantagem/bônus ao ativar suas habilidades elétricas.",
+        "duracao": "A cena",
+        "bonusPericia": {
+          "nome": "Bruxaria ",
+          "bonus": 6
+        },
+        "bonusAtributo": {
+          "nome": "Emoção",
+          "bonus": 6
+        },
+        "persistente": true
+      },
+      "nome": "domínio Tempestuoso",
+      "descricao": "Em um instante, a tempestade responde ao seu comando, cercando seu corpo de estática e transformando toda a área ao redor em território de caça."
+    },
+    {
+      "custo": "0 PD",
+      "detalhes": {
+        "isDano": false,
+        "isCura": false,
+        "quantidadeDadosDano": 0,
+        "quantidadeDadosCura": 0,
+        "tipoDados": "",
+        "bonusArmadura": 0,
+        "bonusDano": 0,
+        "bonusCura": 0,
+        "efeito": "",
+        "duracao": "",
+        "resistencia": {
+          "teste": "",
+          "dificuldade": 0
+        },
+        "bonusPericia": {
+          "nome": "",
+          "bonus": 0
+        },
+        "bonusAtributo": {
+          "nome": "",
+          "bonus": 0
+        },
+        "nome": "Assobio Agourento",
+        "custo": 0,
+        "descricao": "Você emite um silvo estridente e fantasmagórico na escuridão. Inimigos em alcance médio fazem um teste de Disciplina contra sua Bruxaria (14). Quem falhar sofre dano psíquico e fica Amedrontado, sofrendo penalidade em seus ataques até o fim do próximo turno."
+      },
+      "nome": "Assobio Agourento",
+      "descricao": "Você emite um silvo estridente e fantasmagórico na escuridão. Inimigos em alcance médio fazem um teste de Disciplina contra sua Bruxaria (14). Quem falhar sofre dano psíquico e fica Amedrontado, sofrendo penalidade em seus ataques até o fim do próximo turno."
+    },
+    {
+      "custo": "2 PD",
+      "detalhes": {
+        "nome": "Canção de Guerra",
+        "descricao": "Canção de Guerra: um recurso de bardo para manter o grupo de pé.",
+        "isDano": false,
+        "isCura": true,
+        "quantidadeDadosDano": 0,
+        "quantidadeDadosCura": 1,
+        "tipoDados": "",
+        "tipoDadosCura": "d6",
+        "bonusArmadura": 0,
+        "bonusDano": 0,
+        "bonusCura": 2,
+        "efeito": "Recupera saúde de um aliado próximo.",
+        "duracao": "Instantâneo",
+        "resistencia": {
+          "teste": "",
+          "dificuldade": 0
+        },
+        "bonusPericia": {
+          "nome": "Carisma",
+          "bonus": 1
+        },
+        "bonusAtributo": {
+          "nome": "Emoção",
+          "bonus": 1
+        },
+        "persistente": false,
+        "custo": 2,
+        "alcance": 4
+      },
+      "nome": "Canção de Guerra",
+      "descricao": "Canção de Guerra: um recurso de bardo para manter o grupo de pé."
+    },
+    {
+      "custo": "0 PD",
+      "detalhes": {
+        "quantidadeDadosDano": 0,
+        "nome": "Catálogo Vivo",
+        "descricao": "Concede +2 em Medicina, Bruxaria e Inspecionar para identificar substâncias, venenos, doenças ou a origem de itens místicos.",
+        "quantidadeDadosCura": 0,
+        "efeito": "Bônus passivo para identificar substâncias, venenos, doenças ou a origem histórica de itens místicos.",
+        "bonusPericia": {
+          "nome": "Medicina, Bruxaria, Inspecionar",
+          "bonus": 4
+        },
+        "bonusAtributo": {
+          "nome": "Mente",
+          "bonus": 4
+        },
+        "resistencia": {
+          "dificuldade": 0,
+          "teste": "Não existe"
+        },
+        "duracao": "1 turno",
+        "bonusCura": 0,
+        "bonusDano": 0,
+        "bonusArmadura": 0,
+        "tipoDados": "",
+        "isDano": false,
+        "isCura": false,
+        "custo": 0
+      },
+      "nome": "Catálogo Vivo",
+      "descricao": "Concede +2 em Medicina, Bruxaria e Inspecionar para identificar substâncias, venenos, doenças ou a origem de itens místicos."
+    }
+  ],
+  "equipamentos": {
+    "armas": [],
+    "rituais": [],
+    "armaduras": [],
+    "armaduraEquipada": null,
+    "defesaSemArmadura": ""
+  },
+  "inventario": {
+    "mochila": null,
+    "rig": null,
+    "bolsos": {
+      "nome": "Bolsos",
+      "descricao": "Espaço das roupas.",
+      "peso": 0,
+      "colunas": 2,
+      "linhas": 2,
+      "equipado": true,
+      "itens": []
+    }
+  },
+  "furtividadeGuardados": [],
+  "assimilacoes": {
+    "cartas": []
+  },
+  "retrato": null,
+  "retratoEspelhado": false,
+  "fundo": null,
+  "origemRepositorio": {
+    "pasta": "Personagens",
+    "arquivo": "ficha-verde-neon-21d0f256f91a6675155fafe6690681fd.json"
+  }
+}
