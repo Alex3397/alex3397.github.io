@@ -10,8 +10,8 @@
   },
   "atributos": {
     "fisico": "8",
-    "mente": "14",
-    "emocao": "10"
+    "mente": "18",
+    "emocao": "12"
   },
   "pericias": {
     "acrobacia": "4",
@@ -38,8 +38,8 @@
   "recursos": {
     "vida-atual": "176",
     "vida-maxima": "176",
-    "determinacao-atual": "200",
-    "determinacao-maxima": "200",
+    "determinacao-atual": "230",
+    "determinacao-maxima": "230",
     "defesa": ""
   },
   "consequencias": {
@@ -68,8 +68,8 @@
     "sobrevivencia": 20,
     "vigor": 14,
     "fisico": 8,
-    "mente": 14,
-    "emocao": 10
+    "mente": 18,
+    "emocao": 12
   },
   "habilidades": [
     {
