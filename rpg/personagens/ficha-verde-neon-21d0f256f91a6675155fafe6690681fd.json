@@ -41,10 +41,6 @@
     "determinacao-maxima": "60",
     "defesa": ""
   },
-  "consequencias": {
-    "condicoes": [],
-    "dificuldadeMorte": 10
-  },
   "dataLados": {
     "acrobacia": 8,
     "animais": 4,
@@ -229,8 +225,12 @@
   "assimilacoes": {
     "cartas": []
   },
+  "consequencias": {
+    "condicoes": [],
+    "dificuldadeMorte": 10
+  },
   "retrato": "imagens/personagens/verde-neon-e56ffdfedc8e4aa456f1de6472e2725277be5ed35f3587db536842543a8fbd9c.png",
-  "retratoEspelhado": false,
+  "retratoEspelhado": true,
   "fundo": null,
   "origemRepositorio": {
     "pasta": "Personagens",
