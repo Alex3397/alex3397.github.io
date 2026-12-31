@@ -33,11 +33,11 @@
     "percepcao": "4",
     "pontaria": "4",
     "sobrevivencia": "20",
-    "vigor": "14"
+    "vigor": "20"
   },
   "recursos": {
-    "vida-atual": "176",
-    "vida-maxima": "176",
+    "vida-atual": "200",
+    "vida-maxima": "200",
     "determinacao-atual": "230",
     "determinacao-maxima": "230",
     "defesa": ""
@@ -66,7 +66,7 @@
     "percepcao": 4,
     "pontaria": 4,
     "sobrevivencia": 20,
-    "vigor": 14,
+    "vigor": 20,
     "fisico": 8,
     "mente": 18,
     "emocao": 12
