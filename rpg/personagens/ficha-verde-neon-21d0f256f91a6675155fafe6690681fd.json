@@ -3,8 +3,8 @@
   "identificacao": {
     "nome": "Verde neon",
     "nivel": "1",
-    "classe": "",
-    "subclasse": "",
+    "classe": "Médico",
+    "subclasse": "Pestilento",
     "tamanho": "0.5"
   },
   "atributos": {
@@ -84,7 +84,7 @@
     },
     {
       "custo": "",
-      "nome": "Dissolução ",
+      "nome": "Dissolução tóxica",
       "descricao": "Onde o nome se apaga, o passo não pesa; sobra apenas o eco verdejante do que esteve ali, dobrando o olhar alheio sobre um vazio que já se foi."
     }
   ],
