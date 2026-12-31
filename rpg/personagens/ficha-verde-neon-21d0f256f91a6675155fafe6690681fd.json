@@ -71,6 +71,21 @@
       "custo": "",
       "nome": "Corrupção linfática",
       "descricao": "O que habita o vidro não pede permissão ao osso; entra como uma memória que o sangue não sabia ter, e o corpo, ao reconhecer o próprio abismo, esquece como obedecer."
+    },
+    {
+      "custo": "",
+      "nome": "Lampejo efêmero",
+      "descricao": "Entre o que se esconde e o que se deixa ver, há uma fresta onde o aço já chegou antes do pulso; o fumo abre cortinas para que a lâmina leia o que ainda não sangrou."
+    },
+    {
+      "custo": "",
+      "nome": "Retenção enzimática",
+      "descricao": "Toda ruína é só uma promessa adiada, e basta um nome sussurrado no limite do pulso para que o veneno hesite, olhe para trás e devolva a hora ao que ainda respira."
+    },
+    {
+      "custo": "",
+      "nome": "",
+      "descricao": "Onde o nome se apaga, o passo não pesa; sobra apenas o eco verdejante do que esteve ali, dobrando o olhar alheio sobre um vazio que já se foi."
     }
   ],
   "equipamentos": {
