@@ -1,17 +1,17 @@
 {
-  "nome": "Canção de Guerra",
-  "descricao": "Canção de Guerra: um recurso de bardo para manter o grupo de pé.",
   "isDano": false,
   "isCura": true,
   "quantidadeDadosDano": 0,
   "quantidadeDadosCura": 1,
   "tipoDados": "",
-  "tipoDadosCura": "d6",
   "bonusArmadura": 0,
   "bonusDano": 0,
   "bonusCura": 2,
   "efeito": "Recupera saúde de um aliado próximo.",
   "duracao": "Instantâneo",
+  "nome": "Canção de Guerra",
+  "descricao": "Canção de Guerra: um recurso de bardo para manter o grupo de pé.",
+  "tipoDadosCura": "d6",
   "resistencia": {
     "teste": "",
     "dificuldade": 0
