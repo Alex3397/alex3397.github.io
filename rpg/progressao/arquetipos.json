@@ -40,7 +40,8 @@
       "guarda",
       "siderurgico",
       "demolidor",
-      "rastreador"
+      "rastreador",
+      "arauto"
     ]
   },
   "aliasesClasses": {
@@ -106,6 +107,10 @@
     "ancorador": [
       "ancoradora",
       "ancoradore"
+    ],
+    "arauto": [
+      "arauta",
+      "arautere"
     ]
   },
   "progressao": {
