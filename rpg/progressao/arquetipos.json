@@ -27,7 +27,8 @@
       "pestilento",
       "sondador",
       "gravitacional",
-      "sepulcral"
+      "sepulcral",
+      "acolito"
     ],
     "suporte": [
       "boticaria",
@@ -113,6 +114,10 @@
       "arauta",
       "arautere",
       "arauter"
+    ],
+    "acolito": [
+      "acolita",
+      "acolite"
     ]
   },
   "progressao": {
