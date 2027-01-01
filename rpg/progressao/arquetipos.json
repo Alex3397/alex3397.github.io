@@ -23,7 +23,8 @@
       "ojubo",
       "oraculo",
       "agourento",
-      "pestilento"
+      "pestilento",
+      "sondador"
     ],
     "suporte": [
       "boticaria",
@@ -95,6 +96,10 @@
     "rastreador": [
       "rastreadora",
       "rastreadore"
+    ],
+    "sondador": [
+      "sondadora",
+      "sondadore"
     ]
   },
   "progressao": {
