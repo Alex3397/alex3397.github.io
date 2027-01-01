@@ -29,5 +29,27 @@
   "tipoDadosCura": "",
   "alcance": 4,
   "duracaoRodadas": 0,
-  "condicao": "imobilizado"
+  "condicao": "imobilizado",
+  "efeitos": {
+    "danoVida": "",
+    "danoSanidade": "",
+    "cura": "",
+    "curaSanidade": "",
+    "area": 1,
+    "natureza": "",
+    "condicao": "",
+    "duracao": 0,
+    "remove": [],
+    "negar": {
+      "atributo": "",
+      "pericia": "",
+      "dificuldade": 0
+    },
+    "resistir": {
+      "atributo": "",
+      "pericia": "",
+      "dificuldade": 0
+    }
+  },
+  "tempoAtivacao": 0
 }
