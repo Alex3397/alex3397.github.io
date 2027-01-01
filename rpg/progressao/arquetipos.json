@@ -35,7 +35,8 @@
       "iyawo",
       "tecela",
       "guarda",
-      "siderurgico"
+      "siderurgico",
+      "demolidor"
     ]
   },
   "aliasesClasses": {
@@ -85,6 +86,10 @@
     "colosso": [
       "colossa",
       "colossi"
+    ],
+    "demolidor": [
+      "demolidora",
+      "demolidore"
     ]
   },
   "progressao": {
