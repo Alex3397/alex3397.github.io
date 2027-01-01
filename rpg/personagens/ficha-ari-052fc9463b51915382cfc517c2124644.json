@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "identificacao": {
+    "nome": "Ari",
+    "nivel": "1",
+    "classe": "Ancorador",
+    "subclasse": "Gravitacional",
+    "tamanho": "0.5"
+  },
+  "atributos": {
+    "fisico": "8",
+    "mente": "8",
+    "emocao": "6"
+  },
+  "pericias": {
+    "acrobacia": "4",
+    "animais": "4",
+    "aptidao": "4",
+    "atletismo": "6",
+    "bruxaria": "4",
+    "carisma": "4",
+    "crime": "4",
+    "disciplina": "4",
+    "enganacao": "4",
+    "furtividade": "4",
+    "inspecionar": "6",
+    "intimidar": "4",
+    "intuicao": "4",
+    "luta": "4",
+    "medicina": "4",
+    "oficio": "8",
+    "percepcao": "6",
+    "pontaria": "8",
+    "sobrevivencia": "8",
+    "vigor": "6"
+  },
+  "recursos": {
+    "vida-atual": "52",
+    "vida-maxima": "52",
+    "determinacao-atual": "50",
+    "determinacao-maxima": "50",
+    "defesa": ""
+  },
+  "consequencias": {
+    "condicoes": [],
+    "dificuldadeMorte": 10
+  },
+  "dataLados": {
+    "acrobacia": 4,
+    "animais": 4,
+    "aptidao": 4,
+    "atletismo": 6,
+    "bruxaria": 4,
+    "carisma": 4,
+    "crime": 4,
+    "disciplina": 4,
+    "enganacao": 4,
+    "furtividade": 4,
+    "inspecionar": 6,
+    "intimidar": 4,
+    "intuicao": 4,
+    "luta": 4,
+    "medicina": 4,
+    "oficio": 8,
+    "percepcao": 6,
+    "pontaria": 8,
+    "sobrevivencia": 8,
+    "vigor": 6,
+    "fisico": 8,
+    "mente": 8,
+    "emocao": 6
+  },
+  "habilidades": [
+    {
+      "custo": "",
+      "nome": "Âncora nulificadora",
+      "descricao": "Onde o peso decide sumir, o cabo não busca o chão; ele cria o próprio fulcro no nada, ensinando o abismo a se segurar antes de despencar."
+    },
+    {
+      "custo": "",
+      "nome": "Fulcro Invertido",
+      "descricao": "O que era queda vira ponto de apoio quando a atração esquece para onde deveria puxar; o mundo oscila, mas a linha permanece estática."
+    },
+    {
+      "custo": "",
+      "nome": "Laço dimensional",
+      "descricao": "Uma gravidade emprestada que aperta o minério até que ele mude de humor, dobrando a matéria sobre si mesma para que o metal se curve antes do cabo romper."
+    },
+    {
+      "custo": "",
+      "nome": "Peso Morto",
+      "descricao": "O cansaço das estrelas concentrado em uma única amarra; quem tenta se mover contra o fio descobre que até o tempo fica pesado demais para avançar."
+    }
+  ],
+  "equipamentos": {
+    "armas": [],
+    "rituais": [],
+    "armaduras": [],
+    "armaduraEquipada": null,
+    "defesaSemArmadura": ""
+  },
+  "inventario": {
+    "mochila": null,
+    "rig": null,
+    "bolsos": {
+      "nome": "Bolsos",
+      "descricao": "Espaço das roupas.",
+      "peso": 0,
+      "colunas": 2,
+      "linhas": 2,
+      "equipado": true,
+      "itens": []
+    }
+  },
+  "furtividadeGuardados": [],
+  "assimilacoes": {
+    "cartas": []
+  },
+  "retrato": "imagens/personagens/ari-1b76e050f3bc5292bf90f163d1aa6e7fe4b203b5938e2a3e5ebdbb6ebfa79d4e.png",
+  "retratoEspelhado": true,
+  "fundo": null,
+  "origemRepositorio": {
+    "pasta": "Personagens",
+    "arquivo": "ficha-ari-052fc9463b51915382cfc517c2124644.json"
+  }
+}
