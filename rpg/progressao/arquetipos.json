@@ -8,7 +8,8 @@
       "sayf",
       "vigia",
       "lancer",
-      "escavador"
+      "escavador",
+      "colosso"
     ],
     "mistico": [
       "azar",
@@ -80,6 +81,10 @@
     ],
     "siderurgico": [
       "siderurgica"
+    ],
+    "colosso": [
+      "colossa",
+      "colossi"
     ]
   },
   "progressao": {
