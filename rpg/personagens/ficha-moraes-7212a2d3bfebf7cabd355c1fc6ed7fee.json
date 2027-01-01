@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "identificacao": {
+    "nome": "Moraes",
+    "nivel": "1",
+    "classe": "Escavador",
+    "subclasse": "Siderúrgico",
+    "tamanho": "0.5"
+  },
+  "atributos": {
+    "fisico": "10",
+    "mente": "6",
+    "emocao": "6"
+  },
+  "pericias": {
+    "acrobacia": "10",
+    "animais": "4",
+    "aptidao": "4",
+    "atletismo": "10",
+    "bruxaria": "4",
+    "carisma": "4",
+    "crime": "4",
+    "disciplina": "4",
+    "enganacao": "4",
+    "furtividade": "4",
+    "inspecionar": "4",
+    "intimidar": "4",
+    "intuicao": "4",
+    "luta": "10",
+    "medicina": "4",
+    "oficio": "4",
+    "percepcao": "4",
+    "pontaria": "4",
+    "sobrevivencia": "4",
+    "vigor": "6"
+  },
+  "recursos": {
+    "vida-atual": "50",
+    "vida-maxima": "50",
+    "determinacao-atual": "44",
+    "determinacao-maxima": "44",
+    "defesa": ""
+  },
+  "consequencias": {
+    "condicoes": [],
+    "dificuldadeMorte": 10
+  },
+  "dataLados": {
+    "acrobacia": 10,
+    "animais": 4,
+    "aptidao": 4,
+    "atletismo": 10,
+    "bruxaria": 4,
+    "carisma": 4,
+    "crime": 4,
+    "disciplina": 4,
+    "enganacao": 4,
+    "furtividade": 4,
+    "inspecionar": 4,
+    "intimidar": 4,
+    "intuicao": 4,
+    "luta": 10,
+    "medicina": 4,
+    "oficio": 4,
+    "percepcao": 4,
+    "pontaria": 4,
+    "sobrevivencia": 4,
+    "vigor": 6,
+    "fisico": 10,
+    "mente": 6,
+    "emocao": 6
+  },
+  "habilidades": [
+    {
+      "custo": "",
+      "nome": "Ferro Ósseo",
+      "descricao": "O ferro não esquece a forma que já teve; basta um sopro para lembrar o que o corpo chama de casa, ou o que a placa chama de culpa."
+    },
+    {
+      "custo": "",
+      "nome": "Eco fundido",
+      "descricao": "Onde o calor apaga a diferença entre metal e cicatriz, algo responde do outro lado da solda — nem sempre com a voz de quem bateu."
+    },
+    {
+      "custo": "",
+      "nome": "Maré de cobalto",
+      "descricao": "​A crosta cede não ao peso da broca, mas ao cansaço de sustentar o próprio silêncio; o que sobe pode ser minério, dívida ou presságio."
+    },
+    {
+      "custo": "",
+      "nome": "Limiar Magnético",
+      "descricao": "Há um ponto exato em que o aço deixa de ser abrigo e passa a escolher a quem obedece, puxando o que estava solto — inclusive o que você tentou perder."
+    }
+  ],
+  "equipamentos": {
+    "armas": [],
+    "rituais": [],
+    "armaduras": [],
+    "armaduraEquipada": null,
+    "defesaSemArmadura": ""
+  },
+  "inventario": {
+    "mochila": null,
+    "rig": null,
+    "bolsos": {
+      "nome": "Bolsos",
+      "descricao": "Espaço das roupas.",
+      "peso": 0,
+      "colunas": 2,
+      "linhas": 2,
+      "equipado": true,
+      "itens": []
+    }
+  },
+  "furtividadeGuardados": [],
+  "assimilacoes": {
+    "cartas": []
+  },
+  "retrato": "imagens/personagens/moraes-44ed0df328ca2b3a0f1aab73f5b814ca645374c98865f156d2b1884b3288dfe0.png",
+  "retratoEspelhado": false,
+  "fundo": null,
+  "origemRepositorio": {
+    "pasta": "Personagens",
+    "arquivo": "ficha-moraes-7212a2d3bfebf7cabd355c1fc6ed7fee.json"
+  }
+}
