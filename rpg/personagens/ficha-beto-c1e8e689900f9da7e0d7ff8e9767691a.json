@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "identificacao": {
+    "nome": "Beto",
+    "nivel": "1",
+    "classe": "Rastreador",
+    "subclasse": "Sondador",
+    "tamanho": "0.5"
+  },
+  "atributos": {
+    "fisico": "6",
+    "mente": "10",
+    "emocao": "6"
+  },
+  "pericias": {
+    "acrobacia": "4",
+    "animais": "4",
+    "aptidao": "4",
+    "atletismo": "4",
+    "bruxaria": "4",
+    "carisma": "4",
+    "crime": "4",
+    "disciplina": "6",
+    "enganacao": "4",
+    "furtividade": "4",
+    "inspecionar": "4",
+    "intimidar": "4",
+    "intuicao": "4",
+    "luta": "4",
+    "medicina": "8",
+    "oficio": "10",
+    "percepcao": "8",
+    "pontaria": "6",
+    "sobrevivencia": "6",
+    "vigor": "4"
+  },
+  "recursos": {
+    "vida-atual": "38",
+    "vida-maxima": "38",
+    "determinacao-atual": "60",
+    "determinacao-maxima": "60",
+    "defesa": ""
+  },
+  "consequencias": {
+    "condicoes": [],
+    "dificuldadeMorte": 10
+  },
+  "dataLados": {
+    "acrobacia": 4,
+    "animais": 4,
+    "aptidao": 4,
+    "atletismo": 4,
+    "bruxaria": 4,
+    "carisma": 4,
+    "crime": 4,
+    "disciplina": 6,
+    "enganacao": 4,
+    "furtividade": 4,
+    "inspecionar": 4,
+    "intimidar": 4,
+    "intuicao": 4,
+    "luta": 4,
+    "medicina": 8,
+    "oficio": 10,
+    "percepcao": 8,
+    "pontaria": 6,
+    "sobrevivencia": 6,
+    "vigor": 4,
+    "fisico": 6,
+    "mente": 10,
+    "emocao": 6
+  },
+  "habilidades": [
+    {
+      "custo": "",
+      "nome": "Polaridade Oculta",
+      "descricao": "O norte e o sul não são direções, são divisas gerenciadas pelo metal — basta inverter um pulso para descobrir o que está do outro lado."
+    },
+    {
+      "custo": "",
+      "nome": "Cabo Abissal",
+      "descricao": "Cada filamento esticado no escuro aprende a imitar o batimento do veio, quando puxa, nunca é só minério que volta pelo duto."
+    },
+    {
+      "custo": "",
+      "nome": "Cartografía cega",
+      "descricao": "Onde os olhos só veem fuligem e poeira, o campo traça um mapa de contornos que ninguém assinou — às vezes do túnel, às vezes do que respira dentro dele."
+    },
+    {
+      "custo": "",
+      "nome": "Faísca Residual",
+      "descricao": "Nem toda descarga morre no aterramento, há restos de carga que dormem séculos na crosta esperando alguém perguntar pelo nome certo."
+    }
+  ],
+  "equipamentos": {
+    "armas": [],
+    "rituais": [],
+    "armaduras": [],
+    "armaduraEquipada": null,
+    "defesaSemArmadura": ""
+  },
+  "inventario": {
+    "mochila": null,
+    "rig": null,
+    "bolsos": {
+      "nome": "Bolsos",
+      "descricao": "Espaço das roupas.",
+      "peso": 0,
+      "colunas": 2,
+      "linhas": 2,
+      "equipado": true,
+      "itens": []
+    }
+  },
+  "furtividadeGuardados": [],
+  "assimilacoes": {
+    "cartas": []
+  },
+  "retrato": "imagens/personagens/beto-9a283078cc65c8be12a3d4afc218b58383bb5312a136a3ef1d1c59ee876b6758.png",
+  "retratoEspelhado": true,
+  "fundo": null,
+  "origemRepositorio": {
+    "pasta": "Personagens",
+    "arquivo": "ficha-beto-c1e8e689900f9da7e0d7ff8e9767691a.json"
+  }
+}
