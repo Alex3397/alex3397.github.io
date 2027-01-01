@@ -36,7 +36,8 @@
       "tecela",
       "guarda",
       "siderurgico",
-      "demolidor"
+      "demolidor",
+      "rastreador"
     ]
   },
   "aliasesClasses": {
@@ -90,6 +91,10 @@
     "demolidor": [
       "demolidora",
       "demolidore"
+    ],
+    "rastreador": [
+      "rastreadora",
+      "rastreadore"
     ]
   },
   "progressao": {
