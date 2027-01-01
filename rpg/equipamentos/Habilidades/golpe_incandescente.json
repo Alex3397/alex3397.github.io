@@ -1,12 +1,16 @@
 {
   "isDano": true,
-  "nome": "Golpe Incandescente",
-  "descricao": "Faz suas tatuagens brilharem e transfere o calor para o fio da espada em um corte devastador.",
+  "isCura": false,
   "quantidadeDadosDano": 3,
+  "quantidadeDadosCura": 0,
   "tipoDados": "d12",
+  "bonusArmadura": 0,
   "bonusDano": 4,
+  "bonusCura": 0,
   "efeito": "O alvo fica em Chamas (sofre 1d10 de dano no início do próximo turno).",
   "duracao": "3 turnos",
+  "nome": "Golpe Incandescente",
+  "descricao": "Faz suas tatuagens brilharem e transfere o calor para o fio da espada em um corte devastador.",
   "resistencia": {
     "teste": "Físico + vigor ou acrobacia",
     "dificuldade": 16,
@@ -21,13 +25,12 @@
     "nome": "Físico",
     "bonus": 4
   },
-  "isCura": false,
-  "quantidadeDadosCura": 0,
-  "bonusArmadura": 0,
-  "bonusCura": 0,
   "persistente": false,
-  "custo": 8,
+  "custo": 6,
   "alcance": 4,
   "duracaoRodadas": 3,
-  "condicao": "em chamas"
+  "condicao": "em chamas",
+  "tipoDadosCura": "",
+  "danoSanidade": "",
+  "bonusDanoSanidade": 0
 }
