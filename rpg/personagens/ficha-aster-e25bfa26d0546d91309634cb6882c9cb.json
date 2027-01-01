@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "identificacao": {
+    "nome": "Aster",
+    "nivel": "1",
+    "classe": "Arauter",
+    "subclasse": "Sepulcral",
+    "tamanho": "0.5"
+  },
+  "atributos": {
+    "fisico": "6",
+    "mente": "8",
+    "emocao": "8"
+  },
+  "pericias": {
+    "acrobacia": "4",
+    "animais": "4",
+    "aptidao": "4",
+    "atletismo": "4",
+    "bruxaria": "8",
+    "carisma": "4",
+    "crime": "4",
+    "disciplina": "8",
+    "enganacao": "4",
+    "furtividade": "4",
+    "inspecionar": "4",
+    "intimidar": "8",
+    "intuicao": "6",
+    "luta": "6",
+    "medicina": "4",
+    "oficio": "4",
+    "percepcao": "4",
+    "pontaria": "4",
+    "sobrevivencia": "8",
+    "vigor": "4"
+  },
+  "recursos": {
+    "vida-atual": "42",
+    "vida-maxima": "42",
+    "determinacao-atual": "64",
+    "determinacao-maxima": "64",
+    "defesa": ""
+  },
+  "consequencias": {
+    "condicoes": [],
+    "dificuldadeMorte": 10
+  },
+  "dataLados": {
+    "acrobacia": 4,
+    "animais": 4,
+    "aptidao": 4,
+    "atletismo": 4,
+    "bruxaria": 8,
+    "carisma": 4,
+    "crime": 4,
+    "disciplina": 8,
+    "enganacao": 4,
+    "furtividade": 4,
+    "inspecionar": 4,
+    "intimidar": 8,
+    "intuicao": 6,
+    "luta": 6,
+    "medicina": 4,
+    "oficio": 4,
+    "percepcao": 4,
+    "pontaria": 4,
+    "sobrevivencia": 8,
+    "vigor": 4,
+    "fisico": 6,
+    "mente": 8,
+    "emocao": 8
+  },
+  "habilidades": [
+    {
+      "custo": "",
+      "nome": "Presságio Frio",
+      "descricao": "Antes de o primeiro parafuso estalar, a carcaça já leu o aviso no ar — um anúncio sem voz de que o corredor acabou de escolher seu último dono."
+    },
+    {
+      "custo": "",
+      "nome": "Sepultamento carnal",
+      "descricao": "Onde o túnel fecha a boca, o ar deixa de ser passagem e vira lápide; o que fica preso lá dentro aprende a esperar séculos por uma chave que não existe."
+    },
+    {
+      "custo": "",
+      "nome": "Liturgia Subterrânea",
+      "descricao": "O chumbo não reza por salvação; ele apenas repete o compasso de uma queda antiga até que o corpo do túnel aceite ser enterrado de novo."
+    },
+    {
+      "custo": "",
+      "nome": "Vigília Mortuária",
+      "descricao": "Mesmo quando o núcleo apaga, algo continua de pé no limiar da galeria — contando os passos de quem ainda acha que vai sair inteiro."
+    }
+  ],
+  "equipamentos": {
+    "armas": [],
+    "rituais": [],
+    "armaduras": [],
+    "armaduraEquipada": null,
+    "defesaSemArmadura": ""
+  },
+  "inventario": {
+    "mochila": null,
+    "rig": null,
+    "bolsos": {
+      "nome": "Bolsos",
+      "descricao": "Espaço das roupas.",
+      "peso": 0,
+      "colunas": 2,
+      "linhas": 2,
+      "equipado": true,
+      "itens": []
+    }
+  },
+  "furtividadeGuardados": [],
+  "assimilacoes": {
+    "cartas": []
+  },
+  "retrato": "imagens/personagens/aster-27266b0a56725bc8ecba5853cf0ede978c67695ac05b8b54d6fbc1a3df6b4b79.png",
+  "retratoEspelhado": true,
+  "fundo": null,
+  "origemRepositorio": {
+    "pasta": "Personagens",
+    "arquivo": "ficha-aster-e25bfa26d0546d91309634cb6882c9cb.json"
+  }
+}
