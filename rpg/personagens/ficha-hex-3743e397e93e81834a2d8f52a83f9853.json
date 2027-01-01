@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "identificacao": {
+    "nome": "Hex",
+    "nivel": "1",
+    "classe": "Acólito",
+    "subclasse": "Espectral",
+    "tamanho": "0.5"
+  },
+  "atributos": {
+    "fisico": "6",
+    "mente": "8",
+    "emocao": "8"
+  },
+  "pericias": {
+    "acrobacia": "4",
+    "animais": "4",
+    "aptidao": "4",
+    "atletismo": "4",
+    "bruxaria": "8",
+    "carisma": "4",
+    "crime": "8",
+    "disciplina": "8",
+    "enganacao": "4",
+    "furtividade": "6",
+    "inspecionar": "4",
+    "intimidar": "4",
+    "intuicao": "4",
+    "luta": "4",
+    "medicina": "4",
+    "oficio": "4",
+    "percepcao": "4",
+    "pontaria": "6",
+    "sobrevivencia": "8",
+    "vigor": "4"
+  },
+  "recursos": {
+    "vida-atual": "42",
+    "vida-maxima": "42",
+    "determinacao-atual": "64",
+    "determinacao-maxima": "64",
+    "defesa": ""
+  },
+  "consequencias": {
+    "condicoes": [],
+    "dificuldadeMorte": 10
+  },
+  "dataLados": {
+    "acrobacia": 4,
+    "animais": 4,
+    "aptidao": 4,
+    "atletismo": 4,
+    "bruxaria": 8,
+    "carisma": 4,
+    "crime": 8,
+    "disciplina": 8,
+    "enganacao": 4,
+    "furtividade": 6,
+    "inspecionar": 4,
+    "intimidar": 4,
+    "intuicao": 4,
+    "luta": 4,
+    "medicina": 4,
+    "oficio": 4,
+    "percepcao": 4,
+    "pontaria": 6,
+    "sobrevivencia": 8,
+    "vigor": 4,
+    "fisico": 6,
+    "mente": 8,
+    "emocao": 8
+  },
+  "habilidades": [
+    {
+      "custo": "",
+      "nome": "Oração Gélida",
+      "descricao": "Quando o manto se prostra diante do abismo, o calor foge das lâmpadas e o ferro aprende a tremer; o silêncio que responde não é falta de som, mas a prece de quem já foi esquecido."
+    },
+    {
+      "custo": "",
+      "nome": "Incenso Mnemônico",
+      "descricao": "A carcaça se desfaz em fumaça de óleo e poeira antiga antes que o golpe se confirme; o que se ataca não é metal, mas a memória de uma aparição que nunca esteve ali."
+    },
+    {
+      "custo": "",
+      "nome": "Comunhão Abissal",
+      "descricao": "Ao estender a mão na penumbra, o invisível aceita o pacto: a margem troca de lado, e o que volta a falar pela carcaça já não sabe dizer se é hóspede, resto ou sentença."
+    },
+    {
+      "custo": "",
+      "nome": "Passagem espectral",
+      "descricao": "Onde a luz foi banida, o acólito assume o altar do vazio; uma sombra que caminha entre dois mundos, guardando as passagens que os vivos julgam fechadas."
+    }
+  ],
+  "equipamentos": {
+    "armas": [],
+    "rituais": [],
+    "armaduras": [],
+    "armaduraEquipada": null,
+    "defesaSemArmadura": ""
+  },
+  "inventario": {
+    "mochila": null,
+    "rig": null,
+    "bolsos": {
+      "nome": "Bolsos",
+      "descricao": "Espaço das roupas.",
+      "peso": 0,
+      "colunas": 2,
+      "linhas": 2,
+      "equipado": true,
+      "itens": []
+    }
+  },
+  "furtividadeGuardados": [],
+  "assimilacoes": {
+    "cartas": []
+  },
+  "retrato": "imagens/personagens/hex-93bddab92b533e60b756cb81ab9d8f9bba1c4c5813ba45ab265166187b759797.png",
+  "retratoEspelhado": true,
+  "fundo": null,
+  "origemRepositorio": {
+    "pasta": "Personagens",
+    "arquivo": "ficha-hex-3743e397e93e81834a2d8f52a83f9853.json"
+  }
+}
