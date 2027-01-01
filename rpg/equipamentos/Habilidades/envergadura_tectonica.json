@@ -1,0 +1,27 @@
+{
+  "isDano": false,
+  "isCura": false,
+  "quantidadeDadosDano": 0,
+  "quantidadeDadosCura": 0,
+  "tipoDados": "",
+  "bonusArmadura": 0,
+  "bonusDano": 0,
+  "bonusCura": 0,
+  "efeito": "",
+  "duracao": "",
+  "resistencia": {
+    "teste": "",
+    "dificuldade": 0
+  },
+  "bonusPericia": {
+    "nome": "",
+    "bonus": 0
+  },
+  "bonusAtributo": {
+    "nome": "",
+    "bonus": 0
+  },
+  "nome": "Envergadura tectônica",
+  "custo": 0,
+  "descricao": "As asas não foram feitas para o vácuo, mas para medir o espaço onde o mundo ainda não terminou de cair — onde o chão desistiu a vontade de erge."
+}
