@@ -1,0 +1,27 @@
+{
+  "isDano": false,
+  "isCura": false,
+  "quantidadeDadosDano": 0,
+  "quantidadeDadosCura": 0,
+  "tipoDados": "",
+  "bonusArmadura": 0,
+  "bonusDano": 0,
+  "bonusCura": 0,
+  "efeito": "",
+  "duracao": "",
+  "resistencia": {
+    "teste": "",
+    "dificuldade": 0
+  },
+  "bonusPericia": {
+    "nome": "",
+    "bonus": 0
+  },
+  "bonusAtributo": {
+    "nome": "",
+    "bonus": 0
+  },
+  "nome": "Âncora nulificadora",
+  "custo": 0,
+  "descricao": "Onde o peso decide sumir, o cabo não busca o chão; ele cria o próprio fulcro no nada, ensinando o abismo a se segurar antes de despencar."
+}
