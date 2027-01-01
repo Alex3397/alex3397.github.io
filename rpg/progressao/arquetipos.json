@@ -9,7 +9,8 @@
       "vigia",
       "lancer",
       "escavador",
-      "colosso"
+      "colosso",
+      "ancorador"
     ],
     "mistico": [
       "azar",
@@ -101,6 +102,10 @@
     "sondador": [
       "sondadora",
       "sondadore"
+    ],
+    "ancorador": [
+      "ancoradora",
+      "ancoradore"
     ]
   },
   "progressao": {
