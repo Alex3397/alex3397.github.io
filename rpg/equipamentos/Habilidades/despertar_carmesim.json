@@ -1,7 +1,5 @@
 {
   "isDano": true,
-  "nome": "Despertar Carmesim",
-  "descricao": "Ativa os símbolos arcanos gravados na pele dos braços e pernas, aumentando a velocidade e o poder físico.",
   "isCura": false,
   "quantidadeDadosDano": 4,
   "quantidadeDadosCura": 0,
@@ -11,6 +9,8 @@
   "bonusCura": 0,
   "efeito": "Seus ataques corpo a corpo causam dano mágico/elemental adicional e seu deslocamento aumenta em +3m.",
   "duracao": "A cena.",
+  "nome": "Despertar Carmesim",
+  "descricao": "Ativa os símbolos arcanos gravados na pele dos braços e pernas, aumentando a velocidade e o poder físico.",
   "resistencia": {
     "teste": "",
     "dificuldade": 0,
