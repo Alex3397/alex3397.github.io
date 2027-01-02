@@ -1,0 +1,38 @@
+{
+  "nome": "Exoesqueleto Hydra - Leve",
+  "descricao": "Configuração esguia com amarrações táticas, perfis angulados e servos de resposta rápida, priorizando mobilidade, silêncio e deslocamento vertical.",
+  "categoria": "",
+  "slot": "tronco",
+  "categoriaPeso": "normal",
+  "bonusPericias": 0,
+  "equipada": false,
+  "reducaoDano": 0,
+  "caracteristicas": [],
+  "penalidades": [],
+  "condicoesPassivas": [],
+  "imunidades": [],
+  "efeitos": {
+    "danoVida": "",
+    "danoSanidade": "",
+    "cura": "",
+    "curaSanidade": "",
+    "area": 1,
+    "natureza": "",
+    "condicao": "",
+    "duracao": 0,
+    "remove": [],
+    "negar": {
+      "atributo": "",
+      "pericia": "",
+      "dificuldade": 0
+    },
+    "resistir": {
+      "atributo": "",
+      "pericia": "",
+      "dificuldade": 0
+    }
+  },
+  "peso": 1,
+  "largura": 1,
+  "altura": 1
+}
