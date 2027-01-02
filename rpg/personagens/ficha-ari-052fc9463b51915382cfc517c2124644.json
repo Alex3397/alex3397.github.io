@@ -39,7 +39,7 @@
     "vida-maxima": "52",
     "determinacao-atual": "50",
     "determinacao-maxima": "50",
-    "defesa": ""
+    "defesa": "0"
   },
   "consequencias": {
     "condicoes": [],
@@ -95,9 +95,53 @@
   "equipamentos": {
     "armas": [],
     "rituais": [],
-    "armaduras": [],
+    "armaduras": [
+      {
+        "nome": "Prata espectral - edição padrão",
+        "descricao": "Módulo cefálico com gravuras metálicas ornamentadas, emissores oculares ciano e projeções de névoa espectral usadas para intimidação e leitura de campo.",
+        "categoria": "",
+        "slot": "cabeca",
+        "categoriaPeso": "normal",
+        "bonusPericias": 0,
+        "equipada": false,
+        "reducaoDano": 0,
+        "caracteristicas": [],
+        "penalidades": [],
+        "condicoesPassivas": [],
+        "imunidades": [],
+        "efeitos": {
+          "danoVida": "",
+          "danoSanidade": "",
+          "cura": "",
+          "curaSanidade": "",
+          "area": 1,
+          "natureza": "",
+          "condicao": "",
+          "duracao": 0,
+          "remove": [],
+          "negar": {
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          },
+          "resistir": {
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          }
+        },
+        "peso": 1,
+        "largura": 1,
+        "altura": 1
+      }
+    ],
     "armaduraEquipada": null,
-    "defesaSemArmadura": ""
+    "defesaSemArmadura": "",
+    "armadurasEquipadas": {
+      "cabeca": 0,
+      "tronco": null,
+      "pernas": null
+    }
   },
   "inventario": {
     "mochila": null,
@@ -110,7 +154,10 @@
       "linhas": 2,
       "equipado": true,
       "itens": []
-    }
+    },
+    "recebimentosChao": [
+      "904978b1-0daf-48a5-99b1-ac87e6569477"
+    ]
   },
   "furtividadeGuardados": [],
   "assimilacoes": {
