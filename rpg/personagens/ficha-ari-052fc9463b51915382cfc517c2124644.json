@@ -39,7 +39,7 @@
     "vida-maxima": "52",
     "determinacao-atual": "50",
     "determinacao-maxima": "50",
-    "defesa": "40"
+    "defesa": "120"
   },
   "consequencias": {
     "condicoes": [],
@@ -146,7 +146,7 @@
         "categoriaPeso": "normal",
         "bonusPericias": 0,
         "equipada": false,
-        "reducaoDano": 0,
+        "reducaoDano": 80,
         "caracteristicas": [],
         "penalidades": [],
         "condicoesPassivas": [],
