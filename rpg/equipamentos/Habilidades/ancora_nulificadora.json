@@ -9,6 +9,9 @@
   "bonusCura": 0,
   "efeito": "",
   "duracao": "",
+  "tipoCusto": "passivo",
+  "nome": "Âncora nulificadora",
+  "descricao": "Onde o peso decide sumir, o cabo não busca o chão; ele cria o próprio fulcro no nada, ensinando o abismo a se segurar antes de despencar.",
   "resistencia": {
     "teste": "",
     "dificuldade": 0
@@ -21,7 +24,5 @@
     "nome": "",
     "bonus": 0
   },
-  "nome": "Âncora nulificadora",
-  "custo": 0,
-  "descricao": "Onde o peso decide sumir, o cabo não busca o chão; ele cria o próprio fulcro no nada, ensinando o abismo a se segurar antes de despencar."
+  "custo": 0
 }
