@@ -1,0 +1,27 @@
+{
+  "isDano": false,
+  "isCura": false,
+  "quantidadeDadosDano": 0,
+  "quantidadeDadosCura": 0,
+  "tipoDados": "",
+  "bonusArmadura": 0,
+  "bonusDano": 0,
+  "bonusCura": 0,
+  "efeito": "",
+  "duracao": "",
+  "resistencia": {
+    "teste": "",
+    "dificuldade": 0
+  },
+  "bonusPericia": {
+    "nome": "",
+    "bonus": 0
+  },
+  "bonusAtributo": {
+    "nome": "",
+    "bonus": 0
+  },
+  "nome": "Manifesto perdido",
+  "custo": 0,
+  "descricao": "O que não cabe num único destino aprende a atravessar a pele alheia sem pedir licença; o peso não se apaga, apenas muda de nome no instante em que troca de ombro."
+}
