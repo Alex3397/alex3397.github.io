@@ -9,6 +9,19 @@
   "bonusCura": 0,
   "efeito": "",
   "duracao": "",
+  "tipoCusto": "passivo",
+  "nome": "Peso Morto",
+  "descricao": "O cansaço das estrelas concentrado em uma única amarra; quem tenta se mover contra o fio descobre que até o tempo fica pesado demais para avançar.",
+  "persistente": false,
+  "aura": false,
+  "tipoDadosCura": "",
+  "danoSanidade": "",
+  "bonusDanoSanidade": 0,
+  "duracaoRodadas": 0,
+  "tempoAtivacao": 0,
+  "efeitos": {
+    "area": 1
+  },
   "resistencia": {
     "teste": "",
     "dificuldade": 0
@@ -21,7 +34,5 @@
     "nome": "",
     "bonus": 0
   },
-  "nome": "Peso Morto",
-  "custo": 0,
-  "descricao": "O cansaço das estrelas concentrado em uma única amarra; quem tenta se mover contra o fio descobre que até o tempo fica pesado demais para avançar."
+  "custo": 0
 }
