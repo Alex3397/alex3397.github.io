@@ -41,10 +41,6 @@
     "determinacao-maxima": "50",
     "defesa": ""
   },
-  "consequencias": {
-    "condicoes": [],
-    "dificuldadeMorte": 10
-  },
   "dataLados": {
     "acrobacia": 4,
     "animais": 4,
@@ -125,6 +121,10 @@
   "furtividadeGuardados": [],
   "assimilacoes": {
     "cartas": []
+  },
+  "consequencias": {
+    "condicoes": [],
+    "dificuldadeMorte": 10
   },
   "retrato": "imagens/personagens/ari-1b76e050f3bc5292bf90f163d1aa6e7fe4b203b5938e2a3e5ebdbb6ebfa79d4e.png",
   "retratoEspelhado": true,
