@@ -10,7 +10,8 @@
       "lancer",
       "escavador",
       "colosso",
-      "ancorador"
+      "ancorador",
+      "operario"
     ],
     "mistico": [
       "azar",
@@ -119,6 +120,10 @@
     "acolito": [
       "acolita",
       "acolite"
+    ],
+    "operario": [
+      "operaria",
+      "operarie"
     ]
   },
   "progressao": {
