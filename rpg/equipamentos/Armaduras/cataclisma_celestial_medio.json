@@ -3,7 +3,7 @@
   "descricao": "Estrutura de exoesqueleto com blindagem branca/dourada fissurada, singularidade peitoral e braço esquerdo de alta energia térmica integrado ao chassi.",
   "categoria": "",
   "equipada": false,
-  "reducaoDano": 0,
+  "reducaoDano": 80,
   "caracteristicas": [],
   "penalidades": [],
   "peso": 1,
