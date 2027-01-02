@@ -11,7 +11,10 @@
   "categoriaPeso": "normal",
   "bonusPericias": 0,
   "condicoesPassivas": [],
-  "imunidades": [],
+  "imunidades": [
+    "fatigado",
+    "exausto"
+  ],
   "efeitos": {
     "danoVida": "",
     "danoSanidade": "",
