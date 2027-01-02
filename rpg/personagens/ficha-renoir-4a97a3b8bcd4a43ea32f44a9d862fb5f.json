@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "identificacao": {
+    "nome": "Renoir",
+    "nivel": "1",
+    "classe": "Operário",
+    "subclasse": "Logístico",
+    "tamanho": "0.5"
+  },
+  "atributos": {
+    "fisico": "8",
+    "mente": "6",
+    "emocao": "8"
+  },
+  "pericias": {
+    "acrobacia": "8",
+    "animais": "4",
+    "aptidao": "4",
+    "atletismo": "6",
+    "bruxaria": "4",
+    "carisma": "4",
+    "crime": "4",
+    "disciplina": "4",
+    "enganacao": "4",
+    "furtividade": "4",
+    "inspecionar": "6",
+    "intimidar": "4",
+    "intuicao": "4",
+    "luta": "8",
+    "medicina": "4",
+    "oficio": "8",
+    "percepcao": "4",
+    "pontaria": "4",
+    "sobrevivencia": "6",
+    "vigor": "6"
+  },
+  "recursos": {
+    "vida-atual": "48",
+    "vida-maxima": "48",
+    "determinacao-atual": "50",
+    "determinacao-maxima": "50",
+    "defesa": ""
+  },
+  "consequencias": {
+    "condicoes": [],
+    "dificuldadeMorte": 10
+  },
+  "dataLados": {
+    "acrobacia": 8,
+    "animais": 4,
+    "aptidao": 4,
+    "atletismo": 6,
+    "bruxaria": 4,
+    "carisma": 4,
+    "crime": 4,
+    "disciplina": 4,
+    "enganacao": 4,
+    "furtividade": 4,
+    "inspecionar": 6,
+    "intimidar": 4,
+    "intuicao": 4,
+    "luta": 8,
+    "medicina": 4,
+    "oficio": 8,
+    "percepcao": 4,
+    "pontaria": 4,
+    "sobrevivencia": 6,
+    "vigor": 6,
+    "fisico": 8,
+    "mente": 6,
+    "emocao": 8
+  },
+  "habilidades": [
+    {
+      "custo": "",
+      "nome": "Fluxo intercorrido",
+      "descricao": "Quando o fio do mundo se parte em silêncio, costura-se o que vinha caindo a outro pulso — deixando no ar a dúvida se aquilo foi salvo, desviado ou apenas adiado."
+    },
+    {
+      "custo": "",
+      "nome": "Manifesto perdido",
+      "descricao": "O que não cabe num único destino aprende a atravessar a pele alheia sem pedir licença; o peso não se apaga, apenas muda de nome no instante em que troca de ombro."
+    },
+    {
+      "custo": "",
+      "nome": "Viga impermanente",
+      "descricao": "Onde falta tudo menos a ânsia, assenta-se um calço sem memória — segurando o teto, a trégua ou o golpe até que o conjunto descubra o que ainda o sustenta."
+    },
+    {
+      "custo": "",
+      "nome": "Fluidez oportuna",
+      "descricao": "Entre o impulso e o metal há uma onda de formando se formando na maré, lê-se o vácuo do instante e faz chegar no limiar aquilo que já devia ter acabado."
+    }
+  ],
+  "equipamentos": {
+    "armas": [],
+    "rituais": [],
+    "armaduras": [],
+    "armaduraEquipada": null,
+    "defesaSemArmadura": ""
+  },
+  "inventario": {
+    "mochila": null,
+    "rig": null,
+    "bolsos": {
+      "nome": "Bolsos",
+      "descricao": "Espaço das roupas.",
+      "peso": 0,
+      "colunas": 2,
+      "linhas": 2,
+      "equipado": true,
+      "itens": []
+    }
+  },
+  "furtividadeGuardados": [],
+  "assimilacoes": {
+    "cartas": []
+  },
+  "retrato": "imagens/personagens/renoir-44ed0df328ca2b3a0f1aab73f5b814ca645374c98865f156d2b1884b3288dfe0.png",
+  "retratoEspelhado": false,
+  "fundo": null,
+  "origemRepositorio": {
+    "pasta": "Personagens",
+    "arquivo": "ficha-renoir-4a97a3b8bcd4a43ea32f44a9d862fb5f.json"
+  }
+}
