@@ -1,31 +1,27 @@
 {
+  "nome": "Entremear dos ramos",
+  "custo": 0,
+  "alcance": 1,
+  "duracaoRodadas": 0,
+  "tempoAtivacao": 0,
+  "condicao": "",
+  "resistencia": {
+    "atributo": "",
+    "pericia": "",
+    "dificuldade": 0
+  },
+  "descricao": "Ao passo da distância entre galhos o olhar dos confusos se distrai, se expandindo entre raízes a vontade do destino manifesta a si.",
   "isDano": false,
   "isCura": false,
   "quantidadeDadosDano": 0,
   "quantidadeDadosCura": 0,
   "tipoDados": "",
+  "tipoDadosCura": "",
   "bonusArmadura": 0,
   "bonusDano": 0,
   "bonusCura": 0,
-  "efeito": "",
-  "duracao": "",
-  "tipoCusto": "passivo",
-  "nome": "Entremear dos ramos",
-  "descricao": "Ao passo da distância entre galhos o olhar dos confusos se distrai, se expandindo entre raízes a vontade do destino manifesta a si.",
-  "persistente": false,
-  "aura": false,
-  "tipoDadosCura": "",
   "danoSanidade": "",
   "bonusDanoSanidade": 0,
-  "duracaoRodadas": 0,
-  "tempoAtivacao": 0,
-  "efeitos": {
-    "area": 1
-  },
-  "resistencia": {
-    "teste": "",
-    "dificuldade": 0
-  },
   "bonusPericia": {
     "nome": "",
     "bonus": 0
@@ -34,5 +30,29 @@
     "nome": "",
     "bonus": 0
   },
-  "custo": 0
+  "persistente": false,
+  "ativo": false,
+  "efeitos": {
+    "danoVida": "",
+    "danoSanidade": "",
+    "cura": "",
+    "curaSanidade": "",
+    "area": 1,
+    "natureza": "",
+    "condicao": "",
+    "duracao": 0,
+    "remove": [],
+    "negar": {
+      "atributo": "",
+      "pericia": "",
+      "dificuldade": 0
+    },
+    "resistir": {
+      "atributo": "",
+      "pericia": "",
+      "dificuldade": 0
+    }
+  },
+  "tipoCusto": "passivo",
+  "riscoCusto": "nenhum"
 }
