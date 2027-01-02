@@ -148,12 +148,82 @@
       "descricao": "O que era queda vira ponto de apoio quando a atração esquece para onde deveria puxar; o mundo oscila, mas a linha permanece estática."
     },
     {
-      "custo": "",
+      "custo": "0 PD",
+      "detalhes": {
+        "tipoCusto": "passivo",
+        "nome": "Laço dimensional",
+        "descricao": "Uma gravidade emprestada que aperta o minério até que ele mude de humor, dobrando a matéria sobre si mesma para que o metal se curve antes do cabo romper.",
+        "isDano": false,
+        "isCura": false,
+        "persistente": false,
+        "aura": false,
+        "quantidadeDadosDano": 0,
+        "quantidadeDadosCura": 0,
+        "tipoDados": "",
+        "tipoDadosCura": "",
+        "bonusArmadura": 0,
+        "bonusDano": 0,
+        "bonusCura": 0,
+        "danoSanidade": "",
+        "bonusDanoSanidade": 0,
+        "duracaoRodadas": 0,
+        "tempoAtivacao": 0,
+        "efeitos": {
+          "area": 1
+        },
+        "resistencia": {
+          "teste": "",
+          "dificuldade": 0
+        },
+        "bonusPericia": {
+          "nome": "",
+          "bonus": 0
+        },
+        "bonusAtributo": {
+          "nome": "",
+          "bonus": 0
+        }
+      },
       "nome": "Laço dimensional",
       "descricao": "Uma gravidade emprestada que aperta o minério até que ele mude de humor, dobrando a matéria sobre si mesma para que o metal se curve antes do cabo romper."
     },
     {
-      "custo": "",
+      "custo": "0 PD",
+      "detalhes": {
+        "tipoCusto": "passivo",
+        "nome": "Peso Morto",
+        "descricao": "O cansaço das estrelas concentrado em uma única amarra; quem tenta se mover contra o fio descobre que até o tempo fica pesado demais para avançar.",
+        "isDano": false,
+        "isCura": false,
+        "persistente": false,
+        "aura": false,
+        "quantidadeDadosDano": 0,
+        "quantidadeDadosCura": 0,
+        "tipoDados": "",
+        "tipoDadosCura": "",
+        "bonusArmadura": 0,
+        "bonusDano": 0,
+        "bonusCura": 0,
+        "danoSanidade": "",
+        "bonusDanoSanidade": 0,
+        "duracaoRodadas": 0,
+        "tempoAtivacao": 0,
+        "efeitos": {
+          "area": 1
+        },
+        "resistencia": {
+          "teste": "",
+          "dificuldade": 0
+        },
+        "bonusPericia": {
+          "nome": "",
+          "bonus": 0
+        },
+        "bonusAtributo": {
+          "nome": "",
+          "bonus": 0
+        }
+      },
       "nome": "Peso Morto",
       "descricao": "O cansaço das estrelas concentrado em uma única amarra; quem tenta se mover contra o fio descobre que até o tempo fica pesado demais para avançar."
     }
