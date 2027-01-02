@@ -10854,8 +10854,11 @@
         "largura": 1,
         "altura": 1
       },
-      "reservado": null,
-      "retirado": false,
+      "reservado": {
+        "id": "local-052fc9463b51915382cfc517c2124644:be6da5df-9b73-415c-a805-732b6ca2aae1",
+        "nome": "Ari"
+      },
+      "retirado": true,
       "marcacoes": [
         {
           "id": "local-052fc9463b51915382cfc517c2124644:be6da5df-9b73-415c-a805-732b6ca2aae1",
