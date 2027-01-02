@@ -117,7 +117,7 @@
     "dificuldadeMorte": 10
   },
   "retrato": "imagens/personagens/moraes-6b53c68248fb0f1cf55ae2217b62ebc8bc4ccf65fb2f564a4b172dab09548429.png",
-  "retratoEspelhado": false,
+  "retratoEspelhado": true,
   "fundo": null,
   "origemRepositorio": {
     "pasta": "Personagens",
