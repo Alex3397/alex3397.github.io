@@ -108,7 +108,42 @@
       "descricao": "Onde o peso decide sumir, o cabo não busca o chão; ele cria o próprio fulcro no nada, ensinando o abismo a se segurar antes de despencar."
     },
     {
-      "custo": "",
+      "custo": "0 PD",
+      "detalhes": {
+        "tipoCusto": "passivo",
+        "nome": "Fulcro Invertido",
+        "descricao": "O que era queda vira ponto de apoio quando a atração esquece para onde deveria puxar; o mundo oscila, mas a linha permanece estática.",
+        "isDano": false,
+        "isCura": false,
+        "persistente": false,
+        "aura": false,
+        "quantidadeDadosDano": 0,
+        "quantidadeDadosCura": 0,
+        "tipoDados": "",
+        "tipoDadosCura": "",
+        "bonusArmadura": 0,
+        "bonusDano": 0,
+        "bonusCura": 0,
+        "danoSanidade": "",
+        "bonusDanoSanidade": 0,
+        "duracaoRodadas": 0,
+        "tempoAtivacao": 0,
+        "efeitos": {
+          "area": 1
+        },
+        "resistencia": {
+          "teste": "",
+          "dificuldade": 0
+        },
+        "bonusPericia": {
+          "nome": "",
+          "bonus": 0
+        },
+        "bonusAtributo": {
+          "nome": "",
+          "bonus": 0
+        }
+      },
       "nome": "Fulcro Invertido",
       "descricao": "O que era queda vira ponto de apoio quando a atração esquece para onde deveria puxar; o mundo oscila, mas a linha permanece estática."
     },
