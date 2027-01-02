@@ -150,7 +150,10 @@
         "caracteristicas": [],
         "penalidades": [],
         "condicoesPassivas": [],
-        "imunidades": [],
+        "imunidades": [
+          "fatigado",
+          "exausto"
+        ],
         "efeitos": {
           "danoVida": "",
           "danoSanidade": "",
