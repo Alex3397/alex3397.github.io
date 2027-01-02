@@ -3,7 +3,7 @@
   "descricao": "Módulo de pernas articuladas com estrutura metálica de suporte, placas em tons terrosos e roxos desgastados, detalhes ópticos verdes e mandíbulas mecânicas na altura do joelho para absorção de impacto e tração.",
   "categoria": "",
   "equipada": false,
-  "reducaoDano": 0,
+  "reducaoDano": 60,
   "caracteristicas": [],
   "penalidades": [],
   "peso": 1,
