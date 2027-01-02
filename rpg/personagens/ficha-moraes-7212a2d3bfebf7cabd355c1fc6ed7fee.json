@@ -41,10 +41,6 @@
     "determinacao-maxima": "44",
     "defesa": ""
   },
-  "consequencias": {
-    "condicoes": [],
-    "dificuldadeMorte": 10
-  },
   "dataLados": {
     "acrobacia": 10,
     "animais": 4,
@@ -116,7 +112,11 @@
   "assimilacoes": {
     "cartas": []
   },
-  "retrato": "imagens/personagens/moraes-44ed0df328ca2b3a0f1aab73f5b814ca645374c98865f156d2b1884b3288dfe0.png",
+  "consequencias": {
+    "condicoes": [],
+    "dificuldadeMorte": 10
+  },
+  "retrato": "imagens/personagens/moraes-6b53c68248fb0f1cf55ae2217b62ebc8bc4ccf65fb2f564a4b172dab09548429.png",
   "retratoEspelhado": false,
   "fundo": null,
   "origemRepositorio": {
