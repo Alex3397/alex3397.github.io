@@ -10399,6 +10399,636 @@
           "retrato": "imagens/personagens/brock-96fd2847e83fbe3651edef82c90573384ee29703fc1d4fe5c8e8f5390f7f1d33.png"
         }
       ]
+    },
+    {
+      "id": "904978b1-0daf-48a5-99b1-ac87e6569477",
+      "tipo": "armadura",
+      "item": {
+        "nome": "Prata espectral - edição padrão",
+        "descricao": "Módulo cefálico com gravuras metálicas ornamentadas, emissores oculares ciano e projeções de névoa espectral usadas para intimidação e leitura de campo.",
+        "categoria": "",
+        "slot": "cabeca",
+        "categoriaPeso": "normal",
+        "bonusPericias": 0,
+        "equipada": false,
+        "reducaoDano": 0,
+        "caracteristicas": [],
+        "penalidades": [],
+        "condicoesPassivas": [],
+        "imunidades": [],
+        "efeitos": {
+          "danoVida": "",
+          "danoSanidade": "",
+          "cura": "",
+          "curaSanidade": "",
+          "area": 1,
+          "natureza": "",
+          "condicao": "",
+          "duracao": 0,
+          "remove": [],
+          "negar": {
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          },
+          "resistir": {
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          }
+        },
+        "peso": 1,
+        "largura": 1,
+        "altura": 1
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "508b407f-aefc-430d-92e0-f8e866a8b43c",
+      "tipo": "armadura",
+      "item": {
+        "nome": "Prata espectral - edição padrão",
+        "descricao": "Módulo cefálico com gravuras metálicas ornamentadas, emissores oculares ciano e projeções de névoa espectral usadas para intimidação e leitura de campo.",
+        "categoria": "",
+        "slot": "cabeca",
+        "categoriaPeso": "normal",
+        "bonusPericias": 0,
+        "equipada": false,
+        "reducaoDano": 0,
+        "caracteristicas": [],
+        "penalidades": [],
+        "condicoesPassivas": [],
+        "imunidades": [],
+        "efeitos": {
+          "danoVida": "",
+          "danoSanidade": "",
+          "cura": "",
+          "curaSanidade": "",
+          "area": 1,
+          "natureza": "",
+          "condicao": "",
+          "duracao": 0,
+          "remove": [],
+          "negar": {
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          },
+          "resistir": {
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          }
+        },
+        "peso": 1,
+        "largura": 1,
+        "altura": 1
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "f0b1fd66-b473-40eb-beca-e850d4368b8f",
+      "tipo": "armadura",
+      "item": {
+        "nome": "Prata espectral - edição padrão",
+        "descricao": "Módulo cefálico com gravuras metálicas ornamentadas, emissores oculares ciano e projeções de névoa espectral usadas para intimidação e leitura de campo.",
+        "categoria": "",
+        "slot": "cabeca",
+        "categoriaPeso": "normal",
+        "bonusPericias": 0,
+        "equipada": false,
+        "reducaoDano": 0,
+        "caracteristicas": [],
+        "penalidades": [],
+        "condicoesPassivas": [],
+        "imunidades": [],
+        "efeitos": {
+          "danoVida": "",
+          "danoSanidade": "",
+          "cura": "",
+          "curaSanidade": "",
+          "area": 1,
+          "natureza": "",
+          "condicao": "",
+          "duracao": 0,
+          "remove": [],
+          "negar": {
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          },
+          "resistir": {
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          }
+        },
+        "peso": 1,
+        "largura": 1,
+        "altura": 1
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "ace364f9-48e1-4a48-be8d-8833222f7ebf",
+      "tipo": "armadura",
+      "item": {
+        "nome": "Prata espectral - edição padrão",
+        "descricao": "Módulo cefálico com gravuras metálicas ornamentadas, emissores oculares ciano e projeções de névoa espectral usadas para intimidação e leitura de campo.",
+        "categoria": "",
+        "slot": "cabeca",
+        "categoriaPeso": "normal",
+        "bonusPericias": 0,
+        "equipada": false,
+        "reducaoDano": 0,
+        "caracteristicas": [],
+        "penalidades": [],
+        "condicoesPassivas": [],
+        "imunidades": [],
+        "efeitos": {
+          "danoVida": "",
+          "danoSanidade": "",
+          "cura": "",
+          "curaSanidade": "",
+          "area": 1,
+          "natureza": "",
+          "condicao": "",
+          "duracao": 0,
+          "remove": [],
+          "negar": {
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          },
+          "resistir": {
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          }
+        },
+        "peso": 1,
+        "largura": 1,
+        "altura": 1
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "38562daf-dbbb-41d6-ab53-72c6a627b0fc",
+      "tipo": "armadura",
+      "item": {
+        "nome": "Prata espectral - Aparição pesada",
+        "descricao": "Reforço frontal com dentes balísticos, rebites de contenção e cristas espigadas para máxima resistência a estilhaços e choque direto.",
+        "categoria": "",
+        "slot": "cabeca",
+        "categoriaPeso": "pesada",
+        "bonusPericias": 0,
+        "equipada": false,
+        "reducaoDano": 0,
+        "caracteristicas": [],
+        "penalidades": [],
+        "condicoesPassivas": [],
+        "imunidades": [],
+        "efeitos": {
+          "danoVida": "",
+          "danoSanidade": "",
+          "cura": "",
+          "curaSanidade": "",
+          "area": 1,
+          "natureza": "",
+          "condicao": "",
+          "duracao": 0,
+          "remove": [],
+          "negar": {
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          },
+          "resistir": {
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          }
+        },
+        "peso": 1,
+        "largura": 1,
+        "altura": 1
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "d23a764e-9dc7-458c-b0e5-1450805adc2d",
+      "tipo": "armadura",
+      "item": {
+        "nome": "Prata espectral - Aparição leve",
+        "descricao": "Perfil aerodinâmico e vazado na máscara inferior, reduzindo massa na cervical sem sacrificar a assinatura ótica e o fluxo de dispersão.",
+        "categoria": "",
+        "slot": "cabeca",
+        "categoriaPeso": "leve",
+        "bonusPericias": 0,
+        "equipada": false,
+        "reducaoDano": 0,
+        "caracteristicas": [],
+        "penalidades": [],
+        "condicoesPassivas": [],
+        "imunidades": [],
+        "efeitos": {
+          "danoVida": "",
+          "danoSanidade": "",
+          "cura": "",
+          "curaSanidade": "",
+          "area": 1,
+          "natureza": "",
+          "condicao": "",
+          "duracao": 0,
+          "remove": [],
+          "negar": {
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          },
+          "resistir": {
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          }
+        },
+        "peso": 1,
+        "largura": 1,
+        "altura": 1
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "9c75587d-4187-4797-aa1f-0e7a0241a1a3",
+      "tipo": "armadura",
+      "item": {
+        "nome": "Exoesqueleto Hydra - Pesado",
+        "descricao": "Variante blindada de alto volume com placas cerâmicas em areia e faixas vermelhas, pistões hidráulicos expostos e garras de ancoragem para sustentar cargas extremas e avanços frontais.",
+        "categoria": "",
+        "slot": "pernas",
+        "categoriaPeso": "pesada",
+        "bonusPericias": 0,
+        "equipada": false,
+        "reducaoDano": 0,
+        "caracteristicas": [],
+        "penalidades": [],
+        "condicoesPassivas": [],
+        "imunidades": [],
+        "efeitos": {
+          "danoVida": "",
+          "danoSanidade": "",
+          "cura": "",
+          "curaSanidade": "",
+          "area": 1,
+          "natureza": "",
+          "condicao": "",
+          "duracao": 0,
+          "remove": [],
+          "negar": {
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          },
+          "resistir": {
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          }
+        },
+        "peso": 1,
+        "largura": 1,
+        "altura": 1
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "6ea0f9b5-cc0a-4fa3-b68d-b08391df7e68",
+      "tipo": "armadura",
+      "item": {
+        "nome": "Exoesqueleto Hydra - Leve",
+        "descricao": "Configuração esguia com amarrações táticas, perfis angulados e servos de resposta rápida, priorizando mobilidade, silêncio e deslocamento vertical.",
+        "categoria": "",
+        "slot": "pernas",
+        "categoriaPeso": "leve",
+        "bonusPericias": 0,
+        "equipada": false,
+        "reducaoDano": 0,
+        "caracteristicas": [],
+        "penalidades": [],
+        "condicoesPassivas": [],
+        "imunidades": [],
+        "efeitos": {
+          "danoVida": "",
+          "danoSanidade": "",
+          "cura": "",
+          "curaSanidade": "",
+          "area": 1,
+          "natureza": "",
+          "condicao": "",
+          "duracao": 0,
+          "remove": [],
+          "negar": {
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          },
+          "resistir": {
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          }
+        },
+        "peso": 1,
+        "largura": 1,
+        "altura": 1
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "06360321-35bd-4029-8419-089d1c0a3b7a",
+      "tipo": "armadura",
+      "item": {
+        "nome": "Cataclisma Celestial - Pesado",
+        "descricao": "Versão de cerco com reforços multicamadas nas ombreiras, câmara estelar superdimensionada e braço solar de contenção ampliada para linha de frente.",
+        "categoria": "",
+        "slot": "tronco",
+        "categoriaPeso": "pesada",
+        "bonusPericias": 0,
+        "equipada": false,
+        "reducaoDano": 0,
+        "caracteristicas": [],
+        "penalidades": [],
+        "condicoesPassivas": [],
+        "imunidades": [],
+        "efeitos": {
+          "danoVida": "",
+          "danoSanidade": "",
+          "cura": "",
+          "curaSanidade": "",
+          "area": 1,
+          "natureza": "",
+          "condicao": "",
+          "duracao": 0,
+          "remove": [],
+          "negar": {
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          },
+          "resistir": {
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          }
+        },
+        "peso": 1,
+        "largura": 1,
+        "altura": 1
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "c9bc22aa-3a6c-4201-bf77-b78999000935",
+      "tipo": "armadura",
+      "item": {
+        "nome": "Cataclisma Celestial - Médio",
+        "descricao": "Estrutura de exoesqueleto com blindagem branca/dourada fissurada, singularidade peitoral e braço esquerdo de alta energia térmica integrado ao chassi.",
+        "categoria": "",
+        "slot": "tronco",
+        "categoriaPeso": "normal",
+        "bonusPericias": 0,
+        "equipada": false,
+        "reducaoDano": 0,
+        "caracteristicas": [],
+        "penalidades": [],
+        "condicoesPassivas": [],
+        "imunidades": [],
+        "efeitos": {
+          "danoVida": "",
+          "danoSanidade": "",
+          "cura": "",
+          "curaSanidade": "",
+          "area": 1,
+          "natureza": "",
+          "condicao": "",
+          "duracao": 0,
+          "remove": [],
+          "negar": {
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          },
+          "resistir": {
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          }
+        },
+        "peso": 1,
+        "largura": 1,
+        "altura": 1
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "0bdd65eb-9118-4f12-b33b-5d650bf7bb23",
+      "tipo": "armadura",
+      "item": {
+        "nome": "Cataclisma Celestial - Médio",
+        "descricao": "Estrutura de exoesqueleto com blindagem branca/dourada fissurada, singularidade peitoral e braço esquerdo de alta energia térmica integrado ao chassi.",
+        "categoria": "",
+        "slot": "tronco",
+        "categoriaPeso": "normal",
+        "bonusPericias": 0,
+        "equipada": false,
+        "reducaoDano": 0,
+        "caracteristicas": [],
+        "penalidades": [],
+        "condicoesPassivas": [],
+        "imunidades": [],
+        "efeitos": {
+          "danoVida": "",
+          "danoSanidade": "",
+          "cura": "",
+          "curaSanidade": "",
+          "area": 1,
+          "natureza": "",
+          "condicao": "",
+          "duracao": 0,
+          "remove": [],
+          "negar": {
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          },
+          "resistir": {
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          }
+        },
+        "peso": 1,
+        "largura": 1,
+        "altura": 1
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "ce8347f2-a993-40b8-807d-a2cca8ca640f",
+      "tipo": "armadura",
+      "item": {
+        "nome": "Cataclisma Celestial - Médio",
+        "descricao": "Estrutura de exoesqueleto com blindagem branca/dourada fissurada, singularidade peitoral e braço esquerdo de alta energia térmica integrado ao chassi.",
+        "categoria": "",
+        "slot": "tronco",
+        "categoriaPeso": "normal",
+        "bonusPericias": 0,
+        "equipada": false,
+        "reducaoDano": 0,
+        "caracteristicas": [],
+        "penalidades": [],
+        "condicoesPassivas": [],
+        "imunidades": [],
+        "efeitos": {
+          "danoVida": "",
+          "danoSanidade": "",
+          "cura": "",
+          "curaSanidade": "",
+          "area": 1,
+          "natureza": "",
+          "condicao": "",
+          "duracao": 0,
+          "remove": [],
+          "negar": {
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          },
+          "resistir": {
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          }
+        },
+        "peso": 1,
+        "largura": 1,
+        "altura": 1
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "772b1c9a-ad42-406f-aacf-810adfc83508",
+      "tipo": "armadura",
+      "item": {
+        "nome": "Cataclisma Celestial - Médio",
+        "descricao": "Estrutura de exoesqueleto com blindagem branca/dourada fissurada, singularidade peitoral e braço esquerdo de alta energia térmica integrado ao chassi.",
+        "categoria": "",
+        "slot": "tronco",
+        "categoriaPeso": "normal",
+        "bonusPericias": 0,
+        "equipada": false,
+        "reducaoDano": 0,
+        "caracteristicas": [],
+        "penalidades": [],
+        "condicoesPassivas": [],
+        "imunidades": [],
+        "efeitos": {
+          "danoVida": "",
+          "danoSanidade": "",
+          "cura": "",
+          "curaSanidade": "",
+          "area": 1,
+          "natureza": "",
+          "condicao": "",
+          "duracao": 0,
+          "remove": [],
+          "negar": {
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          },
+          "resistir": {
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          }
+        },
+        "peso": 1,
+        "largura": 1,
+        "altura": 1
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
+    },
+    {
+      "id": "00c01ac6-b1a1-49b6-9392-e773bfabdc72",
+      "tipo": "armadura",
+      "item": {
+        "nome": "Cataclisma Celestial - Leve",
+        "descricao": "Versão desbastada do chassi celestial com placas de carbono-compósito, perfil mais compacto na câmara de energia e conduíte solar canalizado para ataques rápidos.",
+        "categoria": "",
+        "slot": "tronco",
+        "categoriaPeso": "leve",
+        "bonusPericias": 0,
+        "equipada": false,
+        "reducaoDano": 0,
+        "caracteristicas": [],
+        "penalidades": [],
+        "condicoesPassivas": [],
+        "imunidades": [],
+        "efeitos": {
+          "danoVida": "",
+          "danoSanidade": "",
+          "cura": "",
+          "curaSanidade": "",
+          "area": 1,
+          "natureza": "",
+          "condicao": "",
+          "duracao": 0,
+          "remove": [],
+          "negar": {
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          },
+          "resistir": {
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          }
+        },
+        "peso": 1,
+        "largura": 1,
+        "altura": 1
+      },
+      "reservado": null,
+      "retirado": false,
+      "marcacoes": []
     }
   ]
 }
