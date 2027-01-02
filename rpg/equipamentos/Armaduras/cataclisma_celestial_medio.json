@@ -2,13 +2,14 @@
   "nome": "Cataclisma Celestial - Médio",
   "descricao": "Estrutura de exoesqueleto com blindagem branca/dourada fissurada, singularidade peitoral e braço esquerdo de alta energia térmica integrado ao chassi.",
   "categoria": "",
-  "slot": "tronco",
-  "categoriaPeso": "normal",
-  "bonusPericias": 0,
   "equipada": false,
   "reducaoDano": 0,
   "caracteristicas": [],
   "penalidades": [],
+  "peso": 1,
+  "slot": "tronco",
+  "categoriaPeso": "normal",
+  "bonusPericias": 0,
   "condicoesPassivas": [],
   "imunidades": [],
   "efeitos": {
@@ -32,7 +33,6 @@
       "dificuldade": 0
     }
   },
-  "peso": 1,
   "largura": 1,
   "altura": 1
 }
