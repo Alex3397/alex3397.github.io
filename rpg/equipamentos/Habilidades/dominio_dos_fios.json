@@ -1,27 +1,29 @@
 {
-  "nome": "Domínio dos fios",
-  "custo": 7,
-  "alcance": 0,
-  "duracaoRodadas": 3,
-  "tempoAtivacao": 0,
-  "condicao": "atordoado",
-  "resistencia": {
-    "atributo": "",
-    "pericia": "",
-    "dificuldade": 16
-  },
-  "descricao": "Impõe um comando mental ao um alvo, caso o alvo falhe na resistência, ele obedece até levar dano.",
   "isDano": true,
   "isCura": false,
   "quantidadeDadosDano": 1,
   "quantidadeDadosCura": 0,
-  "tipoDados": "",
-  "tipoDadosCura": "",
+  "tipoDados": "d2",
   "bonusArmadura": 0,
   "bonusDano": 0,
   "bonusCura": 0,
-  "danoSanidade": "2d8",
+  "efeito": "",
+  "duracao": "",
+  "nome": "Domínio dos fios",
+  "descricao": "Impõe um comando mental ao um alvo, caso o alvo falhe na resistência, ele obedece até levar dano.",
+  "tipoDadosCura": "d2",
   "bonusDanoSanidade": 0,
+  "duracaoRodadas": 3,
+  "tempoAtivacao": 0,
+  "alcance": 0,
+  "efeitos": {
+    "area": 1,
+    "condicao": "atordoado"
+  },
+  "resistencia": {
+    "teste": "mente + disciplina",
+    "dificuldade": 16
+  },
   "bonusPericia": {
     "nome": "bruxaria",
     "bonus": 6
@@ -30,29 +32,10 @@
     "nome": "mente",
     "bonus": 6
   },
+  "tipoCusto": "",
   "persistente": false,
-  "ativo": false,
-  "efeitos": {
-    "danoVida": "",
-    "danoSanidade": "",
-    "cura": "",
-    "curaSanidade": "",
-    "area": 1,
-    "natureza": "",
-    "condicao": "atordoado",
-    "duracao": 0,
-    "remove": [],
-    "negar": {
-      "atributo": "",
-      "pericia": "",
-      "dificuldade": 0
-    },
-    "resistir": {
-      "atributo": "",
-      "pericia": "",
-      "dificuldade": 0
-    }
-  },
-  "tipoCusto": "ativo",
-  "riscoCusto": "nenhum"
+  "aura": false,
+  "danoSanidade": "2d8",
+  "condicao": "atordoado",
+  "custo": 7
 }
