@@ -3,7 +3,7 @@
   "descricao": "Módulo cefálico com gravuras metálicas ornamentadas, emissores oculares ciano e projeções de névoa espectral usadas para intimidação e leitura de campo.",
   "categoria": "",
   "equipada": false,
-  "reducaoDano": 0,
+  "reducaoDano": 40,
   "caracteristicas": [],
   "penalidades": [],
   "peso": 1,
