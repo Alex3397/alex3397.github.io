@@ -133,13 +133,51 @@
         "peso": 1,
         "largura": 1,
         "altura": 1
+      },
+      {
+        "nome": "Cataclisma Celestial - Médio",
+        "descricao": "Estrutura de exoesqueleto com blindagem branca/dourada fissurada, singularidade peitoral e braço esquerdo de alta energia térmica integrado ao chassi.",
+        "categoria": "",
+        "slot": "tronco",
+        "categoriaPeso": "normal",
+        "bonusPericias": 0,
+        "equipada": false,
+        "reducaoDano": 0,
+        "caracteristicas": [],
+        "penalidades": [],
+        "condicoesPassivas": [],
+        "imunidades": [],
+        "efeitos": {
+          "danoVida": "",
+          "danoSanidade": "",
+          "cura": "",
+          "curaSanidade": "",
+          "area": 1,
+          "natureza": "",
+          "condicao": "",
+          "duracao": 0,
+          "remove": [],
+          "negar": {
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          },
+          "resistir": {
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          }
+        },
+        "peso": 1,
+        "largura": 1,
+        "altura": 1
       }
     ],
-    "armaduraEquipada": null,
+    "armaduraEquipada": 1,
     "defesaSemArmadura": "",
     "armadurasEquipadas": {
       "cabeca": 0,
-      "tronco": null,
+      "tronco": 1,
       "pernas": null
     }
   },
@@ -156,7 +194,8 @@
       "itens": []
     },
     "recebimentosChao": [
-      "904978b1-0daf-48a5-99b1-ac87e6569477"
+      "904978b1-0daf-48a5-99b1-ac87e6569477",
+      "c9bc22aa-3a6c-4201-bf77-b78999000935"
     ]
   },
   "furtividadeGuardados": [],
