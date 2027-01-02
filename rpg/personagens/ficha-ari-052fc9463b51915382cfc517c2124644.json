@@ -108,7 +108,10 @@
         "caracteristicas": [],
         "penalidades": [],
         "condicoesPassivas": [],
-        "imunidades": [],
+        "imunidades": [
+          "fome",
+          "sede"
+        ],
         "efeitos": {
           "danoVida": "",
           "danoSanidade": "",
