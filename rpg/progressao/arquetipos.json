@@ -45,7 +45,8 @@
       "siderurgico",
       "demolidor",
       "rastreador",
-      "arauto"
+      "arauto",
+      "logistico"
     ]
   },
   "aliasesClasses": {
@@ -124,6 +125,9 @@
     "operario": [
       "operaria",
       "operarie"
+    ],
+    "logistico": [
+      "logistica"
     ]
   },
   "progressao": {
