@@ -2,7 +2,7 @@
   "nome": "Exoesqueleto Hydra - Médio",
   "descricao": "Módulo de pernas articuladas com estrutura metálica de suporte, placas em tons terrosos e roxos desgastados, detalhes ópticos verdes e mandíbulas mecânicas na altura do joelho para absorção de impacto e tração.",
   "categoria": "",
-  "slot": "tronco",
+  "slot": "pernas",
   "categoriaPeso": "normal",
   "bonusPericias": 0,
   "equipada": false,
