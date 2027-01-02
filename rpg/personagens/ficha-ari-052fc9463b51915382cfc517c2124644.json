@@ -171,6 +171,44 @@
         "peso": 1,
         "largura": 1,
         "altura": 1
+      },
+      {
+        "nome": "Exoesqueleto Hydra - Médio",
+        "descricao": "Módulo de pernas articuladas com estrutura metálica de suporte, placas em tons terrosos e roxos desgastados, detalhes ópticos verdes e mandíbulas mecânicas na altura do joelho para absorção de impacto e tração.",
+        "categoria": "",
+        "slot": "pernas",
+        "categoriaPeso": "normal",
+        "bonusPericias": 0,
+        "equipada": false,
+        "reducaoDano": 0,
+        "caracteristicas": [],
+        "penalidades": [],
+        "condicoesPassivas": [],
+        "imunidades": [],
+        "efeitos": {
+          "danoVida": "",
+          "danoSanidade": "",
+          "cura": "",
+          "curaSanidade": "",
+          "area": 1,
+          "natureza": "",
+          "condicao": "",
+          "duracao": 0,
+          "remove": [],
+          "negar": {
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          },
+          "resistir": {
+            "atributo": "",
+            "pericia": "",
+            "dificuldade": 0
+          }
+        },
+        "peso": 1,
+        "largura": 1,
+        "altura": 1
       }
     ],
     "armaduraEquipada": 1,
@@ -178,7 +216,7 @@
     "armadurasEquipadas": {
       "cabeca": 0,
       "tronco": 1,
-      "pernas": null
+      "pernas": 2
     }
   },
   "inventario": {
@@ -195,7 +233,8 @@
     },
     "recebimentosChao": [
       "904978b1-0daf-48a5-99b1-ac87e6569477",
-      "c9bc22aa-3a6c-4201-bf77-b78999000935"
+      "c9bc22aa-3a6c-4201-bf77-b78999000935",
+      "f616591c-da15-4e89-8507-16567b4e072b"
     ]
   },
   "furtividadeGuardados": [],
